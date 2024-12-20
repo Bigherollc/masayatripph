@@ -1,0 +1,238 @@
+@extends('layout')
+
+@section('title', 'Transactions')
+
+@section('customPageCSS')
+
+    <!-- DataTables -->
+    <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
+    {{-- <!-- <link href={{asset('plugins/datatables/buttons.dataTables.min.css')}} rel="stylesheet" type="text/css" /> --> --}}
+    <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+    <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+
+    {{-- Selectize Email Tags Plugin --}}
+    <link href={{ asset('plugins/selectize/css/selectize.default.css') }} rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+
+    <style>
+        th {
+            vertical-align: middle !important;
+        }
+
+        .dt-button {
+            color: #fff;
+            background-color: #506ee4;
+            border-color: #506ee4;
+            font-weight: 400;
+            text-align: center;
+            vertical-align: middle;
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.845rem;
+            border-radius: 0.25rem;
+            border: 1px solid transparent;
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
+        }
+
+        button {
+            border: none;
+            background-color: transparent;
+        }
+
+        .short-select {
+            width: 200px;
+        }
+    </style>
+
+@endsection
+
+@section('content')
+    {{-- @include('transaction.travelPackage.create') --}}
+    <div class="page-wrapper">
+        <!-- Page Content-->
+        <div class="page-content-tab">
+            <div class="container-fluid">
+                <!-- Page-Title -->
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="page-title-box">
+                            <div class="float-right">
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item active"><a href="javascript:void(0);">Transactions</a></li>
+                                </ol>
+                            </div>
+                            <h4 class="page-title">Transactions</h4>
+                        </div><!--end page-title-box-->
+                    </div><!--end col-->
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Filter By Month</h4>
+                            </div>
+                            <div class="card-body">
+                                <form method="GET" action="/transaction/travelPackage">
+                                    <div class="row">
+                                        <div class="col-8">
+                                            <div class="form-group w-100">
+                                                <label for="dates">Select Date</label>
+                                                <input type="text" name="dates" id="dates" class="form-control" value="{{ $dateRange }}">
+                                            </div>
+                                        </div>
+                                        <div class="col-2">
+                                            <button type="submit" class="btn btn-primary mt-4" style="width: 100%">Filter</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                           </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="header-title mt-0">List of Travel Package Transactions</h4>
+                            </div>
+                            <div class="card-body">
+
+                                {{-- RESPONSE MESSAGE STARTS HERE --}}
+                                @if (session('response') !== null)
+                                    @if (session('response')['message'] != 'Error' && session('response')['message'] != 'DB Error')
+                                        <div class="alert alert-success mb-5" role="alert">
+                                            <i data-feather="info" class="align-self-center menu-icon "></i>
+                                            {{ session('response')['message'] }}
+                                        </div>
+                                    @elseif(session('response')['message'] == 'DB Error')
+                                        <div class="alert alert-danger" role="alert"><ul>
+                                                @foreach (session('response')['errors'] as $error)
+                                                    <li> {{ $error }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @else
+                                        <div class="alert alert-danger" role="alert">
+                                            <i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
+                                            <ul>
+                                                @foreach (session('response')['errors'] as $error)
+                                                    <li> {{ $error[0] }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+                                @endif
+                                {{-- ENDS HERE --}}
+
+                                {{-- <div class="float-right">
+                                    <a href="#" class="btn btn-primary px-4 mt-0 mb-3" data-toggle="modal" data-target="#addHotelModal"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Transaction</a>
+                                </div> --}}
+                                <div class="table-responsive dash-social">
+                                    <table id="hotelTable" class="table">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Transaction No.</th>
+                                                <th>Travel Package</th>
+                                                <th>Quantity</th>
+                                                <th>Merchant</th>
+                                                <th>User</th>
+                                                <th>Order Date</th>
+                                                <th>Desired Date</th>
+                                                <th>Payment Method</th>
+                                                <th>Amount Paid</th>
+                                                <th>Transaction Status</th>
+                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                                                <th width="10%">Actions</th>
+                                                @endif
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($transactions['transactions'] as $transaction)
+                                                <tr>
+                                                    <td>{{ $transaction['id'] }}</td>
+                                                    <td>{{ $transaction['transactionNumber'] }}</td>
+                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucher']['voucherName'] }}</td>
+                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['count'] }}</td>
+                                                    <td>{{  !empty($transaction['guest_information']) ? $transaction['guest_information'][0]['firstName'].' '.$transaction['guest_information'][0]['lastName'] : '--' }}</td>
+                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['merchant']['merchantName'] }}</td>
+                                                    <td>{{ $transaction['orderDate'] != null ? date('M j, Y', strtotime($transaction['orderDate'])) : '--' }}</td>
+                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'] != null ? date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'])) : '--' }}</td>
+                                                    <td>{{ $transaction['paymentMethod'] }}</td>
+                                                    <td>{{ $transaction['currency'].' '.number_format($transaction['amountPaid'], 2) }}</td>
+                                                    <td>
+                                                        @foreach ($transactionStatuses as $transactionStatus)
+                                                            @if ($transaction['transactionStatusId'] == $transactionStatus['id'])
+                                                                {{ $transactionStatus['transactionStatus'] }}
+                                                            @endif
+                                                        @endforeach
+                                                    </td>
+                                                    @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                                                    <td>
+                                                        <div class="btn-group" role="group">
+                                                            <a href="/transaction/travelPackage/edit/{{ Crypt::encryptString($transaction['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
+                                                        </div>
+                                                        {{-- <div class="btn-group" role="group">
+                                                            <a href="#" data-toggle="modal" data-target="#deleteModal{{ $transaction['id'] }}" ype="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete"></i></a>
+                                                        </div> --}}
+                                                    </td>
+                                                    @endif
+                                                </tr><!--end tr-->
+
+                                                @include('modals.delete', [
+                                                    'id' => $transaction['id'],
+                                                    'name' => $transaction['transactionNumber'],
+                                                    'type' => 'Transaction',
+                                                    'action' => '/transaction/travelPackage/delete/' . Crypt::encryptString($transaction['id']),
+                                                ])
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div><!--end card-body-->
+                        </div><!--end card-->
+                    </div> <!--end col-->
+                </div><!--end row-->
+            </div>
+        </div>
+    </div>
+@endsection
+
+@section('customPageJS')
+    {{-- Daterange picker --}}
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
+    {{-- Required datatable js --}}
+    <script src={{ asset('plugins/datatables/jquery.dataTables.min.js') }}></script>
+    <script src={{ asset('plugins/datatables/dataTables.select.min.js') }}></script>
+
+    <script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
+    <script src={{ asset('plugins/datatables/buttons.bootstrap4.min.js') }}></script>
+    <script src={{ asset('plugins/datatables/buttons.print.min.js') }}></script>
+    <script src={{ asset('plugins/datatables/buttons.html5.min.js') }}></script>
+    <script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
+    <script src={{ asset('plugins/datatables/buttons.colVis.min.js') }}></script>
+    <script src={{ asset('plugins/datatables/jszip.min.js') }}></script>
+
+    {{-- Responsive Datatable --}}
+    <script src={{ asset('plugins/datatables/responsive.bootstrap4.min.js') }}></script>
+
+    {{-- Selectize Email Tags Plugin --}}
+    <script src={{ asset('plugins/selectize/js/standalone/selectize.min.js') }}></script>
+    {{-- Datatable Script --}}
+    <script>
+        $(document).ready(function() {
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': "{{ csrf_token() }}"
+                }
+            });
+
+            var table = $('#hotelTable').DataTable({
+                dom: 'Bfrtip',
+                buttons: ['csv', 'excel', 'pdf']
+                    
+            });
+        });
+        $('input[name="dates"]').daterangepicker();
+    </script>
+@endsection

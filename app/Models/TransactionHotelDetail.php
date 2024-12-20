@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class TransactionHotelDetail extends Model
+{
+    use HasFactory;
+
+    protected $table = 'transactionHotelDetails';
+    protected $fillable = [
+        'hotelId',
+        'transactionDealsId',
+        'roomId',
+        'count',
+        'checkIn',
+        'checkOut'
+    ];
+
+    public function transactionDeal()
+    {
+        return $this->belongsTo(TransactionDeal::class, 'transactionDealsId', 'id');
+    }
+
+    public function room()
+    {
+        return $this->belongsTo(Room::class, 'roomId', 'id');
+    }
+
+    public function hotel()
+    {
+        return $this->belongsTo(Hotel::class, 'hotelId', 'id');
+    }
+}

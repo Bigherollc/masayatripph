@@ -1,0 +1,192 @@
+@extends('customer.components.layout')
+@inject('masaya', 'App\Services\MasayaServices')
+
+@section('title', 'Masaya Trip - Destinations')
+@section('customPageCSS')
+    <style>
+        .headerBg {
+            position: relative;
+            background-image: url({{ asset('images/header/header3.png') }});
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            min-height: 20rem;
+        }
+
+        .headerBg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .search-container {
+            background: rgba(255, 255, 255, 0.8);
+            /* white with 30% opacity */
+            backdrop-filter: blur(5px);
+            /* adjust the blur amount as needed */
+            z-index: 10 !important;
+            border: rgba(255, 255, 255, 0.7) 1px solid;
+
+        }
+
+        .customSelect {
+            box-shadow: none !important;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            font-size: 15px !important;
+            font-weight: 200 !important;
+            color: #777;
+        }
+
+        .destination-card {
+            position: relative;
+            width: 100%;
+            height: 25rem;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+        }
+
+        .destination-card-content {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 1;
+        }
+
+        .destination-description {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+
+            bottom: -10%;
+            color: white;
+            z-index: 1;
+            transition: all 300ms ease-in-out;
+        }
+
+        .destination-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.296);
+            transition: backdrop-filter 300ms ease-in-out;
+            backdrop-filter: none;
+
+        }
+
+        .destination-card:hover .destination-description {
+            bottom: 5%;
+        }
+
+        .destination-card:hover .destination-backdrop {
+            backdrop-filter: blur(5px);
+        }
+
+        .destination-card:hover .destination-backdrop {
+            backdrop-filter: blur(5px);
+
+        }
+
+        @media (max-width: 768px) {
+            .destination-card {
+                height: 20rem;
+            }
+
+            .destination-description {
+                bottom: 5%;
+            }
+
+
+
+        }
+    </style>
+@endsection
+@section('content')
+    <div class="container-fluid bg-dark headerBg ">
+
+        <div class="container search-container w-100 position-absolute top-50 start-50 translate-middle p-4 shadow rounded ">
+            <div class="fs-5 fw-bold text-dark">{{ $masaya->translate('Destination Guide') }}</div>
+            <div class="row">
+                <div class="col-10 h-100 px-1">
+                    <input class="form-control form-control-lg customSelect py-2 border" list="datalistOptions" id="destinationSearchInput" placeholder="{{ $masaya->translate('Destination to search...')}}"
+                        oninput="filterDestinations()">
+                    <datalist id="datalistOptions">
+                        @foreach ($destinations as $destination)
+                            <option value="{{ $destination['country'] }}"></option>
+                        @endforeach
+                    </datalist>
+                </div>
+                <div class="col-2 h-100 px-1">
+                    <div class="d-flex align-items-end h-100">
+                        <button type="button" class="py-1 btn bg-theme text-white w-100 d-flex justify-content-center align-items-center" style="height: 56.1px " onclick="search()">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1rem">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                            </svg>
+                            <div class="d-none d-md-block">{{ $masaya->translate('Search') }}</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="trending">
+        <div class="container">
+            <div class="fs-2 text-dark text-center">
+                {{ $masaya->translate('Popular') }}
+                <b class="theme">{{ $masaya->translate('Destination') }}</b>
+            </div>
+            <p class="text-center mb-5">
+                {{ $masaya->translate('Discover and book your next adventure in just a few clicks') }}
+            </p>
+            <div class="row g-3" id="destinationCards">
+
+                @php
+                    $i = 0;
+                @endphp
+                @foreach ($destinations as $destination)
+                    <div class="col-sm-12 col-md-6 col-lg-3 px-2 destination-card-container" data-country="{{ $destination['country'] }}">
+                        <a href="/destinationDetail/{{ $destination['id'] }}?destination={{ $destination['country'] }}">
+                            <div class="destination-card rounded" style="background-image: url('{{ $destination['images'][0] }}');">
+                                <div class="destination-card-content">
+                                    <div class="fs-1 fw-bold text-white">{{ $destination['country'] }}</div>
+                                </div>
+                                <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} Hotels | {{ $destinationCount[$i]['tours'] }} Tours</div>
+                                <div class="destination-backdrop"></div>
+                            </div>
+                        </a>
+                    </div>
+                    @php
+                        $i++;
+                    @endphp
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function filterDestinations() {
+            const searchInput = document.getElementById('destinationSearchInput').value.toLowerCase();
+            const destinationCards = document.querySelectorAll('.destination-card-container');
+
+            destinationCards.forEach(card => {
+                const country = card.getAttribute('data-country').toLowerCase();
+                if (country.includes(searchInput) || searchInput === '') {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
+@endsection

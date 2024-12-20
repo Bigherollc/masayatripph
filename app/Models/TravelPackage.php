@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class TravelPackage extends Model
+{
+    use HasFactory;
+
+    protected $table = 'travelPackages';
+
+    protected $fillable = [
+        'voucherId',
+        'merchantId',
+        'touristCategory',
+        'tourCategory',
+        'tourSubCategory',
+        'accommodation',
+        'transportation',
+        'itinerary', 
+        'latitude',
+        'longitude'
+    ];
+
+    public function voucher() {
+        return $this->belongsTo(Voucher::class, 'voucherId', 'id');
+    }
+
+    public function merchant() {
+        return $this->belongsTo(Merchant::class, 'merchantId', 'id');
+    }
+    
+    public function image()
+    {
+        return $this->hasMany(TravelPackageImage::class, 'travelPackageId', 'id');
+    }
+
+    public function transactionTravelPackageDetail()
+    {
+        return $this->hasMany(TransactionTravelPackageDetail::class, 'travelPackageId', 'id');
+    }
+
+}

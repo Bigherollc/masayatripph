@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Auth\Notifications\ResetPassword;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, HasFactory, Notifiable;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = [
+        'firstName',
+        'lastName',
+        'countryCode',
+        'mobileNumber',
+        'email',
+        'password',
+        'userTypeId',
+        'status',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var array<int, string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+    ];
+
+    public function sendPasswordResetNotification($token)
+    {
+        ResetPassword::createUrlUsing(function ($notifiable, string $token) {
+            return url('reset-password/'.$token.'?email='.$this->email);
+        });
+        $this->notify(new ResetPassword($token));
+    }
+
+    public function userRole()
+    {
+        return $this->hasMany(UserRole::class, 'userId', 'id');
+    }
+    public function userType()
+    {
+        return $this->belongsTo(UserType::class, 'userTypeId', 'id');
+    }
+
+    public function userPermission()
+    {
+        return $this->hasManyThrough(UserPermission::class, UserType::class, 'id', 'userTypeId', 'userTypeId', 'id');
+    }
+
+    public function actionHistory()
+    {
+        return $this->hasMany(ActionHistory::class, 'userId', 'id');
+    }
+
+    public function voucherSale()
+    {
+        return $this->hasMany(VoucherSale::class, 'userId', 'id');
+    }
+
+    public function hotelUser()
+    {
+        return $this->hasMany(HotelUser::class, 'userId', 'id');
+    }
+    
+    public function customer()
+    {
+        return $this->hasMany(Customer::class, 'userId', 'id');
+    }
+
+    public function roomActionHistory()
+    {
+        return $this->hasMany(RoomActionHistory::class, 'userId', 'id');
+    }
+
+    public function hotelUserReview()
+    {
+        return $this->hasMany(HotelUserReviews::class, 'hotelId', 'id');
+    }
+
+    public function isSuperAdmin()
+    {
+        $superAdmin = UserType::superAdmin();
+        foreach ($this->userType()->get() as $type){
+            if ($type->id == $superAdmin){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function isHotelAdmin()
+    {
+        $superAdmin = UserType::superAdmin();
+        $customer = UserType::customer();
+        foreach ($this->userType()->get() as $type){
+            if ($type->id == $customer || $type->id == $superAdmin){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public function isHotelAttendee()
+    {
+        foreach ($this->userRole()->get() as $role){
+            if ($role->roleId == 3){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function isCustomer()
+    {
+        $customer = UserType::customer();
+        foreach ($this->userType()->get() as $type){
+            if ($type->id == $customer){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function hotelDetails()
+    {
+        $hotelUser = HotelUser::with('hotel')->where('userId', $this->id)->first();
+        return $hotelUser;
+    }
+
+    public function masayaPoints()
+    {
+        return $this->hasMany(MemberMasayaPoint::class, 'userId', 'id');
+    }
+
+}
