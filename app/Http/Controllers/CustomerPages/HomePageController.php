@@ -115,12 +115,12 @@ class HomePageController extends Controller
 
             // return $rooms;
             return view('customer.landingPage', [
-                'countries' => $countries ?? [],
-                'rooms' => $rooms['roomTypes'] ?? [],
-                'banners' => $banners['banners'] ?? [],
-                'featuredHotels' => $featuredHotels['hotels'] ?? [],
-                'listDestinations' => $listDestinations ?? [],
-                'destinationCount' => $destinations['count'] ?? []
+                'countries' => $countries,
+                'rooms' => $rooms['roomTypes'],
+                'banners' => $banners['banners'],
+                'featuredHotels' => $featuredHotels['hotels'],
+                'listDestinations' => $listDestinations,
+                'destinationCount' => $destinations['count']
             ]);
 
         } catch (ClientException $e) {
