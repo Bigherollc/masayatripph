@@ -31,14 +31,16 @@ class CountryController extends Controller
         try {
             $count = [];
             $i = 0;
-            foreach($request->post('destinations') as $destination){
-                $count[$i]['destination'] = $destination;
-                $count[$i]['hotel'] = Hotel::where('country', $destination)->where('status', 1)->where('contractExpiration', '>', date('Y-m-d'))->get()->count();
-                $count[$i]['tours'] = Voucher::with('travelPackage')->where('country', $destination)->where('status', 1)->where('validUntil', '>', date('Y-m-d'))->get()->count();
-                $i++;
+            if($request->post('destinations') && is_array($request->post('destinations'))){
+                foreach($request->post('destinations') as $destination){
+                    $count[$i]['destination'] = $destination;
+                    $count[$i]['hotel'] = Hotel::where('country', $destination)->where('status', 1)->where('contractExpiration', '>', date('Y-m-d'))->get()->count();
+                    $count[$i]['tours'] = Voucher::with('travelPackage')->where('country', $destination)->where('status', 1)->where('validUntil', '>', date('Y-m-d'))->get()->count();
+                    $i++;
+                }
+                return response()->json(['message' => 'success', 'count' => $count],200);
             }
 
-            return response()->json(['message' => 'success', 'count' => $count],200);
         }
         catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -84,7 +86,7 @@ class CountryController extends Controller
                 //             ->orderBy('sale', 'DESC')
                 //             ->limit(6)
                 //             ->get()->pluck('hotelId');
-                
+
                 // if(count($hotelId) > 0)
                 // {
                 //     for($x=0; $x<count($hotelId); $x++)
@@ -136,7 +138,7 @@ class CountryController extends Controller
                 //                     ->where('sellingPrice', '>', 0);
                 //                 })->limit(6)->get()
                 //                 ->pluck('id');
-                
+
                 // if(count($hotelId) > 0)
                 // {
                 //     for($x=0; $x<count($hotelId); $x++)
@@ -152,9 +154,9 @@ class CountryController extends Controller
                 //         $hotels[$x]['minPrice'] = $hotels[$x]['hotel'][0]['price'];
                 //     }
                 // }
-                
 
-                // check if we can get top tours 
+
+                // check if we can get top tours
                 $travelPackageId = TransactionTravelPackageDetail::whereHas('travelPackage.voucher')->with('travelPackage.voucher', function($query) use ($destination){
                                         $query->where('country', $destination);
                                     })
@@ -163,7 +165,7 @@ class CountryController extends Controller
                                     ->orderBy('sale', 'DESC')
                                     ->limit(6)
                                     ->get()->pluck('travelPackageId');
-                
+
                 $tours = Voucher::where('country', $destination)
                             ->whereHas('travelPackage', function($query){
                                 $query->whereNotNull('id');
@@ -174,7 +176,7 @@ class CountryController extends Controller
                                 $q->where('isPrimary', 1);
                             })
                             ->with('travelPackage');
-                                    
+
                 // if(count($travelPackageId) > 0)
                 // {
                 //     $tours = $tours->with('travelPackage', function($query) use ($travelPackageId){
