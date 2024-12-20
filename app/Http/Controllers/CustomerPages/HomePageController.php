@@ -19,20 +19,20 @@ class HomePageController extends Controller
 {
     // public function index(Request $request)
     // {
-        // $hotel = Hotel::where('subdomain', $request->hotel)->first(); 
+        // $hotel = Hotel::where('subdomain', $request->hotel)->first();
         // $client = new \GuzzleHttp\Client();
         // $response = $client->request('GET', env('API_URL') . '/voucher/byHotel/' . $hotel->id ,[
         //     'headers' => [
         //         'Accept' => 'application/json',
         //         'Authorization' => 'No Auth',
         //     ]
-        // ]);   
+        // ]);
         // $vouchers = json_decode($response->getBody()->getContents(),true);
-        
+
         // var_dump($vouchers);
         // if (Session::has('isLoggedIn') && Session::get('isLoggedIn') == 1) {
         //     // Get the mobile number from the session
-        //     $mobileNumber = Session::get('mobileNumber');  
+        //     $mobileNumber = Session::get('mobileNumber');
 
         //     // You can now use $mobileNumber as needed in your dashboard view
         //     return view('regularUser/landingPage', ['vouchers' => $vouchers,'mobileNumber' => $mobileNumber]);
@@ -63,20 +63,20 @@ class HomePageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ]
-            ]);   
-                   
+            ]);
+
             $rooms = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/public/banners' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ], 
+                ],
                 'json' => [
                     'keyword' => $request->post('keyword')
                 ]
-            ]);   
-                   
+            ]);
+
             $banners = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/public/getAllFeaturedHotels' ,[
@@ -84,15 +84,15 @@ class HomePageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ]
-            ]);   
-                   
+            ]);
+
             $featuredHotels = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/public/getCountryStatistics' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ], 
+                ],
                 'json' => [
                     'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
                 ]
@@ -115,16 +115,16 @@ class HomePageController extends Controller
 
             // return $rooms;
             return view('customer.landingPage', [
-                'countries' => $countries,
-                'rooms' => $rooms['roomTypes'],
-                'banners' => $banners['banners'],
-                'featuredHotels' => $featuredHotels['hotels'],
-                'listDestinations' => $listDestinations,
-                'destinationCount' => $destinations['count']
+                'countries' => $countries ?? [],
+                'rooms' => $rooms['roomTypes'] ?? [],
+                'banners' => $banners['banners'] ?? [],
+                'featuredHotels' => $featuredHotels['hotels'] ?? [],
+                'listDestinations' => $listDestinations ?? [],
+                'destinationCount' => $destinations['count'] ?? 0
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -142,20 +142,20 @@ class HomePageController extends Controller
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'No Auth',
-    //             ], 
+    //             ],
     //             'json' => [
     //                 'keyword' => $request->post('keyword')
     //             ]
-    //         ]);   
-                   
+    //         ]);
+
     //         $vouchers = json_decode($response->getBody()->getContents(),true);
 
     //         return view('regularUser.categories', [
     //             'vouchers' => $vouchers,
     //         ]);
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -175,7 +175,7 @@ class HomePageController extends Controller
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ], 
+                ],
                 'json' => [
                     'destination' => $request->post('hotelName'),
                     'startDate' => $startDate,
@@ -183,13 +183,13 @@ class HomePageController extends Controller
                     'noOfAdult' => 1,
                     'noOfRooms' => 1,
                 ]
-            ]);   
-                       
+            ]);
+
             $hotel = json_decode($response->getBody()->getContents(),true);
             return redirect('/listHotel');
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -220,7 +220,7 @@ class HomePageController extends Controller
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ], 
+                ],
                 'json' => [
                     'destination' => $request->post('destination'),
                 ]
@@ -232,8 +232,8 @@ class HomePageController extends Controller
                 'tours' => $destination['tours'],
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -243,7 +243,7 @@ class HomePageController extends Controller
         {
             $targetLanguage = Session::get('language') ? Session::get('language') : 'en';
             TranslateTextHelper::setSource('en')->setTarget($targetLanguage);
-            
+
             $data = [];
             $ctr = 0;
             foreach($request->post('strings') as $string){
@@ -253,9 +253,9 @@ class HomePageController extends Controller
 
             return $data;
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
-  
+
 }
