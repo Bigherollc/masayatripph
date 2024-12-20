@@ -4,7 +4,6 @@ namespace App\Http\Controllers\CustomerPages;
 
 use App\Helpers\TranslateTextHelper;
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Services\MasayaServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -48,7 +47,7 @@ class HomePageController extends Controller
 
     public function index(Request $request)
     {
-        return User::all();
+        return env('API_URL') . '/public/country';
         try
         {
             $client = new \GuzzleHttp\Client();
