@@ -120,7 +120,7 @@ class HomePageController extends Controller
                 'banners' => $banners['banners'],
                 'featuredHotels' => $featuredHotels['hotels'],
                 'listDestinations' => $listDestinations,
-                'destinationCount' => $destinations['count']
+                'destinationCount' => $destinations['count'] ?? []
             ]);
 
         } catch (ClientException $e) {
