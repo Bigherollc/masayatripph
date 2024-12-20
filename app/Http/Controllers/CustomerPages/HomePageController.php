@@ -47,7 +47,6 @@ class HomePageController extends Controller
 
     public function index(Request $request)
     {
-        return env('API_URL') . '/public/country';
         try
         {
             $client = new \GuzzleHttp\Client();
