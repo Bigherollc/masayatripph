@@ -634,8 +634,10 @@
                                 <div class="destination-card-content">
                                     <h1 class="fw-bold text-white">{{ $destination['country'] }}</h1>
                                 </div>
-                                <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} Hotels | {{ $destinationCount[$i]['tours'] }} Tours</div>
-                                <div class="destination-backdrop"></div>
+                                @if(count($destinationCount))
+                                    <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} Hotels | {{ $destinationCount[$i]['tours'] }} Tours</div>
+                                    <div class="destination-backdrop"></div>
+                                @endif
                             </div>
                         </a>
                     </div>
