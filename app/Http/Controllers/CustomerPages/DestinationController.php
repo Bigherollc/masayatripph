@@ -9,7 +9,7 @@ class DestinationController extends Controller
 {
   public function index(){
         $destinations = DestinationData::all();
-        
+
         $destinations = array_map(function($destination){
             return [
                 'id' => $destination['id'],
@@ -24,7 +24,7 @@ class DestinationController extends Controller
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'No Auth',
-            ], 
+            ],
             'json' => [
                 'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
             ]
@@ -33,11 +33,11 @@ class DestinationController extends Controller
 
         return view('customer.destinations.listDestination', [
             'destinations' => $destinations,
-            'destinationCount' => $destinationDetails['count']
+            'destinationCount' => optional($destinationDetails)['count'] ?? []
         ]);
     }
 
-    
+
     public function show($id, Request $request){
         $destination = DestinationData::find($id);
         $client = new \GuzzleHttp\Client();
@@ -45,7 +45,7 @@ class DestinationController extends Controller
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'No Auth',
-            ], 
+            ],
             'json' => [
                 'destination' => $request->post('destination'),
             ]
