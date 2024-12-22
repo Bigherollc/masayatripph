@@ -24,6 +24,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
+                'verify' => false,
             ]);
             $hotels = json_decode($response->getBody()->getContents(),true);
 
