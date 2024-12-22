@@ -17,7 +17,6 @@ class HotelController extends Controller
         try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            return $token;
             $id = $request->get('propertyTypeId') != null ? Crypt::decryptString($request->get('propertyTypeId')) :  null;
             $response = $client->request('GET', env('API_URL') . '/hotel/byProperty/'.$id,[
                 'headers' => [
