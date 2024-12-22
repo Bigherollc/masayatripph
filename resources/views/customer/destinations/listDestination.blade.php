@@ -160,8 +160,10 @@
                                 <div class="destination-card-content">
                                     <div class="fs-1 fw-bold text-white">{{ $destination['country'] }}</div>
                                 </div>
-                                <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} Hotels | {{ $destinationCount[$i]['tours'] }} Tours</div>
-                                <div class="destination-backdrop"></div>
+                                @if($destination && count($destination))
+                                    <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} Hotels | {{ $destinationCount[$i]['tours'] }} Tours</div>
+                                    <div class="destination-backdrop"></div>
+                                @endif
                             </div>
                         </a>
                     </div>
