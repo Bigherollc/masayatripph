@@ -14,16 +14,17 @@ class HotelController extends Controller
 {
     public function index(Request $request)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            return $token;
             $id = $request->get('propertyTypeId') != null ? Crypt::decryptString($request->get('propertyTypeId')) :  null;
             $response = $client->request('GET', env('API_URL') . '/hotel/byProperty/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $hotels = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/propertyType',[
@@ -31,25 +32,25 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $propertyTypes = json_decode($response->getBody()->getContents(),true);
-            
+
             return view('hotel.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'hotels' => $hotels,
                 'propertyTypes' => $propertyTypes
 
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function create()
     {
 
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -58,7 +59,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/facilityCategory',[
@@ -66,7 +67,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $categories = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/facility',[
@@ -74,7 +75,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $facilities = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/propertyType',[
@@ -82,19 +83,19 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $propertyTypes = json_decode($response->getBody()->getContents(),true);
-            
+
             $response = $client->request('GET', env('API_URL') . '/userType/hotel',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $userTypes = json_decode($response->getBody()->getContents(), true);
-        
+
             return view('hotel.create.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'countries' => $countries,
                 'facilities' => $facilities,
                 'propertyTypes' => $propertyTypes,
@@ -102,8 +103,8 @@ class HotelController extends Controller
                 'userTypes' => $userTypes['userTypes']
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -124,7 +125,7 @@ class HotelController extends Controller
                     $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
 
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
@@ -136,7 +137,7 @@ class HotelController extends Controller
             {
                 $response = ['errors' => array('Contract is required.'), 'message' => 'Image Error'];
                 return redirect()->back()->withInput()->with([
-                    'response' => $response, 
+                    'response' => $response,
                     'pageType' => 'withHeader',
                 ]);
             }
@@ -153,7 +154,7 @@ class HotelController extends Controller
                     $response = ['errors' => $validator->messages(), 'message' => 'Error'];
 
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
@@ -163,7 +164,7 @@ class HotelController extends Controller
                 foreach($images as $image)
                 {
                     // $imagePath[$ctr] = $image->store('hotel_images', 'public');
-                    $imagePath[$ctr] = Storage::disk('s3')->put('hotel_images', $image); 
+                    $imagePath[$ctr] = Storage::disk('s3')->put('hotel_images', $image);
                     $ctr++;
                 }
             }
@@ -171,14 +172,14 @@ class HotelController extends Controller
             {
                 $response = ['errors' => array('Hotel Image is required.'), 'message' => 'Image Error'];
                 return redirect()->back()->withInput()->with([
-                    'response' => $response, 
+                    'response' => $response,
                     'pageType' => 'withHeader',
                 ]);
             }
 
             $x = 0;
             $contactPeople = [];
-            while($x < $request->post('noOfContacts')) 
+            while($x < $request->post('noOfContacts'))
             {
                 if(!empty($request->post('email'. $x)) && !empty($request->post('contactNumber'. $x)) && !empty($request->post('firstName'. $x)))
                 {
@@ -204,7 +205,7 @@ class HotelController extends Controller
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'propertyTypeId' => $request->post('propertyTypeId'),
                     'hotelName' => $request->post('hotelName'),
@@ -235,7 +236,7 @@ class HotelController extends Controller
                     'refund' => $request->post('refund'),
                     'policy' => $request->post('cancellationpolicy-trixFields')['content']
                 ]
-            ]);           
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
             // if($hotel['message'] == 'Hotel Created!')
@@ -245,32 +246,32 @@ class HotelController extends Controller
             //         'headers' => [
             //             'Accept' => 'application/json',
             //             'Authorization' => 'Bearer ' . $token,
-            //         ], 
+            //         ],
             //         'json' => [
             //             'hotelId' => $hotel['id'],
             //             'contactPeople'=> $contactPeople
             //         ]
-            //     ]);           
+            //     ]);
             //     $contacts = json_decode($response->getBody()->getContents(),true);
 
             //     $response = $client->request('POST', env('API_URL') . '/termsAndConditions/store',[
             //         'headers' => [
             //             'Accept' => 'application/json',
             //             'Authorization' => 'Bearer ' . $token,
-            //         ], 
+            //         ],
             //         'json' => [
             //             'hotelId' => $hotel['id'],
             //             'title' => $request->post('title'),
             //             'termsAndConditions' => $request->post('termsandconditions-trixFields')['content']
             //         ]
-            //     ]);           
+            //     ]);
             //     $termsAndConditions = json_decode($response->getBody()->getContents(),true);
 
             //     $response = $client->request('POST', env('API_URL') . '/cancellationPolicy/store',[
             //         'headers' => [
             //             'Accept' => 'application/json',
             //             'Authorization' => 'Bearer ' . $token,
-            //         ], 
+            //         ],
             //         'json' => [
             //             'hotelId' => $hotel['id'],
             //             'daysToCancel' => $request->post('daysToCancel'),
@@ -280,7 +281,7 @@ class HotelController extends Controller
             //             'refund' => $request->post('refund'),
             //             'policy' => $request->post('cancellationpolicy-trixFields')['content']
             //         ]
-            //     ]);           
+            //     ]);
             //     $cancellationPolicy = json_decode($response->getBody()->getContents(),true);
             // }
 
@@ -301,12 +302,12 @@ class HotelController extends Controller
                     'pageType' => 'withHeader',
                 ]);
             }
-           
 
-        } catch (ClientException $e) { 
+
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
-    }   
+    }
 
     public function show($id)
     {
@@ -320,7 +321,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/country',[
@@ -328,7 +329,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/facility',[
@@ -336,7 +337,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $facilities = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/facilityCategory',[
@@ -344,7 +345,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $categories = json_decode($response->getBody()->getContents(),true);
 
             $ctr = 0;
@@ -371,7 +372,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $propertyTypes = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/userType/hotel',[
@@ -379,7 +380,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $userTypes = json_decode($response->getBody()->getContents(), true);
 
             return view('hotel.edit.index', [
@@ -392,8 +393,8 @@ class HotelController extends Controller
                 'userTypes' => $userTypes['userTypes']
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -414,14 +415,14 @@ class HotelController extends Controller
                 {
                     $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
                 $contract = Storage::disk('s3')->put('hotel_contracts', $request->file('contract'));
             }
             else
-            {      
+            {
                 $contract = $request->post('oldContract');
             }
 
@@ -437,7 +438,7 @@ class HotelController extends Controller
                 {
                     $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
@@ -454,9 +455,9 @@ class HotelController extends Controller
                 $newImageUpload = true;
             }
 
-            $x = 0; 
+            $x = 0;
             $contactPeople = [];
-            while($x < $request->post('noOfContacts')) 
+            while($x < $request->post('noOfContacts'))
             {
                 if(!empty($request->post('email'. $x)) && !empty($request->post('contactNumber'. $x)) && !empty($request->post('firstName'. $x)))
                 {
@@ -478,13 +479,13 @@ class HotelController extends Controller
                     $x++;
                 }
             }
-            
+
             $status = $request->post('status') == 'on' ? 1 : 0;
             $response = $client->request('PUT', env('API_URL') . '/hotel/update/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'propertyTypeId' => $request->post('propertyTypeId'),
                     'hotelName' => $request->post('hotelName'),
@@ -539,7 +540,7 @@ class HotelController extends Controller
                 ]);
             }
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -560,11 +561,11 @@ class HotelController extends Controller
 
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -582,14 +583,14 @@ class HotelController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
-            
+
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -607,20 +608,20 @@ class HotelController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
-            
+
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
     public function deactivateMany(Request $request)
-    {   
+    {
         try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
@@ -635,14 +636,14 @@ class HotelController extends Controller
                     ]
                 ]);
             }
-            
+
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -659,7 +660,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
             $imagePath = '';
@@ -677,8 +678,8 @@ class HotelController extends Controller
                 'imagePath' => $imagePath
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -694,7 +695,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/country',[
@@ -702,7 +703,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/facility',[
@@ -710,7 +711,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $facilities = json_decode($response->getBody()->getContents(),true);
 
             $ctr = 0;
@@ -735,11 +736,11 @@ class HotelController extends Controller
                 'facilities' => $facilities
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
 
-        
+
     }
 
     public function dashboard($id, Request $request)
@@ -748,13 +749,13 @@ class HotelController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($request->id);
-            
+
             $response = $client->request('GET', env('API_URL') . '/voucher/overview/' .$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $voucherOverview = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/vouchersales/overview/' .$hotelId, [
@@ -762,7 +763,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $voucherSalesOverview = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/vouchersales/hotel/' . $hotelId,[
@@ -770,7 +771,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $voucherSales = json_decode($response->getBody()->getContents(),true);
 
             return view('hotel.dashboard', [
@@ -781,8 +782,8 @@ class HotelController extends Controller
                 'voucherSales' => $voucherSales
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -801,11 +802,11 @@ class HotelController extends Controller
 
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -850,7 +851,7 @@ class HotelController extends Controller
                 {
                     $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
                     return redirect()->back()->withInput()->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
@@ -861,7 +862,7 @@ class HotelController extends Controller
             {
                 $response = ['errors' => array('Contract is required.'), 'message' => 'Image Error'];
                 return redirect()->back()->withInput()->with([
-                    'response' => $response, 
+                    'response' => $response,
                     'pageType' => 'withHeader',
                 ]);
             }
@@ -876,14 +877,14 @@ class HotelController extends Controller
                     'contractExpiration' => $request->post('contractExpiration')
                 ]
             ]);
-            
+
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -907,7 +908,7 @@ class HotelController extends Controller
             $response = json_decode($response->getBody()->getContents(),true);
             return $response;
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -925,14 +926,14 @@ class HotelController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
-            
+
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -950,14 +951,14 @@ class HotelController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
-            
+
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -975,19 +976,19 @@ class HotelController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
-            
+
             $hotel = json_decode($response->getBody()->getContents(),true);
-            
+
             return Storage::download($hotel['hotel']['contract']);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
     public function getHotelContract($id)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
@@ -996,17 +997,17 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
             return view('hotel.contract', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'hotel' => $hotel['hotel'],
                 'hotelSubCategory' => true,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -1020,13 +1021,13 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
             Storage::delete($request->post('imagePath'));
             return "OK";
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
