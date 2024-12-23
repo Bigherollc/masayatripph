@@ -172,8 +172,9 @@
                                         <tbody>
                                             @foreach ($transactions['transactions'] as $transaction)
                                             @php
-                                                $count = count($transaction['transaction_deal']) ?  count(optional($transaction['transaction_deal'][0])['transaction_hotel_detail']) : 0;
-                                            @endphp
+                                                $count = isset($transaction['transaction_deal'][0]['transaction_hotel_detail'])
+                                                    ? count($transaction['transaction_deal'][0]['transaction_hotel_detail'])
+                                                    : 0;                                            @endphp
                                                 <tr>
                                                     <td>{{ $transaction['id'] }}</td>
                                                     <td>{{ $transaction['transactionNumber'] }}</td>
