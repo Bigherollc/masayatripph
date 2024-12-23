@@ -179,12 +179,12 @@
                                                 <tr>
                                                     <td>{{ $transaction['id'] }}</td>
                                                     <td>{{ $transaction['transactionNumber'] }}</td>
-                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName'] }}</td>
+                                                    <td>{{ optional($transaction['transaction_deal'])[0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName'] }}</td>
                                                     <td>{{ !empty($transaction['guest_information']) ? $transaction['guest_information'][0]['firstName'].' '.$transaction['guest_information'][0]['lastName'] : 'N/A'}}</td>
-                                                    <td>{{ date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkIn'])) }}</td>
-                                                    <td>{{ date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut'])) }}</td>
-                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName'] }}</td>
-                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['type'] }}</td>
+                                                    <td>{{ date('M d, Y', strtotime(optional($transaction['transaction_deal'])[0]['transaction_hotel_detail'][0]['checkIn'])) }}</td>
+                                                    <td>{{ date('M d, Y', strtotime(optional($transaction['transaction_deal'])[0]['transaction_hotel_detail'][0]['checkOut'])) }}</td>
+                                                    <td>{{ optional($transaction['transaction_deal'])[0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName'] }}</td>
+                                                    <td>{{ optional($transaction['transaction_deal'])[0]['transaction_hotel_detail'][0]['room']['room_type']['type'] }}</td>
                                                     <td>{{ $transaction['paymentMethod'] }}</td>
                                                     <td>{{ $transaction['currency'] }} {{ number_format($transaction['amountPaid']) }}</td>
                                                     <td>{{ $transaction['orderDate'] != null ? date('M d, Y', strtotime($transaction['orderDate'])) : '--' }}</td>
