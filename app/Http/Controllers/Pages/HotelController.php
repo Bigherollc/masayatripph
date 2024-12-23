@@ -16,7 +16,7 @@ class HotelController extends Controller
     {
         try {
             Auth::user()->tokens()->delete();
-            
+
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = $request->get('propertyTypeId') != null ? Crypt::decryptString($request->get('propertyTypeId')) : null;
