@@ -180,63 +180,67 @@
                                                     <td>{{ $transaction['transactionNumber'] ?? '--' }}</td>
                                                     <td>
                                                         {{
-                                                            optional(optional(optional($transaction['transaction_deal'])[0])['transaction_hotel_detail'][0])['room']['room_type']['hotel']['hotelName']
-                                                            ?? '--'
+                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName'])
+                                                            ? $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName']
+                                                            : '--'
                                                         }}
                                                     </td>
                                                     <td>
                                                         {{
                                                             !empty($transaction['guest_information'])
-                                                            ? optional($transaction['guest_information'][0])['firstName'].' '.optional($transaction['guest_information'][0])['lastName']
+                                                            ? $transaction['guest_information'][0]['firstName'] . ' ' . $transaction['guest_information'][0]['lastName']
                                                             : 'N/A'
                                                         }}
                                                     </td>
                                                     <td>
                                                         {{
-                                                            optional(optional(optional($transaction['transaction_deal'])[0])['transaction_hotel_detail'][0])['checkIn']
-                                                            ? date('M d, Y', strtotime(optional(optional(optional($transaction['transaction_deal'])[0])['transaction_hotel_detail'][0])['checkIn']))
+                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkIn'])
+                                                            ? date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkIn']))
                                                             : '--'
                                                         }}
                                                     </td>
                                                     <td>
                                                         {{
-                                                            optional(optional(optional($transaction['transaction_deal'])[0])['transaction_hotel_detail'][0])['checkOut']
-                                                            ? date('M d, Y', strtotime(optional(optional(optional($transaction['transaction_deal'])[0])['transaction_hotel_detail'][0])['checkOut']))
+                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut'])
+                                                            ? date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut']))
                                                             : '--'
                                                         }}
                                                     </td>
                                                     <td>
                                                         {{
-                                                            optional(optional(optional($transaction['transaction_deal'])[0])['transaction_hotel_detail'][0])['room']['rate_plan']['planName']
-                                                            ?? '--'
+                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName'])
+                                                            ? $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName']
+                                                            : '--'
                                                         }}
                                                     </td>
                                                     <td>
                                                         {{
-                                                            optional(optional(optional($transaction['transaction_deal'])[0])['transaction_hotel_detail'][0])['room']['room_type']['type']
-                                                            ?? '--'
+                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['type'])
+                                                            ? $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['type']
+                                                            : '--'
                                                         }}
                                                     </td>
                                                     <td>{{ $transaction['paymentMethod'] ?? '--' }}</td>
                                                     <td>{{ $transaction['currency'] ?? '' }} {{ number_format($transaction['amountPaid'] ?? 0) }}</td>
                                                     <td>
                                                         {{
-                                                            $transaction['orderDate']
+                                                            isset($transaction['orderDate'])
                                                             ? date('M d, Y', strtotime($transaction['orderDate']))
                                                             : '--'
                                                         }}
                                                     </td>
                                                     <td>
                                                         {{
-                                                            $transaction['cancelledDate']
+                                                            isset($transaction['cancelledDate'])
                                                             ? date('M d, Y', strtotime($transaction['cancelledDate']))
                                                             : '--'
                                                         }}
                                                     </td>
                                                     <td>
                                                         {{
-                                                            optional($transaction['transaction_status'])['transactionStatus']
-                                                            ?? '--'
+                                                            isset($transaction['transaction_status']['transactionStatus'])
+                                                            ? $transaction['transaction_status']['transactionStatus']
+                                                            : '--'
                                                         }}
                                                     </td>
 
