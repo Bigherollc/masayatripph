@@ -14,8 +14,8 @@ class TravelPackageTransactionController extends Controller
         try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            
-            
+
+
             if(empty($request->post("dates")))
             {
                 $startDate = date("m/d/Y", strtotime("monday this week"));
@@ -27,34 +27,34 @@ class TravelPackageTransactionController extends Controller
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
-            
+
             $dateRange = $startDate." - ".$endDate;
 
-            $response = $client->request('GET', env('API_URL') . '/travelPackage/transaction/all',[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/all',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactions = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/transactionStatus',[
+            $response = $client->request('GET', config('app.url').'/api/transactionStatus',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
-            
+
             return view('transaction.travelPackage.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'transactions' => $transactions,
                 'dateRange' => $dateRange,
                 'transactionStatuses' => $transactionStatuses
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -63,21 +63,21 @@ class TravelPackageTransactionController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL') . '/travelPackage/transaction/'. $id,[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/'. $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transaction = json_decode($response->getBody()->getContents(),true);
 
-            
-            $response = $client->request('GET', env('API_URL') . '/transactionStatus',[
+
+            $response = $client->request('GET', config('app.url').'/api/transactionStatus',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
 
             $currencies = [
@@ -89,17 +89,17 @@ class TravelPackageTransactionController extends Controller
                 'KRW', // South Korean Won
             ];
 
-            $response = $client->request('GET', env('API_URL') . '/customer/profile/' .$transaction['transaction']['userId'] ,[
+            $response = $client->request('GET', config('app.url').'/api/customer/profile/' .$transaction['transaction']['userId'] ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);   
-                   
+            ]);
+
             $profile = json_decode($response->getBody()->getContents(),true);
-            
+
             return view('transaction.travelPackage.edit', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'transaction' => $transaction['transaction'],
                 'masayaPoints' => $transaction['masayaPoints'],
                 'currencies' => $currencies,
@@ -119,8 +119,8 @@ class TravelPackageTransactionController extends Controller
 
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 }

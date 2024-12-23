@@ -15,20 +15,20 @@ class TransactionDiningDetailsController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/transactionDiningDetails',[
+            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactionDiningDetails = json_decode($response->getBody()->getContents(),true);
 
             return view('dining.transactionDetail.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'transactionDiningDetails' => $transactionDiningDetails['transactionDiningDetails'],
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -37,15 +37,15 @@ class TransactionDiningDetailsController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/user/list/3',[
+            $response = $client->request('GET', config('app.url').'/api/user/list/3',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/dining', [
+            $response = $client->request('GET', config('app.url').'/api/dining', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -53,12 +53,12 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $dinings = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/transactionStatus',[
+            $response = $client->request('GET', config('app.url').'/api/transactionStatus',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
 
             return view('dining.transactionDetail.create', [
@@ -67,8 +67,8 @@ class TransactionDiningDetailsController extends Controller
                 'dinings' => $dinings['dinings'],
                 'transactionStatuses' => $transactionStatuses,
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -77,7 +77,7 @@ class TransactionDiningDetailsController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/transaction/number', [
+            $response = $client->request('GET', config('app.url').'/api/transaction/number', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -85,7 +85,7 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $transactionNo = $response->getBody()->getContents();
 
-            $response = $client->request('GET', env('API_URL') . '/transactionDiningDetails/voucherNo',[
+            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/voucherNo',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -96,7 +96,7 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $voucherNo = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('POST', env('API_URL') . '/transactionDiningDetails/store',[
+            $response = $client->request('POST', config('app.url').'/api/transactionDiningDetails/store',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -116,11 +116,11 @@ class TransactionDiningDetailsController extends Controller
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -130,7 +130,7 @@ class TransactionDiningDetailsController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/transactionDiningDetails/' . $id,[
+            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -138,15 +138,15 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $transactionDiningDetail = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/user/list/3',[
+            $response = $client->request('GET', config('app.url').'/api/user/list/3',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/dining', [
+            $response = $client->request('GET', config('app.url').'/api/dining', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -154,12 +154,12 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $dinings = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/transactionStatus',[
+            $response = $client->request('GET', config('app.url').'/api/transactionStatus',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
 
             return view('dining.transactionDetail.edit', [
@@ -169,8 +169,8 @@ class TransactionDiningDetailsController extends Controller
                 'dinings' => $dinings['dinings'],
                 'transactionStatuses' => $transactionStatuses,
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -180,7 +180,7 @@ class TransactionDiningDetailsController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/transaction/number', [
+            $response = $client->request('GET', config('app.url').'/api/transaction/number', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -188,7 +188,7 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $transactionNo = $response->getBody()->getContents();
 
-            $response = $client->request('GET', env('API_URL') . '/transactionDiningDetails/voucherNo',[
+            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/voucherNo',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -199,7 +199,7 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $voucherNo = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/dining', [
+            $response = $client->request('GET', config('app.url').'/api/dining', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -207,7 +207,7 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $dinings = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('PUT', env('API_URL') . '/transactionDiningDetails/update/' . $id,[
+            $response = $client->request('PUT', config('app.url').'/api/transactionDiningDetails/update/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -227,11 +227,11 @@ class TransactionDiningDetailsController extends Controller
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 }

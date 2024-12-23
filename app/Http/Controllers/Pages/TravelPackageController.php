@@ -14,10 +14,10 @@ class TravelPackageController extends Controller
 {
     public function index($category = null, $subCategory = null, $touristType = null)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('GET', env('API_URL') . '/travelPackage',[
+            $response = $client->request('GET', config('app.url') . '/api/travelPackage',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -27,7 +27,7 @@ class TravelPackageController extends Controller
                     'tourSubCategory' => $subCategory,
                     'touristCategory' => $touristType
                 ]
-            ]);           
+            ]);
             $travelPackages = json_decode($response->getBody()->getContents(),true);
 
             return view('travelPackage.index', [
@@ -38,55 +38,55 @@ class TravelPackageController extends Controller
                 'touristType' => $touristType
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function create($category, $subCategory, $touristType)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/travelAgency',[
+            $response = $client->request('GET', config('app.url')  . '/api/travelAgency',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $travelAgencies = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/country',[
+            $response = $client->request('GET', config('app.url')  . '/api/country',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherInclusion/tours',[
+            $response = $client->request('GET', config('app.url')  . '/api/voucherInclusion/tours',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $voucherInclusions = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherExclusion/tours',[
+            $response = $client->request('GET', config('app.url')  . '/api/voucherExclusion/tours',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $voucherExclusions = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/travelPackage/merchant',[
+            $response = $client->request('GET', config('app.url')  . '/api/travelPackage/merchant',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $merchants = json_decode($response->getBody()->getContents(),true);
 
             return view('travelPackage.create', [
@@ -102,14 +102,14 @@ class TravelPackageController extends Controller
                 'voucherCategoryId' => $voucherInclusions['voucherCategoryId']
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function store(Request $request, $category, $subCategory, $touristType)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             if($request->hasFile('image'))
@@ -123,7 +123,7 @@ class TravelPackageController extends Controller
                 {
                     $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
                     return redirect()->back()->withInput()->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
@@ -140,7 +140,7 @@ class TravelPackageController extends Controller
             {
                 $response = ['errors' => array('Travel Package Image is required.'), 'message' => 'Image Error'];
                 return redirect()->back()->withInput()->with([
-                    'response' => $response, 
+                    'response' => $response,
                     'pageType' => 'withHeader',
                 ]);
             }
@@ -158,8 +158,8 @@ class TravelPackageController extends Controller
                     'validFrom' => $request->post('validFrom'),
                     'validUntil' => $request->post('validUntil'),
                     'noOfPax' => $request->post('noOfPax'),
-                    'price' => $request->post('price'), 
-                    'masayaPoints' => $request->post('masayaPoints'), 
+                    'price' => $request->post('price'),
+                    'masayaPoints' => $request->post('masayaPoints'),
                     'voucherId' => $request->post('voucherId'),
                     'merchantId' => $request->post('merchantId'),
                     'touristCategory' => $touristType,
@@ -176,22 +176,22 @@ class TravelPackageController extends Controller
                     'imagePath' => $imagePath,
                     'primaryImageIndex' => $request->post('primaryImage'),
                 ]
-            ]);           
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
-            
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function show($category, $subCategory, $touristType, $id)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
@@ -201,15 +201,15 @@ class TravelPackageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $travelPackage = json_decode($response->getBody()->getContents(),true);
-        
+
             $response = $client->request('GET', env('API_URL') . '/country',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/voucherInclusion/tours',[
@@ -217,7 +217,7 @@ class TravelPackageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $voucherInclusions = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/voucherExclusion/tours',[
@@ -225,7 +225,7 @@ class TravelPackageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $voucherExclusions = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/travelPackage/merchant',[
@@ -233,11 +233,11 @@ class TravelPackageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $merchants = json_decode($response->getBody()->getContents(),true);
 
             return view('travelPackage.edit', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'travelPackage' => $travelPackage['travelPackage'],
                 'countries' => $countries,
                 'category' => $category,
@@ -249,14 +249,14 @@ class TravelPackageController extends Controller
                 'voucherCategoryId' => $voucherInclusions['voucherCategoryId']
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function update(Request $request, $category, $subCategory, $touristType, $id)
     {
-        try {   
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
@@ -272,7 +272,7 @@ class TravelPackageController extends Controller
                 {
                     $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
                     return redirect()->back()->withInput()->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
@@ -281,7 +281,7 @@ class TravelPackageController extends Controller
                 $ctr = 0;
                 foreach($images as $image)
                 {
-                    // $imagePath[$ctr] = $image->store('travel_package_images', 'public'); 
+                    // $imagePath[$ctr] = $image->store('travel_package_images', 'public');
                     $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
                     $ctr++;
                 }
@@ -301,8 +301,8 @@ class TravelPackageController extends Controller
                     'validFrom' => $request->post('validFrom'),
                     'validUntil' => $request->post('validUntil'),
                     'noOfPax' => $request->post('noOfPax'),
-                    'price' => $request->post('price'), 
-                    'masayaPoints' => $request->post('masayaPoints'), 
+                    'price' => $request->post('price'),
+                    'masayaPoints' => $request->post('masayaPoints'),
                     'voucherId' => $request->post('voucherId'),
                     'merchantId' => $request->post('merchantId'),
                     'touristCategory' => $touristType,
@@ -320,22 +320,22 @@ class TravelPackageController extends Controller
                     'toDelete' => $request->post('toDelete'),
                     'primaryImageIndex' => $request->post('primaryImage')
                 ]
-            ]);           
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function delete($id)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -345,16 +345,16 @@ class TravelPackageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -365,21 +365,21 @@ class TravelPackageController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
-            
+
             $response = $client->request('PUT', env('API_URL') . '/travelPackage/activate/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);       
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-            
-        } catch (ClientException $e) { 
+
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -391,21 +391,21 @@ class TravelPackageController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
-            
+
             $response = $client->request('PUT', env('API_URL') . '/travelPackage/deactivate/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);       
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-            
-        } catch (ClientException $e) { 
+
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -416,21 +416,21 @@ class TravelPackageController extends Controller
 
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            
+
             $response = $client->request('GET', env('API_URL') . '/travelPackage/transaction/sales/upcoming',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);       
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return view('travelPackage.sales.upcoming', [
                 'pageType' => 'withHeader',
                 'vouchers' => $response['vouchers']
             ]);
-            
-        } catch (ClientException $e) { 
+
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -441,21 +441,21 @@ class TravelPackageController extends Controller
 
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            
+
             $response = $client->request('GET', env('API_URL') . '/travelPackage/transaction/sales/completed',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);       
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return view('travelPackage.sales.completed', [
                 'pageType' => 'withHeader',
                 'vouchers' => $response['vouchers']
             ]);
-            
-        } catch (ClientException $e) { 
+
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -466,21 +466,21 @@ class TravelPackageController extends Controller
 
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            
+
             $response = $client->request('GET', env('API_URL') . '/travelPackage/transaction/sales/cancelled',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);       
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return view('travelPackage.sales.cancelled', [
                 'pageType' => 'withHeader',
                 'vouchers' => $response['vouchers']
             ]);
-            
-        } catch (ClientException $e) { 
+
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -497,7 +497,7 @@ class TravelPackageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);       
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             $masayaPoints = $client->request('POST', env('API_URL') . '/travelPackage/transaction/sales/computeMasayaPoints/' . $response['transactionId'],[
@@ -505,15 +505,15 @@ class TravelPackageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);       
+            ]);
             $masayaPoints = json_decode($masayaPoints->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-            
-        } catch (ClientException $e) { 
+
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -530,15 +530,15 @@ class TravelPackageController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);       
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-            
-        } catch (ClientException $e) { 
+
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }

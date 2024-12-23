@@ -102,7 +102,7 @@ class TransactionController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/user/list/3',[
+            $response = $client->request('GET', config('app.url') . '/api/user/list/3',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -110,7 +110,7 @@ class TransactionController extends Controller
             ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel',[
+            $response = $client->request('GET', config('app.url') . '/api/hotel',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -118,7 +118,7 @@ class TransactionController extends Controller
             ]);
             $hotels = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/transactionStatus',[
+            $response = $client->request('GET', config('app.url') . '/api/transactionStatus',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -162,7 +162,7 @@ class TransactionController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            // $response = $client->request('GET', env('API_URL') . '/transaction/number', [
+            // $response = $client->request('GET', config('app.url').'/api/transaction/number', [
             //     'headers' => [
             //         'Accept' => 'application/json',
             //         'Authorization' => 'Bearer ' . $token,
@@ -180,7 +180,7 @@ class TransactionController extends Controller
                 $date[1] = date('Y-m-d', strtotime('+1 day '.$request->post('dates')));
             }
 
-            $response = $client->request('POST', env('API_URL') . '/transaction/store',[
+            $response = $client->request('POST', config('app.url') . '/api/transaction/store',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -230,7 +230,7 @@ class TransactionController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL') . '/transaction/get/'. $id,[
+            $response = $client->request('GET', config('app.url') . '/api/transaction/get/'. $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -241,7 +241,7 @@ class TransactionController extends Controller
             ]);
             $transaction = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/user/list/3',[
+            $response = $client->request('GET', config('app.url'). '/api/user/list/3',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -249,7 +249,7 @@ class TransactionController extends Controller
             ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel',[
+            $response = $client->request('GET', config('app.url') . '/api/hotel',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -257,7 +257,7 @@ class TransactionController extends Controller
             ]);
             $hotels = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/travelPackage',[
+            $response = $client->request('GET', config('app.url')  . '/api/travelPackage',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -265,7 +265,7 @@ class TransactionController extends Controller
             ]);
             $travelPackages = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/transactionStatus',[
+            $response = $client->request('GET', config('app.url') . '/api/transactionStatus',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -273,7 +273,7 @@ class TransactionController extends Controller
             ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/customer/profile/' .$transaction['transaction']['userId'] ,[
+            $response = $client->request('GET', config('app.url') . '/api/customer/profile/' .$transaction['transaction']['userId'] ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -341,7 +341,7 @@ class TransactionController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', env('API_URL') . '/transaction/update/'.$id,[
+            $response = $client->request('PUT', config('app.url').'/api/transaction/update/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -387,7 +387,7 @@ class TransactionController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', env('API_URL') . '/transaction/delete/'.$id,[
+            $response = $client->request('DELETE', config('app.url') . '/api/transaction/delete/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -412,7 +412,7 @@ class TransactionController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL') . '/transaction/cancel/'.$id,[
+            $response = $client->request('PUT', config('app.url') . '/api/transaction/cancel/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -441,7 +441,7 @@ class TransactionController extends Controller
 
             $year = date('Y');
 
-            $response = $client->request('GET', env('API_URL') . '/transaction/getHotelRooms/'.$id,[
+            $response = $client->request('GET', config('app.url') . '/api/transaction/getHotelRooms/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -463,7 +463,7 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', env('API_URL') . '/public/room/dates/' . $request->post('roomTypeId').'/'.$request->post('ratePlanId') ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/room/dates/' . $request->post('roomTypeId').'/'.$request->post('ratePlanId') ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -482,7 +482,7 @@ class TransactionController extends Controller
         try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('GET', env('API_URL') . '/customer/profile/' .$id,[
+            $response = $client->request('GET', config('app.url') . '/api/customer/profile/' .$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -504,7 +504,7 @@ class TransactionController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/transaction/getHotelBookingsForToday/'.$id,[
+            $response = $client->request('GET', config('app.url').'/api/transaction/getHotelBookingsForToday/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -512,7 +512,7 @@ class TransactionController extends Controller
             ]);
             $bookings = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/transaction/getFutureHotelBookings/'.$id,[
+            $response = $client->request('GET', config('app.url').'/api/transaction/getFutureHotelBookings/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -520,7 +520,7 @@ class TransactionController extends Controller
             ]);
             $futureBookings = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/transaction/getPastHotelBookings/'.$id,[
+            $response = $client->request('GET', config('app.url').'/api/transaction/getPastHotelBookings/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -528,7 +528,7 @@ class TransactionController extends Controller
             ]);
             $pastBookings = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel/'.$id,[
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -559,7 +559,7 @@ class TransactionController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL') . '/transaction/updateBooking/'.$id,[
+            $response = $client->request('POST', config('app.url').'/api/transaction/updateBooking/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,

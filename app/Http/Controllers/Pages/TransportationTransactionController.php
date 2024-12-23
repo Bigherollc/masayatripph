@@ -11,67 +11,67 @@ class TransportationTransactionController extends Controller
 {
     public function index()
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/transportation/transaction',[
+            $response = $client->request('GET', config('app.url').'/api/transportation/transaction',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactions = json_decode($response->getBody()->getContents(),true);
 
             return view('transportation.transactionDetail.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'transactions' => $transactions['transactions'],
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function create()
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/transportation',[
+            $response = $client->request('GET', config('app.url').'/api/transportation',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transportations = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/user/list/3',[
+            $response = $client->request('GET', config('app.url').'/api/user/list/3',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/transactionStatus',[
+            $response = $client->request('GET', config('app.url').'/api/transactionStatus',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
 
             return view('transportation.transactionDetail.create', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'users' => $users,
                 'transportations' => $transportations['transportations'],
                 'transactionStatuses' => $transactionStatuses,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -80,7 +80,7 @@ class TransportationTransactionController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/transaction/number', [
+            $response = $client->request('GET', config('app.url').'/api/transaction/number', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -88,7 +88,7 @@ class TransportationTransactionController extends Controller
             ]);
             $transactionNo = $response->getBody()->getContents();
 
-            $response = $client->request('POST', env('API_URL') . '/transportation/transaction', [
+            $response = $client->request('POST', config('app.url').'/api/transportation/transaction', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -105,11 +105,11 @@ class TransportationTransactionController extends Controller
             ]);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 }
