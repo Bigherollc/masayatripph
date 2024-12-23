@@ -19,7 +19,7 @@ class HotelController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = $request->get('propertyTypeId') != null ? Crypt::decryptString($request->get('propertyTypeId')) :  null;
 
-            $response = $client->request('GET', env('API_URL') . '/hotel/byProperty/'.$id,[
+            $response = $client->request('GET', config('app.url') . '/hotel/byProperty/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -28,7 +28,7 @@ class HotelController extends Controller
 
             $hotels = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/propertyType',[
+            $response = $client->request('GET', config('app.url') . '/propertyType',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
