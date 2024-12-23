@@ -10,37 +10,37 @@ use Illuminate\Support\Facades\Crypt;
 
 class HotelUserReviewController extends Controller
 {
-    public function index(Request $request) 
+    public function index(Request $request)
     {
         try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $responseUserReviews = $client->request('GET', env('API_URL') . '/hotelUserReviews',[
+            $responseUserReviews = $client->request('GET', config('app.url'). '/api/hotelUserReviews',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],'json' => [
                     'hotelId' => $request->post('hotelId')
                 ]
-            ]);        
+            ]);
             $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(),true);
 
-            $responseHotels = $client->request('GET', env('API_URL') . '/public/hotel',[
+            $responseHotels = $client->request('GET', config('app.url') . '/api/public/hotel',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $responseHotels = json_decode($responseHotels->getBody()->getContents(),true);
 
             return view('hotelUserReviews.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'hotelUserReviews' => $responseUserReviews['hotelUserReviews'],
                 'hotels' => $responseHotels['hotels'],
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -58,7 +58,7 @@ class HotelUserReviewController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(),true);
 
             $responseHotel = $client->request('GET', env('API_URL') . '/hotel/'.$hotelId,[
@@ -66,17 +66,17 @@ class HotelUserReviewController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $responseHotel = json_decode($responseHotel->getBody()->getContents(),true);
 
             return view('hotelUserReviews.reviews', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'hotelUserReviews' => $responseUserReviews['hotelUserReviews'],
                 'hotelSubCategory' => true,
                 'hotel' => $responseHotel['hotel'],
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -86,7 +86,7 @@ class HotelUserReviewController extends Controller
         try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            
+
             $responseHotels = $client->request('GET', env('API_URL') . '/public/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
@@ -124,7 +124,7 @@ class HotelUserReviewController extends Controller
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'hotelId' => $request->post('hotelId'),
                     'userId' => $request->post('userId'),
@@ -135,7 +135,7 @@ class HotelUserReviewController extends Controller
                     'service' => $request->post('service'),
                     'location' => $request->post('location'),
                 ]
-            ]);        
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
@@ -143,12 +143,12 @@ class HotelUserReviewController extends Controller
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
-    public function show($id) 
+    public function show($id)
     {
         try {
             $client = new \GuzzleHttp\Client();
@@ -159,7 +159,7 @@ class HotelUserReviewController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $responseReviews = json_decode($responseReviews->getBody()->getContents(),true);
 
             $responseHotels = $client->request('GET', env('API_URL') . '/public/hotel', [
@@ -180,7 +180,7 @@ class HotelUserReviewController extends Controller
 
 
             return view('hotelUserReviews.edit', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'hotelUserReviews' => $responseReviews['hotelUserReviews'],
                 'hotels' => $responseHotels['hotels'],
                 'users' => $responseUsers['users'],
@@ -202,7 +202,7 @@ class HotelUserReviewController extends Controller
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'hotelId' => $request->post('hotelId'),
                     'userId' => $request->post('userId'),
@@ -213,14 +213,14 @@ class HotelUserReviewController extends Controller
                     'service' => $request->post('service'),
                     'location' => $request->post('location'),
                 ]
-            ]);        
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -236,15 +236,15 @@ class HotelUserReviewController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -260,15 +260,15 @@ class HotelUserReviewController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -285,7 +285,7 @@ class HotelUserReviewController extends Controller
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
                     ]
-                ]);        
+                ]);
             }
             else {
                 $responseUserReviews = $client->request('GET', env('API_URL') . '/hotelUserReviews/filter',[
@@ -305,15 +305,15 @@ class HotelUserReviewController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $responseHotels = json_decode($responseHotels->getBody()->getContents(),true);
 
             return view('hotelUserReviews.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'hotelUserReviews' => $responseUserReviews['hotelUserReviews'],
                 'hotels' => $responseHotels['hotels'],
             ]);
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -338,7 +338,7 @@ class HotelUserReviewController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -363,7 +363,7 @@ class HotelUserReviewController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
