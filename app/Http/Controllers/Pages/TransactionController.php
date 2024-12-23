@@ -81,6 +81,8 @@ class TransactionController extends Controller
             ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
 
+            return $transactions;
+
             return view('transaction.'.$type.'.index', [
                 'pageType' => 'withHeader',
                 'transactions' => $transactions,
