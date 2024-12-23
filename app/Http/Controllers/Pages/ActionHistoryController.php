@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Crypt;
 
 class ActionHistoryController extends Controller
 {
-    public function index() 
+    public function index()
     {
         try {
             $client = new \GuzzleHttp\Client();
@@ -21,17 +21,17 @@ class ActionHistoryController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
-            $actionHistories = json_decode($response->getBody()->getContents(),true);     
+            ]);
+            $actionHistories = json_decode($response->getBody()->getContents(),true);
 
             // dd($actionHistories);
-            
+
             return view('actionHistory.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'actionHistories' => $actionHistories,
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
 
@@ -54,13 +54,13 @@ class ActionHistoryController extends Controller
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
-            
+
             $dateRange = $startDate." - ".$endDate;
             $search = $request->post('search') == 'on' ? 1 : 0;
             $userId = $request->post('user') == 'all' || empty($request->post('user'))? 0 : Crypt::decryptString($request->post('user'));
             $hotelId = $request->post('hotel') == 'all' || empty($request->post('hotel')) ? 0 : Crypt::decryptString($request->post('hotel'));
 
-            $response = $client->request('GET', env('API_URL') . '/actionHistory/room',[
+            $response = $client->request('GET', config('app.url') . '/api/actionHistory/room',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -72,34 +72,34 @@ class ActionHistoryController extends Controller
                     'hotelId' => $hotelId,
                     'search' => $search
                 ]
-            ]);        
+            ]);
             $actionHistories = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/user/admin',[
+            $response = $client->request('GET', config('app.url') . '/api/user/admin',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel',[
+            $response = $client->request('GET', config('app.url') .  '/api/hotel',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $hotels = json_decode($response->getBody()->getContents(),true);
-            
+
             return view('actionHistory.room', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'actionHistories' => $actionHistories,
                 'users' => $users,
                 'hotels' => $hotels,
                 'dateRange' => $dateRange
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -124,7 +124,7 @@ class ActionHistoryController extends Controller
             $search = $request->post('search') == 'on' ? 1 : 0;
             $userId = $request->post('user') == 'all' || empty($request->post('user'))? 0 : Crypt::decryptString($request->post('user'));
 
-            $response = $client->request('GET', env('API_URL') . '/actionHistory/transaction',[
+            $response = $client->request('GET', config('app.url') . '/api/actionHistory/transaction',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -135,33 +135,33 @@ class ActionHistoryController extends Controller
                     'userId' => $userId,
                     'search' => $search
                 ]
-            ]);        
+            ]);
             $actionHistories = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/user',[
+            $response = $client->request('GET', config('app.url') . '/api/user',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel',[
+            $response = $client->request('GET', config('app.url')  . '/api/hotel',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $hotels = json_decode($response->getBody()->getContents(),true);
-            
+
             return view('actionHistory.transaction', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'actionHistories' => $actionHistories,
                 'users' => $users,
                 'hotels' => $hotels,
                 'dateRange' => $dateRange
             ]);
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }

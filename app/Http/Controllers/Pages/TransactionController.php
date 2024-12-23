@@ -31,10 +31,10 @@ class TransactionController extends Controller
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
-            
+
             $dateRange = $startDate." - ".$endDate;
 
-            $response = $client->request('GET', env('API_URL') . '/transaction',[
+            $response = $client->request('GET', config('app.url') . '/api/transaction',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -45,19 +45,19 @@ class TransactionController extends Controller
                     'startDate' => $startDate,
                     'endDate' => $endDate
                 ],
-            ]);           
-            
+            ]);
+
             $transactions = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/user/list/3',[
+            $response = $client->request('GET', config('app.url') .'/api/user/list/3',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel',[
+            $response = $client->request('GET', config('app.url') . '/api/hotel',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -65,24 +65,24 @@ class TransactionController extends Controller
             ]);
             $hotels = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/travelPackage',[
+            $response = $client->request('GET', config('app.url') . '/api/travelPackage',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $travelPackages = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/transactionStatus',[
+            $response = $client->request('GET', config('app.url')  . '/api/transactionStatus',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
-            
+
             return view('transaction.'.$type.'.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'transactions' => $transactions,
                 'users'=> $users,
                 'hotels'=> $hotels,
@@ -91,14 +91,14 @@ class TransactionController extends Controller
                 'transactionStatuses' => $transactionStatuses
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function create($type)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -107,7 +107,7 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/hotel',[
@@ -123,7 +123,7 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
 
             $currencies = [
@@ -136,7 +136,7 @@ class TransactionController extends Controller
             ];
 
             return view('transaction.'.$type.'.create', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'users'=> $users,
                 'hotels'=> $hotels,
                 'transactionStatuses' => $transactionStatuses,
@@ -152,13 +152,13 @@ class TransactionController extends Controller
 
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
     public function store(Request $request, $type)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -215,17 +215,17 @@ class TransactionController extends Controller
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
     public function show($type, $id)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -238,7 +238,7 @@ class TransactionController extends Controller
                 'json' => [
                     'type' => $type
                 ]
-            ]);           
+            ]);
             $transaction = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/user/list/3',[
@@ -246,7 +246,7 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $users = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/hotel',[
@@ -262,7 +262,7 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $travelPackages = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/transactionStatus',[
@@ -270,7 +270,7 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/customer/profile/' .$transaction['transaction']['userId'] ,[
@@ -278,8 +278,8 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);   
-                   
+            ]);
+
             $profile = json_decode($response->getBody()->getContents(),true);
 
             $currencies = [
@@ -292,7 +292,7 @@ class TransactionController extends Controller
             ];
 
             return view('transaction.'.$type.'.edit', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'transaction' => $transaction['transaction'],
                 'minimum' => $transaction['minimum'],
                 'masayaPoints' => $transaction['masayaPoints'],
@@ -313,8 +313,8 @@ class TransactionController extends Controller
 
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -323,7 +323,7 @@ class TransactionController extends Controller
         try {
             if($request->post('paymentMethod') != 'Masaya Points'){
                 $currency = $request->post('currency') == 'EP' ? 'PHP' : $request->post('currency');
-                
+
                 $masayaPoints = $masayaServices->convertToUsd($currency, $request->post('amountPaid'));
                 return $masayaPoints;
             }
@@ -331,7 +331,7 @@ class TransactionController extends Controller
         catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
-        
+
     }
 
     public function update(Request $request, $type, $id)
@@ -372,17 +372,17 @@ class TransactionController extends Controller
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
     public function delete($type, $id)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -392,16 +392,16 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);           
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -420,27 +420,27 @@ class TransactionController extends Controller
                 'json' => [
                     'reasonForCancellation' => $request->post('reasonForCancellation'),
                 ]
-            ]);           
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function getHotelRooms($id)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $year = date('Y');
-            
+
             $response = $client->request('GET', env('API_URL') . '/transaction/getHotelRooms/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
@@ -450,12 +450,12 @@ class TransactionController extends Controller
                     'startDate' => date('Y-m-d'),
                     'endDate'=> $year.'-12-31'
                 ]
-            ]);           
+            ]);
             $rooms = json_decode($response->getBody()->getContents(),true);
             return $rooms['rooms'];
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -470,11 +470,11 @@ class TransactionController extends Controller
                 ], 'json' => [
                     'currency' => $request->post('currency')
                 ]
-            ]);   
+            ]);
             $dates = json_decode($response->getBody()->getContents(),true);
             return $dates;
-        }  catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        }  catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -487,29 +487,29 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);   
-                   
+            ]);
+
             $profile = json_decode($response->getBody()->getContents(),true);
             return !empty($profile['profile']['masaya_points']) ? $profile['profile']['masaya_points'][0]['masayaPoints'] : 0;
 
-        }  catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        }  catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function getHotelBookings($id)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            
+
             $response = $client->request('GET', env('API_URL') . '/transaction/getHotelBookingsForToday/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);           
+            ]);
             $bookings = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/transaction/getFutureHotelBookings/'.$id,[
@@ -517,7 +517,7 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);           
+            ]);
             $futureBookings = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/transaction/getPastHotelBookings/'.$id,[
@@ -525,7 +525,7 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);           
+            ]);
             $pastBookings = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/hotel/'.$id,[
@@ -533,47 +533,47 @@ class TransactionController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
             return view('bookings.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'bookings' => $bookings['bookings'],
-                'dates' => $bookings['dates'], 
+                'dates' => $bookings['dates'],
                 'hotelSubCategory' => true,
                 'hotel' => $hotel['hotel'],
                 'futureBookings' => $futureBookings['bookings'],
-                'futureDates' => $futureBookings['dates'], 
+                'futureDates' => $futureBookings['dates'],
                 'pastBookings' => $pastBookings['bookings'],
-                'pastDates' => $pastBookings['dates'], 
+                'pastDates' => $pastBookings['dates'],
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function updateBooking($id)
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            
+
             $response = $client->request('POST', env('API_URL') . '/transaction/updateBooking/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);           
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -583,9 +583,9 @@ class TransactionController extends Controller
             $masayaServices = new MasayaServices();
             Session::put('currency', $request->post('currency'));
             return $masayaServices->convertValue($request->post('amount'));
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
-    
+
 }
