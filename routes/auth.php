@@ -20,7 +20,7 @@ Route::middleware('guest')->group(function () {
 
     // Route::get('adminLogin', [AuthenticatedSessionController::class, 'create'])
     //             ->name('adminLogin');
-    
+
     // Route::post('adminLogin', [LoginController::class, 'login'])
     //             ->name('adminLogin');
 
@@ -36,7 +36,7 @@ Route::middleware('guest')->group(function () {
                 ->name('password.reset');
 
     Route::get('customer/reset-password/{token}', [NewPasswordController::class, 'customerCreate'])
-                ->name('password.reset');
+                ->name('customer.password.reset');
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
                 ->name('password.update');
@@ -55,10 +55,10 @@ Route::middleware('guest')->group(function () {
                 ->name('customer.password.set');
 
     Route::get('me/forgot-password', [PasswordResetLinkController::class, 'createCustomer'])
-                ->name('password.request');
+                ->name('forgot.password.request');
 
     Route::post('me/forgot-password', [PasswordResetLinkController::class, 'storeCustomer'])
-                ->name('password.email');
+                ->name('forgot-password.email');
 
 });
 
@@ -79,9 +79,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
 
-    Route::get('logout', [AuthenticatedSessionController::class, 'destroy'])
-                ->name('logout');
-    
+//    Route::get('logout', [AuthenticatedSessionController::class, 'destroy'])
+//                ->name('logout');
+
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
                 ->name('logout');
 });

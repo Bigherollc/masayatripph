@@ -134,7 +134,7 @@ Route::get('/translate', 'CustomerPages\HomePageController@translate')->name('tr
 | Auth and General
 |--------------------------------------------------------------------------
 */
-Route::post('/me/register', 'CustomerPages\AuthController@register')->name('register');
+Route::post('/me/register', 'CustomerPages\AuthController@register')->name('customer.register');
 Route::post('/me/login', 'CustomerPages\AuthController@login')->name('login');
 Route::get('/language/{lang}', 'CustomerPages\HomePageController@language');
 Route::post('/set-language', 'CustomerPages\HomePageController@setLanguage')->name('setLanguage');
@@ -185,7 +185,7 @@ Route::group(['middleware' => 'auth'], function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Tours 
+    | Tours
     |--------------------------------------------------------------------------
     */
     Route::post('/tourCheckout/{id}', 'CustomerPages\TourController@tourCheckout')->name('tourCheckout');
@@ -197,7 +197,7 @@ Route::group(['middleware' => 'auth'], function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Voucher Payment 
+    | Voucher Payment
     |--------------------------------------------------------------------------
     */
     Route::prefix('voucherPayment/{voucherCategory}')->group(function(){
@@ -206,26 +206,26 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/paymaya/success/{refNo}/{id}', 'CustomerPages\VoucherPaymentController@payWithMayaSuccess')->name('payWithMayaSuccess');
 
         // masaya points
-        Route::get('/sendOtp/{id}', 'CustomerPages\VoucherPaymentController@sendOtpMasayaPoints')->name('payWithMasayaPoints');
-        Route::get('/otp/{id}', 'CustomerPages\VoucherPaymentController@paymentOtp')->name('paymentOtp');
+        Route::get('/sendOtp/{id}', 'CustomerPages\VoucherPaymentController@sendOtpMasayaPoints')->name('sendOtpMasayaPoints');
+        Route::get('/otp/{id}', 'CustomerPages\VoucherPaymentController@paymentOtp')->name('voucher.paymentOtp');
         Route::post('/otpLogin/{id}', 'CustomerPages\VoucherPaymentController@paymentOtpLogin')->name('tourPaymentOtpLogin');
-        Route::get('/confirm/{id}', 'CustomerPages\VoucherPaymentController@confirmMasayaPointsPayment')->name('confirmMasayaPointsPayment');
+        Route::get('/confirm/{id}', 'CustomerPages\VoucherPaymentController@confirmMasayaPointsPayment')->name('voucher.confirmMasayaPointsPayment');
         Route::post('/savePayment/{id}', 'CustomerPages\VoucherPaymentController@savePayment')->name('savePayment');
 
         // epic points
-        Route::get('/epicPoints/{id}', 'CustomerPages\VoucherPaymentController@payWithEpicPoints')->name('payWithEpicPoints');
-        Route::post('/epicPoints/{id}', 'CustomerPages\VoucherPaymentController@confirmEpicPoints')->name('confirmEpicPayment');
-        Route::get('/epicPoints/otp/{id}', 'CustomerPages\VoucherPaymentController@epicPointsOtp')->name('epicPointsOtp');
-        Route::post('/epicPoints/verify/otp/{id}', 'CustomerPages\VoucherPaymentController@confirmEpicOtp')->name('confirmEpicOtp');
+        Route::get('/epicPoints/{id}', 'CustomerPages\VoucherPaymentController@payWithEpicPoints')->name('voucher.payWithEpicPoints');
+        Route::post('/epicPoints/{id}', 'CustomerPages\VoucherPaymentController@confirmEpicPoints')->name('voucher.confirmEpicPayment');
+        Route::get('/epicPoints/otp/{id}', 'CustomerPages\VoucherPaymentController@epicPointsOtp')->name('voucher.epicPointsOtp');
+        Route::post('/epicPoints/verify/otp/{id}', 'CustomerPages\VoucherPaymentController@confirmEpicOtp')->name('voucher.confirmEpicOtp');
     });
 
-    
+
     /*
     |--------------------------------------------------------------------------
     | Pay with Masaya Points
     |--------------------------------------------------------------------------
     */
-    
+
     Route::get('/payment/masayaPoints/{id}', 'CustomerPages\BookingController@payWithMasayaPoints')->name('payWithMasayaPoints');
     Route::post('/payment/masayaPoints/confirm/{id}', 'CustomerPages\BookingController@confirmMasayaPointsPayment')->name('confirmMasayaPointsPayment');
     Route::get('/payment/masayaPoints/sendOtp/{id}', 'CustomerPages\BookingController@payWithMasayaPointsSendOtp')->name('payWithMasayaPointsSendOtp');
@@ -242,7 +242,7 @@ Route::group(['middleware' => 'auth'], function () {
     |--------------------------------------------------------------------------
     */
     Route::post('/payment/gateway/confirm/{id}', 'CustomerPages\BookingController@confirmBankPayment')->name('confirmBankPayment');
-    
+
     /*
     |--------------------------------------------------------------------------
     | Pay with Epic Points
@@ -252,7 +252,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('/payment/epicPoints/confirm/{id}', 'CustomerPages\BookingController@confirmEpicPoints')->name('confirmEpicPayment');
     Route::get('/payment/epicPoints/confirm/otp/{id}', 'CustomerPages\BookingController@epicPointsOtp')->name('epicPointsOtp');
     Route::post('/payment/epicPoints/confirm/otp/{id}', 'CustomerPages\BookingController@confirmEpicOtp')->name('confirmEpicOtp');
-    
+
 
     /*
     |--------------------------------------------------------------------------
@@ -492,7 +492,7 @@ Route::group(['middleware' => 'auth'], function () {
             // availability
             Route::post('/availability/store/{hotelId}', 'Pages\RoomController@storeAvailability');
             Route::post('/availability/update/{hotelId}', 'Pages\RoomController@updateAvailability')->name('rooms.update.availability');
-            
+
             Route::post('/close/update/{hotelId}', 'Pages\RoomController@updateCloseOut')->name('rooms.update.close');
 
             // masaya points
@@ -575,10 +575,10 @@ Route::group(['middleware' => 'auth'], function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('voucherCategory')->group(function() {
-        Route::get('/', 'Pages\VoucherCategoryController@index'); 
-        Route::get('/create', 'Pages\VoucherCategoryController@create'); 
+        Route::get('/', 'Pages\VoucherCategoryController@index');
+        Route::get('/create', 'Pages\VoucherCategoryController@create');
         Route::post('/store', 'Pages\VoucherCategoryController@store');
-        Route::get('/edit/{id}', 'Pages\VoucherCategoryController@edit'); 
+        Route::get('/edit/{id}', 'Pages\VoucherCategoryController@edit');
         Route::post('/update/{id}', 'Pages\VoucherCategoryController@update');
         Route::get('/activate/{id}', 'Pages\VoucherCategoryController@activate');
         Route::get('/deactivate/{id}', 'Pages\VoucherCategoryController@deactivate');
@@ -590,10 +590,10 @@ Route::group(['middleware' => 'auth'], function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('dining')->group(function() {
-        Route::get('/', 'Pages\DiningController@index'); 
-        Route::get('/create', 'Pages\DiningController@create'); 
-        Route::post('/store', 'Pages\DiningController@store');  
-        Route::get('/edit/{id}', 'Pages\DiningController@edit'); 
+        Route::get('/', 'Pages\DiningController@index');
+        Route::get('/create', 'Pages\DiningController@create');
+        Route::post('/store', 'Pages\DiningController@store');
+        Route::get('/edit/{id}', 'Pages\DiningController@edit');
         Route::post('/update/{id}', 'Pages\DiningController@update');
     });
 
@@ -603,8 +603,8 @@ Route::group(['middleware' => 'auth'], function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('diningTransactionDetail')->group(function() {
-        Route::get('', 'Pages\TransactionDiningDetailsController@index'); 
-        Route::get('/create', 'Pages\TransactionDiningDetailsController@create'); 
+        Route::get('', 'Pages\TransactionDiningDetailsController@index');
+        Route::get('/create', 'Pages\TransactionDiningDetailsController@create');
         Route::post('/store', 'Pages\TransactionDiningDetailsController@store');
         Route::get('/edit/{id}', 'Pages\TransactionDiningDetailsController@edit');
         Route::post('/update/{id}', 'Pages\TransactionDiningDetailsController@update');
@@ -647,7 +647,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/deactivate/{id}', 'Pages\SettingsController@deactivate');
         Route::post('/deactivateMany','Pages\SettingsController@deactivateMany');
         Route::get('/delete/{id}', 'Pages\SettingsController@delete');
-    }); 
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -655,13 +655,13 @@ Route::group(['middleware' => 'auth'], function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('transaction')->group(function () {
-        
+
         Route::get('/computeMasayaPoints', 'Pages\TransactionController@computeMasayaPoints');
         Route::get('/convertPrice', 'Pages\TransactionController@convertPrice');
         Route::get('/getRooms/{id}', 'Pages\TransactionController@getHotelRooms');
         Route::get('/getRoomDates', 'Pages\TransactionController@getRoomDates');
         Route::get('/getUserPoints/{id}', 'Pages\TransactionController@getUserPoints');
-        
+
         Route::prefix('/transportation')->group(function () {
             Route::get('/', [TransportationTransactionController::class, 'index']);
             Route::get('/create', [TransportationTransactionController::class, 'create']);
@@ -683,7 +683,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('/delete/{id}', 'Pages\TransactionController@delete');
             Route::get('/cancel/{id}', 'Pages\TransactionController@cancel');
         });
-        
+
     });
 
     /*
@@ -912,7 +912,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/update/{id}', [VisaFrequentlyAskedQuestionController::class, 'update']);
         Route::get('/activate/{id}', [VisaFrequentlyAskedQuestionController::class, 'activate']);
         Route::get('/deactivate/{id}', [VisaFrequentlyAskedQuestionController::class, 'deactivate']);
-    }); 
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -970,7 +970,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/update/{id}', 'Pages\VoucherExclusionController@update');
     });
 
-    
+
     /*
     |--------------------------------------------------------------------------
     | Travel Package Routes
@@ -1008,7 +1008,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/unapprove/{id}', 'Pages\VoucherUserReviewController@unapprove');
         Route::get('/{type}', 'Pages\VoucherUserReviewController@index');
     });
-    
+
     /*
     |--------------------------------------------------------------------------
     | Voucher Routes
@@ -1023,29 +1023,29 @@ Route::group(['middleware' => 'auth'], function () {
         return view('visa.index',[
             'pageType' => 'withHeader',
         ]);
-    }); 
+    });
     Route::get('/visa/create', function(){
         return view('visa.create',[
             'pageType' => 'withHeader',
         ]);
-    }); 
+    });
     Route::get('/visa/edit', function(){
         return view('visa.edit',[
             'pageType' => 'withHeader',
         ]);
-    }); 
+    });
 
     // Visa Transaction Detail
     Route::get('/visaTransactionDetail', function(){
         return view('visa.transactionDetail.index',[
             'pageType' => 'withHeader',
         ]);
-    }); 
+    });
     Route::get('/visaTransactionDetail/create', function(){
         return view('visa.transactionDetail.create',[
             'pageType' => 'withHeader',
         ]);
-    }); 
+    });
     Route::get('/visaTransactionDetail/edit', function(){
         return view('visa.transactionDetail.edit',[
             'pageType' => 'withHeader',
