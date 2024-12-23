@@ -172,7 +172,9 @@
                                         <tbody>
                                             @foreach ($transactions['transactions'] as $transaction)
                                             @php
-                                                $count = count($transaction['transaction_deal'][0]['transaction_hotel_detail']);
+                                            if ($transaction['transaction_deal'] && count($transaction['transaction_deal'])){
+                                              $count = count($transaction['transaction_deal'][0]['transaction_hotel_detail']);
+                                            }
                                             @endphp
                                                 <tr>
                                                     <td>{{ $transaction['id'] }}</td>
@@ -192,7 +194,7 @@
                                                             {{$transaction['transaction_status']['transactionStatus']}}
                                                         @endif
                                                     </td>
-                                                    
+
                                                     @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)
                                                     <td>
                                                         @if (Auth::user()->userPermission[0]->transactionUpdate == 1)
@@ -200,7 +202,7 @@
                                                             <a href="/transaction/room/view/{{ Crypt::encryptString($transaction['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
                                                         </div>
                                                         @endif
-                                                        
+
                                                         {{-- @if (Auth::user()->userPermission[0]->transactionDelete == 1)
                                                         <div class="btn-group" role="group">
                                                             <a href="#" data-toggle="modal" data-target="#deleteModal{{ $transaction['id'] }}" ype="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete"></i></a>
@@ -273,7 +275,7 @@
                                                                 {{$transaction['transaction_status']['transactionStatus']}}
                                                             @endif
                                                         </td>
-                                                        
+
                                                         @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)
                                                         <td>
                                                             @if (Auth::user()->userPermission[0]->transactionUpdate == 1)
@@ -307,7 +309,7 @@
 
 @section('customPageJS')
     {{-- Required datatable js --}}
-    
+
     <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 
@@ -339,7 +341,7 @@
             var table = $('#hotelTable').DataTable({
                 dom: 'Bfrtip',
                 buttons: ['csv', 'excel', 'pdf']
-                    
+
             });
         });
 
@@ -353,7 +355,7 @@
             var table = $('#paidHotelTable').DataTable({
                 dom: 'Bfrtip',
                 buttons: ['csv', 'excel', 'pdf']
-                    
+
             });
         });
 
@@ -372,7 +374,7 @@
                     $('#roomId').append(str)
                 }
             });
-        }) 
+        })
         $('input[name="dates"]').daterangepicker();
 
         $('#filterBy').on('change', function(){
