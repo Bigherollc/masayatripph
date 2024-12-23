@@ -172,17 +172,17 @@
                                         <tbody>
                                             @foreach ($transactions['transactions'] as $transaction)
                                             @php
-                                                $count = is_array($transaction['transaction_deal']) ?  count($transaction['transaction_deal'][0]['transaction_hotel_detail']) : 0;
+                                                $count = count($transaction['transaction_deal']) ?  count($transaction['transaction_deal'][0]['transaction_hotel_detail']) : 0;
                                             @endphp
                                                 <tr>
                                                     <td>{{ $transaction['id'] }}</td>
                                                     <td>{{ $transaction['transactionNumber'] }}</td>
-                                                    <td>{{  is_array($transaction['transaction_deal']) ? $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName'] : '' }}</td>
+                                                    <td>{{  count($transaction['transaction_deal']) ? $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName'] : '' }}</td>
                                                     <td>{{ !empty($transaction['guest_information']) ? $transaction['guest_information'][0]['firstName'].' '.$transaction['guest_information'][0]['lastName'] : 'N/A'}}</td>
-                                                    <td>{{  is_array($transaction['transaction_deal']) ?  date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkIn'])) : ''}}</td>
-                                                    <td>{{  is_array($transaction['transaction_deal']) ?  date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut'])) : ''}}</td>
-                                                    <td>{{  is_array($transaction['transaction_deal']) ?  $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName'] : '' }}</td>
-                                                    <td>{{  is_array($transaction['transaction_deal']) ?  $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['type'] : '' }}</td>
+                                                    <td>{{  count($transaction['transaction_deal']) ?  date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkIn'])) : ''}}</td>
+                                                    <td>{{  count($transaction['transaction_deal']) ?  date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut'])) : ''}}</td>
+                                                    <td>{{  count($transaction['transaction_deal']) ?  $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName'] : '' }}</td>
+                                                    <td>{{  count($transaction['transaction_deal']) ?  $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['type'] : '' }}</td>
                                                     <td>{{ $transaction['paymentMethod'] }}</td>
                                                     <td>{{ $transaction['currency'] }} {{ number_format($transaction['amountPaid']) }}</td>
                                                     <td>{{ $transaction['orderDate'] != null ? date('M d, Y', strtotime($transaction['orderDate'])) : '--' }}</td>
