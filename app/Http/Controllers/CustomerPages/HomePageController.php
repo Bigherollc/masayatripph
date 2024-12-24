@@ -50,7 +50,7 @@ class HomePageController extends Controller
         try
         {
             $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', env('API_URL') . '/public/country' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/country' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -58,7 +58,7 @@ class HomePageController extends Controller
             ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/public/rooms' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/rooms' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -67,7 +67,7 @@ class HomePageController extends Controller
 
             $rooms = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/public/banners' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/banners' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -79,7 +79,7 @@ class HomePageController extends Controller
 
             $banners = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/public/getAllFeaturedHotels' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/getAllFeaturedHotels' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -88,7 +88,7 @@ class HomePageController extends Controller
 
             $featuredHotels = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/public/getCountryStatistics' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/getCountryStatistics' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
