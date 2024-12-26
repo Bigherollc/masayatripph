@@ -39,9 +39,8 @@ class HotelController extends Controller
         try {
             $hotels = Hotel::with('contactPerson.hotel')->with('hotelFacility.facility')->get();
 
-            return response()->json(['message' => 'success', 'hotels' => $hotels],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -50,25 +49,23 @@ class HotelController extends Controller
     {
         try {
             $hotels = Hotel::with('contactPerson.hotel')->with('propertyType')->with('hotelFacility.facility');
-            if($id != null)
-            {
+            if ($id != null) {
                 $hotels = $hotels->where('propertyTypeId', $id);
             }
 
             $hotels = $hotels->get();
 
-            return response()->json(['message' => 'success', 'hotels' => $hotels],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function storeHotel(HotelRequest $request,
-                                HotelServices $hotelServices,
-                                HotelContactPersonRequest $hotelContactPersonRequest,
-                                CancellationPolicyRequest $cancellationPolicyRequest,
-                                TermsAndConditionsRequest $termsAndConditionsRequest)
+    public function storeHotel(HotelRequest              $request,
+                               HotelServices             $hotelServices,
+                               HotelContactPersonRequest $hotelContactPersonRequest,
+                               CancellationPolicyRequest $cancellationPolicyRequest,
+                               TermsAndConditionsRequest $termsAndConditionsRequest)
     {
         try {
             DB::beginTransaction();
@@ -87,17 +84,16 @@ class HotelController extends Controller
                 'description' => $request->post('description'),
                 'status' => 1,
                 'latitude' => $request->post('latitude'),
-                'longitude' =>  $request->post('longitude'),
+                'longitude' => $request->post('longitude'),
                 'checkIn' => $request->post('checkIn'),
-                'checkOut' =>  $request->post('checkOut'),
+                'checkOut' => $request->post('checkOut'),
             ]);
             $hotel->save();
 
-            for($i = 0; $i < count($request->post('imagePath')); $i++)
-            {
+            for ($i = 0; $i < count($request->post('imagePath')); $i++) {
                 $isPrimary = $request->post('primaryImageIndex') == $i ? 1 : 0;
                 $hotelImage = new HotelImage([
-                    'hotelId' =>  $hotel->id,
+                    'hotelId' => $hotel->id,
                     'imagePath' => $request->post('imagePath')[$i],
                     'isPrimary' => $isPrimary,
                 ]);
@@ -105,10 +101,8 @@ class HotelController extends Controller
                 $hotelImage->save();
             }
 
-            if(!empty($request->post('hotelFacility')))
-            {
-                for($j = 0; $j < count($request->post('hotelFacility')); $j++)
-                {
+            if (!empty($request->post('hotelFacility'))) {
+                for ($j = 0; $j < count($request->post('hotelFacility')); $j++) {
                     $hotelFacility = new HotelFacility([
                         'hotelId' => $hotel->id,
                         'facilityId' => $request->post('hotelFacility')[$j]
@@ -118,10 +112,8 @@ class HotelController extends Controller
                 }
             }
 
-            if(!empty($request->post('isHighlight')))
-            {
-                for($k = 0; $k < count($request->post('isHighlight')); $k++)
-                {
+            if (!empty($request->post('isHighlight'))) {
+                for ($k = 0; $k < count($request->post('isHighlight')); $k++) {
                     $highlight = HotelFacility::where('facilityId', $request->post('isHighlight')[$k])->where('hotelId', $hotel->id)->first();
                     $highlight->isHighlight = 1;
                     $highlight->save();
@@ -132,18 +124,15 @@ class HotelController extends Controller
             $cancellationPolicy = $hotelServices->saveCancellationPolicy($cancellationPolicyRequest, $hotel->id);
             $termsAndConditions = $hotelServices->saveTermsAndConditions($termsAndConditionsRequest, $hotel->id);
 
-            if($hotelContactPerson != 'OK')
-            {
+            if ($hotelContactPerson != 'OK') {
                 return $hotelContactPerson;
             }
 
-            if($cancellationPolicy != 'OK')
-            {
+            if ($cancellationPolicy != 'OK') {
                 return $cancellationPolicy;
             }
 
-            if($termsAndConditions != 'OK')
-            {
+            if ($termsAndConditions != 'OK') {
                 return $termsAndConditions;
             }
 
@@ -155,9 +144,8 @@ class HotelController extends Controller
 
             DB::commit();
 
-            return response()->json(['message' => 'Hotel Created!', 'id' => $hotel->id],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Created!', 'id' => $hotel->id], 200);
+        } catch (\Exception $e) {
             DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -166,20 +154,19 @@ class HotelController extends Controller
     public function fetchHotel($id)
     {
         try {
-            $hotel = Hotel::with('contactPerson')->with('contactPerson.user.hotelUser', function($query) use ($id){
-                            $query->where('hotelId', $id);
-                        })
-                        ->with('propertyType')
-                        ->with('hotelImage')
-                        ->with('hotelFacility.facility')
-                        ->with('cancellation')
-                        ->with('termsAndConditions')
-                        ->where('id', $id)
-                        ->first();
+            $hotel = Hotel::with('contactPerson')->with('contactPerson.user.hotelUser', function ($query) use ($id) {
+                $query->where('hotelId', $id);
+            })
+                ->with('propertyType')
+                ->with('hotelImage')
+                ->with('hotelFacility.facility')
+                ->with('cancellation')
+                ->with('termsAndConditions')
+                ->where('id', $id)
+                ->first();
 
-            return response()->json(['message' => 'success', 'hotel' => $hotel],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotel' => $hotel], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -209,10 +196,8 @@ class HotelController extends Controller
             $hotel->checkOut = $request->post('checkOut');
             $hotel->save();
 
-            if($request->post('newImageUpload'))
-            {
-                for($i = 0; $i < count($request->post('imagePath')); $i++)
-                {
+            if ($request->post('newImageUpload')) {
+                for ($i = 0; $i < count($request->post('imagePath')); $i++) {
                     $hotelImage = new HotelImage([
                         'hotelId' => $id,
                         'imagePath' => $request->post('imagePath')[$i],
@@ -225,14 +210,10 @@ class HotelController extends Controller
 
             $hotelImages = HotelImage::where('hotelId', $id)->get();
             $ctr = 0;
-            foreach($hotelImages as $image)
-            {
-                if($request->post('toDelete')[$ctr] == 1)
-                {
+            foreach ($hotelImages as $image) {
+                if ($request->post('toDelete')[$ctr] == 1) {
                     $this->deleteImage($image->id);
-                }
-                else
-                {
+                } else {
                     $isPrimary = $request->post('primaryImageIndex') == $ctr ? 1 : 0;
                     $image->isPrimary = $isPrimary;
                     $image->save();
@@ -241,10 +222,8 @@ class HotelController extends Controller
             }
 
             HotelFacility::where('hotelId', $id)->delete();
-            if(!empty($request->post('hotelFacility')))
-            {
-                for($j = 0; $j < count($request->post('hotelFacility')); $j++)
-                {
+            if (!empty($request->post('hotelFacility'))) {
+                for ($j = 0; $j < count($request->post('hotelFacility')); $j++) {
                     $hotelFacility = new HotelFacility([
                         'hotelId' => $hotel->id,
                         'facilityId' => $request->post('hotelFacility')[$j]
@@ -254,10 +233,8 @@ class HotelController extends Controller
                 }
             }
 
-            if(!empty($request->post('isHighlight')))
-            {
-                for($k = 0; $k < count($request->post('isHighlight')); $k++)
-                {
+            if (!empty($request->post('isHighlight'))) {
+                for ($k = 0; $k < count($request->post('isHighlight')); $k++) {
                     $highlight = HotelFacility::where('facilityId', $request->post('isHighlight')[$k])->where('hotelId', $hotel->id)->first();
                     $highlight->isHighlight = 1;
                     $highlight->save();
@@ -268,18 +245,15 @@ class HotelController extends Controller
             $cancellationPolicy = $hotelServices->saveCancellationPolicy($cancellationPolicyRequest, $hotel->id);
             $termsAndConditions = $hotelServices->saveTermsAndConditions($termsAndConditionsRequest, $hotel->id);
 
-            if($hotelContactPerson != 'OK')
-            {
+            if ($hotelContactPerson != 'OK') {
                 return $hotelContactPerson;
             }
 
-            if($cancellationPolicy != 'OK')
-            {
+            if ($cancellationPolicy != 'OK') {
                 return $cancellationPolicy;
             }
 
-            if($termsAndConditions != 'OK')
-            {
+            if ($termsAndConditions != 'OK') {
                 return $termsAndConditions;
             }
 
@@ -290,9 +264,8 @@ class HotelController extends Controller
             ]);
 
             DB::commit();
-            return response()->json(['message' => 'Hotel Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Updated!'], 200);
+        } catch (\Exception $e) {
             DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -323,9 +296,8 @@ class HotelController extends Controller
 
             $hotel->delete();
 
-            return response()->json(['message' => 'Hotel Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -343,9 +315,8 @@ class HotelController extends Controller
                 'description' => "Deactivated " . $hotel->hotelName . " in Hotels",
             ]);
 
-            return response()->json(['message' => 'Hotel Deactivated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Deactivated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -363,9 +334,8 @@ class HotelController extends Controller
                 'description' => "Activated " . $hotel->hotelName . " in Hotels",
             ]);
 
-            return response()->json(['message' => 'Hotel Activated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Activated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -374,9 +344,8 @@ class HotelController extends Controller
     {
         try {
             $hotelName = Hotel::where('id', Auth::user()->userRole[0]->hotelId)->first()->hotelName;
-            return response()->json(['message' => 'success', 'hotelName' => $hotelName],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotelName' => $hotelName], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -385,8 +354,8 @@ class HotelController extends Controller
     {
         try {
             $hotelTotalCount = Hotel::count();
-            $hotelNewCount = Hotel::where('created_at','>=',date('Y-m-d 00:00:00'))
-                ->where('created_at','<=',date('Y-m-d 23:59:59'))->count();
+            $hotelNewCount = Hotel::where('created_at', '>=', date('Y-m-d 00:00:00'))
+                ->where('created_at', '<=', date('Y-m-d 23:59:59'))->count();
 
             $hotelMonthlyTotalCount = [];
             $hotelMonthlyNewCount = [];
@@ -394,11 +363,11 @@ class HotelController extends Controller
             $currentMonth = date('n');
             $months = [];
 
-            for($i = 1; $i<=$currentMonth; $i++) {
+            for ($i = 1; $i <= $currentMonth; $i++) {
                 $indexPadded = sprintf("%02d", $i);
-                $hotelMonthlyNewCount[$i-1] = Hotel::whereYear('created_at',date('Y'))->whereMonth('created_at',$indexPadded)->count();
-                $hotelMonthlyTotalCount[$i-1] = Hotel::where('created_at','<=',date('Y-' .$indexPadded. '-t'))->count();
-                $months[$i-1] = date("M", mktime(0, 0, 0, $indexPadded, 10));;
+                $hotelMonthlyNewCount[$i - 1] = Hotel::whereYear('created_at', date('Y'))->whereMonth('created_at', $indexPadded)->count();
+                $hotelMonthlyTotalCount[$i - 1] = Hotel::where('created_at', '<=', date('Y-' . $indexPadded . '-t'))->count();
+                $months[$i - 1] = date("M", mktime(0, 0, 0, $indexPadded, 10));;
             }
 
             return response()->json([
@@ -409,9 +378,8 @@ class HotelController extends Controller
                 'hotelMonthlyNewCount' => $hotelMonthlyNewCount,
                 'months' => $months,
 
-            ],200);
-        }
-        catch (\Exception $e) {
+            ], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -421,9 +389,8 @@ class HotelController extends Controller
         try {
             $hotel = Hotel::where('hotelName', $request->post('hotelName'))->first();
 
-            return response()->json(['id' => $hotel->id],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['id' => $hotel->id], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -432,16 +399,13 @@ class HotelController extends Controller
     {
         try {
 
-            if(!empty($request->post('destination')) || !empty($request->post('dates'))) // from search
+            if (!empty($request->post('destination')) || !empty($request->post('dates'))) // from search
             {
-                if(strpos($request->post('dates'), 'to'))
-                {
+                if (strpos($request->post('dates'), 'to')) {
                     $dates = explode('to', $request->post('dates'));
                     $startDate = date('Y-m-d', strtotime($dates[0]));
                     $endDate = date('Y-m-d', strtotime($dates[1]));
-                }
-                else
-                {
+                } else {
                     $startDate = date('Y-m-d', strtotime($request->post('dates')));
                     $endDate = date('Y-m-d', strtotime($request->post('dates')));
                 }
@@ -450,100 +414,107 @@ class HotelController extends Controller
                 $noOfRooms = 1;
 
                 $destination = $request->post('destination');
-                $query = Hotel::whereHas('room.ratePlan')->whereHas('room', function($q) use($startDate, $endDate) {
-                                    $q->where('status', 1)
-                                    ->where('date', '>=', $startDate)
-                                    ->where('date', '<=', $endDate)
-                                    ->where('availability', '>', 0)
-                                    ->where('sellingPrice', '>', 0)
-                                    ->where('masayaPoints', '>', 0)
-                                    ->whereHas('ratePlan', function($subQuery){
-                                        $subQuery->where('status', 1);
-                                    })
-                                    ->whereHas('roomType', function($subQuery){
-                                        $subQuery->where('status', 1);
-                                    });
-                                })->whereHas('roomType')
-                                ->where('contractExpiration', '>=', date('Y-m-d'))
-                                ->where('status', 1)
-                                ->with(['room' => function($q) use ($startDate, $endDate) {
-                                    $q->where('date', '>=', $startDate)
-                                        ->where('date', '<=', $endDate)
-                                        ->where('status', 1)
-                                        ->where('availability', '>', 0)
-                                        ->where('masayaPoints', '>', 0)
-                                        ->whereHas('ratePlan', function($subQuery){
-                                            $subQuery->where('status', 1);
-                                        })
-                                        ->whereHas('roomType', function($subQuery){
-                                            $subQuery->where('status', 1);
-                                        })
-                                        ->where('sellingPrice', '>', 0)
-                                        ->select('hotelId', DB::raw('MIN(masayaPoints) as masayaPoints'), DB::raw('MIN(sellingPrice) as minPrice'))
-                                        ->groupBy('hotelId'); // Group by hotelId to get one price per hotel
-                                }])->with('hotelImage', function($q){
-                                    $q->where('isPrimary', 1);
-                                });
+                $query = Hotel::whereHas('room.ratePlan')->whereHas('room', function ($q) use ($startDate, $endDate) {
+                    $q->where('status', 1)
+                        ->where('date', '>=', $startDate)
+                        ->where('date', '<=', $endDate)
+                        ->where('availability', '>', 0)
+                        ->where('sellingPrice', '>', 0)
+                        ->where('masayaPoints', '>', 0)
+                        ->whereHas('ratePlan', function ($subQuery) {
+                            $subQuery->where('status', 1);
+                        })
+                        ->whereHas('roomType', function ($subQuery) {
+                            $subQuery->where('status', 1);
+                        });
+                })
+                    ->whereHas('roomType')
+                    ->where('contractExpiration', '>=', date('Y-m-d'))
+                    ->where('status', 1)
+                    ->with(['room' => function ($q) use ($startDate, $endDate) {
+                        $q->where('date', '>=', $startDate)
+                            ->where('date', '<=', $endDate)
+                            ->where('status', 1)
+                            ->where('availability', '>', 0)
+                            ->where('masayaPoints', '>', 0)
+                            ->whereHas('ratePlan', function ($subQuery) {
+                                $subQuery->where('status', 1);
+                            })
+                            ->whereHas('roomType', function ($subQuery) {
+                                $subQuery->where('status', 1);
+                            })
+                            ->where('sellingPrice', '>', 0)
+                            ->select('hotelId', DB::raw('MIN(masayaPoints) as masayaPoints'), DB::raw('MIN(sellingPrice) as minPrice'))
+                            ->groupBy('hotelId'); // Group by hotelId to get one price per hotel
+                    }])->with('hotelImage', function ($q) {
+                        $q->where('isPrimary', 1);
+                    });
 
-                if(!empty($destination)){
-                    $query = $query->where(function($query) use ($destination){
-                        $query->orWhere('hotelName', 'LIKE', '%'.$destination.'%')
-                        ->orWhere('city', 'LIKE', '%'.$destination.'%')
-                        ->orWhere('country', 'LIKE', '%'.$destination.'%');
+                if (!empty($destination)) {
+                    $query = $query->where(function ($query) use ($destination) {
+                        $query->orWhere('hotelName', 'LIKE', '%' . $destination . '%')
+                            ->orWhere('city', 'LIKE', '%' . $destination . '%')
+                            ->orWhere('country', 'LIKE', '%' . $destination . '%');
                     });
                 }
-            }
-            else
-            {
+            } else {
                 $startDate = date('Y-m-d');
                 $endDate = date('Y-m-d');
                 $noOfRooms = 0;
 
-                $query = Hotel::whereHas('room.ratePlan')->whereHas('room', function($q) use($startDate) {
-                            $q->where('status', 1)
-                            ->where('date', '>=', $startDate)
+                $query = Hotel::whereHas('room.ratePlan')->whereHas('room', function ($q) use ($startDate) {
+                    $q->where('status', 1)
+                        ->where('date', '>=', $startDate)
+                        ->where('availability', '>', 0)
+                        ->where('sellingPrice', '>', 0)
+                        ->where('masayaPoints', '>', 0)
+                        ->whereHas('ratePlan', function ($subQuery) {
+                            $subQuery->where('status', 1);
+                        })
+                        ->whereHas('roomType', function ($subQuery) {
+                            $subQuery->where('status', 1);
+                        });
+                })->whereHas('roomType')
+                    ->where('status', 1)
+                    ->where('contractExpiration', '>=', date('Y-m-d'))
+                    ->with(['room' => function ($q) use ($startDate) {
+                        $q->where('date', '>=', $startDate)
+                            ->where('status', 1)
                             ->where('availability', '>', 0)
-                            ->where('sellingPrice', '>', 0)
                             ->where('masayaPoints', '>', 0)
-                            ->whereHas('ratePlan', function($subQuery){
+                            ->whereHas('ratePlan', function ($subQuery) {
                                 $subQuery->where('status', 1);
                             })
-                            ->whereHas('roomType', function($subQuery){
+                            ->whereHas('roomType', function ($subQuery) {
                                 $subQuery->where('status', 1);
-                            });
-                        })->whereHas('roomType')
-                        ->where('status', 1)
-                        ->where('contractExpiration', '>=', date('Y-m-d'))
-                        ->with(['room' => function($q) use ($startDate) {
-                            $q->where('date', '>=', $startDate)
-                                ->where('status', 1)
-                                ->where('availability', '>', 0)
-                                ->where('masayaPoints', '>', 0)
-                                ->whereHas('ratePlan', function($subQuery){
-                                    $subQuery->where('status', 1);
-                                })
-                                ->whereHas('roomType', function($subQuery){
-                                    $subQuery->where('status', 1);
-                                })
-                                ->where('sellingPrice', '>', 0)
-                                ->select('hotelId', DB::raw('MIN(masayaPoints) as masayaPoints'), DB::raw('MIN(sellingPrice) as minPrice'))
-                                ->groupBy('hotelId'); // Group by hotelId to get one price per hotel
-                        }])->with('hotelImage', function($q){
-                            $q->where('isPrimary', 1);
-                        });
+                            })
+                            ->where('sellingPrice', '>', 0)
+                            ->select('hotelId', DB::raw('MIN(masayaPoints) as masayaPoints'), DB::raw('MIN(sellingPrice) as minPrice'))
+                            ->groupBy('hotelId'); // Group by hotelId to get one price per hotel
+                    }])->with('hotelImage', function ($q) {
+                        $q->where('isPrimary', 1);
+                    });
             }
 
 
-            if($request->post('facilityIds')!=null)
-            {
-                $query = $query->whereHas('hotelFacility', function($q) use ($request) {
+            if ($request->post('facilityIds') != null) {
+                $query = $query->whereHas('hotelFacility', function ($q) use ($request) {
                     $q->whereIn('facilityId', $request->post('facilityIds'));
                 });
             }
 
-            if($request->post('propertyTypeIds')!=null)
-            {
-                $query = $query->where(function($q) use ($request) {
+            if ($request->post('rating') != null && is_array($request->post('rating'))) {
+                $ratings  = array_map('intval', $request->post('rating'));
+                if (is_array($ratings )) {
+                    $intArray = array_map('intval', $ratings);
+                    $query->whereIn('starRating', $intArray);
+                }
+            }
+
+
+
+            if ($request->post('propertyTypeIds') != null) {
+                $query = $query->where(function ($q) use ($request) {
                     $q->whereIn('propertyTypeId', $request->post('propertyTypeIds'));
                 });
             }
@@ -590,39 +561,29 @@ class HotelController extends Controller
             //     });
             // }
 
-            $facilityCount =  HotelFacility::select('facilityId', DB::raw('COUNT(id) as count'))
-                                    ->groupBy('facilityId')
-                                    ->whereHas('hotel.room.roomType')
-                                    ->whereIn('hotelId', $hotelId)->get();
+            $facilityCount = HotelFacility::select('facilityId', DB::raw('COUNT(id) as count'))
+                ->groupBy('facilityId')
+                ->whereHas('hotel.room.roomType')
+                ->whereIn('hotelId', $hotelId)->get();
 
             $propertyCount = Hotel::select('propertyTypeId', DB::raw('COUNT(id) as count'))
-                                    ->groupBy('propertyTypeId')
-                                    ->whereHas('room.roomType')
-                                    ->whereIn('id', $hotelId)
-                                    ->get();
+                ->groupBy('propertyTypeId')
+                ->whereHas('room.roomType')
+                ->whereIn('id', $hotelId)
+                ->get();
 
-            if($request->post('sortBy')!=null)
-            {
+            if ($request->post('sortBy') != null) {
                 $sort = explode('|', $request->post('sortBy'));
-                if($sort[0] == 'rating')
-                {
-                    if($sort[1]=='asc')
-                    {
+                if ($sort[0] == 'rating') {
+                    if ($sort[1] == 'asc') {
                         $query = $query->orderBy('starRating');
-                    }
-                    else
-                    {
+                    } else {
                         $query = $query->orderByDesc('starRating');
                     }
-                }
-                else
-                {
-                    if($sort[1]=='asc')
-                    {
+                } else {
+                    if ($sort[1] == 'asc') {
                         $query = $query->orderBy('minPrice');
-                    }
-                    else
-                    {
+                    } else {
                         $query = $query->orderByDesc('minPrice');
                     }
                 }
@@ -631,9 +592,8 @@ class HotelController extends Controller
             $hotelsCount = $query->get()->count();
             $hotels = $query->paginate(12);
 
-            return response()->json(['hotels' => $hotels, 'hotelId' => $hotelId, 'hotelsCount' => $hotelsCount, 'facilityCount' => $facilityCount, 'propertyCount' => $propertyCount],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['hotels' => $hotels, 'hotelId' => $hotelId, 'hotelsCount' => $hotelsCount, 'facilityCount' => $facilityCount, 'propertyCount' => $propertyCount], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -654,9 +614,8 @@ class HotelController extends Controller
                 'description' => $hotel->hotelName . " Contract Uploaded in Hotels",
             ]);
 
-            return response()->json(['message' => 'Hotel Contract Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Contract Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -665,48 +624,47 @@ class HotelController extends Controller
     {
         try {
 
-            $hotel = Hotel::with('hotelFacility.facility.category')->with('hotelFacility', function($query){
-                                $query->orderBy('isHighlight', 'DESC');
-                            })
-                            ->with('roomType.roomImage')
-                            ->with('cancellation')
-                            ->with('termsAndConditions')
-                            ->with('hotelImage', function($query){
-                                $query->orderBy('isPrimary', 'DESC');
-                            })
-                            ->where('id', $id)->first();
+            $hotel = Hotel::with('hotelFacility.facility.category')->with('hotelFacility', function ($query) {
+                $query->orderBy('isHighlight', 'DESC');
+            })
+                ->with('roomType.roomImage')
+                ->with('cancellation')
+                ->with('termsAndConditions')
+                ->with('hotelImage', function ($query) {
+                    $query->orderBy('isPrimary', 'DESC');
+                })
+                ->where('id', $id)->first();
 
             $rooms = Room::where('hotelId', $id)
-                            ->whereHas('ratePlan', function($query){
-                                $query->where('status', 1);
-                            })
-                            ->whereHas('roomType', function($query){
-                                $query->where('status', 1);
-                            })
-                            ->with('ratePlan.inclusion.amenity')
-                            ->with('discountRate')
-                            ->whereHas('roomType.roomImage')
-                            ->with('roomType.roomImage', function($query){
-                                $query->orderBy('isPrimary', 'DESC');
-                            })
-                            ->groupBy('roomTypeId', 'ratePlanId')
-                            ->select('*', DB::raw('MIN(sellingPrice) as price'), DB::raw('MIN(masayaPoints) as masayaPoints'))
-                            ->where('status', 1)
-                            // ->where('date', '>=', date('Y-m-d'))
-                            ->where('availability', '>', 0)
-                            ->where('sellingPrice', '>', 0)
-                            ->where('masayaPoints', '>', 0)
-                            ->orderBy('price');
+                ->whereHas('ratePlan', function ($query) {
+                    $query->where('status', 1);
+                })
+                ->whereHas('roomType', function ($query) {
+                    $query->where('status', 1);
+                })
+                ->with('ratePlan.inclusion.amenity')
+                ->with('discountRate')
+                ->whereHas('roomType.roomImage')
+                ->with('roomType.roomImage', function ($query) {
+                    $query->orderBy('isPrimary', 'DESC');
+                })
+                ->groupBy('roomTypeId', 'ratePlanId')
+                ->select('*', DB::raw('MIN(sellingPrice) as price'), DB::raw('MIN(masayaPoints) as masayaPoints'))
+                ->where('status', 1)
+                // ->where('date', '>=', date('Y-m-d'))
+                ->where('availability', '>', 0)
+                ->where('sellingPrice', '>', 0)
+                ->where('masayaPoints', '>', 0)
+                ->orderBy('price');
 
-            if(strpos($request->post('dates'), 'to'))
-            {
+            if (strpos($request->post('dates'), 'to')) {
                 $dates = explode('to', $request->post('dates'));
                 $startDate = date('Y-m-d', strtotime($dates[0]));
                 $endDate = date('Y-m-d', strtotime($dates[1]));
 
                 $rooms = $rooms->whereDate('date', '>=', $startDate)->whereDate('date', '<=', $endDate);
             } else {
-                if($request->post('dates') != null){
+                if ($request->post('dates') != null) {
                     $searchDate = date('Y-m-d', strtotime($request->post('dates')));
                 } else {
                     $searchDate = date('Y-m-d');
@@ -717,27 +675,22 @@ class HotelController extends Controller
             $rooms = $rooms->get();
             // $rooms = Room::whereHas('ratePlan')->groupBy('ratePlanId')->get();
 
-            $categories = FacilityCategory::whereHas('facility.hotelFacility', function($query) use ($id){
-                        $query->where('hotelId', $id);
+            $categories = FacilityCategory::whereHas('facility.hotelFacility', function ($query) use ($id) {
+                $query->where('hotelId', $id);
             })->get();
 
-            if($request->post('sortBy')!=null)
-            {
+            if ($request->post('sortBy') != null) {
                 $sort = explode('|', $request->post('sortBy'));
-                if($sort[1]=='asc')
-                {
+                if ($sort[1] == 'asc') {
                     $rooms = $rooms->sortBy('price');
-                }
-                else
-                {
+                } else {
                     $rooms = $rooms->sortByDesc('price');
                 }
 
             }
 
-            return response()->json(['message' => 'success', 'hotel' => $hotel, 'rooms' => $rooms, 'categories' => $categories],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotel' => $hotel, 'rooms' => $rooms, 'categories' => $categories], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -746,12 +699,10 @@ class HotelController extends Controller
     {
         try {
 
-            for($x=0; $x<count($request->post('id')); $x++)
-            {
+            for ($x = 0; $x < count($request->post('id')); $x++) {
                 $count = Hotel::where('isFeatured', 1)->get()->count();
                 $hotel = Hotel::find($request->post('id')[$x]);
-                if($count < 5)
-                {
+                if ($count < 5) {
                     $hotel->isFeatured = 1;
                     $hotel->save();
 
@@ -760,17 +711,14 @@ class HotelController extends Controller
                         'action' => "Feature Hotel",
                         'description' => "Featured " . $hotel->hotelName . " in Hotels",
                     ]);
-                }
-                else
-                {
+                } else {
 
-                    return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The '.$hotel->hotelName.' was not added to featured hotels.']]],200);
+                    return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The ' . $hotel->hotelName . ' was not added to featured hotels.']]], 200);
                 }
             }
 
-            return response()->json(['message' => 'Hotels Featured!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotels Featured!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -780,8 +728,7 @@ class HotelController extends Controller
         try {
             $count = Hotel::where('isFeatured', 1)->get()->count();
             $hotel = Hotel::find($id);
-            if($count < 5)
-            {
+            if ($count < 5) {
                 $hotel->isFeatured = 1;
                 $hotel->save();
 
@@ -791,16 +738,13 @@ class HotelController extends Controller
                     'description' => "Featured " . $hotel->hotelName . " in Hotels",
                 ]);
 
-                return response()->json(['message' => 'The '.$hotel->hotelName.' has been added to Featured Hotels!'],200);
-            }
-            else
-            {
+                return response()->json(['message' => 'The ' . $hotel->hotelName . ' has been added to Featured Hotels!'], 200);
+            } else {
 
-                return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The '.$hotel->hotelName.' was not added to featured hotels.']]],200);
+                return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The ' . $hotel->hotelName . ' was not added to featured hotels.']]], 200);
             }
 
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -818,9 +762,8 @@ class HotelController extends Controller
                 'description' => "Remove  sFeatured " . $hotel->hotelName . " in Hotels",
             ]);
 
-            return response()->json(['message' => 'The '.$hotel->hotelName.' has been removed from Featured Hotels!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'The ' . $hotel->hotelName . ' has been removed from Featured Hotels!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -829,34 +772,32 @@ class HotelController extends Controller
     {
         try {
             $query = Hotel::where('status', 1)->where('contractExpiration', '>', date('Y-m-d'))->where('isFeatured', 1)
-                            ->whereHas('room.ratePlan')
-                            ->whereHas('room', function($query) {
-                                $query->where('status', 1)->where('date', '>=', date('Y-m-d'))->where('availability', '>', 0);
-                            })->whereHas('roomType')
-                            ->with('hotelImage', function($query){
-                                $query->where('isPrimary', 1);
-                            });
+                ->whereHas('room.ratePlan')
+                ->whereHas('room', function ($query) {
+                    $query->where('status', 1)->where('date', '>=', date('Y-m-d'))->where('availability', '>', 0);
+                })->whereHas('roomType')
+                ->with('hotelImage', function ($query) {
+                    $query->where('isPrimary', 1);
+                });
 
             $hotelId = $query->get()->pluck('id');
             $hotels = $query->get();
-            for($x=0; $x<count($hotelId); $x++)
-            {
-                $hotels[$x]['room'] = Room::whereHas('ratePlan', function($query){
-                                                    $query->where('status', 1);
-                                                })->whereHas('roomType.roomImage')->with('roomType.roomImage', function($query){
-                                                    $query->orderBy('isPrimary', 'DESC');
-                                                })->where('hotelId', $hotelId[$x])
-                                                ->where('date', '>=', date('Y-m-d'))
-                                                ->where('availability', '>', 0)
-                                                ->where('sellingPrice', '>', 0)
-                                                ->where('masayaPoints', '>', 0)
-                                                ->where('status', 1)
-                                                ->select('*', DB::raw('MIN(sellingPrice) as minPrice'), DB::raw('MIN(masayaPoints) as minMasayaPoints'))->get();
+            for ($x = 0; $x < count($hotelId); $x++) {
+                $hotels[$x]['room'] = Room::whereHas('ratePlan', function ($query) {
+                    $query->where('status', 1);
+                })->whereHas('roomType.roomImage')->with('roomType.roomImage', function ($query) {
+                    $query->orderBy('isPrimary', 'DESC');
+                })->where('hotelId', $hotelId[$x])
+                    ->where('date', '>=', date('Y-m-d'))
+                    ->where('availability', '>', 0)
+                    ->where('sellingPrice', '>', 0)
+                    ->where('masayaPoints', '>', 0)
+                    ->where('status', 1)
+                    ->select('*', DB::raw('MIN(sellingPrice) as minPrice'), DB::raw('MIN(masayaPoints) as minMasayaPoints'))->get();
             }
 
-            return response()->json(['message' => 'success', 'hotels' => $hotels],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -865,34 +806,32 @@ class HotelController extends Controller
     {
         try {
             $query = Hotel::where('status', 1)->where('contractExpiration', '>', date('Y-m-d'))
-                            ->whereHas('room', function($query) {
-                                $query->where('status', 1)->where('date', '>=', date('Y-m-d'))->where('availability', '>=', 0);
-                            })->whereHas('roomType')
-                            ->with('hotelImage', function($query){
-                                $query->where('isPrimary', 1);
-                            })->groupBy('city');
+                ->whereHas('room', function ($query) {
+                    $query->where('status', 1)->where('date', '>=', date('Y-m-d'))->where('availability', '>=', 0);
+                })->whereHas('roomType')
+                ->with('hotelImage', function ($query) {
+                    $query->where('isPrimary', 1);
+                })->groupBy('city');
 
             $cities = $query->get()->pluck('city');
             // $hotels = $query->get();
             $hotels = [];
-            for($x=0; $x<count($cities); $x++)
-            {
+            for ($x = 0; $x < count($cities); $x++) {
                 $hotels[$x] = [];
                 $city = $cities[$x];
-                $hotels[$x] = Room::whereHas('roomType.roomImage')->with('roomType.roomImage', function($query){
-                                                    $query->orderBy('isPrimary', 'DESC');
-                                                })->with('hotel', function($query) use ($city){
-                                                    $query->where('city', $city);
-                                                })->with('hotel.hotelImage')
-                                                ->where('date', '>=', date('Y-m-d'))
-                                                ->where('availability', '>=', 0)
-                                                ->where('status', 1)
-                                                ->select('*', DB::raw('MIN(sellingPrice) as price'))->get();
+                $hotels[$x] = Room::whereHas('roomType.roomImage')->with('roomType.roomImage', function ($query) {
+                    $query->orderBy('isPrimary', 'DESC');
+                })->with('hotel', function ($query) use ($city) {
+                    $query->where('city', $city);
+                })->with('hotel.hotelImage')
+                    ->where('date', '>=', date('Y-m-d'))
+                    ->where('availability', '>=', 0)
+                    ->where('status', 1)
+                    ->select('*', DB::raw('MIN(sellingPrice) as price'))->get();
             }
 
-            return response()->json(['message' => 'success', 'hotels' => count($cities)],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotels' => count($cities)], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -905,9 +844,8 @@ class HotelController extends Controller
             $hotelImage->delete();
 
 
-            return response()->json(['message' => 'Hotel Image Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Image Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -916,9 +854,8 @@ class HotelController extends Controller
     {
         try {
             $hotels = Hotel::whereHas('room.transactionHotelDetail')->groupBy('id')->limit(5)->get();
-            return response()->json(['message' => 'success', 'hotels' => $hotels],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

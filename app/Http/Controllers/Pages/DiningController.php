@@ -17,7 +17,7 @@ class DiningController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/dining', [
+            $response = $client->request('GET', config('app.url').'/api/dining', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -30,8 +30,8 @@ class DiningController extends Controller
                 'diningsActive' => $dinings['diningsActive'],
                 'diningsUnactive' => $dinings['diningsUnactive'],
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -40,7 +40,7 @@ class DiningController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/dining/merchants', [
+            $response = $client->request('GET', config('app.url').'/api/dining/merchants', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -48,7 +48,7 @@ class DiningController extends Controller
             ]);
             $merchants = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherInclusion/dinings', [
+            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -56,7 +56,7 @@ class DiningController extends Controller
             ]);
             $voucherInclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherExclusion/dinings', [
+            $response = $client->request('GET', config('app.url').'/api/voucherExclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -64,12 +64,12 @@ class DiningController extends Controller
             ]);
             $voucherExclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/country',[
+            $response = $client->request('GET', config('app.url').'/api/country',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
             return view('dining.create', [
@@ -80,8 +80,8 @@ class DiningController extends Controller
                 'voucherExclusions' => $voucherExclusions['voucherExclusions'],
                 'voucherCategoryId' => $voucherInclusions['voucherCategoryId'],
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -118,7 +118,7 @@ class DiningController extends Controller
                 ]);
             }
 
-            $response = $client->request('POST', env('API_URL') . '/dining/store', [
+            $response = $client->request('POST', config('app.url').'/api/dining/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -136,22 +136,22 @@ class DiningController extends Controller
                     'validUntil' => $request->post('validUntil'),
                     'noOfPax' => $request->post('noOfPax'),
                     'price' => $request->post('price'),
-                    'masayaPoints' => $request->post('masayaPoints'),  
+                    'masayaPoints' => $request->post('masayaPoints'),
                     'merchantId' => $request->post('merchantId'),
                     'description' => $request->post('voucher-trixFields')['description'],
                     'imagePath' => $imagePath,
                     'toDelete' => $request->post('toDelete'),
                     'primaryImageIndex' => $request->post('primaryImage'),
-                ],             
+                ],
             ]);
             $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -161,7 +161,7 @@ class DiningController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/dining/merchants', [
+            $response = $client->request('GET', config('app.url').'/api/dining/merchants', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -169,7 +169,7 @@ class DiningController extends Controller
             ]);
             $merchants = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherInclusion/dinings', [
+            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -177,7 +177,7 @@ class DiningController extends Controller
             ]);
             $voucherInclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherExclusion/dinings', [
+            $response = $client->request('GET', config('app.url').'/api/voucherExclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -185,20 +185,20 @@ class DiningController extends Controller
             ]);
             $voucherExclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/country',[
+            $response = $client->request('GET', config('app.url').'/api/country',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/dining/' . $id,[
+            $response = $client->request('GET', config('app.url').'/api/dining/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $dining = json_decode($response->getBody()->getContents(),true);
 
             return view('dining.edit', [
@@ -210,8 +210,8 @@ class DiningController extends Controller
                 'voucherExclusions' => $voucherExclusions['voucherExclusions'],
                 'voucherCategoryId' => $voucherInclusions['voucherCategoryId'],
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -241,9 +241,9 @@ class DiningController extends Controller
                     $ctr++;
                 }
             }
-            
+
             // dd($request->post(), $imagePath, $id);
-            $response = $client->request('PUT', env('API_URL') . '/dining/update/' . $id, [
+            $response = $client->request('PUT', config('app.url').'/api/dining/update/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -261,22 +261,22 @@ class DiningController extends Controller
                     'validUntil' => $request->post('validUntil'),
                     'noOfPax' => $request->post('noOfPax'),
                     'price' => $request->post('price'),
-                    'masayaPoints' => $request->post('masayaPoints'),  
+                    'masayaPoints' => $request->post('masayaPoints'),
                     'merchantId' => $request->post('merchantId'),
                     'description' => $request->post('voucher-trixFields')['description'],
                     'imagePath' => $imagePath,
                     'toDelete' => $request->post('toDelete'),
                     'primaryImageIndex' => $request->post('primaryImage'),
-                ],             
+                ],
             ]);
             $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 }

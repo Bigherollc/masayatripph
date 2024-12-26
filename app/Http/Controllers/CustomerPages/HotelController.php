@@ -16,7 +16,7 @@ class HotelController extends Controller
         {
             $client = new \GuzzleHttp\Client();
             $id = $id != null ? Crypt::decryptString($id) : null;
-            $response = $client->request('GET', env('API_URL') . '/public/hotelRooms/' . $id ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/hotelRooms/' . $id ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -26,23 +26,23 @@ class HotelController extends Controller
                     'facilityIds' => $request->post('facility'),
                     'propertyTypeIds' => $request->post('propertyType')
                 ]
-            ]);   
+            ]);
             $rooms = json_decode($response->getBody()->getContents(),true);
-            
+
             $hotelRoomCount = 0;
             foreach($rooms['rooms'] as $room)
             {
                 $hotelRoomCount += $room['noOfRooms'];
             }
 
-            // $response = $client->request('GET', env('API_URL') . '/public/amenities',[
+            // $response = $client->request('GET', config('app.url') . '/api/public/amenities',[
             //     'headers' => [
             //         'Accept' => 'application/json',
             //         'Authorization' => 'No Auth',
             //     ]
-            // ]);   
+            // ]);
             // $amenities = json_decode($response->getBody()->getContents(),true);
-            
+
             // $ctr = 0;
             // foreach($amenities['amenities'] as $amenity)
             // {
@@ -58,12 +58,12 @@ class HotelController extends Controller
             //     $ctr++;
             // }
 
-            $response = $client->request('GET', env('API_URL') . '/public/facilities',[
+            $response = $client->request('GET', config('app.url') . '/api/public/facilities',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ]
-            ]);   
+            ]);
             $facilities = json_decode($response->getBody()->getContents(),true);
 
             $ctr1 = 0;
@@ -81,7 +81,7 @@ class HotelController extends Controller
                 $ctr1++;
             }
 
-            $response = $client->request('GET', env('API_URL') . '/public/propertyType',[
+            $response = $client->request('GET', config('app.url') . '/api/public/propertyType',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -116,8 +116,8 @@ class HotelController extends Controller
                 'propertyTypes' => $propertyTypes,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -127,20 +127,20 @@ class HotelController extends Controller
         {
             $client = new \GuzzleHttp\Client();
             $id = $id != null ? Crypt::decryptString($id) : null;
-            $response = $client->request('GET', env('API_URL') . '/public/hotelRoom/details/' . $id ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/hotelRoom/details/' . $id ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ]
-            ]);   
+            ]);
             $roomType = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/public/room/dates/' . $id ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/room/dates/' . $id ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ]
-            ]);   
+            ]);
             $dates = json_decode($response->getBody()->getContents(),true);
 
             // return $roomType;
@@ -150,8 +150,8 @@ class HotelController extends Controller
                 'dates' => $dates
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -161,7 +161,7 @@ class HotelController extends Controller
         {
             $client = new \GuzzleHttp\Client();
             // $id = $id != null ? Crypt::decryptString($id) : null;
-            $response = $client->request('GET', env('API_URL') . '/public/room/availability' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/room/availability' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -173,7 +173,7 @@ class HotelController extends Controller
                     'currency' => $request->post('currency'),
                     'noOfRooms' => $request->post('noOfRooms'),
                 ]
-            ]);   
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return $response;
@@ -182,119 +182,123 @@ class HotelController extends Controller
             //     'room' => $roomType['roomType'],
             // ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function listHotel(Request $request)
     {
-        Session::put([
-            'destination' => $request->post('destination'),
-            'dates' => $request->post('dates'),
-            'others' => $request->post('others'),
-        ]);
+//        Session::put([
+//            'destination' => $request->post('destination'),
+//            'dates' => $request->post('dates'),
+//            'others' => $request->post('others'),
+//        ]);
+//
+//        $client = new \GuzzleHttp\Client();
+//        $response = $client->request('GET', config('app.url') . '/api/public/hotel/search' ,[
+//            'headers' => [
+//                'Accept' => 'application/json',
+//                'Authorization' => 'No Auth',
+//            ],
+//            'json' => [
+//                'destination' => $request->post('destination'),
+//                'dates' => $request->post('dates'),
+//                'others' => $request->post('others'),
+//                'facilityIds' => $request->post('facility'),
+//                'propertyTypeIds' => $request->post('propertyType'),
+//                'sortBy' => $request->post('sortBy'),
+//                'page' => $request->post('page'),
+//                'minPrice' => $request->post('minPrice'),
+//                'maxPrice' => $request->post('maxPrice'),
+//                'rating' => $request->post('rating'),
+//
+//            ]
+//        ]);
+//        $hotels = json_decode($response->getBody()->getContents(),true);
+//
+//        $response = $client->request('GET', config('app.url') . '/api/public/facilities',[
+//            'headers' => [
+//                'Accept' => 'application/json',
+//                'Authorization' => 'No Auth',
+//            ]
+//        ]);
+//        $facilities = json_decode($response->getBody()->getContents(),true);
+//
+//        $ctr1 = 0;
+//        foreach($facilities['facilities'] as $facility)
+//        {
+//            $facilities['facilities'][$ctr1]['count'] = 0;
+//            foreach($hotels['facilityCount'] as $count)
+//            {
+//                if($count['facilityId'] == $facility['id'])
+//                {
+//                    $facilities['facilities'][$ctr1]['count'] += $count['count'];
+//                }
+//            }
+//
+//            $ctr1++;
+//        }
+//
+//        $response = $client->request('GET', config('app.url') . '/api/public/facilityCategory',[
+//            'headers' => [
+//                'Accept' => 'application/json',
+//                'Authorization' => 'No Auth',
+//            ],
+//        ]);
+//        $categories = json_decode($response->getBody()->getContents(),true);
+//
+//        $response = $client->request('GET', config('app.url') . '/api/public/propertyType',[
+//            'headers' => [
+//                'Accept' => 'application/json',
+//                'Authorization' => 'No Auth',
+//            ],
+//        ]);
+//        $propertyTypes = json_decode($response->getBody()->getContents(),true);
+//
+//        $ctr2 = 0;
+//        foreach($propertyTypes['propertyTypes'] as $propertyType)
+//        {
+//            $propertyTypes['propertyTypes'][$ctr2]['count'] = 0;
+//            foreach($hotels['propertyCount'] as $count)
+//            {
+//                if($count['propertyTypeId'] == $propertyType['id'])
+//                {
+//                    $propertyTypes['propertyTypes'][$ctr2]['count'] += $count['count'];
+//                }
+//            }
+//
+//            $ctr2++;
+//        }
+//
+//        // Adding this to load next page
+//        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+//        $perPage = 12; // items per page
+//        $currentItems = $hotels['hotels']['data'];
+//        $paginatedItems = new LengthAwarePaginator(
+//            $currentItems,
+//            $hotels['hotelsCount'],
+//            $perPage,
+//            $currentPage,
+//            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => [
+//                                                                'propertyType' => $request->post('propertyType'),
+//                                                                'destination' => $request->post('destination'),
+//                                                                'dates' => $request->post('dates'),
+//                                                                'others' => $request->post('others'),
+//                                                                'facilityIds' => $request->post('facility'),
+//                                                                'sortBy' => $request->post('sortBy')]]
+//        );
 
-        $client = new \GuzzleHttp\Client();
-        $response = $client->request('GET', env('API_URL') . '/public/hotel/search' ,[
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'No Auth',
-            ], 
-            'json' => [
-                'destination' => $request->post('destination'),
-                'dates' => $request->post('dates'),
-                'others' => $request->post('others'),
-                'facilityIds' => $request->post('facility'),
-                'propertyTypeIds' => $request->post('propertyType'),
-                'sortBy' => $request->post('sortBy'),
-                'page' => $request->post('page')
-            ]
-        ]); 
-        $hotels = json_decode($response->getBody()->getContents(),true);
+//        return view('customer.hotels.listHotel', [
+//            'total' => $hotels['hotelsCount'],
+//            'hotels' => $hotels['hotels']['data'],
+//            'facilities' => $facilities['facilities'],
+//            'propertyTypes' => $propertyTypes['propertyTypes'],
+//            'categories' => $categories['categories'],
+//            'paginatedItems' => $paginatedItems
+//        ]);
+        return view('customer.hotels.listHotel');
 
-        $response = $client->request('GET', env('API_URL') . '/public/facilities',[
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'No Auth',
-            ]
-        ]);   
-        $facilities = json_decode($response->getBody()->getContents(),true);
-
-        $ctr1 = 0;
-        foreach($facilities['facilities'] as $facility)
-        {
-            $facilities['facilities'][$ctr1]['count'] = 0;
-            foreach($hotels['facilityCount'] as $count)
-            {
-                if($count['facilityId'] == $facility['id'])
-                {
-                    $facilities['facilities'][$ctr1]['count'] += $count['count'];
-                }
-            }
-
-            $ctr1++;
-        }
-
-        $response = $client->request('GET', env('API_URL') . '/public/facilityCategory',[
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'No Auth',
-            ],
-        ]);
-        $categories = json_decode($response->getBody()->getContents(),true);
-
-        $response = $client->request('GET', env('API_URL') . '/public/propertyType',[
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'No Auth',
-            ],
-        ]);
-        $propertyTypes = json_decode($response->getBody()->getContents(),true);
-
-        $ctr2 = 0;
-        foreach($propertyTypes['propertyTypes'] as $propertyType)
-        {
-            $propertyTypes['propertyTypes'][$ctr2]['count'] = 0;
-            foreach($hotels['propertyCount'] as $count)
-            {
-                if($count['propertyTypeId'] == $propertyType['id'])
-                {
-                    $propertyTypes['propertyTypes'][$ctr2]['count'] += $count['count'];
-                }
-            }
-
-            $ctr2++;
-        }
-
-        // Adding this to load next page
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $perPage = 12; // items per page
-        $currentItems = $hotels['hotels']['data'];
-        $paginatedItems = new LengthAwarePaginator(
-            $currentItems,
-            $hotels['hotelsCount'],
-            $perPage,
-            $currentPage,
-            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => [
-                                                                'propertyType' => $request->post('propertyType'),
-                                                                'destination' => $request->post('destination'),
-                                                                'dates' => $request->post('dates'),
-                                                                'others' => $request->post('others'),
-                                                                'facilityIds' => $request->post('facility'),
-                                                                'sortBy' => $request->post('sortBy')]]
-        );
-
-        // return $hotels;
-        return view('customer.hotels.listHotel', [
-            'total' => $hotels['hotelsCount'],
-            'hotels' => $hotels['hotels']['data'],
-            'facilities' => $facilities['facilities'],
-            'propertyTypes' => $propertyTypes['propertyTypes'],
-            'categories' => $categories['categories'],
-            'paginatedItems' => $paginatedItems
-        ]);
-        
 
     }
 
@@ -304,7 +308,7 @@ class HotelController extends Controller
         {
             $client = new \GuzzleHttp\Client();
             $id =Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL') . '/public/hotel/details/' . $id ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/hotel/details/' . $id ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -312,15 +316,15 @@ class HotelController extends Controller
                     'sortBy' => $request->post('sortBy'),
                     'dates' => $request->post('dates'),
                 ]
-            ]);   
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/public/hotel/reviews/' . $id ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/hotel/reviews/' . $id ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ]
-            ]);   
+            ]);
             $reviews = json_decode($response->getBody()->getContents(),true);
 
             $ctr = 0;
@@ -344,8 +348,8 @@ class HotelController extends Controller
                 'reviews' => $reviews
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -355,22 +359,22 @@ class HotelController extends Controller
         {
             $client = new \GuzzleHttp\Client();
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL') . '/public/room/details/' . $id ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/room/details/' . $id ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ],'json' => [
                     'dates' => $request->post('dates')
                 ]
-            ]);   
+            ]);
             $room = json_decode($response->getBody()->getContents(),true);
-            
-            $response = $client->request('GET', env('API_URL') . '/public/room/reviews/' . $room['room'][0]['roomTypeId'] ,[
+
+            $response = $client->request('GET', config('app.url') . '/api/public/room/reviews/' . $room['room'][0]['roomTypeId'] ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ],
-            ]);   
+            ]);
             $reviews = json_decode($response->getBody()->getContents(),true);
 
             $cleanliness = ($reviews['reviews'][0]['cleanliness'] / 5) * 100;
@@ -382,19 +386,19 @@ class HotelController extends Controller
 
             $roomTypeId = $room['room'][0]['roomTypeId'];
             $ratePlanId = $room['room'][0]['ratePlanId'];
-            $response = $client->request('GET', env('API_URL') . '/public/room/dates/' . $roomTypeId.'/'.$ratePlanId ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/room/dates/' . $roomTypeId.'/'.$ratePlanId ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ], 'json' => [
                     'currency' => Session::get('currency') ? Session::get('currency') : 'PHP'
                 ]
-            ]);   
+            ]);
             $dates = json_decode($response->getBody()->getContents(),true);
 
             // return $dates;
 
-            $response = $client->request('GET', env('API_URL') . '/public/room/availability' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/room/availability' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -406,7 +410,7 @@ class HotelController extends Controller
                     'currency' => Session::get('currency') ? Session::get('currency') : 'PHP',
                     'noOfRooms' => 1,
                 ]
-            ]);   
+            ]);
             $computation = json_decode($response->getBody()->getContents(),true);
             return view('customer.hotels.hotelRoomDetail', [
                 'room' => $room['room'],
@@ -425,8 +429,8 @@ class HotelController extends Controller
                 'minMasayaPoints' => $room['minMasayaPoints']
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 

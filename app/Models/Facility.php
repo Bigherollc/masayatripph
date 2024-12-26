@@ -23,4 +23,5 @@ class Facility extends Model
     {
         return $this->belongsTo(FacilityCategory::class, 'categoryId', 'id');
     }
+
 }

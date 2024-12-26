@@ -21,7 +21,7 @@ class HomePageController extends Controller
     // {
         // $hotel = Hotel::where('subdomain', $request->hotel)->first();
         // $client = new \GuzzleHttp\Client();
-        // $response = $client->request('GET', env('API_URL') . '/voucher/byHotel/' . $hotel->id ,[
+        // $response = $client->request('GET', config('api.url') . '/api/voucher/byHotel/' . $hotel->id ,[
         //     'headers' => [
         //         'Accept' => 'application/json',
         //         'Authorization' => 'No Auth',
@@ -113,7 +113,6 @@ class HomePageController extends Controller
             }));
 
 
-            // return $rooms;
             return view('customer.landingPage', [
                 'countries' => $countries,
                 'rooms' => $rooms['roomTypes'],
@@ -138,7 +137,7 @@ class HomePageController extends Controller
     //     try
     //     {
     //         $client = new \GuzzleHttp\Client();
-    //         $response = $client->request('GET', env('API_URL') . '/voucher/search' ,[
+    //         $response = $client->request('GET', config('api.url') . '/api/voucher/search' ,[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'No Auth',
@@ -171,7 +170,7 @@ class HomePageController extends Controller
             // $numbers = explode(',', $request->post('others'));
             // $adults = explode('Adults', $numbers[1]);
             // $rooms = explode('Room', $numbers[0]);
-            $response = $client->request('GET', env('API_URL') . '/public/hotel/search' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/hotel/search' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -216,7 +215,7 @@ class HomePageController extends Controller
         try
         {
             $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', env('API_URL') . '/public/getDestinationDetails' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/getDestinationDetails' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',

@@ -11,52 +11,52 @@ class HotelGroupController extends Controller
 {
     public function index()
     {
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/hotelGroup',[
+            $response = $client->request('GET', config('app.url').'/api/hotelGroup',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $hotelGroups = json_decode($response->getBody()->getContents(),true);
-            
+
             return view('hotelGroup.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'hotelGroups' => $hotelGroups,
 
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function create()
     {
 
-        try {             
+        try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/country',[
+            $response = $client->request('GET', config('app.url').'/api/country',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
-            
-        
+
+
             return view('hotel.create', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'countries' => $response
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -76,7 +76,7 @@ class HotelGroupController extends Controller
                 {
                     $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
                     return redirect()->back()->withInput()->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
@@ -87,16 +87,16 @@ class HotelGroupController extends Controller
             {
                 $response = ['errors' => array('Contract is required.'), 'message' => 'Image Error'];
                 return redirect()->back()->withInput()->with([
-                    'response' => $response, 
+                    'response' => $response,
                     'pageType' => 'withHeader',
                 ]);
             }
 
-            $response = $client->request('POST', env('API_URL') . '/hotel/store',[
+            $response = $client->request('POST', config('app.url').'/api/hotel/store',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'hotelName' => $request->post('hotelName'),
                     'contactNumber' => $request->post('hotelContactNumber'),
@@ -108,12 +108,12 @@ class HotelGroupController extends Controller
                     'contractExpiration' => $request->post('contractExpiration'),
                     'contract' => $contract,
                 ]
-            ]);           
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
             $x = 0;
             $contactPeople = [];
-            while($x < $request->post('noOfContacts')) 
+            while($x < $request->post('noOfContacts'))
             {
                 if(!empty($request->post('email'. $x)) && !empty($request->post('contactNumber'. $x)) && !empty($request->post('contactPerson'. $x)))
                 {
@@ -132,27 +132,27 @@ class HotelGroupController extends Controller
                 }
             }
 
-            $response = $client->request('POST', env('API_URL') . '/contactPerson/store',[
+            $response = $client->request('POST', config('app.url').'/api/contactPerson/store',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'hotelId' => $hotel['id'],
                     'contactPeople'=> $contactPeople
                 ]
-            ]);           
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
-    }   
+    }
 
     public function show($id)
     {
@@ -161,20 +161,20 @@ class HotelGroupController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel/' .$id, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/' .$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/country',[
+            $response = $client->request('GET', config('app.url').'/api/country',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
-            ]);           
+            ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
             return view('hotel.edit', [
@@ -183,8 +183,8 @@ class HotelGroupController extends Controller
                 'countries' => $countries
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -204,7 +204,7 @@ class HotelGroupController extends Controller
                 {
                     $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
                     return redirect()->back()->withInput()->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
@@ -212,16 +212,16 @@ class HotelGroupController extends Controller
                 $contract = $request->file('contract')->store('hotel_contracts', 'public');
             }
             else
-            {      
+            {
                 $contract = $request->post('oldContract');
             }
-            
+
             $status = $request->post('status') == 'on' ? 1 : 0;
-            $response = $client->request('PUT', env('API_URL') . '/hotel/update/'.$id,[
+            $response = $client->request('PUT', config('app.url').'/api/hotel/update/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'hotelName' => $request->post('hotelName'),
                     // 'contactPerson' => $request->post('contactPerson'),
@@ -239,9 +239,9 @@ class HotelGroupController extends Controller
 
             $response = json_decode($response->getBody()->getContents(),true);
 
-            $x = 0; 
+            $x = 0;
             $contactPeople = [];
-            while($x < $request->post('noOfContacts')) 
+            while($x < $request->post('noOfContacts'))
             {
                 if(!empty($request->post('email'. $x)) && !empty($request->post('contactNumber'. $x)) && !empty($request->post('contactPerson'. $x)))
                 {
@@ -261,24 +261,24 @@ class HotelGroupController extends Controller
                 }
             }
 
-            $response = $client->request('POST', env('API_URL') . '/contactPerson/update',[
+            $response = $client->request('POST', config('app.url').'/api/contactPerson/update',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'hotelId' => $id,
                     'contactPeople'=> $contactPeople
                 ]
-            ]);           
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -290,7 +290,7 @@ class HotelGroupController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('DELETE', env('API_URL') . '/hotel/delete/' .$id,[
+            $response = $client->request('DELETE', config('app.url').'/api/hotel/delete/' .$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -299,11 +299,11 @@ class HotelGroupController extends Controller
 
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
