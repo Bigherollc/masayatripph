@@ -18,78 +18,78 @@ class DashboardController extends Controller
     // public function index()
     // {
     //     try {
-    //         $eventCount = 123;            
+    //         $eventCount = 123;
     //         $userCount = 456;
 
     //         $client = new \GuzzleHttp\Client();
     //         $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            
-    //         $response = $client->request('GET', env('API_URL') . '/hotel/overview',[
+
+    //         $response = $client->request('GET', config('app.url').'/hotel/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);              
+    //         ]);
     //         $hotelOverview = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/customer/overview',[
+    //         $response = $client->request('GET', config('app.url').'/customer/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);              
+    //         ]);
     //         $customerOverview = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/voucher/overview',[
+    //         $response = $client->request('GET', config('app.url').'/voucher/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);              
+    //         ]);
     //         $voucherOverview = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/vouchersales/overview',[
+    //         $response = $client->request('GET', config('app.url').'/vouchersales/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);              
+    //         ]);
     //         $voucherSalesOverview = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/vouchersales',[
+    //         $response = $client->request('GET', config('app.url').'/vouchersales',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ],
-    //         ]);           
+    //         ]);
     //         $voucherSales = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/room/overview',[
+    //         $response = $client->request('GET', config('app.url').'/room/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ],
-    //         ]);           
+    //         ]);
     //         $rooms = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/travelPackage/overview',[
+    //         $response = $client->request('GET', config('app.url').'/travelPackage/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ],
-    //         ]);           
+    //         ]);
     //         $travelPackages = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/transaction/overview',[
+    //         $response = $client->request('GET', config('app.url').'/transaction/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ],
-    //         ]);           
+    //         ]);
     //         $transactions = json_decode($response->getBody()->getContents(),true);
     //         // return $transactions;
     //         return view('dashboard', [
-    //             'pageType' => 'withHeader', 
+    //             'pageType' => 'withHeader',
     //             'eventCount' => $eventCount,
     //             'userCount' => $userCount,
     //             'hotelOverview' => $hotelOverview,
@@ -102,8 +102,8 @@ class DashboardController extends Controller
     //             'transactionOverview' => $transactions
     //         ]);
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -111,78 +111,78 @@ class DashboardController extends Controller
     // {
     //     try {
     //         $id = Crypt::decryptString($id);
-    //         $eventCount = 123;            
+    //         $eventCount = 123;
     //         $userCount = 456;
 
     //         $client = new \GuzzleHttp\Client();
     //         $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            
-    //         $response = $client->request('GET', env('API_URL') . '/hotel/overview',[
+
+    //         $response = $client->request('GET', config('app.url').'/hotel/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);              
+    //         ]);
     //         $hotelOverview = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/customer/overview',[
+    //         $response = $client->request('GET', config('app.url').'/customer/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);              
+    //         ]);
     //         $customerOverview = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/voucher/overview/'.$id,[
+    //         $response = $client->request('GET', config('app.url').'/voucher/overview/'.$id,[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);              
+    //         ]);
     //         $voucherOverview = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/vouchersales/overview',[
+    //         $response = $client->request('GET', config('app.url').'/vouchersales/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);              
+    //         ]);
     //         $voucherSalesOverview = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/vouchersales',[
+    //         $response = $client->request('GET', config('app.url').'/vouchersales',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ],
-    //         ]);           
+    //         ]);
     //         $voucherSales = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/room/overview/'.$id,[
+    //         $response = $client->request('GET', config('app.url').'/room/overview/'.$id,[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ],
-    //         ]);           
+    //         ]);
     //         $rooms = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/travelPackage/overview',[
+    //         $response = $client->request('GET', config('app.url').'/travelPackage/overview',[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ],
-    //         ]);           
+    //         ]);
     //         $travelPackages = json_decode($response->getBody()->getContents(),true);
 
-    //         $response = $client->request('GET', env('API_URL') . '/transaction/overview/'.$id,[
+    //         $response = $client->request('GET', config('app.url').'/transaction/overview/'.$id,[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ],
-    //         ]);           
+    //         ]);
     //         $transactions = json_decode($response->getBody()->getContents(),true);
     //         // return $transactions;
     //         return view('hotelDashboard', [
-    //             'pageType' => 'withHeader', 
+    //             'pageType' => 'withHeader',
     //             'eventCount' => $eventCount,
     //             'userCount' => $userCount,
     //             'hotelOverview' => $hotelOverview,
@@ -195,8 +195,8 @@ class DashboardController extends Controller
     //             'transactionOverview' => $transactions
     //         ]);
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -206,11 +206,11 @@ class DashboardController extends Controller
             if(Auth::check() && Auth::user()->isCustomer())
             {
                 return view('error.accessDenied', [
-                    'pageType' => 'withHeader', 
+                    'pageType' => 'withHeader',
                 ]);
             }
-            $client = new \GuzzleHttp\Client();
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+//            $client = new \GuzzleHttp\Client();
+//            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             if(empty($request->post("dates")))
             {
@@ -224,27 +224,31 @@ class DashboardController extends Controller
                 $endDate = $filter[1];
             }
 
-            $response = $client->request('GET', env('API_URL') . '/dashboard/hotels',[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
-                'json' => [
-                    'startDate' => date('Y-m-d', strtotime($startDate)),
-                    'endDate' => date('Y-m-d', strtotime($endDate)),
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+//            $response = $client->request('GET', config('app.url').'/dashboard/hotels',[
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer ' . $token,
+//                ],
+//                'json' => [
+//                    'startDate' => date('Y-m-d', strtotime($startDate)),
+//                    'endDate' => date('Y-m-d', strtotime($endDate)),
+//                ]
+//            ]);
+//            $response = json_decode($response->getBody()->getContents(),true);
+            $request->merge([
+                'startDate' => date('Y-m-d', strtotime($startDate)),
+                'endDate' => date('Y-m-d', strtotime($endDate)),
+            ]);
+            $response = (new \App\Http\Controllers\DashboardController())->getHotelRoomData($request);
 
-            // return $response;
 
             return view('dashboard.hotel', [
                 'response' => $response,
                 'dateRange' => $startDate." - ".$endDate,
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -268,26 +272,26 @@ class DashboardController extends Controller
                 $endDate = $filter[1];
             }
 
-            $response = $client->request('GET', env('API_URL') . '/dashboard/hotels/'.$hotelId,[
+            $response = $client->request('GET', config('app.url').'/dashboard/hotels/'.$hotelId,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'startDate' => date('Y-m-d', strtotime($startDate)),
                     'endDate' => date('Y-m-d', strtotime($endDate)),
                 ]
-            ]);        
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
             // return $response;
             return view('dashboard.hotelAdmin', [
                 'response' => $response,
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'dateRange' => $startDate." - ".$endDate,
                 'id' => $id
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -298,7 +302,7 @@ class DashboardController extends Controller
             if(Auth::check() && Auth::user()->isCustomer())
             {
                 return view('error.accessDenied', [
-                    'pageType' => 'withHeader', 
+                    'pageType' => 'withHeader',
                 ]);
             }
             $client = new \GuzzleHttp\Client();
@@ -316,25 +320,25 @@ class DashboardController extends Controller
                 $endDate = $filter[1];
             }
 
-            $response = $client->request('GET', env('API_URL') . '/dashboard/tours',[
+            $response = $client->request('GET', config('app.url').'/api/dashboard/tours',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'startDate' => date('Y-m-d', strtotime($startDate)),
                     'endDate' => date('Y-m-d', strtotime($endDate)),
                 ]
-            ]);        
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
             // return $response['topCities'];
             return view('dashboard.tours', [
                 'response' => $response,
                 'dateRange' => $startDate." - ".$endDate,
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }

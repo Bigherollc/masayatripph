@@ -16,7 +16,7 @@ class UserController extends Controller
     public function index($userTypeId, Request $request)
     {
         try {
-            
+
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             if($userTypeId == 1)
@@ -36,7 +36,7 @@ class UserController extends Controller
                 return "404 Page";
             }
 
-            $response = $client->request('GET', env('API_URL') . '/user/list/'. $userTypeId,[
+            $response = $client->request('GET', config('app.url').'/api/user/list/'. $userTypeId,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -44,34 +44,34 @@ class UserController extends Controller
                 'json' => [
                     'hotelId' => $request->get('hotelId')
                 ]
-            ]);        
+            ]);
             $users = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel',[
+            $response = $client->request('GET', config('app.url').'/api/hotel',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);        
+            ]);
             $hotels = json_decode($response->getBody()->getContents(), true);
 
             // return $users;
 
             return view('users.'.$userType.'.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'users' => $users,
                 'hotels' => $hotels['hotels']
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function create(Request $request, $userTypeId)
     {
         try {
-            
+
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -83,7 +83,7 @@ class UserController extends Controller
             }
             else if($userTypeId == 2)
             {
-                $response = $client->request('GET', env('API_URL') . '/hotel',[
+                $response = $client->request('GET', config('app.url').'/api/hotel',[
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
@@ -92,12 +92,12 @@ class UserController extends Controller
 
                 $hotels = json_decode($response->getBody()->getContents(),true);
 
-                $response = $client->request('GET', env('API_URL') . '/userType/hotel',[
+                $response = $client->request('GET', config('app.url').'/api/userType/hotel',[
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
                     ]
-                ]);        
+                ]);
                 $userTypes = json_decode($response->getBody()->getContents(), true);
                 return view('users.hotelAdmin.new', [
                     'pageType' => 'withHeader',
@@ -107,12 +107,12 @@ class UserController extends Controller
             }
             else if($userTypeId == 3)
             {
-                $response = $client->request('GET', env('API_URL') . '/country',[
+                $response = $client->request('GET', config('app.url').'/api/country',[
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
                     ],
-                ]);           
+                ]);
                 $response = json_decode($response->getBody()->getContents(),true);
 
                 return view('users.customer.new', [
@@ -125,15 +125,15 @@ class UserController extends Controller
                 return "404 Page";
             }
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function store(Request $request, $userTypeId)
     {
         try {
-            
+
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             if($userTypeId == 1)
@@ -150,11 +150,11 @@ class UserController extends Controller
             }
 
             // Add to users table
-            $response = $client->request('POST', env('API_URL') . '/user/store',[
+            $response = $client->request('POST', config('app.url').'/api/user/store',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'firstName' => $request->post('firstName'),
                     'lastName' => $request->post('lastName'),
@@ -166,7 +166,7 @@ class UserController extends Controller
                     'birthday' => $request->post('birthday'),
                     'passport' => $request->post('passport'),
                 ]
-            ]);              
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
             // Hotel Admin User
@@ -175,28 +175,28 @@ class UserController extends Controller
                 if($userTypeId != UserType::superAdmin() && $userTypeId != UserType::customer())
                 {
                     $user = $response;
-                    $response = $client->request('POST', env('API_URL') . '/hotelUser/store',[
+                    $response = $client->request('POST', config('app.url').'/api/hotelUser/store',[
                         'headers' => [
                             'Accept' => 'application/json',
                             'Authorization' => 'Bearer ' . $token,
-                        ], 
+                        ],
                         'json' => [
                             'hotelId' => $request->post('hotelId'),
                             'userId' => $user['id'],
                             'designation' => $request->post('designation')
                         ]
-                    ]);              
+                    ]);
                     $response = json_decode($response->getBody()->getContents(),true);
                 }
             }
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
-                'pageType' => 'withHeader', 
+                'response' => $response,
+                'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -208,14 +208,14 @@ class UserController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/user/' . $userTypeId .'/'.$id,[
+            $response = $client->request('GET', config('app.url').'/api/user/' . $userTypeId .'/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
-            ]);              
+            ]);
             $user = json_decode($response->getBody()->getContents(),true);
-            
+
             if($userTypeId==1)
             {
                 return view('users.superAdmin.show', [
@@ -225,20 +225,20 @@ class UserController extends Controller
             }
             else if($userTypeId==2)
             {
-                $response = $client->request('GET', env('API_URL') . '/hotel',[
+                $response = $client->request('GET', config('app.url').'/api/hotel',[
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
                     ]
-                ]);              
+                ]);
                 $hotels = json_decode($response->getBody()->getContents(),true);
 
-                $response = $client->request('GET', env('API_URL') . '/userType/hotel',[
+                $response = $client->request('GET', config('app.url').'/api/userType/hotel',[
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
                     ]
-                ]);        
+                ]);
                 $userTypes = json_decode($response->getBody()->getContents(), true);
 
                 return view('users.hotelAdmin.show', [
@@ -250,12 +250,12 @@ class UserController extends Controller
             }
             else
             {
-                $response = $client->request('GET', env('API_URL') . '/country',[
+                $response = $client->request('GET', config('app.url').'/api/country',[
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
                     ],
-                ]);           
+                ]);
                 $countries = json_decode($response->getBody()->getContents(),true);
 
                 return view('users.customer.show', [
@@ -266,18 +266,18 @@ class UserController extends Controller
             }
 
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function update(Request $request, $userTypeId, $id)
     {
          try {
-            
+
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            
+
             $id = Crypt::decryptString($id);
             if($userTypeId == 1)
             {
@@ -293,11 +293,11 @@ class UserController extends Controller
             }
 
             // Update users table
-            $response = $client->request('POST', env('API_URL') . '/user/update/' . $id,[
+            $response = $client->request('POST', config('app.url').'/api/user/update/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
+                ],
                 'json' => [
                     'firstName' => $request->post('firstName'),
                     'lastName' => $request->post('lastName'),
@@ -310,34 +310,34 @@ class UserController extends Controller
                     'userId' => $request->post('userId'),
                     'userTypeId' => $userTypeId
                 ]
-            ]);              
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
-            
+
             // update hotel users table
             if($userTypeId != UserType::superAdmin() && $userTypeId != UserType::customer())
             {
                 $hotelUserId = Crypt::decryptString($request->post('hotelUserId'));
-                $response = $client->request('PUT', env('API_URL') . '/hotelUser/update/' . $hotelUserId,[
+                $response = $client->request('PUT', config('app.url').'/api/hotelUser/update/' . $hotelUserId,[
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
-                    ], 
+                    ],
                     'json' => [
                         'hotelId' => $request->post('hotelId'),
                         'userId' => $id,
                         'designation' => $request->post('designation')
                     ]
-                ]);              
+                ]);
                 $response = json_decode($response->getBody()->getContents(),true);
             }
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
-                'pageType' => 'withHeader', 
+                'response' => $response,
+                'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -345,105 +345,105 @@ class UserController extends Controller
     public function deactivate(Request $request, $id)
     {
         try {
-             
+
              $client = new \GuzzleHttp\Client();
              $token = Auth::user()->createToken('auth_token')->plainTextToken;
              $userId = Auth::user()['id'];
-            
- 
-             $response = $client->request('PUT', env('API_URL') . '/user/deactivate/' . $request->id,[
+
+
+             $response = $client->request('PUT', config('app.url').'/api/user/deactivate/' . $request->id,[
                  'headers' => [
                      'Accept' => 'application/json',
                      'Authorization' => 'Bearer ' . $token,
-                 ], 
-             ]);              
-             $response = json_decode($response->getBody()->getContents(),true);
- 
-             return redirect()->back()->with([
-                 'response' => $response, 
-                 'pageType' => 'withHeader', 
+                 ],
              ]);
- 
-         } catch (ClientException $e) { 
-             throw new \Exception($e->getMessage()); 
+             $response = json_decode($response->getBody()->getContents(),true);
+
+             return redirect()->back()->with([
+                 'response' => $response,
+                 'pageType' => 'withHeader',
+             ]);
+
+         } catch (ClientException $e) {
+             throw new \Exception($e->getMessage());
          }
      }
 
     public function activate(Request $request, $id)
     {
         try {
-             
+
              $client = new \GuzzleHttp\Client();
              $token = Auth::user()->createToken('auth_token')->plainTextToken;
              $userId = Auth::user()['id'];
-            
- 
-             $response = $client->request('PUT', env('API_URL') . '/user/activate/' . $request->id,[
+
+
+             $response = $client->request('PUT', config('app.url').'/api/user/activate/' . $request->id,[
                  'headers' => [
                      'Accept' => 'application/json',
                      'Authorization' => 'Bearer ' . $token,
-                 ], 
-             ]);              
-             $response = json_decode($response->getBody()->getContents(),true);
- 
-             return redirect()->back()->with([
-                 'response' => $response, 
-                 'pageType' => 'withHeader', 
+                 ],
              ]);
- 
-         } catch (ClientException $e) { 
-             throw new \Exception($e->getMessage()); 
+             $response = json_decode($response->getBody()->getContents(),true);
+
+             return redirect()->back()->with([
+                 'response' => $response,
+                 'pageType' => 'withHeader',
+             ]);
+
+         } catch (ClientException $e) {
+             throw new \Exception($e->getMessage());
          }
      }
 
     public function delete(Request $request, $id)
     {
         try {
-             
+
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
 
 
-            $response = $client->request('DELETE', env('API_URL') . '/user/delete/' . $id,[
+            $response = $client->request('DELETE', config('app.url').'/api/user/delete/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ], 
-            ]);              
+                ],
+            ]);
             $response = json_decode($response->getBody()->getContents(),true);
-    
-            
+
+
 
             return redirect()->back()->with([
-                'response' => $response, 
-                'pageType' => 'withHeader', 
+                'response' => $response,
+                'pageType' => 'withHeader',
             ]);
- 
-         } catch (ClientException $e) { 
-             throw new \Exception($e->getMessage()); 
+
+         } catch (ClientException $e) {
+             throw new \Exception($e->getMessage());
          }
     }
 
     public function reset(Request $request, $id)
     {
         try {
-             
+
              $client = new \GuzzleHttp\Client();
              $token = Auth::user()->createToken('auth_token')->plainTextToken;
              $userId = Auth::user()['id'];
-            
+
              $user = User::find($request->id);
 
              $status = Password::sendResetLink(['email' => $user->email]);
- 
+
              return redirect()->back()->with([
-                //  'response' => $status, 
-                 'pageType' => 'withHeader', 
+                //  'response' => $status,
+                 'pageType' => 'withHeader',
              ]);
- 
-         } catch (ClientException $e) { 
-             throw new \Exception($e->getMessage()); 
+
+         } catch (ClientException $e) {
+             throw new \Exception($e->getMessage());
          }
     }
 
@@ -456,21 +456,21 @@ class UserController extends Controller
             $ids = explode(',', $request->post('id'));
             foreach($ids as $id)
             {
-                $response = $client->request('PUT', env('API_URL') . '/user/deactivate/' . $id ,[
+                $response = $client->request('PUT', config('app.url').'/api/user/deactivate/' . $id ,[
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
                     ]
                 ]);
             }
-            
+
             $response = json_decode($response->getBody()->getContents(),true);
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -481,12 +481,12 @@ class UserController extends Controller
             $id = Auth::id();
             $user = User::where('id', $id)->first();
             return view('users.profile.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'user' => $user,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
     public function editProfile($id)
@@ -495,15 +495,15 @@ class UserController extends Controller
             $id = Crypt::decryptString($id);
             $user = User::where('id', $id)->first();
             return view('users.profile.edit', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'user' => $user,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
- 
+
 
 
 
