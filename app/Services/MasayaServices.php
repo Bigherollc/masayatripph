@@ -24,16 +24,16 @@ class MasayaServices {
     {
         try
         {
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url').'/api/public/hotel' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
-            $hotels = json_decode($response->getBody()->getContents(),true);
+//            $client = new \GuzzleHttp\Client();
+//            $response = $client->request('GET', config('app.url').'/api/public/hotel' ,[
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'No Auth',
+//                ]
+//            ]);
+//            $hotels = json_decode($response->getBody()->getContents(),true);
 
-            return $hotels['hotels'];
+            return Hotel::all();
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
