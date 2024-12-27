@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\CustomerPages;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\TravelPackageController;
+use App\Http\Controllers\VoucherInclusionController;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -13,7 +15,7 @@ use Session;
 
 class TourController extends Controller
 {
-    public function listTour(Request $request)
+    public function listTour(Request $request, TravelPackageController $travelPackageController, VoucherInclusionController $voucherInclusionController)
     {
         try
         {
@@ -21,38 +23,15 @@ class TourController extends Controller
             $desiredDate = $request->post('desiredDate') != null ? $request->post('desiredDate') : date('D M d');
             Session::put('desiredDate', $desiredDate);
 
-            $response = $client->request('GET', config('app.url').'/api/public/active/travelPackage' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],'json' => [
-                    'location' => $request->post('location'),
-                    'inclusions' => $request->post('inclusions'),
-                    'filter' => $request->post('filter'),
-                    'touristType' => $request->post('touristType'),
-                    'sortBy' => $request->post('sortBy'),
-                    'desiredDate' => $desiredDate,
-                    'page' => $request->post('page')
-                ]
-            ]);
-            $travelPackages = json_decode($response->getBody()->getContents(),true);
+            $request->merge(['desiredDate' => $desiredDate]);
 
-            $response = $client->request('GET', config('app.url').'/api/public/tourLocations'  ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
-            $tourLocations = json_decode($response->getBody()->getContents(),true);
+            $travelPackages = collect($travelPackageController->getActiveTravelPackages($request))->toArray();
 
-            $response = $client->request('GET', config('app.url').'/api/public/tourInclusion'  ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
-            $inclusions = json_decode($response->getBody()->getContents(),true);
+            $tourLocations = $travelPackageController->getTourLocation($request);
 
+            $inclusions = $voucherInclusionController->tours($request);
+
+            
             $ctr = 0;
             foreach($inclusions['voucherInclusions'] as $inclusion)
             {
@@ -87,13 +66,14 @@ class TourController extends Controller
             );
 
 
+
             return view('customer.tours.listTour', [
                 'travelPackages' => $travelPackages['travelPackagePaginated']['data'],
                 'gitCount' => $travelPackages['gitCount'],
                 'fitCount' => $travelPackages['fitCount'],
                 'accommodationCount' => $travelPackages['withAccommodation'],
                 'transportationCount' => $travelPackages['withTransportation'],
-                'tourLocations' => $tourLocations['tourLocations'],
+                'tourLocations' => $tourLocations,
                 'inclusions' => $inclusions['voucherInclusions'],
                 'pageType' => 'withHeader',
                 'paginatedItems' => $paginatedItems,
