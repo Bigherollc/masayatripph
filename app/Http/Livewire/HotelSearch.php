@@ -14,7 +14,7 @@ class HotelSearch extends Component
 {
     use WithPagination;
 
-    public $destination = '';
+    public $search_destination = '';
     public $dateRange = '';
     public $minPrice = 0;
     public $maxPrice = 15000;
@@ -48,11 +48,11 @@ class HotelSearch extends Component
                         });
                 });
             })
-            ->when($this->destination,function ($query) {
+            ->when($this->search_destination,function ($query) {
                 $query->where(function ($query) {
-                    $query->orWhere('hotelName', 'LIKE', '%' . $this->destination . '%')
-                        ->orWhere('city', 'LIKE', '%' . $this->destination . '%')
-                        ->orWhere('country', 'LIKE', '%' . $this->destination . '%');
+                    $query->orWhere('hotelName', 'LIKE', '%' . $this->search_destination . '%')
+                        ->orWhere('city', 'LIKE', '%' . $this->search_destination . '%')
+                        ->orWhere('country', 'LIKE', '%' . $this->search_destination . '%');
                 });
             })
             ->whereHas('roomType')

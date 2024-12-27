@@ -9,8 +9,7 @@
                             <div class="position-relative">
                                 <label for="destination"
                                        class="text-dark custom-label">{{ $masaya->translate('Destination') }} </label>
-                                <input type="text" wire:model.live.debounce.500="destination" name="destination" id="destination"
-                                       :value="{{$destination}}"
+                                <input type="text" wire:model.live.debounce.500="search_destination" name="destination" id="destination"
                                        autocomplete="off"
                                        placeholder="{{ $masaya->translate('Where are you going?') }}">
 
