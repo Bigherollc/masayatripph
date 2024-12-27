@@ -15,6 +15,7 @@ class HotelSearch extends Component
     use WithPagination;
 
     public $destination = '';
+    public $dateRange = '';
     public $minPrice = 0;
     public $maxPrice = 15000;
     public $rating = [];
@@ -23,7 +24,38 @@ class HotelSearch extends Component
 
     public function render()
     {
+        $startDate = null;
+        $endDate = null;
+        $dates = explode('to', $this->dateRange);
+        if ($this->dateRange && count($dates) > 1) {
+
+            $startDate = date('Y-m-d', strtotime($dates[0]));
+            $endDate = date('Y-m-d', strtotime($dates[1]));
+        }
+
         $hotels = Hotel::query()
+            ->whereHas('room.ratePlan')
+            ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
+                $query->whereHas('room', function ($q) use ($startDate, $endDate) {
+                    $q->where('status', 1)
+                        ->where('date', '>=', $startDate)
+                        ->where('date', '<=', $endDate)
+                        ->where('availability', '>', 0)
+                        ->where('sellingPrice', '>', 0)
+                        ->where('masayaPoints', '>', 0)
+                        ->whereHas('ratePlan', function ($subQuery) {
+                            $subQuery->where('status', 1);
+                        });
+                });
+            })
+            ->when($this->destination,function ($query) {
+                $query->where(function ($query) {
+                    $query->orWhere('hotelName', 'LIKE', '%' . $this->destination . '%')
+                        ->orWhere('city', 'LIKE', '%' . $this->destination . '%')
+                        ->orWhere('country', 'LIKE', '%' . $this->destination . '%');
+                });
+            })
+            ->whereHas('roomType')
             ->select('id', 'city', 'country', 'starRating', 'hotelName')
             ->propertyType($this->propertyType)
             ->rating($this->rating)
@@ -34,9 +66,6 @@ class HotelSearch extends Component
             ->withCount('hotel')
             ->get();
 
-//        $amenities = Amenity::query()
-//            ->orderBy('amenity')
-//            ->select(['id','amenity'])->get();
 
         $facilities = FacilityCategory::query()
             ->with(['facility'])
@@ -47,5 +76,8 @@ class HotelSearch extends Component
             'facilities' => $facilities,
             'propertyTypes' => $propertyTypes
         ]);
+    }
+    public function searchHotel(){
+
     }
 }

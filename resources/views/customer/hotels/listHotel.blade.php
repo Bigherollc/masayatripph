@@ -419,6 +419,157 @@
 @endsection
 
 @section('customPageJS')
+    @include('customer.components.searchScript')
+
+    {{-- <script>
+        function calculateDays() {
+            const checkInDate = document.getElementById('check-in').value;
+            const checkOutDate = document.getElementById('check-out').value;
+            const dayCountSpan = document.getElementById('day-count');
+
+            if (checkInDate && checkOutDate) {
+                const date1 = new Date(checkInDate);
+                const date2 = new Date(checkOutDate);
+                const timeDiff = date2.getTime() - date1.getTime();
+                const dayDiff = timeDiff / (1000 * 3600 * 24);
+
+                dayCountSpan.textContent = `${dayDiff} day${dayDiff !== 1 ? 's' : ''}`;
+            }
+        }
+
+        function disablePastDates() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('check-in').setAttribute('min', today);
+            document.getElementById('check-out').setAttribute('min', today);
+        }
+
+        // Disable past dates on page load
+        window.onload = disablePastDates;
+    </script> --}}
+
+    {{-- Date Range --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        function getDefaultDateRange() {
+            const today = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(today.getDate() + 1); // Set tomorrow's date
+
+            return [today, tomorrow]; // Return an array with today and tomorrow
+        }
+        const existingDateRange = document.getElementById('date').value;
+
+        flatpickr("#date", {
+            mode: "range",
+            minDate: "today",
+            dateFormat: "M d, Y",
+            showMonths: window.innerWidth < 768 ? 1 : 2,
+            defaultDate: existingDateRange ? existingDateRange.split(' to ') : getDefaultDateRange(),
+            onChange: function(selectedDates, dateStr, instance) {
+
+                console.log("Selected range:", selectedDates);
+            }
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const buttons = document.querySelectorAll('button[id^="categoryButton"]');
+
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const categoryId = this.id.replace('categoryButton', '');
+                    const contentDiv = document.getElementById(`categoryContent${categoryId}`);
+                    const icon = this.querySelector('.category-icon');
+                    const isTranslated = document.getElementById(`translation${categoryId}`)
+                    var facilities = document.getElementsByClassName('facility' + categoryId)
+                    var strings = []
+                    for (var x = 0; x < facilities.length; x++) {
+                        strings[x] = facilities[x].innerHTML
+                    }
+
+                    if (contentDiv.style.display === 'none' || contentDiv.style.display === '') {
+                        contentDiv.style.display = 'block';
+                        icon.style.transform = 'rotate(180deg)';
+
+                        if (isTranslated.value == 0) {
+                            $('.facility' + categoryId).attr('hidden', true)
+                            $('.loading' + categoryId).attr('hidden', false)
+                            $('.loading' + categoryId).html('Loading...')
+                            $.ajax({
+                                type: 'GET',
+                                url: '/translate',
+                                data: {
+                                    strings: strings
+                                },
+                                success: function(data) {
+                                    for (var x = 0; x < facilities.length; x++) {
+                                        facilities[x].innerHTML = data[x]
+                                    }
+                                    $('.facility' + categoryId).attr('hidden', false)
+                                    $('.loading' + categoryId).attr('hidden', true)
+                                    isTranslated.value = 1
+                                }
+                            });
+                        }
+
+                    } else {
+                        contentDiv.style.display = 'none';
+                        icon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            });
+        });
+    </script>
+
+    {{-- Filter --}}
+    <script>
+        document.getElementById('propertyFilterTypeButton').addEventListener('click', function() {
+            const propertyFilterTypeDiv = document.getElementById('propertyFilterTypeDiv');
+            const propertyFilterTypeIcon = document.getElementById('propertyFilterTypeIcon');
+
+
+            if (propertyFilterTypeDiv.style.display === 'none') {
+                propertyFilterTypeDiv.style.display = 'block';
+                propertyFilterTypeIcon.style.transform = 'rotate(180deg)';
+            } else {
+                propertyFilterTypeDiv.style.display = 'none';
+                propertyFilterTypeIcon.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        document.getElementById('facSerFilterTypeButton').addEventListener('click', function() {
+            const facSerFilterTypeDiv = document.getElementById('facSerFilterTypeDiv');
+            const facSerFilterTypeIcon = document.getElementById('facSerFilterTypeIcon');
+
+
+            if (facSerFilterTypeDiv.style.display === 'none') {
+                facSerFilterTypeDiv.style.display = 'block';
+                facSerFilterTypeIcon.style.transform = 'rotate(180deg)';
+            } else {
+                facSerFilterTypeDiv.style.display = 'none';
+                facSerFilterTypeIcon.style.transform = 'rotate(0deg)';
+            }
+        });
+
+
+        function search() {
+
+            document.getElementById('searchForm').submit()
+        }
+
+        function searchFacility() {
+            document.getElementById('searchForm').submit()
+        }
+
+        function searchProperty() {
+            document.getElementById('searchForm').submit()
+        }
+
+        $('#sortBy').on('change', function() {
+            document.getElementById('searchForm').submit()
+        })
+    </script>
     <script>
         window.onload = function () {
             slideOne();

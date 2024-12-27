@@ -299,7 +299,6 @@ class HotelController extends Controller
 //        ]);
         return view('customer.hotels.listHotel');
 
-
     }
 
     public function hotelPage($id, Request $request)

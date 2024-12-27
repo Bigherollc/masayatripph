@@ -1,67 +1,66 @@
 @inject('masaya', 'App\Services\MasayaServices')
 <div>
-    <div id="loader" wire:loading.class="show">
-        <div id="status-page"></div>
-    </div>
-    <div class="container-fluid px-2 bg-dark headerBg ">
-        <div class="container w-100 position-absolute top-50 start-50 translate-middle p-2">
-            <div class="search-container p-4 shadow rounded">
-                <div class="row g-3 g-md-5 customSearch">
-                    <div class="col-md-6 col-lg-3">
-                        <div class="position-relative">
-                            <label for="destination"
-                                   class="text-dark custom-label">{{ $masaya->translate('Destination') }}</label>
-                            <input type="text" wire:model="destination" autocomplete="off"
-                                   placeholder="{{ $masaya->translate('Where are you going?') }}">
+    <form id="searchForm" >
+        <div style="z-index: 99999" class="container-fluid px-2 bg-dark headerBg ">
+            <div class="container w-100 position-absolute top-50 start-50 translate-middle p-2">
+                <div class="search-container p-4 shadow rounded">
+                    <div class="row g-3 g-md-5 customSearch">
+                        <div class="col-md-6 col-lg-3">
+                            <div class="position-relative">
+                                <label for="destination"
+                                       class="text-dark custom-label">{{ $masaya->translate('Destination') }} </label>
+                                <input type="text" wire:model.live.debounce.500="destination" name="destination" id="destination"
+                                       :value="{{$destination}}"
+                                       autocomplete="off"
+                                       placeholder="{{ $masaya->translate('Where are you going?') }}">
 
-                            <div id="hotel-list"
-                                 class="position-absolute w-100 rounded bg-white shadow border d-none animate__animated">
-                                @foreach ($masaya->hotels() as $hotel)
-                                    <div class="border-bottom py-1 list-item"
-                                         data-search="{{ strtolower($hotel['hotelName']) }} {{ strtolower($hotel['address']) }} {{ strtolower($hotel['city']) }} {{ strtolower($hotel['country']) }}"
-                                         data-hotel="{{ $hotel['hotelName'] }}">
-                                        <div class="text-dark one-truncated px-3">{{ $hotel['hotelName'] }}</div>
-                                        <p class="custom-font-h7 one-truncated px-3">{{ $hotel['address'] }} {{ $hotel['city'] }}
-                                            ,
-                                            {{ $hotel['country'] }}</p>
-                                    </div>
-                                @endforeach
+                                <div style="z-index: 9999999" id="hotel-list"
+                                     class="position-absolute w-100 rounded bg-white shadow border d-none animate__animated">
+                                    @foreach ($masaya->hotels() as $hotel)
+                                        <div class="border-bottom py-1 list-item"
+                                             data-search="{{ strtolower($hotel['hotelName']) }} {{ strtolower($hotel['address']) }} {{ strtolower($hotel['city']) }} {{ strtolower($hotel['country']) }}"
+                                             data-hotel="{{ $hotel['hotelName'] }}">
+                                            <div class="text-dark one-truncated px-3">{{ $hotel['hotelName'] }}</div>
+                                            <p class="custom-font-h7 one-truncated px-3">{{ $hotel['address'] }} {{ $hotel['city'] }}
+                                                ,
+                                                {{ $hotel['country'] }}</p>
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="col-md-6 col-lg-6">
-                        <label for="date"
-                               class="text-dark custom-label">{{ $masaya->translate('Check In - Out') }}</label>
-                        <input type="text" class="customInput" name="dates" required id="date"
-                               placeholder="{{ $masaya->translate('Select date range') }}"
-                               value="{{ Request::get('dates') }}">
-                    </div>
+                        <div class="col-md-6 col-lg-6">
+                            <label for="date" class="text-dark custom-label">
+                                {{ $masaya->translate('Check In - Out') }} {{$dateRange}}
+                            </label>
+                            <input type="text" wire:model.live.debounce.500="dateRange" class="customInput" name="dates" required id="date"
+                                   placeholder="{{ $masaya->translate('Select date range') }}">
+                        </div>
 
-
-                    <div class="col-md-6 col-lg-3">
-                        <div class="d-flex align-items-end h-100">
-                            <button type="button"
-                                    class="py-1 btn bg-theme text-white w-100 d-flex justify-content-center align-items-center"
-                                    style="height: 48.1px; margin-bottom: 1px;"
-                                    onclick="search()">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                     stroke-width="2" stroke="currentColor" style="width: 1rem">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                          d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
-                                </svg>
-
-                                <div>{{ $masaya->translate('Search') }}</div>
-                            </button>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="d-flex align-items-end h-100">
+                                <button type="button"
+                                        class="py-1 btn bg-theme text-white w-100 d-flex justify-content-center align-items-center"
+                                        style="height: 48.1px; margin-bottom: 1px;"
+                                        wire:click="render">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                         stroke-width="2" stroke="currentColor" style="width: 1rem">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+                                    </svg>
+                                    <div>{{ $masaya->translate('Search') }}</div>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="row container mx-auto py-4">
+    </form>
+    <div class="row container mx-auto py-4" style="z-index: 1">
         <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pe-0 pe-lg-2 pt-2">
-            <div class="w-100 bg-white border rounded">
+            <div class="w-100 bg-white border rounded" style="z-index: 1">
                 <div class="w-100 p-3  border-b ">
                     <div class="custom-font-h1 text-start">{{ $masaya->translate('Filter by:') }} </div>
                 </div>
@@ -173,7 +172,8 @@
                                         </strong>
                                     </div>
 
-                                    <div id="facility-group-{{ $category['id'] }}" style="padding-left: 20px; display: none;" class="facility-group pl-4">
+                                    <div id="facility-group-{{ $category['id'] }}"
+                                         style="padding-left: 20px; display: none;" class="facility-group pl-4">
                                         @foreach ($category['facility'] as $facility)
                                             <div class="d-flex align-items-start gap-2">
                                                 <input
@@ -198,7 +198,7 @@
         {{--        CONTENT--}}
         <div class="col-sm-12 col-lg-9 p-2">
             <div class="row">
-                @foreach ($hotels as $hotel)
+                @foreach ($hotels ?? [] as $hotel)
                     <div class="col-md-4  col-xl-4 p-1">
                         <div wire:loading.class="bg-gray" class="trend-item  rounded border overflow-hidden box-shadow">
                             <a href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}?destination={{ Request::get('destination') }}&dates={{ Request::get('dates') }}">
@@ -269,7 +269,9 @@
 
             </div>
             <div class="d-flex align-items-center justify-content-center mt-2">
-                {{ $hotels->links() }}
+                @if($hotels && $hotels->links() !== null)
+                    {{ $hotels->links() }}
+                @endif
             </div>
         </div>
     </div>
