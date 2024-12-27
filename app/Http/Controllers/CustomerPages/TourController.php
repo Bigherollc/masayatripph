@@ -31,7 +31,7 @@ class TourController extends Controller
 
             $inclusions = $voucherInclusionController->tours($request);
 
-            
+
             $ctr = 0;
             foreach($inclusions['voucherInclusions'] as $inclusion)
             {
