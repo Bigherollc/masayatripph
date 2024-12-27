@@ -127,7 +127,7 @@ class HomePageController extends Controller
     {
         try
         {
-            $client = new \GuzzleHttp\Client();
+//            $client = new \GuzzleHttp\Client();
             $dates = explode('to', $request->post('dates'));
             $startDate = date('Y-m-d', strtotime($dates[0]));
             $endDate = date('Y-m-d', strtotime($dates[1]));
@@ -135,21 +135,21 @@ class HomePageController extends Controller
             // $numbers = explode(',', $request->post('others'));
             // $adults = explode('Adults', $numbers[1]);
             // $rooms = explode('Room', $numbers[0]);
-            $response = $client->request('GET', config('app.url') . '/api/public/hotel/search' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'json' => [
-                    'destination' => $request->post('hotelName'),
-                    'startDate' => $startDate,
-                    'endDate' => $endDate,
-                    'noOfAdult' => 1,
-                    'noOfRooms' => 1,
-                ]
-            ]);
+//            $response = $client->request('GET', config('app.url') . '/api/public/hotel/search' ,[
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'No Auth',
+//                ],
+//                'json' => [
+//                    'destination' => $request->post('hotelName'),
+//                    'startDate' => $startDate,
+//                    'endDate' => $endDate,
+//                    'noOfAdult' => 1,
+//                    'noOfRooms' => 1,
+//                ]
+//            ]);
 
-            $hotel = json_decode($response->getBody()->getContents(),true);
+//            $hotel = json_decode($response->getBody()->getContents(),true);
             return redirect('/listHotel');
 
         } catch (ClientException $e) {
