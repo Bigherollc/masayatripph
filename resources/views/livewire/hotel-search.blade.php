@@ -31,7 +31,7 @@
 
                         <div class="col-md-6 col-lg-6">
                             <label for="date" class="text-dark custom-label">
-                                {{ $masaya->translate('Check In - Out') }} 
+                                {{ $masaya->translate('Check In - Out') }}
                             </label>
                             <input type="text" wire:model.live.debounce.500="dateRange" class="customInput" name="dates" required id="date"
                                    placeholder="{{ $masaya->translate('Select date range') }}">
