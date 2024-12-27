@@ -1,5 +1,8 @@
 @inject('masaya', 'App\Services\MasayaServices')
 <div>
+    <div id="loader" wire:loading.class="show">
+        <div id="status-page"></div>
+    </div>
     <div class="container-fluid px-2 bg-dark headerBg ">
         <div class="container w-100 position-absolute top-50 start-50 translate-middle p-2">
             <div class="search-container p-4 shadow rounded">
@@ -70,7 +73,7 @@
                         <div class="d-flex flex-column gap-2">
                             @foreach ($propertyTypes as $property)
                                 <div class="d-flex align-items-center gap-2">
-                                    <input wire:loading.attr="disabled" wire:model.debounce.300ms="propertyType"
+                                    <input wire:loading.attr="disabled" wire:model.debounce.1s="propertyType"
                                            type="checkbox" name="propertyType[]" value=" {{ $property['id'] }}"
                                     @if (in_array($property['id'],$propertyType))
                                         {{ 'checked' }}
@@ -99,11 +102,11 @@
                                 <div class="slider-track"></div>
                                 <!-- The two range inputs for the slider -->
                                 <input wire:loading.attr="disabled" name="minPrice"
-                                       wire:model.live.debounce.300ms="minPrice" type="range" min="0" max="20000"
+                                       wire:model.live.debounce.1s="minPrice" type="range" min="0" max="20000"
                                        step="100" value="{{$minPrice ? $minPrice: '0'}}" id="slider-1"
                                        oninput="slideOne()">
                                 <input wire:loading.attr="disabled" name="maxPrice"
-                                       wire:model.live.debounce.300ms="maxPrice" type="range" min="0" max="20000"
+                                       wire:model.live.debounce.1s="maxPrice" type="range" min="0" max="20000"
                                        step="100" value="{{ $maxPrice ?$maxPrice : '15000'}}" id="slider-2"
                                        oninput="slideTwo()">
                             </div>
@@ -117,7 +120,7 @@
                     <div class="mt-2">
                         @for ($i = 1; $i <= 5; $i++)
                             <div class="d-flex gap-2 mb-1">
-                                <input wire:loading.attr="disabled" wire:model.debounce.300ms="rating" value="{{$i}}"
+                                <input wire:loading.attr="disabled" wire:model.debounce.1s="rating" value="{{$i}}"
                                        name="rating[]"
                                        type="checkbox" class="mr-1"
                                        @if (!empty(Request::get('rating')) && in_array($i, $rating)))
@@ -138,7 +141,7 @@
                     <div class="mt-2">
                         @for ($i = 1; $i <= 5; $i++)
                             <div class="d-flex gap-2 mb-1">
-                                <input wire:loading.attr="disabled" wire:model.debounce.300ms="rating" value="{{$i}}"
+                                <input wire:loading.attr="disabled" wire:model.debounce.1s="rating" value="{{$i}}"
                                        name="rating[]"
                                        type="checkbox" class="mr-1"
                                        @if (!empty(Request::get('rating')) && in_array($i, $rating)))

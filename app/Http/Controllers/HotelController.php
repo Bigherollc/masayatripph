@@ -45,7 +45,7 @@ class HotelController extends Controller
         }
     }
 
-    public function fetchAllHotelByProperty($id = null)
+    public function fetchAllHotelByProperty($id = null,Request $request)
     {
         try {
             $hotels = Hotel::with('contactPerson.hotel')->with('propertyType')->with('hotelFacility.facility');
@@ -55,7 +55,13 @@ class HotelController extends Controller
 
             $hotels = $hotels->get();
 
-            return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
+            if($request->wantsJson()){
+                return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
+            }else{
+                return $hotels;
+            }
+
+
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -768,7 +774,7 @@ class HotelController extends Controller
         }
     }
 
-    public function getAllFeaturedHotels()
+    public function getAllFeaturedHotels(Request $request)
     {
         try {
             $query = Hotel::where('status', 1)->where('contractExpiration', '>', date('Y-m-d'))->where('isFeatured', 1)
@@ -796,7 +802,11 @@ class HotelController extends Controller
                     ->select('*', DB::raw('MIN(sellingPrice) as minPrice'), DB::raw('MIN(masayaPoints) as minMasayaPoints'))->get();
             }
 
-            return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
+          if($request->wantsJson()){
+              return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
+          }else{
+              return $hotels;
+          }
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

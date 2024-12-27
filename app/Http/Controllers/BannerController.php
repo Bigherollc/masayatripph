@@ -22,7 +22,7 @@ class BannerController extends Controller
     public function storeBanner(Request $request)
     {
         try {
-            // delete options 
+            // delete options
             Banner::where('banner', $request->post('banner'))->where('status', 2)->delete();
 
             // change current banner
@@ -32,13 +32,13 @@ class BannerController extends Controller
                 Banner::where('banner', $request->post('banner'))
                     ->where('status', 1)
                     ->update(['status' => 2]);
-                    
+
             }
             else
             {
                 $status = 2;
             }
-            
+
             if($request->post('banner') == 'image')
             {
                 for($i=0; $i<count($request->post('path')); $i++)
@@ -51,7 +51,7 @@ class BannerController extends Controller
                 }
 
                 ActionHistory::create([
-                    'userId' => auth()->id(), 
+                    'userId' => auth()->id(),
                     'action' => "Add Banner",
                     'description' => "Added an Image in Banners",
                 ]);
@@ -65,7 +65,7 @@ class BannerController extends Controller
                 ]);
 
                 ActionHistory::create([
-                    'userId' => auth()->id(), 
+                    'userId' => auth()->id(),
                     'action' => "Add Banner",
                     'description' => "Added an Video in Banners",
                 ]);
@@ -89,11 +89,11 @@ class BannerController extends Controller
             }
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
+                'userId' => auth()->id(),
                 'action' => "Set Banner",
                 'description' => "Set Banner",
             ]);
-            
+
             return response()->json(['message' => 'Banner has been set!'],200);
         }
         catch (\Exception $e) {
@@ -101,11 +101,16 @@ class BannerController extends Controller
         }
     }
 
-    public function getActiveBanner()
+    public function getActiveBanner(Request $request)
     {
         try {
             $banners = Banner::where('status',  1)->get();
-            return response()->json(['message' => 'success', 'banners' => $banners],200);
+            if($request->wantsJson()){
+                return response()->json(['message' => 'success', 'banners' => $banners],200);
+            }else{
+                return $banners;
+            }
+
         }
         catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

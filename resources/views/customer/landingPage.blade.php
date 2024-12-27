@@ -388,7 +388,7 @@
 
     <div class="hero">
         <div class="hero-video">
-            @if (!empty($banners))
+            @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
                     <video autoplay muted loop id="vid">
                         <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
@@ -426,17 +426,6 @@
             <div class="bg-white p-4 shadow rounded">
                 <form action="/listHotel" method="GET" id="searchForm">
                     <div class="row g-3 customSearch">
-                        {{-- <div class="col-lg-3">
-                        <label for="searchDestination">{{ $masaya->translate('Destination') }}</label>
-                        <input type="text" list="hotels" name="destination" id="destination" class="customInput" value="" placeholder="{{ $masaya->translate('Where are you going?') }}" >
-                        <datalist id="hotels">
-                            @foreach ($masaya->hotels() as $hotel)
-                                <option value="{{ $hotel['hotelName'] }}">
-                                    {{ $hotel['address'] }} {{ $hotel['city'] }},
-                                    {{ $hotel['country'] }}</option>
-                            @endforeach
-                        </datalist>
-                    </div> --}}
                         <div class="col-lg-3">
                             <div class="position-relative">
                                 <label for="destination">{{ $masaya->translate('Destination') }}</label>
@@ -455,58 +444,11 @@
                                     @endforeach
                                 </div>
                             </div>
-                            {{-- <datalist id="hotels">
-                            @foreach ($masaya->hotels() as $hotel)
-                                <option value="{{ $hotel['hotelName'] }}">
-                                    {{ $hotel['address'] }} {{ $hotel['city'] }},
-                                    {{ $hotel['country'] }}</option>
-                            @endforeach
-                        </datalist> --}}
                         </div>
                         <div class="col-lg-6">
                             <label for="date">{{ $masaya->translate('Check In - Out') }}</label>
                             <input type="text" name="dates" class="customInput" id="date" placeholder="{{ $masaya->translate('Select date range') }}" required>
                         </div>
-                        {{-- <div class="col-lg-3">
-                        <label for="">{{ $masaya->translate('Rooms and Guests') }}</label>
-                        <div class="hotel-custom-dropdown">
-                            <div class="hotel-custom-select border rounded">
-                                <input class="border-0" name="others" value="1 Room, 2 Adults" readonly />
-                                <div class="hotel-custom-caret"></div>
-                            </div>
-                            <div class="hotel-custom-menu d-flex gap-4 flex-column shadow border rounded p-3">
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-grow-1">{{ $masaya->translate('Room') }}</div>
-                                    <button class="bg-white minus-room" disabled>
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 2rem">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                        </svg>
-                                    </button>
-                                    <div class="d-flex justify-content-center room-count" style="width: 2rem">1</div>
-                                    <button class="bg-white plus-room">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 2rem">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                        </svg>
-                                    </button>
-                                </div>
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-grow-1">{{ $masaya->translate('Adults') }}</div>
-                                    <button class="bg-white minus-adult">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 2rem">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                        </svg>
-                                    </button>
-                                    <div class="d-flex justify-content-center adult-count" style="width: 2rem">2</div>
-                                    <button class="bg-white plus-adult">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 2rem">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                        </svg>
-                                    </button>
-                                </div>
-                                <button class="custom-close-dropdown btn bg-theme text-white mt-3">{{ $masaya->translate('Done') }}</button>
-                            </div>
-                        </div>
-                    </div> --}}
                         <div class="col-lg-3">
                             <div class="d-flex align-items-end h-100">
                                 <button type="submit" class="nir-btn w-100" style="height: 56.1px;" onclick="search()"><i class="fa fa-search mr-2"></i>
@@ -540,66 +482,71 @@
                     <div class="col-lg-5">
                     </div>
                 </div>
-                <div class="item-slider">
-                    @foreach ($featuredHotels as $featuredHotel)
-                        <div class="px-2">
-                            <div class="trend-item rounded border box-shadow">
-                                <a href="/hotelPage/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ $featuredHotel['hotelName'] }} Image">
-                                    <div class="trend-image position-relative">
-                                        <div class="card-bg-img" style="background-image: url('{{ Storage::url($featuredHotel['hotel_image'][0]['imagePath']) }}')">
+                @if(count($featuredHotels))
+                    <div class="item-slider">
+                        @foreach ($featuredHotels as $featuredHotel)
+                            <div class="px-2">
+                                <div class="trend-item rounded border box-shadow">
+                                    <a href="/hotelPage/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ $featuredHotel['hotelName'] }} Image">
+                                        <div class="trend-image position-relative">
+                                            @if($featuredHotel->image_thumbnail())
+                                                <div class="card-bg-img" style="background-image: url('{{ Storage::url($featuredHotel->image_thumbnail()) }}')">
+                                                </div>
+                                                <div class="color-overlay">
+                                                </div>
+                                            @endif
                                         </div>
-                                        <div class="color-overlay">
+                                    </a>
+                                    <div class="trend-content p-3 position-relative">
+
+                                        <small class="theme "> {{ $featuredHotel['city'] }}, {{ $featuredHotel['country'] }}</small>
+                                        <div class="d-flex">
+                                            <a href="/hotelPage/{{ Crypt::encryptString($featuredHotel['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                                {{ $featuredHotel['hotelName'] }}
+                                            </a>
                                         </div>
-                                    </div>
-                                </a>
-                                <div class="trend-content p-3 position-relative">
 
-                                    <small class="theme "> {{ $featuredHotel['city'] }}, {{ $featuredHotel['country'] }}</small>
-                                    <div class="d-flex">
-                                        <a href="/hotelPage/{{ Crypt::encryptString($featuredHotel['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
-                                            {{ $featuredHotel['hotelName'] }}
-                                        </a>
-                                    </div>
-
-                                    <div class="tooltip-main d-flex align-items-center mb-1">
-                                        <div class="rating">
-                                            <span class="fa fa-star @if ($featuredHotel['starRating'] >= 1) {{ 'checked' }} @endif"></span>
-                                            <span class="fa fa-star @if ($featuredHotel['starRating'] >= 2) {{ 'checked' }} @endif"></span>
-                                            <span class="fa fa-star @if ($featuredHotel['starRating'] >= 3) {{ 'checked' }} @endif"></span>
-                                            <span class="fa fa-star @if ($featuredHotel['starRating'] >= 4) {{ 'checked' }} @endif"></span>
-                                            <span class="fa fa-star @if ($featuredHotel['starRating'] >= 5) {{ 'checked' }} @endif"></span>
-                                        </div>
-                                        <div class="tooltip-content-auto border text-center">
-                                            {{ $featuredHotel['starRating'] }}-star property.
-                                        </div>
-                                    </div>
-
-                                    <div class="d-flex flex-column gap-1">
-                                        <small class="mt-2" style="font-size:12px">From</small>
-                                        <div class="tooltip-main">
-                                            <div class=" fs-6 lh-1 fw-bold theme">
-                                                {{ $masaya->convert($featuredHotel['room'][0]['minPrice']) }} /
-                                                {{ number_format($featuredHotel['room'][0]['minMasayaPoints']) }}pts
-
+                                        <div class="tooltip-main d-flex align-items-center mb-1">
+                                            <div class="rating">
+                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 1) {{ 'checked' }} @endif"></span>
+                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 2) {{ 'checked' }} @endif"></span>
+                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 3) {{ 'checked' }} @endif"></span>
+                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 4) {{ 'checked' }} @endif"></span>
+                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 5) {{ 'checked' }} @endif"></span>
                                             </div>
-                                            <div class="tooltip-content border">
-                                                Use <b>{{ number_format($featuredHotel['room'][0]['masayaPoints']) }}</b> Masaya points to book this hotel!
-                                                @if (Auth::user())
-                                                    <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
-                                                @else
-                                                    <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>.
-                                                @endif
+                                            <div class="tooltip-content-auto border text-center">
+                                                {{ $featuredHotel['starRating'] }}-star property.
                                             </div>
                                         </div>
 
-                                        <small class="" style="font-size:12px">Per
-                                            Night</small>
+                                        <div class="d-flex flex-column gap-1">
+                                            <small class="mt-2" style="font-size:12px">From</small>
+                                            <div class="tooltip-main">
+                                                <div class=" fs-6 lh-1 fw-bold theme">
+                                                    {{ $masaya->convert($featuredHotel['room'][0]['minPrice']) }} /
+                                                    {{ number_format($featuredHotel['room'][0]['minMasayaPoints']) }}pts
+
+                                                </div>
+                                                <div class="tooltip-content border">
+                                                    Use <b>{{ number_format($featuredHotel['room'][0]['masayaPoints']) }}</b> Masaya points to book this hotel!
+                                                    @if (Auth::user())
+                                                        <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
+                                                    @else
+                                                        <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                                    @endif
+                                                </div>
+                                            </div>
+
+                                            <small class="" style="font-size:12px">Per
+                                                Night</small>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    @endforeach
-                </div>
+                        @endforeach
+                    </div>
+                @endif
+
             </div>
         </section>
     @endif

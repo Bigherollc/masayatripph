@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\CustomerPages;
 
 use App\Helpers\TranslateTextHelper;
+use App\Http\Controllers\BannerController;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\CountryController;
+use App\Http\Controllers\RoomTypeController;
+use App\Models\Country;
 use App\Services\MasayaServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +21,7 @@ use App\Data\DestinationData;
 
 class HomePageController extends Controller
 {
+
     // public function index(Request $request)
     // {
         // $hotel = Hotel::where('subdomain', $request->hotel)->first();
@@ -45,62 +50,17 @@ class HomePageController extends Controller
         // }
     // }
 
-    public function index(Request $request)
+    public function index(Request $request,
+                          CountryController $countryController,
+                          RoomTypeController $roomTypeController,
+                          BannerController $bannerController,
+                          \App\Http\Controllers\HotelController $hotelController)
     {
         try
         {
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url') . '/api/public/country' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', config('app.url') . '/api/public/rooms' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
+            $destinations = $countryController->getCountryStatistics($request);
 
-            $rooms = json_decode($response->getBody()->getContents(),true);
-
-            $response = $client->request('GET', config('app.url') . '/api/public/banners' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'json' => [
-                    'keyword' => $request->post('keyword')
-                ]
-            ]);
-
-            $banners = json_decode($response->getBody()->getContents(),true);
-
-            $response = $client->request('GET', config('app.url') . '/api/public/getAllFeaturedHotels' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
-
-            $featuredHotels = json_decode($response->getBody()->getContents(),true);
-
-            $response = $client->request('GET', config('app.url') . '/api/public/getCountryStatistics' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'json' => [
-                    'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
-                ]
-            ]);
-            $destinations = json_decode($response->getBody()->getContents(),true);
-
-
-            // ListDestination
             $listDestinations = array_map(function ($destination) {
                 return [
                     'id' => $destination['id'],
@@ -112,15 +72,20 @@ class HomePageController extends Controller
                 return $destination['status'] === true;
             }));
 
-
-            return view('customer.landingPage', [
-                'countries' => $countries,
-                'rooms' => $rooms['roomTypes'],
-                'banners' => $banners['banners'],
-                'featuredHotels' => $featuredHotels['hotels'],
-                'listDestinations' => $listDestinations,
-                'destinationCount' => $destinations['count'] ?? []
+            $request->merge([
+                'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
             ]);
+
+            $data = [
+                'countries' => $countryController->getCountries($request),
+                'rooms' => $roomTypeController->fetchTopRooms($request),
+                'banners' => $bannerController->getActiveBanner($request),
+                'featuredHotels' => $hotelController->getAllFeaturedHotels($request),
+                'listDestinations' => $listDestinations,
+                'destinationCount' => $destinations ?? []
+            ];
+
+            return view('customer.landingPage', $data);
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());

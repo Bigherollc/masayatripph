@@ -14,12 +14,17 @@ use Illuminate\Support\Facades\DB;
 
 class CountryController extends Controller
 {
-    public function getCountries()
+    public function getCountries(Request $request)
     {
         try {
-            $countries = Country::all();
+            $countries = Country::select(['id','code','name'])->get();
 
-            return response()->json(['message' => 'success', 'countries' => $countries],200);
+            if($request->wantsJson()){
+                return response()->json(['message' => 'success', 'countries' => $countries],200);
+            }else{
+                return $countries;
+            }
+
         }
         catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -38,7 +43,11 @@ class CountryController extends Controller
                     $count[$i]['tours'] = Voucher::with('travelPackage')->where('country', $destination)->where('status', 1)->where('validUntil', '>', date('Y-m-d'))->get()->count();
                     $i++;
                 }
-                return response()->json(['message' => 'success', 'count' => $count],200);
+               if($request->wantsJson()){
+                   return response()->json(['message' => 'success', 'count' => $count],200);
+               }else{
+                   return $count;
+               }
             }
 
         }
