@@ -22,14 +22,12 @@ class MasayaPointController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Auth::user()->id;
-
             $response = $client->request('GET', env('MASAYA_POINT_API_URL') . '/masayaPoint' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
             ]);
-            
             $masayaPoint = json_decode($response->getBody()->getContents(),true);
 
             $response = $client->request('GET', env('API_URL') . '/customer/profile/' .$id ,[

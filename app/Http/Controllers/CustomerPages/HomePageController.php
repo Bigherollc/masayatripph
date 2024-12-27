@@ -19,55 +19,52 @@ class HomePageController extends Controller
 {
     // public function index(Request $request)
     // {
-        // $hotel = Hotel::where('subdomain', $request->hotel)->first();
-        // $client = new \GuzzleHttp\Client();
-        // $response = $client->request('GET', env('API_URL') . '/voucher/byHotel/' . $hotel->id ,[
-        //     'headers' => [
-        //         'Accept' => 'application/json',
-        //         'Authorization' => 'No Auth',
-        //     ]
-        // ]);
-        // $vouchers = json_decode($response->getBody()->getContents(),true);
+    //     $hotel = Hotel::where('subdomain', $request->hotel)->first();
+    //     $client = new \GuzzleHttp\Client();
+    //     $response = $client->request('GET', env('API_URL') . '/voucher/byHotel/' . $hotel->id ,[
+    //         'headers' => [
+    //             'Accept' => 'application/json',
+    //             'Authorization' => 'No Auth',
+    //         ]
+    //     ]);
+    //     $vouchers = json_decode($response->getBody()->getContents(),true);
 
-        // var_dump($vouchers);
-        // if (Session::has('isLoggedIn') && Session::get('isLoggedIn') == 1) {
-        //     // Get the mobile number from the session
-        //     $mobileNumber = Session::get('mobileNumber');
+    //     var_dump($vouchers);
+    //     if (Session::has('isLoggedIn') && Session::get('isLoggedIn') == 1) {
+    //         // Get the mobile number from the session
+    //         $mobileNumber = Session::get('mobileNumber');
 
-        //     // You can now use $mobileNumber as needed in your dashboard view
-        //     return view('regularUser/landingPage', ['vouchers' => $vouchers,'mobileNumber' => $mobileNumber]);
-        // }
-        // else
-        // {
-            // return view('regularUser/landingPage', ['vouchers' => $vouchers]);
-            // return view('customer.landingPage');
-            // return view('regularUser/travelin', ['vouchers' => $vouchers]);
-        // }
+    //         // You can now use $mobileNumber as needed in your dashboard view
+    //         return view('regularUser/landingPage', ['vouchers' => $vouchers,'mobileNumber' => $mobileNumber]);
+    //     }
+    //     else
+    //     {
+    //         return view('regularUser/landingPage', ['vouchers' => $vouchers]);
+    //         return view('customer.landingPage');
+    //         return view('regularUser/travelin', ['vouchers' => $vouchers]);
+    //     }
     // }
 
     public function index(Request $request)
     {
-        try
-        {
+        try {
             $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url') . '/api/public/country' ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/country', [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'No Auth',
+                ],
+            ]);
+            $countries = json_decode($response->getBody()->getContents(), true);
+            $response = $client->request('GET', env('API_URL') . '/public/rooms', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ]
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', config('app.url') . '/api/public/rooms' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
-
-            $rooms = json_decode($response->getBody()->getContents(),true);
-
-            $response = $client->request('GET', config('app.url') . '/api/public/banners' ,[
+            $rooms = json_decode($response->getBody()->getContents(), true);
+            $response = $client->request('GET', env('API_URL') . '/public/banners', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -77,18 +74,17 @@ class HomePageController extends Controller
                 ]
             ]);
 
-            $banners = json_decode($response->getBody()->getContents(),true);
+            $banners = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url') . '/api/public/getAllFeaturedHotels' ,[
+            $response = $client->request('GET', env('API_URL') . '/public/getAllFeaturedHotels', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ]
             ]);
 
-            $featuredHotels = json_decode($response->getBody()->getContents(),true);
-
-            $response = $client->request('GET', config('app.url') . '/api/public/getCountryStatistics' ,[
+            $featuredHotels = json_decode($response->getBody()->getContents(), true);
+            $response = $client->request('GET', env('API_URL') . '/public/getCountryStatistics', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -97,7 +93,7 @@ class HomePageController extends Controller
                     'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
                 ]
             ]);
-            $destinations = json_decode($response->getBody()->getContents(),true);
+            $destinations = json_decode($response->getBody()->getContents(), true);
 
 
             // ListDestination
@@ -161,8 +157,7 @@ class HomePageController extends Controller
 
     public function search(Request $request)
     {
-        try
-        {
+        try {
             $client = new \GuzzleHttp\Client();
             $dates = explode('to', $request->post('dates'));
             $startDate = date('Y-m-d', strtotime($dates[0]));
@@ -171,7 +166,7 @@ class HomePageController extends Controller
             // $numbers = explode(',', $request->post('others'));
             // $adults = explode('Adults', $numbers[1]);
             // $rooms = explode('Room', $numbers[0]);
-            $response = $client->request('GET', env('API_URL') . '/public/hotel/search' ,[
+            $response = $client->request('GET', env('API_URL') . '/public/hotel/search', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -185,7 +180,7 @@ class HomePageController extends Controller
                 ]
             ]);
 
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            $hotel = json_decode($response->getBody()->getContents(), true);
             return redirect('/listHotel');
 
         } catch (ClientException $e) {
@@ -213,10 +208,9 @@ class HomePageController extends Controller
 
     public function destinationDetail(Request $request)
     {
-        try
-        {
+        try {
             $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', env('API_URL') . '/public/getDestinationDetails' ,[
+            $response = $client->request('GET', env('API_URL') . '/public/getDestinationDetails', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -225,7 +219,7 @@ class HomePageController extends Controller
                     'destination' => $request->post('destination'),
                 ]
             ]);
-            $destination = json_decode($response->getBody()->getContents(),true);
+            $destination = json_decode($response->getBody()->getContents(), true);
             // return $destination['hotels'][1]['hotel'][0];
             return view('customer.destinations.destinationDetail', [
                 'hotels' => $destination['hotels'],
@@ -239,14 +233,13 @@ class HomePageController extends Controller
 
     public function translate(Request $request, MasayaServices $masayaServices)
     {
-        try
-        {
+        try {
             $targetLanguage = Session::get('language') ? Session::get('language') : 'en';
             TranslateTextHelper::setSource('en')->setTarget($targetLanguage);
 
             $data = [];
             $ctr = 0;
-            foreach($request->post('strings') as $string){
+            foreach ($request->post('strings') as $string) {
                 $data[$ctr] = TranslateTextHelper::translate($string);
                 $ctr++;
             }

@@ -265,6 +265,87 @@
         }
     </style>
 @endsection
+{{-- Debit/Credit Card Payment Form --}}
+<div class="modal fade" id="creditCardModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="creditCardModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="d-flex justify-content-end p-3 ">
+
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4">
+                <div class="d-flex flex-column justify-content-center align-items-center mb-5">
+                    <div class="fs-3 fw-bold text-center text-dark">Credit Card</div>
+                    <p>Fill in the form to pay via Debit/Credit Card</p>
+                </div>
+                {{-- RESPONSE MESSAGE STARTS HERE --}}
+                @if (session('response') !== null)
+                    @if (session('response')['message'] != 'Registration Error' && session('response')['message'] != 'Error')
+                        <div class="alert alert-success mb-5 pt-2 pb-2 theme rounded" role="alert">
+                            <i data-feather="info" class="align-self-center menu-icon "></i>
+                            {{ session('response')['message'] }}
+                        </div>
+                    @else
+                        <div class="alert alert-danger mb-5 pb-2 pt-2 px-2 rounded" role="alert">
+                            <i data-feather="info" class="align-self-center menu-icon"></i>
+                            <small class="font-weight-bold mb-2">{{ $masaya->translate("Can't submit, please check the following error(s) first:") }}</small><br>
+                            <ul>
+                                @foreach (session('response')['errors'] as $error)
+                                    <li> <small class="text-danger">- {{ $error[0] }}</small></li><br>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                @endif
+                {{-- ENDS HERE --}}
+                <form action="{{ route('confirmBankPayment', ['id' => Crypt::encryptString($transaction['id'])]) }}" method="POST" id="formCreditCard">
+                    @csrf
+
+
+                    <div class="row g-3">
+                        
+                        <div class="col-12">
+                            {{-- Card Number --}}
+                            <div class="form-group">
+                                <label for="cardNumber" class="mb-0 text-dark" style="font-size: 14px;">Card Number
+                                    <b class="text-danger">*</b></label>
+                                <input type="text" name="cardNumber" class="form-control customInput" id="cardNumber" placeholder="Card Number" value="{{ old('cardNumber') }}" required>
+                            </div>
+                            <small id="cardNumberError" hidden style="color: red">Invalid Card Number!</small>
+                        </div>
+                        <div class="col-12">
+                            {{-- Card Code --}}
+                            <div class="form-group">
+                                <label for="cardCode" class="mb-0 text-dark" style="font-size: 14px;">Card Code
+                                    <b class="text-danger">*</b></label>
+                                <input type="text" name="cardCode" class="form-control customInput" id="cardCode" placeholder="Card Code" value="{{ old('cardCode') }}" required>
+                            </div>
+                            <small id="cardCodeError" hidden style="color: red">Invalid Card Code!</small>
+                        </div>
+                        <div class="col-12">
+                            {{-- Expiration Date --}}
+                            <div class="form-group">
+                                <label for="expirationDate" class="mb-0 text-dark" style="font-size: 14px;">Expiration Date
+                                    <b class="text-danger">*</b></label>
+                                    <input type="text" name="expirationDate" class="form-control customInput" id="expirationDate" placeholder="Expiration Date" value="{{ old('expirationDate') }}" required>
+                            </div>
+                            <small id="expirationDateError" hidden style="color: red">Expiration Date must be YYYY/MM</small>
+                        </div>
+                        <div class="col-12 mt-5">
+                            <div class="comment-btn mb-2 pb-2 text-center border-b">
+                                <button class="nir-btn w-100" onclick="submitCreditCard()">Pay Now</button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
 @section('content')
 
     <section class="trending pt-0">
@@ -421,12 +502,13 @@
                                 @endif
                             @endif
 
+                            
                             <div class="custom-font-h2 mb-1 theme">{{ $masaya->translate('How do you want to pay?') }}</div>
                             <div class="row g-2">
                                 <div class="col-md-6 col-xl-4 px-1">
-                                    <form action="{{ route('confirmBankPayment', ['id' => Crypt::encryptString($transaction['id'])]) }}" id="confirmBankPayment" method="POST">
+                                    {{-- <form action="{{ route('confirmBankPayment', ['id' => Crypt::encryptString($transaction['id'])]) }}" id="confirmBankPayment" method="POST">
                                         @csrf
-                                        <input type="hidden" name="amountPaid" value="{{ Crypt::encryptString($transaction['totalPrice']) }}"> {{-- not converted  --}}
+                                        <input type="hidden" name="amountPaid" value="{{ Crypt::encryptString($transaction['totalPrice']) }}">
                                         <button type="submit" id="btnBankPayment" class="nir-btn-black d-flex justify-content-center gap-2 custom-font-h6 w-100">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
                                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -434,7 +516,14 @@
                                             </svg>
                                             {{ $masaya->translate('Debit/Credit Card') }}
                                         </button>
-                                    </form>
+                                    </form> --}}
+                                    <a type="button" id="btnBankPayment" class="nir-btn-black d-flex justify-content-center gap-2 custom-font-h6 w-100" data-bs-toggle="modal" data-bs-target="#creditCardModal" data-bs-dismiss="modal">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
+                                            </svg>
+                                            {{ $masaya->translate('Debit/Credit Card') }}
+                                        </a>
                                 </div>
                                 @php
                                     $memberMasayaPoints = !empty($profile['masaya_points']) ? $profile['masaya_points'][0]['masayaPoints'] : 0;
@@ -505,7 +594,7 @@
                                             <small>₱ {{ number_format($transaction['totalPrice']) }}</small>
                                         </div>
                                     @endif
-
+                                                                            
                                 </div>
                                 <div class="border rounded mt-3 p-4 py-6">
 
@@ -642,6 +731,70 @@
     </script>
 
     <script>
+        function validateCardNumber(cardNumber) {
+            cardNumber = cardNumber.replace(/\D/g, '');
+            if (cardNumber.length < 12 || cardNumber.length > 19) return false;
+            if (!luhnCheck(cardNumber)) return false;
+            return true;
+        }
+        function luhnCheck(cardNumber) {
+            let sum = 0;
+            let alternate = false;
+            for (let i = cardNumber.length - 1; i >= 0; i --) {
+                let digit = parseInt(cardNumber[i], 10);
+                if (alternate) {
+                    digit *= 2;
+                    if (digit > 9) digit -= 9;
+                }
+                sum += digit;
+                alternate = !alternate;
+            }
+            return sum % 10 === 0;
+        }
+        function validateCardCode(cvv) {
+            cvv = cvv.replace(/\D/g, '');
+            if (cvv.length < 3 || cvv.length > 4) return false;
+            return true;
+        }
+        function validateExpirationDate(expirationDate) {
+            const dateFormat = /^\d{4}\/(0[1-9]|1[0-2])$/;
+            if (!dateFormat.test(expirationDate)) return false;
+            const [year, month] = expirationDate.split('/').map(Number);
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1;
+            if (year < currentYear || (year == currentYear && month < currentMonth)) return false;
+            return true;
+        }
+        function submitCreditCard() {
+            console.log("AAAAA");
+            // Get references to required fields
+            var cardNumber = document.getElementById('cardNumber').value.trim();
+            var cardCode = document.getElementById('cardCode').value.trim();
+            var expirationDate = document.getElementById('expirationDate').value.trim();
+
+            if (!cardNumber || !cardCode || !expirationDate) {
+                return false;
+            }
+
+            if (!validateCardNumber(cardNumber)) $('#cardNumberError').attr('hidden', false);
+            else $('#cardNumberError').attr('hidden', true);
+
+            if (!validateCardCode(cardCode)) $('#cardCodeError').attr('hidden', false);
+            else $('#cardCodeError').attr('hidden', true);
+
+            if (!validateExpirationDate(expirationDate)) $('#expirationDateError').attr('hidden', false);
+            else $('#expirationDateError').attr('hidden', true);
+
+            if (!validateCardNumber(cardNumber) || !validateCardCode(cardCode) || !validateExpirationDate(expirationDate)) return false;
+
+            // if (password !== passwordConfirmation) {
+            //     return false;
+            // }
+
+
+            document.getElementById('formCreditCard').submit();
+        }
         var checkAvailability = '<?php echo $checkAvailability['message']; ?>'
         $('#btnConfirmBooking').on('click', function(event) {
             event.preventDefault()
@@ -654,7 +807,7 @@
                 $('#notAvailable').modal('show')
                 return false
             }
-            document.getElementById('confirmBankPayment').submit()
+            // document.getElementById('confirmBankPayment').submit()
         })
 
         $('#btnEpicPoints').on('click', function(event) {
