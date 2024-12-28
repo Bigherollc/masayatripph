@@ -19,6 +19,8 @@
         "magarrent/laravel-currency-formatter": "^1.0",
         "outhebox/blade-flags": "^1.5",
         "simplesoftwareio/simple-qrcode": "^4.2",
+        "spatie/laravel-medialibrary": "9.0",
+        "srmklive/paypal": "^3.0",
         "stichoza/google-translate-php": "^5.2",
         "te7a-houdini/laravel-trix": "^3.0",
         "wsjmnh/alipay-sdk-laravel": "^0.0.1",

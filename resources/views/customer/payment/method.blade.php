@@ -299,14 +299,20 @@
                     @endif
                 @endif
                 {{-- ENDS HERE --}}
-                <form action="{{ route('confirmBankPayment', ['id' => Crypt::encryptString($transaction['id'])]) }}" method="POST" id="formCreditCard">
+                {{-- <form action="{{ route('confirmBankPayment', ['id' => Crypt::encryptString($transaction['id'])]) }}" method="POST" id="formCreditCard"> --}}
+                {{-- <form action="https://www.paypal.com/cgi-bin/webscr" method="post">
                     @csrf
-
+                    <input type="hidden" name="cmd" value="_xclick">
+                    <input type="hidden" name="business" value="payment@masayatripph.test">
+                    <input type="hidden" name="item_name" value="Room">
+                    <input type="hidden" name="amount" value="{{$transaction['totalPrice']}}">
+                    <input type="hidden" name="currency_code" value="{{Session::get('currency')}}">
+                    <input type="hidden" name="return" value="https://masayatripph.test/listHotel">
+                    <input type="hidden" name="notify_url" value="http://masayatripph.test/paypal/notify">
 
                     <div class="row g-3">
-                        
+                        <input type="hidden" name="paymentMethod" value="Paypal" />
                         <div class="col-12">
-                            {{-- Card Number --}}
                             <div class="form-group">
                                 <label for="cardNumber" class="mb-0 text-dark" style="font-size: 14px;">Card Number
                                     <b class="text-danger">*</b></label>
@@ -315,7 +321,6 @@
                             <small id="cardNumberError" hidden style="color: red">Invalid Card Number!</small>
                         </div>
                         <div class="col-12">
-                            {{-- Card Code --}}
                             <div class="form-group">
                                 <label for="cardCode" class="mb-0 text-dark" style="font-size: 14px;">Card Code
                                     <b class="text-danger">*</b></label>
@@ -324,7 +329,6 @@
                             <small id="cardCodeError" hidden style="color: red">Invalid Card Code!</small>
                         </div>
                         <div class="col-12">
-                            {{-- Expiration Date --}}
                             <div class="form-group">
                                 <label for="expirationDate" class="mb-0 text-dark" style="font-size: 14px;">Expiration Date
                                     <b class="text-danger">*</b></label>
@@ -340,7 +344,8 @@
                     </div>
 
 
-                </form>
+                </form> --}}
+                
             </div>
 
         </div>
@@ -504,6 +509,7 @@
 
                             
                             <div class="custom-font-h2 mb-1 theme">{{ $masaya->translate('How do you want to pay?') }}</div>
+                            <div id="paypal-button-container"></div>
                             <div class="row g-2">
                                 <div class="col-md-6 col-xl-4 px-1">
                                     {{-- <form action="{{ route('confirmBankPayment', ['id' => Crypt::encryptString($transaction['id'])]) }}" id="confirmBankPayment" method="POST">
@@ -830,5 +836,25 @@
             event.preventDefault()
             document.getElementById('confirmXenditPayment').submit()
         })
+    </script>
+    <script src="https://www.paypal.com/sdk/js?client-id=CLIENT_ID&currency=PHP"></script>
+    <script>
+        paypal.Buttons({
+            createOrder: function(data, actions) {
+                return actions.order.create({
+                    purchase_units: [{
+                        amount: {
+                            value: '10.00' // Set the price here
+                        }
+                    }]
+                });
+            },
+            onApprove: function(data, actions) {
+                return actions.order.capture().then(function(details) {
+                    alert('Transaction completed by ' + details.payer.name.given_name);
+                    // You can redirect to a success page or handle payment success here
+                });
+            }
+        }).render('#paypal-button-container');
     </script>
 @endsection
