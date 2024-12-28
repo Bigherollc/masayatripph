@@ -17,6 +17,8 @@ class DashboardController extends Controller
 {
     public function getHotelRoomData(Request $request)
     {
+
+
         try {
             $hotels = Hotel::get();
             $hotelSales = [];
@@ -25,6 +27,8 @@ class DashboardController extends Controller
             $inactive = [];
             $expired = [];
             $expiringThisMonth = [];
+
+
 
             foreach($hotels as $hotel)
             {
@@ -55,7 +59,11 @@ class DashboardController extends Controller
             $hotelsWithSales = Hotel::whereHas('room.transactionHotelDetail')->groupBy('id')->get(['id']);
 
             // Get hotel without sales
-            $hotelsWithoutSales = Hotel::whereNotIn('id', $hotelsWithSales)->limit(10)->get();
+
+
+            $hotelsWithoutSales = Hotel::whereNotIn('id', collect($hotelsWithSales)->pluck('id'))->limit(10)->get();
+
+
             $hotelsWithoutSalesCount = count($hotelsWithoutSales);
             $leastIds = [];
             $leastHotel = [];
@@ -83,7 +91,7 @@ class DashboardController extends Controller
                 {
                     for($x=0; $x<count($diffLeastHotel); $x++)
                     {
-                        
+
                         $tempLeastHotel = ['hotelName' => $diffLeastHotel[$x]['hotel']['hotelName'], 'sale' => $diffLeastHotel[$x]['sale']];
                         array_push($leastHotel, $tempLeastHotel);
                         // $leastHotel[$hotelCount+$x] = $diffLeastHotel[$x];
@@ -114,12 +122,12 @@ class DashboardController extends Controller
             // CITIES
             $citiesWithSales = Hotel::whereHas('room.transactionHotelDetail')->groupBy('city')->get(['city']);
             $leastCity = [];
-            $citiesWithoutSale = Hotel::whereNotIn('city', $citiesWithSales)->groupBy('city')->limit(10)->get(['city']);
+            $citiesWithoutSale = Hotel::whereNotIn('city', collect($citiesWithSales)->pluck('city'))->groupBy('city')->limit(10)->get(['city']);
             $citiesWithoutSaleCount = count($citiesWithoutSale);
             for($w=0; $w<$citiesWithoutSaleCount; $w++)
             {
-                $leastCity[$w]['city'] = $citiesWithoutSale[$w]['city']; 
-                $leastCity[$w]['sale'] = 0; 
+                $leastCity[$w]['city'] = $citiesWithoutSale[$w]['city'];
+                $leastCity[$w]['sale'] = 0;
             }
 
             $topCity = [];
@@ -147,7 +155,7 @@ class DashboardController extends Controller
                     $leastCitySale += $myCitySales[0]['sale'];
                 }
 
-                
+
                 if($citiesWithoutSaleCount < 10)
                 {
                     $leastCity[$citiesWithoutSaleCount+$y]['sale'] = $leastCitySale;
@@ -168,12 +176,12 @@ class DashboardController extends Controller
             // COUNTRIES
             $countriesWithSales = Hotel::whereHas('transactionHotelDetail')->groupBy('country')->limit(10)->get(['country']);
             $leastCountry = [];
-            $countriesWithoutSale = Hotel::whereNotIn('country', $countriesWithSales)->groupBy('country')->limit(10)->get(['country']);
+            $countriesWithoutSale = Hotel::whereNotIn('country', collect($countriesWithSales)->pluck('country'))->groupBy('country')->limit(10)->get(['country']);
             $countriesWithoutSaleCount = count($countriesWithoutSale);
             for($w=0; $w<$countriesWithoutSaleCount; $w++)
             {
-                $leastCountry[$w]['country'] = $countriesWithoutSale[$w]['country']; 
-                $leastCountry[$w]['sale'] = 0; 
+                $leastCountry[$w]['country'] = $countriesWithoutSale[$w]['country'];
+                $leastCountry[$w]['sale'] = 0;
             }
 
             $topCountry = [];
@@ -201,7 +209,7 @@ class DashboardController extends Controller
                     $leastCountrySale += $myCountrySales[0]['sale'];
                 }
 
-                
+
                 if($countriesWithoutSaleCount < 10)
                 {
                     $leastCountry[$countriesWithoutSaleCount+$y]['sale'] = $leastCountrySale;
@@ -210,7 +218,7 @@ class DashboardController extends Controller
                 $topCountry[$y]['sale'] = $topCountrySale;
             }
 
-            // sort to descending order 
+            // sort to descending order
             usort($topCountry, function($a, $b) {
                 return $b['sale'] - $a['sale'];
             });
@@ -235,7 +243,7 @@ class DashboardController extends Controller
             $totalBookings = Transaction::whereHas('transactionDeal.transactionHotelDetail')
                                 ->whereIn('transactionStatusId', [$paid, $used, $earn])
                                 ->get()->count();
-             
+
             $totalRoomCount = TransactionHotelDetail::whereHas('transactionDeal.transaction', function($query) use ($paid, $earn, $used){
                                 $query->whereIn('transactionStatusId', [$paid, $earn, $used]);
                             })->get()->sum('count');
@@ -253,7 +261,7 @@ class DashboardController extends Controller
                                 ->whereNotNull('transactionNumber')
                                 ->whereIn('transactionStatusId', [$paid, $used, $earn])
                                 ->select(DB::raw('SUM(totalPrice) as revenue'))->get('revenue');
-                                
+
             $dailyMasayaRevenue = Transaction::whereHas('transactionDeal.transactionHotelDetail')
                                 ->whereDate('orderDate', date('Y-m-d'))
                                 ->where('paymentMethod', 'Masaya Points')
@@ -269,7 +277,7 @@ class DashboardController extends Controller
             $dailyGuest = TransactionHotelDetail::whereDate('checkIn', date('Y-m-d'))->groupBy('transactionDealsId')->whereHas('transactionDeal.transaction', function($query) use ($paid, $used, $earn){
                                 $query->whereIn('transactionStatusId', [$paid, $used, $earn]);
                             })->get()->count();
-            
+
             $dailyRoomCount = TransactionHotelDetail::where('checkIn', date('Y-m-d'))->orWhere('checkOut', date('Y-m-d'))->groupBy('transactionDealsId')->select(DB::raw('SUM(count) as roomCount'))
                             ->whereHas('transactionDeal.transaction', function($query) use ($paid, $earn, $used){
                                 $query->whereIn('transactionStatusId', [$paid, $earn, $used]);
@@ -283,7 +291,7 @@ class DashboardController extends Controller
                                 ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
                                 ->whereIn('transactionStatusId', [$paid, $used, $earn])
                                 ->select(DB::raw('SUM(totalPrice) as revenue'))->get('revenue');
-            
+
             $monthlyEpicRevenue = Transaction::whereHas('transactionDeal.transactionHotelDetail')
                                 ->whereYear('orderDate', $year)
                                 ->whereMonth('orderDate', $month)
@@ -349,7 +357,7 @@ class DashboardController extends Controller
                 // $roomMonthlyNewCount[$i-1] = Room::whereYear('created_at',date('Y'))->whereMonth('created_at',$indexPadded)->sum('availability');
                 $monthlySales[$i-1] = Transaction::whereHas('transactionDeal.transactionHotelDetail')
                                     ->where('orderDate', '<=', date('Y-' .$indexPadded. '-t'))
-                                    ->where('orderDate', '>=', date('Y-' .$indexPadded. '-01'))   
+                                    ->where('orderDate', '>=', date('Y-' .$indexPadded. '-01'))
                                     ->whereNotNull('transactionNumber')
                                     ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
                                     ->whereIn('transactionStatusId', [$paid, $used, $earn])
@@ -357,7 +365,7 @@ class DashboardController extends Controller
 
                 $monthlyEpicSales[$i-1] = Transaction::whereHas('transactionDeal.transactionHotelDetail')
                                     ->where('orderDate', '<=', date('Y-' .$indexPadded. '-t'))
-                                    ->where('orderDate', '>=', date('Y-' .$indexPadded. '-01'))   
+                                    ->where('orderDate', '>=', date('Y-' .$indexPadded. '-01'))
                                     ->whereNotNull('transactionNumber')
                                     ->where('paymentMethod', 'Epic Points')
                                     ->whereIn('transactionStatusId', [$paid, $used, $earn])
@@ -365,7 +373,7 @@ class DashboardController extends Controller
 
                 $monthlyMasayaSales[$i-1] = Transaction::whereHas('transactionDeal.transactionHotelDetail')
                                     ->where('orderDate', '<=', date('Y-' .$indexPadded. '-t'))
-                                    ->where('orderDate', '>=', date('Y-' .$indexPadded. '-01'))   
+                                    ->where('orderDate', '>=', date('Y-' .$indexPadded. '-01'))
                                     ->whereNotNull('transactionNumber')
                                     ->where('paymentMethod', 'Masaya Points')
                                     ->whereIn('transactionStatusId', [$paid, $used, $earn])
@@ -374,7 +382,7 @@ class DashboardController extends Controller
             }
 
             $i = 0;
-            for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400)) 
+            for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400))
             {
                 $revenue = Transaction::whereHas('transactionDeal.transactionHotelDetail')
                             ->whereDate('orderDate', date('Y-m-d', $currentDate))
@@ -420,7 +428,7 @@ class DashboardController extends Controller
                 $i++;
             }
 
-            return response()->json([
+            $data = [
                 'hotels' => $hotels,
                 'hotelNames' => $hotelNames,
                 'hotelSales' => $hotelSales,
@@ -442,8 +450,8 @@ class DashboardController extends Controller
                 'annualMasayaRevenue' => $annualMasayaRevenue[0]['revenue'],
                 'annualBookings' => $annualBookings,
                 'annualRoomCount' => $annualRoomCount,
-                'monthlyRevenue' =>  $monthlyRevenue[0]['revenue'],   
-                'monthlyEpicRevenue' =>  $monthlyEpicRevenue[0]['revenue'], 
+                'monthlyRevenue' =>  $monthlyRevenue[0]['revenue'],
+                'monthlyEpicRevenue' =>  $monthlyEpicRevenue[0]['revenue'],
                 'monthlyMasayaRevenue' =>  $monthlyMasayaRevenue[0]['revenue'],
                 'monthlyRoomCount' => $monthlyRoomCount,
                 'monthlyBookings' => $monthlyBookings,
@@ -464,8 +472,12 @@ class DashboardController extends Controller
                 'dailyRoomCountReport' => $dailyRoomCountReport,
                 'dailyRoomCountBookings' => $dailyRoomCountBookings,
                 'days' => $days,
-                
-            ],200);
+            ];
+           if($request->wantsJson()){
+               return response()->json($data,200);
+           }else{
+               return $data;
+           }
         }
         catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -476,12 +488,12 @@ class DashboardController extends Controller
     {
         try {
 
-            
+
             $hotelSales = TransactionHotelDetail::where('hotelId', $id)->sum('count');
 
             $year = date('Y');
             $month = date('m');
-            
+
             $cancelled = TransactionStatus::cancelled();
             $cancelledByMasaya = TransactionStatus::cancelledByMasaya();
             $paid = TransactionStatus::paid();
@@ -618,7 +630,7 @@ class DashboardController extends Controller
                                 ->whereYear('orderDate', $year)
                                 ->whereIn('transactionStatusId', [$paid, $used, $earn])
                                 ->get()->count();
-            
+
             // $annualRoomCount = TransactionHotelDetail::whereHas('transactionDeal.transaction', function($query) use ($year){
             //                         $query ->whereYear('orderDate', $year);
             //                     })->where('hotelId', $id)->select(DB::raw('SUM(count) as roomCount'))->get('roomCount');
@@ -666,7 +678,7 @@ class DashboardController extends Controller
             }
 
             $i = 0;
-            for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400)) 
+            for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400))
             {
                 $revenue = Transaction::whereHas('transactionDeal.transactionHotelDetail', function($query) use ($id){
                                 $query->where('hotelId', $id);
@@ -730,7 +742,7 @@ class DashboardController extends Controller
                 'annualBookings' => $annualBookings,
                 'annualRoomCount' => $annualRoomCount,
                 'monthlyRevenue' =>  $monthlyRevenue[0]['revenue'],
-                'monthlyEpicRevenue' =>  $monthlyEpicRevenue[0]['revenue'], 
+                'monthlyEpicRevenue' =>  $monthlyEpicRevenue[0]['revenue'],
                 'monthlyMasayaRevenue' =>  $monthlyMasayaRevenue[0]['revenue'],
                 'monthlyRoomCount' => $monthlyRoomCount,
                 'monthlyBookings' => $monthlyBookings,
@@ -751,7 +763,7 @@ class DashboardController extends Controller
                 'dailyRoomCountReport' => $dailyRoomCountReport,
                 'dailyRoomCountBookings' => $dailyRoomCountBookings,
                 'days' => $days,
-                
+
             ],200);
         }
         catch (\Exception $e) {
@@ -773,7 +785,7 @@ class DashboardController extends Controller
                             $transaction->whereIn('transactionStatusId', [$paid, $earn, $used]);
                         })->get();
             $topToursId = $topTours->pluck('id');
-            
+
             for($x=0; $x<count($topTours); $x++){
                 $tourSale = TransactionTravelPackageDetail::where('travelPackageId', $topTours[$x]['id'])->groupBy('transactionDealsId')
                                 ->whereHas('transactionDeal.transaction', function($transaction) use ($paid, $earn, $used){
@@ -789,7 +801,7 @@ class DashboardController extends Controller
                                 ->whereHas('transactionTravelPackageDetail.transactionDeal.transaction', function($transaction) use ($paid, $earn, $used){
                                     $transaction->whereIn('transactionStatusId', [$paid, $earn, $used]);
                                 })->get();
-            
+
             $leastToursId = $leastTours->pluck('id');
             for($x=0; $x<count($leastTours); $x++){
                 $tourSale = TransactionTravelPackageDetail::where('travelPackageId', $leastTours[$x]['id'])->groupBy('transactionDealsId')
@@ -831,10 +843,10 @@ class DashboardController extends Controller
 
             // Sort
             $topCities = $voucherCities->sortByDesc('bookings');
-        
+
             // Reindex the collection to remove the original keys
             $topCities = $topCities->take(10)->values();
-            
+
             $leastCities = $voucherCities->sortBy('bookings');
             $leastCities = $leastCities->take(10)->values();
 
@@ -855,10 +867,10 @@ class DashboardController extends Controller
 
             // Sort
             $topCountries = $voucherCountries->sortByDesc('bookings');
-        
+
             // Reindex the collection to remove the original keys
             $topCountries = $topCountries->take(10)->values();
-            
+
             $leastCountries = $voucherCountries->sortBy('bookings');
             $leastCountries = $leastCountries->take(10)->values();
 
@@ -869,7 +881,7 @@ class DashboardController extends Controller
             $totalTourVouchersSold = TransactionTravelPackageDetail::whereHas('transactionDeal.transaction', function($transaction) use ($paid, $earn, $used){
                                         $transaction->whereIn('transactionStatusId', [$paid, $earn, $used]);
                                     })->groupBy('transactionDealsId')->get()->sum('count');
-            
+
             $totalRevenue = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
@@ -878,12 +890,12 @@ class DashboardController extends Controller
             $totalBookings = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->get()->count();
-            
+
             $dailyRevenue = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
                                 ->where('orderDate', date('Y-m-d'))
-                                ->get()->sum('totalPrice'); // using total price to get the merchant's currency 
+                                ->get()->sum('totalPrice'); // using total price to get the merchant's currency
 
             $dailyEpicRevenue = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
@@ -901,7 +913,7 @@ class DashboardController extends Controller
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->where('orderDate', date('Y-m-d'))
                                 ->get()->count();
-            
+
             $dailyTourVouchersSold = TransactionTravelPackageDetail::whereHas('transactionDeal.transaction', function($transaction) use ($paid, $earn, $used){
                                     $transaction->whereIn('transactionStatusId', [$paid, $earn, $used])->where('orderDate', date('Y-m-d'));
                                 })->groupBy('transactionDealsId')->get()->sum('count');
@@ -910,8 +922,8 @@ class DashboardController extends Controller
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
                                 ->whereMonth('orderDate', $month)
-                                ->get()->sum('totalPrice'); // using total price to get the merchant's currency 
-                            
+                                ->get()->sum('totalPrice'); // using total price to get the merchant's currency
+
             $monthlyEpicRevenue = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->where('paymentMethod', 'Epic Points')
@@ -928,7 +940,7 @@ class DashboardController extends Controller
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->whereMonth('orderDate', $month)
                                 ->get()->count();
-            
+
             $monthlyTourVouchersSold = TransactionTravelPackageDetail::whereHas('transactionDeal.transaction', function($transaction) use ($paid, $earn, $used, $month){
                                     $transaction->whereIn('transactionStatusId', [$paid, $earn, $used])->whereMonth('orderDate', $month);
                                 })->groupBy('transactionDealsId')->get()->sum('count');
@@ -937,8 +949,8 @@ class DashboardController extends Controller
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
                                 ->whereYear('orderDate', $year)
-                                ->get()->sum('totalPrice'); // using total price to get the merchant's currency 
-                            
+                                ->get()->sum('totalPrice'); // using total price to get the merchant's currency
+
             $annualEpicRevenue = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->where('paymentMethod', 'Epic Points')
@@ -955,7 +967,7 @@ class DashboardController extends Controller
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->whereYear('orderDate', $year)
                                 ->get()->count();
-            
+
             $annualTourVouchersSold = TransactionTravelPackageDetail::whereHas('transactionDeal.transaction', function($transaction) use ($paid, $earn, $used, $year){
                                     $transaction->whereIn('transactionStatusId', [$paid, $earn, $used])->whereYear('orderDate', $year);
                                 })->groupBy('transactionDealsId')->get()->sum('count');
@@ -992,13 +1004,13 @@ class DashboardController extends Controller
             }
 
             $i = 0;
-            for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400)) 
+            for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400))
             {
                 $dailyRevenueGraph[$i] = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])
                                 ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
                                 ->where('orderDate', date('Y-m-d', $currentDate))
-                                ->get()->sum('totalPrice'); // using total price to get the merchant's currency 
+                                ->get()->sum('totalPrice'); // using total price to get the merchant's currency
 
                 $dailyEpicRevenueGraph[$i] = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])

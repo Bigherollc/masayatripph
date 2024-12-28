@@ -4,11 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use PhpParser\Builder;
 
 class Hotel extends Model
 {
     use HasFactory;
-    
+
     protected $fillable = [
         'propertyTypeId',
         'hotelName',
@@ -30,6 +32,10 @@ class Hotel extends Model
         'checkIn',
         'checkOut',
         'isFeatured'
+    ];
+
+    protected $appends = [
+        'room_price', 'room_point'
     ];
 
     public function voucher()
@@ -75,6 +81,24 @@ class Hotel extends Model
     public function room()
     {
         return $this->hasMany(Room::class, 'hotelId', 'id');
+    }
+
+    public function getRoomPriceAttribute()
+    {
+        $room = $this->room()
+            ->select(['sellingPrice'])
+            ->first();
+
+        return $room ? $room->sellingPrice : 0;
+    }
+
+    public function getRoomPointAttribute()
+    {
+        $room = $this->room()
+            ->select(['masayaPoints'])
+            ->first();
+
+        return $room ? $room->masayaPoints : 0;
     }
 
     public function roomType()
@@ -135,5 +159,41 @@ class Hotel extends Model
     public function ratePlan()
     {
         return $this->hasMany(RatePlan::class, 'hotelId', 'id');
+    }
+
+    public function hotel_images()
+    {
+        return $this->hasMany(HotelImage::class, 'hotelId', 'id')->select(['imagePath']);
+    }
+
+    public function image_thumbnail()
+    {
+        $image = $this->hotel_images()->first();
+        return $image ? $image->imagePath : null;
+    }
+
+    public function scopePropertyType($query, $propertyType)
+    {
+        return $query->when(count($propertyType) > 0, function ($query) use ($propertyType) {
+            $query->whereIn('propertyTypeId', $propertyType);
+        });
+    }
+
+    public function scopeRating($query, $rating)
+    {
+        return $query->when(count($rating) > 0, function ($query) use ($rating) {
+            $query->whereIn('starRating', $rating);
+        });
+    }
+
+    public function scopeRoomPrice($query, $minPrice, $maxPrice)
+    {
+
+        return $query->whereHas('room', function ($query) use ($minPrice, $maxPrice){
+        $query->when($maxPrice > 0, function ($query) use ($minPrice, $maxPrice) {
+            $query->select(DB::raw('MIN(sellingPrice) as min_price, MAX(sellingPrice) as max_price'))
+                ->havingRaw('min_price >= ? AND max_price <= ?', [$minPrice, $maxPrice]);
+        });
+    });
     }
 }

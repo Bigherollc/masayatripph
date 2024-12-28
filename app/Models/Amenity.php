@@ -17,4 +17,6 @@ class Amenity extends Model
     {
         return $this->hasMany(RoomAmenity::class, 'amenityId', 'id');
     }
+
+
 }

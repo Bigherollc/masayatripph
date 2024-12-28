@@ -1,6 +1,7 @@
 <?php
 namespace App\Services;
 use App\Helpers\TranslateTextHelper;
+use App\Models\Country;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
@@ -23,16 +24,18 @@ class MasayaServices {
     {
         try
         {
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', env('API_URL') . '/public/hotel' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
-            $hotels = json_decode($response->getBody()->getContents(),true);
 
-            return $hotels['hotels'];
+//            $client = new \GuzzleHttp\Client();
+//            $response = $client->request('GET', config('app.url').'/api/public/hotel' ,[
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'No Auth',
+//                ]
+//            ]);
+//            $hotels = json_decode($response->getBody()->getContents(),true);
+
+
+            return Hotel::all();
 
         } catch (ClientException $e) { 
             throw new \Exception($e->getMessage()); 
@@ -74,6 +77,7 @@ class MasayaServices {
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
             return $response['countries'];
+
 
         } catch (ClientException $e) { 
             throw new \Exception($e->getMessage()); 

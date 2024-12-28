@@ -29,7 +29,7 @@ class RoomTypeController extends Controller
     {
         try {
             $roomTypes = RoomType::with('hotel')->with('room')->with('roomImage')->where('hotelId', $id)->get();
-            
+
 
             return response()->json(['message' => ' success', 'roomTypes' => $roomTypes],200);
         }
@@ -47,7 +47,7 @@ class RoomTypeController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-    
+
     public function storeRoomType(RoomTypeRequest $request, $id)
     {
         try {
@@ -65,7 +65,7 @@ class RoomTypeController extends Controller
                     'childMin' => $request->post('childMin') ? $request->post('childMin') : 0,
                 ]);
                 $roomType->save();
-                
+
                 for($i = 0; $i < count($request->post('image')); $i++)
                 {
                     $isPrimary = $request->post('primaryImageIndex') == $i ? 1 : 0;
@@ -79,19 +79,19 @@ class RoomTypeController extends Controller
                     $roomImage->save();
 
                     ActionHistory::create([
-                        'userId' => auth()->id(), 
+                        'userId' => auth()->id(),
                         'action' => "Add Room Type Image",
                         'description' => "Added " . $request->post('type') . " in Room Type Images",
                     ]);
                 }
-                
+
                 ActionHistory::create([
-                    'userId' => auth()->id(), 
+                    'userId' => auth()->id(),
                     'action' => "Add Room Type",
                     'description' => "Added " . $request->post('type') . " in Room Types",
                 ]);
 
-            return response()->json(['message' => 'Room Type Created!'],200);      
+            return response()->json(['message' => 'Room Type Created!'],200);
 
         }
         catch (\Exception $e) {
@@ -102,7 +102,7 @@ class RoomTypeController extends Controller
     public function getRoomType($id)
     {
         try {
-            $roomType = RoomType::with('hotel')->with('roomImage')->where('id', $id)->first(); 
+            $roomType = RoomType::with('hotel')->with('roomImage')->where('id', $id)->first();
             return response()->json(['message' => 'success', 'roomType' => $roomType],200);
         }
         catch (\Exception $e) {
@@ -127,7 +127,7 @@ class RoomTypeController extends Controller
             $roomType->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
+                'userId' => auth()->id(),
                 'action' => "Update Room Type",
                 'description' => "Updated " . $request->post('type') . " in Room Types",
             ]);
@@ -153,13 +153,13 @@ class RoomTypeController extends Controller
                         'imagePath' => $request->post('imagePath')[$i],
                         'isPrimary' => $isPrimary
                     ]);
-                    
+
                     $roomImage->save();
 
                     $roomType = RoomType::with('room')->find($request->post('roomTypeId'));
 
                     ActionHistory::create([
-                        'userId' => auth()->id(), 
+                        'userId' => auth()->id(),
                         'action' => "Update Room Type Image",
                         'description' => "Update {$roomType->type} in Room Type Images",
                     ]);
@@ -204,17 +204,17 @@ class RoomTypeController extends Controller
             if (!$roomType) {
                 return response()->json(['error' => 'Room Type not found!'], 404);
             }
-    
+
             $type = $roomType->type;
-    
+
             $roomType->delete();
-    
+
             ActionHistory::create([
-                'userId' => auth()->id(), 
+                'userId' => auth()->id(),
                 'action' => "Delete Room Type",
                 'description' => "Deleted {$type} in Room Types",
             ]);
-           
+
 
             return response()->json(['message' => 'Room Type Deleted!'],200);
         }
@@ -251,7 +251,7 @@ class RoomTypeController extends Controller
         }
     }
 
-    public function fetchTopRooms()
+    public function fetchTopRooms(Request $request)
     {
         try {
             $roomIds = TransactionHotelDetail::whereHas('room.ratePlan')->groupBy('roomId')->get()->pluck('roomId');
@@ -260,10 +260,6 @@ class RoomTypeController extends Controller
             for($x=0; $x<count($roomIds); $x++)
             {
                 $roomTypeIds[$x] = Room::where('id', $roomIds[$x])->first()->roomTypeId;
-                // if($roomDetails!=null)
-                // {
-                //     $roomTypeIds[$x] = $roomDetails->roomTypeId;
-                // }
             }
 
             $uniqueRoomTypeIds = array_unique($roomTypeIds);
@@ -283,7 +279,13 @@ class RoomTypeController extends Controller
                                     })->with('hotel')->get();
                 }
             }
-            
+
+            if($request->wantsJson()){
+                return response()->json(['message' => 'success', 'roomTypes' => $roomTypes],200);
+            }else{
+               return $roomTypes;
+            }
+
             return response()->json(['message' => 'success', 'roomTypes' => $roomTypes],200);
         }
         catch (\Exception $e) {
@@ -306,11 +308,11 @@ class RoomTypeController extends Controller
                             ->with('roomType.roomImage', function($query){
                                 $query->where('isPrimary', 1);
                             });
-            
+
             // $amenityCount = RoomAmenity::select('amenityId',DB::raw('COUNT(id) as count'))->groupBy('amenityId');
             $facilityCount = HotelFacility::select('facilityId', DB::raw('COUNT(id) as count'))->groupBy('facilityId')->whereHas('hotel.room.roomType');
             $propertyCount = Hotel::select('propertyTypeId', DB::raw('COUNT(id) as count'))->groupBy('propertyTypeId')->whereHas('room.roomType');
-            
+
             if($hotelId!=null)
             {
                 $rooms = $rooms->groupBy('roomTypeId')->where('hotelId', $hotelId);
@@ -318,8 +320,8 @@ class RoomTypeController extends Controller
                         ->with('hotelFacility.facility')
                         ->with('cancellation')
                         ->with('termsAndConditions')
-                        ->with('hotelImage', function($query){ 
-                            $query->orderBy('isPrimary', 'DESC'); 
+                        ->with('hotelImage', function($query){
+                            $query->orderBy('isPrimary', 'DESC');
                         })->find($hotelId);
                 // $amenityCount = $amenityCount->whereHas('roomType', function($query) use ($hotelId){
                 //     $query->where('hotelId', $hotelId);
@@ -376,13 +378,13 @@ class RoomTypeController extends Controller
                             ->orderBy('sellingPrice', 'ASC')
                             ->first()['sellingPrice'];
             return response()->json([
-                'message' => 'success', 
-                'rooms' => $rooms, 
-                'hotel' => $hotel, 
-                'highestPrice' => $highestPrice, 
-                'lowestPrice' => $lowestPrice, 
-                // 'amenityCount' => $amenityCount, 
-                'facilityCount' => $facilityCount, 
+                'message' => 'success',
+                'rooms' => $rooms,
+                'hotel' => $hotel,
+                'highestPrice' => $highestPrice,
+                'lowestPrice' => $lowestPrice,
+                // 'amenityCount' => $amenityCount,
+                'facilityCount' => $facilityCount,
                 'propertyCount' => $propertyCount
             ],200);
         }
@@ -434,7 +436,7 @@ class RoomTypeController extends Controller
                 $ctr++;
             }
 
-            
+
 
             return response()->json(['message' => 'success', 'dates' => $dateArray, 'data' => $data],200);
         }
@@ -471,7 +473,7 @@ class RoomTypeController extends Controller
                 $query = $query->where('date', $searchDate);
                 $nights = 1;
             }
-            
+
 
             $details = $query->get();
             $minimumAvailability =  $query->select(DB::raw('MIN(availability) as minimumAvailability'))->first()->minimumAvailability;
@@ -500,12 +502,12 @@ class RoomTypeController extends Controller
             }
             $price = $price * $request->post('noOfRooms');
             $converted = $masayaServices->convertValue($price);
-            return response()->json(['message' => 'success', 
+            return response()->json(['message' => 'success',
                         'details' => $details,
-                        'nights' => $nights, 
+                        'nights' => $nights,
                         'converted' => $converted,
-                        'originalPrice' => $price, 
-                        'minimumAvailability' => $minimumAvailability, 
+                        'originalPrice' => $price,
+                        'minimumAvailability' => $minimumAvailability,
                         'currency' => Session::get('currency'),
                         'discount' => $discount,
                         'masayaPoints' => $masayaPoints,
@@ -525,7 +527,7 @@ class RoomTypeController extends Controller
                     ->with('discountRate')
                     ->with('roomType.roomImage', function($query){
                         $query->orderBy('isPrimary', 'DESC');
-                    }) 
+                    })
                     ->with('roomType.hotel')
                     ->with('hotel.cancellation')
                     ->with('hotel.termsAndConditions')
@@ -537,13 +539,13 @@ class RoomTypeController extends Controller
             $query = Room::where('availability', '>', 0)->where('sellingPrice', '>', 0)
                     ->where('roomTypeId', $room[0]['roomTypeId'])
                     ->where('ratePlanId', $room[0]['ratePlanId']);
-                    
+
             if(strpos($request->post('dates'), 'to'))
             {
-                $dates = explode('to', $request->post('dates')); 
+                $dates = explode('to', $request->post('dates'));
                 $startDate = date('Y-m-d', strtotime($dates[0]));
                 $endDate = date('Y-m-d', strtotime($dates[1]));
-                
+
                 $query = $query->where('date', '>=', $startDate)->where('date', '<=', $endDate);
             }else {
                 if($request->post('dates') != null){
@@ -553,10 +555,10 @@ class RoomTypeController extends Controller
                 }
                 $query = $query->whereDate('date', '>=', $searchDate);
             }
-        
+
             $minPrice = $query->get()->min('sellingPrice');
             $minMasayaPoints = $query->get()->min('masayaPoints');
-                    
+
 
         //    $room = Room::where('roomTypeId', $id)
         //             ->whereHas('ratePlan')
@@ -564,7 +566,7 @@ class RoomTypeController extends Controller
         //             ->with('discountRate')
         //             ->with('roomType.roomImage', function($query){
         //                 $query->where('isPrimary', 1);
-        //             }) 
+        //             })
         //             ->with('roomType.hotel')
         //             ->groupBy('ratePlanId')
         //             ->select('*', DB::raw('MIN(sellingPrice) as price'))
@@ -588,14 +590,14 @@ class RoomTypeController extends Controller
             $roomType = RoomType::with('room')->find($request->post('roomTypeId'));
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
+                'userId' => auth()->id(),
                 'action' => "Delete Room Image",
                 'description' => "Delete {$roomType->type} in Room Image",
             ]);
 
             Storage::delete($roomImage->imagePath);
             $roomImage->delete();
-            
+
             return response()->json(['message' => 'Room Image Deleted!'],200);
         }
         catch (\Exception $e) {

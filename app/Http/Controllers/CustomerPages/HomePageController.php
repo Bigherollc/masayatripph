@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\CustomerPages;
 
 use App\Helpers\TranslateTextHelper;
+use App\Http\Controllers\BannerController;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\CountryController;
+use App\Http\Controllers\RoomTypeController;
+use App\Models\Country;
 use App\Services\MasayaServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,86 +21,48 @@ use App\Data\DestinationData;
 
 class HomePageController extends Controller
 {
+
     // public function index(Request $request)
     // {
-    //     $hotel = Hotel::where('subdomain', $request->hotel)->first();
-    //     $client = new \GuzzleHttp\Client();
-    //     $response = $client->request('GET', env('API_URL') . '/voucher/byHotel/' . $hotel->id ,[
-    //         'headers' => [
-    //             'Accept' => 'application/json',
-    //             'Authorization' => 'No Auth',
-    //         ]
-    //     ]);
-    //     $vouchers = json_decode($response->getBody()->getContents(),true);
 
-    //     var_dump($vouchers);
-    //     if (Session::has('isLoggedIn') && Session::get('isLoggedIn') == 1) {
-    //         // Get the mobile number from the session
-    //         $mobileNumber = Session::get('mobileNumber');
+        // $hotel = Hotel::where('subdomain', $request->hotel)->first();
+        // $client = new \GuzzleHttp\Client();
+        // $response = $client->request('GET', config('api.url') . '/api/voucher/byHotel/' . $hotel->id ,[
+        //     'headers' => [
+        //         'Accept' => 'application/json',
+        //         'Authorization' => 'No Auth',
+        //     ]
+        // ]);
+        // $vouchers = json_decode($response->getBody()->getContents(),true);
 
-    //         // You can now use $mobileNumber as needed in your dashboard view
-    //         return view('regularUser/landingPage', ['vouchers' => $vouchers,'mobileNumber' => $mobileNumber]);
-    //     }
-    //     else
-    //     {
-    //         return view('regularUser/landingPage', ['vouchers' => $vouchers]);
-    //         return view('customer.landingPage');
-    //         return view('regularUser/travelin', ['vouchers' => $vouchers]);
-    //     }
+        // var_dump($vouchers);
+        // if (Session::has('isLoggedIn') && Session::get('isLoggedIn') == 1) {
+        //     // Get the mobile number from the session
+        //     $mobileNumber = Session::get('mobileNumber');
+
+        //     // You can now use $mobileNumber as needed in your dashboard view
+        //     return view('regularUser/landingPage', ['vouchers' => $vouchers,'mobileNumber' => $mobileNumber]);
+        // }
+        // else
+        // {
+            // return view('regularUser/landingPage', ['vouchers' => $vouchers]);
+            // return view('customer.landingPage');
+            // return view('regularUser/travelin', ['vouchers' => $vouchers]);
+        // }
+
     // }
 
-    public function index(Request $request)
+    public function index(Request $request,
+                          CountryController $countryController,
+                          RoomTypeController $roomTypeController,
+                          BannerController $bannerController,
+                          \App\Http\Controllers\HotelController $hotelController)
     {
-        try {
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url') . '/api/public/country', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-            ]);
-            $countries = json_decode($response->getBody()->getContents(), true);
-            $response = $client->request('GET', env('API_URL') . '/public/rooms', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
+        try
+        {
 
-            $rooms = json_decode($response->getBody()->getContents(), true);
-            $response = $client->request('GET', env('API_URL') . '/public/banners', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'json' => [
-                    'keyword' => $request->post('keyword')
-                ]
-            ]);
+            $destinations = $countryController->getCountryStatistics($request);
 
-            $banners = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', env('API_URL') . '/public/getAllFeaturedHotels', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
-
-            $featuredHotels = json_decode($response->getBody()->getContents(), true);
-            $response = $client->request('GET', env('API_URL') . '/public/getCountryStatistics', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'json' => [
-                    'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
-                ]
-            ]);
-            $destinations = json_decode($response->getBody()->getContents(), true);
-
-
-            // ListDestination
             $listDestinations = array_map(function ($destination) {
                 return [
                     'id' => $destination['id'],
@@ -108,16 +74,20 @@ class HomePageController extends Controller
                 return $destination['status'] === true;
             }));
 
-
-            // return $rooms;
-            return view('customer.landingPage', [
-                'countries' => $countries,
-                'rooms' => $rooms['roomTypes'],
-                'banners' => $banners['banners'],
-                'featuredHotels' => $featuredHotels['hotels'],
-                'listDestinations' => $listDestinations,
-                'destinationCount' => $destinations['count'] ?? []
+            $request->merge([
+                'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
             ]);
+
+            $data = [
+                'countries' => $countryController->getCountries($request),
+                'rooms' => $roomTypeController->fetchTopRooms($request),
+                'banners' => $bannerController->getActiveBanner($request),
+                'featuredHotels' => $hotelController->getAllFeaturedHotels($request),
+                'listDestinations' => $listDestinations,
+                'destinationCount' => $destinations ?? []
+            ];
+
+            return view('customer.landingPage', $data);
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
@@ -134,7 +104,7 @@ class HomePageController extends Controller
     //     try
     //     {
     //         $client = new \GuzzleHttp\Client();
-    //         $response = $client->request('GET', env('API_URL') . '/voucher/search' ,[
+    //         $response = $client->request('GET', config('api.url') . '/api/voucher/search' ,[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'No Auth',
@@ -157,8 +127,11 @@ class HomePageController extends Controller
 
     public function search(Request $request)
     {
-        try {
-            $client = new \GuzzleHttp\Client();
+
+        try
+        {
+//            $client = new \GuzzleHttp\Client();
+
             $dates = explode('to', $request->post('dates'));
             $startDate = date('Y-m-d', strtotime($dates[0]));
             $endDate = date('Y-m-d', strtotime($dates[1]));
@@ -166,21 +139,24 @@ class HomePageController extends Controller
             // $numbers = explode(',', $request->post('others'));
             // $adults = explode('Adults', $numbers[1]);
             // $rooms = explode('Room', $numbers[0]);
-            $response = $client->request('GET', env('API_URL') . '/public/hotel/search', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'json' => [
-                    'destination' => $request->post('hotelName'),
-                    'startDate' => $startDate,
-                    'endDate' => $endDate,
-                    'noOfAdult' => 1,
-                    'noOfRooms' => 1,
-                ]
-            ]);
 
-            $hotel = json_decode($response->getBody()->getContents(), true);
+
+//            $response = $client->request('GET', config('app.url') . '/api/public/hotel/search' ,[
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'No Auth',
+//                ],
+//                'json' => [
+//                    'destination' => $request->post('hotelName'),
+//                    'startDate' => $startDate,
+//                    'endDate' => $endDate,
+//                    'noOfAdult' => 1,
+//                    'noOfRooms' => 1,
+//                ]
+//            ]);
+
+//            $hotel = json_decode($response->getBody()->getContents(),true);
+
             return redirect('/listHotel');
 
         } catch (ClientException $e) {
@@ -210,7 +186,9 @@ class HomePageController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', env('API_URL') . '/public/getDestinationDetails', [
+
+            $response = $client->request('GET', config('app.url') . '/api/public/getDestinationDetails' ,[
+
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',

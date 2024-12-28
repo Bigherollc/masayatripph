@@ -145,7 +145,7 @@ class TravelPackageController extends Controller
                 ]);
             }
 
-            $response = $client->request('POST', env('API_URL') . '/travelPackage/store',[
+            $response = $client->request('POST', config('app.url').'/api/travelPackage/store',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -196,7 +196,7 @@ class TravelPackageController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/travelPackage/get/' . $id,[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/get/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -204,7 +204,7 @@ class TravelPackageController extends Controller
             ]);
             $travelPackage = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/country',[
+            $response = $client->request('GET', config('app.url').'/api/country',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -212,7 +212,7 @@ class TravelPackageController extends Controller
             ]);
             $countries = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherInclusion/tours',[
+            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/tours',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -220,7 +220,7 @@ class TravelPackageController extends Controller
             ]);
             $voucherInclusions = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherExclusion/tours',[
+            $response = $client->request('GET', config('app.url').'/api/voucherExclusion/tours',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -228,7 +228,7 @@ class TravelPackageController extends Controller
             ]);
             $voucherExclusions = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/travelPackage/merchant',[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/merchant',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -288,7 +288,7 @@ class TravelPackageController extends Controller
             }
 
             $status = $request->post('status') == 'on' ? 1 : 0;
-            $response = $client->request('PUT', env('API_URL') . '/travelPackage/update/' . $id,[
+            $response = $client->request('PUT', config('app.url').'/api/travelPackage/update/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -340,7 +340,7 @@ class TravelPackageController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', env('API_URL') . '/travelPackage/delete/'.$id,[
+            $response = $client->request('DELETE', config('app.url').'/api/travelPackage/delete/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -366,7 +366,7 @@ class TravelPackageController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
 
-            $response = $client->request('PUT', env('API_URL') . '/travelPackage/activate/' . $id,[
+            $response = $client->request('PUT', config('app.url').'/api/travelPackage/activate/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -392,7 +392,7 @@ class TravelPackageController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
 
-            $response = $client->request('PUT', env('API_URL') . '/travelPackage/deactivate/' . $id,[
+            $response = $client->request('PUT', config('app.url').'/api/travelPackage/deactivate/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -417,7 +417,7 @@ class TravelPackageController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/travelPackage/transaction/sales/upcoming',[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/sales/upcoming',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -442,7 +442,7 @@ class TravelPackageController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/travelPackage/transaction/sales/completed',[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/sales/completed',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -467,7 +467,7 @@ class TravelPackageController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/travelPackage/transaction/sales/cancelled',[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/sales/cancelled',[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -492,7 +492,7 @@ class TravelPackageController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('POST', env('API_URL') . '/travelPackage/transaction/sales/markAsComplete/' . $id,[
+            $response = $client->request('POST', config('app.url').'/api/travelPackage/transaction/sales/markAsComplete/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -500,7 +500,7 @@ class TravelPackageController extends Controller
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
 
-            $masayaPoints = $client->request('POST', env('API_URL') . '/travelPackage/transaction/sales/computeMasayaPoints/' . $response['transactionId'],[
+            $masayaPoints = $client->request('POST', config('app.url').'/api/travelPackage/transaction/sales/computeMasayaPoints/' . $response['transactionId'],[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -525,7 +525,7 @@ class TravelPackageController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('POST', env('API_URL') . '/travelPackage/transaction/sales/cancel/' . $id,[
+            $response = $client->request('POST', config('app.url').'/api/travelPackage/transaction/sales/cancel/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
