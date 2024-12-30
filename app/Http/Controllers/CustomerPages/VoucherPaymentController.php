@@ -31,7 +31,7 @@ class VoucherPaymentController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $transactionId = Crypt::decryptString($id);
             $paymentReferenceNo = Str::random(20);
-            $amountPaid = Crypt::decryptString($request->post('amountPaid'));
+            $amountPaid = Crypt::decryptString($request->input('amountPaid'));
 
             $rrn = $client->request('POST', env('API_URL') . '/customer/saveReferenceNo/' . $transactionId,[
                 'headers' => [
@@ -143,7 +143,7 @@ class VoucherPaymentController extends Controller
         try
         {
             $userId = Auth::id();
-            $otpLogin = $this->otpService->otpLogin($request->post('otp'), $userId);
+            $otpLogin = $this->otpService->otpLogin($request->input('otp'), $userId);
             if($otpLogin == 'OK')
             {
                 return redirect('/voucherPayment/'.$voucherCategory.'/confirm/'.$id);
@@ -233,7 +233,7 @@ class VoucherPaymentController extends Controller
         {   
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $masayaPoints = Crypt::decryptString($request->post('masayaPoints'));
+            $masayaPoints = Crypt::decryptString($request->input('masayaPoints'));
             $response = $client->request('PUT', env('MASAYA_POINT_API_URL') . '/member/deduct/' . Auth::id(),[
                 'headers' => [
                     'Accept' => 'application/json',
@@ -300,8 +300,8 @@ class VoucherPaymentController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json'=> [
-                    'memberId' => $request->post('memberId'),
-                    'pin' => $request->post('pin'),
+                    'memberId' => $request->input('memberId'),
+                    'pin' => $request->input('pin'),
                     'price' => $transaction['transaction']['totalPrice']
                 ]
             ]);
@@ -319,7 +319,7 @@ class VoucherPaymentController extends Controller
             }
             else {
 
-               return redirect('/voucherPayment/'.$voucherCategory.'/epicPoints/otp/'.$tid.'?refId='.$data['response']['refId'].'&digits='.$data['response']['last4Digits'].'&memId='.Crypt::encryptString($request->post('memberId')));
+               return redirect('/voucherPayment/'.$voucherCategory.'/epicPoints/otp/'.$tid.'?refId='.$data['response']['refId'].'&digits='.$data['response']['last4Digits'].'&memId='.Crypt::encryptString($request->input('memberId')));
             }
 
         } catch (ClientException $e) {
@@ -372,11 +372,11 @@ class VoucherPaymentController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json'=> [
-                    'memberId' => Crypt::decryptString($request->post('memberId')),
-                    'otp' => $request->post('otp'),
+                    'memberId' => Crypt::decryptString($request->input('memberId')),
+                    'otp' => $request->input('otp'),
                     'price' => $transaction['transaction']['totalPrice'],
                     'paymentReferenceNo' => $paymentReferenceNo,
-                    'refId' => $request->post('refId')
+                    'refId' => $request->input('refId')
                 ]
             ]);
             

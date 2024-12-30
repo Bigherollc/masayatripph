@@ -33,13 +33,13 @@ class VoucherUserReviewController extends Controller
     {
         try {
             VoucherUserReview::create([
-                'voucherId' => $request->post('voucherId'),
-                'userId' => $request->post('userId'),
-                'service' => $request->post('service'),
-                'facility' => $request->post('facility'),
-                'valueForMoney' => $request->post('valueForMoney'),
-                'safetyMeasures' => $request->post('safetyMeasures'),
-                'review' => $request->post('review'),
+                'voucherId' => $request->input('voucherId'),
+                'userId' => $request->input('userId'),
+                'service' => $request->input('service'),
+                'facility' => $request->input('facility'),
+                'valueForMoney' => $request->input('valueForMoney'),
+                'safetyMeasures' => $request->input('safetyMeasures'),
+                'review' => $request->input('review'),
                 'status' => 0
             ]);
 

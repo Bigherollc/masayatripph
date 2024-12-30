@@ -51,10 +51,10 @@ class MerchantController extends Controller
         try {
             DB::beginTransaction();
             $merchant = new Merchant([
-                'merchantName' => $request->post('merchantName'),
-                'merchantTypeId' => $request->post('merchantTypeId'),
-                'contactNo' => $request->post('contactNo'),
-                'email' => $request->post('email'),
+                'merchantName' => $request->input('merchantName'),
+                'merchantTypeId' => $request->input('merchantTypeId'),
+                'contactNo' => $request->input('contactNo'),
+                'email' => $request->input('email'),
                 'status' => 1,
             ]);
 
@@ -68,7 +68,7 @@ class MerchantController extends Controller
 
             $this->termsAndCondtionsRequest->request->add([
                 'merchantId' =>$merchant->id,
-                'termsAndConditions' => $request->post('termsAndConditions')
+                'termsAndConditions' => $request->input('termsAndConditions')
             ]);
             $terms = $this->termsAndCondtionsController->addOrUpdate($this->termsAndCondtionsRequest);
             $terms = json_decode($terms->getContent());
@@ -111,10 +111,10 @@ class MerchantController extends Controller
         try {
             DB::beginTransaction();
             $merchant = Merchant::find($id);
-            $merchant->merchantName = $request->post('merchantName');
-            $merchant->merchantTypeId = $request->post('merchantTypeId');
-            $merchant->contactNo = $request->post('contactNo');
-            $merchant->email = $request->post('email');
+            $merchant->merchantName = $request->input('merchantName');
+            $merchant->merchantTypeId = $request->input('merchantTypeId');
+            $merchant->contactNo = $request->input('contactNo');
+            $merchant->email = $request->input('email');
 
             $merchant->save();
 
@@ -126,7 +126,7 @@ class MerchantController extends Controller
 
             $this->termsAndCondtionsRequest->request->add([
                 'merchantId' =>$merchant->id,
-                'termsAndConditions' => $request->post('termsAndConditions')
+                'termsAndConditions' => $request->input('termsAndConditions')
             ]);
             $terms = $this->termsAndCondtionsController->addOrUpdate($this->termsAndCondtionsRequest);
             $terms = json_decode($terms->getContent());

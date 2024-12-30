@@ -98,14 +98,14 @@ class HotelGroupController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'hotelName' => $request->post('hotelName'),
-                    'contactNumber' => $request->post('hotelContactNumber'),
-                    'email' => $request->post('hotelEmail'),
-                    'address' => $request->post('address'),
-                    'city' => $request->post('city'),
-                    'country' => $request->post('country'),
-                    'starRating' => $request->post('starRating'),
-                    'contractExpiration' => $request->post('contractExpiration'),
+                    'hotelName' => $request->input('hotelName'),
+                    'contactNumber' => $request->input('hotelContactNumber'),
+                    'email' => $request->input('hotelEmail'),
+                    'address' => $request->input('address'),
+                    'city' => $request->input('city'),
+                    'country' => $request->input('country'),
+                    'starRating' => $request->input('starRating'),
+                    'contractExpiration' => $request->input('contractExpiration'),
                     'contract' => $contract,
                 ]
             ]);
@@ -113,14 +113,14 @@ class HotelGroupController extends Controller
 
             $x = 0;
             $contactPeople = [];
-            while($x < $request->post('noOfContacts'))
+            while($x < $request->input('noOfContacts'))
             {
-                if(!empty($request->post('email'. $x)) && !empty($request->post('contactNumber'. $x)) && !empty($request->post('contactPerson'. $x)))
+                if(!empty($request->input('email'. $x)) && !empty($request->input('contactNumber'. $x)) && !empty($request->input('contactPerson'. $x)))
                 {
                     $contactPerson = [
-                        'name' => $request->post('contactPerson'. $x),
-                        'email'=> $request->post('email'. $x),
-                        'contactNumber'=> $request->post('contactNumber'. $x)
+                        'name' => $request->input('contactPerson'. $x),
+                        'email'=> $request->input('email'. $x),
+                        'contactNumber'=> $request->input('contactNumber'. $x)
                     ];
 
                     array_push($contactPeople, $contactPerson);
@@ -213,26 +213,26 @@ class HotelGroupController extends Controller
             }
             else
             {
-                $contract = $request->post('oldContract');
+                $contract = $request->input('oldContract');
             }
 
-            $status = $request->post('status') == 'on' ? 1 : 0;
+            $status = $request->input('status') == 'on' ? 1 : 0;
             $response = $client->request('PUT', config('app.url').'/api/hotel/update/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'hotelName' => $request->post('hotelName'),
-                    // 'contactPerson' => $request->post('contactPerson'),
-                    'contactNumber' => $request->post('hotelContactNumber'),
-                    'email' => $request->post('hotelEmail'),
-                    'address' => $request->post('address'),
-                    'city' => $request->post('city'),
-                    'country' => $request->post('country'),
+                    'hotelName' => $request->input('hotelName'),
+                    // 'contactPerson' => $request->input('contactPerson'),
+                    'contactNumber' => $request->input('hotelContactNumber'),
+                    'email' => $request->input('hotelEmail'),
+                    'address' => $request->input('address'),
+                    'city' => $request->input('city'),
+                    'country' => $request->input('country'),
                     'status' => $status,
-                    'starRating' => $request->post('starRating'),
-                    'contractExpiration' => $request->post('contractExpiration'),
+                    'starRating' => $request->input('starRating'),
+                    'contractExpiration' => $request->input('contractExpiration'),
                     'contract' => $contract,
                 ]
             ]);
@@ -241,15 +241,15 @@ class HotelGroupController extends Controller
 
             $x = 0;
             $contactPeople = [];
-            while($x < $request->post('noOfContacts'))
+            while($x < $request->input('noOfContacts'))
             {
-                if(!empty($request->post('email'. $x)) && !empty($request->post('contactNumber'. $x)) && !empty($request->post('contactPerson'. $x)))
+                if(!empty($request->input('email'. $x)) && !empty($request->input('contactNumber'. $x)) && !empty($request->input('contactPerson'. $x)))
                 {
                     $contactPerson = [
-                        'id' => $request->post('contactPersonId'. $x),
-                        'name' => $request->post('contactPerson'. $x),
-                        'email'=> $request->post('email'. $x),
-                        'contactNumber'=> $request->post('contactNumber'. $x)
+                        'id' => $request->input('contactPersonId'. $x),
+                        'name' => $request->input('contactPerson'. $x),
+                        'email'=> $request->input('email'. $x),
+                        'contactNumber'=> $request->input('contactNumber'. $x)
                     ];
 
                     array_push($contactPeople, $contactPerson);

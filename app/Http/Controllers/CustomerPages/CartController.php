@@ -69,14 +69,14 @@ class CartController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $customerId = Auth::user()->id;
-            if(strpos($request->post('date'), 'to'))
+            if(strpos($request->input('date'), 'to'))
             {
-                $date = explode(' to ', $request->post('date'));
+                $date = explode(' to ', $request->input('date'));
             }
             else
             {
-                $date[0] = $request->post('date');
-                $date[1] = date('Y-m-d', strtotime('+1 day '.$request->post('date')));
+                $date[0] = $request->input('date');
+                $date[1] = date('Y-m-d', strtotime('+1 day '.$request->input('date')));
             }
             $response = $client->request('POST', env('API_URL') . '/customer/book/hotel' ,[
                 'headers' => [
@@ -85,11 +85,11 @@ class CartController extends Controller
                 ],
                 'json' => [
                     'userId' => $customerId,
-                    'date' => $request->post('date'),
-                    'rooms' => $request->post('rooms'),
-                    'noOfRooms' => $request->post('noOfRooms'),
-                    'totalPrice' => $request->post('originalTotalPrice'),
-                    'subtotal' => $request->post('originalSubtotal'),
+                    'date' => $request->input('date'),
+                    'rooms' => $request->input('rooms'),
+                    'noOfRooms' => $request->input('noOfRooms'),
+                    'totalPrice' => $request->input('originalTotalPrice'),
+                    'subtotal' => $request->input('originalSubtotal'),
                     'checkIn' => date('Y-m-d', strtotime($date[0])),
                     'checkOut' => date('Y-m-d', strtotime($date[1]))
                 ]
@@ -233,7 +233,7 @@ class CartController extends Controller
     //             ], 
     //             'json' => [
     //                 'hotelId' => $hotel->id,
-    //                 'voucherId' => Crypt::decryptString($request->post('voucherId')),
+    //                 'voucherId' => Crypt::decryptString($request->input('voucherId')),
     //                 'customerId' => Auth::guard('customer')->id(),
     //                 'quantity' => 1
     //             ]
@@ -268,9 +268,9 @@ class CartController extends Controller
     //         $voucherDetails = array();
     //         $cartId = array();
     //         $ctr = 0;
-    //         while($ctr < count($request->post('id')))
+    //         while($ctr < count($request->input('id')))
     //         { 
-    //             $response = $client->request('GET', env('API_URL') . '/cart/get/' . $request->post('id')[$ctr] ,[
+    //             $response = $client->request('GET', env('API_URL') . '/cart/get/' . $request->input('id')[$ctr] ,[
     //                 'headers' => [
     //                     'Accept' => 'application/json',
     //                     'Authorization' => 'Bearer ' . $token,
@@ -305,7 +305,7 @@ class CartController extends Controller
     //             ], 
     //             'json' => [
     //                 'referenceNo' => $referenceNo,
-    //                 'amount' => $request->post('amount'),
+    //                 'amount' => $request->input('amount'),
     //                 'hotel' => $request->hotel,
     //                 'mobileNo' => $mobileNo,
     //                 'items' => $items,
@@ -340,7 +340,7 @@ class CartController extends Controller
     //                 'Authorization' => 'Bearer ' . $token,
     //             ],
     //             'json' => [
-    //                 'referenceNo' => $request->post('referenceNo'),
+    //                 'referenceNo' => $request->input('referenceNo'),
     //             ]
     //         ]);
     //         $invoice = json_decode($response->getBody()->getContents() ,true);
@@ -348,7 +348,7 @@ class CartController extends Controller
     //         // Add to Voucher Sales
     //         $purchaseStatusId = VoucherClaimStatus::getPurchaseStatusId();
     //         $ctr = 0;
-    //         while($ctr < count($request->post('voucherDetails')))
+    //         while($ctr < count($request->input('voucherDetails')))
     //         {
     //             $response = $client->request('POST', env('API_URL') . '/vouchersales/store',[
     //                 'headers' => [
@@ -358,16 +358,16 @@ class CartController extends Controller
     //                 'json' => [
     //                     'customerId' => $customerId,
     //                     'hotelId' => $hotelId,
-    //                     'voucherId' => $request->post('voucherDetails')[$ctr]['voucherId'],
+    //                     'voucherId' => $request->input('voucherDetails')[$ctr]['voucherId'],
     //                     'purchaseDate' => date('Y-m-d'),
     //                     'claimStatusId' => $purchaseStatusId,
     //                     'invoiceId' => $invoice['invoice']['id'],
-    //                     'quantity' => $request->post('voucherDetails')[$ctr]['quantity'],
+    //                     'quantity' => $request->input('voucherDetails')[$ctr]['quantity'],
     //                 ]
     //             ]);
 
     //             // Update Cart Status to Inactive
-    //             $response = $client->request('PUT', env('API_URL') . '/cart/deactivate/' . $request->post('cartId')[$ctr],[
+    //             $response = $client->request('PUT', env('API_URL') . '/cart/deactivate/' . $request->input('cartId')[$ctr],[
     //                 'headers' => [
     //                     'Accept' => 'application/json',
     //                     'Authorization' => 'Bearer ' . $token,
@@ -400,10 +400,10 @@ class CartController extends Controller
     //                 'Authorization' => 'Bearer ' . $token,
     //             ], 
     //             'json' => [
-    //                 'firstName' => $request->post('firstName'),
-    //                 'lastName' => $request->post('lastName'),
-    //                 'email' => $request->post('email'),
-    //                 'mobileNo' => $request->post('mobileNo'),
+    //                 'firstName' => $request->input('firstName'),
+    //                 'lastName' => $request->input('lastName'),
+    //                 'email' => $request->input('email'),
+    //                 'mobileNo' => $request->input('mobileNo'),
     //             ]
     //         ]);   
                    

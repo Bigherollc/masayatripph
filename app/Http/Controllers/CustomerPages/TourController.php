@@ -19,11 +19,6 @@ class TourController extends Controller
     {
         try
         {
-            $client = new \GuzzleHttp\Client();
-            $desiredDate = $request->post('desiredDate') != null ? $request->post('desiredDate') : date('D M d');
-            Session::put('desiredDate', $desiredDate);
-
-            $request->merge(['desiredDate' => $desiredDate]);
 
             $travelPackages = collect($travelPackageController->getActiveTravelPackages($request))->toArray();
 
@@ -57,12 +52,12 @@ class TourController extends Controller
                 $perPage,
                 $currentPage,
                 ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => [
-                    'location' => $request->post('location'),
-                    'inclusions' => $request->post('inclusions'),
-                    'filter' => $request->post('filter'),
-                    'touristType' => $request->post('touristType'),
-                    'sortBy' => $request->post('sortBy'),
-                    'desiredDate' => $request->post('desiredDate')]]
+                    'location' => $request->input('location'),
+                    'inclusions' => $request->input('inclusions'),
+                    'filter' => $request->input('filter'),
+                    'touristType' => $request->input('touristType'),
+                    'sortBy' => $request->input('sortBy'),
+                    'desiredDate' => $request->input('desiredDate')]]
             );
 
 
@@ -153,7 +148,7 @@ class TourController extends Controller
                 ],'json' => [
                     'userId' => Auth::id(),
                     'travelPackageId' => $id,
-                    'count' => $request->post('count'),
+                    'count' => $request->input('count'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -221,13 +216,13 @@ class TourController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNo' => $request->post('phone'),
-                    'countryCode' => $request->post('countryCode'),
-                    'specialRequest' => $request->post('specialRequest'),
-                    'desiredDate' => $request->post('desiredDate') != null ? date('Y-m-d', strtotime($request->post('desiredDate'))) : null,
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNo' => $request->input('phone'),
+                    'countryCode' => $request->input('countryCode'),
+                    'specialRequest' => $request->input('specialRequest'),
+                    'desiredDate' => $request->input('desiredDate') != null ? date('Y-m-d', strtotime($request->input('desiredDate'))) : null,
                 ]
             ]);
 

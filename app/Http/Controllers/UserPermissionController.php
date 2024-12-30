@@ -40,42 +40,42 @@ class UserPermissionController extends Controller
             }
 
             $userPermissions = new UserPermission([
-                'userTypeId' => $request->post('userTypeId'),
-                'userCreate' => $request->post('userCreate', 0),
-                'userRead' => $request->post('userRead', 0),
-                'userUpdate' => $request->post('userUpdate', 0),
-                'userDelete' => $request->post('userDelete', 0),
-                'hotelCreate' => $request->post('hotelCreate', 0),
-                'hotelRead' => $request->post('hotelRead', 0),
-                'hotelUpdate' => $request->post('hotelUpdate', 0),
-                'hotelDelete' => $request->post('hotelDelete', 0),
-                'transactionCreate' => $request->post('transactionCreate', 0),
-                'transactionRead' => $request->post('transactionRead', 0),
-                'transactionUpdate' => $request->post('transactionUpdate', 0),
-                'transactionDelete' => $request->post('transactionDelete', 0),
-                'travelCreate' => $request->post('travelCreate', 0),
-                'travelRead' => $request->post('travelRead', 0),
-                'travelUpdate' => $request->post('travelUpdate', 0),
-                'travelDelete' => $request->post('travelDelete', 0),
-                'diningCreate' => $request->post('diningCreate', 0),
-                'diningRead' => $request->post('diningRead', 0),
-                'diningUpdate' => $request->post('diningUpdate', 0),
-                'diningDelete' => $request->post('diningDelete', 0),
-                'transportationCreate' => $request->post('transportationCreate', 0),
-                'transportationRead' => $request->post('transportationRead', 0),
-                'transportationUpdate' => $request->post('transportationUpdate', 0),
-                'transportationDelete' => $request->post('transportationDelete', 0),
-                'visaCreate' => $request->post('visaCreate', 0),
-                'visaRead' => $request->post('visaRead', 0),
-                'visaUpdate' => $request->post('visaUpdate', 0),
-                'visaDelete' => $request->post('visaDelete', 0),
-                'voucherCreate' => $request->post('voucherCreate', 0),
-                'voucherRead' => $request->post('voucherRead', 0),
-                'voucherUpdate' => $request->post('voucherUpdate', 0),
-                'voucherDelete' => $request->post('voucherDelete', 0),
+                'userTypeId' => $request->input('userTypeId'),
+                'userCreate' => $request->input('userCreate', 0),
+                'userRead' => $request->input('userRead', 0),
+                'userUpdate' => $request->input('userUpdate', 0),
+                'userDelete' => $request->input('userDelete', 0),
+                'hotelCreate' => $request->input('hotelCreate', 0),
+                'hotelRead' => $request->input('hotelRead', 0),
+                'hotelUpdate' => $request->input('hotelUpdate', 0),
+                'hotelDelete' => $request->input('hotelDelete', 0),
+                'transactionCreate' => $request->input('transactionCreate', 0),
+                'transactionRead' => $request->input('transactionRead', 0),
+                'transactionUpdate' => $request->input('transactionUpdate', 0),
+                'transactionDelete' => $request->input('transactionDelete', 0),
+                'travelCreate' => $request->input('travelCreate', 0),
+                'travelRead' => $request->input('travelRead', 0),
+                'travelUpdate' => $request->input('travelUpdate', 0),
+                'travelDelete' => $request->input('travelDelete', 0),
+                'diningCreate' => $request->input('diningCreate', 0),
+                'diningRead' => $request->input('diningRead', 0),
+                'diningUpdate' => $request->input('diningUpdate', 0),
+                'diningDelete' => $request->input('diningDelete', 0),
+                'transportationCreate' => $request->input('transportationCreate', 0),
+                'transportationRead' => $request->input('transportationRead', 0),
+                'transportationUpdate' => $request->input('transportationUpdate', 0),
+                'transportationDelete' => $request->input('transportationDelete', 0),
+                'visaCreate' => $request->input('visaCreate', 0),
+                'visaRead' => $request->input('visaRead', 0),
+                'visaUpdate' => $request->input('visaUpdate', 0),
+                'visaDelete' => $request->input('visaDelete', 0),
+                'voucherCreate' => $request->input('voucherCreate', 0),
+                'voucherRead' => $request->input('voucherRead', 0),
+                'voucherUpdate' => $request->input('voucherUpdate', 0),
+                'voucherDelete' => $request->input('voucherDelete', 0),
             ]);
 
-            $userType = UserType::find($request->post('userTypeId'));
+            $userType = UserType::find($request->input('userTypeId'));
             
             $userPermissions->save();
     
@@ -98,48 +98,48 @@ class UserPermissionController extends Controller
             
             if (!$userPermissions) {
                 return response()->json(['message' => 'Error', 'errors' => [['User Permission not found']]], 404);
-            } else if($userPermissions->userTypeId != $request->post('userTypeId')) {
+            } else if($userPermissions->userTypeId != $request->input('userTypeId')) {
                 $checker = UserPermission::where('userTypeId', $request->userTypeId)->first();
                 if($checker){
                     return response()->json(['message' => 'Error', 'errors' => [['User Type has already been taken.']]]);
                 }
             }
              // Update fields
-            $userPermissions->userTypeId = $request->post('userTypeId');
-            $userPermissions->userCreate = $request->post('userCreate', false);
-            $userPermissions->userRead = $request->post('userRead', false);
-            $userPermissions->userUpdate = $request->post('userUpdate', false);
-            $userPermissions->userDelete = $request->post('userDelete', false);
-            $userPermissions->hotelCreate = $request->post('hotelCreate', false);
-            $userPermissions->hotelRead = $request->post('hotelRead', false);
-            $userPermissions->hotelUpdate = $request->post('hotelUpdate', false);
-            $userPermissions->hotelDelete = $request->post('hotelDelete', false);
-            $userPermissions->transactionCreate = $request->post('transactionCreate', false);
-            $userPermissions->transactionRead = $request->post('transactionRead', false);
-            $userPermissions->transactionUpdate = $request->post('transactionUpdate', false);
-            $userPermissions->transactionDelete = $request->post('transactionDelete', false);
-            $userPermissions->travelCreate = $request->post('travelCreate', false);
-            $userPermissions->travelRead = $request->post('travelRead', false);
-            $userPermissions->travelUpdate = $request->post('travelUpdate', false);
-            $userPermissions->travelDelete = $request->post('travelDelete', false);
-            $userPermissions->diningCreate = $request->post('diningCreate', false);
-            $userPermissions->diningRead = $request->post('diningRead', false);
-            $userPermissions->diningUpdate = $request->post('diningUpdate', false);
-            $userPermissions->diningDelete = $request->post('diningDelete', false);
-            $userPermissions->transportationCreate = $request->post('transportationCreate', false);
-            $userPermissions->transportationRead = $request->post('transportationRead', false);
-            $userPermissions->transportationUpdate = $request->post('transportationUpdate', false);
-            $userPermissions->transportationDelete = $request->post('transportationDelete', false);
-            $userPermissions->visaCreate = $request->post('visaCreate', false);
-            $userPermissions->visaRead = $request->post('visaRead', false);
-            $userPermissions->visaUpdate = $request->post('visaUpdate', false);
-            $userPermissions->visaDelete = $request->post('visaDelete', false);
-            $userPermissions->voucherCreate = $request->post('voucherCreate', false);
-            $userPermissions->voucherRead = $request->post('voucherRead', false);
-            $userPermissions->voucherUpdate = $request->post('voucherUpdate', false);
-            $userPermissions->voucherDelete = $request->post('voucherDelete', false);
+            $userPermissions->userTypeId = $request->input('userTypeId');
+            $userPermissions->userCreate = $request->input('userCreate', false);
+            $userPermissions->userRead = $request->input('userRead', false);
+            $userPermissions->userUpdate = $request->input('userUpdate', false);
+            $userPermissions->userDelete = $request->input('userDelete', false);
+            $userPermissions->hotelCreate = $request->input('hotelCreate', false);
+            $userPermissions->hotelRead = $request->input('hotelRead', false);
+            $userPermissions->hotelUpdate = $request->input('hotelUpdate', false);
+            $userPermissions->hotelDelete = $request->input('hotelDelete', false);
+            $userPermissions->transactionCreate = $request->input('transactionCreate', false);
+            $userPermissions->transactionRead = $request->input('transactionRead', false);
+            $userPermissions->transactionUpdate = $request->input('transactionUpdate', false);
+            $userPermissions->transactionDelete = $request->input('transactionDelete', false);
+            $userPermissions->travelCreate = $request->input('travelCreate', false);
+            $userPermissions->travelRead = $request->input('travelRead', false);
+            $userPermissions->travelUpdate = $request->input('travelUpdate', false);
+            $userPermissions->travelDelete = $request->input('travelDelete', false);
+            $userPermissions->diningCreate = $request->input('diningCreate', false);
+            $userPermissions->diningRead = $request->input('diningRead', false);
+            $userPermissions->diningUpdate = $request->input('diningUpdate', false);
+            $userPermissions->diningDelete = $request->input('diningDelete', false);
+            $userPermissions->transportationCreate = $request->input('transportationCreate', false);
+            $userPermissions->transportationRead = $request->input('transportationRead', false);
+            $userPermissions->transportationUpdate = $request->input('transportationUpdate', false);
+            $userPermissions->transportationDelete = $request->input('transportationDelete', false);
+            $userPermissions->visaCreate = $request->input('visaCreate', false);
+            $userPermissions->visaRead = $request->input('visaRead', false);
+            $userPermissions->visaUpdate = $request->input('visaUpdate', false);
+            $userPermissions->visaDelete = $request->input('visaDelete', false);
+            $userPermissions->voucherCreate = $request->input('voucherCreate', false);
+            $userPermissions->voucherRead = $request->input('voucherRead', false);
+            $userPermissions->voucherUpdate = $request->input('voucherUpdate', false);
+            $userPermissions->voucherDelete = $request->input('voucherDelete', false);
             
-            $userType = UserType::find($request->post('userTypeId'));
+            $userType = UserType::find($request->input('userTypeId'));
 
             $userPermissions->save();
 

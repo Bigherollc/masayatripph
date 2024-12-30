@@ -77,14 +77,14 @@ class VoucherController extends Controller
     {
         try {
             $voucher = new Voucher([
-                'hotelId' => $request->post('hotelId'),
-                'categoryId' => $request->post('categoryId'),
-                'voucherName' => $request->post('voucherName'),
-                'description' => $request->post('description'),
-                'originalPrice' => $request->post('originalPrice'),
-                'percentDiscount' => $request->post('percentDiscount'),
-                'promoStart' => $request->post('promoStart'),
-                'promoEnd' => $request->post('promoEnd'),
+                'hotelId' => $request->input('hotelId'),
+                'categoryId' => $request->input('categoryId'),
+                'voucherName' => $request->input('voucherName'),
+                'description' => $request->input('description'),
+                'originalPrice' => $request->input('originalPrice'),
+                'percentDiscount' => $request->input('percentDiscount'),
+                'promoStart' => $request->input('promoStart'),
+                'promoEnd' => $request->input('promoEnd'),
                 'status' => 1,
             ]);
 
@@ -121,15 +121,15 @@ class VoucherController extends Controller
     public function updateVoucher(VoucherRequest $request)
     {
         try {
-            $voucher = Voucher::find($request->post('id'));
-            $voucher->hotelId = $request->post('hotelId');
-            $voucher->categoryId = $request->post('categoryId');
-            $voucher->voucherName = $request->post('voucherName');
-            $voucher->description = $request->post('description');
-            $voucher->originalPrice = $request->post('originalPrice');
-            $voucher->percentDiscount = $request->post('percentDiscount');
-            $voucher->promoStart = $request->post('promoStart');
-            $voucher->promoEnd = $request->post('promoEnd');
+            $voucher = Voucher::find($request->input('id'));
+            $voucher->hotelId = $request->input('hotelId');
+            $voucher->categoryId = $request->input('categoryId');
+            $voucher->voucherName = $request->input('voucherName');
+            $voucher->description = $request->input('description');
+            $voucher->originalPrice = $request->input('originalPrice');
+            $voucher->percentDiscount = $request->input('percentDiscount');
+            $voucher->promoStart = $request->input('promoStart');
+            $voucher->promoEnd = $request->input('promoEnd');
             $voucher->save();
 
             return response()->json(

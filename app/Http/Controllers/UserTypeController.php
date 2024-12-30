@@ -35,7 +35,7 @@ class UserTypeController extends Controller
     {
         try {
             $userType = new UserType([
-                'type' => $request->post('type'),
+                'type' => $request->input('type'),
             ]);
             
             $userType->save();
@@ -43,7 +43,7 @@ class UserTypeController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add User Type",
-                'description' => "Added " . $request->post('type') . "  in User Types",
+                'description' => "Added " . $request->input('type') . "  in User Types",
             ]);
 
             return response()->json(['message' => 'User Type Created!'],200);
@@ -56,14 +56,14 @@ class UserTypeController extends Controller
     public function updateUserType(UserTypeRequest $request)
     {
         try {
-            $userType = UserType::find($request->post('id'));
-            $userType->type = $request->post('type');
+            $userType = UserType::find($request->input('id'));
+            $userType->type = $request->input('type');
             $userType->save();
 
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Update User Type",
-                'description' => "Updated " . $request->post('type') . "  in User Types",
+                'description' => "Updated " . $request->input('type') . "  in User Types",
             ]);
 
             return response()->json(['message' => 'User Type Updated!'],200);

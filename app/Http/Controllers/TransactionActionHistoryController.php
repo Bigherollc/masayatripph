@@ -12,13 +12,13 @@ class TransactionActionHistoryController extends Controller
         try {
             $actionHistories = TransactionActionHistory::with('user')->with('transaction');
 
-            if ($request->post('userId') > 0) {
-                $actionHistories->where('userId', $request->post('userId'));
+            if ($request->input('userId') > 0) {
+                $actionHistories->where('userId', $request->input('userId'));
             }
 
-            if($request->post('search') == 1)
+            if($request->input('search') == 1)
             {
-                $actionHistories->where('created_at', '>=', date('Y-m-d', strtotime($request->post('startDate'))))->where('created_at', '<=', date('Y-m-d', strtotime($request->post('endDate'))));
+                $actionHistories->where('created_at', '>=', date('Y-m-d', strtotime($request->input('startDate'))))->where('created_at', '<=', date('Y-m-d', strtotime($request->input('endDate'))));
             }
 
             $actionHistories = $actionHistories->get();

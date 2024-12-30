@@ -27,7 +27,7 @@ class FavoritesController extends Controller
                 ],'json' => [
                     'hotelId' => $hotel->id,
                     'customerId' => $customerId,
-                    'voucherId' => Crypt::decryptString($request->post('voucherId')),
+                    'voucherId' => Crypt::decryptString($request->input('voucherId')),
                 ]
             ]);   
                    
@@ -47,7 +47,7 @@ class FavoritesController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $customerId = Auth::guard('customer')->id();
-            $favorite = Favorite::where("hotelId", $request->post('hotelId'))->where("voucherId", $request->post('voucherId'))->where("customerId", $customerId)->first();
+            $favorite = Favorite::where("hotelId", $request->input('hotelId'))->where("voucherId", $request->input('voucherId'))->where("customerId", $customerId)->first();
             $response = $client->request('DELETE', env('API_URL') . '/favorites/delete/' . $favorite->id ,[
                 'headers' => [
                     'Accept' => 'application/json',

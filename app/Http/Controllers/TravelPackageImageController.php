@@ -11,12 +11,12 @@ class TravelPackageImageController extends Controller
     public function storeTravelPackageImages(TravelPackageImageRequest $request)
     {
         try {
-            for($i = 0; $i < count($request->post('imagePath')); $i++)
+            for($i = 0; $i < count($request->input('imagePath')); $i++)
             {
-                $isPrimary = $request->post('primaryImageIndex') == $i ? 1 : 0;
+                $isPrimary = $request->input('primaryImageIndex') == $i ? 1 : 0;
                 $voucherImage = new TravelPackageImage([
-                    'travelPackageId' => $request->post('travelPackageId'),
-                    'imagePath' => $request->post('imagePath')[$i],
+                    'travelPackageId' => $request->input('travelPackageId'),
+                    'imagePath' => $request->input('imagePath')[$i],
                     'status' => 0,
                     'isPrimary' => $isPrimary
                 ]);
@@ -34,15 +34,15 @@ class TravelPackageImageController extends Controller
     public function updateTravelPackageImages(TravelPackageImageRequest $request)
     {
         try {
-            if($request->post('newImageUpload'))
+            if($request->input('newImageUpload'))
             {
-                TravelPackageImage::where('travelPackageId', $request->post('travelPackageId'))->delete();
-                for($i = 0; $i < count($request->post('imagePath')); $i++)
+                TravelPackageImage::where('travelPackageId', $request->input('travelPackageId'))->delete();
+                for($i = 0; $i < count($request->input('imagePath')); $i++)
                 {
-                    $isPrimary = $request->post('primaryImageIndex') == $i ? 1 : 0;
+                    $isPrimary = $request->input('primaryImageIndex') == $i ? 1 : 0;
                     $travelPackageImage = new TravelPackageImage([
-                        'travelPackageId' => $request->post('travelPackageId'),
-                        'imagePath' => $request->post('imagePath')[$i],
+                        'travelPackageId' => $request->input('travelPackageId'),
+                        'imagePath' => $request->input('imagePath')[$i],
                         'isPrimary' => $isPrimary
                     ]);
                     
@@ -51,11 +51,11 @@ class TravelPackageImageController extends Controller
             }
             else
             {
-                $travelPackageImages = TravelPackageImage::where('travelPackageId', $request->post('travelPackageId'))->get();
+                $travelPackageImages = TravelPackageImage::where('travelPackageId', $request->input('travelPackageId'))->get();
                 $ctr = 0;
                 foreach($travelPackageImages as $image)
                 {
-                    $isPrimary = $request->post('primaryImageIndex') == $ctr ? 1 : 0;
+                    $isPrimary = $request->input('primaryImageIndex') == $ctr ? 1 : 0;
                     $image->isPrimary = $isPrimary;
                     $image->save();
 

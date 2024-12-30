@@ -212,14 +212,14 @@ class DashboardController extends Controller
 //            $client = new \GuzzleHttp\Client();
 //            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if(empty($request->post("dates")))
+            if(empty($request->input("dates")))
             {
                 $startDate = date("m/d/Y", strtotime("-7 days today"));
                 $endDate = date("m/d/Y", strtotime("-1 day today"));
             }
             else
             {
-                $filter = explode(" - ", $request->post("dates"));
+                $filter = explode(" - ", $request->input("dates"));
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
@@ -260,14 +260,14 @@ class DashboardController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if(empty($request->post("dates")))
+            if(empty($request->input("dates")))
             {
                 $startDate = date("m/d/Y", strtotime("-7 days today"));
                 $endDate = date("m/d/Y", strtotime("-1 day today"));
             }
             else
             {
-                $filter = explode(" - ", $request->post("dates"));
+                $filter = explode(" - ", $request->input("dates"));
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
@@ -308,14 +308,14 @@ class DashboardController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if(empty($request->post("dates")))
+            if(empty($request->input("dates")))
             {
                 $startDate = date("m/d/Y", strtotime("-7 days today"));
                 $endDate = date("m/d/Y", strtotime("-1 day today"));
             }
             else
             {
-                $filter = explode(" - ", $request->post("dates"));
+                $filter = explode(" - ", $request->input("dates"));
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }

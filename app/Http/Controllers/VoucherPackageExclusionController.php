@@ -14,8 +14,8 @@ class VoucherPackageExclusionController extends Controller
         try {
             $voucherPackageExclusion = new VoucherPackageExclusion([
                 'voucherExclusionId' => $voucherExclusionId,
-                'voucherId' => $request->post('voucherId'),
-                'isHighlight' => $request->post('isHighlight'),
+                'voucherId' => $request->input('voucherId'),
+                'isHighlight' => $request->input('isHighlight'),
             ]);
 
             $voucherPackageExclusion->save();

@@ -37,8 +37,8 @@ class VoucherPackageInclusionController extends Controller
         try {
             $voucherPackageInclusion = new VoucherPackageInclusion([
                 'voucherInclusionId' => $voucherInclusionId,
-                'voucherId' => $request->post('voucherId'),
-                'isHighlight' => $request->post('isHighlight'),
+                'voucherId' => $request->input('voucherId'),
+                'isHighlight' => $request->input('isHighlight'),
             ]);
 
             $voucherPackageInclusion->save();
@@ -84,9 +84,9 @@ class VoucherPackageInclusionController extends Controller
     {
         try {
             $voucherPackageInclusion = VoucherPackageInclusion::find($id);
-            $voucherPackageInclusion->voucherInclusionId = $request->post('voucherInclusionId');
-            $voucherPackageInclusion->voucherId = $request->post('voucherId');
-            $voucherPackageInclusion->isHighLight = $request->post('isHighlight');
+            $voucherPackageInclusion->voucherInclusionId = $request->input('voucherInclusionId');
+            $voucherPackageInclusion->voucherId = $request->input('voucherId');
+            $voucherPackageInclusion->isHighLight = $request->input('isHighlight');
 
             $voucherPackageInclusion->save();
 

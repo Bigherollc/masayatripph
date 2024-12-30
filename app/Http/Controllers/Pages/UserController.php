@@ -142,7 +142,7 @@ class UserController extends Controller
             }
             else if($userTypeId == 2)
             {
-                $userTypeId = $request->post('userTypeId');
+                $userTypeId = $request->input('userTypeId');
             }
             else if($userTypeId == 3)
             {
@@ -156,15 +156,15 @@ class UserController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNumber' => $request->post('mobileNumber'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNumber' => $request->input('mobileNumber'),
                     'userTypeId' => $userTypeId,
-                    'city'=> $request->post('city'),
-                    'country' => $request->post('country'),
-                    'birthday' => $request->post('birthday'),
-                    'passport' => $request->post('passport'),
+                    'city'=> $request->input('city'),
+                    'country' => $request->input('country'),
+                    'birthday' => $request->input('birthday'),
+                    'passport' => $request->input('passport'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -181,9 +181,9 @@ class UserController extends Controller
                             'Authorization' => 'Bearer ' . $token,
                         ],
                         'json' => [
-                            'hotelId' => $request->post('hotelId'),
+                            'hotelId' => $request->input('hotelId'),
                             'userId' => $user['id'],
-                            'designation' => $request->post('designation')
+                            'designation' => $request->input('designation')
                         ]
                     ]);
                     $response = json_decode($response->getBody()->getContents(),true);
@@ -285,7 +285,7 @@ class UserController extends Controller
             }
             else if($userTypeId == 2)
             {
-                $userTypeId = $request->post('userTypeId');
+                $userTypeId = $request->input('userTypeId');
             }
             else if($userTypeId == 3)
             {
@@ -299,15 +299,15 @@ class UserController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNumber' => $request->post('mobileNumber'),
-                    'city'=> $request->post('city'),
-                    'country' => $request->post('country'),
-                    'birthday' => $request->post('birthday'),
-                    'passport' => $request->post('passport'),
-                    'userId' => $request->post('userId'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNumber' => $request->input('mobileNumber'),
+                    'city'=> $request->input('city'),
+                    'country' => $request->input('country'),
+                    'birthday' => $request->input('birthday'),
+                    'passport' => $request->input('passport'),
+                    'userId' => $request->input('userId'),
                     'userTypeId' => $userTypeId
                 ]
             ]);
@@ -316,16 +316,16 @@ class UserController extends Controller
             // update hotel users table
             if($userTypeId != UserType::superAdmin() && $userTypeId != UserType::customer())
             {
-                $hotelUserId = Crypt::decryptString($request->post('hotelUserId'));
+                $hotelUserId = Crypt::decryptString($request->input('hotelUserId'));
                 $response = $client->request('PUT', config('app.url').'/api/hotelUser/update/' . $hotelUserId,[
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer ' . $token,
                     ],
                     'json' => [
-                        'hotelId' => $request->post('hotelId'),
+                        'hotelId' => $request->input('hotelId'),
                         'userId' => $id,
-                        'designation' => $request->post('designation')
+                        'designation' => $request->input('designation')
                     ]
                 ]);
                 $response = json_decode($response->getBody()->getContents(),true);
@@ -453,7 +453,7 @@ class UserController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id)
             {
                 $response = $client->request('PUT', config('app.url').'/api/user/deactivate/' . $id ,[

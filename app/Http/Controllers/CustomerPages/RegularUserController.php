@@ -67,7 +67,7 @@ class RegularUserController extends Controller
             $generatedPassword = 'customer4one';
      
             $user = new Customer([
-                'mobileNumber' => '0'.$request->post('mobileNumber'),
+                'mobileNumber' => '0'.$request->input('mobileNumber'),
                 'password' => bcrypt($generatedPassword),
                 'hotelId' => $hotel->id,
                 'status' => 1,
@@ -84,7 +84,7 @@ class RegularUserController extends Controller
     {
         $baseUrl = URL::to('/');
     
-        $mobileNumber = '0'.$request->post('mobileNumber'); 
+        $mobileNumber = '0'.$request->input('mobileNumber'); 
 
         $customer = Customer::where('mobileNumber', $mobileNumber)->first();
         
@@ -137,7 +137,7 @@ class RegularUserController extends Controller
             try
             {
               $client =  new \GuzzleHttp\Client();
-              $response = $client->request('POST', "https://rest-portal.promotexter.com/twofa/verify?apiKey=36d760d5388b3d807fcc5ac28231c850&apiSecret=36d5ce1f82af72334250ee2aabcc4b6a&id={$request->post('tid')}&code={$request->post('otp')}",
+              $response = $client->request('POST', "https://rest-portal.promotexter.com/twofa/verify?apiKey=36d760d5388b3d807fcc5ac28231c850&apiSecret=36d5ce1f82af72334250ee2aabcc4b6a&id={$request->input('tid')}&code={$request->input('otp')}",
               [
                   'headers' => [
                       'Content-Type' => 'application/x-www-form-urlencoded',
@@ -149,7 +149,7 @@ class RegularUserController extends Controller
 
               if($otpResponse=="ok")
               {
-                $mobileNumber = $request->post('mobileNumber'); 
+                $mobileNumber = $request->input('mobileNumber'); 
 
                 $customer = Customer::where('mobileNumber', $mobileNumber)->first();
 

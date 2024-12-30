@@ -1,7 +1,6 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,6 +13,9 @@ use Illuminate\Support\Facades\Artisan;
 |
 */
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Schedule::command('app:hotel-booking-updates')
+    ->cron('59 23 * * *')
+    ->timezone('Asia/Manila')
+    ->emailOutputTo(['alocarinas@oneoverzero.com.ph', 'wong@oneoverzero.com'])
+    ->runInBackground()
+    ->onOneServer();

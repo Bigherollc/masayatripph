@@ -26,20 +26,20 @@ class TravelAgencyController extends Controller
     {
         try {
             $travelAgency = new TravelAgency([
-                'travelAgency' => $request->post('travelAgency'),
-                'contactPerson' => $request->post('contactPerson'),
-                'contactNumber' => $request->post('contactNumber'),
-                'email' => $request->post('email'),
-                'address' => $request->post('address'),
-                'city' => $request->post('city'),
-                'country' => $request->post('country'),
+                'travelAgency' => $request->input('travelAgency'),
+                'contactPerson' => $request->input('contactPerson'),
+                'contactNumber' => $request->input('contactNumber'),
+                'email' => $request->input('email'),
+                'address' => $request->input('address'),
+                'city' => $request->input('city'),
+                'country' => $request->input('country'),
                 'status' => 1,
             ]);
 
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add Travel Agency",
-                'description' => "Added " . $request->post('travelAgency') . " in Travel Agency",
+                'description' => "Added " . $request->input('travelAgency') . " in Travel Agency",
             ]);
 
             $travelAgency->save();
@@ -78,7 +78,7 @@ class TravelAgencyController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Update Travel Agency",
-                'description' => "Updated " . $request->post('travelAgency') . " in Travel Agency",
+                'description' => "Updated " . $request->input('travelAgency') . " in Travel Agency",
             ]);
 
             return response()->json(['message' => 'Travel Agency Updated!'],200);

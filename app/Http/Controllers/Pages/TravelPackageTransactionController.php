@@ -16,14 +16,14 @@ class TravelPackageTransactionController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
 
-            if(empty($request->post("dates")))
+            if(empty($request->input("dates")))
             {
                 $startDate = date("m/d/Y", strtotime("monday this week"));
                 $endDate = date("m/d/Y", strtotime("sunday this week"));
             }
             else
             {
-                $filter = explode(" - ", $request->post("dates"));
+                $filter = explode(" - ", $request->input("dates"));
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }

@@ -142,20 +142,20 @@ class RoomTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'hotelId' => $request->post('hotelId'),
-                    'type' => $request->post('type'),
-                    'description' => $request->post('description'),
-                    'bedConfiguration' => $request->post('bedConfiguration'),
-                    'minimumOccupants' => $request->post('minimumOccupants'),
-                    'maximumOccupants' => $request->post('maximumOccupants'),
-                    'adultMax' => $request->post('adultMax'),
-                    'childMax' => $request->post('childMax'),
-                    'adultMin' => $request->post('adultMin'),
-                    'childMin' => $request->post('childMin'),
+                    'hotelId' => $request->input('hotelId'),
+                    'type' => $request->input('type'),
+                    'description' => $request->input('description'),
+                    'bedConfiguration' => $request->input('bedConfiguration'),
+                    'minimumOccupants' => $request->input('minimumOccupants'),
+                    'maximumOccupants' => $request->input('maximumOccupants'),
+                    'adultMax' => $request->input('adultMax'),
+                    'childMax' => $request->input('childMax'),
+                    'adultMin' => $request->input('adultMin'),
+                    'childMin' => $request->input('childMin'),
                     'image' => $imagePath,
-                    'primaryImageIndex' => $request->post('primaryImage'),
-                    // 'roomAmenity' => $request->post('roomAmenity'),
-                    // 'isHighlight' => $request->post('isHighlight')
+                    'primaryImageIndex' => $request->input('primaryImage'),
+                    // 'roomAmenity' => $request->input('roomAmenity'),
+                    // 'isHighlight' => $request->input('isHighlight')
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -240,7 +240,7 @@ class RoomTypeController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $imagePath = $request->post('imagePath');
+            $imagePath = $request->input('imagePath');
             $newImageUpload = false; // not updated or no new image have been uploaded
             if($request->hasFile('image'))
             {
@@ -268,26 +268,26 @@ class RoomTypeController extends Controller
                 $newImageUpload = true; // new images have been uploaded
             }
 
-            $status = $request->post('status') == 'on' ? 1 : 0;
+            $status = $request->input('status') == 'on' ? 1 : 0;
             $response = $client->request('PUT', env('API_URL') . '/roomType/update/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'type' => $request->post('type'),
-                    'description' => $request->post('description'),
-                    'bedConfiguration' => $request->post('bedConfiguration'),
-                    'minimumOccupants' => $request->post('minimumOccupants'),
-                    'maximumOccupants' => $request->post('maximumOccupants'),
-                    'adultMax' => $request->post('adultMax'),
-                    'childMax' => $request->post('childMax'),
-                    'adultMin' => $request->post('adultMin'),
-                    'childMin' => $request->post('childMin'),
+                    'type' => $request->input('type'),
+                    'description' => $request->input('description'),
+                    'bedConfiguration' => $request->input('bedConfiguration'),
+                    'minimumOccupants' => $request->input('minimumOccupants'),
+                    'maximumOccupants' => $request->input('maximumOccupants'),
+                    'adultMax' => $request->input('adultMax'),
+                    'childMax' => $request->input('childMax'),
+                    'adultMin' => $request->input('adultMin'),
+                    'childMin' => $request->input('childMin'),
                     'status' => $status,
-                    'primaryImageIndex' => $request->post('primaryImage'), // to check only if there is selected primary image
-                    // 'roomAmenity' => $request->post('roomAmenity'),
-                    // 'isHighlight' => $request->post('isHighlight')
+                    'primaryImageIndex' => $request->input('primaryImage'), // to check only if there is selected primary image
+                    // 'roomAmenity' => $request->input('roomAmenity'),
+                    // 'isHighlight' => $request->input('isHighlight')
                 ]
             ]);
            
@@ -303,8 +303,8 @@ class RoomTypeController extends Controller
                         'roomTypeId' => $id,
                         'imagePath' => $imagePath,
                         'newImageUpload' => $newImageUpload,
-                        'primaryImageIndex' => $request->post('primaryImage'),
-                        'toDelete' => $request->post('toDelete')
+                        'primaryImageIndex' => $request->input('primaryImage'),
+                        'toDelete' => $request->input('toDelete')
                     ]
                 ]);           
                 $response = json_decode($response->getBody()->getContents(),true);
@@ -402,7 +402,7 @@ class RoomTypeController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id)
             {
                 $response = $client->request('PUT', env('API_URL') . '/roomType/deactivate/' . $id ,[

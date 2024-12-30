@@ -35,13 +35,13 @@ class FavoritesController extends Controller
     public function storeFavorite(FavoriteRequest $request)
     {
         try {
-            $checker = Favorite::where('voucherId', $request->post('voucherId'))->where('hotelId', $request->post('hotelId'))->where('customerId', $request->post('customerId'))->first();
+            $checker = Favorite::where('voucherId', $request->input('voucherId'))->where('hotelId', $request->input('hotelId'))->where('customerId', $request->input('customerId'))->first();
             if($checker==null)
             {
                 $favorite = new Favorite([
-                    'hotelId' => $request->post('hotelId'),
-                    'customerId' => $request->post('customerId'),
-                    'voucherId' => $request->post('voucherId'),
+                    'hotelId' => $request->input('hotelId'),
+                    'customerId' => $request->input('customerId'),
+                    'voucherId' => $request->input('voucherId'),
                     'status' => 1,
                 ]);
                 $favorite->save();
@@ -62,10 +62,10 @@ class FavoritesController extends Controller
     {
         try {
 
-            $favorite = Favorite::find($request->post('id'));
-            $favorite->hotelId = $request->post('hotelId');
-            $favorite->customerId = $request->post('customerId');
-            $favorite->voucherId = $request->post('voucherId');
+            $favorite = Favorite::find($request->input('id'));
+            $favorite->hotelId = $request->input('hotelId');
+            $favorite->customerId = $request->input('customerId');
+            $favorite->voucherId = $request->input('voucherId');
             $favorite->save();
 
             return response()->json(['message' => 'Favorites Updated!'], 200);

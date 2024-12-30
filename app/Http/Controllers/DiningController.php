@@ -71,17 +71,17 @@ class DiningController extends Controller
             DB::beginTransaction();
             // Voucher
             $this->voucherRequest->request->add([
-                'voucherName' => $request->post('voucherName'),
+                'voucherName' => $request->input('voucherName'),
                 'categoryId' => VoucherCategory::dining(),
-                'quantity' => $request->post('quantity'),
-                'city' => $request->post('city'),
-                'country' => $request->post('country'),
-                'validFrom' => $request->post('validFrom'),
-                'validUntil' => $request->post('validUntil'),
-                'noOfPax' => $request->post('noOfPax'),
-                'price' => $request->post('price'),
-                'masayaPoints' => $request->post('masayaPoints'),
-                'description' => $request->post('description'),
+                'quantity' => $request->input('quantity'),
+                'city' => $request->input('city'),
+                'country' => $request->input('country'),
+                'validFrom' => $request->input('validFrom'),
+                'validUntil' => $request->input('validUntil'),
+                'noOfPax' => $request->input('noOfPax'),
+                'price' => $request->input('price'),
+                'masayaPoints' => $request->input('masayaPoints'),
+                'description' => $request->input('description'),
             ]);
             $voucher = $this->voucherController->store($this->voucherRequest);
             $voucher = json_decode($voucher->getContent());
@@ -89,48 +89,48 @@ class DiningController extends Controller
 
             $dining = new Dining([
                 'voucherId' => $voucher->id,
-                'merchantId' => $request->post('merchantId'),
-                'latitude' => $request->post('latitude'),
-                'longitude' => $request->post('longitude'),
+                'merchantId' => $request->input('merchantId'),
+                'latitude' => $request->input('latitude'),
+                'longitude' => $request->input('longitude'),
             ]);
 
             $dining->save();
 
             // Voucher Image
             $this->voucherImageRequest->request->add([
-                'imagePath' => $request->post('imagePath'),
+                'imagePath' => $request->input('imagePath'),
                 'voucherId' => $voucher->id,
-                'primaryImageIndex' => $request->post('primaryImageIndex'),
+                'primaryImageIndex' => $request->input('primaryImageIndex'),
             ]);
             $voucherImage = $this->voucherImageController->storeVoucherImage($this->voucherImageRequest);
             $voucherImage = json_decode($voucherImage->getContent());
             if($voucherImage->message == 'Error'){ return $voucherImage; }
 
             // Voucher Inclusion
-            if(!empty($request->post('inclusions')))
+            if(!empty($request->input('inclusions')))
             {
-                for($x=0; $x<count($request->post('inclusions')); $x++)
+                for($x=0; $x<count($request->input('inclusions')); $x++)
                 {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->post('inclusions')[$x]);
+                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->input('inclusions')[$x]);
                     $voucherPackageInclusion = json_decode($voucherPackageInclusion->getContent());
                     if($voucherPackageInclusion->message == 'Error'){ return $voucherPackageInclusion; }
                 }
             }
 
             // Voucher Exclusion
-            if(!empty($request->post('exclusions')))
+            if(!empty($request->input('exclusions')))
             {
-                for($x=0; $x<count($request->post('exclusions')); $x++)
+                for($x=0; $x<count($request->input('exclusions')); $x++)
                 {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->post('exclusions')[$x]);
+                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->input('exclusions')[$x]);
                     $voucherPackageExclusion = json_decode($voucherPackageExclusion->getContent());
                     if($voucherPackageExclusion->message == 'Error'){ return $voucherPackageExclusion; }
                 }
@@ -178,29 +178,29 @@ class DiningController extends Controller
         try {
             DB::beginTransaction();
             $dining = Dining::find($id);
-            $dining->merchantId = $request->post('merchantId');
-            $dining->latitude = $request->post('latitude');
-            $dining->longitude = $request->post('longitude');
+            $dining->merchantId = $request->input('merchantId');
+            $dining->latitude = $request->input('latitude');
+            $dining->longitude = $request->input('longitude');
             $dining->save();
 
             $voucher = Voucher::find($dining->voucherId);
-            $voucher->voucherName = $request->post('voucherName');
-            $voucher->quantity = $request->post('quantity');
-            $voucher->city = $request->post('city');
-            $voucher->country = $request->post('country');
-            $voucher->validFrom = $request->post('validFrom');
-            $voucher->validUntil = $request->post('validUntil');
-            $voucher->noOfPax = $request->post('noOfPax');
-            $voucher->quantity = $request->post('quantity');
-            $voucher->price = $request->post('price');
-            $voucher->masayaPoints = $request->post('masayaPoints');
-            $voucher->description = $request->post('description');
+            $voucher->voucherName = $request->input('voucherName');
+            $voucher->quantity = $request->input('quantity');
+            $voucher->city = $request->input('city');
+            $voucher->country = $request->input('country');
+            $voucher->validFrom = $request->input('validFrom');
+            $voucher->validUntil = $request->input('validUntil');
+            $voucher->noOfPax = $request->input('noOfPax');
+            $voucher->quantity = $request->input('quantity');
+            $voucher->price = $request->input('price');
+            $voucher->masayaPoints = $request->input('masayaPoints');
+            $voucher->description = $request->input('description');
 
             $voucher->save();
 
             // Voucher Image
             $this->voucherImageRequest->request->add([
-                'imagePath' => $request->post('imagePath'),
+                'imagePath' => $request->input('imagePath'),
                 'voucherId' => $voucher->id,
                 'primaryImageIndex' => -1 // just add images
             ]);
@@ -212,7 +212,7 @@ class DiningController extends Controller
             $ctr = 0;
             foreach($imageToDelete as $image)
             {
-                if($request->post('toDelete')[$ctr] == 1)
+                if($request->input('toDelete')[$ctr] == 1)
                 {
                     Storage::delete($image['imagePath']);
                     $image->delete();
@@ -220,7 +220,7 @@ class DiningController extends Controller
                 else
                 {
                     // set the primary image
-                    $image->isPrimary = $request->post('primaryImageIndex') == $ctr; // if primaryImageIndex is equal to $ctr
+                    $image->isPrimary = $request->input('primaryImageIndex') == $ctr; // if primaryImageIndex is equal to $ctr
                     $image->save();
                 }
 
@@ -229,15 +229,15 @@ class DiningController extends Controller
 
             // Voucher Inclusion
             VoucherPackageInclusion::where('voucherId', $dining->voucherId)->delete();
-            if(!empty($request->post('inclusions')))
+            if(!empty($request->input('inclusions')))
             {
-                for($x=0; $x<count($request->post('inclusions')); $x++)
+                for($x=0; $x<count($request->input('inclusions')); $x++)
                 {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->post('inclusions')[$x]);
+                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->input('inclusions')[$x]);
                     $voucherPackageInclusion = json_decode($voucherPackageInclusion->getContent());
                     if($voucherPackageInclusion->message == 'Error'){ return $voucherPackageInclusion; }
                 }
@@ -245,15 +245,15 @@ class DiningController extends Controller
 
             // Voucher Exclusion
             VoucherPackageExclusion::where('voucherId', $dining->voucherId)->delete();
-            if(!empty($request->post('exclusions')))
+            if(!empty($request->input('exclusions')))
             {
-                for($x=0; $x<count($request->post('exclusions')); $x++)
+                for($x=0; $x<count($request->input('exclusions')); $x++)
                 {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->post('exclusions')[$x]);
+                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->input('exclusions')[$x]);
                     $voucherPackageExclusion = json_decode($voucherPackageExclusion->getContent());
                     if($voucherPackageExclusion->message == 'Error'){ return $voucherPackageExclusion; }
                 }

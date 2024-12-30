@@ -57,8 +57,8 @@ class AmenityController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'icon' => $request->post('icon'),
-                    'amenity' => $request->post('amenity'),
+                    'icon' => $request->input('icon'),
+                    'amenity' => $request->input('amenity'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);
@@ -111,8 +111,8 @@ class AmenityController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'icon' => $request->post('icon'),
-                    'amenity' => $request->post('amenity'),
+                    'icon' => $request->input('icon'),
+                    'amenity' => $request->input('amenity'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);
@@ -162,8 +162,8 @@ class AmenityController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'icon' => $request->post('icon'),
-                    'amenity' => $request->post('amenity'),
+                    'icon' => $request->input('icon'),
+                    'amenity' => $request->input('amenity'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);

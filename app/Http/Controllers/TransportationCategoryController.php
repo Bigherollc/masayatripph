@@ -58,14 +58,14 @@ class TransportationCategoryController extends Controller
         try {
             DB::beginTransaction();
             TransportationCategory::create([
-                'transportationCategory' => $request->post('transportationCategory'),
+                'transportationCategory' => $request->input('transportationCategory'),
                 'status' => 1
             ]);
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Add Transportation Category',
-                'description' => 'Added '. $request->post('transportationCategory').' to Transportation Category'
+                'description' => 'Added '. $request->input('transportationCategory').' to Transportation Category'
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());
@@ -85,14 +85,14 @@ class TransportationCategoryController extends Controller
         try {
             DB::beginTransaction();
             $category =  TransportationCategory::find($id);
-            $category->transportationCategory = $request->post('transportationCategory');
-            $category->status = $request->post('status');
+            $category->transportationCategory = $request->input('transportationCategory');
+            $category->status = $request->input('status');
             $category->save();
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Update Transportation Category',
-                'description' => 'Updated '.$category->transportationCategory.' to '.$request->post('transportationCategory').' in Transportation Category'
+                'description' => 'Updated '.$category->transportationCategory.' to '.$request->input('transportationCategory').' in Transportation Category'
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());

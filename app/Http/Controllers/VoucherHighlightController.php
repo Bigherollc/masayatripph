@@ -12,8 +12,8 @@ class VoucherHighlightController extends Controller
     {
         try {
             $voucherHighlight = new VoucherHighlight([
-                'voucherId' => $request->post('voucherId'),
-                'highlights' => $request->post('highlights'),
+                'voucherId' => $request->input('voucherId'),
+                'highlights' => $request->input('highlights'),
             ]);
 
             $voucherHighlight->save();
@@ -29,9 +29,9 @@ class VoucherHighlightController extends Controller
         try {
             $voucherHighlight = VoucherHighlight::where(
                 'voucherId',
-                $request->post('voucherId')
+                $request->input('voucherId')
             )->first();
-            $voucherHighlight->highlights = $request->post('highlights');
+            $voucherHighlight->highlights = $request->input('highlights');
             $voucherHighlight->save();
 
             return response()->json(['message' => 'Voucher Updated!'], 200);

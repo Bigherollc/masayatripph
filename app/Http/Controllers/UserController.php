@@ -184,20 +184,20 @@ class UserController extends Controller
         try {
 
             $user = User::find($id);
-            $user->firstName = $request->post('firstName');
-            $user->lastName = $request->post('lastName');
-            $user->email = $request->post('email');
-            $user->mobileNumber = $request->post('mobileNumber');
-            $user->userTypeId = $request->post('userTypeId');
+            $user->firstName = $request->input('firstName');
+            $user->lastName = $request->input('lastName');
+            $user->email = $request->input('email');
+            $user->mobileNumber = $request->input('mobileNumber');
+            $user->userTypeId = $request->input('userTypeId');
             $user->save();
 
             if($user->userTypeId == 3)
             {
-                $customer = Customer::find($request->post('userId'));
-                $customer->city = $request->post('city');
-                $customer->country = $request->post('country');
-                $customer->birthday = $request->post('birthday');
-                $customer->passport = $request->post('passport');
+                $customer = Customer::find($request->input('userId'));
+                $customer->city = $request->input('city');
+                $customer->country = $request->input('country');
+                $customer->birthday = $request->input('birthday');
+                $customer->passport = $request->input('passport');
                 $customer->save();
             }
 
@@ -220,26 +220,26 @@ class UserController extends Controller
 
             $generatedPassword = Str::random(8);
             $token = Str::random(60);
-            $status = $request->post('userTypeId') != UserType::superAdmin() && $request->post('userTypeId') != UserType::customer() ? 0 : 1;
+            $status = $request->input('userTypeId') != UserType::superAdmin() && $request->input('userTypeId') != UserType::customer() ? 0 : 1;
 
             $user = new User([
-                'firstName' => $request->post('firstName'),
-                'lastName' => $request->post('lastName'),
-                'mobileNumber' => $request->post('mobileNumber'),
-                'email' => $request->post('email'),
+                'firstName' => $request->input('firstName'),
+                'lastName' => $request->input('lastName'),
+                'mobileNumber' => $request->input('mobileNumber'),
+                'email' => $request->input('email'),
                 'password' => bcrypt($generatedPassword),
-                'userTypeId' => $request->post('userTypeId'),
+                'userTypeId' => $request->input('userTypeId'),
                 'status' => $status
             ]);
             $user->save();
 
-            if($request->post('userTypeId') == 3) {
+            if($request->input('userTypeId') == 3) {
                 $customer = new Customer([
                     'userId' => $user->id,
-                    'city'=> $request->post('city'),
-                    'country' => $request->post('country'),
-                    'birthday' => $request->post('birthday'),
-                    'passport' => $request->post('passport'),
+                    'city'=> $request->input('city'),
+                    'country' => $request->input('country'),
+                    'birthday' => $request->input('birthday'),
+                    'passport' => $request->input('passport'),
                 ]);
                 $customer->save();
 
@@ -260,10 +260,10 @@ class UserController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add User",
-                'description' => "Added " . $request->post('firstName') . " " . $request->post('lastName') . " in Users",
+                'description' => "Added " . $request->input('firstName') . " " . $request->input('lastName') . " in Users",
             ]);
 
-            if($request->post('userTypeId') != 3)
+            if($request->input('userTypeId') != 3)
             {
                 $user->notify(new WelcomeEmailNotification($user,$token,$generatedPassword));
             }
@@ -295,12 +295,12 @@ class UserController extends Controller
             $token = Str::random(60);
 
             $user = new User([
-                'firstName' => $request->post('firstName'),
-                'lastName' => $request->post('lastName'),
-                'mobileNumber' => $request->post('mobileNumber'),
-                'email' => $request->post('email'),
-                'countryCode' => $request->post('countryCode'),
-                'password' => bcrypt($request->post('password')),
+                'firstName' => $request->input('firstName'),
+                'lastName' => $request->input('lastName'),
+                'mobileNumber' => $request->input('mobileNumber'),
+                'email' => $request->input('email'),
+                'countryCode' => $request->input('countryCode'),
+                'password' => bcrypt($request->input('password')),
                 'userTypeId' => $customerId,
                 'status' => 1
             ]);
@@ -308,9 +308,9 @@ class UserController extends Controller
 
             $customer = new Customer([
                 'userId' => $user->id,
-                'city'=> $request->post('city'),
-                'country' => $request->post('country'),
-                'birthday' => $request->post('birthday'),
+                'city'=> $request->input('city'),
+                'country' => $request->input('country'),
+                'birthday' => $request->input('birthday'),
             ]);
             $customer->save();
 

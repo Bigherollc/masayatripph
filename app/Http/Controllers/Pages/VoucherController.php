@@ -83,15 +83,15 @@ class VoucherController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'hotelId' => $request->post('hotelId'),
-                    'categoryId' => $request->post('categoryId'),
-                    'voucherName' => $request->post('voucherName'),
-                    'description' => $request->post('description'),
-                    'originalPrice' => $request->post('originalPrice'),
-                    'discountedPrice' => $request->post('discountedPrice'),
-                    'percentDiscount' => $request->post('percentDiscount'),
-                    'promoStart' => $request->post('promoStart'),
-                    'promoEnd' => $request->post('promoEnd'),
+                    'hotelId' => $request->input('hotelId'),
+                    'categoryId' => $request->input('categoryId'),
+                    'voucherName' => $request->input('voucherName'),
+                    'description' => $request->input('description'),
+                    'originalPrice' => $request->input('originalPrice'),
+                    'discountedPrice' => $request->input('discountedPrice'),
+                    'percentDiscount' => $request->input('percentDiscount'),
+                    'promoStart' => $request->input('promoStart'),
+                    'promoEnd' => $request->input('promoEnd'),
                 ]
             ]);       
             
@@ -119,7 +119,7 @@ class VoucherController extends Controller
                     ], 
                     'json' => [
                         'voucherId' => $voucher['voucherId'],
-                        'highlights' => $request->post('highlights'),
+                        'highlights' => $request->input('highlights'),
                     ]
                 ]);       
                 
@@ -226,7 +226,7 @@ class VoucherController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             // Check if the 'image' input field is empty
-            $imagePath = $request->post('imagePath');
+            $imagePath = $request->input('imagePath');
             $newImageUpload = false; // not updated or no new image have been uploaded
             if($request->hasFile('image'))
             {
@@ -260,16 +260,16 @@ class VoucherController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'id' => $request->post('id'),
-                    'hotelId' => $request->post('hotelId'),
-                    'categoryId' => $request->post('categoryId'),
-                    'voucherName' => $request->post('voucherName'),
-                    'description' => $request->post('description'),
-                    'originalPrice' => $request->post('originalPrice'),
-                    'discountedPrice' => $request->post('discountedPrice'),
-                    'percentDiscount' => $request->post('percentDiscount'),
-                    'promoStart' => $request->post('promoStart'),
-                    'promoEnd' => $request->post('promoEnd'),
+                    'id' => $request->input('id'),
+                    'hotelId' => $request->input('hotelId'),
+                    'categoryId' => $request->input('categoryId'),
+                    'voucherName' => $request->input('voucherName'),
+                    'description' => $request->input('description'),
+                    'originalPrice' => $request->input('originalPrice'),
+                    'discountedPrice' => $request->input('discountedPrice'),
+                    'percentDiscount' => $request->input('percentDiscount'),
+                    'promoStart' => $request->input('promoStart'),
+                    'promoEnd' => $request->input('promoEnd'),
                 ]
             ]);       
             
@@ -299,7 +299,7 @@ class VoucherController extends Controller
                     ], 
                     'json' => [
                         'voucherId' => $voucher['voucherId'],
-                        'highlights' => $request->post('highlights'),
+                        'highlights' => $request->input('highlights'),
                     ]
                 ]);       
                 
@@ -400,7 +400,7 @@ class VoucherController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id)
             {
                 $response = $client->request('PUT', env('API_URL') . '/voucher/deactivate/' . $id ,[

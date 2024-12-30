@@ -182,7 +182,7 @@ class VoucherController extends Controller
     {
         try
         {
-            $id = Crypt::decryptString($request->post('id'));
+            $id = Crypt::decryptString($request->input('id'));
             $mobileNo =Auth::guard('customer')->user()->mobileNumber;
             $mobileNo = '+63'.substr($mobileNo, 1);
             $referenceNo = 'inv-'.Str::random(20);
@@ -205,7 +205,7 @@ class VoucherController extends Controller
             $items = array();
             $item = [
                 'name' => $voucher['voucher']['voucherName'],
-                'quantity' => $request->post('quantity'),
+                'quantity' => $request->input('quantity'),
                 'price' => $price,
                 'category' => $voucher['voucher']['voucher_category']['category'],
                 'url' => 'http://'.$request->hotel.'.localhost:8081/voucher/deals/'.Crypt::encrypt($voucher['voucher']['id']),
@@ -220,11 +220,11 @@ class VoucherController extends Controller
                 ], 
                 'json' => [
                     'referenceNo' => $referenceNo,
-                    'amount' => $request->post('totalPriceVal'),
+                    'amount' => $request->input('totalPriceVal'),
                     'hotel' => $request->hotel,
                     'mobileNo' => $mobileNo,
                     'items' => $items,
-                    'successCallbackUrl' => route('voucherSuccess', ['hotel' => $request->hotel, 'voucherId' => $id, 'quantity' => $request->post('quantity') , 'referenceNo' => $referenceNo]),
+                    'successCallbackUrl' => route('voucherSuccess', ['hotel' => $request->hotel, 'voucherId' => $id, 'quantity' => $request->input('quantity') , 'referenceNo' => $referenceNo]),
                     'failCallbackUrl' => route('voucherFail', ['hotel' => $request->hotel])
                 ]
             ]);   
@@ -254,7 +254,7 @@ class VoucherController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'referenceNo' => $request->post('referenceNo'),
+                    'referenceNo' => $request->input('referenceNo'),
                 ]
             ]);
             $invoice = json_decode($response->getBody()->getContents() ,true);
@@ -266,11 +266,11 @@ class VoucherController extends Controller
                 'json' => [
                     'customerId' => $customerId,
                     'hotelId' => $hotelId,
-                    'voucherId' => $request->post('voucherId'),
+                    'voucherId' => $request->input('voucherId'),
                     'purchaseDate' => date('Y-m-d'),
                     'claimStatusId' => $purchaseStatusId,
                     'invoiceId' => $invoice['invoice']['id'],
-                    'quantity' => $request->post('quantity')
+                    'quantity' => $request->input('quantity')
                 ]
             ]);
 

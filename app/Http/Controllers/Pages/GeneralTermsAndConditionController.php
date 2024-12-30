@@ -46,8 +46,8 @@ class GeneralTermsAndConditionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'title' => $request->post('title'),
-                    'termsAndConditions' => $request->post('termsandconditions-trixFields')['content']
+                    'title' => $request->input('title'),
+                    'termsAndConditions' => $request->input('termsandconditions-trixFields')['content']
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);

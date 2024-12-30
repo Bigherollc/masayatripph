@@ -55,7 +55,7 @@ class PermissionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'permission' => $request->post('permission'),
+                    'permission' => $request->input('permission'),
                 ]
             ]);              
             $response = json_decode($response->getBody()->getContents(),true);
@@ -82,8 +82,8 @@ class PermissionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'id' => $request->post('id'),
-                    'permission' => $request->post('permission'),
+                    'id' => $request->input('id'),
+                    'permission' => $request->input('permission'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);

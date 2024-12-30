@@ -24,7 +24,7 @@ class RoomDiscountRateController extends Controller
     public function getActiveDiscountRates(Request $request, $hotelId)
     {
         try {
-            $startDate = date('Y-m-d', strtotime($request->post('startDate')));
+            $startDate = date('Y-m-d', strtotime($request->input('startDate')));
             $endDate = date('Y-m-d', strtotime($request->get('endDate')));
             $discountRates = RoomDiscountRate::where(function ($query) use ($startDate, $endDate, $hotelId){
                                 $query->where('validFrom', '<=', $startDate)
@@ -53,12 +53,12 @@ class RoomDiscountRateController extends Controller
     {
         try {
             $discountRate = RoomDiscountRate::create([
-                'discountName' => $request->post('discountName'),
-                'description' => $request->post('description'),
-                'rate' => $request->post('rate'),
-                'validFrom' => $request->post('validFrom'),
-                'validUntil' => $request->post('validUntil'),
-                'hotelId' => $request->post('hotelId'),
+                'discountName' => $request->input('discountName'),
+                'description' => $request->input('description'),
+                'rate' => $request->input('rate'),
+                'validFrom' => $request->input('validFrom'),
+                'validUntil' => $request->input('validUntil'),
+                'hotelId' => $request->input('hotelId'),
                 'status' => 1
             ]);
 
@@ -67,7 +67,7 @@ class RoomDiscountRateController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add Room Discount Rate Plan",
-                'description' => "Added " . $request->post('name') . " in Room Discount Rate Plan",
+                'description' => "Added " . $request->input('name') . " in Room Discount Rate Plan",
             ]);
 
         return response()->json(['message' => 'Discount Rate Plan Created!'],200);      
@@ -94,20 +94,20 @@ class RoomDiscountRateController extends Controller
     {
         try {
             $discountRate = RoomDiscountRate::find($id);
-            $discountRate->discountName = $request->post('discountName');
-            $discountRate->description = $request->post('description');
-            $discountRate->rate = $request->post('rate');
-            $discountRate->validFrom = $request->post('validFrom');
-            $discountRate->validUntil = $request->post('validUntil');
-            // $discountRate->hotelId = $request->post('hotelId');
-            $discountRate->status = $request->post('status');
+            $discountRate->discountName = $request->input('discountName');
+            $discountRate->description = $request->input('description');
+            $discountRate->rate = $request->input('rate');
+            $discountRate->validFrom = $request->input('validFrom');
+            $discountRate->validUntil = $request->input('validUntil');
+            // $discountRate->hotelId = $request->input('hotelId');
+            $discountRate->status = $request->input('status');
 
             $discountRate->save();
 
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Update Room Discount Rate Plan",
-                'description' => "Updated " . $request->post('name') . " in Room Discount Rate Plan",
+                'description' => "Updated " . $request->input('name') . " in Room Discount Rate Plan",
             ]);
 
         return response()->json(['message' => 'Discount Rate Plan Updated!'],200);      

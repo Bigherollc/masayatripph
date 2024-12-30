@@ -34,7 +34,7 @@ class LoginController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = RouteServiceProvider::HOME;
+    protected $redirectTo = '/dashboard/hotels';
 
     /**
      * Create a new controller instance.
@@ -155,7 +155,7 @@ class LoginController extends Controller
         $otpServices = new OtpServices();
         $id = Crypt::decryptString($id);
         $user = User::find($id);
-        $otpLogin = $otpServices->otpLogin($request->post('otp'), $id);
+        $otpLogin = $otpServices->otpLogin($request->input('otp'), $id);
 
         if($otpLogin == 'OK')
         {

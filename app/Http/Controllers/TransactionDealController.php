@@ -11,8 +11,8 @@ class TransactionDealController extends Controller
     {
         try {
             $transactionDeal = TransactionDeal::create([
-                'transactionTypeId' => $request->post('transactionTypeId'),
-                'transactionId' => $request->post('transactionId'),
+                'transactionTypeId' => $request->input('transactionTypeId'),
+                'transactionId' => $request->input('transactionId'),
             ]);
 
             return response()->json(['transactionDeal' => $transactionDeal]);

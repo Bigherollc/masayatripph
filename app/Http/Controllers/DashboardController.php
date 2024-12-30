@@ -204,7 +204,7 @@ class DashboardController extends Controller
                 $leastCountrySale = 0;
                 for($z=0; $z<count($tempCountry[$y]); $z++)
                 {
-                    $myCountrySales = TransactionHotelDetail::where('hotelId', $tempCountry[$y][$z]['id'])->select(DB::raw('SUM(count) as sale'))->get('sale');
+                    $myCountrySales = TransactionHotelDetail::where('hotelId', $tempCountry[$y][$z]['id'])->select(DB::raw('SUM(count) as sale'))->groupBy('hotelId')->get('sale');
                     $topCountrySale += $myCountrySales[0]['sale'];
                     $leastCountrySale += $myCountrySales[0]['sale'];
                 }
@@ -382,7 +382,7 @@ class DashboardController extends Controller
             }
 
             $i = 0;
-            for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400))
+            for ($currentDate = strtotime($request->input('startDate')); $currentDate <= strtotime($request->input('endDate')); $currentDate += (86400))
             {
                 $revenue = Transaction::whereHas('transactionDeal.transactionHotelDetail')
                             ->whereDate('orderDate', date('Y-m-d', $currentDate))
@@ -678,7 +678,7 @@ class DashboardController extends Controller
             }
 
             $i = 0;
-            for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400))
+            for ($currentDate = strtotime($request->input('startDate')); $currentDate <= strtotime($request->input('endDate')); $currentDate += (86400))
             {
                 $revenue = Transaction::whereHas('transactionDeal.transactionHotelDetail', function($query) use ($id){
                                 $query->where('hotelId', $id);
@@ -1004,7 +1004,7 @@ class DashboardController extends Controller
             }
 
             $i = 0;
-            for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400))
+            for ($currentDate = strtotime($request->input('startDate')); $currentDate <= strtotime($request->input('endDate')); $currentDate += (86400))
             {
                 $dailyRevenueGraph[$i] = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
                                 ->whereIn('transactionStatusId', [$paid, $earn, $used])

@@ -20,18 +20,18 @@ class PaymayaController extends Controller
                 'content-type' => 'application/json',
             ],
             'body' => '{
-                        "totalAmount":{"value":'.$request->post('transaction')['amountPaid'].',"currency":"'.$request->post('transaction')['currency'].'"},
+                        "totalAmount":{"value":'.$request->input('transaction')['amountPaid'].',"currency":"'.$request->input('transaction')['currency'].'"},
                         "buyer":{
                             "contact":{"phone":"'.Auth::user()->mobileNo.'", "email":"'.Auth::user()->email.'"},
                             "firstName":"'.Auth::user()->firstName.'",
                             "lastName":"'.Auth::user()->lastName.'"
                         },
                         "redirectUrl":{
-                            "success":"'.$request->post('transaction')['successRedirectUrl'].'",
-                            "failure":"'.$request->post('transaction')['failureRedirectUrl'].'"
+                            "success":"'.$request->input('transaction')['successRedirectUrl'].'",
+                            "failure":"'.$request->input('transaction')['failureRedirectUrl'].'"
                         },
-                        "requestReferenceNumber":"'.$request->post('transaction')['paymentReferenceNo'].'",
-                        "items": '.json_encode($request->post('transaction')['items']).'
+                        "requestReferenceNumber":"'.$request->input('transaction')['paymentReferenceNo'].'",
+                        "items": '.json_encode($request->input('transaction')['items']).'
                     }',
             ]);
             $response = json_decode($response->getBody()->getContents(),true);

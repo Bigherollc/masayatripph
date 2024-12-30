@@ -86,8 +86,8 @@ class VoucherCategoryController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'category' => $request->post('category'),
-                    'description' => $request->post('description'),
+                    'category' => $request->input('category'),
+                    'description' => $request->input('description'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);
@@ -140,8 +140,8 @@ class VoucherCategoryController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'category' => $request->post('category'),
-                    'description' => $request->post('description'),
+                    'category' => $request->input('category'),
+                    'description' => $request->input('description'),
                 ]
             ]);  
             dd($response);
@@ -237,7 +237,7 @@ class VoucherCategoryController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id)
             {
                 $response = $client->request('PUT', env('API_URL') . '/vouchercategory/deactivate/' . $id ,[

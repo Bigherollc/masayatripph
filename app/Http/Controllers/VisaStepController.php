@@ -14,7 +14,7 @@ class VisaStepController extends Controller
             
             VisaStep::create([
                 'visaId' => $id,
-                'step' => $request->post('step'),
+                'step' => $request->input('step'),
             ]);
 
             return "OK";
@@ -30,7 +30,7 @@ class VisaStepController extends Controller
         try {
             
            $visaStep = VisaStep::where('visaId', $id)->first();
-           $visaStep->step = $request->post('step');
+           $visaStep->step = $request->input('step');
            $visaStep->save();
 
             return "OK";

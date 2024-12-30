@@ -1,13 +1,13 @@
 <?php
 namespace App\Services;
 use App\Helpers\TranslateTextHelper;
-use App\Models\Country;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
 use App\Models\Hotel;
-use Cknow\Money\Money;
-use Magarrent\LaravelCurrencyFormatter\Facades\Currency;
+use App\Models\Country;
+use Akaunting\Money\Currency;
+use Akaunting\Money\Money;
 
 class MasayaServices {
 
@@ -24,14 +24,16 @@ class MasayaServices {
     {
         try
         {
-//            $client = new \GuzzleHttp\Client();
-//            $response = $client->request('GET', config('app.url').'/api/public/hotel' ,[
-//                'headers' => [
-//                    'Accept' => 'application/json',
-//                    'Authorization' => 'No Auth',
-//                ]
-//            ]);
-//            $hotels = json_decode($response->getBody()->getContents(),true);
+            // $client = new \GuzzleHttp\Client();
+            // $response = $client->request('GET', config('app.url').'/api/public/hotel' ,[
+            //     'headers' => [
+            //         'Accept' => 'application/json',
+            //         'Authorization' => 'No Auth',
+            //     ]
+            // ]);
+            // $hotels = json_decode($response->getBody()->getContents(),true);
+
+            // return $hotels['hotels'];
 
             return Hotel::all();
 
@@ -66,14 +68,16 @@ class MasayaServices {
     {
         try
         {
-//            $client = new \GuzzleHttp\Client();
-//            $response = $client->request('GET', config('app.url').'/api/public/country' ,[
-//                'headers' => [
-//                    'Accept' => 'application/json',
-//                    'Authorization' => 'No Auth',
-//                ]
-//            ]);
-//            $response = json_decode($response->getBody()->getContents(),true);
+            // $client = new \GuzzleHttp\Client();
+            // $response = $client->request('GET', config('app.url').'/api/public/country' ,[
+            //     'headers' => [
+            //         'Accept' => 'application/json',
+            //         'Authorization' => 'No Auth',
+            //     ]
+            // ]);
+            // $response = json_decode($response->getBody()->getContents(),true);
+            // return $response['countries'];
+
             return Country::all();
 
         } catch (ClientException $e) {
@@ -148,7 +152,7 @@ class MasayaServices {
             Session::put('currency', 'PHP');
         }
 
-        return Currency::currency(Session::get('currency'))->format($amount * $rate);
+        return new Money($amount * $rate, new Currency(Session::get('currency')), true);
     }
 
     public function convertValue($amount)

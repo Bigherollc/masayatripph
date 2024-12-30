@@ -12,9 +12,9 @@ class HotelUserController extends Controller
     {
         try {
             $hotelUser = new HotelUser([
-                "hotelId"=> $request->post("hotelId"),
-                "userId"=> $request->post("userId"),
-                "designation"=> $request->post("designation"),
+                "hotelId"=> $request->input("hotelId"),
+                "userId"=> $request->input("userId"),
+                "designation"=> $request->input("designation"),
             ]);
 
             $hotelUser->save();
@@ -30,9 +30,9 @@ class HotelUserController extends Controller
     {
         try {
             $hotelUser = HotelUser::find($id);
-            $hotelUser->hotelId = $request->post('hotelId');
-            $hotelUser->userId = $request->post('userId');
-            $hotelUser->designation = $request->post('designation');
+            $hotelUser->hotelId = $request->input('hotelId');
+            $hotelUser->userId = $request->input('userId');
+            $hotelUser->designation = $request->input('designation');
 
             $hotelUser->save();
 

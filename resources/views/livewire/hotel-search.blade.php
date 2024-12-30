@@ -9,16 +9,15 @@
                             <div class="position-relative">
                                 <label for="destination"
                                        class="text-dark custom-label">{{ $masaya->translate('Destination') }} </label>
-                                <input type="text" wire:model.live.debounce.500="search_destination" name="destination" id="destination"
-                                       autocomplete="off"
-                                       placeholder="{{ $masaya->translate('Where are you going?') }}">
+                                        <input type="text" wire:model="search_destination" name="search_destination" id="destination" autocomplete="off" placeholder="{{ $masaya->translate('Where are you going?') }}">
 
                                 <div style="z-index: 9999999" id="hotel-list"
                                      class="position-absolute w-100 rounded bg-white shadow border d-none animate__animated">
                                     @foreach ($masaya->hotels() as $hotel)
                                         <div class="border-bottom py-1 list-item"
                                              data-search="{{ strtolower($hotel['hotelName']) }} {{ strtolower($hotel['address']) }} {{ strtolower($hotel['city']) }} {{ strtolower($hotel['country']) }}"
-                                             data-hotel="{{ $hotel['hotelName'] }}">
+                                             data-hotel="{{ $hotel['hotelName'] }}"
+                                             wire:click="$set('search_destination', '{{ $hotel['hotelName'] }}')">
                                             <div class="text-dark one-truncated px-3">{{ $hotel['hotelName'] }}</div>
                                             <p class="custom-font-h7 one-truncated px-3">{{ $hotel['address'] }} {{ $hotel['city'] }}
                                                 ,
@@ -42,7 +41,7 @@
                                 <button type="button"
                                         class="py-1 btn bg-theme text-white w-100 d-flex justify-content-center align-items-center"
                                         style="height: 48.1px; margin-bottom: 1px;"
-                                        wire:click="render">
+                                        wire:click="$refresh">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                          stroke-width="2" stroke="currentColor" style="width: 1rem">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -70,8 +69,8 @@
                     <div class="mt-2">
                         <div class="d-flex flex-column gap-2">
                             @foreach ($propertyTypes as $property)
-                                <div class="d-flex align-items-center gap-2">
-                                    <input wire:loading.attr="disabled" wire:model.debounce.1s="propertyType"
+                                <div class="d-flex align-items-center gap-2" wire:key="property-{{  $property['id'] }}">
+                                    <input wire:loading.attr="disabled" wire:model.live="propertyType"
                                            type="checkbox" name="propertyType[]" value=" {{ $property['id'] }}"
                                     @if (in_array($property['id'],$propertyType))
                                         {{ 'checked' }}
@@ -118,7 +117,7 @@
                     <div class="mt-2">
                         @for ($i = 1; $i <= 5; $i++)
                             <div class="d-flex gap-2 mb-1">
-                                <input wire:loading.attr="disabled" wire:model.debounce.1s="rating" value="{{$i}}"
+                                <input wire:loading.attr="disabled" wire:model.live="rating" value="{{$i}}"
                                        name="rating[]"
                                        type="checkbox" class="mr-1"
                                        @if (!empty(Request::get('rating')) && in_array($i, $rating)))
@@ -133,13 +132,13 @@
                     </div>
                 </div>
                 {{--REVIEW SCORE--}}
-                <div class="w-100 p-3 border-b">
+                {{-- <div class="w-100 p-3 border-b">
                     <div
                         class="custom-font-h2 text-start">{{ $masaya->translate('Review Score') }} </div>
                     <div class="mt-2">
                         @for ($i = 1; $i <= 5; $i++)
                             <div class="d-flex gap-2 mb-1">
-                                <input wire:loading.attr="disabled" wire:model.debounce.1s="rating" value="{{$i}}"
+                                <input wire:loading.attr="disabled" wire:model.live="rating" value="{{$i}}"
                                        name="rating[]"
                                        type="checkbox" class="mr-1"
                                        @if (!empty(Request::get('rating')) && in_array($i, $rating)))
@@ -150,7 +149,7 @@
                             </div>
                         @endfor
                     </div>
-                </div>
+                </div> --}}
                 {{--HOTEL AMENITY--}}
                 <div class="w-100 p-3 border-b">
                     <div

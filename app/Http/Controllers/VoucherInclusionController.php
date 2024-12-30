@@ -80,9 +80,9 @@ class VoucherInclusionController extends Controller
     {
         try {
             $voucherInclusion = new VoucherInclusion([
-                'voucherCategoryId' => $request->post('voucherCategoryId'),
-                'icon' => $request->post('icon'),
-                'inclusion' => $request->post('inclusion'),
+                'voucherCategoryId' => $request->input('voucherCategoryId'),
+                'icon' => $request->input('icon'),
+                'inclusion' => $request->input('inclusion'),
             ]);
 
             $voucherInclusion->save();
@@ -132,9 +132,9 @@ class VoucherInclusionController extends Controller
     {
         try {
             $voucherInclusion = VoucherInclusion::find($id);
-            $voucherInclusion->voucherCategoryId = $request->post('voucherCategoryId');
-            $voucherInclusion->icon = $request->post('icon');
-            $voucherInclusion->inclusion = $request->post('inclusion');
+            $voucherInclusion->voucherCategoryId = $request->input('voucherCategoryId');
+            $voucherInclusion->icon = $request->input('icon');
+            $voucherInclusion->inclusion = $request->input('inclusion');
 
             $voucherInclusion->save();
 
@@ -179,9 +179,9 @@ class VoucherInclusionController extends Controller
     {
         try {
             $voucherInclusion = new VoucherInclusion([
-                'voucherCategoryId' => $request->post('voucherCategoryId'),
-                'icon' => $request->post('icon'),
-                'inclusion' => $request->post('inclusion'),
+                'voucherCategoryId' => $request->input('voucherCategoryId'),
+                'icon' => $request->input('icon'),
+                'inclusion' => $request->input('inclusion'),
             ]);
 
             $voucherInclusion->save();

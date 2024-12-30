@@ -15,7 +15,7 @@ class HotelUserReviewController extends Controller
     public function getAllReviews(Request $request) {
         try {
 
-            if($request->post('hotelId') > 0 && $request->post('hotelId') != 'All')
+            if($request->input('hotelId') > 0 && $request->input('hotelId') != 'All')
             {
                 $hotelUserReviews = HotelUserReviews::where('hotelId', $request->get('hotelId'))->with('user.hotelUserReview')->with('hotel.hotelUserReview')->get();
             }
@@ -43,15 +43,15 @@ class HotelUserReviewController extends Controller
     public function storeHotelUserReview(HotelUserReviewRequest $request) {
         try {   
             $hotelUserReview = new HotelUserReviews([
-                'hotelId' => $request->post('hotelId'),
-                'roomTypeId' => $request->post('roomTypeId'),
-                'userId' => $request->post('userId'),
-                'review' => $request->post('reviews'),
-                'cleanliness' => $request->post('cleanliness'),
-                'facilities' => $request->post('facilities'),
-                'valueForMoney' => $request->post('valueForMoney'),
-                'service' => $request->post('service'),
-                'location' => $request->post('location'),
+                'hotelId' => $request->input('hotelId'),
+                'roomTypeId' => $request->input('roomTypeId'),
+                'userId' => $request->input('userId'),
+                'review' => $request->input('reviews'),
+                'cleanliness' => $request->input('cleanliness'),
+                'facilities' => $request->input('facilities'),
+                'valueForMoney' => $request->input('valueForMoney'),
+                'service' => $request->input('service'),
+                'location' => $request->input('location'),
             ]);
 
             $hotelUserReview->save();
@@ -74,14 +74,14 @@ class HotelUserReviewController extends Controller
     {
         try {
             $hotelUserReview = HotelUserReviews::find($id);
-            $hotelUserReview->hotelId = $request->post('hotelId');
-            $hotelUserReview->userId = $request->post('userId');
-            $hotelUserReview->review = $request->post('reviews');
-            $hotelUserReview->cleanliness = $request->post('cleanliness');
-            $hotelUserReview->facilities = $request->post('facilities');
-            $hotelUserReview->valueForMoney = $request->post('valueForMoney');
-            $hotelUserReview->service = $request->post('service');
-            $hotelUserReview->location = $request->post('location');
+            $hotelUserReview->hotelId = $request->input('hotelId');
+            $hotelUserReview->userId = $request->input('userId');
+            $hotelUserReview->review = $request->input('reviews');
+            $hotelUserReview->cleanliness = $request->input('cleanliness');
+            $hotelUserReview->facilities = $request->input('facilities');
+            $hotelUserReview->valueForMoney = $request->input('valueForMoney');
+            $hotelUserReview->service = $request->input('service');
+            $hotelUserReview->location = $request->input('location');
 
             $hotelUserReview->save();
             $hotel = Hotel::find($hotelUserReview->hotelId);

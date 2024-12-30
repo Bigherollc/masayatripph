@@ -49,9 +49,9 @@ class CustomerController extends Controller
             $token = Str::random(60);
 
             $user = new Customer([
-                'mobileNumber' => $request->post('mobileNumber'),
+                'mobileNumber' => $request->input('mobileNumber'),
                 'password' => bcrypt($generatedPassword),
-                'hotelId' => $request->post('hotelId'),
+                'hotelId' => $request->input('hotelId'),
                 'status' => 1,
             ]);
             $user->save();
@@ -78,9 +78,9 @@ class CustomerController extends Controller
     public function updateCustomer(CustomerRequest $request)
     {
         try {
-            $customer = Customer::find($request->post('id'));
-            $customer->mobileNumber = $request->post('mobileNumber');
-            $customer->hotelId = $request->post('hotelId');
+            $customer = Customer::find($request->input('id'));
+            $customer->mobileNumber = $request->input('mobileNumber');
+            $customer->hotelId = $request->input('hotelId');
             $customer->save();
 
             return response()->json(['message' => 'Customer Updated!'],200);
@@ -200,17 +200,17 @@ class CustomerController extends Controller
     {
         try {
             $profile = User::find($id);
-            $profile->firstName = $request->post('firstName');
-            $profile->lastName = $request->post('lastName');
-            $profile->email = $request->post('email');
-            $profile->mobileNumber = $request->post('mobileNumber');
+            $profile->firstName = $request->input('firstName');
+            $profile->lastName = $request->input('lastName');
+            $profile->email = $request->input('email');
+            $profile->mobileNumber = $request->input('mobileNumber');
             $profile->save();
 
             $customer = Customer::where('userId', $id)->first();
-            $customer->city = $request->post('city');
-            $customer->country = $request->post('country');
-            $customer->passport = $request->post('passport');
-            $customer->birthday = $request->post('birthday');
+            $customer->city = $request->input('city');
+            $customer->country = $request->input('country');
+            $customer->passport = $request->input('passport');
+            $customer->birthday = $request->input('birthday');
             $customer->save();
 
             return response()->json(['message' => 'Profile Updated!'], 200);
@@ -226,14 +226,14 @@ class CustomerController extends Controller
             $masayaPoints = MemberMasayaPoint::where('userId', $id)->first();
             if($masayaPoints != null)
             {
-                $masayaPoints->masayaPoints += $request->post('masayaPoints');
+                $masayaPoints->masayaPoints += $request->input('masayaPoints');
                 $masayaPoints->save();
             }
             else
             {
                 MemberMasayaPoint::create([
                     'userId' => $id,
-                    'masayaPoints' => $request->post('masayaPoints'),
+                    'masayaPoints' => $request->input('masayaPoints'),
                     'redeemed' => 0
                 ]);
             }
@@ -250,10 +250,10 @@ class CustomerController extends Controller
             $masayaPoints = MemberMasayaPoint::where('userId', $id)->first();
             if($masayaPoints != null)
             {
-                if($masayaPoints->masayaPoints >= $request->post('masayaPoints'))
+                if($masayaPoints->masayaPoints >= $request->input('masayaPoints'))
                 {
-                    $masayaPoints->masayaPoints -= $request->post('masayaPoints');
-                    $masayaPoints->redeemed += $request->post('masayaPoints');
+                    $masayaPoints->masayaPoints -= $request->input('masayaPoints');
+                    $masayaPoints->redeemed += $request->input('masayaPoints');
                     $masayaPoints->save();
                 }
                 else
@@ -277,9 +277,9 @@ class CustomerController extends Controller
         try {
             $profile = User::find($id);
             
-            if(Hash::check($request->post('oldPassword'), $profile->password))
+            if(Hash::check($request->input('oldPassword'), $profile->password))
             {
-                $profile->password = bcrypt($request->post('password'));
+                $profile->password = bcrypt($request->input('password'));
                 $profile->save();
                 return response()->json(['message' => 'Password Changed!'], 200);
             }

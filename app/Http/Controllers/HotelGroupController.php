@@ -24,7 +24,7 @@ class HotelGroupController extends Controller
     {
         try {
             $hotelGroup = new HotelGroup([
-                'hotelGroup' => $request->post('hotelGroup'),
+                'hotelGroup' => $request->input('hotelGroup'),
             ]);
             $hotelGroup->save();
 
@@ -51,7 +51,7 @@ class HotelGroupController extends Controller
     {
         try {
             $hotelGroup = HotelGroup::find($id);
-            $hotelGroup->hotelGroup = $request->post('hotelGroup');
+            $hotelGroup->hotelGroup = $request->input('hotelGroup');
             $hotelGroup->save();
 
             return response()->json(['message' => 'Hotel Group Updated!'],200);

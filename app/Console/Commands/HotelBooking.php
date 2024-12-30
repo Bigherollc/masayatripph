@@ -2,23 +2,21 @@
 
 namespace App\Console\Commands;
 
-use App\Models\MemberMasayaPoint;
+use Illuminate\Console\Command;
 use App\Models\Transaction;
 use App\Models\TransactionActionHistory;
 use App\Models\TransactionStatus;
 use App\Models\User;
 use App\Services\MasayaServices;
-use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Auth;
 
-class HotelBookingCommand extends Command
+class HotelBooking extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'booking:updateStatus';
+    protected $signature = 'app:hotel-booking-updates';
 
     /**
      * The console command description.
@@ -28,19 +26,7 @@ class HotelBookingCommand extends Command
     protected $description = 'Update booking status of expected guest today.';
 
     /**
-     * Create a new command instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
-
-    /**
      * Execute the console command.
-     *
-     * @return int
      */
     public function handle(MasayaServices $masayaServices)
     {

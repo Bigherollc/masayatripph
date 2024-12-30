@@ -26,8 +26,8 @@ class RatePlanController extends Controller
     public function fetchActiveRatePlans(Request $request, $hotelId)
     {
         try {
-            $startDate = date('Y-m-d', strtotime($request->post('startDate')));
-            $endDate = date('Y-m-d', strtotime($request->post('endDate')));
+            $startDate = date('Y-m-d', strtotime($request->input('startDate')));
+            $endDate = date('Y-m-d', strtotime($request->input('endDate')));
             $ratePlans = RatePlan::with('inclusion.amenity')
                                 ->with('room.ratePlan')
                                 ->whereHas('inclusion')
@@ -102,20 +102,20 @@ class RatePlanController extends Controller
         try {
             DB::beginTransaction();
             $ratePlan = RatePlan::create([
-                'planName' => $request->post('planName'),
-                'validFrom' => $request->post('validFrom'),
-                'validUntil' => $request->post('validUntil'),
+                'planName' => $request->input('planName'),
+                'validFrom' => $request->input('validFrom'),
+                'validUntil' => $request->input('validUntil'),
                 'hotelId' => $hotelId,
                 'status' => 1
             ]);
 
-            if(!empty($request->post('inclusions')))
+            if(!empty($request->input('inclusions')))
             {
-                for($j = 0; $j < count($request->post('inclusions')); $j++)
+                for($j = 0; $j < count($request->input('inclusions')); $j++)
                 {
                     RatePlanInclusion::create([
                         'ratePlanId' => $ratePlan->id,
-                        'amenityId' => $request->post('inclusions')[$j],
+                        'amenityId' => $request->input('inclusions')[$j],
                     ]);
                 }
             }
@@ -123,7 +123,7 @@ class RatePlanController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add Rate Plan",
-                'description' => "Added " . $request->post('planName') . " in Rate Plans",
+                'description' => "Added " . $request->input('planName') . " in Rate Plans",
             ]);
 
             DB::commit();
@@ -141,26 +141,26 @@ class RatePlanController extends Controller
         try {
             DB::beginTransaction();
             $ratePlan = RatePlan::find($id);
-            $checkerCounter = RatePlan::where(['planName' => $request->post('planName'), 'hotelId' => $ratePlan->hotelId])->where('validUntil', '>=', date('Y-m-d'))->where('id', '!=', $id)->count();
+            $checkerCounter = RatePlan::where(['planName' => $request->input('planName'), 'hotelId' => $ratePlan->hotelId])->where('validUntil', '>=', date('Y-m-d'))->where('id', '!=', $id)->count();
             if($checkerCounter > 0)
             {
                 return response()->json(['success' => false, 'message' => 'Error', 'errors' => ["planName" => ["The plan name's has already been taken."]]]);
             }
 
             $ratePlan = RatePlan::find($id);
-            $ratePlan->planName = $request->post('planName');
-            $ratePlan->validFrom = $request->post('validFrom');
-            $ratePlan->validUntil = $request->post('validUntil');
+            $ratePlan->planName = $request->input('planName');
+            $ratePlan->validFrom = $request->input('validFrom');
+            $ratePlan->validUntil = $request->input('validUntil');
             $ratePlan->save();
             
             RatePlanInclusion::where('ratePlanId', $id)->delete();
-            if(!empty($request->post('inclusions')))
+            if(!empty($request->input('inclusions')))
             {
-                for($j = 0; $j < count($request->post('inclusions')); $j++)
+                for($j = 0; $j < count($request->input('inclusions')); $j++)
                 {
                     RatePlanInclusion::create([
                         'ratePlanId' => $ratePlan->id,
-                        'amenityId' => $request->post('inclusions')[$j],
+                        'amenityId' => $request->input('inclusions')[$j],
                     ]);
                 }
             }
@@ -168,7 +168,7 @@ class RatePlanController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Upate Rate Plan",
-                'description' => "Update " . $request->post('planName') . " in Rate Plans",
+                'description' => "Update " . $request->input('planName') . " in Rate Plans",
             ]);
 
             DB::commit();

@@ -34,11 +34,11 @@ class CarRentalController extends Controller
     {
         try {
             CarRental::create([
-                'transportationId' => $request->post('transportationId'),
-                'carModel' => $request->post('carModel'),
-                'plateNo' => $request->post('plateNo'),
-                'carType' => $request->post('carType'),
-                'capacity' => $request->post('capacity'),
+                'transportationId' => $request->input('transportationId'),
+                'carModel' => $request->input('carModel'),
+                'plateNo' => $request->input('plateNo'),
+                'carType' => $request->input('carType'),
+                'capacity' => $request->input('capacity'),
             ]);
             return response()->json(['message' => 'Car Rental Added!'],200);
         }
@@ -51,11 +51,11 @@ class CarRentalController extends Controller
     {
         try {
             $carRental = CarRental::find($id);
-            $carRental->transportationId = $request->post('transportationId');
-            $carRental->carModel = $request->post('carModel');
-            $carRental->plateNo = $request->post('plateNo');
-            $carRental->carType = $request->post('carType');
-            $carRental->capacity = $request->post('capacity');
+            $carRental->transportationId = $request->input('transportationId');
+            $carRental->carModel = $request->input('carModel');
+            $carRental->plateNo = $request->input('plateNo');
+            $carRental->carType = $request->input('carType');
+            $carRental->capacity = $request->input('capacity');
             $carRental->save();
 
             return response()->json(['message' => 'Car Rental Updated!'],200);

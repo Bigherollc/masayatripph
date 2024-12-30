@@ -49,11 +49,11 @@ class MerchantTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'merchantType' => $request->post('merchantType'),
-                    'isForTours' => $request->post('isForTours'),
-                    'isForDining' => $request->post('isForDining'),
-                    'isForTransportation' => $request->post('isForTransportation'),
-                    'isForVisa' => $request->post('isForVisa'),
+                    'merchantType' => $request->input('merchantType'),
+                    'isForTours' => $request->input('isForTours'),
+                    'isForDining' => $request->input('isForDining'),
+                    'isForTransportation' => $request->input('isForTransportation'),
+                    'isForVisa' => $request->input('isForVisa'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -102,11 +102,11 @@ class MerchantTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'merchantType' => $request->post('merchantType'),
-                    'isForTours' => $request->post('isForTours'),
-                    'isForDining' => $request->post('isForDining'),
-                    'isForTransportation' => $request->post('isForTransportation'),
-                    'isForVisa' => $request->post('isForVisa'),
+                    'merchantType' => $request->input('merchantType'),
+                    'isForTours' => $request->input('isForTours'),
+                    'isForDining' => $request->input('isForDining'),
+                    'isForTransportation' => $request->input('isForTransportation'),
+                    'isForVisa' => $request->input('isForVisa'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);

@@ -103,8 +103,8 @@ class CustomerController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'mobileNumber' => $request->post('mobileNumber'),
-                    'hotelId' => $request->post('hotel'),
+                    'mobileNumber' => $request->input('mobileNumber'),
+                    'hotelId' => $request->input('hotel'),
                 ]
             ]);              
             $response = json_decode($response->getBody()->getContents(),true);
@@ -181,9 +181,9 @@ class CustomerController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'id' => $request->post('id'),
-                    'mobileNumber' => $request->post('mobileNumber'),
-                    'hotelId' => $request->post('hotel'),
+                    'id' => $request->input('id'),
+                    'mobileNumber' => $request->input('mobileNumber'),
+                    'hotelId' => $request->input('hotel'),
                 ]
             ]);              
             $response = json_decode($response->getBody()->getContents(),true);
@@ -254,7 +254,7 @@ class CustomerController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id)
             {
                 $response = $client->request('PUT', env('API_URL') . '/user/customer/deactivate/' . $id ,[

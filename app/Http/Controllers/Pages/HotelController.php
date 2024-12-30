@@ -184,17 +184,17 @@ class HotelController extends Controller
 
             $x = 0;
             $contactPeople = [];
-            while($x < $request->post('noOfContacts'))
+            while($x < $request->input('noOfContacts'))
             {
-                if(!empty($request->post('email'. $x)) && !empty($request->post('contactNumber'. $x)) && !empty($request->post('firstName'. $x)))
+                if(!empty($request->input('email'. $x)) && !empty($request->input('contactNumber'. $x)) && !empty($request->input('firstName'. $x)))
                 {
                     $contactPerson = [
-                        'firstName' => $request->post('firstName'. $x),
-                        'lastName' => $request->post('lastName'. $x),
-                        'email'=> $request->post('email'. $x),
-                        'contactNumber'=> $request->post('contactNumber'. $x),
-                        'designation'=> $request->post('designation'. $x),
-                        'userTypeId'=> $request->post('userType'. $x),
+                        'firstName' => $request->input('firstName'. $x),
+                        'lastName' => $request->input('lastName'. $x),
+                        'email'=> $request->input('email'. $x),
+                        'contactNumber'=> $request->input('contactNumber'. $x),
+                        'designation'=> $request->input('designation'. $x),
+                        'userTypeId'=> $request->input('userType'. $x),
                     ];
 
                     array_push($contactPeople, $contactPerson);
@@ -212,34 +212,34 @@ class HotelController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'propertyTypeId' => $request->post('propertyTypeId'),
-                    'hotelName' => $request->post('hotelName'),
-                    'contactNumber' => trim($request->post('hotelContactNumber')),
-                    'email' => $request->post('hotelEmail'),
-                    'address' => $request->post('address'),
-                    'city' => $request->post('city'),
-                    'country' => $request->post('country'),
-                    'starRating' => $request->post('starRating'),
-                    'contractExpiration' => $request->post('contractExpiration'),
+                    'propertyTypeId' => $request->input('propertyTypeId'),
+                    'hotelName' => $request->input('hotelName'),
+                    'contactNumber' => trim($request->input('hotelContactNumber')),
+                    'email' => $request->input('hotelEmail'),
+                    'address' => $request->input('address'),
+                    'city' => $request->input('city'),
+                    'country' => $request->input('country'),
+                    'starRating' => $request->input('starRating'),
+                    'contractExpiration' => $request->input('contractExpiration'),
                     'contract' => $contract,
-                    'minimumRate' => $request->post('minimumRate'),
-                    'description' => $request->post('description'),
+                    'minimumRate' => $request->input('minimumRate'),
+                    'description' => $request->input('description'),
                     'imagePath' => $imagePath,
-                    'primaryImageIndex' => $request->post('primaryImage'),
-                    'hotelFacility' => $request->post('hotelFacility'),
-                    'isHighlight' => $request->post('isHighlight'),
-                    'latitude' => $request->post('latitude'),
-                    'longitude' =>  $request->post('longitude'),
-                    'checkIn' => $request->post('checkIn'),
-                    'checkOut' =>  $request->post('checkOut'),
+                    'primaryImageIndex' => $request->input('primaryImage'),
+                    'hotelFacility' => $request->input('hotelFacility'),
+                    'isHighlight' => $request->input('isHighlight'),
+                    'latitude' => $request->input('latitude'),
+                    'longitude' =>  $request->input('longitude'),
+                    'checkIn' => $request->input('checkIn'),
+                    'checkOut' =>  $request->input('checkOut'),
                     'contactPeople'=> $contactPeople,
-                    'termsAndConditions' => $request->post('termsandconditions-trixFields')['content'],
-                    'daysToCancel' => $request->post('daysToCancel'),
-                    'isWithCancellationFee' => $request->post('isWithCancellationFee'),
-                    'cancellationFee' => $request->post('cancellationFee'),
-                    'isRefundable' => $request->post('isRefundable'),
-                    'refund' => $request->post('refund'),
-                    'policy' => $request->post('cancellationpolicy-trixFields')['content']
+                    'termsAndConditions' => $request->input('termsandconditions-trixFields')['content'],
+                    'daysToCancel' => $request->input('daysToCancel'),
+                    'isWithCancellationFee' => $request->input('isWithCancellationFee'),
+                    'cancellationFee' => $request->input('cancellationFee'),
+                    'isRefundable' => $request->input('isRefundable'),
+                    'refund' => $request->input('refund'),
+                    'policy' => $request->input('cancellationpolicy-trixFields')['content']
                 ]
             ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
@@ -266,8 +266,8 @@ class HotelController extends Controller
             //         ],
             //         'json' => [
             //             'hotelId' => $hotel['id'],
-            //             'title' => $request->post('title'),
-            //             'termsAndConditions' => $request->post('termsandconditions-trixFields')['content']
+            //             'title' => $request->input('title'),
+            //             'termsAndConditions' => $request->input('termsandconditions-trixFields')['content']
             //         ]
             //     ]);
             //     $termsAndConditions = json_decode($response->getBody()->getContents(),true);
@@ -279,12 +279,12 @@ class HotelController extends Controller
             //         ],
             //         'json' => [
             //             'hotelId' => $hotel['id'],
-            //             'daysToCancel' => $request->post('daysToCancel'),
-            //             'isWithCancellationFee' => $request->post('isWithCancellationFee'),
-            //             'cancellationFee' => $request->post('cancellationFee'),
-            //             'isRefundable' => $request->post('isRefundable'),
-            //             'refund' => $request->post('refund'),
-            //             'policy' => $request->post('cancellationpolicy-trixFields')['content']
+            //             'daysToCancel' => $request->input('daysToCancel'),
+            //             'isWithCancellationFee' => $request->input('isWithCancellationFee'),
+            //             'cancellationFee' => $request->input('cancellationFee'),
+            //             'isRefundable' => $request->input('isRefundable'),
+            //             'refund' => $request->input('refund'),
+            //             'policy' => $request->input('cancellationpolicy-trixFields')['content']
             //         ]
             //     ]);
             //     $cancellationPolicy = json_decode($response->getBody()->getContents(),true);
@@ -428,10 +428,10 @@ class HotelController extends Controller
             }
             else
             {
-                $contract = $request->post('oldContract');
+                $contract = $request->input('oldContract');
             }
 
-            $imagePath = $request->post('imagePath');
+            $imagePath = $request->input('imagePath');
             $newImageUpload = false; // not updated or no new image have been uploaded
             if($request->hasFile('image'))
             {
@@ -462,18 +462,18 @@ class HotelController extends Controller
 
             $x = 0;
             $contactPeople = [];
-            while($x < $request->post('noOfContacts'))
+            while($x < $request->input('noOfContacts'))
             {
-                if(!empty($request->post('email'. $x)) && !empty($request->post('contactNumber'. $x)) && !empty($request->post('firstName'. $x)))
+                if(!empty($request->input('email'. $x)) && !empty($request->input('contactNumber'. $x)) && !empty($request->input('firstName'. $x)))
                 {
                     $contactPerson = [
-                        'id' => $request->post('contactPersonId'. $x),
-                        'firstName' => $request->post('firstName'. $x),
-                        'lastName' => $request->post('lastName'. $x),
-                        'email'=> $request->post('email'. $x),
-                        'contactNumber'=> $request->post('contactNumber'. $x),
-                        'designation'=> $request->post('designation'. $x),
-                        'userTypeId'=> $request->post('userType'. $x),
+                        'id' => $request->input('contactPersonId'. $x),
+                        'firstName' => $request->input('firstName'. $x),
+                        'lastName' => $request->input('lastName'. $x),
+                        'email'=> $request->input('email'. $x),
+                        'contactNumber'=> $request->input('contactNumber'. $x),
+                        'designation'=> $request->input('designation'. $x),
+                        'userTypeId'=> $request->input('userType'. $x),
                     ];
 
                     array_push($contactPeople, $contactPerson);
@@ -485,44 +485,44 @@ class HotelController extends Controller
                 }
             }
 
-            $status = $request->post('status') == 'on' ? 1 : 0;
+            $status = $request->input('status') == 'on' ? 1 : 0;
             $response = $client->request('PUT', config('app.url').'/api/hotel/update/'.$id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'propertyTypeId' => $request->post('propertyTypeId'),
-                    'hotelName' => $request->post('hotelName'),
-                    'contactNumber' => $request->post('hotelContactNumber'),
-                    'email' => $request->post('hotelEmail'),
-                    'address' => $request->post('address'),
-                    'city' => $request->post('city'),
-                    'country' => $request->post('country'),
+                    'propertyTypeId' => $request->input('propertyTypeId'),
+                    'hotelName' => $request->input('hotelName'),
+                    'contactNumber' => $request->input('hotelContactNumber'),
+                    'email' => $request->input('hotelEmail'),
+                    'address' => $request->input('address'),
+                    'city' => $request->input('city'),
+                    'country' => $request->input('country'),
                     'status' => $status,
-                    'starRating' => $request->post('starRating'),
-                    'contractExpiration' => $request->post('contractExpiration'),
+                    'starRating' => $request->input('starRating'),
+                    'contractExpiration' => $request->input('contractExpiration'),
                     'contract' => $contract,
-                    'minimumRate' => $request->post('minimumRate'),
-                    'description' => $request->post('description'),
+                    'minimumRate' => $request->input('minimumRate'),
+                    'description' => $request->input('description'),
                     'imagePath' => $imagePath,
                     'newImageUpload' => $newImageUpload,
-                    'primaryImageIndex' => $request->post('primaryImage'),
-                    'hotelFacility' => $request->post('hotelFacility'),
-                    'isHighlight' => $request->post('isHighlight'),
-                    'latitude' => $request->post('latitude'),
-                    'longitude' =>  $request->post('longitude'),
-                    'checkIn' => $request->post('checkIn'),
-                    'checkOut' =>  $request->post('checkOut'),
+                    'primaryImageIndex' => $request->input('primaryImage'),
+                    'hotelFacility' => $request->input('hotelFacility'),
+                    'isHighlight' => $request->input('isHighlight'),
+                    'latitude' => $request->input('latitude'),
+                    'longitude' =>  $request->input('longitude'),
+                    'checkIn' => $request->input('checkIn'),
+                    'checkOut' =>  $request->input('checkOut'),
                     'contactPeople'=> $contactPeople,
-                    'daysToCancel' => $request->post('daysToCancel'),
-                    'isWithCancellationFee' => $request->post('isWithCancellationFee'),
-                    'cancellationFee' => $request->post('cancellationFee'),
-                    'isRefundable' => $request->post('isRefundable'),
-                    'refund' => $request->post('refund'),
-                    'policy' => $request->post('cancellationpolicy-trixFields')['content'],
-                    'termsAndConditions' => $request->post('termsandconditions-trixFields')['content'],
-                    'toDelete' => $request->post('toDelete')
+                    'daysToCancel' => $request->input('daysToCancel'),
+                    'isWithCancellationFee' => $request->input('isWithCancellationFee'),
+                    'cancellationFee' => $request->input('cancellationFee'),
+                    'isRefundable' => $request->input('isRefundable'),
+                    'refund' => $request->input('refund'),
+                    'policy' => $request->input('cancellationpolicy-trixFields')['content'],
+                    'termsAndConditions' => $request->input('termsandconditions-trixFields')['content'],
+                    'toDelete' => $request->input('toDelete')
 
 
                 ]
@@ -631,7 +631,7 @@ class HotelController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id)
             {
                 $response = $client->request('PUT', config('app.url').'/api/hotel/deactivate/' . $id ,[
@@ -879,7 +879,7 @@ class HotelController extends Controller
                 ],
                 'json'=> [
                     'contract' => $contract,
-                    'contractExpiration' => $request->post('contractExpiration')
+                    'contractExpiration' => $request->input('contractExpiration')
                 ]
             ]);
 
@@ -906,7 +906,7 @@ class HotelController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'id' => $request->post('id')
+                    'id' => $request->input('id')
                 ]
             ]);
 
@@ -1029,7 +1029,7 @@ class HotelController extends Controller
             ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
 
-            Storage::delete($request->post('imagePath'));
+            Storage::delete($request->input('imagePath'));
             return "OK";
 
         } catch (ClientException $e) {

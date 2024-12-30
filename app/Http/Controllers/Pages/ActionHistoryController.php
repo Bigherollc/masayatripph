@@ -43,22 +43,22 @@ class ActionHistoryController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if(empty($request->post("dates")))
+            if(empty($request->input("dates")))
             {
                 $startDate = date("m/d/Y", strtotime("monday this week"));
                 $endDate = date("m/d/Y", strtotime("sunday this week"));
             }
             else
             {
-                $filter = explode(" - ", $request->post("dates"));
+                $filter = explode(" - ", $request->input("dates"));
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
 
             $dateRange = $startDate." - ".$endDate;
-            $search = $request->post('search') == 'on' ? 1 : 0;
-            $userId = $request->post('user') == 'all' || empty($request->post('user'))? 0 : Crypt::decryptString($request->post('user'));
-            $hotelId = $request->post('hotel') == 'all' || empty($request->post('hotel')) ? 0 : Crypt::decryptString($request->post('hotel'));
+            $search = $request->input('search') == 'on' ? 1 : 0;
+            $userId = $request->input('user') == 'all' || empty($request->input('user'))? 0 : Crypt::decryptString($request->input('user'));
+            $hotelId = $request->input('hotel') == 'all' || empty($request->input('hotel')) ? 0 : Crypt::decryptString($request->input('hotel'));
 
             $response = $client->request('GET', config('app.url') . '/api/actionHistory/room',[
                 'headers' => [
@@ -109,20 +109,20 @@ class ActionHistoryController extends Controller
         try {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            if(empty($request->post("dates")))
+            if(empty($request->input("dates")))
             {
                 $startDate = date("m/d/Y", strtotime("monday this week"));
                 $endDate = date("m/d/Y", strtotime("sunday this week"));
             }
             else
             {
-                $filter = explode(" - ", $request->post("dates"));
+                $filter = explode(" - ", $request->input("dates"));
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
             $dateRange = $startDate." - ".$endDate;
-            $search = $request->post('search') == 'on' ? 1 : 0;
-            $userId = $request->post('user') == 'all' || empty($request->post('user'))? 0 : Crypt::decryptString($request->post('user'));
+            $search = $request->input('search') == 'on' ? 1 : 0;
+            $userId = $request->input('user') == 'all' || empty($request->input('user'))? 0 : Crypt::decryptString($request->input('user'));
 
             $response = $client->request('GET', config('app.url') . '/api/actionHistory/transaction',[
                 'headers' => [

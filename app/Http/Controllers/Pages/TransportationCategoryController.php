@@ -80,7 +80,7 @@ class TransportationCategoryController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'transportationCategory' => $request->post('transportationCategory')
+                    'transportationCategory' => $request->input('transportationCategory')
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -108,8 +108,8 @@ class TransportationCategoryController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'transportationCategory' => $request->post('transportationCategory'),
-                    'status' => $request->post('status') == 'on' ? 1 : 0
+                    'transportationCategory' => $request->input('transportationCategory'),
+                    'status' => $request->input('status') == 'on' ? 1 : 0
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);

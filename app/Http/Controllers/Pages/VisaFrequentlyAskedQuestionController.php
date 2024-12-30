@@ -82,8 +82,8 @@ class VisaFrequentlyAskedQuestionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'question' => $request->post('question'),
-                    'answer' => $request->post('answer'),
+                    'question' => $request->input('question'),
+                    'answer' => $request->input('answer'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -110,9 +110,9 @@ class VisaFrequentlyAskedQuestionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'question' => $request->post('question'),
-                    'answer' => $request->post('answer'),
-                    'status' => $request->post('status') == 'on' ? 1 : 0,
+                    'question' => $request->input('question'),
+                    'answer' => $request->input('answer'),
+                    'status' => $request->input('status') == 'on' ? 1 : 0,
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);

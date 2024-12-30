@@ -34,8 +34,8 @@ class VoucherCategoryController extends Controller
     {
         try {
             $voucherCategory = new VoucherCategory([
-                'category' => $request->post('category'),
-                'description' => $request->post('description'),
+                'category' => $request->input('category'),
+                'description' => $request->input('description'),
                 'status' => 1,
             ]);
             $voucherCategory->save();
@@ -62,8 +62,8 @@ class VoucherCategoryController extends Controller
     {
         try {
             $voucherCategory = VoucherCategory::find($id);
-            $voucherCategory->category = $request->post('category');
-            $voucherCategory->description = $request->post('description');
+            $voucherCategory->category = $request->input('category');
+            $voucherCategory->description = $request->input('description');
             $voucherCategory->save();
 
             return response()->json(['message' => 'Voucher Category Updated!', 'id' => $voucherCategory->id],200);

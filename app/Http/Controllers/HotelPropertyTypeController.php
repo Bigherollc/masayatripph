@@ -25,7 +25,7 @@ class HotelPropertyTypeController extends Controller
     {
         try {
             $propertyType = new HotelPropertyType([
-                'propertyType' => $request->post('propertyType'),
+                'propertyType' => $request->input('propertyType'),
             ]);
 
             $propertyType->save();
@@ -33,7 +33,7 @@ class HotelPropertyTypeController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add Hotel Property Type",
-                'description' => "Added " . $request->post('propertyType') . "  in Hotel Property Type",
+                'description' => "Added " . $request->input('propertyType') . "  in Hotel Property Type",
             ]);
             
             return response()->json(['message' => 'Property Type Created!'],200);
@@ -57,13 +57,13 @@ class HotelPropertyTypeController extends Controller
     {
         try {
             $propertyType = HotelPropertyType::find($id);
-            $propertyType->propertyType = $request->post('propertyType');
+            $propertyType->propertyType = $request->input('propertyType');
             $propertyType->save();
 
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Update Hotel Property Type",
-                'description' => "Updated " . $request->post('propertyType') . "  in Hotel Property Type",
+                'description' => "Updated " . $request->input('propertyType') . "  in Hotel Property Type",
             ]);
 
             return response()->json(['message' => 'Property Type Updated!'],200);

@@ -45,7 +45,7 @@ class TransactionTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'transactionType' => $request->post('transactionType'),
+                    'transactionType' => $request->input('transactionType'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -96,7 +96,7 @@ class TransactionTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'transactionType' => $request->post('transactionType'),
+                    'transactionType' => $request->input('transactionType'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);

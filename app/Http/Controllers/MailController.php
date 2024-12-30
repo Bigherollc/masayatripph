@@ -28,8 +28,8 @@ class MailController extends Controller
            if($validator->fails()) {
                return response()->json(['error' => $validator->messages()], 500);
            }
-            $guestId = $request->post('guestId');
-            $eventId = $request->post('eventId');
+            $guestId = $request->input('guestId');
+            $eventId = $request->input('eventId');
             
             $failedEmails = "";
 
@@ -37,7 +37,7 @@ class MailController extends Controller
             $eventTable = Field::select('eventTable')->where('eventId',$eventId)->value('eventTable');
             $guest = DB::table($eventTable)->where('id',$guestId)->get();
 
-            $emailField = $request->post('field');
+            $emailField = $request->input('field');
 
             $email = DB::table($eventTable)->select($emailField)->where('id',$guestId)->value($emailField);
 
@@ -75,13 +75,13 @@ class MailController extends Controller
     public function sendManyEmail(Request $request)
     {
         try {
-            $eventId = $request->post('eventId');
-            $guestlist = explode(",", $request->post('guestlist'));
+            $eventId = $request->input('eventId');
+            $guestlist = explode(",", $request->input('guestlist'));
             
             $event = Event::where('id',$eventId)->get();
             $eventTable = Field::select('eventTable')->where('eventId',$eventId)->value('eventTable');
 
-            $emailField = $request->post('field');
+            $emailField = $request->input('field');
 
             for($i=0;$i<count($guestlist);$i++)
             {   
@@ -116,15 +116,15 @@ class MailController extends Controller
     {
         // try {
 
-            $eventId = $request->post('eventId');
-            $guestlist = $request->post('guestlist');
+            $eventId = $request->input('eventId');
+            $guestlist = $request->input('guestlist');
             
             $failedEmails = "";
 
             $event = Event::where('id',$eventId)->get();
             $eventTable = Field::select('eventTable')->where('eventId',$eventId)->value('eventTable');
 
-            $emailField = $request->post('field');
+            $emailField = $request->input('field');
 
             for($i=0;$i<count($guestlist);$i++)
             {   

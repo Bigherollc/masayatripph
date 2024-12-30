@@ -84,7 +84,7 @@ class HomePageController extends Controller
                 'listDestinations' => $listDestinations,
                 'destinationCount' => $destinations ?? []
             ];
-
+            
             return view('customer.landingPage', $data);
 
         } catch (ClientException $e) {
@@ -108,7 +108,7 @@ class HomePageController extends Controller
     //                 'Authorization' => 'No Auth',
     //             ],
     //             'json' => [
-    //                 'keyword' => $request->post('keyword')
+    //                 'keyword' => $request->input('keyword')
     //             ]
     //         ]);
 
@@ -128,11 +128,11 @@ class HomePageController extends Controller
         try
         {
 //            $client = new \GuzzleHttp\Client();
-            $dates = explode('to', $request->post('dates'));
+            $dates = explode('to', $request->input('dates'));
             $startDate = date('Y-m-d', strtotime($dates[0]));
             $endDate = date('Y-m-d', strtotime($dates[1]));
 
-            // $numbers = explode(',', $request->post('others'));
+            // $numbers = explode(',', $request->input('others'));
             // $adults = explode('Adults', $numbers[1]);
             // $rooms = explode('Room', $numbers[0]);
 //            $response = $client->request('GET', config('app.url') . '/api/public/hotel/search' ,[
@@ -141,7 +141,7 @@ class HomePageController extends Controller
 //                    'Authorization' => 'No Auth',
 //                ],
 //                'json' => [
-//                    'destination' => $request->post('hotelName'),
+//                    'destination' => $request->input('hotelName'),
 //                    'startDate' => $startDate,
 //                    'endDate' => $endDate,
 //                    'noOfAdult' => 1,
@@ -186,7 +186,7 @@ class HomePageController extends Controller
                     'Authorization' => 'No Auth',
                 ],
                 'json' => [
-                    'destination' => $request->post('destination'),
+                    'destination' => $request->input('destination'),
                 ]
             ]);
             $destination = json_decode($response->getBody()->getContents(),true);
@@ -210,7 +210,7 @@ class HomePageController extends Controller
 
             $data = [];
             $ctr = 0;
-            foreach($request->post('strings') as $string){
+            foreach($request->input('strings') as $string){
                 $data[$ctr] = TranslateTextHelper::translate($string);
                 $ctr++;
             }

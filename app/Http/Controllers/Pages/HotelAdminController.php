@@ -105,11 +105,11 @@ class HotelAdminController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNumber' => $request->post('mobileNumber'),
-                    'hotel' => $request->post('hotel'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNumber' => $request->input('mobileNumber'),
+                    'hotel' => $request->input('hotel'),
                 ]
             ]);              
             $response = json_decode($response->getBody()->getContents(),true);
@@ -173,12 +173,12 @@ class HotelAdminController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'id' => $request->post('id'),
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNumber' => $request->post('mobileNumber'),
-                    'hotel'  => $request->post('hotel'),
+                    'id' => $request->input('id'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNumber' => $request->input('mobileNumber'),
+                    'hotel'  => $request->input('hotel'),
                 ]
             ]);              
             $response = json_decode($response->getBody()->getContents(),true);

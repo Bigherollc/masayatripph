@@ -50,7 +50,7 @@ class UserPermissionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'userTypeId' => $request->post('userTypeId'),
+                    'userTypeId' => $request->input('userTypeId'),
                     'userCreate' => $request->has('userCreate') ? 1 : 0,
                     'userRead' => $request->has('userRead') ? 1 : 0,
                     'userUpdate' => $request->has('userUpdate') ? 1 : 0,
@@ -110,8 +110,8 @@ class UserPermissionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'id' => $request->post('id'),
-                    'userTypeId' => $request->post('userTypeId'),
+                    'id' => $request->input('id'),
+                    'userTypeId' => $request->input('userTypeId'),
                     'userCreate' => $request->has('userCreate') ? 1 : 0,
                     'userRead' => $request->has('userRead') ? 1 : 0,
                     'userUpdate' => $request->has('userUpdate') ? 1 : 0,

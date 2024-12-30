@@ -65,9 +65,9 @@ class VoucherInclusionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'voucherCategoryId' => $request->post('voucherCategoryId'),
-                    'icon' => $request->post('icon'),
-                    'inclusion' => $request->post('inclusion'),
+                    'voucherCategoryId' => $request->input('voucherCategoryId'),
+                    'icon' => $request->input('icon'),
+                    'inclusion' => $request->input('inclusion'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -93,9 +93,9 @@ class VoucherInclusionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'voucherCategoryId' => $request->post('voucherCategoryId'),
-                    'icon' => $request->post('icon'),
-                    'inclusion' => $request->post('inclusion'),
+                    'voucherCategoryId' => $request->input('voucherCategoryId'),
+                    'icon' => $request->input('icon'),
+                    'inclusion' => $request->input('inclusion'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -150,9 +150,9 @@ class VoucherInclusionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'voucherCategoryId' => $request->post('voucherCategoryId'),
-                    'icon' => $request->post('icon'),
-                    'inclusion' => $request->post('inclusion'),
+                    'voucherCategoryId' => $request->input('voucherCategoryId'),
+                    'icon' => $request->input('icon'),
+                    'inclusion' => $request->input('inclusion'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);

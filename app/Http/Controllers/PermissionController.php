@@ -32,7 +32,7 @@ class PermissionController extends Controller
     {
         try {
             $permission = new Permission([
-                'permission' => $request->post('permission'),
+                'permission' => $request->input('permission'),
             ]);
             
             $permission->save();
@@ -47,8 +47,8 @@ class PermissionController extends Controller
     public function updatePermission(PermissionRequest $request)
     {
         try {
-            $permission = Permission::find($request->post('id'));
-            $permission->permission = $request->post('permission');
+            $permission = Permission::find($request->input('id'));
+            $permission->permission = $request->input('permission');
             $permission->save();
 
             return response()->json(['message' => 'Permission Updated!'],200);

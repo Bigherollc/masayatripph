@@ -14,8 +14,8 @@ class VisaRequirementController extends Controller
             
             VisaRequirement::create([
                 'visaId' => $id,
-                'applicantTypeId' => $request->post('applicantTypeId'),
-                'requirement' => $request->post('requirement'),
+                'applicantTypeId' => $request->input('applicantTypeId'),
+                'requirement' => $request->input('requirement'),
             ]);
 
             return "OK";
@@ -30,8 +30,8 @@ class VisaRequirementController extends Controller
     {
         try {
             $requirement = VisaRequirement::where('visaId', $id)->first();
-            $requirement->applicantTypeId = $request->post('applicantTypeId');
-            $requirement->requirement = $request->post('requirement');
+            $requirement->applicantTypeId = $request->input('applicantTypeId');
+            $requirement->requirement = $request->input('requirement');
             $requirement->save();
 
             return "OK";

@@ -16,10 +16,10 @@ class EpicPointController extends Controller
             $d = $phoenix->send('{
                 "cgrp":"$members",
                 "cmnd":"sendOTPbyMobile",
-                "prms":{"cid": "'.$request->post('memberId').'",
-                        "pin": "'.$request->post('pin').'",
+                "prms":{"cid": "'.$request->input('memberId').'",
+                        "pin": "'.$request->input('pin').'",
                         "purpose":"comp",
-                        "billValue":"'.$request->post('price').'"}
+                        "billValue":"'.$request->input('price').'"}
             }');
             $data = json_decode($d, true);
             return $data;
@@ -38,11 +38,11 @@ class EpicPointController extends Controller
                 "cgrp":"comp",
                 "cmnd":"issue-wotp",
                 "prms":{
-                        "cid": "'.$request->post('memberId').'",
-                        "otpCode": "'.$request->post('otp').'",
-                        "refId": "'.$request->post('refId').'",
-                        "ddv": "'.$request->post('price').'",
-                        "bil": "'.$request->post('price').'",
+                        "cid": "'.$request->input('memberId').'",
+                        "otpCode": "'.$request->input('otp').'",
+                        "refId": "'.$request->input('refId').'",
+                        "ddv": "'.$request->input('price').'",
+                        "bil": "'.$request->input('price').'",
                         "tdd": "'.date('Y-m-d').'",
                         "cis": 1,
                         "pci": "XMSY",
@@ -50,7 +50,7 @@ class EpicPointController extends Controller
                         "frmCil": "MWEB",
                         "acCil": "MSYT",
                         "man": 1,
-                        "txid": "'.$request->post('paymentReferenceNo').'"
+                        "txid": "'.$request->input('paymentReferenceNo').'"
                         }
             }');
             $data = json_decode($d, true);

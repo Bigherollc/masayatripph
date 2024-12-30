@@ -1,31 +1,32 @@
 {
     "private": true,
+    "type": "module",
     "scripts": {
-        "dev": "npm run development",
-        "development": "mix",
-        "watch": "mix watch",
-        "watch-poll": "mix watch -- --watch-options-poll=1000",
-        "hot": "mix watch --hot",
-        "prod": "npm run production",
-        "production": "mix --production"
+        "build": "vite build",
+        "dev": "vite"
     },
     "devDependencies": {
-        "@fortawesome/fontawesome-free": "^6.4.2",
-        "@popperjs/core": "^2.11.5",
-        "@tailwindcss/forms": "^0.4.0",
-        "alpinejs": "^3.4.2",
-        "autoprefixer": "^10.4.2",
-        "axios": "^0.21",
+        "autoprefixer": "^10.4.20",
+        "axios": "^1.7.4",
+        "concurrently": "^9.0.1",
+        "laravel-vite-plugin": "^1.0",
+        "postcss": "^8.4.47",
+        "tailwindcss": "^3.4.13",
+        "vite": "^6.0",
+        "vite-plugin-static-copy": "^2.2.0"
+    },
+    "dependencies": {
+        "@fortawesome/fontawesome-free": "^6.7.2",
+        "@popperjs/core": "^2.11.8",
+        "@tailwindcss/forms": "^0.5.9",
+        "alpinejs": "^3.14.8",
         "bootstrap": "^5.3.2",
         "bootstrap-icons": "^1.11.3",
-        "jquery": "^3.6.1",
-        "laravel-mix": "^6.0.6",
-        "lodash": "^4.17.19",
-        "postcss": "^8.4.6",
-        "postcss-import": "^14.0.2",
+        "jquery": "^3.7.1",
+        "lodash": "^4.17.21",
+        "postcss-import": "^16.1.0",
         "resolve-url-loader": "^5.0.0",
-        "sass": "^1.50.0",
-        "sass-loader": "^12.6.0",
-        "tailwindcss": "^3.0.18"
+        "sass": "^1.83.0",
+        "sass-loader": "^16.0.4"
     }
 }

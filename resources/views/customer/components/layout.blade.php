@@ -45,6 +45,7 @@
     @yield('content')
 
     @include('customer.components.footer')
+    
     @livewireScripts
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
@@ -59,7 +60,7 @@
         gtag('config', 'G-EM1YPLKZ85');
     </script>
 
-    <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script>
+    {{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
     <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
     <script src="{{ asset('customer/js/particles.js') }}"></script>

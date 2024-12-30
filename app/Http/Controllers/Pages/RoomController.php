@@ -20,14 +20,14 @@ class RoomController extends Controller
         $token = Auth::user()->createToken('auth_token')->plainTextToken;
         $hotelId = Crypt::decryptString($id);
         
-        if(empty($request->post("dates")))
+        if(empty($request->input("dates")))
         {
             $startDate = date("m/d/Y", strtotime("monday this week"));
             $endDate = date("m/d/Y", strtotime("+1 week sunday this week"));
         }
         else
         {
-            $filter = explode(" - ", $request->post("dates"));
+            $filter = explode(" - ", $request->input("dates"));
             $startDate = $filter[0];
             $endDate = $filter[1];
         }
@@ -49,7 +49,7 @@ class RoomController extends Controller
             'json' => [
                 'startDate' => $startDate,
                 'endDate'=> $endDate,
-                'ratePlanId' => $request->post('ratePlan')
+                'ratePlanId' => $request->input('ratePlan')
             ]
         ]);           
         $roomRates = json_decode($response->getBody()->getContents(),true);
@@ -127,7 +127,7 @@ class RoomController extends Controller
             'json' => [
                 'startDate' => $startDate,
                 'endDate'=> $endDate,
-                'ratePlanId' => $request->post('ratePlan')
+                'ratePlanId' => $request->input('ratePlan')
             ]
         ]);           
         $actionHistories = json_decode($response->getBody()->getContents(),true);
@@ -237,14 +237,14 @@ class RoomController extends Controller
         $token = Auth::user()->createToken('auth_token')->plainTextToken;
         $hotelId = Crypt::decryptString($id);
         
-        if(empty($request->post("dates")))
+        if(empty($request->input("dates")))
         {
             $startDate = date("m/d/Y", strtotime("monday this week"));
             $endDate = date("m/d/Y", strtotime("+1 week sunday this week"));
         }
         else
         {
-            $filter = explode(" - ", $request->post("dates"));
+            $filter = explode(" - ", $request->input("dates"));
             $startDate = $filter[0];
             $endDate = $filter[1];
         }
@@ -271,7 +271,7 @@ class RoomController extends Controller
             'json' => [
                 'startDate' => $startDate,
                 'endDate'=> $endDate,
-                'ratePlanId' => $request->post('ratePlan')
+                'ratePlanId' => $request->input('ratePlan')
             ]
         ]);
         $roomRates = json_decode($response->getBody()->getContents(),true);
@@ -414,7 +414,7 @@ class RoomController extends Controller
             'json' => [
                 'startDate' => $startDate,
                 'endDate'=> $endDate,
-                'ratePlanId' => $request->post('ratePlan')
+                'ratePlanId' => $request->input('ratePlan')
             ]
         ]);           
         $actionHistories = json_decode($response->getBody()->getContents(),true);
@@ -530,24 +530,24 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
-            $filter = explode(" - ", $request->post("dates"));
+            $filter = explode(" - ", $request->input("dates"));
             $startDate = $filter[0];
             $endDate = $filter[1];
             
             $roomTypes = [];
             $ctr = 0;
-            while(!empty($request->post("roomTypeId". $ctr))) 
+            while(!empty($request->input("roomTypeId". $ctr))) 
             {
-                if($request->post("check". $ctr)=='on')
+                if($request->input("check". $ctr)=='on')
                 {
                     $roomType = [
-                        'roomTypeId' => $request->post('roomTypeId'. $ctr),
-                        'contractPrice' => $request->post('contractPrice'. $ctr),
-                        'markupPercentage' => $request->post('markupPercentage'. $ctr),
-                        'sellingPrice' => $request->post('sellingPrice'. $ctr),
-                        'masayaPoints' => $request->post('masayaPoints'. $ctr),
+                        'roomTypeId' => $request->input('roomTypeId'. $ctr),
+                        'contractPrice' => $request->input('contractPrice'. $ctr),
+                        'markupPercentage' => $request->input('markupPercentage'. $ctr),
+                        'sellingPrice' => $request->input('sellingPrice'. $ctr),
+                        'masayaPoints' => $request->input('masayaPoints'. $ctr),
                         'hotelId' => $hotelId,
-                        'ratePlanId' => $request->post('ratePlan')
+                        'ratePlanId' => $request->input('ratePlan')
                     ];
                     array_push($roomTypes, $roomType);
                 }
@@ -562,14 +562,14 @@ class RoomController extends Controller
                 'json' => [
                     'startDate' => $startDate,
                     'endDate'=> $endDate,
-                    'enabledDays' => $request->post('enabledDays'),
+                    'enabledDays' => $request->input('enabledDays'),
                     'roomTypes' => $roomTypes,
-                    'discountRateId' => $request->post('discountRateId')
+                    'discountRateId' => $request->input('discountRateId')
                 ]
             ]);
             
             $response = json_decode($response->getBody()->getContents(),true);
-            $url = '/hotel/room/'.$id.'?dates='. $request->post("dates").'&ratePlan='. $request->post("ratePlan");
+            $url = '/hotel/room/'.$id.'?dates='. $request->input("dates").'&ratePlan='. $request->input("ratePlan");
             return redirect($url)->withInput()->with([
                 'response' => $response, 
                 'pageType' => 'withHeader',
@@ -587,26 +587,26 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
-            $filter = explode(" - ", $request->post("dates"));
+            $filter = explode(" - ", $request->input("dates"));
             $startDate = $filter[0];
             $endDate = $filter[1];
             
             $roomTypes = [];
             $ctr = 0;
-            while(!empty($request->post("roomTypeId". $ctr))) 
+            while(!empty($request->input("roomTypeId". $ctr))) 
             {
-                if($request->post("check". $ctr) == "on")
+                if($request->input("check". $ctr) == "on")
                 {
                     $roomType = [
-                        'roomTypeId' => $request->post('roomTypeId'. $ctr),
-                        'availability' => $request->post('availability'. $ctr),
+                        'roomTypeId' => $request->input('roomTypeId'. $ctr),
+                        'availability' => $request->input('availability'. $ctr),
                     ];
                     array_push($roomTypes, $roomType);
                 }
                 $ctr++;
             }
 
-            // dd($startDate, $endDate, $roomTypes, $request->post('ratePlan'));
+            // dd($startDate, $endDate, $roomTypes, $request->input('ratePlan'));
             $response = $client->request('POST', env('API_URL') . '/room/availability/store',[
                 'headers' => [
                     'Accept' => 'application/json',
@@ -616,12 +616,12 @@ class RoomController extends Controller
                     'startDate' => $startDate,
                     'endDate'=> $endDate,
                     'roomTypes' => $roomTypes,
-                    'ratePlanId' => $request->post('ratePlan')
+                    'ratePlanId' => $request->input('ratePlan')
                 ]
             ]);
             
             $response = json_decode($response->getBody()->getContents(),true);
-            $url = '/hotel/room/'.$id.'?dates='. $request->post("dates").'&ratePlan='. $request->post("ratePlan");
+            $url = '/hotel/room/'.$id.'?dates='. $request->input("dates").'&ratePlan='. $request->input("ratePlan");
             return redirect($url)->withInput()->with([
                 'response' => $response, 
                 'pageType' => 'withHeader',
@@ -684,24 +684,24 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString(($id));
 
-            $filter = explode(" - ", $request->post("dates"));
+            $filter = explode(" - ", $request->input("dates"));
             $startDate = $filter[0];
             $endDate = $filter[1];
 
             $rooms = [];
 
             $x = 0;
-            foreach($request->post('roomTypeId') as $roomType)
+            foreach($request->input('roomTypeId') as $roomType)
             {
                 $y = 0;
                 for ($currentDate = strtotime($startDate); $currentDate <= strtotime($endDate); $currentDate += (86400)) 
                 {
                     $date = date('Y-m-d', $currentDate);
                     $room = [
-                        'roomTypeId' => $request->post('roomTypeId')[$x],
+                        'roomTypeId' => $request->input('roomTypeId')[$x],
                         'date' => $date,
-                        'sellingPrice' => $request->post('rate')[$roomType][$y],
-                        'ratePlanId' => $request->post('ratePlan')
+                        'sellingPrice' => $request->input('rate')[$roomType][$y],
+                        'ratePlanId' => $request->input('ratePlan')
                     ];
 
                     array_push($rooms, $room);
@@ -722,7 +722,7 @@ class RoomController extends Controller
                 ]
             ]);   
             $response = json_decode($response->getBody()->getContents(),true);
-            $url = '/hotel/room/'.$id.'?dates='. $request->post("dates").'&ratePlan='. $request->post("ratePlan");
+            $url = '/hotel/room/'.$id.'?dates='. $request->input("dates").'&ratePlan='. $request->input("ratePlan");
             return redirect($url)->withInput()->with([
                 'response' => $response, 
                 'pageType' => 'withHeader'
@@ -740,25 +740,25 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString(($id));
 
-            $filter = explode(" - ", $request->post("dates"));
+            $filter = explode(" - ", $request->input("dates"));
             $startDate = $filter[0];
             $endDate = $filter[1];
 
             $rooms = [];
 
             $x = 0;
-            foreach($request->post('roomTypeId') as $roomType)
+            foreach($request->input('roomTypeId') as $roomType)
             {
                 $y = 0;
                 for ($currentDate = strtotime($startDate); $currentDate <= strtotime($endDate); $currentDate += (86400)) 
                 {
                     $date = date('Y-m-d', $currentDate);
-                    if($request->post('availability')[$roomType][$y]!='N/A')
+                    if($request->input('availability')[$roomType][$y]!='N/A')
                     {
                         $room = [
-                            'roomTypeId' => $request->post('roomTypeId')[$x],
+                            'roomTypeId' => $request->input('roomTypeId')[$x],
                             'date' => $date,
-                            'availability' => $request->post('availability')[$roomType][$y],
+                            'availability' => $request->input('availability')[$roomType][$y],
                         ];
                         
                         array_push($rooms, $room);
@@ -777,11 +777,11 @@ class RoomController extends Controller
                 'json' => [
                     'rooms' => $rooms,
                     'hotelId' => $hotelId,
-                    'ratePlanId' => $request->post('ratePlan')
+                    'ratePlanId' => $request->input('ratePlan')
                 ]
             ]);   
             $response = json_decode($response->getBody()->getContents(),true);
-            $url = '/hotel/room/'.$id.'?dates='. $request->post("dates").'&ratePlan='. $request->post("ratePlan");
+            $url = '/hotel/room/'.$id.'?dates='. $request->input("dates").'&ratePlan='. $request->input("ratePlan");
             return redirect($url)->withInput()->with([
                 'response' => $response, 
                 'pageType' => 'withHeader'
@@ -800,25 +800,25 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString(($id));
 
-            $filter = explode(" - ", $request->post("dates"));
+            $filter = explode(" - ", $request->input("dates"));
             $startDate = $filter[0];
             $endDate = $filter[1];
 
             $rooms = [];
 
             $x = 0;
-            foreach($request->post('roomTypeId') as $roomType)
+            foreach($request->input('roomTypeId') as $roomType)
             {
                 $y = 0;
                 for ($currentDate = strtotime($startDate); $currentDate <= strtotime($endDate); $currentDate += (86400)) 
                 {
                     $date = date('Y-m-d', $currentDate);
-                    if($request->post('statusValue')[$roomType][$y]!='N/A')
+                    if($request->input('statusValue')[$roomType][$y]!='N/A')
                     {
                         $room = [
-                            'roomTypeId' => $request->post('roomTypeId')[$x],
+                            'roomTypeId' => $request->input('roomTypeId')[$x],
                             'date' => $date,
-                            'status' => $request->post('statusValue')[$roomType][$y],
+                            'status' => $request->input('statusValue')[$roomType][$y],
                         ];
                         
                         array_push($rooms, $room);
@@ -839,12 +839,12 @@ class RoomController extends Controller
                 'json' => [
                     'rooms' => $rooms,
                     'hotelId' => $hotelId,
-                    'ratePlanId' => $request->post('ratePlan')
+                    'ratePlanId' => $request->input('ratePlan')
                 ]
             ]);   
             $response = json_decode($response->getBody()->getContents(),true);
             // return $response;
-            $url = '/hotel/room/'.$id.'?dates='. $request->post("dates").'&ratePlan='. $request->post("ratePlan");
+            $url = '/hotel/room/'.$id.'?dates='. $request->input("dates").'&ratePlan='. $request->input("ratePlan");
             return redirect($url)->withInput()->with([
                 'response' => $response, 
                 'pageType' => 'withHeader'
@@ -936,7 +936,7 @@ class RoomController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id)
             {
                 $response = $client->request('PUT', env('API_URL') . '/room/deactivate/' . $id ,[
@@ -965,19 +965,19 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
-            $filter = explode(" - ", $request->post("dates"));
+            $filter = explode(" - ", $request->input("dates"));
             $startDate = $filter[0];
             $endDate = $filter[1];
             
             $roomTypes = [];
             $ctr = 0;
-            while(!empty($request->post("roomTypeId". $ctr))) 
+            while(!empty($request->input("roomTypeId". $ctr))) 
             {
-                if($request->post("check". $ctr) == "on")
+                if($request->input("check". $ctr) == "on")
                 {
                     $roomType = [
-                        'roomTypeId' => $request->post('roomTypeId'. $ctr),
-                        'masayaPoints' => $request->post('masayaPoints'. $ctr),
+                        'roomTypeId' => $request->input('roomTypeId'. $ctr),
+                        'masayaPoints' => $request->input('masayaPoints'. $ctr),
                     ];
                     array_push($roomTypes, $roomType);
                 }
@@ -993,12 +993,12 @@ class RoomController extends Controller
                     'startDate' => $startDate,
                     'endDate'=> $endDate,
                     'roomTypes' => $roomTypes,
-                    'ratePlanId' => $request->post('ratePlan')
+                    'ratePlanId' => $request->input('ratePlan')
                 ]
             ]);
             
             $response = json_decode($response->getBody()->getContents(),true);
-            $url = '/hotel/room/'.$id.'?dates='. $request->post("dates").'&ratePlan='. $request->post("ratePlan");
+            $url = '/hotel/room/'.$id.'?dates='. $request->input("dates").'&ratePlan='. $request->input("ratePlan");
             return redirect($url)->withInput()->with([
                 'response' => $response, 
                 'pageType' => 'withHeader',
@@ -1016,25 +1016,25 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString(($id));
 
-            $filter = explode(" - ", $request->post("dates"));
+            $filter = explode(" - ", $request->input("dates"));
             $startDate = $filter[0];
             $endDate = $filter[1];
 
             $rooms = [];
 
             $x = 0;
-            foreach($request->post('roomTypeId') as $roomType)
+            foreach($request->input('roomTypeId') as $roomType)
             {
                 $y = 0;
                 for ($currentDate = strtotime($startDate); $currentDate <= strtotime($endDate); $currentDate += (86400)) 
                 {
                     $date = date('Y-m-d', $currentDate);
-                    if($request->post('masayaPoints')[$roomType][$y]!='N/A')
+                    if($request->input('masayaPoints')[$roomType][$y]!='N/A')
                     {
                         $room = [
-                            'roomTypeId' => $request->post('roomTypeId')[$x],
+                            'roomTypeId' => $request->input('roomTypeId')[$x],
                             'date' => $date,
-                            'masayaPoints' => $request->post('masayaPoints')[$roomType][$y],
+                            'masayaPoints' => $request->input('masayaPoints')[$roomType][$y],
                         ];
                         
                         array_push($rooms, $room);
@@ -1053,7 +1053,7 @@ class RoomController extends Controller
                 'json' => [
                     'rooms' => $rooms,
                     'hotelId' => $hotelId,
-                    'ratePlanId' => $request->post('ratePlan')
+                    'ratePlanId' => $request->input('ratePlan')
                 ]
             ]);   
             $response = json_decode($response->getBody()->getContents(),true);

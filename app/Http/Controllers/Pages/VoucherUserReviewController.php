@@ -29,7 +29,7 @@ class VoucherUserReviewController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'voucherId' => $request->post('voucherId'),
+                    'voucherId' => $request->input('voucherId'),
                     'categoryId' => $vouchers['categoryId'],
                 ]
             ]);
@@ -102,13 +102,13 @@ class VoucherUserReviewController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'voucherId' => $request->post('vouhcerId'),
-                    'userId' => $request->post('userId'),
-                    'service' => $request->post('service'),
-                    'facility' => $request->post('facility'),
-                    'valueForMoney' => $request->post('valueForMoney'),
-                    'safetyMeasures' => $request->post('safetyMeasures'),
-                    'review' => $request->post('review'),
+                    'voucherId' => $request->input('vouhcerId'),
+                    'userId' => $request->input('userId'),
+                    'service' => $request->input('service'),
+                    'facility' => $request->input('facility'),
+                    'valueForMoney' => $request->input('valueForMoney'),
+                    'safetyMeasures' => $request->input('safetyMeasures'),
+                    'review' => $request->input('review'),
                 ],
             ]);
             $response = json_decode($response->getBody()->getContents(), true);

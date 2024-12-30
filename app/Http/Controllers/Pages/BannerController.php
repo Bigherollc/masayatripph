@@ -83,7 +83,7 @@ class BannerController extends Controller
                 'json' => [
                     'banner' => 'video',
                     'path' => $path,
-                    'currentBanner' => $request->post('currentBanner')
+                    'currentBanner' => $request->input('currentBanner')
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -137,7 +137,7 @@ class BannerController extends Controller
                 'json' => [
                     'banner' => 'image',
                     'path' => $imagePath,
-                    'currentBanner' => $request->post('currentBanner')
+                    'currentBanner' => $request->input('currentBanner')
                     ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -164,8 +164,8 @@ class BannerController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'banner' => $request->post('banner'),
-                    'id' => $request->post('id'),
+                    'banner' => $request->input('banner'),
+                    'id' => $request->input('id'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);

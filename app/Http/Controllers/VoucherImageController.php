@@ -12,12 +12,12 @@ class VoucherImageController extends Controller
     public function storeVoucherImage(VoucherImageRequest $request)
     {
         try {
-            for($i = 0; $i < count($request->post('imagePath')); $i++)
+            for($i = 0; $i < count($request->input('imagePath')); $i++)
             {
-                $isPrimary = $request->post('primaryImageIndex') == $i ? 1 : 0;
+                $isPrimary = $request->input('primaryImageIndex') == $i ? 1 : 0;
                 $voucherImage = new VoucherImage([
-                    'voucherId' => $request->post('voucherId'),
-                    'imagePath' => $request->post('imagePath')[$i],  
+                    'voucherId' => $request->input('voucherId'),
+                    'imagePath' => $request->input('imagePath')[$i],  
                     'isPrimary' => $isPrimary,
                 ]);
                 
@@ -34,14 +34,14 @@ class VoucherImageController extends Controller
     public function updateVoucherImage(VoucherImageRequest $request)
     {
         try {
-            if($request->post('newImageUpload'))
+            if($request->input('newImageUpload'))
             {
-                $voucherImage = VoucherImage::where('voucherId', $request->post('voucherId'))->delete();
-                for($i = 0; $i < count($request->post('imagePath')); $i++)
+                $voucherImage = VoucherImage::where('voucherId', $request->input('voucherId'))->delete();
+                for($i = 0; $i < count($request->input('imagePath')); $i++)
                 {
                     $voucherImage = new VoucherImage([
-                        'voucherId' => $request->post('voucherId'),
-                        'imagePath' => $request->post('imagePath')[$i],
+                        'voucherId' => $request->input('voucherId'),
+                        'imagePath' => $request->input('imagePath')[$i],
                     ]);
                     
                     $voucherImage->save();
