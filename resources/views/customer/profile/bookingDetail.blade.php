@@ -228,6 +228,7 @@
 
 
                                 </div>
+                                {{--  Email is disabled now  --}}
                                 {{-- <div class="d-flex gap-1 text-dark">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -240,7 +241,7 @@
                         </div>
 
                         <div class="my-4 d-flex flex-column gap-2">
-
+                            {{-- Show adults, children --}}
                             <div class="d-flex align-items-center gap-2">
                                 <img src="{{ asset('images/hotelsvg/human.svg') }}" style="height: 2rem" alt="human">
                                 <div class="text-dark"><b>{{ $room['room_type']['adultMax'] }}</b> adults, <b>{{ $room['room_type']['childMax'] }}</b>
@@ -378,7 +379,7 @@
                         </div>
 
                         {{-- Mobile Cancellation  --}}
-                        <div class="d-block d-lg-none ">
+                        {{-- <div class="d-block d-lg-none ">
                             @php $daysLeft = (strtotime($room['date']) - strtotime(date('Y-m-d'))) / (60*60*24) + 1; @endphp
                             @if ($transaction['transactionStatusId'] == $paid && $transaction['paymentMethod'] == 'Masaya Points')
                                 <div class="border rounded mt-3 p-4 py-6">
@@ -436,7 +437,7 @@
                                             href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}">{{ $masaya->translate('here') }}.</a></small>
                                 </div>
                             @endif
-                        </div>
+                        </div> --}}
 
 
                         @if (
@@ -938,6 +939,7 @@
                 event.preventDefault()
                 $('#requiredReason').attr('hidden', false)
             }
+            console.log("Cancel Booking BTN was clicked");
         })
         $('#btnSubmitReview').on('click', function(event) {
             // Prevent form submission initially

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LoginController;
 
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -156,12 +157,13 @@ Route::get('/terms-and-conditions', function(){
 |--------------------------------------------------------------------------
 */
 Route::group(['middleware' => 'auth'], function () {
-
+    
      /*
     |--------------------------------------------------------------------------
     | Cart Routes
     |--------------------------------------------------------------------------
     */
+    Route::post('/paypal/notify', [PayPalController::class, 'notify']);
     Route::prefix('cart')->group(function () {
         Route::get('/', 'CustomerPages\CartController@index');
         Route::post('/store', 'CustomerPages\CartController@store');

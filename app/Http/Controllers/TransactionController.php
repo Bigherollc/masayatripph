@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Wsjmnh\Alipay\Alipay;
 
 class TransactionController extends Controller
 {
@@ -1004,6 +1005,12 @@ class TransactionController extends Controller
             $hotel = Hotel::with('cancellation')->with('hotelFacility.facility.category')->with('hotelImage', function($query){
                     $query->orderBy('isPrimary', 'ASC');
             })->find($hotelId);
+
+            // Take the first contact number of all
+            $contactNumber = $hotel['contactNumber'];
+            $contactNumber = strtok($contactNumber, "/");
+            $hotel['contactNumber'] = $contactNumber;
+
             return response()->json(['message' => 'success', 
                     'transaction' => $transaction,
                     'masayaPoints' => $masayaPoints, 
@@ -1289,7 +1296,6 @@ class TransactionController extends Controller
     public function cancelHotelBooking(Request $request, $id)
     {
         try {
-
             DB::beginTransaction();
 
             // save transaction
@@ -1359,6 +1365,41 @@ class TransactionController extends Controller
                 $stayDate = date('F j, Y', strtotime($dates[0]));
             }
             
+            // Here goes the refund system
+            $validated = ['out_trade_no' => '', 'refund_amount' => '', 'refund_reason' => ''];
+            try {
+                $response = Alipay::gateway()
+                    ->setMethod('alipay.trade.refund')
+                    ->setBizContent([
+                        'out_trade_no' => $validated['out_trade_no'],
+                        'refund_amount' => $validated['refund_amount'],
+                        'refund_reason' => $validated['refund_reason'] ?? 'No reason provided'
+                    ])
+                    ->send();
+                
+                $responseContent = $response->getData();
+                if ($responseContent['alipay_trade_refund_response']['code'] == '10000') {
+                    // Refund successful
+                    return response()->json([
+                        'message' => 'Refund processed successfully.',
+                        'data' => $responseContent['alipay_trade_refund_response'],
+                    ]);
+                } else {
+                    // Refund failed
+                    return response()->json([
+                        'message' => 'Refund failed',
+                        'error' => $responseContent['alipay_trade_refund_response']['sub_msg'],
+                    ], 400);
+                }
+            } catch (\Exception $e) {
+                // Handle exception
+                return response()->json([
+                    'message' => 'An error occurred while processing the refund.',
+                    'error' => $e->getMessage(),
+                ], 500);
+            }
+
+
             $guestInformation = $transaction['guestInformation'][0];
             $details = [
                 'subject' => '[TEST BOOKING ONLY] Masaya Trip: Cancelled Booking - '.$transaction['transactionNumber'],
