@@ -45,7 +45,7 @@
     @yield('content')
 
     @include('customer.components.footer')
-    
+
     @livewireScripts
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>

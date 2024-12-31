@@ -59,6 +59,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LoginController;
 
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -198,6 +199,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Cart Routes
     |--------------------------------------------------------------------------
     */
+//    Route::post('/paypal/notify', [PayPalController::class, 'notify']);
     Route::prefix('cart')->group(function () {
         Route::get('/', [CartController::class, 'index']);
         Route::post('/store', [CartController::class, 'store']);
@@ -429,7 +431,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::prefix('superAdmin')->group(function () {
         Route::get('/list/{userTypeId}', [UserController::class, 'index']);
         Route::get('/view/{userTypeId}/{id}', [UserController::class, 'show']);
-        Route::get('/create/{userTypeId}', 'Pages\SuperAdminController@create');
+        Route::get('/create/{userTypeId}', [\App\Http\Controllers\Pages\SuperAdminController::class, 'create']);
         Route::post('/store/{userTypeId}', [UserController::class, 'store']);
         Route::post('/update/{userTypeId}/{id}', [UserController::class, 'update']);
         Route::get('/delete/{id}', [UserController::class, 'delete']);

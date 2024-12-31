@@ -180,7 +180,8 @@
                     <div class="fs-3 fw-bold text-center text-dark">Login</div>
 
                     <p>Don't have an account?
-                        <a href="#" class="theme fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal" data-bs-dismiss="modal">Sign up now!</a>
+{{--                        <a href="#" class="theme fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal" data-bs-dismiss="modal">Sign up now!</a>--}}
+                        <a href="/register" class="theme fw-bold">Sign up now!</a>
                     </p>
 
 
