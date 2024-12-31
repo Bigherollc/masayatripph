@@ -1,7 +1,7 @@
 @inject('masaya', 'App\Services\MasayaServices')
 <div>
     <form id="searchForm" >
-        <div style="z-index: 99999" class="container-fluid px-2 bg-dark headerBg ">
+        <div style="z-index: 8" class="container-fluid px-2 bg-dark headerBg ">
             <div class="container w-100 position-absolute top-50 start-50 translate-middle p-2">
                 <div class="search-container p-4 shadow rounded">
                     <div class="row g-3 g-md-5 customSearch">
