@@ -35,7 +35,10 @@ class MasayaServices {
 
             // return $hotels['hotels'];
 
-            return Hotel::all();
+            return Hotel::query()
+                ->select(['id', 'hotelName','address'])
+                ->orderBy('hotelName')
+                ->get();
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
