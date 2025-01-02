@@ -14,7 +14,7 @@
         <link rel="shortcut icon" type="image/x-icon" href="{{ asset('images/masaya-favicon.png') }}">
 
         @yield('headerStyle')
-        
+
         <!-- App css -->
         <link href="{{ URL::asset('assets/css/bootstrap.min.css')}}" rel="stylesheet" type="text/css" />
         <link href="{{ URL::asset('assets/css/jquery-ui.min.css')}}" rel="stylesheet">
@@ -47,11 +47,11 @@
         <script src="{{ URL::asset('assets/js/feather.min.js') }}"></script>
         <script src="{{ URL::asset('assets/js/jquery.slimscroll.min.js') }}"></script>
         <script src="{{ URL::asset('plugins/apexcharts/apexcharts.min.js') }}"></script>
-        
+
         <!-- footerScript -->
         @yield('customPageJS')
 
         <!-- App js -->
-        <script src="{{ URL::asset('assets/js/app.js') }}"></script>        
+        <script src="{{ URL::asset('assets/js/app.js') }}"></script>
     </body>
 </html>

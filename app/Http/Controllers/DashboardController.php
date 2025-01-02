@@ -428,6 +428,8 @@ class DashboardController extends Controller
                 $i++;
             }
 
+
+
             $data = [
                 'hotels' => $hotels,
                 'hotelNames' => $hotelNames,
