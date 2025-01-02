@@ -14,6 +14,7 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
+    'enable_otp' => env('ENABLE_OTP', true),
 
     /*
     |--------------------------------------------------------------------------

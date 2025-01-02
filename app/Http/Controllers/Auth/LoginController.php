@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Auth;
+
 use App\Models\HotelUser;
 use App\Models\UserType;
 use App\Services\OtpServices;
@@ -48,140 +49,123 @@ class LoginController extends Controller
 
     public function sendOtp(Request $request)
     {
-        $otpServices = new OtpServices;
-        $this->validate($request, [
-            'email' => 'required',
-            'password' => 'required',
-        ]);
-            
-        $user = User::where('email',$request->email)->with('userType')->first();
-        if($user)
-        {
-            if($user->status==0)
-            {
-                return redirect()->route('adminLogin')->with(['error' => 'Access Denied. Please contact your system administrator.'])->withInput();
-            }
+        $user = User::where('email', $request->email)->with('userType')->first();
 
-            if($user->userTypeId == UserType::customer())
-            {
-                return redirect()->route('adminLogin')->with(['error' => 'Access Denied'])->withInput();
-            }
+        if (config('app.enable_otp')) {
+            $otpServices = new OtpServices;
+            $this->validate($request, [
+                'email' => 'required',
+                'password' => 'required',
+            ]);
 
-            if(Hash::check($request->password, $user->password))
-            {
-                $emailBody = [
-                    'subject' => 'Login with Masaya Trip - OTP',
-                    'body' => 'To continue logging in to Masaya Trip, kindly use the following PIN:'
-                ];
-                $otpServices->generateOTP($user->id, $emailBody);
-                $userId = Crypt::encryptString($user->id);
-                return redirect('/adminLogin/otp/'.$userId.'?email='.$request->email);
-            }
-            else
-            {  
+            if ($user) {
+                if ($user->status == 0) {
+                    return redirect()->route('adminLogin')->with(['error' => 'Access Denied. Please contact your system administrator.'])->withInput();
+                }
+
+                if ($user->userTypeId == UserType::customer()) {
+                    return redirect()->route('adminLogin')->with(['error' => 'Access Denied'])->withInput();
+                }
+
+                if (Hash::check($request->password, $user->password)) {
+                    $emailBody = [
+                        'subject' => 'Login with Masaya Trip - OTP',
+                        'body' => 'To continue logging in to Masaya Trip, kindly use the following PIN:'
+                    ];
+                    $otpServices->generateOTP($user->id, $emailBody);
+                    $userId = Crypt::encryptString($user->id);
+                    return redirect('/adminLogin/otp/' . $userId . '?email=' . $request->email);
+                } else {
+                    return redirect()->back()->withInput()->with([
+                        'error' => 'Incorrect password.',
+                        'pageType' => 'withHeader',
+                    ]);
+                }
+            } else {
                 return redirect()->back()->withInput()->with([
-                    'error' => 'Incorrect password.',
+                    'error' => 'Incorrect email.',
                     'pageType' => 'withHeader',
                 ]);
             }
-        }
-        else
-        {  
-            return redirect()->back()->withInput()->with([
-                'error' => 'Incorrect email.',
-                'pageType' => 'withHeader',
-            ]);
+        }else{
+            Auth::login($user);
+            if (Auth::user()->isSuperAdmin()) {
+                return redirect('dashboard/hotels');
+            } else {
+                return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)]);
+            }
         }
     }
 
     public function login(Request $request)
-    {   
+    {
         $input = $request->all();
-  
+
         $this->validate($request, [
             'email' => 'required',
             'password' => 'required',
         ]);
-            
-        $checkUser = User::where('email',$request->email)->with('userType')->first();
+
+        $checkUser = User::where('email', $request->email)->with('userType')->first();
         $fieldType = filter_var($request->email, FILTER_VALIDATE_EMAIL) ? 'email' : 'email';
-        if(auth()->attempt(array($fieldType => $input['email'], 'password' => $input['password'])))
-        {
-            if($checkUser->userTypeId != UserType::customer())
-            {
+        if (auth()->attempt(array($fieldType => $input['email'], 'password' => $input['password']))) {
+            if ($checkUser->userTypeId != UserType::customer()) {
 
                 // return $checkUser->status;
-                if($checkUser->status==0)
-                {
+                if ($checkUser->status == 0) {
                     $request->session()->flush();
                     return redirect()->route('adminLogin')->with(['error' => 'Access Denied. Please contact your system administrator.'])->withInput();
-                }
-                else
-                {
-                    if(Auth::user()->isSuperAdmin())
-                    { 
+                } else {
+
+                    if (Auth::user()->isSuperAdmin()) {
                         return redirect('dashboard/hotels');
-                    }
-                    else
-                    {  
+                    } else {
                         return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)]);
                     }
                 }
-            }
-            else
-            {
+            } else {
                 return redirect()->route('adminLogin')->with(['error' => 'Access Denied'])->withInput();
             }
-        }
-        else
-        {
+        } else {
             return redirect()->route('adminLogin')->with(['error' => 'Invalid Credentials'])->withInput();
-        }   
+        }
     }
 
     public function otp(Request $request, $id)
     {
-        try
-        {
+        try {
             return view('auth.otp', ['id' => $id, 'email' => $request->email]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function otpLogin(Request $request, $id)
-    {   
+    {
         $otpServices = new OtpServices();
         $id = Crypt::decryptString($id);
         $user = User::find($id);
         $otpLogin = $otpServices->otpLogin($request->input('otp'), $id);
 
-        if($otpLogin == 'OK')
-        {
+        if ($otpLogin == 'OK') {
             Auth::login($user);
-            if(Auth::user()->isSuperAdmin())
-            { 
+            if (Auth::user()->isSuperAdmin()) {
                 return redirect('dashboard/hotels');
-            }
-            else
-            {  
+            } else {
                 return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)]);
             }
-        }
-        else
-        {
+        } else {
             return redirect()->back()->withInput()->with([
                 'error' => $otpLogin,
                 'pageType' => 'withHeader',
             ]);
-        }   
+        }
     }
 
     public function resendOtp(Request $request, OtpServices $otpServices, $id)
     {
-        try
-        {
+        try {
             $id = Crypt::decryptString($id);
             $emailBody = [
                 'subject' => 'Login with Masaya Trip - OTP',
@@ -190,8 +174,8 @@ class LoginController extends Controller
             $otpServices->resendOtp($id, $emailBody);
             return back();
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 }
