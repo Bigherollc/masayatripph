@@ -44,11 +44,11 @@ class PaymentController extends Controller
                     'reference_id' => $referenceId,
                     'type' => 'INDIVIDUAL',
                     'individual_detail' => [
-                        'given_names' => $request->post('firstName'),
-                        'surname' => $request->post('lastName'),
+                        'given_names' => $request->input('firstName'),
+                        'surname' => $request->input('lastName'),
                     ], 
-                    'email' => $request->post('email'),
-                    'mobile_number' => $request->post('mobileNo')
+                    'email' => $request->input('email'),
+                    'mobile_number' => $request->input('mobileNo')
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);
@@ -75,15 +75,15 @@ class PaymentController extends Controller
                     'amount' => 1,
                     'currency' => 'PHP',
                     'country' => 'PH', 
-                    'customer_id' => $request->post('customerId'),
+                    'customer_id' => $request->input('customerId'),
                     'payment_method' => [
                         'type' => 'EWALLET',
                         'reusability' => 'ONE_TIME_USE',
                         'ewallet' => [
                             'channel_code' => 'GCASH',
                             'channel_properties' => [
-                                'success_return_url' => 'http://'.$request->post('hotel').'.localhost:8081/cart',
-                                'failure_return_url' => 'http://'.$request->post('hotel').'.localhost:8081/cart',
+                                'success_return_url' => 'http://'.$request->input('hotel').'.localhost:8081/cart',
+                                'failure_return_url' => 'http://'.$request->input('hotel').'.localhost:8081/cart',
                             ],
                         ],
                     ],
@@ -112,7 +112,7 @@ class PaymentController extends Controller
                 'json' => [
                     'amount' => 1,
                     'currency' => 'PHP',
-                    'payment_method_id' => $request->post('paymentMethodId'),
+                    'payment_method_id' => $request->input('paymentMethodId'),
                     'description' => 'This is a description',
                     'channel_properties' => [
                         'success_return_url' => 'http://localhost:8082/api/payment/success',
@@ -140,12 +140,12 @@ class PaymentController extends Controller
                     'Authorization' => 'Basic '.base64_encode(env('XND_KEY')),
                 ],
                 'json' => [
-                    'external_id' => $request->post('referenceNo'),
-                    'amount' => $request->post('amount'),
+                    'external_id' => $request->input('referenceNo'),
+                    'amount' => $request->input('amount'),
                     'description' => 'Voucher Purchase',
                     'invoice_duration' => 86400,
                     'customer' => [
-                        'mobile_number' => $request->post('mobileNo'),
+                        'mobile_number' => $request->input('mobileNo'),
                     ],
                     'customer_notification_preference' => [
                         'invoice_created' => [
@@ -161,9 +161,9 @@ class PaymentController extends Controller
                             'sms',
                         ]
                     ],
-                    'items' => $request->post('items'),
-                    'success_redirect_url' => $request->post('successCallbackUrl'),
-                    'failure_redirect_url' => $request->post('failCallbackUrl'),
+                    'items' => $request->input('items'),
+                    'success_redirect_url' => $request->input('successCallbackUrl'),
+                    'failure_redirect_url' => $request->input('failCallbackUrl'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);
@@ -207,7 +207,7 @@ class PaymentController extends Controller
                     //         'sms',
                     //     ]
                     // ],
-                    // // 'items' => $request->post('items'),
+                    // // 'items' => $request->input('items'),
                     'success_redirect_url' => 'http://starhotel.localhost:8000/template-account',
                     'failure_redirect_url' => 'http://starhotel.localhost:8000/template-cart',
                 ]

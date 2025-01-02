@@ -17,11 +17,11 @@
         <link rel="stylesheet" type="text/css" href={{asset('css/newPage.css')}}>
 
         <!-- App js -->
-        <script src={{asset('js/app.js')}}></script>
+        @vite(['resources/js/app.js'])
 
         {{-- CUSTOM UI SETTINGS --}}
         @inject('vms', 'App\Services\VMSServices')
-            <link href={{asset('css/app.css')}} rel="stylesheet" type="text/css" />
+             @vite(['resources/sass/app.scss'])
             <style>
                 #navBar {
                     background-color:#03243b;

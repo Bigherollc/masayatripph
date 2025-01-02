@@ -16,10 +16,10 @@
         <link rel="stylesheet" type="text/css" href={{asset('css/cookiealert.css')}}>
 
         <!-- App js -->
-        <script src={{asset('js/app.js')}}></script>
+        @vite(['resources/js/app.js'])
 
         {{-- CUSTOM UI SETTINGS --}}
-        <link href={{asset('css/app.css')}} rel="stylesheet" type="text/css" />
+         @vite(['resources/sass/app.scss'])
         <link href={{asset('css/template.css')}} rel="stylesheet" type="text/css" />
 
         {{-- Additional Page Specific Header JS --}}

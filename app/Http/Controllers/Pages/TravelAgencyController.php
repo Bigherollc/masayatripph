@@ -54,13 +54,13 @@ class TravelAgencyController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'travelAgency' => $request->post('travelAgency'),
-                    'contactPerson' => $request->post('contactPerson'),
-                    'contactNumber' => $request->post('contactNumber'),
-                    'email' => $request->post('email'),
-                    'address' => $request->post('address'),
-                    'city' => $request->post('city'),
-                    'country' => $request->post('country')
+                    'travelAgency' => $request->input('travelAgency'),
+                    'contactPerson' => $request->input('contactPerson'),
+                    'contactNumber' => $request->input('contactNumber'),
+                    'email' => $request->input('email'),
+                    'address' => $request->input('address'),
+                    'city' => $request->input('city'),
+                    'country' => $request->input('country')
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -116,20 +116,20 @@ class TravelAgencyController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $status = $request->post('status') == 'on' ? 1 : 0;
+            $status = $request->input('status') == 'on' ? 1 : 0;
             $response = $client->request('PUT', config('app.url').'/api/travelAgency/update/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'travelAgency' => $request->post('travelAgency'),
-                    'contactPerson' => $request->post('contactPerson'),
-                    'contactNumber' => $request->post('contactNumber'),
-                    'email' => $request->post('email'),
-                    'address' => $request->post('address'),
-                    'city' => $request->post('city'),
-                    'country' => $request->post('country'),
+                    'travelAgency' => $request->input('travelAgency'),
+                    'contactPerson' => $request->input('contactPerson'),
+                    'contactNumber' => $request->input('contactNumber'),
+                    'email' => $request->input('email'),
+                    'address' => $request->input('address'),
+                    'city' => $request->input('city'),
+                    'country' => $request->input('country'),
                     'status' => $status,
                 ]
             ]);

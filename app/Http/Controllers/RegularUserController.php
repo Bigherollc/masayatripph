@@ -18,9 +18,9 @@ class RegularUserController extends Controller
             $generatedPassword = Str::random(8);
      
             $user = new Customer([
-                'mobileNumber' => $request->post('mobileNumber'),
+                'mobileNumber' => $request->input('mobileNumber'),
                 'password' => bcrypt($generatedPassword),
-                'hotelId' => $request->post('hotelId'),
+                'hotelId' => $request->input('hotelId'),
                 'status' => 1,
             ]);
             $user->save();

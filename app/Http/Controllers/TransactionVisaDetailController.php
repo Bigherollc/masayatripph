@@ -58,11 +58,11 @@ class TransactionVisaDetailController extends Controller
     {
         try {
             $transaction = Transaction::create([
-                'userId' => $request->post('userId'),
-                'transactionNumber' => $request->post('transactionNumber'),
-                'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-                'transactionStatusId' => $request->post('transactionStatusId'),
-                'orderDate' => $request->post('consumedAt'),
+                'userId' => $request->input('userId'),
+                'transactionNumber' => $request->input('transactionNumber'),
+                'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+                'transactionStatusId' => $request->input('transactionStatusId'),
+                'orderDate' => $request->input('consumedAt'),
             ]);
             $request['transactionId'] = $transaction->id;
             $request['transactionTypeId'] = TransactionType::visaTransactionType();
@@ -71,10 +71,10 @@ class TransactionVisaDetailController extends Controller
             $transactionDeal = $transactionDeal->storeTransactionDeal($request);
             $transactionDeal = json_decode($transactionDeal->getContent());
 
-            for($x=1; $x<=$request->post('quantity'); $x++)
+            for($x=1; $x<=$request->input('quantity'); $x++)
             {
                 TransactionVisaDetails::create([
-                    'visaId' => $request->post('visaId'),
+                    'visaId' => $request->input('visaId'),
                     'voucherNo' => $this->generateVoucherNo(),
                     'transactionDealsId' => $transactionDeal->transactionDeal->id
                 ]);

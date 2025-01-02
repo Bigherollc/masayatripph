@@ -53,14 +53,14 @@ class RegisterController extends Controller
        
             
         $client = new \GuzzleHttp\Client();  
-        $response = $client->request('GET', env('API_URL') . '/register/event/' . $request->post('eventId') ,[
+        $response = $client->request('GET', env('API_URL') . '/register/event/' . $request->input('eventId') ,[
             'headers' => [
                 'Accept' => 'application/json',
             ]
         ]);              
         $event = json_decode($response->getBody()->getContents(),true);
 
-        $response = $client->request('GET', env('API_URL') . '/register/fields/' . $request->post('eventId') ,[
+        $response = $client->request('GET', env('API_URL') . '/register/fields/' . $request->input('eventId') ,[
             'headers' => [
                 'Accept' => 'application/json',
             ]
@@ -73,17 +73,17 @@ class RegisterController extends Controller
                     'Accept' => 'application/json',
                 ], 
                 'json' => [
-                    'eventId' => $request->post('eventId'),
-                    'field1' => $request->post('field1'),
-                    'field2' => $request->post('field2'),
-                    'field3' => $request->post('field3'),
-                    'field4' => $request->post('field4'),
-                    'field5' => $request->post('field5'),
-                    'field6' => $request->post('field6'),
-                    'field7' => $request->post('field7'),
-                    'field8' => $request->post('field8'),
-                    'field9' => $request->post('field9'),
-                    'field10' => $request->post('field10'),
+                    'eventId' => $request->input('eventId'),
+                    'field1' => $request->input('field1'),
+                    'field2' => $request->input('field2'),
+                    'field3' => $request->input('field3'),
+                    'field4' => $request->input('field4'),
+                    'field5' => $request->input('field5'),
+                    'field6' => $request->input('field6'),
+                    'field7' => $request->input('field7'),
+                    'field8' => $request->input('field8'),
+                    'field9' => $request->input('field9'),
+                    'field10' => $request->input('field10'),
                 ]
             ]);              
             $guestResponse = json_decode($response->getBody()->getContents(),true);
@@ -104,7 +104,7 @@ class RegisterController extends Controller
                     ],
                     'json' => [
                         'guestId' => $guestResponse['guestId'],
-                        'eventId' => $request->post('eventId'),
+                        'eventId' => $request->input('eventId'),
                         'field' => 'field1',
                     ]
                 ]);              
@@ -144,13 +144,13 @@ class RegisterController extends Controller
             if($request->hasFile('image')) 
             {
                 $image = $request->file('image');
-                $fileName = $request->post('eventName').'-'.time().'.'.$image->getClientOriginalExtension();
+                $fileName = $request->input('eventName').'-'.time().'.'.$image->getClientOriginalExtension();
                 $path = 'storage';
                 $image->move($path,$fileName);       
             }
             else
             {
-                $fileName=$request->post('image');
+                $fileName=$request->input('image');
             }
 
             $response = $client->request('POST', env('API_URL') . '/events/create',[
@@ -159,17 +159,17 @@ class RegisterController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'eventName' => $request->post('eventName'),
-                    'eventLocation' => $request->post('eventLocation'),
-                    'eventDate' => $request->post('eventDate'),  
-                    'eventDateEnd' => $request->post('eventDateEnd'),  
-                    'subject' => $request->post('subject'),  
-                    'message' => $request->post('message'),  
+                    'eventName' => $request->input('eventName'),
+                    'eventLocation' => $request->input('eventLocation'),
+                    'eventDate' => $request->input('eventDate'),  
+                    'eventDateEnd' => $request->input('eventDateEnd'),  
+                    'subject' => $request->input('subject'),  
+                    'message' => $request->input('message'),  
                     'image' => $fileName,  
-                    'fieldNames' => $request->post('fieldNames'),
-                    'fieldNamesForQr' => $request->post('fieldNamesForQr'),
-                    'printer' => $request->post('printer'),
-                    'template' => $request->post('template'),
+                    'fieldNames' => $request->input('fieldNames'),
+                    'fieldNamesForQr' => $request->input('fieldNamesForQr'),
+                    'printer' => $request->input('printer'),
+                    'template' => $request->input('template'),
                 ]
             ]);              
             $response = json_decode($response->getBody()->getContents(),true);
@@ -248,32 +248,32 @@ class RegisterController extends Controller
             if($request->hasFile('image')) 
             {
                 $image = $request->file('image');
-                $fileName = $request->post('eventName').'-'.time().'.'.$image->getClientOriginalExtension();
+                $fileName = $request->input('eventName').'-'.time().'.'.$image->getClientOriginalExtension();
                 $path = 'storage';
                 $image->move($path,$fileName);       
             }
             else
             {
-                $fileName=$request->post('fileName');
+                $fileName=$request->input('fileName');
             }
 
-            $response = $client->request('PUT', env('API_URL') . '/events/update/' . $request->post('eventId'),[
+            $response = $client->request('PUT', env('API_URL') . '/events/update/' . $request->input('eventId'),[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'eventName' => $request->post('eventName'),
-                    'eventLocation' => $request->post('eventLocation'),
-                    'eventDate' => $request->post('eventDate'), 
-                    'eventDateEnd' => $request->post('eventDateEnd'),   
-                    'subject' => $request->post('subject'),  
-                    'message' => $request->post('message'),  
+                    'eventName' => $request->input('eventName'),
+                    'eventLocation' => $request->input('eventLocation'),
+                    'eventDate' => $request->input('eventDate'), 
+                    'eventDateEnd' => $request->input('eventDateEnd'),   
+                    'subject' => $request->input('subject'),  
+                    'message' => $request->input('message'),  
                     'image' => $fileName,  
-                    'fieldNames' => $request->post('fieldNames'),
-                    'fieldNamesForQr' => $request->post('fieldNamesForQr'),
-                    'printer' => $request->post('printer'),
-                    'template' => $request->post('template'),
+                    'fieldNames' => $request->input('fieldNames'),
+                    'fieldNamesForQr' => $request->input('fieldNamesForQr'),
+                    'printer' => $request->input('printer'),
+                    'template' => $request->input('template'),
                 ]
             ]);              
             $response = json_decode($response->getBody()->getContents(),true);

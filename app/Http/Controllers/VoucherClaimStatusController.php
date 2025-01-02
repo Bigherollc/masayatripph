@@ -26,14 +26,14 @@ class VoucherClaimStatusController extends Controller
     {
         try {
             $voucherClaimStatus = new VoucherClaimStatus([
-                'claimStatus' => $request->post('claimStatus'),
+                'claimStatus' => $request->input('claimStatus'),
             ]);
             $voucherClaimStatus->save();
 
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add Voucher Claim Status",
-                'description' => "Added " . $request->post('claimStatus') . "  in Voucher Claim Status",
+                'description' => "Added " . $request->input('claimStatus') . "  in Voucher Claim Status",
             ]);
 
             return response()->json(['message' => 'Voucher Claim Status Created!'],200);
@@ -46,14 +46,14 @@ class VoucherClaimStatusController extends Controller
     public function updateVoucherStatus(VoucherClaimStatusRequest $request)
     {
         try {
-            $voucherClaimStatus = VoucherClaimStatus::find($request->post('id'));
-            $voucherClaimStatus->claimStatus = $request->post('claimStatus');
+            $voucherClaimStatus = VoucherClaimStatus::find($request->input('id'));
+            $voucherClaimStatus->claimStatus = $request->input('claimStatus');
             $voucherClaimStatus->save();
 
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Update Voucher Claim Status",
-                'description' => "Updated " . $request->post('claimStatus') . "  in Voucher Claim Status",
+                'description' => "Updated " . $request->input('claimStatus') . "  in Voucher Claim Status",
             ]);
 
             return response()->json(['message' => 'Voucher Claim Status Updated!'],200);

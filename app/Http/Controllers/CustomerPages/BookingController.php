@@ -78,19 +78,19 @@ class BookingController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $mobileNo = $request->post('countryCode').''.$request->post('phone');
+            $mobileNo = $request->input('countryCode').''.$request->input('phone');
             $response = $client->request('POST', env('API_URL') . '/customer/book/hotel/save/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNo' => $request->post('phone'),
-                    'countryCode' => $request->post('countryCode'),
-                    'specialRequest' => $request->post('specialRequest'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNo' => $request->input('phone'),
+                    'countryCode' => $request->input('countryCode'),
+                    'specialRequest' => $request->input('specialRequest'),
                 ]
             ]);
             
@@ -276,7 +276,7 @@ class BookingController extends Controller
         try
         {
             $userId = Auth::id();
-            $otpLogin = $otpServices->otpLogin($request->post('otp'), $userId);
+            $otpLogin = $otpServices->otpLogin($request->input('otp'), $userId);
             if($otpLogin == 'OK')
             {
                 return redirect('payment/masayaPoints/'.$id);
@@ -359,7 +359,7 @@ class BookingController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $masayaPoints = Crypt::decryptString($request->post('masayaPoints'));
+            $masayaPoints = Crypt::decryptString($request->input('masayaPoints'));
 
             $response = $client->request('PUT', env('MASAYA_POINT_API_URL') . '/member/deduct/' . Auth::id(),[
                 'headers' => [
@@ -400,7 +400,7 @@ class BookingController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $transactionId = Crypt::decryptString($id);
             $paymentReferenceNo = Str::random(20);
-            $amountPaid = Crypt::decryptString($request->post('amountPaid'));
+            $amountPaid = Crypt::decryptString($request->input('amountPaid'));
             // $currency = !empty(Session::get('currency')) ? Session::get('currency') : 'PHP';
             $currency = 'PHP';
             
@@ -526,7 +526,7 @@ class BookingController extends Controller
     //         $token = Auth::user()->createToken('auth_token')->plainTextToken;
     //         $transactionId = Crypt::decryptString($id);
     //         $paymentReferenceNo = Str::random(20);
-    //         $amountPaid = Crypt::decryptString($request->post('amountPaid'));
+    //         $amountPaid = Crypt::decryptString($request->input('amountPaid'));
     //         $currency = !empty(Session::get('currency')) ? Session::get('currency') : 'PHP';
 
     //         $rrn = $client->request('POST', env('API_URL') . '/customer/saveReferenceNo/' . $transactionId,[
@@ -614,7 +614,7 @@ class BookingController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $amountPaid = Crypt::decryptString($request->post('amountPaid'));
+            $amountPaid = Crypt::decryptString($request->input('amountPaid'));
             $response = $client->request('POST', env('API_URL') . '/customer/book/hotel/confirm/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
@@ -758,7 +758,7 @@ class BookingController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'reasonForCancellation' => $request->post('reasonForCancellation'),
+                    'reasonForCancellation' => $request->input('reasonForCancellation'),
                 ]
             ]);
             
@@ -777,7 +777,7 @@ class BookingController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()->id;
             $id = Crypt::decryptString($id);
-            $roomTypeId = Crypt::decryptString($request->post('roomTypeId'));
+            $roomTypeId = Crypt::decryptString($request->input('roomTypeId'));
             $response = $client->request('POST', env('API_URL') . '/hotelUserReviews/store',[
                 'headers' => [
                     'Accept' => 'application/json',
@@ -787,12 +787,12 @@ class BookingController extends Controller
                     'hotelId' => $id,
                     'userId' => $userId,
                     'roomTypeId' => $roomTypeId,
-                    'reviews' => $request->post('review'),
-                    'cleanliness' => $request->post('cleanlinessRating'),
-                    'facilities' => $request->post('facilitiesRating'),
-                    'valueForMoney' => $request->post('valueMoneyRating'),
-                    'service' => $request->post('serviceRating'),
-                    'location' => $request->post('locationRating'),
+                    'reviews' => $request->input('review'),
+                    'cleanliness' => $request->input('cleanlinessRating'),
+                    'facilities' => $request->input('facilitiesRating'),
+                    'valueForMoney' => $request->input('valueMoneyRating'),
+                    'service' => $request->input('serviceRating'),
+                    'location' => $request->input('locationRating'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);
@@ -803,7 +803,7 @@ class BookingController extends Controller
                 ]);
             }
 
-            $transactionId = Crypt::decryptString($request->post('transactionId'));
+            $transactionId = Crypt::decryptString($request->input('transactionId'));
             $review = $client->request('POST', env('API_URL') . '/customer/reviewHotelBooking/' . $transactionId,[
                 'headers' => [
                     'Accept' => 'application/json',
@@ -834,11 +834,11 @@ class BookingController extends Controller
                 'json' => [
                     'voucherId' => $id,
                     'userId' => $userId,
-                    'review' => $request->post('review'),
-                    'facility' => $request->post('facility'),
-                    'valueForMoney' => $request->post('goodValue'),
-                    'service' => $request->post('qualityOfService'),
-                    'safetyMeasures' => $request->post('safetyMeasure'),
+                    'review' => $request->input('review'),
+                    'facility' => $request->input('facility'),
+                    'valueForMoney' => $request->input('goodValue'),
+                    'service' => $request->input('qualityOfService'),
+                    'safetyMeasures' => $request->input('safetyMeasure'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);
@@ -849,7 +849,7 @@ class BookingController extends Controller
                 ]);
             }
 
-            $transactionId = Crypt::decryptString($request->post('transactionId'));
+            $transactionId = Crypt::decryptString($request->input('transactionId'));
             $review = $client->request('POST', env('API_URL') . '/customer/reviewHotelBooking/' . $transactionId,[
                 'headers' => [
                     'Accept' => 'application/json',
@@ -933,8 +933,8 @@ class BookingController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json'=> [
-                    'memberId' => $request->post('memberId'),
-                    'pin' => $request->post('pin'),
+                    'memberId' => $request->input('memberId'),
+                    'pin' => $request->input('pin'),
                     'price' => $transaction['transaction']['totalPrice']
                 ]
             ]);
@@ -952,7 +952,7 @@ class BookingController extends Controller
             }
             else {
 
-               return redirect('/payment/epicPoints/confirm/otp/'.$tid.'?refId='.$data['response']['refId'].'&digits='.$data['response']['last4Digits'].'&memId='.Crypt::encryptString($request->post('memberId')));
+               return redirect('/payment/epicPoints/confirm/otp/'.$tid.'?refId='.$data['response']['refId'].'&digits='.$data['response']['last4Digits'].'&memId='.Crypt::encryptString($request->input('memberId')));
             }
 
         } catch (ClientException $e) {
@@ -1002,11 +1002,11 @@ class BookingController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json'=> [
-                    'memberId' => Crypt::decryptString($request->post('memberId')),
-                    'otp' => $request->post('otp'),
+                    'memberId' => Crypt::decryptString($request->input('memberId')),
+                    'otp' => $request->input('otp'),
                     'price' => $transaction['transaction']['totalPrice'],
                     'paymentReferenceNo' => $paymentReferenceNo,
-                    'refId' => $request->post('refId')
+                    'refId' => $request->input('refId')
                 ]
             ]);
             

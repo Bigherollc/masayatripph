@@ -57,14 +57,14 @@ class VisaController extends Controller
     {
         try {
             DB::beginTransaction();
-            $voucher = Voucher::find($request->post('voucherId'));
+            $voucher = Voucher::find($request->input('voucherId'));
             $visa = Visa::create([
-                'visaTypeId' => $request->post('visaTypeId'),
-                'voucherId' => $request->post('voucherId'),
-                'merchantId' => $request->post('merchantId'),
-                'country' => $request->post('country'),
-                'visaFee' => $request->post('visaFee'),
-                'processingFee' => $request->post('processingFee'),
+                'visaTypeId' => $request->input('visaTypeId'),
+                'voucherId' => $request->input('voucherId'),
+                'merchantId' => $request->input('merchantId'),
+                'country' => $request->input('country'),
+                'visaFee' => $request->input('visaFee'),
+                'processingFee' => $request->input('processingFee'),
             ]);
             
             $requirements = new VisaRequirementController();
@@ -102,12 +102,12 @@ class VisaController extends Controller
         try {
             DB::beginTransaction();
             $visa = Visa::with('voucher')->find($id);
-            $visa->visaTypeId = $request->post('visaTypeId');
-            $visa->voucherId = $request->post('voucherId');
-            $visa->merchantId = $request->post('merchantId');
-            $visa->country = $request->post('country');
-            $visa->visaFee = $request->post('visaFee');
-            $visa->processingFee = $request->post('processingFee');
+            $visa->visaTypeId = $request->input('visaTypeId');
+            $visa->voucherId = $request->input('voucherId');
+            $visa->merchantId = $request->input('merchantId');
+            $visa->country = $request->input('country');
+            $visa->visaFee = $request->input('visaFee');
+            $visa->processingFee = $request->input('processingFee');
             $visa->save();
 
             $requirements = new VisaRequirementController();

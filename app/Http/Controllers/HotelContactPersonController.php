@@ -18,12 +18,12 @@ class HotelContactPersonController extends Controller
     {
         try {
             DB::beginTransaction();
-            foreach($request->post('contactPeople') as $contact)
+            foreach($request->input('contactPeople') as $contact)
             {
                 $generatedPassword = Str::random(8);
                 $token = Str::random(60);
                 $contactPerson = new HotelContactPerson([
-                    'hotelId' => $request->post('hotelId'),
+                    'hotelId' => $request->input('hotelId'),
                     'firstName' => $contact['firstName'],
                     'lastName' => $contact['lastName'],
                     'email' => $contact['email'],
@@ -51,13 +51,13 @@ class HotelContactPersonController extends Controller
                     ]);
                     $setPassword->save();
         
-                    if($request->post('userTypeId') != 3)
+                    if($request->input('userTypeId') != 3)
                     {
                         $user->notify(new WelcomeEmailNotification($user,$token,$generatedPassword));
                     }
     
                     $hotelUser = new HotelUser([
-                        "hotelId"=> $request->post("hotelId"),
+                        "hotelId"=> $request->input("hotelId"),
                         "userId"=> $user->id,
                         "designation"=>  $contact['designation'],
                     ]);
@@ -104,7 +104,7 @@ class HotelContactPersonController extends Controller
     public function updateContact(Request $request)
     {
         try {
-            foreach($request->post('contactPeople') as $contact)
+            foreach($request->input('contactPeople') as $contact)
             {
                 if($contact['id']>=1)
                 {
@@ -119,7 +119,7 @@ class HotelContactPersonController extends Controller
                 else
                 {
                     $contactPerson = new HotelContactPerson([
-                        'hotelId' => $request->post('hotelId'),
+                        'hotelId' => $request->input('hotelId'),
                         'firstName' => $contact['firstName'],
                         'lastName' => $contact['lastName'],
                         'email' => $contact['email'],
@@ -168,13 +168,13 @@ class HotelContactPersonController extends Controller
                         ]);
                         $setPassword->save();
             
-                        if($request->post('userTypeId') != 3)
+                        if($request->input('userTypeId') != 3)
                         {
                             $user->notify(new WelcomeEmailNotification($user,$token,$generatedPassword));
                         }
         
                         $hotelUser = new HotelUser([
-                            "hotelId"=> $request->post("hotelId"),
+                            "hotelId"=> $request->input("hotelId"),
                             "userId"=> $user->id,
                             "designation"=>  $contact['designation'],
                         ]);

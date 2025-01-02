@@ -19,23 +19,23 @@ class AuthController extends Controller
         try
         {
             $client = new \GuzzleHttp\Client();
-            $mobileNo = $request->post('countryCode').$request->post('mobileNumber');
+            $mobileNo = $request->input('countryCode').$request->input('mobileNumber');
             $response = $client->request('POST', env('API_URL') . '/public/register' ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ],
                 'json' => [
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'city' => $request->post('city'),
-                    'country' => $request->post('country'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'city' => $request->input('city'),
+                    'country' => $request->input('country'),
                     'mobileNumber' => $mobileNo,
-                    'birthday' => $request->post('birthday'),
-                    'email' => $request->post('email'),
-                    'password' => $request->post('password'),
-                    'countryCode' => $request->post('code'),
-                    'password_confirmation' => $request->post('password_confirmation'),
+                    'birthday' => $request->input('birthday'),
+                    'email' => $request->input('email'),
+                    'password' => $request->input('password'),
+                    'countryCode' => $request->input('code'),
+                    'password_confirmation' => $request->input('password_confirmation'),
                 ]
             ]);   
                    
@@ -131,7 +131,7 @@ class AuthController extends Controller
             ];
             $otpServices->resendOtp($id, $emailBody);
 
-            return back()->with(['successRedirectUrl' => $request->post('successRedirectUrl')]);
+            return back()->with(['successRedirectUrl' => $request->input('successRedirectUrl')]);
 
         } catch (ClientException $e) { 
             throw new \Exception($e->getMessage()); 
@@ -144,11 +144,11 @@ class AuthController extends Controller
         {
             $id = Crypt::decryptString($id);
             $user = User::find($id);
-            $otpLogin = $otpServices->otpLogin($request->post('otp'), $id);
+            $otpLogin = $otpServices->otpLogin($request->input('otp'), $id);
             if($otpLogin == 'OK')
             {
                 Auth::login($user);
-                return redirect($request->post('successRedirectUrl'));
+                return redirect($request->input('successRedirectUrl'));
             }
             else
             {

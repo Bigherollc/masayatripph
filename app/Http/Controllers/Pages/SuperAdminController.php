@@ -72,10 +72,10 @@ class SuperAdminController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNumber' => $request->post('mobileNumber'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNumber' => $request->input('mobileNumber'),
                     'userTypeId' => 1,
                 ]
             ]);              
@@ -133,10 +133,10 @@ class SuperAdminController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNumber' => $request->post('mobileNumber'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNumber' => $request->input('mobileNumber'),
                     'userTypeId' => 1,
                 ]
             ]);              

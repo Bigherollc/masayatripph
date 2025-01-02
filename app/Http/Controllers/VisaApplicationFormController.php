@@ -11,11 +11,11 @@ class VisaApplicationFormController extends Controller
     public function storeVisaApplicationForm(VisaApplicationFormRequest $request, $id)
     {
         try {
-            for($x=0; $x<count($request->post('applicationForm')); $x++)
+            for($x=0; $x<count($request->input('applicationForm')); $x++)
             {
                 VisaApplicationForm::create([
                     'visaId' => $id,
-                    'applicationForm' => $request->post('applicationForm')[$x]['form'],
+                    'applicationForm' => $request->input('applicationForm')[$x]['form'],
                 ]);
             }
 
@@ -30,7 +30,7 @@ class VisaApplicationFormController extends Controller
     public function updateVisaApplicationForm(VisaApplicationFormRequest $request, $id)
     {
         try {
-            foreach($request->post('applicationForm') as $form)
+            foreach($request->input('applicationForm') as $form)
             {
                 if($form['id'] != null)
                 {

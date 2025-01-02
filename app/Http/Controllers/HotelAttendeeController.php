@@ -49,10 +49,10 @@ class HotelAttendeeController extends Controller
             $token = Str::random(60);
 
             $user = new User([
-                'firstName' => $request->post('firstName'),
-                'lastName' => $request->post('lastName'),
-                'mobileNumber' => $request->post('mobileNumber'),
-                'email' => $request->post('email'),
+                'firstName' => $request->input('firstName'),
+                'lastName' => $request->input('lastName'),
+                'mobileNumber' => $request->input('mobileNumber'),
+                'email' => $request->input('email'),
                 'password' => bcrypt($generatedPassword),
                 'status' => 1,
             ]);
@@ -61,7 +61,7 @@ class HotelAttendeeController extends Controller
             $userRole = new UserRole([
                 'userId' => $user->id,
                 'roleId' => 3,
-                'hotelId' => $request->post('hotel'),
+                'hotelId' => $request->input('hotel'),
             ]);
             $userRole->save();
 
@@ -98,15 +98,15 @@ class HotelAttendeeController extends Controller
     {
         try {
 
-            $user = User::find($request->post('id'));
-            $user->firstName = $request->post('firstName');
-            $user->lastName = $request->post('lastName');
-            $user->email = $request->post('email');
-            $user->mobileNumber = $request->post('mobileNumber');
+            $user = User::find($request->input('id'));
+            $user->firstName = $request->input('firstName');
+            $user->lastName = $request->input('lastName');
+            $user->email = $request->input('email');
+            $user->mobileNumber = $request->input('mobileNumber');
             $user->save();
           
-            $userRole = UserRole::where('userId',$request->post('id'))->first();
-            $userRole->hotelId = $request->post('hotel');
+            $userRole = UserRole::where('userId',$request->input('id'))->first();
+            $userRole->hotelId = $request->input('hotel');
             $userRole->save();
            
             return response()->json(['message' => 'User Updated!'],200);

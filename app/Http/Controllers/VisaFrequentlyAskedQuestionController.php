@@ -62,15 +62,15 @@ class VisaFrequentlyAskedQuestionController extends Controller
         try {
             DB::beginTransaction();
             VisaFrequentlyAskedQuestions::create([
-                'question' => $request->post('question'),
-                'answer' => $request->post('answer'),
+                'question' => $request->input('question'),
+                'answer' => $request->input('answer'),
                 'status' => 1,
             ]);
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Add Visa FAQ',
-                'description' => 'Added '. $request->post('question').' to Visa FAQ'
+                'description' => 'Added '. $request->input('question').' to Visa FAQ'
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());
@@ -90,15 +90,15 @@ class VisaFrequentlyAskedQuestionController extends Controller
         try {
             DB::beginTransaction();
             $faq = VisaFrequentlyAskedQuestions::find($id);
-            $faq->question = $request->post('question');
-            $faq->answer = $request->post('answer');
-            $faq->status = $request->post('status');
+            $faq->question = $request->input('question');
+            $faq->answer = $request->input('answer');
+            $faq->status = $request->input('status');
             $faq->save();
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Update Visa FAQ',
-                'description' => 'Updated '. $request->post('question').' in Visa FAQ'
+                'description' => 'Updated '. $request->input('question').' in Visa FAQ'
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());

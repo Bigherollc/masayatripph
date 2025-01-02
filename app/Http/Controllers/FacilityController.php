@@ -25,8 +25,8 @@ class FacilityController extends Controller
     {
         try {
             $facility = new Facility([
-                'categoryId' => $request->post('categoryId'),
-                'facility' => $request->post('facility'),
+                'categoryId' => $request->input('categoryId'),
+                'facility' => $request->input('facility'),
             ]);
             
             $facility->save();
@@ -54,8 +54,8 @@ class FacilityController extends Controller
     {
         try {
             $facility = Facility::find($id);
-            $facility->categoryId = $request->post('categoryId');
-            $facility->facility = $request->post('facility');
+            $facility->categoryId = $request->input('categoryId');
+            $facility->facility = $request->input('facility');
             $facility->save();
 
             return response()->json(['message' => 'Facility Updated!'],200);

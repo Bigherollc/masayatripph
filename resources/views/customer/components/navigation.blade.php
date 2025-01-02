@@ -121,9 +121,12 @@
                                 </li>
                             @else
                                 <li class="submenu dropdown d-block d-xl-none">
-                                    <button class="custom-nav-item bg-transparent" data-bs-toggle="modal" data-bs-target="#registerModal">
+{{--                                    <button class="custom-nav-item bg-transparent" data-bs-toggle="modal" data-bs-target="#registerModal">--}}
+{{--                                        Sign up--}}
+{{--                                    </button>--}}
+                                    <a class="custom-nav-item bg-transparent" href="/register">
                                         Sign up
-                                    </button>
+                                    </a>
 
                                 </li>
                                 <li class="submenu dropdown d-block d-xl-none">
@@ -188,9 +191,12 @@
                             </a> --}}
                             <div class="d-flex align-items-center gap-3">
 
-                                <button class="custom-nav-item bg-transparent" data-bs-toggle="modal" data-bs-target="#registerModal">
+{{--                                <button class="custom-nav-item bg-transparent" data-bs-toggle="modal" data-bs-target="#registerModal">--}}
+{{--                                    Sign up--}}
+{{--                                </button>--}}
+                                <a class="custom-nav-item bg-transparent" href="/register">
                                     Sign up
-                                </button>
+                                </a>
                                 <button class="custom-nav-button bg-theme px-2 rounded" data-bs-toggle="modal" data-bs-target="#loginModal">
                                     Login
                                 </button>

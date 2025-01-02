@@ -16,7 +16,7 @@
         <link rel="stylesheet" type="text/css" href={{asset('css/cookiealert.css')}}>
 
         <!-- App js -->
-        <script src={{asset('js/app.js')}}></script>
+        @vite(['resources/js/app.js'])
 
         {{-- CUSTOM UI SETTINGS --}}
         @inject('vms', 'App\Services\VMSServices')
@@ -42,7 +42,7 @@
                 
             </style>
         @else
-            <link href={{asset('css/app.css')}} rel="stylesheet" type="text/css" />
+             @vite(['resources/sass/app.scss'])
             <style>
                 #navBar {
                     background-color:#03243b;

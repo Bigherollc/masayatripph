@@ -23,13 +23,13 @@ class MerchantCancellationPolicyController extends Controller
         try {
             $merchantCancellationPolicy = MerchantPolicy::updateOrCreate(
                 [
-                    'daysToCancel' => $request->post('daysToCancel'),
-                    'isWithCancellationFee' => $request->post('isWithCancellationFee'),
-                    'cancellationFee' => $request->post('cancellationFee'),
-                    'isRefundable' => $request->post('isRefundable'),
-                    'refund' => $request->post('refund'),
-                    'policy' => $request->post('policy'),
-                    'merchantId' => $request->post('merchantId')
+                    'daysToCancel' => $request->input('daysToCancel'),
+                    'isWithCancellationFee' => $request->input('isWithCancellationFee'),
+                    'cancellationFee' => $request->input('cancellationFee'),
+                    'isRefundable' => $request->input('isRefundable'),
+                    'refund' => $request->input('refund'),
+                    'policy' => $request->input('policy'),
+                    'merchantId' => $request->input('merchantId')
                 ],
             );
 

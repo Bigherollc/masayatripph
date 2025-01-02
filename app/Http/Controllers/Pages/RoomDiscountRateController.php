@@ -90,11 +90,11 @@ class RoomDiscountRateController extends Controller
                 ],
                 'json' => [
                     'hotelId' => $id,
-                    'discountName' => $request->post('name'),
-                    'description' => $request->post('description'),
-                    'rate' => $request->post('rate'),
-                    'validFrom' => $request->post('validFrom'),
-                    'validUntil' => $request->post('validUntil'),
+                    'discountName' => $request->input('name'),
+                    'description' => $request->input('description'),
+                    'rate' => $request->input('rate'),
+                    'validFrom' => $request->input('validFrom'),
+                    'validUntil' => $request->input('validUntil'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -151,7 +151,7 @@ class RoomDiscountRateController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $status = $request->post('status') == 'on' ? 1 : 0;
+            $status = $request->input('status') == 'on' ? 1 : 0;
 
             $response = $client->request('PUT', env('API_URL') . '/room/discount/update/'.$id,[
                 'headers' => [
@@ -160,11 +160,11 @@ class RoomDiscountRateController extends Controller
                 ],
                 'json' => [
                     'hotelId' => $id,
-                    'discountName' => $request->post('name'),
-                    'description' => $request->post('description'),
-                    'rate' => $request->post('rate'),
-                    'validFrom' => $request->post('validFrom'),
-                    'validUntil' => $request->post('validUntil'),
+                    'discountName' => $request->input('name'),
+                    'description' => $request->input('description'),
+                    'rate' => $request->input('rate'),
+                    'validFrom' => $request->input('validFrom'),
+                    'validUntil' => $request->input('validUntil'),
                     'status' => $status
                 ]
             ]);           

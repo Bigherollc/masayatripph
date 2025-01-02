@@ -73,14 +73,14 @@ class ProfileController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'city' => $request->post('city'),
-                    'country' => $request->post('country'),
-                    'mobileNumber' => $request->post('mobileNumber'),
-                    'birthday' => $request->post('birthday'),
-                    'email' => $request->post('email'),
-                    'passport' => $request->post('passport'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'city' => $request->input('city'),
+                    'country' => $request->input('country'),
+                    'mobileNumber' => $request->input('mobileNumber'),
+                    'birthday' => $request->input('birthday'),
+                    'email' => $request->input('email'),
+                    'passport' => $request->input('passport'),
                 ]
             ]);   
                    
@@ -110,9 +110,9 @@ class ProfileController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'oldPassword' => $request->post('oldPassword'),
-                    'password' => $request->post('newPassword'),
-                    'password_confirmation' => $request->post('confirmPassword'),
+                    'oldPassword' => $request->input('oldPassword'),
+                    'password' => $request->input('newPassword'),
+                    'password_confirmation' => $request->input('confirmPassword'),
                 ]
             ]);   
                    

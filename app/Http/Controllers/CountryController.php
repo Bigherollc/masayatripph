@@ -36,8 +36,8 @@ class CountryController extends Controller
         try {
             $count = [];
             $i = 0;
-            if($request->post('destinations') && is_array($request->post('destinations'))){
-                foreach($request->post('destinations') as $destination){
+            if($request->input('destinations') && is_array($request->input('destinations'))){
+                foreach($request->input('destinations') as $destination){
                     $count[$i]['destination'] = $destination;
                     $count[$i]['hotel'] = Hotel::where('country', $destination)->where('status', 1)->where('contractExpiration', '>', date('Y-m-d'))->get()->count();
                     $count[$i]['tours'] = Voucher::with('travelPackage')->where('country', $destination)->where('status', 1)->where('validUntil', '>', date('Y-m-d'))->get()->count();
@@ -59,7 +59,7 @@ class CountryController extends Controller
     public function getDestinationDetails(Request $request)
     {
         try {
-                $destination= $request->post('destination');
+                $destination= $request->input('destination');
                 // $hotels = [];
                 $hotels = Hotel::whereHas('room.ratePlan')->whereHas('room', function ($q){
                             $q->where('date', '>=', date('Y-m-d'))

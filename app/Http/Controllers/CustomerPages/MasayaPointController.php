@@ -41,8 +41,8 @@ class MasayaPointController extends Controller
             return view('customer.masayaPoints.index', [
                 'value' => $masayaPoint['current'],
                 'masayaPoints' => $profile['profile']['masaya_points'],
-                'tid' => !empty($request->post('tid')) ? $request->post('tid') : 0,
-                'type' => !empty($request->post('type')) ? $request->post('type') : 0,
+                'tid' => !empty($request->input('tid')) ? $request->input('tid') : 0,
+                'type' => !empty($request->input('type')) ? $request->input('type') : 0,
                 'epicPointValue' => $this->epicPointValue
             ]);
 
@@ -83,9 +83,9 @@ class MasayaPointController extends Controller
                 'value' => $value,
                 'totalMasayaPoints' => $masayaPoints,
                 'masayaPoint' => $masayaPoint['current'],
-                'tid' => $request->post('tid'),
-                'type' => $request->post('type'),
-                'mop' => $request->post('mop'),
+                'tid' => $request->input('tid'),
+                'type' => $request->input('type'),
+                'mop' => $request->input('mop'),
                 'epicPointValue' => $this->epicPointValue
             ]);
 
@@ -120,7 +120,7 @@ class MasayaPointController extends Controller
             ]);
             $masayaPoint = json_decode($response->getBody()->getContents(),true);
 
-            $points = $request->post('masayaPoints');
+            $points = $request->input('masayaPoints');
             $amountPaid = $masayaPoint['current'] * $points;
             $currency = 'PHP';
             $paymentReferenceNo = Str::random(20);
@@ -136,8 +136,8 @@ class MasayaPointController extends Controller
             ];
           
             $transactionDetails = [
-                'successRedirectUrl' => env('APP_URL')."/masayaPoints/payment/paymaya/success/?refNo=".$paymentReferenceNo."&quantity=".$points."&unit=".$masayaPoint['current']."&tid=".$request->post('tid').'&type='.$request->post('type'),
-                'failureRedirectUrl' => env('APP_URL')."/masayaPoints/checkout/".$points."?tid=".$request->post('tid').'&type='.$request->post('type'),
+                'successRedirectUrl' => env('APP_URL')."/masayaPoints/payment/paymaya/success/?refNo=".$paymentReferenceNo."&quantity=".$points."&unit=".$masayaPoint['current']."&tid=".$request->input('tid').'&type='.$request->input('type'),
+                'failureRedirectUrl' => env('APP_URL')."/masayaPoints/checkout/".$points."?tid=".$request->input('tid').'&type='.$request->input('type'),
                 'items' => $item,
                 'transaction' => [],
                 'amountPaid' => $amountPaid,
@@ -169,7 +169,7 @@ class MasayaPointController extends Controller
         {
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('POST', env('API_URL') . '/paymaya/success/' . $request->post('refNo'),[
+            $response = $client->request('POST', env('API_URL') . '/paymaya/success/' . $request->input('refNo'),[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
@@ -184,9 +184,9 @@ class MasayaPointController extends Controller
                 ],
                 'json'=> [
                     'userId' => Auth::id(),
-                    'paymentReferenceNo' => $request->post('refNo'),
-                    'masayaPoints' =>  $request->post('quantity'),
-                    'unitPrice' => $request->post('unit'),
+                    'paymentReferenceNo' => $request->input('refNo'),
+                    'masayaPoints' =>  $request->input('quantity'),
+                    'unitPrice' => $request->input('unit'),
                     'totalPrice' => $paymaya[0]['amount'],
                     'paymentStatus' => 1,
                 ]
@@ -200,14 +200,14 @@ class MasayaPointController extends Controller
                 ],
             ]);
 
-            if($request->post('tid') == 0){
+            if($request->input('tid') == 0){
                 return redirect('/profile#containerMasayaPoints');
             }
-            else if($request->post('type') == 'hotel'){
-                return redirect('/payment/'.$request->post('tid'));
+            else if($request->input('type') == 'hotel'){
+                return redirect('/payment/'.$request->input('tid'));
             }
-            else if($request->post('type') == 'tour'){
-                return redirect('/tourPayment/'.$request->post('tid'));
+            else if($request->input('type') == 'tour'){
+                return redirect('/tourPayment/'.$request->input('tid'));
             }
 
         } catch (ClientException $e) { 
@@ -221,7 +221,7 @@ class MasayaPointController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $unit = $this->epicPointValue;
-            $totalPrice = $request->post('masayaPoints') * $unit;
+            $totalPrice = $request->input('masayaPoints') * $unit;
 
             $response = $client->request('POST', env('MASAYA_POINT_API_URL') . '/transaction/unpaid' ,[
                 'headers' => [
@@ -230,7 +230,7 @@ class MasayaPointController extends Controller
                 ],
                 'json'=> [
                     'userId' => Auth::id(),
-                    'masayaPoints' =>  $request->post('masayaPoints'), //will be converted in api 
+                    'masayaPoints' =>  $request->input('masayaPoints'), //will be converted in api 
                     'unitPrice' => $unit,
                     'totalPrice' => $totalPrice,
                 ]
@@ -239,9 +239,9 @@ class MasayaPointController extends Controller
 
             return view('customer.masayaPoints.epicPoints', [
                 'tid' => $tid,
-                'masayaPoints' => $request->post('masayaPoints'),
+                'masayaPoints' => $request->input('masayaPoints'),
                 'transaction' => $response['transaction'],
-                'type' => $request->post('type')
+                'type' => $request->input('type')
             ]);
 
         } catch (ClientException $e) { 
@@ -285,8 +285,8 @@ class MasayaPointController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json'=> [
-                    'memberId' => $request->post('memberId'),
-                    'pin' => $request->post('pin'),
+                    'memberId' => $request->input('memberId'),
+                    'pin' => $request->input('pin'),
                     'price' => $transaction['transaction']['totalPrice']
                 ]
             ]);
@@ -304,7 +304,7 @@ class MasayaPointController extends Controller
             }
             else {
 
-               return redirect('/masayaPoints/payment/epicPoints/otp/'.$tid.'/'.$mtid.'?refId='.$data['response']['refId'].'&digits='.$data['response']['last4Digits'].'&memId='.Crypt::encryptString($request->post('memberId')).'&type='.$request->post('type'));
+               return redirect('/masayaPoints/payment/epicPoints/otp/'.$tid.'/'.$mtid.'?refId='.$data['response']['refId'].'&digits='.$data['response']['last4Digits'].'&memId='.Crypt::encryptString($request->input('memberId')).'&type='.$request->input('type'));
             }
 
         } catch (ClientException $e) {
@@ -316,16 +316,16 @@ class MasayaPointController extends Controller
     {
         try {
             $data = [
-                'refId' => $request->post('refId'),
-                'digits' => $request->post('digits'),
-                'memId' => $request->post('memId'), // encrypted
+                'refId' => $request->input('refId'),
+                'digits' => $request->input('digits'),
+                'memId' => $request->input('memId'), // encrypted
             ];
 
             return view('customer.masayaPoints.epicOtp', [
                 'data' => $data,
                 'tid' => $tid,
                 'mtid' => $mtid,
-                'type' => $request->post('type')
+                'type' => $request->input('type')
             ]);
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
@@ -355,11 +355,11 @@ class MasayaPointController extends Controller
                 'Authorization' => 'Bearer ' . $token,
             ],
             'json'=> [
-                'memberId' => Crypt::decryptString($request->post('memberId')),
-                'otp' => $request->post('otp'),
+                'memberId' => Crypt::decryptString($request->input('memberId')),
+                'otp' => $request->input('otp'),
                 'price' => $transaction['transaction']['totalPrice'],
                 'paymentReferenceNo' => $paymentReferenceNo,
-                'refId' => $request->post('refId')
+                'refId' => $request->input('refId')
             ]
             ]);
             
@@ -393,14 +393,14 @@ class MasayaPointController extends Controller
                     ],
                 ]);
     
-                if($request->post('tid') == 0 && $request->post('type') == 0){
+                if($request->input('tid') == 0 && $request->input('type') == 0){
                     return redirect('/profile#containerMasayaPoints');
                 }
-                else if($request->post('type') == 'hotel'){
-                    return redirect('/payment/'.$request->post('tid'));
+                else if($request->input('type') == 'hotel'){
+                    return redirect('/payment/'.$request->input('tid'));
                 }
-                else if($request->post('type') == 'tour'){
-                    return redirect('/tourPayment/'.$request->post('tid'));
+                else if($request->input('type') == 'tour'){
+                    return redirect('/tourPayment/'.$request->input('tid'));
                 }
             }
 

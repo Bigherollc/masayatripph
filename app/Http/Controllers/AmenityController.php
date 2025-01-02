@@ -26,8 +26,8 @@ class AmenityController extends Controller
     {
         try {
             $amenity = new Amenity([
-                'icon' => $request->post('icon'),
-                'amenity' => $request->post('amenity'),
+                'icon' => $request->input('icon'),
+                'amenity' => $request->input('amenity'),
             ]);
             
             $amenity->save();
@@ -35,7 +35,7 @@ class AmenityController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add Amenity",
-                'description' => "Added " . $request->post('amenity') . "  in Amenities",
+                'description' => "Added " . $request->input('amenity') . "  in Amenities",
             ]);
 
             return response()->json(['message' => 'Amenity Created!', 'amenity' => $amenity],200);
@@ -61,14 +61,14 @@ class AmenityController extends Controller
     {
         try {
             $amenity = Amenity::find($id);
-            $amenity->icon = $request->post('icon');
-            $amenity->amenity = $request->post('amenity');
+            $amenity->icon = $request->input('icon');
+            $amenity->amenity = $request->input('amenity');
             $amenity->save();
 
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Update Amenity",
-                'description' => "Updated " . $request->post('amenity') . "  in Amenities",
+                'description' => "Updated " . $request->input('amenity') . "  in Amenities",
             ]);
 
             return response()->json(['message' => 'Amenity Updated!'],200);

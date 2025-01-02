@@ -91,7 +91,7 @@ class TransactionDiningDetailsController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'diningId' => $request->post('diningId'),
+                    'diningId' => $request->input('diningId'),
                 ]
             ]);
             $voucherNo = json_decode($response->getBody()->getContents(),true);
@@ -104,13 +104,13 @@ class TransactionDiningDetailsController extends Controller
                 'json' => [
                     'voucherNo' => str_replace('"','',$voucherNo),
                     'transactionNumber' => str_replace('"','',$transactionNo),
-                    'userId' => $request->post('userId'),
-                    'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-                    'transactionStatusId' => $request->post('transactionStatusId'),
-                    'consumedAt' => $request->post('consumedAt'),
-                    'roomId' => $request->post('roomId'),
-                    'quantity' => $request->post('quantity'),
-                    'diningId' => $request->post('diningId'),
+                    'userId' => $request->input('userId'),
+                    'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+                    'transactionStatusId' => $request->input('transactionStatusId'),
+                    'consumedAt' => $request->input('consumedAt'),
+                    'roomId' => $request->input('roomId'),
+                    'quantity' => $request->input('quantity'),
+                    'diningId' => $request->input('diningId'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -194,7 +194,7 @@ class TransactionDiningDetailsController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'diningId' => $request->post('diningId'),
+                    'diningId' => $request->input('diningId'),
                 ]
             ]);
             $voucherNo = json_decode($response->getBody()->getContents(),true);
@@ -215,13 +215,13 @@ class TransactionDiningDetailsController extends Controller
                 'json' => [
                     'voucherNo' => str_replace('"','',$voucherNo),
                     'transactionNumber' => str_replace('"','',$transactionNo),
-                    'userId' => $request->post('userId'),
-                    'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-                    'transactionStatusId' => $request->post('transactionStatusId'),
-                    'consumedAt' => $request->post('consumedAt'),
-                    'roomId' => $request->post('roomId'),
-                    'quantity' => $request->post('quantity'),
-                    'diningId' => $request->post('diningId'),
+                    'userId' => $request->input('userId'),
+                    'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+                    'transactionStatusId' => $request->input('transactionStatusId'),
+                    'consumedAt' => $request->input('consumedAt'),
+                    'roomId' => $request->input('roomId'),
+                    'quantity' => $request->input('quantity'),
+                    'diningId' => $request->input('diningId'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);

@@ -33,9 +33,9 @@ class ActionHistoryController extends Controller
     {
         try {
             $history = new ActionHistory([
-                'userId' => $request->post('userId'),
-                'action' => $request->post('action'),
-                'description' =>$request->post('description'),
+                'userId' => $request->input('userId'),
+                'action' => $request->input('action'),
+                'description' =>$request->input('description'),
             ]);
             
             $history->save();

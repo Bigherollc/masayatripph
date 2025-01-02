@@ -18,13 +18,13 @@ class RoomController extends Controller
     public function fetchAllHotelRoom(Request $request, $id)
     {
         try {
-            $rooms = Room::with('discountRate')->where('date', '>=', date('Y-m-d', strtotime($request->post('startDate'))))
-                        ->where('date','<=', date('Y-m-d', strtotime($request->post('endDate'))))
+            $rooms = Room::with('discountRate')->where('date', '>=', date('Y-m-d', strtotime($request->input('startDate'))))
+                        ->where('date','<=', date('Y-m-d', strtotime($request->input('endDate'))))
                         ->where('hotelId', $id);
 
-            if($request->post('ratePlanId') > 0)
+            if($request->input('ratePlanId') > 0)
             {
-                $rooms = $rooms->with('ratePlan')->whereHas('ratePlan')->where('ratePlanId', $request->post('ratePlanId'));
+                $rooms = $rooms->with('ratePlan')->whereHas('ratePlan')->where('ratePlanId', $request->input('ratePlanId'));
             }
             else
             {
@@ -36,7 +36,7 @@ class RoomController extends Controller
             }
 
             $rooms = $rooms->get();
-            // $ratePlanId = $request->post('ratePlanId') > 0 ? $request->post('ratePlanId') : $hotelDefaultRatePlan->id;
+            // $ratePlanId = $request->input('ratePlanId') > 0 ? $request->input('ratePlanId') : $hotelDefaultRatePlan->id;
             
             return response()->json(['message' => 'success', 'rooms' => $rooms],200);
         }
@@ -105,18 +105,18 @@ class RoomController extends Controller
         try {
             DB::beginTransaction();
             $discountRate = null;
-            if($request->post('discountRateId') > 0)
+            if($request->input('discountRateId') > 0)
             {
-                $discountRate = RoomDiscountRate::find($request->post('discountRateId'));
+                $discountRate = RoomDiscountRate::find($request->input('discountRateId'));
             }
 
-            foreach($request->post('roomTypes') as $roomType)
+            foreach($request->input('roomTypes') as $roomType)
             {
-                for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400)) 
+                for ($currentDate = strtotime($request->input('startDate')); $currentDate <= strtotime($request->input('endDate')); $currentDate += (86400)) 
                 {
                     
                     $date = date('Y-m-d', $currentDate);
-                    if(in_array(date('D', strtotime($date)), $request->post('enabledDays')) == 1)
+                    if(in_array(date('D', strtotime($date)), $request->input('enabledDays')) == 1)
                     {
                         
                         $discountRateId = null;
@@ -199,15 +199,15 @@ class RoomController extends Controller
     public function storeRoomAvailability(Request $request)
     {
         try {
-            foreach($request->post('roomTypes') as $roomType)
+            foreach($request->input('roomTypes') as $roomType)
             {
-                for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400)) 
+                for ($currentDate = strtotime($request->input('startDate')); $currentDate <= strtotime($request->input('endDate')); $currentDate += (86400)) 
                 {
                     $date = date('Y-m-d', $currentDate);
                     $room = Room::where('roomTypeId', $roomType['roomTypeId'])
                             ->where('date', $date)
                             // ->where('sellingPrice', '>', 0)
-                            // ->where('ratePlanId', $request->post('ratePlanId'))
+                            // ->where('ratePlanId', $request->input('ratePlanId'))
                             ->update(['availability' => $roomType['availability']]);
                     // if ($room != null)
                     // {
@@ -248,7 +248,7 @@ class RoomController extends Controller
     {
         try {
 
-            foreach($request->post('rooms') as $room)
+            foreach($request->input('rooms') as $room)
             {
                 $roomAvailability = Room::where('roomTypeId', $room['roomTypeId'])
                                 ->where('date', $room['date'])
@@ -266,7 +266,7 @@ class RoomController extends Controller
                             'roomTypeId' => $room['roomTypeId'],
                             'sellingPrice' => $room['sellingPrice'],
                             'date' => $room['date'],
-                            'hotelId' => $request->post('hotelId'),
+                            'hotelId' => $request->input('hotelId'),
                             'ratePlanId' => $room['ratePlanId'],
                             'availability' => $roomAvailability != null ? $roomAvailability->availability : null,
                         ]
@@ -295,7 +295,7 @@ class RoomController extends Controller
     {
         try {
             $ctr = 0;
-            foreach($request->post('rooms') as $room)
+            foreach($request->input('rooms') as $room)
             {
                 Room::where('roomTypeId', $room['roomTypeId'])
                     ->where('date', $room['date'])
@@ -305,14 +305,14 @@ class RoomController extends Controller
                 //     [
                 //         'roomTypeId' => $room['roomTypeId'],
                 //         'date' => $room['date'],
-                //         // 'ratePlanId' => $request->post('ratePlanId')
+                //         // 'ratePlanId' => $request->input('ratePlanId')
                 //     ],
                 //     [
                 //         'roomTypeId' => $room['roomTypeId'],
                 //         'availability' => $room['availability'],
                 //         'date' => $room['date'],
-                //         'hotelId' => $request->post('hotelId'),
-                //         'ratePlanId' => $request->post('ratePlanId')
+                //         'hotelId' => $request->input('hotelId'),
+                //         'ratePlanId' => $request->input('ratePlanId')
                 //     ]
                 // );
                 $roomDetails = Room::find($room['roomTypeId']);
@@ -340,7 +340,7 @@ class RoomController extends Controller
         try {
 
             $ctr = 0;
-            foreach($request->post('rooms') as $room)
+            foreach($request->input('rooms') as $room)
             {
                 Room::where('roomTypeId', $room['roomTypeId'])->where('date', $room['date'])
                         ->update([
@@ -354,7 +354,7 @@ class RoomController extends Controller
                             ]);
                 }
                 
-                // $roomDetails = Room::where('roomTypeId', $room['roomTypeId'])->where('date', $room['date'])->where('ratePlanId', $request->post('ratePlanId'))->first();
+                // $roomDetails = Room::where('roomTypeId', $room['roomTypeId'])->where('date', $room['date'])->where('ratePlanId', $request->input('ratePlanId'))->first();
                 // $roomDetails->status = $room['status'];
                 // if($room['status'] == 0)
                 // {
@@ -376,7 +376,7 @@ class RoomController extends Controller
             }
             
 
-            return response()->json(['message' => 'Room Close Out Dates Updated!', 'ctr'=> $request->post('ratePlanId')],200);
+            return response()->json(['message' => 'Room Close Out Dates Updated!', 'ctr'=> $request->input('ratePlanId')],200);
         }
         catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -571,8 +571,8 @@ class RoomController extends Controller
     {
         try {
             // $rooms = Room::with(['hotel', 'roomType'])->where('hotelId', $id)->get();
-            // $rooms = Room::where('date', '>=', date('Y-m-d', strtotime($request->post('startDate'))))
-            //         ->where('date','<=', date('Y-m-d', strtotime($request->post('endDate'))))
+            // $rooms = Room::where('date', '>=', date('Y-m-d', strtotime($request->input('startDate'))))
+            //         ->where('date','<=', date('Y-m-d', strtotime($request->input('endDate'))))
             //         ->where('hotelId', $id)
             //         ->where('status', 1)
             //         ->where('availability', '>', 0)
@@ -580,8 +580,8 @@ class RoomController extends Controller
             //         ->limit(10)
             //         // ->groupBy('roomTypeId')
             //         ->get();
-            $startDate = date('Y-m-d', strtotime($request->post('startDate')));
-            $endDate = date('Y-m-d', strtotime($request->post('endDate')));
+            $startDate = date('Y-m-d', strtotime($request->input('startDate')));
+            $endDate = date('Y-m-d', strtotime($request->input('endDate')));
             $roomType = RoomType::where('hotelId', $id)->where('status', 1)->with('room', function($query) use ($startDate){
                                     $query->where('date', '>=', $startDate)
                                     ->where('status', 1)
@@ -603,15 +603,15 @@ class RoomController extends Controller
     public function storeRoomMasayaPoints(Request $request)
     {
         try {
-            foreach($request->post('roomTypes') as $roomType)
+            foreach($request->input('roomTypes') as $roomType)
             {
-                for ($currentDate = strtotime($request->post('startDate')); $currentDate <= strtotime($request->post('endDate')); $currentDate += (86400)) 
+                for ($currentDate = strtotime($request->input('startDate')); $currentDate <= strtotime($request->input('endDate')); $currentDate += (86400)) 
                 {
                     $date = date('Y-m-d', $currentDate);
                     $room = Room::where('roomTypeId', $roomType['roomTypeId'])
                             ->where('date', $date)
                             ->where('sellingPrice', '>', 0)
-                            ->where('ratePlanId', $request->post('ratePlanId'))
+                            ->where('ratePlanId', $request->input('ratePlanId'))
                             ->first();
 
                     if ($room != null)
@@ -642,20 +642,20 @@ class RoomController extends Controller
         try {
 
             $ctr = 0;
-            foreach($request->post('rooms') as $room)
+            foreach($request->input('rooms') as $room)
             {
                 Room::updateOrCreate(
                     [
                         'roomTypeId' => $room['roomTypeId'],
                         'date' => $room['date'],
-                        'ratePlanId' => $request->post('ratePlanId')
+                        'ratePlanId' => $request->input('ratePlanId')
                     ],
                     [
                         'roomTypeId' => $room['roomTypeId'],
                         'masayaPoints' => $room['masayaPoints'],
                         'date' => $room['date'],
-                        'hotelId' => $request->post('hotelId'),
-                        'ratePlanId' => $request->post('ratePlanId')
+                        'hotelId' => $request->input('hotelId'),
+                        'ratePlanId' => $request->input('ratePlanId')
                     ]
                 );
 

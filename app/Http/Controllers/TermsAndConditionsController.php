@@ -26,12 +26,12 @@ class TermsAndConditionsController extends Controller
     {
         try {
             DB::beginTransaction();
-            $termsAndConditions = TermsAndConditions::where('hotelId', $request->post('hotelId'))->first();
+            $termsAndConditions = TermsAndConditions::where('hotelId', $request->input('hotelId'))->first();
             if($termsAndConditions != null)
             {
-                $termsAndConditions->hotelId = $request->post('hotelId');
-                $termsAndConditions->title = $request->post('title');
-                $termsAndConditions->termsAndConditions = $request->post('termsAndConditions');
+                $termsAndConditions->hotelId = $request->input('hotelId');
+                $termsAndConditions->title = $request->input('title');
+                $termsAndConditions->termsAndConditions = $request->input('termsAndConditions');
                 $termsAndConditions->status = 1;
                 $termsAndConditions->save();
 
@@ -45,9 +45,9 @@ class TermsAndConditionsController extends Controller
             else
             {
                 TermsAndConditions::create([
-                    'hotelId' => $request->post('hotelId'),
-                    'title' => $request->post('title'),
-                    'termsAndConditions' => $request->post('termsAndConditions'),
+                    'hotelId' => $request->input('hotelId'),
+                    'title' => $request->input('title'),
+                    'termsAndConditions' => $request->input('termsAndConditions'),
                     'status' => 1
                 ]);
 

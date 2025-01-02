@@ -11,7 +11,7 @@ class InvoiceController extends Controller
     {
         try {
             $invoice = new Invoice([
-                'referenceNo' => $request->post('referenceNo')
+                'referenceNo' => $request->input('referenceNo')
             ]);
             $invoice->save();
             

@@ -44,7 +44,7 @@ class DestinationController extends Controller
                 'Authorization' => 'No Auth',
             ],
             'json' => [
-                'destination' => $request->post('destination'),
+                'destination' => $request->input('destination'),
             ]
         ]);
         $destinationDetail = json_decode($response->getBody()->getContents(), true);

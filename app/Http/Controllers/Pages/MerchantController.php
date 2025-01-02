@@ -65,11 +65,11 @@ class MerchantController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'merchantName' => $request->post('merchantName'),
-                    'merchantTypeId' => $request->post('merchantTypeId'),
-                    'contactNo' => $request->post('contactNo'),
-                    'email' => $request->post('email'),
-                    'termsAndConditions' => $request->post('merchant-trixFields')['termsAndConditions'],
+                    'merchantName' => $request->input('merchantName'),
+                    'merchantTypeId' => $request->input('merchantTypeId'),
+                    'contactNo' => $request->input('contactNo'),
+                    'email' => $request->input('email'),
+                    'termsAndConditions' => $request->input('merchant-trixFields')['termsAndConditions'],
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -127,11 +127,11 @@ class MerchantController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'merchantName' => $request->post('merchantName'),
-                    'merchantTypeId' => $request->post('merchantTypeId'),
-                    'contactNo' => $request->post('contactNo'),
-                    'email' => $request->post('email'),
-                    'termsAndConditions' => $request->post('merchant-trixFields')['termsAndConditions'],
+                    'merchantName' => $request->input('merchantName'),
+                    'merchantTypeId' => $request->input('merchantTypeId'),
+                    'contactNo' => $request->input('contactNo'),
+                    'email' => $request->input('email'),
+                    'termsAndConditions' => $request->input('merchant-trixFields')['termsAndConditions'],
                 ]
             ]);
 

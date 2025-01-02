@@ -47,7 +47,7 @@ class VoucherClaimStatusController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'claimStatus' => $request->post('claimStatus'),
+                    'claimStatus' => $request->input('claimStatus'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);
@@ -73,8 +73,8 @@ class VoucherClaimStatusController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'id' => $request->post('id'),
-                    'claimStatus' => $request->post('claimStatus'),
+                    'id' => $request->input('id'),
+                    'claimStatus' => $request->input('claimStatus'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);

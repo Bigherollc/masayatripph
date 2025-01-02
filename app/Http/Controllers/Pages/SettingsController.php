@@ -84,7 +84,7 @@ class SettingsController extends Controller
             $backgroundColor= "";
             $logoPath = "";
 
-            if($request->post('background') == "Image") {
+            if($request->input('background') == "Image") {
                 if($request->hasFile('backgroundImage'))
                 {
                     $validator = Validator::make($request->all(), [
@@ -103,8 +103,8 @@ class SettingsController extends Controller
                 }
             }
 
-            if($request->post('background') == "Color") {
-                $backgroundColor = $request->post('backgroundColor');
+            if($request->input('background') == "Color") {
+                $backgroundColor = $request->input('backgroundColor');
             }
 
             if($request->hasFile('logo'))
@@ -155,14 +155,14 @@ class SettingsController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'hotelId' => $request->post('hotel'),
-                    'navBarColor' => $request->post('navBarColor'),
-                    'tabColor' => $request->post('tabColor'),
+                    'hotelId' => $request->input('hotel'),
+                    'navBarColor' => $request->input('navBarColor'),
+                    'tabColor' => $request->input('tabColor'),
                     'backgroundColor' => $backgroundColor,
                     'backgroundImage' => $backgroundImagePath,
                     'logo' => $logoPath,
                     'banner' => $bannerPath,
-                    'fontStyle' => $request->post('fontStyle'),
+                    'fontStyle' => $request->input('fontStyle'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -269,11 +269,11 @@ class SettingsController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             // initial value of images
-            $backgroundImagePath = $request->post('savedBackgroundImage');
-            $logoPath = $request->post('savedLogo');
-            $bannerPath = [$request->post('savedBanner0'),$request->post('savedBanner1'),$request->post('savedBanner2')];
+            $backgroundImagePath = $request->input('savedBackgroundImage');
+            $logoPath = $request->input('savedLogo');
+            $bannerPath = [$request->input('savedBanner0'),$request->input('savedBanner1'),$request->input('savedBanner2')];
 
-            if($request->post('background') == "Image") {
+            if($request->input('background') == "Image") {
                 if($request->hasFile('backgroundImage'))
                 {
                     // Custom validation for file to upload
@@ -293,8 +293,8 @@ class SettingsController extends Controller
                 }
             }
 
-            if($request->post('background') == "Color") {
-                $backgroundColor = $request->post('backgroundColor');
+            if($request->input('background') == "Color") {
+                $backgroundColor = $request->input('backgroundColor');
             }
 
             if($request->hasFile('logo'))
@@ -345,16 +345,16 @@ class SettingsController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'id' => $request->post('id'),
-                    'hotelId' => $request->post('hotel'),
-                    'navBarColor' => $request->post('navBarColor'),
-                    'tabColor' => $request->post('tabColor'),
-                    'background' => $request->post('background'),
-                    'backgroundColor' => $request->post('backgroundColor'),
+                    'id' => $request->input('id'),
+                    'hotelId' => $request->input('hotel'),
+                    'navBarColor' => $request->input('navBarColor'),
+                    'tabColor' => $request->input('tabColor'),
+                    'background' => $request->input('background'),
+                    'backgroundColor' => $request->input('backgroundColor'),
                     'backgroundImage' => $backgroundImagePath,
                     'logo' => $logoPath,
                     'banner' => $bannerPath,
-                    'fontStyle' => $request->post('fontStyle'),
+                    'fontStyle' => $request->input('fontStyle'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -449,7 +449,7 @@ class SettingsController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id)
             {
                 $response = $client->request('PUT', env('API_URL') . '/settings/deactivate/' . $id ,[

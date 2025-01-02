@@ -44,14 +44,14 @@ class TravelPackageController extends Controller
         try {
             $travelPackages = TravelPackage::with('voucher')->with('merchant');
 
-            if ($request->post('tourCategory') != null) {
-                $travelPackages = $travelPackages->where('tourCategory', $request->post('tourCategory'));
+            if ($request->input('tourCategory') != null) {
+                $travelPackages = $travelPackages->where('tourCategory', $request->input('tourCategory'));
             }
-            if ($request->post('tourSubCategory') != null) {
-                $travelPackages = $travelPackages->where('tourSubCategory', $request->post('tourSubCategory'));
+            if ($request->input('tourSubCategory') != null) {
+                $travelPackages = $travelPackages->where('tourSubCategory', $request->input('tourSubCategory'));
             }
-            if ($request->post('touristCategory') != null) {
-                $travelPackages = $travelPackages->where('touristCategory', $request->post('touristCategory'));
+            if ($request->input('touristCategory') != null) {
+                $travelPackages = $travelPackages->where('touristCategory', $request->input('touristCategory'));
             }
 
             $travelPackages = $travelPackages->get();
@@ -65,11 +65,12 @@ class TravelPackageController extends Controller
     public function getActiveTravelPackages(Request $request)
     {
         try {
-            $location = $request->post('location');
-            $inclusions = $request->post('inclusions');
-            $touristType = $request->post('touristType');
-            $filter = $request->post('filter');
-            $desiredDate = date('Y-m-d', strtotime($request->post('desiredDate')));
+
+            $location = $request->location;
+            $inclusions = $request->inclusions;
+            $touristType = $request->touristType;
+            $filter = $request->filter;
+            $desiredDate =  $request->has('desiredDate') ? date('Y-m-d',strtotime($request->desiredDate)) : date('Y-m-d');
 
             $query = TravelPackage::with('merchant')
                 ->with('voucher', function ($query) {
@@ -110,8 +111,8 @@ class TravelPackageController extends Controller
                 }
             }
 
-            if ($request->post('sortBy') != null) {
-                $sort = explode('|', $request->post('sortBy'));
+            if ($request->input('sortBy') != null) {
+                $sort = explode('|', $request->input('sortBy'));
                 if ($sort[1] == 'asc') {
                     // $travelPackages = $travelPackages->sortBy('voucher.price');
                     $query = $query->join('vouchers', 'travelPackages.voucherId', 'vouchers.id')->selectRaw('travelPackages.*')->orderBy('vouchers.price');
@@ -174,17 +175,17 @@ class TravelPackageController extends Controller
             DB::beginTransaction();
             // Voucher
             $this->voucherRequest->request->add([
-                'voucherName' => $request->post('voucherName'),
+                'voucherName' => $request->input('voucherName'),
                 'categoryId' => VoucherCategory::tours(),
-                'quantity' => $request->post('quantity'),
-                'city' => $request->post('city'),
-                'country' => $request->post('country'),
-                'validFrom' => $request->post('validFrom'),
-                'validUntil' => $request->post('validUntil'),
-                'noOfPax' => $request->post('noOfPax'),
-                'price' => $request->post('price'),
-                'masayaPoints' => $request->post('masayaPoints'),
-                'description' => $request->post('description'),
+                'quantity' => $request->input('quantity'),
+                'city' => $request->input('city'),
+                'country' => $request->input('country'),
+                'validFrom' => $request->input('validFrom'),
+                'validUntil' => $request->input('validUntil'),
+                'noOfPax' => $request->input('noOfPax'),
+                'price' => $request->input('price'),
+                'masayaPoints' => $request->input('masayaPoints'),
+                'description' => $request->input('description'),
             ]);
             $voucher = $this->voucherController->store($this->voucherRequest);
             $voucher = json_decode($voucher->getContent());
@@ -195,24 +196,24 @@ class TravelPackageController extends Controller
             // Travel Package
             $travelPackage = new TravelPackage([
                 'voucherId' => $voucher->id,
-                'merchantId' => $request->post('merchantId'),
-                'touristCategory' => $request->post('touristCategory'),
-                'tourCategory' => $request->post('tourCategory'),
-                'tourSubCategory' => $request->post('tourSubCategory'),
-                'accommodation' => $request->post('accommodation'),
-                'transportation' => $request->post('transportation'),
-                'itinerary' => $request->post('itinerary'),
-                'latitude' => $request->post('latitude'),
-                'longitude' => $request->post('longitude'),
+                'merchantId' => $request->input('merchantId'),
+                'touristCategory' => $request->input('touristCategory'),
+                'tourCategory' => $request->input('tourCategory'),
+                'tourSubCategory' => $request->input('tourSubCategory'),
+                'accommodation' => $request->input('accommodation'),
+                'transportation' => $request->input('transportation'),
+                'itinerary' => $request->input('itinerary'),
+                'latitude' => $request->input('latitude'),
+                'longitude' => $request->input('longitude'),
             ]);
 
             $travelPackage->save();
 
             // Voucher Image
             $this->voucherImageRequest->request->add([
-                'imagePath' => $request->post('imagePath'),
+                'imagePath' => $request->input('imagePath'),
                 'voucherId' => $voucher->id,
-                'primaryImageIndex' => $request->post('primaryImageIndex')
+                'primaryImageIndex' => $request->input('primaryImageIndex')
             ]);
             $voucherImage = $this->voucherImageController->storeVoucherImage($this->voucherImageRequest);
             $voucherImage = json_decode($voucherImage->getContent());
@@ -221,13 +222,13 @@ class TravelPackageController extends Controller
             }
 
             // Voucher Inclusion
-            if (!empty($request->post('inclusions'))) {
-                for ($x = 0; $x < count($request->post('inclusions')); $x++) {
+            if (!empty($request->input('inclusions'))) {
+                for ($x = 0; $x < count($request->input('inclusions')); $x++) {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->post('inclusions')[$x]);
+                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->input('inclusions')[$x]);
                     $voucherPackageInclusion = json_decode($voucherPackageInclusion->getContent());
                     if ($voucherPackageInclusion->message == 'Error') {
                         return $voucherPackageInclusion;
@@ -236,13 +237,13 @@ class TravelPackageController extends Controller
             }
 
             // Voucher Exclusion
-            if (!empty($request->post('exclusions'))) {
-                for ($x = 0; $x < count($request->post('exclusions')); $x++) {
+            if (!empty($request->input('exclusions'))) {
+                for ($x = 0; $x < count($request->input('exclusions')); $x++) {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->post('exclusions')[$x]);
+                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->input('exclusions')[$x]);
                     $voucherPackageExclusion = json_decode($voucherPackageExclusion->getContent());
                     if ($voucherPackageExclusion->message == 'Error') {
                         return $voucherPackageExclusion;
@@ -253,7 +254,7 @@ class TravelPackageController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(),
                 'action' => "Add Travel Package",
-                'description' => "Added " . $request->post('packageName') . " in Travel Package",
+                'description' => "Added " . $request->input('packageName') . " in Travel Package",
             ]);
             DB::commit();
             return response()->json(['message' => 'Travel Package Created!', 'id' => $travelPackage->id], 200);
@@ -288,17 +289,17 @@ class TravelPackageController extends Controller
             $travelPackage = TravelPackage::find($id);
             // Voucher
             $this->voucherRequest->request->add([
-                'voucherName' => $request->post('voucherName'),
+                'voucherName' => $request->input('voucherName'),
                 'categoryId' => VoucherCategory::tours(),
-                'quantity' => $request->post('quantity'),
-                'city' => $request->post('city'),
-                'country' => $request->post('country'),
-                'validFrom' => $request->post('validFrom'),
-                'validUntil' => $request->post('validUntil'),
-                'noOfPax' => $request->post('noOfPax'),
-                'price' => $request->post('price'),
-                'masayaPoints' => $request->post('masayaPoints'),
-                'description' => $request->post('description'),
+                'quantity' => $request->input('quantity'),
+                'city' => $request->input('city'),
+                'country' => $request->input('country'),
+                'validFrom' => $request->input('validFrom'),
+                'validUntil' => $request->input('validUntil'),
+                'noOfPax' => $request->input('noOfPax'),
+                'price' => $request->input('price'),
+                'masayaPoints' => $request->input('masayaPoints'),
+                'description' => $request->input('description'),
             ]);
             $voucher = $this->voucherController->update($this->voucherRequest, $travelPackage->voucherId);
             $voucher = json_decode($voucher->getContent());
@@ -307,17 +308,17 @@ class TravelPackageController extends Controller
             }
 
             // Travel Package
-            $travelPackage->merchantId = $request->post('merchantId');
-            $travelPackage->accommodation = $request->post('accommodation');
-            $travelPackage->transportation = $request->post('transportation');
-            $travelPackage->itinerary = $request->post('itinerary');
-            $travelPackage->latitude = $request->post('latitude');
-            $travelPackage->longitude = $request->post('longitude');
+            $travelPackage->merchantId = $request->input('merchantId');
+            $travelPackage->accommodation = $request->input('accommodation');
+            $travelPackage->transportation = $request->input('transportation');
+            $travelPackage->itinerary = $request->input('itinerary');
+            $travelPackage->latitude = $request->input('latitude');
+            $travelPackage->longitude = $request->input('longitude');
 
             $travelPackage->save();
 
             $this->voucherImageRequest->request->add([
-                'imagePath' => $request->post('imagePath'),
+                'imagePath' => $request->input('imagePath'),
                 'voucherId' => $voucher->id,
                 'primaryImageIndex' => -1 // just add images
             ]);
@@ -331,11 +332,11 @@ class TravelPackageController extends Controller
             $images = VoucherImage::where('voucherId', $travelPackage->voucherId)->get();
             $ctr = 0;
             foreach ($images as $image) {
-                if ($request->post('toDelete')[$ctr] == 1) {
+                if ($request->input('toDelete')[$ctr] == 1) {
                     $this->voucherImageController->deleteImage($image->id);
                 } else {
                     // set the primary image
-                    $image->isPrimary = $request->post('primaryImageIndex') == $ctr; // if primaryImageIndex is equal to $ctr
+                    $image->isPrimary = $request->input('primaryImageIndex') == $ctr; // if primaryImageIndex is equal to $ctr
                     $image->save();
                 }
                 $ctr++;
@@ -343,13 +344,13 @@ class TravelPackageController extends Controller
 
             // Voucher Inclusion
             VoucherPackageInclusion::where('voucherId', $travelPackage->voucherId)->delete();
-            if (!empty($request->post('inclusions'))) {
-                for ($x = 0; $x < count($request->post('inclusions')); $x++) {
+            if (!empty($request->input('inclusions'))) {
+                for ($x = 0; $x < count($request->input('inclusions')); $x++) {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->post('inclusions')[$x]);
+                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->input('inclusions')[$x]);
                     $voucherPackageInclusion = json_decode($voucherPackageInclusion->getContent());
                     if ($voucherPackageInclusion->message == 'Error') {
                         return $voucherPackageInclusion;
@@ -359,13 +360,13 @@ class TravelPackageController extends Controller
 
             // Voucher Exclusion
             VoucherPackageExclusion::where('voucherId', $travelPackage->voucherId)->delete();
-            if (!empty($request->post('exclusions'))) {
-                for ($x = 0; $x < count($request->post('exclusions')); $x++) {
+            if (!empty($request->input('exclusions'))) {
+                for ($x = 0; $x < count($request->input('exclusions')); $x++) {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->post('exclusions')[$x]);
+                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->input('exclusions')[$x]);
                     $voucherPackageExclusion = json_decode($voucherPackageExclusion->getContent());
                     if ($voucherPackageExclusion->message == 'Error') {
                         return $voucherPackageExclusion;
@@ -376,9 +377,9 @@ class TravelPackageController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(),
                 'action' => "Add Travel Package",
-                'description' => "Added " . $request->post('packageName') . " in Travel Package",
+                'description' => "Added " . $request->input('packageName') . " in Travel Package",
                 'action' => "Add Travel Package",
-                'description' => "Added " . $request->post('packageName') . " in Travel Package",
+                'description' => "Added " . $request->input('packageName') . " in Travel Package",
             ]);
             DB::commit();
             return response()->json(['message' => 'Travel Package Updated!', 'id' => $travelPackage->id], 200);
@@ -521,7 +522,11 @@ class TravelPackageController extends Controller
     public function getTourLocation(Request $request)
     {
         try {
-            $tourLocations = Voucher::whereHas('travelPackage')->groupBy('city')->orderBy('city', 'ASC')->get();
+           $tourLocations = Voucher::whereHas('travelPackage')
+            ->select('city', 'country', \DB::raw('MAX(id) as id'))
+            ->groupBy('city', 'country')  // Group by both city and country
+            ->orderBy('city', 'ASC')
+            ->get();
 
             if($request->wantsJson()){
                 return response()->json(['message' => 'success', 'tourLocations' => $tourLocations],200);

@@ -20,14 +20,14 @@ class TransactionController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if(empty($request->post("dates")))
+            if(empty($request->input("dates")))
             {
                 $startDate = date("m/d/Y", strtotime("monday this week"));
                 $endDate = date("m/d/Y", strtotime("sunday this week"));
             }
             else
             {
-                $filter = explode(" - ", $request->post("dates"));
+                $filter = explode(" - ", $request->input("dates"));
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
@@ -41,7 +41,7 @@ class TransactionController extends Controller
                 ],
                 'json' => [
                     'type' => $type,
-                    'filterBy' => $request->post('filterBy'),
+                    'filterBy' => $request->input('filterBy'),
                     'startDate' => $startDate,
                     'endDate' => $endDate
                 ],
@@ -171,14 +171,14 @@ class TransactionController extends Controller
             // ]);
 
             // $transactionNo = $response->getBody()->getContents();
-            if(strpos($request->post('dates'), '-'))
+            if(strpos($request->input('dates'), '-'))
             {
-                $date = explode(' - ', $request->post('dates'));
+                $date = explode(' - ', $request->input('dates'));
             }
             else
             {
-                $date[0] = $request->post('dates');
-                $date[1] = date('Y-m-d', strtotime('+1 day '.$request->post('dates')));
+                $date[0] = $request->input('dates');
+                $date[1] = date('Y-m-d', strtotime('+1 day '.$request->input('dates')));
             }
 
             $response = $client->request('POST', config('app.url') . '/api/transaction/store',[
@@ -187,31 +187,31 @@ class TransactionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'userId' => $request->post('userId'),
-                    'date' => $request->post('dates'),
-                    'rooms' => $request->post('rooms'),
-                    'count' => $request->post('quantity'),
-                    'totalPrice' => $request->post('originalTotalPrice'),
-                    'subtotal' => $request->post('originalSubtotal'),
+                    'userId' => $request->input('userId'),
+                    'date' => $request->input('dates'),
+                    'rooms' => $request->input('rooms'),
+                    'count' => $request->input('quantity'),
+                    'totalPrice' => $request->input('originalTotalPrice'),
+                    'subtotal' => $request->input('originalSubtotal'),
                     'checkIn' => date('Y-m-d', strtotime($date[0])),
                     'checkOut' => date('Y-m-d', strtotime($date[1])),
-                    'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-                    'transactionStatusId' => $request->post('transactionStatusId'),
-                    'orderDate' => $request->post('orderDate'),
+                    'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+                    'transactionStatusId' => $request->input('transactionStatusId'),
+                    'orderDate' => $request->input('orderDate'),
                     'type' => $type,
-                    'travelPackageId'=> $request->post('travelPackageId'),
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNo' =>  $request->post('mobileNo'),
-                    'cancelledDate' => $request->post('cancelledDate'),
-                    'reasonForCancellation' => $request->post('reasonForCancellation'),
-                    'specialRequest' =>  $request->post('specialRequest'),
-                    'currency' =>  $request->post('currency'),
-                    'paymentMethod' =>  $request->post('paymentMethod'),
-                    'amountPaid' => $request->post('amountPaid'),
-                    'accumulatedMasayaPoints' => $request->post('accumulatedMasayaPoints'),
-                    'isEmailEnabled' => $request->post('isEmailEnabled') == 'on' ? 1 : 0
+                    'travelPackageId'=> $request->input('travelPackageId'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNo' =>  $request->input('mobileNo'),
+                    'cancelledDate' => $request->input('cancelledDate'),
+                    'reasonForCancellation' => $request->input('reasonForCancellation'),
+                    'specialRequest' =>  $request->input('specialRequest'),
+                    'currency' =>  $request->input('currency'),
+                    'paymentMethod' =>  $request->input('paymentMethod'),
+                    'amountPaid' => $request->input('amountPaid'),
+                    'accumulatedMasayaPoints' => $request->input('accumulatedMasayaPoints'),
+                    'isEmailEnabled' => $request->input('isEmailEnabled') == 'on' ? 1 : 0
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -322,10 +322,10 @@ class TransactionController extends Controller
     public function computeMasayaPoints(Request $request, MasayaServices $masayaServices)
     {
         try {
-            if($request->post('paymentMethod') != 'Masaya Points'){
-                $currency = $request->post('currency') == 'EP' ? 'PHP' : $request->post('currency');
+            if($request->input('paymentMethod') != 'Masaya Points'){
+                $currency = $request->input('currency') == 'EP' ? 'PHP' : $request->input('currency');
 
-                $masayaPoints = $masayaServices->convertToUsd($currency, $request->post('amountPaid'));
+                $masayaPoints = $masayaServices->convertToUsd($currency, $request->input('amountPaid'));
                 return $masayaPoints;
             }
         }
@@ -348,27 +348,27 @@ class TransactionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'transactionNumber' => $request->post('transactionNumber'),
-                    'userId' => $request->post('userId'),
-                    'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-                    'transactionStatusId' => $request->post('transactionStatusId'),
-                    'orderDate' => $request->post('orderDate'),
-                    'roomId' => $request->post('roomId'),
-                    'count'=> $request->post('quantity'),
+                    'transactionNumber' => $request->input('transactionNumber'),
+                    'userId' => $request->input('userId'),
+                    'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+                    'transactionStatusId' => $request->input('transactionStatusId'),
+                    'orderDate' => $request->input('orderDate'),
+                    'roomId' => $request->input('roomId'),
+                    'count'=> $request->input('quantity'),
                     'type' => $type,
-                    'travelPackageId'=> $request->post('travelPackageId'),
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
-                    'mobileNo' =>  $request->post('mobileNo'),
-                    'cancelledDate' => $request->post('cancelledDate'),
-                    'reasonForCancellation' => $request->post('reasonForCancellation'),
-                    'specialRequest' =>  $request->post('specialRequest'),
-                    'currency' =>  $request->post('currency') == null ? $request->post('currencyValue') : $request->post('currency'),
-                    'paymentMethod' =>  $request->post('paymentMethod') == null ? $request->post('paymentMethodValue') : $request->post('paymentMethod'),
-                    'amountPaid' => $request->post('amountPaid'),
-                    'accumulatedMasayaPoints' => $request->post('accumulatedMasayaPoints'),
-                    'isEmailEnabled' => $request->post('isEmailEnabled') == 'on' ? 1 : 0
+                    'travelPackageId'=> $request->input('travelPackageId'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNo' =>  $request->input('mobileNo'),
+                    'cancelledDate' => $request->input('cancelledDate'),
+                    'reasonForCancellation' => $request->input('reasonForCancellation'),
+                    'specialRequest' =>  $request->input('specialRequest'),
+                    'currency' =>  $request->input('currency') == null ? $request->input('currencyValue') : $request->input('currency'),
+                    'paymentMethod' =>  $request->input('paymentMethod') == null ? $request->input('paymentMethodValue') : $request->input('paymentMethod'),
+                    'amountPaid' => $request->input('amountPaid'),
+                    'accumulatedMasayaPoints' => $request->input('accumulatedMasayaPoints'),
+                    'isEmailEnabled' => $request->input('isEmailEnabled') == 'on' ? 1 : 0
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -419,7 +419,7 @@ class TransactionController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'reasonForCancellation' => $request->post('reasonForCancellation'),
+                    'reasonForCancellation' => $request->input('reasonForCancellation'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -464,12 +464,12 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url') . '/api/public/room/dates/' . $request->post('roomTypeId').'/'.$request->post('ratePlanId') ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/room/dates/' . $request->input('roomTypeId').'/'.$request->input('ratePlanId') ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ], 'json' => [
-                    'currency' => $request->post('currency')
+                    'currency' => $request->input('currency')
                 ]
             ]);
             $dates = json_decode($response->getBody()->getContents(),true);
@@ -582,8 +582,8 @@ class TransactionController extends Controller
     {
         try {
             $masayaServices = new MasayaServices();
-            Session::put('currency', $request->post('currency'));
-            return $masayaServices->convertValue($request->post('amount'));
+            Session::put('currency', $request->input('currency'));
+            return $masayaServices->convertValue($request->input('amount'));
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }

@@ -29,8 +29,8 @@ class FacilityCategoryController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'icon' => $request->post('icon'),
-                    'category' => $request->post('category'),
+                    'icon' => $request->input('icon'),
+                    'category' => $request->input('category'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);
@@ -83,8 +83,8 @@ class FacilityCategoryController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'icon' => $request->post('icon'),
-                    'category' => $request->post('category'),
+                    'icon' => $request->input('icon'),
+                    'category' => $request->input('category'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);

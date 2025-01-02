@@ -35,7 +35,7 @@ class CityController extends Controller
     {
         try {
             $city = new City([
-                'city' => $request->post('city'),
+                'city' => $request->input('city'),
             ]);
 
             $city->save();
@@ -80,7 +80,7 @@ class CityController extends Controller
     {
         try {
             $city = City::find($id);
-            $city->city = $request->post('city');
+            $city->city = $request->input('city');
 
             ActionHistory::create([
                 'userId' => auth()->id(), 

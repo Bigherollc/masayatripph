@@ -23,13 +23,13 @@ class BannerController extends Controller
     {
         try {
             // delete options
-            Banner::where('banner', $request->post('banner'))->where('status', 2)->delete();
+            Banner::where('banner', $request->input('banner'))->where('status', 2)->delete();
 
             // change current banner
-            if($request->post('currentBanner') == $request->post('banner'))
+            if($request->input('currentBanner') == $request->input('banner'))
             {
                 $status = 1;
-                Banner::where('banner', $request->post('banner'))
+                Banner::where('banner', $request->input('banner'))
                     ->where('status', 1)
                     ->update(['status' => 2]);
 
@@ -39,13 +39,13 @@ class BannerController extends Controller
                 $status = 2;
             }
 
-            if($request->post('banner') == 'image')
+            if($request->input('banner') == 'image')
             {
-                for($i=0; $i<count($request->post('path')); $i++)
+                for($i=0; $i<count($request->input('path')); $i++)
                 {
                     Banner::create([
-                        'banner' => $request->post('banner'),
-                        'path' => $request->post('path')[$i],
+                        'banner' => $request->input('banner'),
+                        'path' => $request->input('path')[$i],
                         'status' => $status
                     ]);
                 }
@@ -59,8 +59,8 @@ class BannerController extends Controller
             else
             {
                 Banner::create([
-                    'banner' => $request->post('banner'),
-                    'path' => $request->post('path'),
+                    'banner' => $request->input('banner'),
+                    'path' => $request->input('path'),
                     'status' => $status
                 ]);
 
@@ -81,11 +81,11 @@ class BannerController extends Controller
     public function setBanner(Request $request)
     {
         try {
-            Banner::where('status', 2)->where('banner', $request->post('banner'))->update(['status' => 0]); // option to inactive
-            Banner::where('status', 1)->where('banner', $request->post('banner'))->update(['status' => 2]); // previous banner to option
-            for($i=0; $i<count($request->post('id')); $i++)
+            Banner::where('status', 2)->where('banner', $request->input('banner'))->update(['status' => 0]); // option to inactive
+            Banner::where('status', 1)->where('banner', $request->input('banner'))->update(['status' => 2]); // previous banner to option
+            for($i=0; $i<count($request->input('id')); $i++)
             {
-                Banner::where('id', $request->post('id')[$i])->update(['status' => 1]);
+                Banner::where('id', $request->input('id')[$i])->update(['status' => 1]);
             }
 
             ActionHistory::create([

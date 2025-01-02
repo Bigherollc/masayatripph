@@ -46,7 +46,7 @@ class HotelPropertyTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'propertyType' => $request->post('propertyType'),
+                    'propertyType' => $request->input('propertyType'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -97,7 +97,7 @@ class HotelPropertyTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'propertyType' => $request->post('propertyType'),
+                    'propertyType' => $request->input('propertyType'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);

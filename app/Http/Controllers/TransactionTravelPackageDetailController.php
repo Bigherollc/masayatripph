@@ -65,21 +65,21 @@ class TransactionTravelPackageDetailController extends Controller
     {
         try {
             DB::beginTransaction();
-            $travelPackage = TravelPackage::with('voucher')->find($request->post('travelPackageId'));
+            $travelPackage = TravelPackage::with('voucher')->find($request->input('travelPackageId'));
             
             // check if there's enough quantity
             $checkAvailability = new TravelPackageController();
-            $checkAvailability = $checkAvailability->checkAvailability($travelPackage->voucherId, $request->post('count'));
+            $checkAvailability = $checkAvailability->checkAvailability($travelPackage->voucherId, $request->input('count'));
             $checkAvailability = json_decode($checkAvailability->getContent());
             if($checkAvailability->message == 'Validation Error'){
                 DB::rollBack();
                 return $checkAvailability;
             }
 
-            $totalPrice = $travelPackage->voucher->price * $request->post('count');
+            $totalPrice = $travelPackage->voucher->price * $request->input('count');
 
             $transaction = Transaction::create([
-                'userId' => $request->post('userId'),
+                'userId' => $request->input('userId'),
                 'transactionStatusId' => TransactionStatus::cart(),
                 'addedToCart' => Carbon::now(),
                 'totalPrice' => $totalPrice,
@@ -93,14 +93,14 @@ class TransactionTravelPackageDetailController extends Controller
             $transactionDeal = json_decode($transactionDeal->getContent());
 
             // loop to generate x number of vouchers and voucher no
-            for($x=1; $x<=$request->post('count'); $x++)
+            for($x=1; $x<=$request->input('count'); $x++)
             {
                 TransactionTravelPackageDetail::create([
-                    'travelPackageId' => $request->post('travelPackageId'),
+                    'travelPackageId' => $request->input('travelPackageId'),
                     'voucherNo' => $this->generateVoucherNo(),
                     'transactionDealsId' => $transactionDeal->transactionDeal->id,
-                    'count' => $request->post('count'),
-                    'desiredDate' => $request->post('desiredDate'),
+                    'count' => $request->input('count'),
+                    'desiredDate' => $request->input('desiredDate'),
                     'transactionStatusId' => TransactionStatus::cart(),
                 ]);
             }
@@ -176,7 +176,7 @@ class TransactionTravelPackageDetailController extends Controller
                 return $checkAvailability;
             }
 
-            $transaction->specialRequest = $request->post('specialRequest');
+            $transaction->specialRequest = $request->input('specialRequest');
             $transaction->transactionStatusId = TransactionStatus::unpaid();
             $transaction->save();
 
@@ -184,15 +184,15 @@ class TransactionTravelPackageDetailController extends Controller
                 $query->where('transactionId', $id);
             })->update([
                 'transactionStatusId' =>  TransactionStatus::unpaid(),
-                'desiredDate' => $request->post('desiredDate')]);
+                'desiredDate' => $request->input('desiredDate')]);
 
             
-            $mobileNo = $request->post('countryCode').''.$request->post('mobileNo');
+            $mobileNo = $request->input('countryCode').''.$request->input('mobileNo');
             GuestInformation::create([
                 'transactionId' => $id,
-                'firstName' => $request->post('firstName'),
-                'lastName' => $request->post('lastName'),
-                'email' => $request->post('email'),
+                'firstName' => $request->input('firstName'),
+                'lastName' => $request->input('lastName'),
+                'email' => $request->input('email'),
                 'mobileNo' => $mobileNo,
             ]);
 
@@ -252,10 +252,10 @@ class TransactionTravelPackageDetailController extends Controller
 
             $transaction->transactionStatusId = $paid;
             $transaction->orderDate = date('Y-m-d');
-            $transaction->paymentMethod = $request->post('paymentMethod');
-            $transaction->paymentReferenceNo = $request->post('paymentReferenceNo');
-            $transaction->amountPaid = $request->post('amountPaid');
-            $transaction->currency = $request->post('currency');
+            $transaction->paymentMethod = $request->input('paymentMethod');
+            $transaction->paymentReferenceNo = $request->input('paymentReferenceNo');
+            $transaction->amountPaid = $request->input('amountPaid');
+            $transaction->currency = $request->input('currency');
             $transaction->save();
 
             TransactionTravelPackageDetail::whereHas('transactionDeal', function($query) use ($id){
@@ -292,11 +292,11 @@ class TransactionTravelPackageDetailController extends Controller
                 'exclusions' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['voucher']['packageExclusion'],
                 'merchantDetails' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['merchant'],
                 'transactionNo' => $transactionNumber,
-                'paymentMethod' => $request->post('paymentMethod'),
-                'amount' => $request->post('amountPaid'),
-                'currency' => $request->post('currency'),
-                'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-                'specialRequest' => $request->post('specialRequest'),
+                'paymentMethod' => $request->input('paymentMethod'),
+                'amount' => $request->input('amountPaid'),
+                'currency' => $request->input('currency'),
+                'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+                'specialRequest' => $request->input('specialRequest'),
                 'customerMobile' => $customerMobile,
                 'customerEmail' => $customerEmail,
                 'voucherLink' => env('APP_URL').'/tourBookingDetail/'.Crypt::encryptString($id),

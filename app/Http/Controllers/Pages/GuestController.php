@@ -77,9 +77,9 @@ class GuestController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'eventId' => $request->post('eventId'),
-                    'guestlist' => $request->post('guestlist'),
-                    'field' => $request->post('field'),
+                    'eventId' => $request->input('eventId'),
+                    'guestlist' => $request->input('guestlist'),
+                    'field' => $request->input('field'),
                 ]
             ]);              
             $response = json_decode($response->getBody()->getContents(),true);
@@ -148,7 +148,7 @@ class GuestController extends Controller
             ]);              
             $events = json_decode($response->getBody()->getContents(),true);
 
-            $eventId = $request->post('eventId');
+            $eventId = $request->input('eventId');
 
             $response = $client->request('GET', env('API_URL') . '/fields/' . $eventId ,[
                 'headers' => [
@@ -164,7 +164,7 @@ class GuestController extends Controller
 
             for($i=0;$i<count($fields['fields']);$i++)
             {
-                    $formValue[str_replace(' ', '', $fields['fieldIds'][$i])] = $request->post(str_replace(' ', '', $fields['fieldIds'][$i]));
+                    $formValue[str_replace(' ', '', $fields['fieldIds'][$i])] = $request->inputstr_replace(' ', '', $fields['fieldIds'][$i]));
             }
                  
 
@@ -250,8 +250,8 @@ class GuestController extends Controller
             ]);
             $events = json_decode($response->getBody()->getContents(),true);
 
-            $eventId = $request->post('eventId');
-            $guestId = $request->post('guestId');
+            $eventId = $request->input('eventId');
+            $guestId = $request->input('guestId');
 
             $response = $client->request('GET', env('API_URL') . '/fields/' . $eventId ,[
                 'headers' => [
@@ -269,7 +269,7 @@ class GuestController extends Controller
             {
                 $x = $i + 1;
                 $tmp = 'field' . $x;
-                $formValue[$tmp] = $request->post($tmp);
+                $formValue[$tmp] = $request->input$tmp);
             }
 
 

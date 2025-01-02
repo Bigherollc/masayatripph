@@ -106,8 +106,8 @@ class VisaTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'visaType' => $request->post('visaType'),
-                    'description' => $request->post('description'),
+                    'visaType' => $request->input('visaType'),
+                    'description' => $request->input('description'),
                     'imagePath' => $image
                 ]
             ]);           
@@ -146,7 +146,7 @@ class VisaTypeController extends Controller
             }
             else
             {
-                $image = $request->post('savedImage');
+                $image = $request->input('savedImage');
             }
             $response = $client->request('PUT', env('API_URL') . '/visa/type/' . $id,[
                 'headers' => [
@@ -154,8 +154,8 @@ class VisaTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'visaType' => $request->post('visaType'),
-                    'description' => $request->post('description'),
+                    'visaType' => $request->input('visaType'),
+                    'description' => $request->input('description'),
                     'imagePath' => $image
                 ]
             ]);           

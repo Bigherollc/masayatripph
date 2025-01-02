@@ -43,11 +43,11 @@ class TransactionDiningDetailsController extends Controller
         try {
             DB::beginTransaction();
             $transaction = new Transaction([
-                'userId' => $request->post('userId'),
-                'transactionNumber' => $request->post('transactionNumber'),
-                'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-                'transactionStatusId' => $request->post('transactionStatusId'),
-                'orderDate' => $request->post('consumedAt'),
+                'userId' => $request->input('userId'),
+                'transactionNumber' => $request->input('transactionNumber'),
+                'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+                'transactionStatusId' => $request->input('transactionStatusId'),
+                'orderDate' => $request->input('consumedAt'),
             ]);
             $transaction->save();
             $transactionTypeId = TransactionType::where('transactionType', 'Dining')->first()->id;
@@ -59,10 +59,10 @@ class TransactionDiningDetailsController extends Controller
 
             $transactionDiningDetail = new TransactionDiningDetails([
                 'transactionDealsId' => $transactionDeal->id,
-                'diningId' => $request->post('diningId'),
-                'voucherNo' => $request->post('voucherNo'),
-                'count' => $request->post('quantity'),
-                'consumedAt' => $request->post('consumedAt'),
+                'diningId' => $request->input('diningId'),
+                'voucherNo' => $request->input('voucherNo'),
+                'count' => $request->input('quantity'),
+                'consumedAt' => $request->input('consumedAt'),
             ]);
 
             $transactionDiningDetail->save();
@@ -112,17 +112,17 @@ class TransactionDiningDetailsController extends Controller
             $transactionDiningDetail = TransactionDiningDetails::find($id);
             $transactionDeal = TransactionDeal::find($transactionDiningDetail->transactionDealsId);
             $transaction = Transaction::find($transactionDeal->transactionId);
-            $transaction->userId = $request->post('userId');
-            $transaction->transactionNumber = $request->post('transactionNumber');
-            $transaction->paymentReferenceNo = $request->post('paymentReferenceNo');
-            $transaction->transactionStatusId = $request->post('transactionStatusId');
-            $transaction->orderDate = $request->post('consumedAt');
+            $transaction->userId = $request->input('userId');
+            $transaction->transactionNumber = $request->input('transactionNumber');
+            $transaction->paymentReferenceNo = $request->input('paymentReferenceNo');
+            $transaction->transactionStatusId = $request->input('transactionStatusId');
+            $transaction->orderDate = $request->input('consumedAt');
             $transaction->save();
 
-            $transactionDiningDetail->diningId = $request->post('diningId');
-            $transactionDiningDetail->voucherNo = $request->post('voucherNo');
-            $transactionDiningDetail->count = $request->post('quantity');
-            $transactionDiningDetail->consumedAt = $request->post('consumedAt');
+            $transactionDiningDetail->diningId = $request->input('diningId');
+            $transactionDiningDetail->voucherNo = $request->input('voucherNo');
+            $transactionDiningDetail->count = $request->input('quantity');
+            $transactionDiningDetail->consumedAt = $request->input('consumedAt');
 
             $transactionDiningDetail->save();
 
@@ -170,7 +170,7 @@ class TransactionDiningDetailsController extends Controller
     {
         try {
             $currentYear = date('Y');
-            $dining = Dining::with('voucher')->where('id', $request->post('diningId'))->first();
+            $dining = Dining::with('voucher')->where('id', $request->input('diningId'))->first();
             $count = TransactionDiningDetails::with('dining')->where('voucherNo', '!=', null)
                     ->where('created_at', '>=', $currentYear.'-01-01')
                     ->where('created_at', '<=', ($currentYear).'-12-31')

@@ -124,11 +124,11 @@ class TransactionController extends Controller
     //     try {
     //         DB::beginTransaction();
     //         $transaction = new Transaction([
-    //             'userId' => $request->post('userId'),
-    //             'transactionNumber' => $request->post('transactionNumber'),
-    //             'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-    //             'transactionStatusId' => $request->post('transactionStatusId'),
-    //             'orderDate' => $request->post('orderDate'),
+    //             'userId' => $request->input('userId'),
+    //             'transactionNumber' => $request->input('transactionNumber'),
+    //             'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+    //             'transactionStatusId' => $request->input('transactionStatusId'),
+    //             'orderDate' => $request->input('orderDate'),
     //         ]);
     //         $transaction->save();
 
@@ -142,26 +142,26 @@ class TransactionController extends Controller
 
     //         if($type == 'Hotel')
     //         {
-    //             $room = Room::find($request->post('roomId'));
+    //             $room = Room::find($request->input('roomId'));
     //             $transaction->unitPrice = $room->sellingPrice;
-    //             $transaction->totalPrice = $request->post('count') * $room->sellingPrice;
+    //             $transaction->totalPrice = $request->input('count') * $room->sellingPrice;
     //             $transaction->save();
 
-    //             if($room->availability < $request->post('count'))
+    //             if($room->availability < $request->input('count'))
     //             {
     //                 DB::rollBack();
     //                 return response()->json(['message' => 'DB Error', 'errors' => array('Quantity exceed the availability of room, available rooms are '.$room->availability.'.')]);
     //             }
     //             else
     //             {
-    //                 $room->availability -= $request->post('count');
+    //                 $room->availability -= $request->input('count');
     //                 $room->save();
     //             }
 
     //             TransactionHotelDetail::create([
     //                 'transactionDealsId' => $transactionDeal->id,
-    //                 'roomId' => $request->post('roomId'),
-    //                 'count' => $request->post('count'),
+    //                 'roomId' => $request->input('roomId'),
+    //                 'count' => $request->input('count'),
     //                 'hotelId' => $room->hotelId,
     //             ]);
     //         }
@@ -169,15 +169,15 @@ class TransactionController extends Controller
     //         {
     //             TransactionTravelPackageDetail::create([
     //                 'transactionDealsId' => $transactionDeal->id,
-    //                 'travelPackageId' => $request->post('travelPackageId'),
-    //                 'count' => $request->post('count'),
+    //                 'travelPackageId' => $request->input('travelPackageId'),
+    //                 'count' => $request->input('count'),
     //             ]);
     //         }
 
     //         ActionHistory::create([
     //             'userId' => auth()->id(), 
     //             'action' => "Add Hotel Room Transaction",
-    //             'description' => "Added " . $request->post('transactionNumber') . " in Transactions",
+    //             'description' => "Added " . $request->input('transactionNumber') . " in Transactions",
     //         ]);
 
     //         DB::commit();
@@ -201,7 +201,7 @@ class TransactionController extends Controller
             $paid = TransactionStatus::paid();
             $earn = TransactionStatus::earn();
             $request['origin'] = 'Admin';
-            $request['noOfRooms'] = $request->post('count');
+            $request['noOfRooms'] = $request->input('count');
             
             $bookHotel = $this->bookHotel($request);
             $bookHotel = json_decode($bookHotel->getContent());
@@ -213,11 +213,11 @@ class TransactionController extends Controller
 
             // save guest information
             $this->confirmBookingRequest->request->add([
-                'firstName' => $request->post('firstName'),
-                'lastName' => $request->post('lastName'),
-                'email' => $request->post('email'),
-                'mobileNo' =>  $request->post('mobileNo'),
-                'specialRequest' =>  $request->post('specialRequest')
+                'firstName' => $request->input('firstName'),
+                'lastName' => $request->input('lastName'),
+                'email' => $request->input('email'),
+                'mobileNo' =>  $request->input('mobileNo'),
+                'specialRequest' =>  $request->input('specialRequest')
             ]);
 
             // Save Guest Information
@@ -230,13 +230,13 @@ class TransactionController extends Controller
                 $room = Room::find($detail->roomId);
 
                 // check if there's enough room availability
-                if($room->availability < $request->post('count'))
+                if($room->availability < $request->input('count'))
                 {
                     DB::rollBack();
                     return response()->json(['message' => 'DB Error', 'errors' => array('Quantity exceed the availability of room, available rooms are '.$room->availability.'.')]);
                 }
 
-                $detail->count = $request->post('count');
+                $detail->count = $request->input('count');
                 $detail->save();
             }
 
@@ -248,43 +248,43 @@ class TransactionController extends Controller
 
             // Process each transaction status
             // Cart and Unpaid
-            if($request->post('transactionStatusId') == $cart || $request->post('transactionStatusId') == $unpaid){
-                $transaction->transactionStatusId = $request->post('transactionStatusId');
+            if($request->input('transactionStatusId') == $cart || $request->input('transactionStatusId') == $unpaid){
+                $transaction->transactionStatusId = $request->input('transactionStatusId');
                 $transaction->save();
 
                 DB::commit();
                 return response()->json(['message' => 'Transaction Created!'],200);
             
             // Paid, Used, Earn
-            } else if($request->post('transactionStatusId') == $used || $request->post('transactionStatusId') == $paid || $request->post('transactionStatusId') == $earn){
+            } else if($request->input('transactionStatusId') == $used || $request->input('transactionStatusId') == $paid || $request->input('transactionStatusId') == $earn){
                 $confirmPayment = $this->confirmPayment($request, $transactionId);
                 $confirmPayment = json_decode($confirmPayment->getContent());
                 if($confirmPayment->message == 'Error'){ return $confirmPayment; }
 
-                if($request->post('paymentMethod') == 'Masaya Points'){
+                if($request->input('paymentMethod') == 'Masaya Points'){
                     $memberMasayaPoint = MemberMasayaPoint::where('userId', $transaction->userId)->first();
-                    $memberMasayaPoint->masayaPoints -= $request->post('amountPaid');
-                    $memberMasayaPoint->redeemed += $request->post('amountPaid');
+                    $memberMasayaPoint->masayaPoints -= $request->input('amountPaid');
+                    $memberMasayaPoint->redeemed += $request->input('amountPaid');
                     $memberMasayaPoint->save();
                 }
 
 
                 // Used
-                if($request->post('transactionStatusId') == $used)
+                if($request->input('transactionStatusId') == $used)
                 {
                     $updateBooking = $this->updateBooking($transactionId);
                     $updateBooking = json_decode($updateBooking->getContent());
                     if($updateBooking->message == 'Error'){ return $updateBooking; }
 
                 // Earn
-                } else if ($request->post('transactionStatusId') == $earn) {
+                } else if ($request->input('transactionStatusId') == $earn) {
                     $transaction->transactionStatusId = $earn;
                     $transaction->save();
 
                     $member = MemberMasayaPoint::where('userId', $transaction->userId)->first();
                     if($member)
                     {
-                        $member->masayaPoints += $request->post('accumulatedMasayaPoints');
+                        $member->masayaPoints += $request->input('accumulatedMasayaPoints');
                         $member->expiresAt = Carbon::now()->addYear();
                         $member->save();
                     }
@@ -360,11 +360,11 @@ class TransactionController extends Controller
 
             // save guest information
             $this->confirmBookingRequest->request->add([
-                'firstName' => $request->post('firstName'),
-                'lastName' => $request->post('lastName'),
-                'email' => $request->post('email'),
-                'mobileNo' =>  $request->post('mobileNo'),
-                'specialRequest' =>  $request->post('specialRequest')
+                'firstName' => $request->input('firstName'),
+                'lastName' => $request->input('lastName'),
+                'email' => $request->input('email'),
+                'mobileNo' =>  $request->input('mobileNo'),
+                'specialRequest' =>  $request->input('specialRequest')
             ]);
 
             // Save Guest Information
@@ -377,13 +377,13 @@ class TransactionController extends Controller
                 $room = Room::find($detail->roomId);
 
                 // check if there's enough room availability
-                if($room->availability < $request->post('count'))
+                if($room->availability < $request->input('count'))
                 {
                     DB::rollBack();
                     return response()->json(['message' => 'DB Error', 'errors' => array('Quantity exceed the availability of room, available rooms are '.$room->availability.'.')]);
                 }
 
-                $detail->count = $request->post('count');
+                $detail->count = $request->input('count');
                 $detail->save();
             }
 
@@ -395,15 +395,15 @@ class TransactionController extends Controller
 
             // Process each transaction status
             // Cart and Unpaid
-            if($request->post('transactionStatusId') == $cart || $request->post('transactionStatusId') == $unpaid){
-                $transaction->transactionStatusId = $request->post('transactionStatusId');
+            if($request->input('transactionStatusId') == $cart || $request->input('transactionStatusId') == $unpaid){
+                $transaction->transactionStatusId = $request->input('transactionStatusId');
                 $transaction->save();
 
                 DB::commit();
                 return response()->json(['message' => 'Transaction Updated!'],200);
             
             // Cancelled
-            } else if($request->post('transactionStatusId') == $cancelled){
+            } else if($request->input('transactionStatusId') == $cancelled){
                 $cancelHotelBooking = $this->cancelHotelBooking($request, $id);
                 $cancelHotelBooking = json_decode($cancelHotelBooking->getContent());
                 if($cancelHotelBooking->message == 'Error'){ return $cancelHotelBooking; }
@@ -412,7 +412,7 @@ class TransactionController extends Controller
                 return response()->json(['message' => 'Transaction Updated!'],200);
             
             // Cancelled By Masaya
-            } else if($request->post('transactionStatusId') == $cancelledByMasaya){
+            } else if($request->input('transactionStatusId') == $cancelledByMasaya){
                 $cancelHotelBooking = $this->cancelTransaction($request, $id);
                 $cancelHotelBooking = json_decode($cancelHotelBooking->getContent());
                 if($cancelHotelBooking->message == 'Error'){ return $cancelHotelBooking; }
@@ -421,7 +421,7 @@ class TransactionController extends Controller
                 return response()->json(['message' => 'Transaction Updated!'],200);
 
             // Used
-            } else if($request->post('transactionStatusId') == $used){
+            } else if($request->input('transactionStatusId') == $used){
                 $updateBooking = $this->updateBooking($id);
                 $updateBooking = json_decode($updateBooking->getContent());
                 if($updateBooking->message == 'Error'){ return $updateBooking; }
@@ -430,28 +430,28 @@ class TransactionController extends Controller
                 return response()->json(['message' => 'Transaction Updated!'],200);
             
             // Paid
-            } else if ($request->post('transactionStatusId') == $paid) {
+            } else if ($request->input('transactionStatusId') == $paid) {
                 $confirmPayment = $this->confirmPayment($request, $id);
                 $confirmPayment = json_decode($confirmPayment->getContent());
                 if($confirmPayment->message == 'Error'){ return $confirmPayment; }
 
-                if($request->post('paymentMethod') == 'Masaya Points'){
+                if($request->input('paymentMethod') == 'Masaya Points'){
                     $memberMasayaPoint = MemberMasayaPoint::where('userId', $transaction->userId)->first();
-                    $memberMasayaPoint->masayaPoints -= $request->post('amountPaid');
-                    $memberMasayaPoint->redeemed += $request->post('amountPaid');
+                    $memberMasayaPoint->masayaPoints -= $request->input('amountPaid');
+                    $memberMasayaPoint->redeemed += $request->input('amountPaid');
                     $memberMasayaPoint->save();
                 }
 
                 DB::commit();
                 return response()->json(['message' => 'Transaction Updated!'],200);
-            } else if($request->post('transactionStatusId') == $earn) {
+            } else if($request->input('transactionStatusId') == $earn) {
                 $transaction->transactionStatusId = $earn;
                 $transaction->save();
 
                 $member = MemberMasayaPoint::where('userId', $transaction->userId)->first();
                 if($member)
                 {
-                    $member->masayaPoints += $request->post('accumulatedMasayaPoints');
+                    $member->masayaPoints += $request->input('accumulatedMasayaPoints');
                     $member->expiresAt = Carbon::now()->addYear();
                     $member->save();
                 }
@@ -481,16 +481,16 @@ class TransactionController extends Controller
     {
         try {
             $transaction = Transaction::find($id);
-            $transaction->userId = $request->post('userId');
-            $transaction->paymentReferenceNo = $request->post('paymentReferenceNo');
-            $transaction->orderDate = $request->post('orderDate');
-            $transaction->paymentStatus = $request->post('paymentStatus');
+            $transaction->userId = $request->input('userId');
+            $transaction->paymentReferenceNo = $request->input('paymentReferenceNo');
+            $transaction->orderDate = $request->input('orderDate');
+            $transaction->paymentStatus = $request->input('paymentStatus');
             $transaction->save();
 
             $transactionDeal = TransactionDeal::where('transactionId', $id)->first();
             $transactionHotelDetails = TransactionHotelDetail::where('transactionDealsId', $transactionDeal->id)->first();
-            $transactionHotelDetails->roomId = $request->post('roomId');
-            $transactionHotelDetails->count = $request->post('count');
+            $transactionHotelDetails->roomId = $request->input('roomId');
+            $transactionHotelDetails->count = $request->input('count');
             $transactionHotelDetails->save();
 
             ActionHistory::create([
@@ -587,8 +587,8 @@ class TransactionController extends Controller
             $cancelUntil = date('F j, Y', strtotime('-'.$daysToCancel.'days '.$checkIn));
            
             $transaction->transactionStatusId = $cancelledByMasaya;
-            $transaction->cancelledDate = $request->post('cancelledDate') == null ? date('Y-m-d') : $request->post('cancelledDate');
-            $transaction->reasonForCancellation = $request->post('reasonForCancellation') == null ? 'Cancelled by Masaya Team' : $request->post('reasonForCancellation');
+            $transaction->cancelledDate = $request->input('cancelledDate') == null ? date('Y-m-d') : $request->input('cancelledDate');
+            $transaction->reasonForCancellation = $request->input('reasonForCancellation') == null ? 'Cancelled by Masaya Team' : $request->input('reasonForCancellation');
             $transaction->save();
 
             if(count($dates)>1)
@@ -634,8 +634,8 @@ class TransactionController extends Controller
             $customerEmail = $transaction['user']['email'];
 
             // from edit transaction
-            if($request->post('origin') != null && $request->post('origin') == 'Admin'){
-                if($request->post('isEmailEnabled') != null && $request->post('isEmailEnabled') == 1){
+            if($request->input('origin') != null && $request->input('origin') == 'Admin'){
+                if($request->input('isEmailEnabled') != null && $request->input('isEmailEnabled') == 1){
                     Mail::to($hotelEmail)->send(new AdminCancellation($details));
                     Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new AdminCustomerCancellation($details));
                 }
@@ -929,7 +929,7 @@ class TransactionController extends Controller
             DB::beginTransaction();
             $addToCart = TransactionStatus::cart();
             $transaction = new Transaction([
-                'userId' => $request->post('userId'),
+                'userId' => $request->input('userId'),
                 // 'transactionNumber' => $this->generateTransactionNo(),
                 'transactionStatusId' => $addToCart,
                 'addedToCart' => date('Y-m-d'),
@@ -943,14 +943,14 @@ class TransactionController extends Controller
             ]);
             $transactionDeal->save();
 
-            for($x=0; $x<count($request->post('rooms')); $x++)
+            for($x=0; $x<count($request->input('rooms')); $x++)
             {
-                $room = Room::find($request->post('rooms')[$x]);
-                $transaction->unitPrice = $request->post('subtotal');
-                $transaction->totalPrice = $request->post('totalPrice');
+                $room = Room::find($request->input('rooms')[$x]);
+                $transaction->unitPrice = $request->input('subtotal');
+                $transaction->totalPrice = $request->input('totalPrice');
                 $transaction->save();
 
-                if($room->availability < $request->post('noOfRooms'))
+                if($room->availability < $request->input('noOfRooms'))
                 {
                     DB::rollBack();
                     return response()->json(['message' => 'DB Error', 'errors' => ['availability' => ['Quantity exceed the availability of room for the selected date(s), available rooms are '.$room->availability.'.']]]);
@@ -958,11 +958,11 @@ class TransactionController extends Controller
 
                 TransactionHotelDetail::create([
                     'transactionDealsId' => $transactionDeal->id,
-                    'roomId' => $request->post('rooms')[$x],
-                    'count' => $request->post('noOfRooms'),
+                    'roomId' => $request->input('rooms')[$x],
+                    'count' => $request->input('noOfRooms'),
                     'hotelId' => $room->hotelId,
-                    'checkIn' => $request->post('checkIn'),
-                    'checkOut' => $request->post('checkOut'),
+                    'checkIn' => $request->input('checkIn'),
+                    'checkOut' => $request->input('checkOut'),
                 ]);
 
                 TransactionActionHistory::create([
@@ -1032,9 +1032,9 @@ class TransactionController extends Controller
             
             DB::beginTransaction();
             $transaction = Transaction::with('user')->with('guestInformation')->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')->find($id);
-            $transaction->specialRequest = $request->post('specialRequest');
+            $transaction->specialRequest = $request->input('specialRequest');
             $transaction->save();
-            $mobileNo = $request->post('countryCode').''.$request->post('mobileNo');
+            $mobileNo = $request->input('countryCode').''.$request->input('mobileNo');
 
             // check if we have enough rooms
             foreach($transaction['transactionDeal'][0]['transactionHotelDetail'] as $detail)
@@ -1047,18 +1047,18 @@ class TransactionController extends Controller
             }
 
             if(count($transaction['guestInformation']) > 0){
-                $transaction->guestInformation[0]->firstName = $request->post('firstName');
-                $transaction->guestInformation[0]->lastName = $request->post('lastName');
+                $transaction->guestInformation[0]->firstName = $request->input('firstName');
+                $transaction->guestInformation[0]->lastName = $request->input('lastName');
                 $transaction->guestInformation[0]->mobileNo = $mobileNo;
-                $transaction->guestInformation[0]->email = $request->post('email');
+                $transaction->guestInformation[0]->email = $request->input('email');
                 $transaction->guestInformation[0]->save();
             } else {
                 // save guest information
                 GuestInformation::create([
                     'transactionId' => $id,
-                    'firstName' => $request->post('firstName'),
-                    'lastName' => $request->post('lastName'),
-                    'email' => $request->post('email'),
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
                     'mobileNo' =>  $mobileNo,
                 ]);
             }
@@ -1141,7 +1141,7 @@ class TransactionController extends Controller
 
                 if($cancellation->cancellationFee > 0)
                 {
-                    $cancellationCost = $request->post('amountPaid') * ($cancellationFee / 100);
+                    $cancellationCost = $request->input('amountPaid') * ($cancellationFee / 100);
                 }
                 else
                 {
@@ -1158,19 +1158,19 @@ class TransactionController extends Controller
             $cancelUntil = date('F j, Y', strtotime('-'.$daysToCancel.'days '.$checkIn));
 
             $transaction->transactionStatusId = $paid;
-            $transaction->orderDate = $request->post('orderDate') == null ? date('Y-m-d') : $request->post('orderDate');
-            $transaction->paymentMethod = $request->post('paymentMethod');
-            $transaction->paymentReferenceNo = $request->post('paymentReferenceNo');
-            $transaction->amountPaid = $request->post('amountPaid');
-            $transaction->currency = $request->post('currency');
+            $transaction->orderDate = $request->input('orderDate') == null ? date('Y-m-d') : $request->input('orderDate');
+            $transaction->paymentMethod = $request->input('paymentMethod');
+            $transaction->paymentReferenceNo = $request->input('paymentReferenceNo');
+            $transaction->amountPaid = $request->input('amountPaid');
+            $transaction->currency = $request->input('currency');
             $transaction->save();
 
             // Deduct Masaya Points from Member
-        //    if($request->post('paymentMethod') == 'Masaya Points')
+        //    if($request->input('paymentMethod') == 'Masaya Points')
         //    {
         //         $member = MemberMasayaPoint::where('userId', $transaction->userId)->first();
-        //         $member->masayaPoints -= $request->post('amountPaid');
-        //         $member->redeemed += $request->post('amountPaid');
+        //         $member->masayaPoints -= $request->input('amountPaid');
+        //         $member->redeemed += $request->input('amountPaid');
         //         $member->save();
         //    }
 
@@ -1219,8 +1219,8 @@ class TransactionController extends Controller
             ];
 
             // from admin
-            if($request->post('origin') != null && $request->post('origin') == 'Admin'){ 
-                if($request->post('isEmailEnabled') != null && $request->post('isEmailEnabled') == 1){
+            if($request->input('origin') != null && $request->input('origin') == 'Admin'){ 
+                if($request->input('isEmailEnabled') != null && $request->input('isEmailEnabled') == 1){
                     Mail::to($hotelEmail)->send(new HotelConfirmation($details));
                     Mail::to([$customerEmail, $guestInformation['email']])->send(new CustomerConfirmation($details));
                 }
@@ -1249,7 +1249,7 @@ class TransactionController extends Controller
     {
         try {
             $transaction = Transaction::find($id);
-            $transaction->paymentReferenceNo = $request->post('paymentReferenceNo');
+            $transaction->paymentReferenceNo = $request->input('paymentReferenceNo');
             $transaction->save();
             
             return response()->json(['message' => 'Save Reference No!'],200);
@@ -1353,7 +1353,7 @@ class TransactionController extends Controller
            
             $transaction->transactionStatusId = $cancelled;
             $transaction->cancelledDate = date('Y-m-d');
-            $transaction->reasonForCancellation = $request->post('reasonForCancellation');
+            $transaction->reasonForCancellation = $request->input('reasonForCancellation');
             $transaction->save();
 
             if(count($dates)>1)
@@ -1432,7 +1432,7 @@ class TransactionController extends Controller
 
             $hotelEmail = $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']['email'];
             $customerEmail = $transaction['user']['email'];
-            if($request->post('origin') != null && $request->post('origin') == 'Admin'){
+            if($request->input('origin') != null && $request->input('origin') == 'Admin'){
                 Mail::to($hotelEmail)->send(new AdminCancellation($details));
                 Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new AdminCustomerCancellation($details));
             } else {
@@ -1667,7 +1667,7 @@ class TransactionController extends Controller
         try {
           
             $transaction = new Transaction([
-                'userId' => $request->post('userId'),
+                'userId' => $request->input('userId'),
             ]);
             $transaction->save();
             return $transaction;

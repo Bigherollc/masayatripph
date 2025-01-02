@@ -22,9 +22,9 @@ class HotelController extends Controller
                     'Authorization' => 'No Auth',
                 ],
                 'json' => [
-                    // 'amenityIds' => $request->post('amenity'),
-                    'facilityIds' => $request->post('facility'),
-                    'propertyTypeIds' => $request->post('propertyType')
+                    // 'amenityIds' => $request->input('amenity'),
+                    'facilityIds' => $request->input('facility'),
+                    'propertyTypeIds' => $request->input('propertyType')
                 ]
             ]);
             $rooms = json_decode($response->getBody()->getContents(),true);
@@ -167,11 +167,11 @@ class HotelController extends Controller
                     'Authorization' => 'No Auth',
                 ],
                 'json' => [
-                    'date' => $request->post('date'),
-                    'roomTypeId' => $request->post('roomTypeId'),
-                    'ratePlanId' => $request->post('ratePlanId'),
-                    'currency' => $request->post('currency'),
-                    'noOfRooms' => $request->post('noOfRooms'),
+                    'date' => $request->input('date'),
+                    'roomTypeId' => $request->input('roomTypeId'),
+                    'ratePlanId' => $request->input('ratePlanId'),
+                    'currency' => $request->input('currency'),
+                    'noOfRooms' => $request->input('noOfRooms'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -190,9 +190,9 @@ class HotelController extends Controller
     public function listHotel(Request $request)
     {
 //        Session::put([
-//            'destination' => $request->post('destination'),
-//            'dates' => $request->post('dates'),
-//            'others' => $request->post('others'),
+//            'destination' => $request->input('destination'),
+//            'dates' => $request->input('dates'),
+//            'others' => $request->input('others'),
 //        ]);
 //
 //        $client = new \GuzzleHttp\Client();
@@ -202,16 +202,16 @@ class HotelController extends Controller
 //                'Authorization' => 'No Auth',
 //            ],
 //            'json' => [
-//                'destination' => $request->post('destination'),
-//                'dates' => $request->post('dates'),
-//                'others' => $request->post('others'),
-//                'facilityIds' => $request->post('facility'),
-//                'propertyTypeIds' => $request->post('propertyType'),
-//                'sortBy' => $request->post('sortBy'),
-//                'page' => $request->post('page'),
-//                'minPrice' => $request->post('minPrice'),
-//                'maxPrice' => $request->post('maxPrice'),
-//                'rating' => $request->post('rating'),
+//                'destination' => $request->input('destination'),
+//                'dates' => $request->input('dates'),
+//                'others' => $request->input('others'),
+//                'facilityIds' => $request->input('facility'),
+//                'propertyTypeIds' => $request->input('propertyType'),
+//                'sortBy' => $request->input('sortBy'),
+//                'page' => $request->input('page'),
+//                'minPrice' => $request->input('minPrice'),
+//                'maxPrice' => $request->input('maxPrice'),
+//                'rating' => $request->input('rating'),
 //
 //            ]
 //        ]);
@@ -281,12 +281,12 @@ class HotelController extends Controller
 //            $perPage,
 //            $currentPage,
 //            ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => [
-//                                                                'propertyType' => $request->post('propertyType'),
-//                                                                'destination' => $request->post('destination'),
-//                                                                'dates' => $request->post('dates'),
-//                                                                'others' => $request->post('others'),
-//                                                                'facilityIds' => $request->post('facility'),
-//                                                                'sortBy' => $request->post('sortBy')]]
+//                                                                'propertyType' => $request->input('propertyType'),
+//                                                                'destination' => $request->input('destination'),
+//                                                                'dates' => $request->input('dates'),
+//                                                                'others' => $request->input('others'),
+//                                                                'facilityIds' => $request->input('facility'),
+//                                                                'sortBy' => $request->input('sortBy')]]
 //        );
 
 //        return view('customer.hotels.listHotel', [
@@ -312,8 +312,8 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ],'json' => [
-                    'sortBy' => $request->post('sortBy'),
-                    'dates' => $request->post('dates'),
+                    'sortBy' => $request->input('sortBy'),
+                    'dates' => $request->input('dates'),
                 ]
             ]);
             $hotel = json_decode($response->getBody()->getContents(),true);
@@ -363,7 +363,7 @@ class HotelController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ],'json' => [
-                    'dates' => $request->post('dates')
+                    'dates' => $request->input('dates')
                 ]
             ]);
             $room = json_decode($response->getBody()->getContents(),true);

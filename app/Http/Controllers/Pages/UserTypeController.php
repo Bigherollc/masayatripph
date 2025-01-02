@@ -56,7 +56,7 @@ class UserTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'type' => $request->post('type'),
+                    'type' => $request->input('type'),
                 ]
             ]);              
             $response = json_decode($response->getBody()->getContents(),true);
@@ -83,8 +83,8 @@ class UserTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ], 
                 'json' => [
-                    'id' => $request->post('id'),
-                    'type' => $request->post('type'),
+                    'id' => $request->input('id'),
+                    'type' => $request->input('type'),
                 ]
             ]);        
             $response = json_decode($response->getBody()->getContents(),true);

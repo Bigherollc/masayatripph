@@ -14,19 +14,19 @@ class RoomActionHistoryController extends Controller
         try {
             $actionHistories = RoomActionHistory::with('user')->with('room.roomType')->with('hotel');
 
-            if($request->post('userId') > 0)
+            if($request->input('userId') > 0)
             {
-                $actionHistories->where('userId', $request->post('userId'));
+                $actionHistories->where('userId', $request->input('userId'));
             }
 
-            if($request->post('hotelId') > 0)
+            if($request->input('hotelId') > 0)
             {
-                $actionHistories->where('hotelId', $request->post('hotelId'));
+                $actionHistories->where('hotelId', $request->input('hotelId'));
             }
 
-            if($request->post('search') == 1)
+            if($request->input('search') == 1)
             {
-                $actionHistories->where('created_at', '>=', date('Y-m-d', strtotime($request->post('startDate'))))->where('created_at', '<=', date('Y-m-d', strtotime($request->post('endDate'))));
+                $actionHistories->where('created_at', '>=', date('Y-m-d', strtotime($request->input('startDate'))))->where('created_at', '<=', date('Y-m-d', strtotime($request->input('endDate'))));
             }
 
             $actionHistories = $actionHistories->get();
@@ -51,9 +51,9 @@ class RoomActionHistoryController extends Controller
                             ->with('roomType')
                             ->orderBy('date', 'ASC');
 
-            if($request->post('ratePlanId') > 0)
+            if($request->input('ratePlanId') > 0)
             {
-                $actionHistories = $actionHistories->where('ratePlanId', $request->post('ratePlanId'));
+                $actionHistories = $actionHistories->where('ratePlanId', $request->input('ratePlanId'));
             }
             else
             {

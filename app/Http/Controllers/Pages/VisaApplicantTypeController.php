@@ -78,7 +78,7 @@ class VisaApplicantTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'applicantType' => $request->post('applicantType'),
+                    'applicantType' => $request->input('applicantType'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -103,7 +103,7 @@ class VisaApplicantTypeController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'applicantType' => $request->post('applicantType'),
+                    'applicantType' => $request->input('applicantType'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);

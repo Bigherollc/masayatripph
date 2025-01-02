@@ -24,7 +24,7 @@ class TransactionTypeController extends Controller
     {
         try {
             $transactionType = new TransactionType([
-                'transactionType' => $request->post('transactionType'),
+                'transactionType' => $request->input('transactionType'),
             ]);
 
             $transactionType->save();
@@ -49,7 +49,7 @@ class TransactionTypeController extends Controller
     {
         try {
             $transactionType = TransactionType::find($id);
-            $transactionType->transactionType = $request->post('transactionType');
+            $transactionType->transactionType = $request->input('transactionType');
             $transactionType->save();
 
             return response()->json(['message' => 'Transaction Type Updated!'],200);

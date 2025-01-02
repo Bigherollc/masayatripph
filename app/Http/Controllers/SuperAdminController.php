@@ -40,12 +40,12 @@ class SuperAdminController extends Controller
             $token = Str::random(60);
 
             $user = new User([
-                'firstName' => $request->post('firstName'),
-                'lastName' => $request->post('lastName'),
-                'mobileNumber' => $request->post('mobileNumber'),
-                'email' => $request->post('email'),
+                'firstName' => $request->input('firstName'),
+                'lastName' => $request->input('lastName'),
+                'mobileNumber' => $request->input('mobileNumber'),
+                'email' => $request->input('email'),
                 'password' => bcrypt($generatedPassword),
-                'userTypeId' => $request->post('userTypeId'),
+                'userTypeId' => $request->input('userTypeId'),
             ]);
             $user->save();
 
@@ -65,7 +65,7 @@ class SuperAdminController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add Super Admin",
-                'description' => "Add " . $request->post('firstname') . " " . $request->post('lastName') . " in User as Super Admin",
+                'description' => "Add " . $request->input('firstname') . " " . $request->input('lastName') . " in User as Super Admin",
             ]);
 
             $user->notify(new WelcomeEmailNotification($user,$token,$generatedPassword));

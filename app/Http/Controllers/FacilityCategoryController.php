@@ -24,14 +24,14 @@ class FacilityCategoryController extends Controller
     {
         try {
             $category = new FacilityCategory([
-                'icon' => $request->post('icon'),
-                'category' => $request->post('category'),
+                'icon' => $request->input('icon'),
+                'category' => $request->input('category'),
             ]);
 
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Add Facility Category",
-                'description' => "Added " . $request->post('category') . "  in Facility Categories",
+                'description' => "Added " . $request->input('category') . "  in Facility Categories",
             ]);
             
             $category->save();
@@ -59,14 +59,14 @@ class FacilityCategoryController extends Controller
     {
         try {
             $category = FacilityCategory::find($id);
-            $category->icon = $request->post('icon');
-            $category->category = $request->post('category');
+            $category->icon = $request->input('icon');
+            $category->category = $request->input('category');
             $category->save();
 
             ActionHistory::create([
                 'userId' => auth()->id(), 
                 'action' => "Update Facility Category",
-                'description' => "Updated " . $request->post('category') . "  in Facility Categories",
+                'description' => "Updated " . $request->input('category') . "  in Facility Categories",
             ]);
 
             return response()->json(['message' => 'Facility Category Updated!'],200);

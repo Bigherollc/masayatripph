@@ -49,15 +49,15 @@ class VisaTypeController extends Controller
         try {
             DB::beginTransaction();
             VisaType::create([
-                'visaType' => $request->post('visaType'),
-                'description' => $request->post('description'),
-                'imagePath' => $request->post('imagePath'),
+                'visaType' => $request->input('visaType'),
+                'description' => $request->input('description'),
+                'imagePath' => $request->input('imagePath'),
             ]);
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Add Visa Type',
-                'description' => 'Added '. $request->post('visaType').' to Visa Types'
+                'description' => 'Added '. $request->input('visaType').' to Visa Types'
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());
@@ -77,15 +77,15 @@ class VisaTypeController extends Controller
         try {
             DB::beginTransaction();
             $visaType = VisaType::find($id);
-            $visaType->visaType = $request->post('visaType');
-            $visaType->description = $request->post('description');
-            $visaType->imagePath = $request->post('imagePath');
+            $visaType->visaType = $request->input('visaType');
+            $visaType->description = $request->input('description');
+            $visaType->imagePath = $request->input('imagePath');
             $visaType->save();
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Update Visa Type',
-                'description' => 'Update '. $request->post('visaType').' in Visa Types'
+                'description' => 'Update '. $request->input('visaType').' in Visa Types'
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());

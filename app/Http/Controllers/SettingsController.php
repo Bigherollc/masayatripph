@@ -45,21 +45,21 @@ class SettingsController extends Controller
     {
         try {
             $settings = new Settings([
-                'hotelId' => $request->post('hotelId'),
-                'navBarColor' => $request->post('navBarColor'),
-                'tabColor' => $request->post('tabColor'),
-                'backgroundColor' => $request->post('backgroundColor'),
-                'backgroundImage' => $request->post('backgroundImage'),
-                'logo' => $request->post('logo'),
-                'fontStyle' => $request->post('fontStyle'),
+                'hotelId' => $request->input('hotelId'),
+                'navBarColor' => $request->input('navBarColor'),
+                'tabColor' => $request->input('tabColor'),
+                'backgroundColor' => $request->input('backgroundColor'),
+                'backgroundImage' => $request->input('backgroundImage'),
+                'logo' => $request->input('logo'),
+                'fontStyle' => $request->input('fontStyle'),
                 'status' => 1,
             ]);
             $settings->save();
 
-            for($i=0; $i<count($request->post('banner'));$i++) {
+            for($i=0; $i<count($request->input('banner'));$i++) {
                 $banners = new Banner([
                     'settingsId' => $settings->id,
-                    'banner' =>$request->post('banner')[$i]
+                    'banner' =>$request->input('banner')[$i]
                 ]);
                 $banners->save();
             }
@@ -86,36 +86,36 @@ class SettingsController extends Controller
     public function updateSettings(SettingsRequest $request)
     {
         try {
-            if($request->post('background')=="Image") {
-                $settings = Settings::find($request->post('id'));
-                $settings->hotelId = $request->post('hotelId');
-                $settings->navBarColor = $request->post('navBarColor');
-                $settings->tabColor = $request->post('tabColor');
+            if($request->input('background')=="Image") {
+                $settings = Settings::find($request->input('id'));
+                $settings->hotelId = $request->input('hotelId');
+                $settings->navBarColor = $request->input('navBarColor');
+                $settings->tabColor = $request->input('tabColor');
                 $settings->backgroundColor = '';
-                $settings->backgroundImage = $request->post('backgroundImage');
-                $settings->logo = $request->post('logo');
-                $settings->fontStyle = $request->post('fontStyle');
+                $settings->backgroundImage = $request->input('backgroundImage');
+                $settings->logo = $request->input('logo');
+                $settings->fontStyle = $request->input('fontStyle');
                 $settings->save();
             } else {
-                $settings = Settings::find($request->post('id'));
-                $settings->hotelId = $request->post('hotelId');
-                $settings->navBarColor = $request->post('navBarColor');
-                $settings->tabColor = $request->post('tabColor');
-                $settings->backgroundColor = $request->post('backgroundColor');
+                $settings = Settings::find($request->input('id'));
+                $settings->hotelId = $request->input('hotelId');
+                $settings->navBarColor = $request->input('navBarColor');
+                $settings->tabColor = $request->input('tabColor');
+                $settings->backgroundColor = $request->input('backgroundColor');
                 $settings->backgroundImage = '';
-                $settings->logo = $request->post('logo');
-                $settings->fontStyle = $request->post('fontStyle');
+                $settings->logo = $request->input('logo');
+                $settings->fontStyle = $request->input('fontStyle');
                 $settings->save();
             }
            
 
-            $bannerDelete = Banner::where('settingsId',$request->post('id'))->delete();
+            $bannerDelete = Banner::where('settingsId',$request->input('id'))->delete();
 
-            for($i=0; $i<count($request->post('banner'));$i++) {
-                if($request->post('banner')[$i]!=null) {
+            for($i=0; $i<count($request->input('banner'));$i++) {
+                if($request->input('banner')[$i]!=null) {
                     $banners = new Banner([
                         'settingsId' => $settings->id,
-                        'banner' =>$request->post('banner')[$i]
+                        'banner' =>$request->input('banner')[$i]
                     ]);
                     $banners->save();
                 }

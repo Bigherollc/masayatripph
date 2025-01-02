@@ -70,9 +70,9 @@ class VoucherExclusionController extends Controller
     {
         try {
             $voucherExclusion = new VoucherExclusion([
-                'voucherCategoryId' => $request->post('voucherCategoryId'),
-                'icon' => $request->post('icon'),
-                'exclusion' => $request->post('exclusion'),
+                'voucherCategoryId' => $request->input('voucherCategoryId'),
+                'icon' => $request->input('icon'),
+                'exclusion' => $request->input('exclusion'),
             ]);
 
             $voucherExclusion->save();
@@ -117,9 +117,9 @@ class VoucherExclusionController extends Controller
     {
         try {
             $voucherExclusion = VoucherExclusion::find($id);
-            $voucherExclusion->voucherCategoryId = $request->post('voucherCategoryId');
-            $voucherExclusion->icon = $request->post('icon');
-            $voucherExclusion->exclusion = $request->post('exclusion');
+            $voucherExclusion->voucherCategoryId = $request->input('voucherCategoryId');
+            $voucherExclusion->icon = $request->input('icon');
+            $voucherExclusion->exclusion = $request->input('exclusion');
 
             $voucherExclusion->save();
 

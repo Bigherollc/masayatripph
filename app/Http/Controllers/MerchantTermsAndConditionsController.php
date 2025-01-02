@@ -21,12 +21,12 @@ class MerchantTermsAndConditionsController extends Controller
 
     public function addOrUpdate(MerchantTermsAndConditionRequest $request) {
         try {
-            if ($request->post('termsAndConditions') == null) {
+            if ($request->input('termsAndConditions') == null) {
                 return response()->json(['success' => false, 'message' => 'Error', 'errors' => [["Terms and Conditions is Required!"]]]);
             }
             $merchantTermAndCondition = MerchantTermsAndCondition::updateOrCreate(
-                ['merchantId' => $request->post('merchantId')],
-                ['termsAndConditions' => $request->post('termsAndConditions')],
+                ['merchantId' => $request->input('merchantId')],
+                ['termsAndConditions' => $request->input('termsAndConditions')],
             );
 
             ActionHistory::create([

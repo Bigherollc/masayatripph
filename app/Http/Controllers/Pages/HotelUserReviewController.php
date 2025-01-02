@@ -21,7 +21,7 @@ class HotelUserReviewController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ],'json' => [
-                    'hotelId' => $request->post('hotelId')
+                    'hotelId' => $request->input('hotelId')
                 ]
             ]);
             $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(),true);
@@ -126,14 +126,14 @@ class HotelUserReviewController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'hotelId' => $request->post('hotelId'),
-                    'userId' => $request->post('userId'),
-                    'reviews' => $request->post('reviews'),
-                    'cleanliness' => $request->post('cleanliness'),
-                    'facilities' => $request->post('facilities'),
-                    'valueForMoney' => $request->post('valueForMoney'),
-                    'service' => $request->post('service'),
-                    'location' => $request->post('location'),
+                    'hotelId' => $request->input('hotelId'),
+                    'userId' => $request->input('userId'),
+                    'reviews' => $request->input('reviews'),
+                    'cleanliness' => $request->input('cleanliness'),
+                    'facilities' => $request->input('facilities'),
+                    'valueForMoney' => $request->input('valueForMoney'),
+                    'service' => $request->input('service'),
+                    'location' => $request->input('location'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -204,14 +204,14 @@ class HotelUserReviewController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'hotelId' => $request->post('hotelId'),
-                    'userId' => $request->post('userId'),
-                    'reviews' => $request->post('reviews'),
-                    'cleanliness' => $request->post('cleanliness'),
-                    'facilities' => $request->post('facilities'),
-                    'valueForMoney' => $request->post('valueForMoney'),
-                    'service' => $request->post('service'),
-                    'location' => $request->post('location'),
+                    'hotelId' => $request->input('hotelId'),
+                    'userId' => $request->input('userId'),
+                    'reviews' => $request->input('reviews'),
+                    'cleanliness' => $request->input('cleanliness'),
+                    'facilities' => $request->input('facilities'),
+                    'valueForMoney' => $request->input('valueForMoney'),
+                    'service' => $request->input('service'),
+                    'location' => $request->input('location'),
                 ]
             ]);
             $response = json_decode($response->getBody()->getContents(),true);
@@ -323,7 +323,7 @@ class HotelUserReviewController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id) {
                 $response = $client->request('GET', env('API_URL') . '/hotelUserReviews/approve/'.$id,[
                     'headers' => [
@@ -348,7 +348,7 @@ class HotelUserReviewController extends Controller
             $client = new \GuzzleHttp\Client();
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $ids = explode(',', $request->post('id'));
+            $ids = explode(',', $request->input('id'));
             foreach($ids as $id) {
                 $response = $client->request('GET', env('API_URL') . '/hotelUserReviews/unapprove/'.$id,[
                     'headers' => [

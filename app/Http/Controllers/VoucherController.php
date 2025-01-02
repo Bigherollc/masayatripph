@@ -40,17 +40,17 @@ class VoucherController extends Controller
         try {
             DB::beginTransaction();
             $voucher = Voucher::create([
-                'voucherName' => $request->post('voucherName'),
-                'categoryId' => $request->post('categoryId'),
-                'quantity' => $request->post('quantity'),
-                'city' => $request->post('city'),
-                'country' => $request->post('country'),
-                'validFrom' => $request->post('validFrom'),
-                'validUntil' => $request->post('validUntil'),
-                'noOfPax' => $request->post('noOfPax'),
-                'price' => $request->post('price'),
-                'description' => $request->post('description'),
-                'masayaPoints' => $request->post('masayaPoints'), 
+                'voucherName' => $request->input('voucherName'),
+                'categoryId' => $request->input('categoryId'),
+                'quantity' => $request->input('quantity'),
+                'city' => $request->input('city'),
+                'country' => $request->input('country'),
+                'validFrom' => $request->input('validFrom'),
+                'validUntil' => $request->input('validUntil'),
+                'noOfPax' => $request->input('noOfPax'),
+                'price' => $request->input('price'),
+                'description' => $request->input('description'),
+                'masayaPoints' => $request->input('masayaPoints'), 
                 'status' => 1
             ]);
 
@@ -99,17 +99,17 @@ class VoucherController extends Controller
     {
         try {
             $voucher = Voucher::find($id);
-            $voucher->voucherName = $request->post('voucherName');
-            $voucher->categoryId = $request->post('categoryId');
-            $voucher->quantity = $request->post('quantity');
-            $voucher->city = $request->post('city');
-            $voucher->country = $request->post('country');
-            $voucher->validFrom = $request->post('validFrom');
-            $voucher->validUntil = $request->post('validUntil');
-            $voucher->noOfPax = $request->post('noOfPax');
-            $voucher->price = $request->post('price');
-            $voucher->masayaPoints = $request->post('masayaPoints');
-            $voucher->description = $request->post('description');
+            $voucher->voucherName = $request->input('voucherName');
+            $voucher->categoryId = $request->input('categoryId');
+            $voucher->quantity = $request->input('quantity');
+            $voucher->city = $request->input('city');
+            $voucher->country = $request->input('country');
+            $voucher->validFrom = $request->input('validFrom');
+            $voucher->validUntil = $request->input('validUntil');
+            $voucher->noOfPax = $request->input('noOfPax');
+            $voucher->price = $request->input('price');
+            $voucher->masayaPoints = $request->input('masayaPoints');
+            $voucher->description = $request->input('description');
 
             $voucher->save();
 

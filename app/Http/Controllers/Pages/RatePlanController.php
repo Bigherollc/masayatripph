@@ -104,10 +104,10 @@ class RatePlanController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'planName' => $request->post('planName'),
-                    'validFrom' => $request->post('validFrom'),
-                    'validUntil' => $request->post('validUntil'),
-                    'inclusions' => $request->post('inclusions'),
+                    'planName' => $request->input('planName'),
+                    'validFrom' => $request->input('validFrom'),
+                    'validUntil' => $request->input('validUntil'),
+                    'inclusions' => $request->input('inclusions'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);
@@ -194,10 +194,10 @@ class RatePlanController extends Controller
                     'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
-                    'planName' => $request->post('planName'),
-                    'validFrom' => $request->post('validFrom'),
-                    'validUntil' => $request->post('validUntil'),
-                    'inclusions' => $request->post('inclusions'),
+                    'planName' => $request->input('planName'),
+                    'validFrom' => $request->input('validFrom'),
+                    'validUntil' => $request->input('validUntil'),
+                    'inclusions' => $request->input('inclusions'),
                 ]
             ]);           
             $response = json_decode($response->getBody()->getContents(),true);

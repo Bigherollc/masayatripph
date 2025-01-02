@@ -48,11 +48,11 @@ class TransactionTransportationDetailController extends Controller
         try {
             DB::beginTransaction();
             $transaction = new Transaction([
-                'userId' => $request->post('userId'),
-                'transactionNumber' => $request->post('transactionNumber'),
-                'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-                'transactionStatusId' => $request->post('transactionStatusId'),
-                'orderDate' => $request->post('consumedAt'),
+                'userId' => $request->input('userId'),
+                'transactionNumber' => $request->input('transactionNumber'),
+                'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+                'transactionStatusId' => $request->input('transactionStatusId'),
+                'orderDate' => $request->input('consumedAt'),
             ]);
             $transaction->save();
             $transactionTypeId = TransactionType::transportationTransactionType();
@@ -64,9 +64,9 @@ class TransactionTransportationDetailController extends Controller
             
             $transactionTransportationDetail = new TransactionTransportationDetail([
                 'transactionDealsId' => $transactionDeal->id,
-                'transportationId' => $request->post('category'),
+                'transportationId' => $request->input('category'),
                 'voucherNo' => $this->generateVoucherNo(),
-                'count' => $request->post('count'),
+                'count' => $request->input('count'),
             ]);
             $transactionTransportationDetail->save();
 

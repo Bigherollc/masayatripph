@@ -63,12 +63,12 @@ class CartController extends Controller
     public function storeCart(CartRequest $request)
     {
         try {
-            $checker = Cart::where('hotelId', $request->post('hotelId'))->where('customerId', $request->post('customerId'))->where('voucherId', $request->post('voucherId'))->first();
+            $checker = Cart::where('hotelId', $request->input('hotelId'))->where('customerId', $request->input('customerId'))->where('voucherId', $request->input('voucherId'))->first();
             if($checker)
             {
-                $checker->hotelId = $request->post('hotelId');
-                $checker->customerId = $request->post('customerId');
-                $checker->voucherId = $request->post('voucherId');
+                $checker->hotelId = $request->input('hotelId');
+                $checker->customerId = $request->input('customerId');
+                $checker->voucherId = $request->input('voucherId');
                 $checker->status = 1;
                 $checker->quantity += 1;
                 $checker->save();
@@ -76,10 +76,10 @@ class CartController extends Controller
             else
             {
                 $cart = new Cart([
-                    'hotelId' => $request->post('hotelId'),
-                    'customerId' => $request->post('customerId'),
-                    'voucherId' => $request->post('voucherId'),
-                    'quantity' => $request->post('quantity'),
+                    'hotelId' => $request->input('hotelId'),
+                    'customerId' => $request->input('customerId'),
+                    'voucherId' => $request->input('voucherId'),
+                    'quantity' => $request->input('quantity'),
                     'status' => 1,
                 ]);
                 $cart->save();
@@ -96,11 +96,11 @@ class CartController extends Controller
     {
         try {
 
-            $cart = Cart::find($request->post('id'));
-            $cart->hotelId = $request->post('hotelId');
-            $cart->customerId = $request->post('customerId');
-            $cart->voucherId = $request->post('voucherId');
-            $cart->quantity = $request->post('quantity');
+            $cart = Cart::find($request->input('id'));
+            $cart->hotelId = $request->input('hotelId');
+            $cart->customerId = $request->input('customerId');
+            $cart->voucherId = $request->input('voucherId');
+            $cart->quantity = $request->input('quantity');
             $cart->save();
 
             return response()->json(['message' => 'Cart Updated!'], 200);
@@ -207,9 +207,9 @@ class CartController extends Controller
             // $transactionNumber = $this->generateTransactionNo();
 
             $cartStatusId = TransactionStatus::cart();
-            $room = Room::where('roomTypeId', $request->post('roomTypeId'))->where('date', $request->post('date'))->first();
+            $room = Room::where('roomTypeId', $request->input('roomTypeId'))->where('date', $request->input('date'))->first();
 
-            $checker = Transaction::where('userId', $request->post('userId'))->where('transactionStatusId', $cartStatusId)
+            $checker = Transaction::where('userId', $request->input('userId'))->where('transactionStatusId', $cartStatusId)
                                 ->whereHas('transactionDeal.transactionHotelDetail', function($query) use ($room){
                                     $query->where('roomId', $room->id);
                                 })->with('transactionDeal.transactionHotelDetail')->first();
@@ -218,17 +218,17 @@ class CartController extends Controller
                 $transactionHotelDetail = TransactionHotelDetail::whereHas('transactionDeal', function($query) use ($checker) {
                     $query->where('transactionId', $checker->id);
                 })->first();
-                $transactionHotelDetail->count += $request->post('count');
+                $transactionHotelDetail->count += $request->input('count');
                 $transactionHotelDetail->save();
             }
             else
             {
                 $transaction = new Transaction([
-                    'userId' => $request->post('userId'),
+                    'userId' => $request->input('userId'),
                     // 'transactionNumber' => $transactionNumber,
                     'addedToCart' => date('Y-m-d'),
                     'transactionStatusId' => $cartStatusId,
-                    'user' => $request->post('userId'),
+                    'user' => $request->input('userId'),
                 ]);
                 $transaction->save();
     
@@ -242,7 +242,7 @@ class CartController extends Controller
                 TransactionHotelDetail::create([
                     'transactionDealsId' => $transactionDeal->id,
                     'roomId' => $room->id,
-                    'count' => $request->post('count'),
+                    'count' => $request->input('count'),
                 ]);
     
             }

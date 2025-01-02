@@ -95,12 +95,12 @@ class TransportationTransactionController extends Controller
                 ],
                 'json' => [
                     'transactionNumber' => str_replace('"', '', $transactionNo),
-                    'userId' => $request->post('userId'),
-                    'paymentReferenceNo' => $request->post('paymentReferenceNo'),
-                    'transactionStatusId' => $request->post('transactionStatusId'),
-                    'consumedAt' => $request->post('consumedAt'),
-                    'count' => $request->post('count'),
-                    'category' => $request->post('category'),
+                    'userId' => $request->input('userId'),
+                    'paymentReferenceNo' => $request->input('paymentReferenceNo'),
+                    'transactionStatusId' => $request->input('transactionStatusId'),
+                    'consumedAt' => $request->input('consumedAt'),
+                    'count' => $request->input('count'),
+                    'category' => $request->input('category'),
                 ]
             ]);
 

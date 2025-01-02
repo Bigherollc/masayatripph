@@ -35,7 +35,7 @@ class MerchantTypeController extends Controller
     {
         try {
             $merchantType = new MerchantType([
-                'merchantType' => $request->post('merchantType'),
+                'merchantType' => $request->input('merchantType'),
             ]);
             if ($request->filled('isForTours')) {
                 $merchantType->isForTours = 1;
@@ -95,7 +95,7 @@ class MerchantTypeController extends Controller
     {
         try {
             $merchantType = MerchantType::find($id);
-            $merchantType->merchantType = $request->post('merchantType');
+            $merchantType->merchantType = $request->input('merchantType');
             
             if ($request->filled('isForTours')) {
                 $merchantType->isForTours = 1;

@@ -14,16 +14,16 @@ class CancellationPolicyController extends Controller
     {
         try {
             DB::beginTransaction();
-            $cancellationPolicy = CancellationPolicy::where('hotelId', $request->post('hotelId'))->first();
+            $cancellationPolicy = CancellationPolicy::where('hotelId', $request->input('hotelId'))->first();
             if($cancellationPolicy != null)
             {
-                $cancellationPolicy->hotelId = $request->post('hotelId');
-                $cancellationPolicy->daysToCancel = $request->post('daysToCancel');
-                $cancellationPolicy->isWithCancellationFee = $request->post('isWithCancellationFee');
-                $cancellationPolicy->cancellationFee = $request->post('cancellationFee');
-                $cancellationPolicy->isRefundable = $request->post('isRefundable');
-                $cancellationPolicy->refund = $request->post('refund');
-                $cancellationPolicy->policy = $request->post('policy');
+                $cancellationPolicy->hotelId = $request->input('hotelId');
+                $cancellationPolicy->daysToCancel = $request->input('daysToCancel');
+                $cancellationPolicy->isWithCancellationFee = $request->input('isWithCancellationFee');
+                $cancellationPolicy->cancellationFee = $request->input('cancellationFee');
+                $cancellationPolicy->isRefundable = $request->input('isRefundable');
+                $cancellationPolicy->refund = $request->input('refund');
+                $cancellationPolicy->policy = $request->input('policy');
                 $cancellationPolicy->save();
 
                 ActionHistory::create([
@@ -36,13 +36,13 @@ class CancellationPolicyController extends Controller
             else
             {
                 CancellationPolicy::create([
-                    'hotelId' => $request->post('hotelId'),
-                    'daysToCancel' => $request->post('daysToCancel'),
-                    'isWithCancellationFee' => $request->post('isWithCancellationFee'),
-                    'cancellationFee' => $request->post('cancellationFee'),
-                    'isRefundable' => $request->post('isRefundable'),
-                    'refund' => $request->post('refund'),
-                    'policy' => $request->post('policy'),
+                    'hotelId' => $request->input('hotelId'),
+                    'daysToCancel' => $request->input('daysToCancel'),
+                    'isWithCancellationFee' => $request->input('isWithCancellationFee'),
+                    'cancellationFee' => $request->input('cancellationFee'),
+                    'isRefundable' => $request->input('isRefundable'),
+                    'refund' => $request->input('refund'),
+                    'policy' => $request->input('policy'),
                 ]);
 
                 ActionHistory::create([

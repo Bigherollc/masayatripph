@@ -96,17 +96,17 @@ class TransportationController extends Controller
             DB::beginTransaction();
             // Voucher
             $this->voucherRequest->request->add([
-                'voucherName' => $request->post('voucherName'),
+                'voucherName' => $request->input('voucherName'),
                 'categoryId' => VoucherCategory::transportation(),
-                'quantity' => $request->post('quantity'),
-                'city' => $request->post('city'),
-                'country' => $request->post('country'),
-                'validFrom' => $request->post('validFrom'),
-                'validUntil' => $request->post('validUntil'),
-                'noOfPax' => $request->post('noOfPax'),
-                'price' => $request->post('price'),
-                'masayaPoints' => $request->post('masayaPoints'),
-                'description' => $request->post('description'),
+                'quantity' => $request->input('quantity'),
+                'city' => $request->input('city'),
+                'country' => $request->input('country'),
+                'validFrom' => $request->input('validFrom'),
+                'validUntil' => $request->input('validUntil'),
+                'noOfPax' => $request->input('noOfPax'),
+                'price' => $request->input('price'),
+                'masayaPoints' => $request->input('masayaPoints'),
+                'description' => $request->input('description'),
             ]);
             $voucher = $this->voucherController->store($this->voucherRequest);
             $voucher = json_decode($voucher->getContent());
@@ -115,32 +115,32 @@ class TransportationController extends Controller
             // Transportation
             $voucher = Voucher::find($voucher->id);
             $transportation = Transportation::create([
-                'transportationCategoryId' => $request->post('transportationCategoryId'),
+                'transportationCategoryId' => $request->input('transportationCategoryId'),
                 'voucherId' => $voucher->id,
-                'merchantId' => $request->post('merchantId'),
-                'startingPoint' => $request->post('startingPoint'),
-                'endPoint' => $request->post('endPoint'),
+                'merchantId' => $request->input('merchantId'),
+                'startingPoint' => $request->input('startingPoint'),
+                'endPoint' => $request->input('endPoint'),
             ]);
 
             // Voucher Image
             $this->voucherImageRequest->request->add([
-                'imagePath' => $request->post('imagePath'),
+                'imagePath' => $request->input('imagePath'),
                 'voucherId' => $voucher->id,
-                'primaryImageIndex' => $request->post('primaryImageIndex')
+                'primaryImageIndex' => $request->input('primaryImageIndex')
             ]);
             $voucherImage = $this->voucherImageController->storeVoucherImage($this->voucherImageRequest);
             $voucherImage = json_decode($voucherImage->getContent());
             if($voucherImage->message == 'Error'){ return $voucherImage; }
 
             // Car Rental
-            if($request->post('transportationCategoryId') == TransportationCategory::carRental())
+            if($request->input('transportationCategoryId') == TransportationCategory::carRental())
             {
                 $this->carRentalRequest->request->add([
                     'transportationId' => $transportation->id,
-                    'carModel' => $request->post('carModel'),
-                    'plateNo' => $request->post('plateNo'),
-                    'carType' => $request->post('carType'),
-                    'capacity' => $request->post('capacity'),
+                    'carModel' => $request->input('carModel'),
+                    'plateNo' => $request->input('plateNo'),
+                    'carType' => $request->input('carType'),
+                    'capacity' => $request->input('capacity'),
                 ]);
 
                 $carRental = $this->carRentalController->storeCarRental($this->carRentalRequest);
@@ -150,30 +150,30 @@ class TransportationController extends Controller
 
             
             // Voucher Inclusion
-            if(!empty($request->post('inclusions')))
+            if(!empty($request->input('inclusions')))
             {
-                for($x=0; $x<count($request->post('inclusions')); $x++)
+                for($x=0; $x<count($request->input('inclusions')); $x++)
                 {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->post('inclusions')[$x]);
+                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->input('inclusions')[$x]);
                     $voucherPackageInclusion = json_decode($voucherPackageInclusion->getContent());
                     if($voucherPackageInclusion->message == 'Error'){ return $voucherPackageInclusion; }
                 }
             }
 
             // Voucher Exclusion
-            if(!empty($request->post('exclusions')))
+            if(!empty($request->input('exclusions')))
             {
-                for($x=0; $x<count($request->post('exclusions')); $x++)
+                for($x=0; $x<count($request->input('exclusions')); $x++)
                 {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->post('exclusions')[$x]);
+                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->input('exclusions')[$x]);
                     $voucherPackageExclusion = json_decode($voucherPackageExclusion->getContent());
                     if($voucherPackageExclusion->message == 'Error'){ return $voucherPackageExclusion; }
                 }
@@ -207,17 +207,17 @@ class TransportationController extends Controller
 
             // Voucher
             $this->voucherRequest->request->add([
-                'voucherName' => $request->post('voucherName'),
+                'voucherName' => $request->input('voucherName'),
                 'categoryId' => VoucherCategory::transportation(),
-                'quantity' => $request->post('quantity'),
-                'city' => $request->post('city'),
-                'country' => $request->post('country'),
-                'validFrom' => $request->post('validFrom'),
-                'validUntil' => $request->post('validUntil'),
-                'noOfPax' => $request->post('noOfPax'),
-                'price' => $request->post('price'),
-                'masayaPoints' => $request->post('masayaPoints'),
-                'description' => $request->post('description'),
+                'quantity' => $request->input('quantity'),
+                'city' => $request->input('city'),
+                'country' => $request->input('country'),
+                'validFrom' => $request->input('validFrom'),
+                'validUntil' => $request->input('validUntil'),
+                'noOfPax' => $request->input('noOfPax'),
+                'price' => $request->input('price'),
+                'masayaPoints' => $request->input('masayaPoints'),
+                'description' => $request->input('description'),
             ]);
             $voucher = $this->voucherController->update($this->voucherRequest, $transportation->voucherId);
             $voucher = json_decode($voucher->getContent());
@@ -225,7 +225,7 @@ class TransportationController extends Controller
 
             // Voucher Image
             $this->voucherImageRequest->request->add([
-                'imagePath' => $request->post('imagePath'),
+                'imagePath' => $request->input('imagePath'),
                 'voucherId' => $voucher->id,
                 'primaryImageIndex' => -1 // just add images
             ]);
@@ -237,7 +237,7 @@ class TransportationController extends Controller
             $ctr = 0;
             foreach($imageToDelete as $image)
             {
-                if($request->post('toDelete')[$ctr] == 1)
+                if($request->input('toDelete')[$ctr] == 1)
                 {
                     Storage::delete($image['imagePath']);
                     $image->delete();
@@ -245,7 +245,7 @@ class TransportationController extends Controller
                 else
                 {
                     // set the primary image
-                    $image->isPrimary = $request->post('primaryImageIndex') == $ctr; // if primaryImageIndex is equal to $ctr
+                    $image->isPrimary = $request->input('primaryImageIndex') == $ctr; // if primaryImageIndex is equal to $ctr
                     $image->save();
                 }
 
@@ -253,14 +253,14 @@ class TransportationController extends Controller
             }
 
             // Car Rental
-            if($request->post('transportationCategoryId') == TransportationCategory::carRental())
+            if($request->input('transportationCategoryId') == TransportationCategory::carRental())
             {
                 $this->carRentalRequest->request->add([
                     'transportationId' => $transportation->id,
-                    'carModel' => $request->post('carModel'),
-                    'plateNo' => $request->post('plateNo'),
-                    'carType' => $request->post('carType'),
-                    'capacity' => $request->post('capacity'),
+                    'carModel' => $request->input('carModel'),
+                    'plateNo' => $request->input('plateNo'),
+                    'carType' => $request->input('carType'),
+                    'capacity' => $request->input('capacity'),
                 ]);
 
                 if($transportation->transportationCategoryId == TransportationCategory::carRental())
@@ -289,23 +289,23 @@ class TransportationController extends Controller
             }
            
             
-            $transportation->transportationCategoryId = $request->post('transportationCategoryId');
-            $transportation->merchantId = $request->post('merchantId');
-            $transportation->startingPoint = $request->post('startingPoint');
-            $transportation->endPoint = $request->post('endPoint');
+            $transportation->transportationCategoryId = $request->input('transportationCategoryId');
+            $transportation->merchantId = $request->input('merchantId');
+            $transportation->startingPoint = $request->input('startingPoint');
+            $transportation->endPoint = $request->input('endPoint');
             $transportation->save();
 
             // Voucher Inclusion
             VoucherPackageInclusion::where('voucherId', $transportation->voucherId)->delete();
-            if(!empty($request->post('inclusions')))
+            if(!empty($request->input('inclusions')))
             {
-                for($x=0; $x<count($request->post('inclusions')); $x++)
+                for($x=0; $x<count($request->input('inclusions')); $x++)
                 {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->post('inclusions')[$x]);
+                    $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->input('inclusions')[$x]);
                     $voucherPackageInclusion = json_decode($voucherPackageInclusion->getContent());
                     if($voucherPackageInclusion->message == 'Error'){ return $voucherPackageInclusion; }
                 }
@@ -313,15 +313,15 @@ class TransportationController extends Controller
 
             // Voucher Exclusion
             VoucherPackageExclusion::where('voucherId', $transportation->voucherId)->delete();
-            if(!empty($request->post('exclusions')))
+            if(!empty($request->input('exclusions')))
             {
-                for($x=0; $x<count($request->post('exclusions')); $x++)
+                for($x=0; $x<count($request->input('exclusions')); $x++)
                 {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
                         'voucherId' => $voucher->id
                     ]);
-                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->post('exclusions')[$x]);
+                    $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->input('exclusions')[$x]);
                     $voucherPackageExclusion = json_decode($voucherPackageExclusion->getContent());
                     if($voucherPackageExclusion->message == 'Error'){ return $voucherPackageExclusion; }
                 }

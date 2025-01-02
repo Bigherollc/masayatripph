@@ -48,13 +48,13 @@ class VisaApplicantTypeController extends Controller
             DB::beginTransaction();
 
             VisaApplicantType::create([
-                'applicantType' => $request->post('applicantType'),
+                'applicantType' => $request->input('applicantType'),
             ]);
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Add Visa Applicant Type',
-                'description' => 'Added '. $request->post('applicantType').' to Visa Applicant Types'
+                'description' => 'Added '. $request->input('applicantType').' to Visa Applicant Types'
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());
@@ -74,13 +74,13 @@ class VisaApplicantTypeController extends Controller
         try {
             DB::beginTransaction();
             $applicantType = VisaApplicantType::find($id);
-            $applicantType->applicantType = $request->post('applicantType');
+            $applicantType->applicantType = $request->input('applicantType');
             $applicantType->save();
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Update Visa Applicant Type',
-                'description' => 'Update '. $applicantType->applicantType.' to '.$request->post('applicantType')
+                'description' => 'Update '. $applicantType->applicantType.' to '.$request->input('applicantType')
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());

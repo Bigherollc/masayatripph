@@ -54,13 +54,13 @@ class VoucherSalesController extends Controller
     {
         try {
             $voucherSales = new VoucherSale([
-                'customerId' => $request->post('customerId'),
-                'hotelId' => $request->post('hotelId'),
-                'voucherId' => $request->post('voucherId'),
-                'purchaseDate' => $request->post('purchaseDate'),
-                'claimStatusId' => $request->post('claimStatusId'),
-                'invoiceId' => $request->post('invoiceId'),
-                'quantity' => $request->post('quantity')
+                'customerId' => $request->input('customerId'),
+                'hotelId' => $request->input('hotelId'),
+                'voucherId' => $request->input('voucherId'),
+                'purchaseDate' => $request->input('purchaseDate'),
+                'claimStatusId' => $request->input('claimStatusId'),
+                'invoiceId' => $request->input('invoiceId'),
+                'quantity' => $request->input('quantity')
             ]);
 
             $voucherSales->save();
@@ -139,8 +139,8 @@ class VoucherSalesController extends Controller
             $claimedStatusId = VoucherClaimStatus::getClaimedStatusId();
             $voucherSale = VoucherSale::find($id);
             $voucherSale->claimStatusId = $claimedStatusId;
-            $voucherSale->userId = $request->post('userId');
-            $voucherSale->claimedDate = $request->post('claimedDate');
+            $voucherSale->userId = $request->input('userId');
+            $voucherSale->claimedDate = $request->input('claimedDate');
 
             $voucherSale->save();
 
