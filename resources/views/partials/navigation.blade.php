@@ -247,10 +247,10 @@
                     <h6 class="menu-title">Membership</h6>
                 </div>
                 <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('/admin/membership/all') ? 'active mm-active' : '' }}" href="/admin/membership/all">All Membership</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('/admin/membership/type') ? 'active mm-active' : '' }}" href="/admin/membership/type">Membership Type</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('/admin/membership/user') ? 'active mm-active' : '' }}" href="/admin/membership/user">User Membership</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('/admin/membership/setting') ? 'active mm-active' : '' }}" href="/admin/membership/setting">Membership Settings</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/plan') || Request::is('admin/membership/plan/*') ? 'active mm-active' : '' }}" href="/admin/membership/plan">Membership Plans</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/privileges') || Request::is('admin/membership/privileges/*') ? 'active mm-active' : '' }}" href="/admin/membership/privileges">Membership Privileges </a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/users') || Request::is('admin/membership/users/*') ? 'active mm-active' : '' }}" href="/admin/membership/users">Membership Users</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>
                 </ul>
             </div><!-- end Dining -->
             <div id="visa" class="main-icon-menu-pane {{ Request::is('visaType/*') || Request::is('visaApplicantType/*') || Request::is('visaFAQ/*') ? 'active mm-active' : '' }}">

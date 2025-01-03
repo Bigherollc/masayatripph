@@ -11,7 +11,7 @@
         {{-- Selectize Email Tags Plugin --}}
         <link href={{asset('plugins/selectize/css/selectize.default.css')}} rel="stylesheet" type="text/css" />
 
-        
+
         <style>
             th{ vertical-align: middle !important;}
             .dt-button{
@@ -36,7 +36,7 @@
             }
 
         </style>
-        
+
 @endsection
 
 @section('content')
@@ -71,7 +71,7 @@
                         @foreach(session('response')['errors'] as $error)
                             <li> {{ $error[0] }}</li>
                         @endforeach
-                    </ul>    
+                    </ul>
                 </div>
             @endif
         @endif
@@ -160,7 +160,7 @@
                           @else
                             <td>Approved</td>
                           @endif
-                            
+
                           @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
                             <td>
                               @if ($hotelUserReview['status'] == 0)
@@ -175,7 +175,7 @@
                             </td>
                           @endif
                         </tr>
-                        
+
                         @include('modals.approve', [
                           'id' => $hotelUserReview['id'],
                           'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
@@ -228,7 +228,7 @@
                           </td>
                         @endif
                       </tr>
-                      
+
                       @include('modals.approve', [
                           'id' => $hotelUserReview['id'],
                           'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
@@ -248,14 +248,14 @@
                         'type' => 'Hotel User Reviews',
                       ])
                     @endif
-                  @endforeach 
+                  @endforeach
                   </tbody>
-                </table>                    
-              </div>                                         
-            </div><!--end card-body--> 
-          </div><!--end card--> 
-        </div> <!--end col-->                               
-      </div><!--end row--> 
+                </table>
+              </div>
+            </div><!--end card-body-->
+          </div><!--end card-->
+        </div> <!--end col-->
+      </div><!--end row-->
     </div>
   </div>
 </div>
@@ -280,7 +280,7 @@
 <script src={{asset('plugins/datatables/responsive.bootstrap4.min.js')}}></script>
 
 {{-- Selectize Email Tags Plugin --}}
-<script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script> 
+<script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script>
 
 {{-- Datatable Script --}}
 <script>

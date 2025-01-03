@@ -4,6 +4,13 @@ namespace Modules\Membership\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\Membership\Livewire\MembershipPrivileges\FormMembershipPrivileges;
+use Modules\Membership\Livewire\Membership\FormMembershipPlan;
+use Modules\Membership\Livewire\MembershipPrivileges\ListMembershipPrivileges;
+use Modules\Membership\Livewire\Membership\ListMembershipPlan;
+use Modules\Membership\Livewire\MembershipUser\FormMembershipUser;
+use Modules\Membership\Livewire\MembershipUser\ListMembershipUser;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -27,6 +34,18 @@ class MembershipServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+        $this->registerLivewireComponent();
+    }
+    private function registerLivewireComponent()
+    {
+        Livewire::component('membership::list-membership-plan', ListMembershipPlan::class);
+        Livewire::component('membership::form-membership-plan', FormMembershipPlan::class);
+
+        Livewire::component('membership::list-membership-privileges', ListMembershipPrivileges::class);
+        Livewire::component('membership::form-membership-privileges', FormMembershipPrivileges::class);
+
+        Livewire::component('membership::list-membership-user', ListMembershipUser::class);
+        Livewire::component('membership::form-membership-user', FormMembershipUser::class);
     }
 
     /**
@@ -132,4 +151,6 @@ class MembershipServiceProvider extends ServiceProvider
 
         return $paths;
     }
+
+
 }

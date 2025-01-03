@@ -1,8 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Membership\Http\Controllers\MembershipController;
-
+use Modules\Membership\Http\Controllers\MembershipPlanController;
+use Modules\Membership\Http\Controllers\MembershipPrivilegesController;
+use Modules\Membership\Http\Controllers\MembershipUserController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -14,6 +15,8 @@ use Modules\Membership\Http\Controllers\MembershipController;
 |
 */
 
-Route::group(['as'=>'admin.','prefix' => 'admin/membership'], function () {
-
+Route::group(['as'=>'admin.membership.','prefix' => 'admin/membership'], function () {
+    Route::resource('plan',MembershipPlanController::class)->names('plans');
+    Route::resource('privileges',MembershipPrivilegesController::class)->names('privileges');
+    Route::resource('users',MembershipUserController::class)->names('users');
 });
