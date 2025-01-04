@@ -5,10 +5,11 @@ namespace Modules\Membership\Providers;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
-use Modules\Membership\Livewire\MembershipPrivileges\FormMembershipPrivileges;
 use Modules\Membership\Livewire\Membership\FormMembershipPlan;
-use Modules\Membership\Livewire\MembershipPrivileges\ListMembershipPrivileges;
 use Modules\Membership\Livewire\Membership\ListMembershipPlan;
+use Modules\Membership\Livewire\MembershipPrivileges\FormMembershipPrivileges;
+use Modules\Membership\Livewire\MembershipPrivileges\ListMembershipPrivileges;
+use Modules\Membership\Livewire\MembershipSetting\ListMembershipSetting;
 use Modules\Membership\Livewire\MembershipUser\FormMembershipUser;
 use Modules\Membership\Livewire\MembershipUser\ListMembershipUser;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -46,6 +47,8 @@ class MembershipServiceProvider extends ServiceProvider
 
         Livewire::component('membership::list-membership-user', ListMembershipUser::class);
         Livewire::component('membership::form-membership-user', FormMembershipUser::class);
+
+        Livewire::component('membership::list-membership-setting', ListMembershipSetting::class);
     }
 
     /**

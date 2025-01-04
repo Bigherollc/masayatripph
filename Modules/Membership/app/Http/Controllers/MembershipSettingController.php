@@ -7,12 +7,13 @@ use Illuminate\Http\Request;
 
 class MembershipSettingController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index()
     {
-        return view('membership::index');
+        $data = [
+            'pageType' => 'withHeader'
+        ];
+        return view('membership::membership-setting.index',$data);
     }
 
     /**
@@ -20,23 +21,10 @@ class MembershipSettingController extends Controller
      */
     public function create()
     {
-        return view('membership::create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Show the specified resource.
-     */
-    public function show($id)
-    {
-        return view('membership::show');
+        $data = [
+            'pageType' => 'withHeader'
+        ];
+        return view('membership::membership-setting.create',$data);
     }
 
     /**
@@ -44,22 +32,10 @@ class MembershipSettingController extends Controller
      */
     public function edit($id)
     {
-        return view('membership::edit');
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy($id)
-    {
-        //
+        $data = [
+            'pageType' => 'withHeader',
+            'id' => $id,
+        ];
+        return view('membership::membership-setting.edit',$data);
     }
 }

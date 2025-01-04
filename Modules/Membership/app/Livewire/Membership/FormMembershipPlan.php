@@ -8,6 +8,7 @@ use Livewire\Attributes\Rule;
 use Livewire\WithPagination;
 use Livewire\Component;
 use Modules\Membership\Models\MembershipPlan;
+use Modules\Membership\Models\MembershipPrivilege;
 use function Symfony\Component\Translation\t;
 
 
@@ -20,6 +21,9 @@ class FormMembershipPlan extends Component
     #[Rule('required|max:1000')]
     public $description = '';
 
+    #[Rule('nullable')]
+    public $privileges = [];
+
     public function createMembershipPlan()
     {
         $this->validate();
@@ -30,12 +34,14 @@ class FormMembershipPlan extends Component
                 'name' => $this->name,
                 'description' => $this->description,
             ]);
+            $plan->privileges()->sync($this->privileges);
             session()->flash('success', 'Membership plan updated successfully.');
         } else {
-            MembershipPlan::create([
+            $plan = MembershipPlan::create([
                 'name' => $this->name,
                 'description' => $this->description,
             ]);
+            $plan->privileges()->sync($this->privileges);
             session()->flash('success', 'Membership plan created successfully.');
         }
 
@@ -60,18 +66,18 @@ class FormMembershipPlan extends Component
 
     public function mount($id = null)
     {
-        info($id);
         if ($id) {
             $plan = MembershipPlan::findOrFail($id);
             $this->id = $plan->id;
             $this->name = $plan->name;
             $this->description = $plan->description;
+            $this->privileges = $plan->privileges()->pluck('membership_privileges.id')->toArray();
         }
     }
     public function render()
     {
-        $data = MembershipPlan::paginate(10);
-        return view('membership::livewire.membership-plan.form-membership-plan');
+        $privilege_list = MembershipPrivilege::select(['id','name'])->get();
+        return view('membership::livewire.membership-plan.form-membership-plan',['privilege_list' => $privilege_list]);
     }
 
 }

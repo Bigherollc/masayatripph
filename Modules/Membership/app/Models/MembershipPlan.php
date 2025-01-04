@@ -3,8 +3,7 @@
 namespace Modules\Membership\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-// use Modules\Membership\Database\Factories\MembershipPlanFactory;
+
 
 class MembershipPlan extends Model
 {
@@ -13,6 +12,16 @@ class MembershipPlan extends Model
         'name',
         'description',
     ];
+
+    public function privileges()
+    {
+        return $this->belongsToMany(
+            MembershipPrivilege::class,
+            'membership_plan_privilege',
+            'membership_plan_id',
+            'membership_privilege_id'
+        );
+    }
 
 
 }

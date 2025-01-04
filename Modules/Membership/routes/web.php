@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Membership\Http\Controllers\MembershipPlanController;
 use Modules\Membership\Http\Controllers\MembershipPrivilegesController;
 use Modules\Membership\Http\Controllers\MembershipUserController;
+use Modules\Membership\Http\Controllers\MembershipSettingController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -19,4 +20,5 @@ Route::group(['as'=>'admin.membership.','prefix' => 'admin/membership'], functio
     Route::resource('plan',MembershipPlanController::class)->names('plans');
     Route::resource('privileges',MembershipPrivilegesController::class)->names('privileges');
     Route::resource('users',MembershipUserController::class)->names('users');
+    Route::resource('settings',MembershipSettingController::class)->names('settings');
 });
