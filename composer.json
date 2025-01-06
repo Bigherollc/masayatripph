@@ -9,6 +9,7 @@
         "php": "^8.2",
         "akaunting/laravel-money": "^5.2",
         "aws/aws-sdk-php": "^3.336",
+        "brian2694/laravel-toastr": "^5.59",
         "doctrine/dbal": "^4.2",
         "guzzlehttp/guzzle": "^7.9",
         "laravel/framework": "^11.31",

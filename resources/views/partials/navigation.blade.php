@@ -74,6 +74,12 @@
                 <i data-feather="credit-card" class="align-self-center menu-icon icon-dual"></i>
             </a><!--end voucher-->
             @endif
+
+            @if (Auth::user()->isSuperAdmin())
+            <a href="#payment-gateway" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Payment Gateway">
+                <i data-feather="dollar-sign" class="align-self-center menu-icon icon-dual"></i>
+            </a><!--end voucher-->
+            @endif
             @if (Auth::user()->isSuperAdmin())
             <a href="#settings" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Settings">
                 <i data-feather="settings" class="align-self-center menu-icon icon-dual"></i>
@@ -251,6 +257,14 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/privileges') || Request::is('admin/membership/privileges/*') ? 'active mm-active' : '' }}" href="/admin/membership/privileges">Membership Privileges </a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/users') || Request::is('admin/membership/users/*') ? 'active mm-active' : '' }}" href="/admin/membership/users">Membership Users</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>
+                </ul>
+            </div>
+            <div id="payment-gateway" class="main-icon-menu-pane {{ Request::is('admin/payment-gateway/*')  ? 'active mm-active' : '' }}">
+                <div class="title-box">
+                    <h6 class="menu-title">Payment Gateway</h6>
+                </div>
+                <ul class="nav">
+                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/payment-gateway/all') || Request::is('admin/payment-gateway/*') ? 'active mm-active' : '' }}" href="/admin/payment-gateway/all">Payment Gateway</a></li>
                 </ul>
             </div><!-- end Dining -->
             <div id="visa" class="main-icon-menu-pane {{ Request::is('visaType/*') || Request::is('visaApplicantType/*') || Request::is('visaFAQ/*') ? 'active mm-active' : '' }}">
