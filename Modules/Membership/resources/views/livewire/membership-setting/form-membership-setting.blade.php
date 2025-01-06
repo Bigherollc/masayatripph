@@ -6,35 +6,26 @@
             </div>
         @endif
     </div>
-    <div class="col-md-6">
-        <x-form.textinput name="name" label="Name" placeholder="Enter name"/>
-    </div>
-    <div class="col-md-6">
-        <x-form.textinput name="description" label="Description" placeholder="Enter description"/>
+    <div class="col-md-12">
+        <x-form.textinput name="buy_button_title" label="Membership Buy Button Title"
+                          placeholder="Enter Membership Buy Button Title"/>
     </div>
     <div class="col-md-12">
-        <hr>
-        <div class="mb-2">
-            <h4>Privileges</h4>
-        </div>
-        <div class="row">
-            @foreach($privilege_list as $privilege)
-                <div class="col-12 mb-2">
-                    <div class="form-check">
-                        <input wire:model="privileges" class="form-check-input" type="checkbox" value="{{$privilege['id']}}" id="{{'privilege-'.$privilege['id']}}">
-                        <label class="form-check-label" for="{{'privilege-'.$privilege['id']}}">
-                            {{$privilege['name']}}
-                        </label>
-                    </div>
-                </div>
-            @endforeach
-        </div>
+        <x-form.textinput name="upgrade_button_title" label="Membership Upgrade Button Title"
+                          placeholder="Enter Membership Upgrade Button Title"/>
     </div>
+    <div class="col-md-12">
+        <x-form.textinput name="renew_button_title" label="Membership Renew Button Title"
+                          placeholder="Enter Membership Upgrade Button Title"/>
+    </div>
+    <div class="col-md-12">
+        <x-form.textinput name="current_button_title" label="Current Membership Button Title"
+                          placeholder="Enter Membership Upgrade Button Title"/>
+    </div>
+
     <div class="col mt-4">
-        <button class="btn btn-primary" wire:click="create">{{$id ? 'Update' : 'Create'}}</button>
-        @if(!$id)
-            <button class="btn btn-outline-primary" wire:click="createAnother">Create & create another</button>
-        @endif
-        <a href="{{route('admin.membership.plans.index')}}" class="btn btn-outline-primary" wire:click="cancel">Cancel</a>
+        <button class="btn btn-primary" wire:click="create">Save</button>
+        <a href="{{route('admin.membership.settings.index')}}" class="btn btn-outline-primary"
+           wire:click="cancel">Back</a>
     </div>
 </div>

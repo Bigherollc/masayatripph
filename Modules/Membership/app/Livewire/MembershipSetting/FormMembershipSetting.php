@@ -9,54 +9,34 @@ use Livewire\WithPagination;
 use Livewire\Component;
 use Modules\Membership\Models\MembershipPlan;
 use Modules\Membership\Models\MembershipPrivilege;
+use Modules\Membership\Models\MembershipSetting;
 use function Symfony\Component\Translation\t;
 
 
 class FormMembershipSetting extends Component
 {
-    public $id;
+    public $id = '';
+
     #[Rule('required|max:255')]
-    public $name = '';
+    public $buy_button_title = '';
 
-    #[Rule('required|max:1000')]
-    public $description = '';
+    #[Rule('required|max:255')]
+    public $upgrade_button_title = '';
 
-    #[Rule('nullable')]
-    public $privileges = [];
+    #[Rule('required|max:255')]
+    public $renew_button_title = '';
 
-    public function createMembershipPlan()
-    {
-        $this->validate();
+    #[Rule('required|max:255')]
+    public $current_button_title = '';
 
-        if ($this->id) {
-            $setting = MembershipPlan::findOrFail($this->id);
-            $setting->update([
-                'name' => $this->name,
-                'description' => $this->description,
-            ]);
-            $setting->privileges()->sync($this->privileges);
-            session()->flash('success', 'Membership setting updated successfully.');
-        } else {
-            $setting = MembershipPlan::create([
-                'name' => $this->name,
-                'description' => $this->description,
-            ]);
-            $setting->privileges()->sync($this->privileges);
-            session()->flash('success', 'Membership setting created successfully.');
-        }
-
-        $this->reset();
-    }
 
     public function create()
     {
-        $this->createMembershipPlan();
-        return redirect()->to('/admin/membership/setting');
-    }
-
-    public function createAnother()
-    {
-        $this->createMembershipPlan();
+        $validatedData = $this->validate();
+        MembershipSetting::create([
+            'setting' => $validatedData,
+        ]);
+        session()->flash('success', 'Membership setting updated successfully.');
     }
 
     public function cancel()
@@ -64,15 +44,14 @@ class FormMembershipSetting extends Component
         $this->reset();
     }
 
-    public function mount($id = null)
+    public function mount()
     {
-        if ($id) {
-            $setting = MembershipPlan::findOrFail($id);
-            $this->id = $setting->id;
-            $this->name = $setting->name;
-            $this->description = $setting->description;
-            $this->privileges = $setting->privileges()->pluck('membership_privileges.id')->toArray();
-        }
+        $setting = MembershipSetting::latest()->first();
+        $this->id = $setting->id;
+        $this->buy_button_title = $setting->setting['buy_button_title'];
+        $this->upgrade_button_title =$setting->setting['upgrade_button_title'];
+        $this->renew_button_title = $setting->setting['renew_button_title'];
+        $this->current_button_title = $setting->setting['current_button_title'];
     }
     public function render()
     {

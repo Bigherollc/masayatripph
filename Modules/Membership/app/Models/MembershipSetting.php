@@ -13,10 +13,10 @@ class MembershipSetting extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected $fillable = [];
+    protected $fillable = [
+        'setting'
+    ];
 
-    // protected static function newFactory(): MembershipSettingFactory
-    // {
-    //     // return MembershipSettingFactory::new();
-    // }
+    protected $casts = ['setting' => 'array'];
+
 }

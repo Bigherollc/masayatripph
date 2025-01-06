@@ -33,7 +33,7 @@
                               </div>
                             </div>
                             <div class="card-body">
-
+                                <livewire:membership::form-membership-setting/>
                             </div>
                         </div>
                     </div>
