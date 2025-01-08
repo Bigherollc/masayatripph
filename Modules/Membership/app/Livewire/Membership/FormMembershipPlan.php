@@ -1,20 +1,16 @@
 <?php
 
-
 namespace Modules\Membership\Livewire\Membership;
 
-use App\Models\User;
 use Livewire\Attributes\Rule;
-use Livewire\WithPagination;
 use Livewire\Component;
 use Modules\Membership\Models\MembershipPlan;
 use Modules\Membership\Models\MembershipPrivilege;
-use function Symfony\Component\Translation\t;
-
 
 class FormMembershipPlan extends Component
 {
     public $id;
+
     #[Rule('required|max:255')]
     public $name = '';
 
@@ -51,6 +47,7 @@ class FormMembershipPlan extends Component
     public function create()
     {
         $this->createMembershipPlan();
+
         return redirect()->to('/admin/membership/plan');
     }
 
@@ -74,10 +71,11 @@ class FormMembershipPlan extends Component
             $this->privileges = $plan->privileges()->pluck('membership_privileges.id')->toArray();
         }
     }
+
     public function render()
     {
-        $privilege_list = MembershipPrivilege::select(['id','name'])->get();
-        return view('membership::livewire.membership-plan.form-membership-plan',['privilege_list' => $privilege_list]);
-    }
+        $privilege_list = MembershipPrivilege::select(['id', 'name'])->get();
 
+        return view('membership::livewire.membership-plan.form-membership-plan', ['privilege_list' => $privilege_list]);
+    }
 }

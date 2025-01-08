@@ -2,12 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Auth\Notifications\ResetPassword;
 
 class User extends Authenticatable
 {
@@ -60,6 +59,7 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserRole::class, 'userId', 'id');
     }
+
     public function userType()
     {
         return $this->belongsTo(UserType::class, 'userTypeId', 'id');
@@ -84,7 +84,7 @@ class User extends Authenticatable
     {
         return $this->hasMany(HotelUser::class, 'userId', 'id');
     }
-    
+
     public function customer()
     {
         return $this->hasMany(Customer::class, 'userId', 'id');
@@ -103,11 +103,12 @@ class User extends Authenticatable
     public function isSuperAdmin()
     {
         $superAdmin = UserType::superAdmin();
-        foreach ($this->userType()->get() as $type){
-            if ($type->id == $superAdmin){
+        foreach ($this->userType()->get() as $type) {
+            if ($type->id == $superAdmin) {
                 return true;
             }
         }
+
         return false;
     }
 
@@ -115,38 +116,42 @@ class User extends Authenticatable
     {
         $superAdmin = UserType::superAdmin();
         $customer = UserType::customer();
-        foreach ($this->userType()->get() as $type){
-            if ($type->id == $customer || $type->id == $superAdmin){
+        foreach ($this->userType()->get() as $type) {
+            if ($type->id == $customer || $type->id == $superAdmin) {
                 return false;
             }
         }
+
         return true;
     }
 
     public function isHotelAttendee()
     {
-        foreach ($this->userRole()->get() as $role){
-            if ($role->roleId == 3){
+        foreach ($this->userRole()->get() as $role) {
+            if ($role->roleId == 3) {
                 return true;
             }
         }
+
         return false;
     }
 
     public function isCustomer()
     {
         $customer = UserType::customer();
-        foreach ($this->userType()->get() as $type){
-            if ($type->id == $customer){
+        foreach ($this->userType()->get() as $type) {
+            if ($type->id == $customer) {
                 return true;
             }
         }
+
         return false;
     }
 
     public function hotelDetails()
     {
         $hotelUser = HotelUser::with('hotel')->where('userId', $this->id)->first();
+
         return $hotelUser;
     }
 
@@ -154,5 +159,4 @@ class User extends Authenticatable
     {
         return $this->hasMany(MemberMasayaPoint::class, 'userId', 'id');
     }
-
 }

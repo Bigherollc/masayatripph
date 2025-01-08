@@ -13,7 +13,7 @@ class Favorite extends Model
         'hotelId',
         'customerId',
         'voucherId',
-        'status'
+        'status',
     ];
 
     public function hotel()

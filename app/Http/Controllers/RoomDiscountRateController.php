@@ -14,9 +14,8 @@ class RoomDiscountRateController extends Controller
         try {
             $discountRates = RoomDiscountRate::where('hotelId', $hotelId)->get();
 
-            return response()->json(['message' => 'success', 'discountRates' => $discountRates],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'discountRates' => $discountRates], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -26,25 +25,25 @@ class RoomDiscountRateController extends Controller
         try {
             $startDate = date('Y-m-d', strtotime($request->input('startDate')));
             $endDate = date('Y-m-d', strtotime($request->get('endDate')));
-            $discountRates = RoomDiscountRate::where(function ($query) use ($startDate, $endDate, $hotelId){
-                                $query->where('validFrom', '<=', $startDate)
-                                    ->where('validUntil', '>=', $startDate)
-                                    ->where('hotelId', $hotelId)->where('status', 1);
-                                })
-                                ->orWhere(function  ($query) use ($startDate, $endDate, $hotelId){
-                                    $query->where('validFrom', '<=', $endDate)
-                                    ->where('validUntil', '>=', $endDate)
-                                    ->where('hotelId', $hotelId)->where('status', 1);    
-                                })
-                                ->orWhere(function  ($query) use ($startDate, $endDate, $hotelId){
-                                    $query->where('validFrom', '>=', $startDate)
-                                    ->where('validUntil', '<=', $endDate)
-                                    ->where('hotelId', $hotelId)->where('status', 1);    
-                                })
-                                ->get();
-            return response()->json(['message' => 'success', 'discountRates' => $discountRates],200);
-        }
-        catch (\Exception $e) {
+            $discountRates = RoomDiscountRate::where(function ($query) use ($startDate, $hotelId) {
+                $query->where('validFrom', '<=', $startDate)
+                    ->where('validUntil', '>=', $startDate)
+                    ->where('hotelId', $hotelId)->where('status', 1);
+            })
+                ->orWhere(function ($query) use ($endDate, $hotelId) {
+                    $query->where('validFrom', '<=', $endDate)
+                        ->where('validUntil', '>=', $endDate)
+                        ->where('hotelId', $hotelId)->where('status', 1);
+                })
+                ->orWhere(function ($query) use ($startDate, $endDate, $hotelId) {
+                    $query->where('validFrom', '>=', $startDate)
+                        ->where('validUntil', '<=', $endDate)
+                        ->where('hotelId', $hotelId)->where('status', 1);
+                })
+                ->get();
+
+            return response()->json(['message' => 'success', 'discountRates' => $discountRates], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -59,21 +58,20 @@ class RoomDiscountRateController extends Controller
                 'validFrom' => $request->input('validFrom'),
                 'validUntil' => $request->input('validUntil'),
                 'hotelId' => $request->input('hotelId'),
-                'status' => 1
+                'status' => 1,
             ]);
 
             $discountRate->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add Room Discount Rate Plan",
-                'description' => "Added " . $request->input('name') . " in Room Discount Rate Plan",
+                'userId' => auth()->id(),
+                'action' => 'Add Room Discount Rate Plan',
+                'description' => 'Added '.$request->input('name').' in Room Discount Rate Plan',
             ]);
 
-        return response()->json(['message' => 'Discount Rate Plan Created!'],200);      
+            return response()->json(['message' => 'Discount Rate Plan Created!'], 200);
 
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -82,10 +80,10 @@ class RoomDiscountRateController extends Controller
     {
         try {
             $discountRate = RoomDiscountRate::find($id);
-            return response()->json(['message' => 'success', 'discountRate' => $discountRate],200);      
 
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'discountRate' => $discountRate], 200);
+
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -105,15 +103,14 @@ class RoomDiscountRateController extends Controller
             $discountRate->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Update Room Discount Rate Plan",
-                'description' => "Updated " . $request->input('name') . " in Room Discount Rate Plan",
+                'userId' => auth()->id(),
+                'action' => 'Update Room Discount Rate Plan',
+                'description' => 'Updated '.$request->input('name').' in Room Discount Rate Plan',
             ]);
 
-        return response()->json(['message' => 'Discount Rate Plan Updated!'],200);      
+            return response()->json(['message' => 'Discount Rate Plan Updated!'], 200);
 
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -122,18 +119,17 @@ class RoomDiscountRateController extends Controller
     {
         try {
             $discountRate = RoomDiscountRate::find($id);
-    
+
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Delete Room Discount Rate Plan",
+                'userId' => auth()->id(),
+                'action' => 'Delete Room Discount Rate Plan',
                 'description' => "Deleted {$discountRate->name} in Room Discount Rate Plan",
             ]);
-           
+
             $discountRate->delete();
 
-            return response()->json(['message' => 'Discount Rate Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Discount Rate Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -146,14 +142,13 @@ class RoomDiscountRateController extends Controller
             $discountRate->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Activate Room Discount Rate Plan",
+                'userId' => auth()->id(),
+                'action' => 'Activate Room Discount Rate Plan',
                 'description' => "Activated {$discountRate->name} in Room Discount Rate Plan",
             ]);
 
-            return response()->json(['message' => 'Discount Rate Activated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Discount Rate Activated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -166,14 +161,13 @@ class RoomDiscountRateController extends Controller
             $discountRate->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Deactivate Room Discount Rate Plan",
+                'userId' => auth()->id(),
+                'action' => 'Deactivate Room Discount Rate Plan',
                 'description' => "Deactivated {$discountRate->name} in Room Discount Rate Plan",
             ]);
 
-            return response()->json(['message' => 'Discount Rate Deactivated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Discount Rate Deactivated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

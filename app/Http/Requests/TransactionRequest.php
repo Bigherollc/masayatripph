@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class TransactionRequest extends FormRequest
@@ -30,9 +30,10 @@ class TransactionRequest extends FormRequest
             // 'userId' => 'required|integer|exists:users,id',
             // 'paymentReferenceNo' => 'required|string',
             'transactionStatusId' => 'required|integer',
-            'orderDate' => 'required|date'
+            'orderDate' => 'required|date',
         ];
     }
+
     public function failedValidation(Validator $validator)
     {
         $errors = $validator->errors();
@@ -40,8 +41,8 @@ class TransactionRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

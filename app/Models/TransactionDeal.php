@@ -10,9 +10,10 @@ class TransactionDeal extends Model
     use HasFactory;
 
     protected $table = 'transactionDeals';
+
     protected $fillable = [
         'transactionId',
-        'transactionTypeId'
+        'transactionTypeId',
     ];
 
     public function transaction()
@@ -29,7 +30,7 @@ class TransactionDeal extends Model
     {
         return $this->hasMany(TransactionHotelDetail::class, 'transactionDealsId', 'id');
     }
-    
+
     public function transactionTravelPackageDetail()
     {
         return $this->hasMany(TransactionTravelPackageDetail::class, 'transactionDealsId', 'id');
@@ -44,6 +45,4 @@ class TransactionDeal extends Model
     {
         return $this->hasMany(TransactionTransportationDetail::class, 'transactionDealsId', 'id');
     }
-
-
 }

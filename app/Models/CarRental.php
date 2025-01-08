@@ -19,7 +19,8 @@ class CarRental extends Model
         'capacity',
     ];
 
-    public function transportation() {
+    public function transportation()
+    {
         return $this->belongsTo(Transportation::class, 'transportationId', 'id');
     }
 }

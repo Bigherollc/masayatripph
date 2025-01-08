@@ -27,7 +27,7 @@ class UpdateColumnsVouchers extends Migration
             $table->date('validFrom')->after('country');
             $table->date('validUntil')->after('validFrom');
             $table->integer('noOfPax')->after('validUntil');
-            $table->float('price', 15,2)->after('noOfPax');
+            $table->float('price', 15, 2)->after('noOfPax');
         });
     }
 

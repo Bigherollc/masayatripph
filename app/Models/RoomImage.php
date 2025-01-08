@@ -11,20 +11,15 @@ class RoomImage extends Model
 
     protected $table = 'roomImages';
 
-
     protected $fillable = [
-       'roomTypeId',
-       'imagePath',
-       'status',
-       'isPrimary'
+        'roomTypeId',
+        'imagePath',
+        'status',
+        'isPrimary',
     ];
 
     public function roomType()
     {
         return $this->belongsTo(RoomType::class, 'roomTypeId', 'id');
     }
-
-
-
-
 }

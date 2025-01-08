@@ -29,14 +29,14 @@ class RatePlanRequest extends FormRequest
         return [
             'hotelId' => 'integer|exists:hotels,id',
             'planName' => [
-                        'required',
-                        Rule::unique('ratePlans','planName')->ignore($this->id)->where(function ($query) {
-                            $query->where('hotelId', $this->hotelId)->where('validUntil', '>=', date('Y-m-d'));
-                        }),
-                        ],
+                'required',
+                Rule::unique('ratePlans', 'planName')->ignore($this->id)->where(function ($query) {
+                    $query->where('hotelId', $this->hotelId)->where('validUntil', '>=', date('Y-m-d'));
+                }),
+            ],
             'validFrom' => 'required|date',
             'validUntil' => 'required|date|after_or_equal:validFrom',
-            'inclusions' => 'required'
+            'inclusions' => 'required',
         ];
     }
 
@@ -47,8 +47,8 @@ class RatePlanRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $errors,
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

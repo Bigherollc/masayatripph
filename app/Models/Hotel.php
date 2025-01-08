@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use PhpParser\Builder;
 
 class Hotel extends Model
 {
@@ -31,11 +30,11 @@ class Hotel extends Model
         'longitude',
         'checkIn',
         'checkOut',
-        'isFeatured'
+        'isFeatured',
     ];
 
     protected $appends = [
-        'room_price', 'room_point'
+        'room_price', 'room_point',
     ];
 
     public function voucher()
@@ -169,6 +168,7 @@ class Hotel extends Model
     public function image_thumbnail()
     {
         $image = $this->hotel_images()->first();
+
         return $image ? $image->imagePath : null;
     }
 
@@ -189,11 +189,11 @@ class Hotel extends Model
     public function scopeRoomPrice($query, $minPrice, $maxPrice)
     {
 
-        return $query->whereHas('room', function ($query) use ($minPrice, $maxPrice){
-        $query->when($maxPrice > 0, function ($query) use ($minPrice, $maxPrice) {
-            $query->select(DB::raw('MIN(sellingPrice) as min_price, MAX(sellingPrice) as max_price'))
-                ->havingRaw('min_price >= ? AND max_price <= ?', [$minPrice, $maxPrice]);
+        return $query->whereHas('room', function ($query) use ($minPrice, $maxPrice) {
+            $query->when($maxPrice > 0, function ($query) use ($minPrice, $maxPrice) {
+                $query->select(DB::raw('MIN(sellingPrice) as min_price, MAX(sellingPrice) as max_price'))
+                    ->havingRaw('min_price >= ? AND max_price <= ?', [$minPrice, $maxPrice]);
+            });
         });
-    });
     }
 }

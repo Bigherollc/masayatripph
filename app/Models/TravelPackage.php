@@ -19,19 +19,21 @@ class TravelPackage extends Model
         'tourSubCategory',
         'accommodation',
         'transportation',
-        'itinerary', 
+        'itinerary',
         'latitude',
-        'longitude'
+        'longitude',
     ];
 
-    public function voucher() {
+    public function voucher()
+    {
         return $this->belongsTo(Voucher::class, 'voucherId', 'id');
     }
 
-    public function merchant() {
+    public function merchant()
+    {
         return $this->belongsTo(Merchant::class, 'merchantId', 'id');
     }
-    
+
     public function image()
     {
         return $this->hasMany(TravelPackageImage::class, 'travelPackageId', 'id');
@@ -41,5 +43,4 @@ class TravelPackage extends Model
     {
         return $this->hasMany(TransactionTravelPackageDetail::class, 'travelPackageId', 'id');
     }
-
 }

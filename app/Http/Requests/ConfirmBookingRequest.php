@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class ConfirmBookingRequest extends FormRequest
@@ -40,7 +40,7 @@ class ConfirmBookingRequest extends FormRequest
             'success' => false,
             'message' => 'Validation Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
         throw (new ValidationException($validator, $response));
     }

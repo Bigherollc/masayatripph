@@ -16,22 +16,22 @@ class TransactionTypeSeeder extends Seeder
     {
         $array = [
             [
-                'transactionType' => 'Hotel'
+                'transactionType' => 'Hotel',
             ],
             [
-                'transactionType' => 'Travel Package'
+                'transactionType' => 'Travel Package',
             ],
             [
-                'transactionType' => 'Transportation'
+                'transactionType' => 'Transportation',
             ],
             [
-                'transactionType' => 'Dining'
+                'transactionType' => 'Dining',
             ],
             [
-                'transactionType' => 'Visa'
+                'transactionType' => 'Visa',
             ],
         ];
-        
+
         DB::table('transactionTypes')->insert($array);
     }
 }

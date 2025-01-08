@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Entry;
+use Illuminate\Database\Seeder;
 
 class EntrySeeder extends Seeder
 {
@@ -14,7 +14,7 @@ class EntrySeeder extends Seeder
      */
     public function run()
     {
-         Entry::factory()
+        Entry::factory()
             ->count(50)
             ->create();
     }

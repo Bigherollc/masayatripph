@@ -1,10 +1,10 @@
 <?php
 
+use Carbon\Carbon;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CreateUsersTable extends Migration
 {
@@ -22,7 +22,7 @@ class CreateUsersTable extends Migration
             $table->string('mobileNumber')->nullable();
             $table->string('email')->unique();
             $table->string('password');
-            $table->foreignId('userTypeId')->constrained('userTypes'); 
+            $table->foreignId('userTypeId')->constrained('userTypes');
             $table->rememberToken();
             $table->timestamps();
         });

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class VoucherUserReviewRequest extends FormRequest
@@ -25,7 +25,7 @@ class VoucherUserReviewRequest extends FormRequest
      */
     public function rules()
     {
-        
+
         return [
             'voucherId' => 'required|integer|exists:vouchers,id',
             'userId' => 'required|integer|exists:users,id',
@@ -45,8 +45,8 @@ class VoucherUserReviewRequest extends FormRequest
             'success' => false,
             'message' => 'Validation Error',
             'errors' => $errors,
-         ]);   
- 
-         throw (new ValidationException($validator, $response));
+        ]);
+
+        throw (new ValidationException($validator, $response));
     }
 }

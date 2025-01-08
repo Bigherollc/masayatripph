@@ -10,47 +10,44 @@ use Illuminate\Support\Facades\Crypt;
 
 class TravelPackageTransactionController extends Controller
 {
-    public function index(Request $request){
+    public function index(Request $request)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-
-            if(empty($request->input("dates")))
-            {
-                $startDate = date("m/d/Y", strtotime("monday this week"));
-                $endDate = date("m/d/Y", strtotime("sunday this week"));
-            }
-            else
-            {
-                $filter = explode(" - ", $request->input("dates"));
+            if (empty($request->input('dates'))) {
+                $startDate = date('m/d/Y', strtotime('monday this week'));
+                $endDate = date('m/d/Y', strtotime('sunday this week'));
+            } else {
+                $filter = explode(' - ', $request->input('dates'));
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
 
-            $dateRange = $startDate." - ".$endDate;
+            $dateRange = $startDate.' - '.$endDate;
 
-            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/all',[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/all', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transactions = json_decode($response->getBody()->getContents(),true);
+            $transactions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/transactionStatus',[
+            $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transactionStatuses = json_decode($response->getBody()->getContents(),true);
+            $transactionStatuses = json_decode($response->getBody()->getContents(), true);
 
             return view('transaction.travelPackage.index', [
                 'pageType' => 'withHeader',
                 'transactions' => $transactions,
                 'dateRange' => $dateRange,
-                'transactionStatuses' => $transactionStatuses
+                'transactionStatuses' => $transactionStatuses,
             ]);
 
         } catch (ClientException $e) {
@@ -58,27 +55,27 @@ class TravelPackageTransactionController extends Controller
         }
     }
 
-    public function show($id){
+    public function show($id)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/'. $id,[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transaction = json_decode($response->getBody()->getContents(),true);
+            $transaction = json_decode($response->getBody()->getContents(), true);
 
-
-            $response = $client->request('GET', config('app.url').'/api/transactionStatus',[
+            $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transactionStatuses = json_decode($response->getBody()->getContents(),true);
+            $transactionStatuses = json_decode($response->getBody()->getContents(), true);
 
             $currencies = [
                 'PHP', // Philippine Peso
@@ -89,14 +86,14 @@ class TravelPackageTransactionController extends Controller
                 'KRW', // South Korean Won
             ];
 
-            $response = $client->request('GET', config('app.url').'/api/customer/profile/' .$transaction['transaction']['userId'] ,[
+            $response = $client->request('GET', config('app.url').'/api/customer/profile/'.$transaction['transaction']['userId'], [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
 
-            $profile = json_decode($response->getBody()->getContents(),true);
+            $profile = json_decode($response->getBody()->getContents(), true);
 
             return view('transaction.travelPackage.edit', [
                 'pageType' => 'withHeader',
@@ -104,7 +101,7 @@ class TravelPackageTransactionController extends Controller
                 'masayaPoints' => $transaction['masayaPoints'],
                 'currencies' => $currencies,
                 'transactionStatuses' => $transactionStatuses,
-                'userPoints' => !empty($profile['profile']['masaya_points']) ? $profile['profile']['masaya_points'][0]['masayaPoints'] : 0,
+                'userPoints' => ! empty($profile['profile']['masaya_points']) ? $profile['profile']['masaya_points'][0]['masayaPoints'] : 0,
                 'cancelled' => TransactionStatus::cancelled(),
                 'cancelledByMasaya' => TransactionStatus::cancelledByMasaya(),
                 'likes' => TransactionStatus::liked(),

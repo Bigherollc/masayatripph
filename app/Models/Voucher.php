@@ -21,10 +21,10 @@ class Voucher extends Model
         'status',
         'price',
         'description',
-        'masayaPoints'
+        'masayaPoints',
     ];
 
-    public function voucherCategory() 
+    public function voucherCategory()
     {
         return $this->belongsTo(VoucherCategory::class, 'categoryId', 'id');
     }
@@ -58,11 +58,12 @@ class Voucher extends Model
     {
         return $this->hasMany(VoucherPackageInclusion::class, 'voucherId', 'id');
     }
+
     public function packageExclusion()
     {
         return $this->hasMany(VoucherPackageExclusion::class, 'voucherId', 'id');
     }
-    
+
     public function countSales()
     {
         return $this->voucherSale->count();

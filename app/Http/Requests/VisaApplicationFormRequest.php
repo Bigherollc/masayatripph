@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class VisaApplicationFormRequest extends FormRequest
@@ -26,7 +26,7 @@ class VisaApplicationFormRequest extends FormRequest
     public function rules()
     {
         return [
-            'applicationForm.*.form' => 'required|string'
+            'applicationForm.*.form' => 'required|string',
         ];
     }
 
@@ -37,8 +37,8 @@ class VisaApplicationFormRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

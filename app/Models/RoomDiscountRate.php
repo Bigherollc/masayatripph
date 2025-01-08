@@ -10,6 +10,7 @@ class RoomDiscountRate extends Model
     use HasFactory;
 
     protected $table = 'roomDiscountRates';
+
     protected $fillable = [
         'hotelId',
         'discountName',
@@ -17,7 +18,7 @@ class RoomDiscountRate extends Model
         'rate',
         'validFrom',
         'validUntil',
-        'status'
+        'status',
     ];
 
     public function hotel()

@@ -10,6 +10,7 @@ class HotelUserReviews extends Model
     use HasFactory;
 
     protected $table = 'hotelUserReviews';
+
     protected $fillable = [
         'hotelId',
         'userId',
@@ -20,7 +21,7 @@ class HotelUserReviews extends Model
         'service',
         'location',
         'status',
-        'roomTypeId'
+        'roomTypeId',
     ];
 
     public function user()

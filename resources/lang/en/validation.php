@@ -151,21 +151,21 @@ return [
         'primaryImage' => [
             'required' => 'Select one primary image.',
         ],
-        'latitude' =>[
-            'required' => 'Pin your location in the map.'
+        'latitude' => [
+            'required' => 'Pin your location in the map.',
         ],
-        'longitude' =>[
-            'required' => 'Pin your location in the map.'
+        'longitude' => [
+            'required' => 'Pin your location in the map.',
         ],
         'contactPeople.*.email' => [
-            'unique' => 'A contact person email has already been taken.'
+            'unique' => 'A contact person email has already been taken.',
         ],
         'image.*' => [
-            'mimes' => 'The images must be a file of type: :values.'
+            'mimes' => 'The images must be a file of type: :values.',
         ],
         'inclusions' => [
-            'required' => 'The inclusions are required, please select at least one.'
-        ]
+            'required' => 'The inclusions are required, please select at least one.',
+        ],
     ],
 
     /*

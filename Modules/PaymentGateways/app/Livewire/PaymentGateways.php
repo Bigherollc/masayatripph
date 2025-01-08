@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\PaymentGateways\Livewire;
 
 use Livewire\Component;
@@ -10,30 +11,30 @@ class PaymentGateways extends Component
         'stripe' => [
             'credentials' => [
                 'secret_key' => '',
-                'publishable_key' => ''
+                'publishable_key' => '',
             ],
-            'active' => false
+            'active' => false,
         ],
         'alipay' => [
             'credentials' => [
                 'app_id' => '',
                 'merchant_private_key' => '',
-                'alipay_public_key' => ''
+                'alipay_public_key' => '',
             ],
-            'active' => false
-        ]
+            'active' => false,
+        ],
     ];
 
     public function mount()
     {
 
-        $stripe = PaymentGateway::where('gateway','stripe')->first();
+        $stripe = PaymentGateway::where('gateway', 'stripe')->first();
         if ($stripe) {
             $this->formData['stripe']['credentials'] = json_decode($stripe->credentials, true);
             $this->formData['stripe']['active'] = $stripe->active;
         }
 
-        $alipay = PaymentGateway::where('gateway','alipay')->first();
+        $alipay = PaymentGateway::where('gateway', 'alipay')->first();
         if ($alipay) {
             $this->formData['alipay']['credentials'] = json_decode($alipay->credentials, true);
             $this->formData['alipay']['active'] = $alipay->active;
@@ -43,12 +44,12 @@ class PaymentGateways extends Component
     // Submit the form
     public function submitForm()
     {
-       
+
         PaymentGateway::updateOrCreate(
             ['gateway' => 'stripe'],
             [
                 'credentials' => json_encode($this->formData['stripe']['credentials']),
-                'active' => $this->formData['stripe']['active']
+                'active' => $this->formData['stripe']['active'],
             ]
         );
 
@@ -56,7 +57,7 @@ class PaymentGateways extends Component
             ['gateway' => 'alipay'],
             [
                 'credentials' => json_encode($this->formData['alipay']['credentials']),
-                'active' => $this->formData['alipay']['active']
+                'active' => $this->formData['alipay']['active'],
             ]
         );
 

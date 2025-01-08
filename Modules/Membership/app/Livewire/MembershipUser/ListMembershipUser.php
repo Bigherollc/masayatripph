@@ -1,14 +1,10 @@
 <?php
 
-
 namespace Modules\Membership\Livewire\MembershipUser;
 
-use Livewire\WithPagination;
 use Livewire\Component;
-use Modules\Membership\Models\MembershipPlan;
-use Modules\Membership\Models\MembershipPrivilege;
+use Livewire\WithPagination;
 use Modules\Membership\Models\MembershipUser;
-
 
 class ListMembershipUser extends Component
 {
@@ -34,12 +30,13 @@ class ListMembershipUser extends Component
 //                $query->orWhere('description', 'like', '%' . $this->search . '%');
 //            })
             ->paginate(10);
+
         return view('membership::livewire.membership-user.list-membership-user', ['data' => $data]);
     }
 
-    public function destroy($id){
+    public function destroy($id)
+    {
         MembershipUser::find($id)->delete();
         session()->flash('success', 'Data deleted successfully.');
     }
-
 }

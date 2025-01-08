@@ -7,6 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Membership\Livewire\Membership\FormMembershipPlan;
 use Modules\Membership\Livewire\Membership\ListMembershipPlan;
+use Modules\Membership\Livewire\MembershipFrontend\MemberSignup;
 use Modules\Membership\Livewire\MembershipPrivileges\FormMembershipPrivileges;
 use Modules\Membership\Livewire\MembershipPrivileges\ListMembershipPrivileges;
 use Modules\Membership\Livewire\MembershipSetting\ListMembershipSetting;
@@ -37,6 +38,7 @@ class MembershipServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
         $this->registerLivewireComponent();
     }
+
     private function registerLivewireComponent()
     {
         Livewire::component('membership::list-membership-plan', ListMembershipPlan::class);
@@ -49,6 +51,8 @@ class MembershipServiceProvider extends ServiceProvider
         Livewire::component('membership::form-membership-user', FormMembershipUser::class);
 
         Livewire::component('membership::list-membership-setting', ListMembershipSetting::class);
+
+        Livewire::component('membership::membership-signup', MemberSignup::class);
     }
 
     /**
@@ -108,8 +112,8 @@ class MembershipServiceProvider extends ServiceProvider
 
             foreach ($iterator as $file) {
                 if ($file->isFile() && $file->getExtension() === 'php') {
-                    $relativePath = str_replace($configPath . DIRECTORY_SEPARATOR, '', $file->getPathname());
-                    $configKey = $this->nameLower . '.' . str_replace([DIRECTORY_SEPARATOR, '.php'], ['.', ''], $relativePath);
+                    $relativePath = str_replace($configPath.DIRECTORY_SEPARATOR, '', $file->getPathname());
+                    $configKey = $this->nameLower.'.'.str_replace([DIRECTORY_SEPARATOR, '.php'], ['.', ''], $relativePath);
                     $key = ($relativePath === 'config.php') ? $this->nameLower : $configKey;
 
                     $this->publishes([$file->getPathname() => config_path($relativePath)], 'config');
@@ -154,6 +158,4 @@ class MembershipServiceProvider extends ServiceProvider
 
         return $paths;
     }
-
-
 }

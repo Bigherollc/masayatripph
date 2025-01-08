@@ -23,33 +23,33 @@ class TranslateTextHelper
     /**
      * Set the source language.
      *
-     * @param  string  $source The source language code.
+     * @param  string  $source  The source language code.
      * @return self This instance of the class.
      */
     public static function setSource(string $source): self
     {
         self::$source = $source;
 
-        return new self();
+        return new self;
     }
 
     /**
      * Set the target language.
      *
-     * @param  string  $target The target language code.
+     * @param  string  $target  The target language code.
      * @return self This instance of the class.
      */
     public static function setTarget(string $target): self
     {
         self::$target = $target;
 
-        return new self();
+        return new self;
     }
 
     /**
      * Translate the given text from the source language to the target language.
      *
-     * @param  string  $text The text to be translated.
+     * @param  string  $text  The text to be translated.
      * @return string The translated text.
      */
     public static function translate(string $text): string
@@ -57,7 +57,7 @@ class TranslateTextHelper
         $translatedText = '';
 
         try {
-            $translator = new GoogleTranslate();
+            $translator = new GoogleTranslate;
             $translator->setSource(self::$source);
             $translator->setTarget(self::$target);
 

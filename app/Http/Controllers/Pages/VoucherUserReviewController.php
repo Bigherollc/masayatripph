@@ -9,43 +9,44 @@ use Illuminate\Support\Facades\Crypt;
 
 class VoucherUserReviewController extends Controller
 {
-    public function index($type, Request $request) {
+    public function index($type, Request $request)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $type = ucfirst($type);
 
-            $response = $client->request('GET', env('API_URL') . '/voucher/type/'.$type, [
+            $response = $client->request('GET', env('API_URL').'/voucher/type/'.$type, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,  
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $vouchers = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherUserReview', [
+            $response = $client->request('GET', env('API_URL').'/voucherUserReview', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'voucherId' => $request->input('voucherId'),
                     'categoryId' => $vouchers['categoryId'],
-                ]
+                ],
             ]);
             $reviews = json_decode($response->getBody()->getContents(), true);
 
             if ($type == 'Tours') {
-                $parentRoute = "Travel";
+                $parentRoute = 'Travel';
             }
             if ($type == 'Dining') {
-                $parentRoute = "Dining";
+                $parentRoute = 'Dining';
             }
             if ($type == 'Transportation') {
-                $parentRoute = "Transportation";
+                $parentRoute = 'Transportation';
             }
             if ($type == 'Visa') {
-                $parentRoute = "Visa";
+                $parentRoute = 'Visa';
             }
 
             return view('voucherUserReviews.index', [
@@ -56,27 +57,28 @@ class VoucherUserReviewController extends Controller
                 'vouchers' => $vouchers['vouchers'],
             ]);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function create() {
+    public function create()
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/voucher', [
+            $response = $client->request('GET', env('API_URL').'/voucher', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $vouchers = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/users', [
+            $response = $client->request('GET', env('API_URL').'/users', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $users = json_decode($response->getBody()->getContents(), true);
@@ -87,19 +89,20 @@ class VoucherUserReviewController extends Controller
                 'users' => $users['users'],
             ]);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL') . '/voucherUserReview', [
+            $response = $client->request('POST', env('API_URL').'/voucherUserReview', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'voucherId' => $request->input('vouhcerId'),
@@ -114,81 +117,86 @@ class VoucherUserReviewController extends Controller
             $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function edit(Request $request, $id) {
+    public function edit(Request $request, $id)
+    {
         try {
 
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function update(Request $request, $id) {
+    public function update(Request $request, $id)
+    {
         try {
 
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function delete($id) {
+    public function delete($id)
+    {
         try {
 
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function approve($id) {
+    public function approve($id)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherUserReview/approve/'.$id,[
+            $response = $client->request('GET', env('API_URL').'/voucherUserReview/approve/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function unapprove($id) {
+    public function unapprove($id)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/voucherUserReview/unapprove/'.$id,[
+            $response = $client->request('GET', env('API_URL').'/voucherUserReview/unapprove/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

@@ -2,11 +2,11 @@
 
 namespace Modules\PaymentGateways\Services;
 
-use Modules\PaymentGateways\Models\PaymentGateway;
-use Stripe\Stripe;
-use Stripe\PaymentIntent;
-use Yansongda\Pay\Pay;
 use Illuminate\Support\Facades\Session;
+use Modules\PaymentGateways\Models\PaymentGateway;
+use Stripe\PaymentIntent;
+use Stripe\Stripe;
+use Yansongda\Pay\Pay;
 
 class PaymentGatewayService
 {
@@ -14,6 +14,7 @@ class PaymentGatewayService
     public function getStripeCredentials()
     {
         $gateway = PaymentGateway::where('gateway', 'stripe')->first();
+
         return $gateway ? $gateway->credentials : null;
     }
 
@@ -21,6 +22,7 @@ class PaymentGatewayService
     public function getAlipayCredentials()
     {
         $gateway = PaymentGateway::where('gateway', 'alipay')->first();
+
         return $gateway ? $gateway->credentials : null;
     }
 
@@ -28,7 +30,7 @@ class PaymentGatewayService
     public function stripePayment($amount)
     {
         $credentials = $this->getStripeCredentials();
-        if (!$credentials) {
+        if (! $credentials) {
             return response()->json(['error' => 'Stripe credentials not found'], 404);
         }
 
@@ -36,7 +38,7 @@ class PaymentGatewayService
 
         $paymentIntent = PaymentIntent::create([
             'amount' => $amount * 100, // Amount in cents
-            'currency' => Session::get('currency') ? Session::get('currency') : 'PHP'
+            'currency' => Session::get('currency') ? Session::get('currency') : 'PHP',
         ]);
 
         return $paymentIntent->client_secret;
@@ -46,7 +48,7 @@ class PaymentGatewayService
     public function alipayPayment($orderData)
     {
         $credentials = $this->getAlipayCredentials();
-        if (!$credentials) {
+        if (! $credentials) {
             return response()->json(['error' => 'Alipay credentials not found'], 404);
         }
 
@@ -57,6 +59,7 @@ class PaymentGatewayService
         ];
 
         $payment = Pay::alipay()->web($order);
+
         return $payment->getContent();
     }
 }

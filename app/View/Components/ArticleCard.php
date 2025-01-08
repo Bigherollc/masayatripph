@@ -12,11 +12,16 @@ class ArticleCard extends Component
      * @return void
      */
     public $style;
+
     public $title;
+
     public $image;
+
     public $articleID;
+
     public $description;
-    public function __construct($style,$title,$image,$articleID,$description)
+
+    public function __construct($style, $title, $image, $articleID, $description)
     {
         $this->style = $style;
         $this->title = $title;

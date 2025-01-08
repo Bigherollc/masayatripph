@@ -17,15 +17,15 @@ class VoucherClaimStatus extends Seeder
         $array = [
             [
                 'claimStatus' => 'Purchased',
-            ], 
+            ],
             [
                 'claimStatus' => 'Delivered',
-            ], 
+            ],
             [
                 'claimStatus' => 'Claimed',
-            ]
+            ],
         ];
         DB::table('voucherClaimStatus')->insert($array);
-    
+
     }
 }

@@ -11,7 +11,7 @@ class EpicPointController extends Controller
         try {
             $user = env('NWR_USERID');
             $key = env('NWR_KEY');
-            $phoenix = new PhoenixController($user,$key);
+            $phoenix = new PhoenixController($user, $key);
 
             $d = $phoenix->send('{
                 "cgrp":"$members",
@@ -22,6 +22,7 @@ class EpicPointController extends Controller
                         "billValue":"'.$request->input('price').'"}
             }');
             $data = json_decode($d, true);
+
             return $data;
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -33,7 +34,7 @@ class EpicPointController extends Controller
         try {
             $user = env('NWR_USERID');
             $key = env('NWR_KEY');
-            $phoenix = new PhoenixController($user,$key);
+            $phoenix = new PhoenixController($user, $key);
             $d = $phoenix->send('{
                 "cgrp":"comp",
                 "cmnd":"issue-wotp",
@@ -54,8 +55,9 @@ class EpicPointController extends Controller
                         }
             }');
             $data = json_decode($d, true);
+
             return $data;
-            
+
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

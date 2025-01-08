@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class MemberMasayaPoint extends Model
 {
     use HasFactory;
+
     protected $table = 'memberMasayaPoints';
+
     protected $fillable = [
         'userId',
         'masayaPoints',
-        'redeemed'
+        'redeemed',
     ];
 
     public function user()

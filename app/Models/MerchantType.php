@@ -19,7 +19,8 @@ class MerchantType extends Model
         'isForVisa',
     ];
 
-    public function merchant() {
+    public function merchant()
+    {
         return $this->hasMany(Merchant::class, 'merchantTypeId', 'id');
     }
 }

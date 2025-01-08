@@ -2,8 +2,9 @@
 
 namespace Modules\Membership\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
 // use Modules\Membership\Database\Factories\MembershipTypeFactory;
 
 class MembershipType extends Model

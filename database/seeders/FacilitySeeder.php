@@ -30,7 +30,6 @@ class FacilitySeeder extends Seeder
         $internetAccess = FacilityCategory::where('category', 'Internet access')->first();
         $forTheKids = FacilityCategory::where('category', 'For the kids')->first();
         $cleanlinessAndSafety = FacilityCategory::where('category', 'Cleanliness and safety')->first();
-        
 
         $data = [
             // Standard Room Amenities
@@ -144,7 +143,6 @@ class FacilitySeeder extends Seeder
             ['categoryId' => $propertyServices->id, 'facility' => 'Proposal spot'],
             ['categoryId' => $propertyServices->id, 'facility' => 'Filming locations'],
 
-
             // Services and conveniences
             ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Elevator'],
             ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Facilities for disabled guests'],
@@ -201,7 +199,6 @@ class FacilitySeeder extends Seeder
             ['categoryId' => $gettingAround->id, 'facility' => 'Car park [free of charge]'],
             ['categoryId' => $gettingAround->id, 'facility' => 'Car park [charges apply]'],
             ['categoryId' => $gettingAround->id, 'facility' => 'Bicycle parking'],
-
 
             ['categoryId' => $entertainment->id, 'facility' => 'Ticket services'],
             ['categoryId' => $entertainment->id, 'facility' => 'Casino'],

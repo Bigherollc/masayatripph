@@ -5,36 +5,37 @@ namespace App\Http\Controllers\Pages;
 use App\Http\Controllers\Controller;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 
 class VoucherCategoryController extends Controller
 {
     public function index()
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/voucherCategory',[
+            $response = $client->request('GET', env('API_URL').'/voucherCategory', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $response = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return view('voucherCategory.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'voucherCategories' => $response['voucherCategories'],
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
-    public function create() {
+    public function create()
+    {
         return view('voucherCategory.create', [
             'pageType' => 'withHeader',
         ]);
@@ -42,116 +43,118 @@ class VoucherCategoryController extends Controller
 
     public function show($id, Request $request)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($request->id);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel/' . $hotelId,[
+            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/vouchercategory/hotel/' . $hotelId,[
+            $response = $client->request('GET', env('API_URL').'/vouchercategory/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $categories = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $categories = json_decode($response->getBody()->getContents(), true);
 
             return view('voucherCategory.list', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'categories' => $categories['categories'],
-                'hotel' => $hotel['hotel']
+                'hotel' => $hotel['hotel'],
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL') . '/vouchercategory/store',[
+            $response = $client->request('POST', env('API_URL').'/vouchercategory/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'category' => $request->input('category'),
                     'description' => $request->input('description'),
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
     public function edit($id)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/vouchercategory/' . $id,[
+            $response = $client->request('GET', env('API_URL').'/vouchercategory/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $category = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $category = json_decode($response->getBody()->getContents(), true);
 
             return view('voucherCategory.edit', [
-                'pageType' => 'withHeader', 
-                'category' => $category['category']
+                'pageType' => 'withHeader',
+                'category' => $category['category'],
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
-       
+
     }
 
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', env('API_URL') . '/voucherCategory/update/'. $id ,[
+            $response = $client->request('PUT', env('API_URL').'/voucherCategory/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'category' => $request->input('category'),
                     'description' => $request->input('description'),
-                ]
-            ]);  
+                ],
+            ]);
             dd($response);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -159,24 +162,24 @@ class VoucherCategoryController extends Controller
     public function delete($id, Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
 
-            $response = $client->request('DELETE', env('API_URL') . '/vouchercategory/delete/'.$id,[
+            $response = $client->request('DELETE', env('API_URL').'/vouchercategory/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -184,24 +187,24 @@ class VoucherCategoryController extends Controller
     public function deactivate($id, Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
 
-            $response = $client->request('PUT', env('API_URL') . '/vouchercategory/deactivate/'.$id,[
+            $response = $client->request('PUT', env('API_URL').'/vouchercategory/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -209,54 +212,53 @@ class VoucherCategoryController extends Controller
     public function activate($id, Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
 
-            $response = $client->request('PUT', env('API_URL') . '/vouchercategory/activate/'.$id,[
+            $response = $client->request('PUT', env('API_URL').'/vouchercategory/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
     public function deactivateMany(Request $request)
-    {   
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $ids = explode(',', $request->input('id'));
-            foreach($ids as $id)
-            {
-                $response = $client->request('PUT', env('API_URL') . '/vouchercategory/deactivate/' . $id ,[
+            foreach ($ids as $id) {
+                $response = $client->request('PUT', env('API_URL').'/vouchercategory/deactivate/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer ' . $token,
-                    ]
+                        'Authorization' => 'Bearer '.$token,
+                    ],
                 ]);
             }
-            
-            $response = json_decode($response->getBody()->getContents(),true);
+
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
-
 }

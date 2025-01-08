@@ -9,14 +9,15 @@ class HotelContactPerson extends Model
 {
     use HasFactory;
 
-    protected $table = "hotelContactPersons";
+    protected $table = 'hotelContactPersons';
+
     protected $fillable = [
         'hotelId',
         'firstName',
         'lastName',
         'contactNumber',
         'email',
-        'designation'
+        'designation',
     ];
 
     public function hotel()

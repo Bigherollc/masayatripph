@@ -1,12 +1,10 @@
 <?php
 
-
 namespace Modules\Membership\Livewire\MembershipSetting;
 
-use Livewire\WithPagination;
 use Livewire\Component;
+use Livewire\WithPagination;
 use Modules\Membership\Models\MembershipPlan;
-
 
 class ListMembershipSetting extends Component
 {
@@ -28,16 +26,17 @@ class ListMembershipSetting extends Component
     {
         $data = MembershipPlan::query()
             ->where(function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%');
-                $query->orWhere('description', 'like', '%' . $this->search . '%');
+                $query->where('name', 'like', '%'.$this->search.'%');
+                $query->orWhere('description', 'like', '%'.$this->search.'%');
             })
             ->paginate(10);
+
         return view('membership::livewire.membership-setting.list-membership-setting', ['data' => $data]);
     }
 
-    public function destroy($id){
+    public function destroy($id)
+    {
         MembershipPlan::find($id)->delete();
         session()->flash('success', 'Data deleted successfully.');
     }
-
 }

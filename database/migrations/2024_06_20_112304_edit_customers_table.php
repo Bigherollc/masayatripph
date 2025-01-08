@@ -30,7 +30,6 @@ class EditCustomersTable extends Migration
             $table->string('country')->nullable()->after('city');
             $table->date('birthday')->nullable()->after('country');
             $table->string('passport')->nullable()->after('birthday');
-            
 
         });
     }

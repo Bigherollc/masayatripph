@@ -18,7 +18,7 @@ class Settings extends Model
         'fontStyle',
         'logo',
         'banner',
-        'status'
+        'status',
     ];
 
     public function hotel()

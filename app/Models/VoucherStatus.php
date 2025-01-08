@@ -9,8 +9,9 @@ class VoucherStatus extends Model
 {
     use HasFactory;
 
-    protected $table = "voucherStatus";
+    protected $table = 'voucherStatus';
+
     protected $fillable = [
-        "voucherStatus"
+        'voucherStatus',
     ];
 }

@@ -10,12 +10,14 @@ class VisaApplicationForm extends Model
     use HasFactory;
 
     protected $table = 'visaApplicationForms';
+
     protected $fillable = [
         'visaId',
         'applicationForm',
     ];
 
-    public function visa() {
+    public function visa()
+    {
         return $this->belongsTo(Visa::class, 'visaId', 'id');
     }
 }

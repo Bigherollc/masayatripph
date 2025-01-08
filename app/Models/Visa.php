@@ -18,31 +18,38 @@ class Visa extends Model
         'processingFee',
     ];
 
-    public function visaType() {
+    public function visaType()
+    {
         return $this->belongsTo(VisaType::class, 'visaTypeId', 'id');
     }
 
-    public function voucher() {
+    public function voucher()
+    {
         return $this->belongsTo(Voucher::class, 'voucherId', 'id');
     }
 
-    public function merchantId() {
+    public function merchantId()
+    {
         return $this->belongsTo(Merchant::class, 'merchantId', 'id');
     }
 
-    public function transactionVisaDetail() {
+    public function transactionVisaDetail()
+    {
         return $this->hasMany(TransactionVisaDetails::class, 'visaId', 'id');
     }
 
-    public function visaStep() {
+    public function visaStep()
+    {
         return $this->hasOne(VisaStep::class, 'visaId', 'id');
     }
 
-    public function visaRequirement() {
+    public function visaRequirement()
+    {
         return $this->hasOne(VisaRequirement::class, 'visaId', 'id');
     }
 
-    public function visaApplicationForm() {
+    public function visaApplicationForm()
+    {
         return $this->hasMany(VisaApplicationForm::class, 'visaId', 'id');
     }
 }

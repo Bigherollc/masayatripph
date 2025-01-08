@@ -10,12 +10,13 @@ class RoomActionHistory extends Model
     use HasFactory;
 
     protected $table = 'roomActionHistories';
+
     protected $fillable = [
         'hotelId',
         'roomId',
         'userId',
         'action',
-        'description'
+        'description',
     ];
 
     public function hotel()

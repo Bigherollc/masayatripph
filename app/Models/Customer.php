@@ -2,28 +2,26 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Auth\Notifications\ResetPassword;
 
 class Customer extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
-    
+
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
     protected $fillable = [
-      'userId',
-      'city',
-      'country',
-      'birthday',
-      'passport',
+        'userId',
+        'city',
+        'country',
+        'birthday',
+        'passport',
     ];
 
     public function user()
@@ -33,10 +31,6 @@ class Customer extends Authenticatable
 
     public function country()
     {
-      return $this->belongsTo(Country::class, 'country', 'name');
+        return $this->belongsTo(Country::class, 'country', 'name');
     }
-
-    
-
-   
 }

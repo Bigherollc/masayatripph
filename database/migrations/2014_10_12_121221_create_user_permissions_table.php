@@ -15,8 +15,8 @@ class CreateUserPermissionsTable extends Migration
     {
         Schema::create('userPermissions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('userTypeId')->constrained('userTypes'); 
-            $table->foreignId('permissionId')->constrained('permissions'); 
+            $table->foreignId('userTypeId')->constrained('userTypes');
+            $table->foreignId('permissionId')->constrained('permissions');
             $table->timestamps();
         });
     }

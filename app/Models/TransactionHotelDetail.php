@@ -10,13 +10,14 @@ class TransactionHotelDetail extends Model
     use HasFactory;
 
     protected $table = 'transactionHotelDetails';
+
     protected $fillable = [
         'hotelId',
         'transactionDealsId',
         'roomId',
         'count',
         'checkIn',
-        'checkOut'
+        'checkOut',
     ];
 
     public function transactionDeal()

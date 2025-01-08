@@ -16,16 +16,16 @@ class EntryFactory extends Factory
     {
         return [
             'fullName' => $this->faker->name(),
-            'mobileNumber'  => Str::random(10),
+            'mobileNumber' => Str::random(10),
             'email' => $this->faker->unique()->safeEmail(),
-            'address'  => Str::random(10),
+            'address' => Str::random(10),
             'dateOfPurchase' => ('2022-04-04'),
-            'itemModel'  => Str::random(10),
-            'mtmCode'  => Str::random(10),
-            'serialNumber'  => Str::random(10),
-            'storeName'  => Str::random(10),
-            'validID'  => Str::random(10),
-            'salesInvoice'  => Str::random(10),
+            'itemModel' => Str::random(10),
+            'mtmCode' => Str::random(10),
+            'serialNumber' => Str::random(10),
+            'storeName' => Str::random(10),
+            'validID' => Str::random(10),
+            'salesInvoice' => Str::random(10),
             'email' => $this->faker->unique()->safeEmail(),
         ];
     }

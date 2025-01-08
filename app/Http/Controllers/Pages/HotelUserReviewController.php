@@ -13,26 +13,26 @@ class HotelUserReviewController extends Controller
     public function index(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $responseUserReviews = $client->request('GET', config('app.url'). '/api/hotelUserReviews',[
+            $responseUserReviews = $client->request('GET', config('app.url').'/api/hotelUserReviews', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ],'json' => [
-                    'hotelId' => $request->input('hotelId')
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ], 'json' => [
+                    'hotelId' => $request->input('hotelId'),
+                ],
             ]);
-            $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(),true);
+            $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(), true);
 
-            $responseHotels = $client->request('GET', config('app.url') . '/api/public/hotel',[
+            $responseHotels = $client->request('GET', config('app.url').'/api/public/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $responseHotels = json_decode($responseHotels->getBody()->getContents(),true);
+            $responseHotels = json_decode($responseHotels->getBody()->getContents(), true);
 
             return view('hotelUserReviews.index', [
                 'pageType' => 'withHeader',
@@ -48,26 +48,25 @@ class HotelUserReviewController extends Controller
     public function reviewsByHotelId($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
-
-            $responseUserReviews = $client->request('GET', env('API_URL') . '/hotelUserReviews/'.$hotelId,[
+            $responseUserReviews = $client->request('GET', env('API_URL').'/hotelUserReviews/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);
-            $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(),true);
-
-            $responseHotel = $client->request('GET', env('API_URL') . '/hotel/'.$hotelId,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $responseHotel = json_decode($responseHotel->getBody()->getContents(),true);
+            $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(), true);
+
+            $responseHotel = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $responseHotel = json_decode($responseHotel->getBody()->getContents(), true);
 
             return view('hotelUserReviews.reviews', [
                 'pageType' => 'withHeader',
@@ -84,25 +83,24 @@ class HotelUserReviewController extends Controller
     public function create()
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $responseHotels = $client->request('GET', env('API_URL') . '/public/hotel', [
+            $responseHotels = $client->request('GET', env('API_URL').'/public/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
             $responseHotels = json_decode($responseHotels->getBody()->getContents(), true);
 
-            $responseUsers = $client->request('GET', env('API_URL') . '/user', [
+            $responseUsers = $client->request('GET', env('API_URL').'/user', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
             $responseUsers = json_decode($responseUsers->getBody()->getContents(), true);
-
 
             return view('hotelUserReviews.create', [
                 'pageType' => 'withHeader',
@@ -117,13 +115,13 @@ class HotelUserReviewController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL') . '/hotelUserReviews/store',[
+            $response = $client->request('POST', env('API_URL').'/hotelUserReviews/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'hotelId' => $request->input('hotelId'),
@@ -134,9 +132,9 @@ class HotelUserReviewController extends Controller
                     'valueForMoney' => $request->input('valueForMoney'),
                     'service' => $request->input('service'),
                     'location' => $request->input('location'),
-                ]
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
@@ -151,33 +149,32 @@ class HotelUserReviewController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $responseReviews = $client->request('GET', env('API_URL') . '/hotelUserReviews/show/'.$id,[
+            $responseReviews = $client->request('GET', env('API_URL').'/hotelUserReviews/show/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $responseReviews = json_decode($responseReviews->getBody()->getContents(),true);
+            $responseReviews = json_decode($responseReviews->getBody()->getContents(), true);
 
-            $responseHotels = $client->request('GET', env('API_URL') . '/public/hotel', [
+            $responseHotels = $client->request('GET', env('API_URL').'/public/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $responseHotels = json_decode($responseHotels->getBody()->getContents(),true);
+            $responseHotels = json_decode($responseHotels->getBody()->getContents(), true);
 
-            $responseUsers = $client->request('GET', env('API_URL') . '/user', [
+            $responseUsers = $client->request('GET', env('API_URL').'/user', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
             $responseUsers = json_decode($responseUsers->getBody()->getContents(), true);
-
 
             return view('hotelUserReviews.edit', [
                 'pageType' => 'withHeader',
@@ -195,13 +192,13 @@ class HotelUserReviewController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL') . '/hotelUserReviews/update/'.$id,[
+            $response = $client->request('PUT', env('API_URL').'/hotelUserReviews/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'hotelId' => $request->input('hotelId'),
@@ -212,9 +209,10 @@ class HotelUserReviewController extends Controller
                     'valueForMoney' => $request->input('valueForMoney'),
                     'service' => $request->input('service'),
                     'location' => $request->input('location'),
-                ]
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -228,16 +226,16 @@ class HotelUserReviewController extends Controller
     public function approve($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL') . '/hotelUserReviews/approve/'.$id,[
+            $response = $client->request('GET', env('API_URL').'/hotelUserReviews/approve/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
@@ -252,16 +250,16 @@ class HotelUserReviewController extends Controller
     public function unapprove($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL') . '/hotelUserReviews/unapprove/'.$id,[
+            $response = $client->request('GET', env('API_URL').'/hotelUserReviews/unapprove/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
@@ -276,37 +274,36 @@ class HotelUserReviewController extends Controller
     public function filterByHotel(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             if ($request->hotelId == 'All') {
-                $responseUserReviews = $client->request('GET', env('API_URL') . '/hotelUserReviews',[
+                $responseUserReviews = $client->request('GET', env('API_URL').'/hotelUserReviews', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer ' . $token,
-                    ]
+                        'Authorization' => 'Bearer '.$token,
+                    ],
                 ]);
-            }
-            else {
-                $responseUserReviews = $client->request('GET', env('API_URL') . '/hotelUserReviews/filter',[
+            } else {
+                $responseUserReviews = $client->request('GET', env('API_URL').'/hotelUserReviews/filter', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer ' . $token,
+                        'Authorization' => 'Bearer '.$token,
                     ],
                     'json' => [
-                        'hotelId' => $request->get('hotelId')
-                    ]
-                    ]);
+                        'hotelId' => $request->get('hotelId'),
+                    ],
+                ]);
             }
-            $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(),true);
+            $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(), true);
 
-            $responseHotels = $client->request('GET', env('API_URL') . '/public/hotel',[
+            $responseHotels = $client->request('GET', env('API_URL').'/public/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $responseHotels = json_decode($responseHotels->getBody()->getContents(),true);
+            $responseHotels = json_decode($responseHotels->getBody()->getContents(), true);
 
             return view('hotelUserReviews.index', [
                 'pageType' => 'withHeader',
@@ -318,22 +315,24 @@ class HotelUserReviewController extends Controller
         }
     }
 
-    public function approveMany(Request $request) {
+    public function approveMany(Request $request)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $ids = explode(',', $request->input('id'));
-            foreach($ids as $id) {
-                $response = $client->request('GET', env('API_URL') . '/hotelUserReviews/approve/'.$id,[
+            foreach ($ids as $id) {
+                $response = $client->request('GET', env('API_URL').'/hotelUserReviews/approve/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer ' . $token,
-                    ]
+                        'Authorization' => 'Bearer '.$token,
+                    ],
                 ]);
             }
 
             $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -343,22 +342,24 @@ class HotelUserReviewController extends Controller
         }
     }
 
-    public function unapproveMany(Request $request) {
+    public function unapproveMany(Request $request)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $ids = explode(',', $request->input('id'));
-            foreach($ids as $id) {
-                $response = $client->request('GET', env('API_URL') . '/hotelUserReviews/unapprove/'.$id,[
+            foreach ($ids as $id) {
+                $response = $client->request('GET', env('API_URL').'/hotelUserReviews/unapprove/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer ' . $token,
-                    ]
+                        'Authorization' => 'Bearer '.$token,
+                    ],
                 ]);
             }
 
             $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',

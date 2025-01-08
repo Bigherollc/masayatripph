@@ -8,17 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 class VoucherUserReview extends Model
 {
     use HasFactory;
+
     protected $table = 'voucherUserReviews';
 
     protected $fillable = [
-        'voucherId', 
+        'voucherId',
         'userId',
         'service',
         'facility',
         'valueForMoney',
         'safetyMeasures',
         'review',
-        'status'
+        'status',
     ];
 
     public function voucher()

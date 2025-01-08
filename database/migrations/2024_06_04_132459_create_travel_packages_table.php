@@ -15,7 +15,7 @@ class CreateTravelPackagesTable extends Migration
     {
         Schema::create('travelPackages', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('travelAgencyId')->constrained('travelAgencies'); 
+            $table->foreignId('travelAgencyId')->constrained('travelAgencies');
             $table->string('packageName');
             $table->string('packageDescription');
             $table->string('contactPerson');

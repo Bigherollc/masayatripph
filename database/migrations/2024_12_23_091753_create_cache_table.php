@@ -13,7 +13,7 @@ class CreateCacheTable extends Migration
      */
     public function up()
     {
-        if(!Schema::hasTable('cache')){
+        if (! Schema::hasTable('cache')) {
             Schema::create('cache', function (Blueprint $table) {
                 $table->string('key')->primary();
                 $table->mediumText('value');
@@ -21,7 +21,7 @@ class CreateCacheTable extends Migration
             });
         }
 
-        if(!Schema::hasTable('cache_locks')){
+        if (! Schema::hasTable('cache_locks')) {
             Schema::create('cache_locks', function (Blueprint $table) {
                 $table->string('key')->primary();
                 $table->string('owner');

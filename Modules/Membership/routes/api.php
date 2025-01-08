@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 //use Modules\Membership\Http\Controllers\MembershipController;
 
 /*
@@ -15,5 +16,5 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-//    Route::apiResource('membership', MembershipController::class)->names('membership');
+    //    Route::apiResource('membership', MembershipController::class)->names('membership');
 });

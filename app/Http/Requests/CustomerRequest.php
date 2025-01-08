@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class CustomerRequest extends FormRequest
 {
@@ -33,7 +33,7 @@ class CustomerRequest extends FormRequest
             'mobileNumber' => 'required|max:11',
             'city' => 'required|string',
             'country' => 'required|string',
-            'birthday' => 'required|date'
+            'birthday' => 'required|date',
         ];
     }
 
@@ -44,7 +44,7 @@ class CustomerRequest extends FormRequest
             'success' => false,
             'message' => 'Validation Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
         throw (new ValidationException($validator, $response));
     }

@@ -10,10 +10,11 @@ class MemberVerificationCode extends Model
     use HasFactory;
 
     protected $table = 'memberVerificationCodes';
+
     protected $fillable = [
         'userId',
         'otp',
-        'expiresAt'
+        'expiresAt',
     ];
 
     public function user()

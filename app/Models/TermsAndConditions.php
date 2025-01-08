@@ -9,12 +9,14 @@ use Te7aHoudini\LaravelTrix\Traits\HasTrixRichText;
 class TermsAndConditions extends Model
 {
     use HasFactory, HasTrixRichText;
+
     protected $table = 'termsAndConditions';
+
     protected $fillable = [
         'hotelId',
         'title',
         'termsAndConditions',
-        'status'
+        'status',
     ];
 
     public function hotel()

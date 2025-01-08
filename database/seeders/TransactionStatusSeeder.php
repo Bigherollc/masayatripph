@@ -17,10 +17,10 @@ class TransactionStatusSeeder extends Seeder
         $array = [
             [
                 'transactionStatus' => 'Added to Cart',
-            ], 
+            ],
             [
                 'transactionStatus' => 'Checkout / Unpaid',
-            ], 
+            ],
             [
                 'transactionStatus' => 'Paid',
             ],
@@ -37,11 +37,11 @@ class TransactionStatusSeeder extends Seeder
                 'transactionStatus' => 'Used',
             ],
             [
-                'transactionStatus' => 'Masaya Point Earned'
+                'transactionStatus' => 'Masaya Point Earned',
             ],
             [
-                'transactionStatus' => 'Forfeited'
-            ]
+                'transactionStatus' => 'Forfeited',
+            ],
         ];
         DB::table('transactionStatus')->insert($array);
     }

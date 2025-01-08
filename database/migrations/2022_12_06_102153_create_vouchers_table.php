@@ -19,7 +19,7 @@ class CreateVouchersTable extends Migration
             $table->foreignId('categoryId')->constrained('voucherCategories');
             $table->string('voucherName');
             $table->string('description');
-            $table->float('originalPrice', 15,2);
+            $table->float('originalPrice', 15, 2);
             $table->decimal('percentDiscount', 8, 2);
             $table->date('promoStart');
             $table->date('promoEnd');

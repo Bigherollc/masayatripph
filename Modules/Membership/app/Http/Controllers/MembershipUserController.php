@@ -3,16 +3,16 @@
 namespace Modules\Membership\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 
 class MembershipUserController extends Controller
 {
     public function index()
     {
         $data = [
-            'pageType' => 'withHeader'
+            'pageType' => 'withHeader',
         ];
-        return view('membership::membership-user.index',$data);
+
+        return view('membership::membership-user.index', $data);
     }
 
     /**
@@ -21,9 +21,10 @@ class MembershipUserController extends Controller
     public function create()
     {
         $data = [
-            'pageType' => 'withHeader'
+            'pageType' => 'withHeader',
         ];
-        return view('membership::membership-user.create',$data);
+
+        return view('membership::membership-user.create', $data);
     }
 
     /**
@@ -35,6 +36,7 @@ class MembershipUserController extends Controller
             'pageType' => 'withHeader',
             'id' => $id,
         ];
-        return view('membership::membership-user.edit',$data);
+
+        return view('membership::membership-user.edit', $data);
     }
 }

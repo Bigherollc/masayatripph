@@ -10,12 +10,14 @@ class VisaStep extends Model
     use HasFactory;
 
     protected $table = 'visaSteps';
+
     protected $fillable = [
         'visaId',
         'step',
     ];
 
-    public function visa() {
+    public function visa()
+    {
         return $this->belongsTo(Visa::class, 'visaId', 'id');
     }
 }

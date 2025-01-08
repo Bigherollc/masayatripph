@@ -10,15 +10,12 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Str;
-use Session;
 
 class TourController extends Controller
 {
     public function listTour(Request $request, TravelPackageController $travelPackageController, VoucherInclusionController $voucherInclusionController)
     {
-        try
-        {
+        try {
 
             $travelPackages = collect($travelPackageController->getActiveTravelPackages($request))->toArray();
 
@@ -26,15 +23,11 @@ class TourController extends Controller
 
             $inclusions = $voucherInclusionController->tours($request);
 
-
             $ctr = 0;
-            foreach($inclusions['voucherInclusions'] as $inclusion)
-            {
+            foreach ($inclusions['voucherInclusions'] as $inclusion) {
                 $inclusions['voucherInclusions'][$ctr]['count'] = 0;
-                foreach($travelPackages['inclusionCount'] as $count)
-                {
-                    if($count['voucherInclusionId'] == $inclusion['id'])
-                    {
+                foreach ($travelPackages['inclusionCount'] as $count) {
+                    if ($count['voucherInclusionId'] == $inclusion['id']) {
                         $inclusions['voucherInclusions'][$ctr]['count'] += $count['count'];
                     }
                 }
@@ -60,8 +53,6 @@ class TourController extends Controller
                     'desiredDate' => $request->input('desiredDate')]]
             );
 
-
-
             return view('customer.tours.listTour', [
                 'travelPackages' => $travelPackages['travelPackagePaginated']['data'],
                 'gitCount' => $travelPackages['gitCount'],
@@ -82,33 +73,33 @@ class TourController extends Controller
 
     public function tourDetail($id)
     {
-        try
-        {
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url').'/api/public/travelPackage/' . $id ,[
+            $response = $client->request('GET', config('app.url').'/api/public/travelPackage/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ]
+                ],
             ]);
-            $travelPackage = json_decode($response->getBody()->getContents(),true);
+            $travelPackage = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/public/country'  ,[
+            $response = $client->request('GET', config('app.url').'/api/public/country', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ]
+                ],
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
+            $countries = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/public/voucherUserReview/active/' . $travelPackage['travelPackage']['voucherId'] ,[
+            $response = $client->request('GET', config('app.url').'/api/public/voucherUserReview/active/'.$travelPackage['travelPackage']['voucherId'], [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ]
+                ],
             ]);
-            $reviews = json_decode($response->getBody()->getContents(),true);
+            $reviews = json_decode($response->getBody()->getContents(), true);
+
             // return $travelPackage['travelPackage']['merchant'];
             return view('customer.tours.tourDetail', [
                 'travelPackage' => $travelPackage['travelPackage'],
@@ -120,7 +111,7 @@ class TourController extends Controller
                 'facility' => ($reviews['reviews'][0]['facility'] / 5) * 100,
                 'valueForMoney' => ($reviews['reviews'][0]['valueForMoney'] / 5) * 100,
                 'safetyMeasures' => ($reviews['reviews'][0]['safetyMeasures'] / 5) * 100,
-                'average' =>  $reviews['average'],
+                'average' => $reviews['average'],
             ]);
 
         } catch (ClientException $e) {
@@ -131,28 +122,26 @@ class TourController extends Controller
 
     public function tourCheckout(Request $request, $tourId)
     {
-        try
-        {
-            if(Auth::check() && !Auth::user()->isCustomer())
-            {
+        try {
+            if (Auth::check() && ! Auth::user()->isCustomer()) {
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
 
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($tourId);
-            $response = $client->request('POST', config('app.url').'/api/travelPackage/transaction/store' ,[
+            $response = $client->request('POST', config('app.url').'/api/travelPackage/transaction/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ],'json' => [
+                    'Authorization' => 'Bearer '.$token,
+                ], 'json' => [
                     'userId' => Auth::id(),
                     'travelPackageId' => $id,
                     'count' => $request->input('count'),
-                ]
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
-            if($response['message'] != 'Error' && $response['message'] != 'Validation Error'){
+            $response = json_decode($response->getBody()->getContents(), true);
+            if ($response['message'] != 'Error' && $response['message'] != 'Validation Error') {
                 return redirect('/tourCheckout/'.Crypt::encryptString($response['transactionId']));
             } else {
                 return redirect()->back()->withInput()->with([
@@ -168,33 +157,32 @@ class TourController extends Controller
 
     public function guestInformation($transactionId)
     {
-        try
-        {
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($transactionId);
-            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/' . $id ,[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $transaction = json_decode($response->getBody()->getContents(),true);
+            $transaction = json_decode($response->getBody()->getContents(), true);
             $travelPackage = $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package'];
 
-            $response = $client->request('GET', config('app.url').'/api/public/voucherUserReview/active/' . $travelPackage['voucherId'] ,[
+            $response = $client->request('GET', config('app.url').'/api/public/voucherUserReview/active/'.$travelPackage['voucherId'], [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ]
+                ],
             ]);
-            $reviews = json_decode($response->getBody()->getContents(),true);
+            $reviews = json_decode($response->getBody()->getContents(), true);
 
             return view('customer.tours.checkout', [
                 'transaction' => $transaction['transaction'],
                 'travelPackage' => $travelPackage,
                 'noOfReviews' => count($reviews['voucherReviews']),
-                'average' =>  $reviews['average'],
+                'average' => $reviews['average'],
                 'pageType' => 'withHeader',
             ]);
 
@@ -205,15 +193,14 @@ class TourController extends Controller
 
     public function tourConfirmBooking(Request $request, $transactionId)
     {
-        try
-        {
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($transactionId);
-            $response = $client->request('POST', config('app.url').'/api/travelPackage/transaction/confirmBooking/' . $id,[
+            $response = $client->request('POST', config('app.url').'/api/travelPackage/transaction/confirmBooking/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'firstName' => $request->input('firstName'),
@@ -223,17 +210,15 @@ class TourController extends Controller
                     'countryCode' => $request->input('countryCode'),
                     'specialRequest' => $request->input('specialRequest'),
                     'desiredDate' => $request->input('desiredDate') != null ? date('Y-m-d', strtotime($request->input('desiredDate'))) : null,
-                ]
+                ],
             ]);
 
-            $response = json_decode($response->getBody()->getContents(),true);
-            if($response['message'] != 'Validation Error')
-            {
+            $response = json_decode($response->getBody()->getContents(), true);
+            if ($response['message'] != 'Validation Error') {
                 $encryptedId = Crypt::encryptString($id);
+
                 return redirect('/tourPayment/'.$encryptedId);
-            }
-            else
-            {
+            } else {
                 return redirect()->back()->withInput()->with([
                     'response' => $response,
                     'pageType' => 'withHeader',
@@ -247,45 +232,44 @@ class TourController extends Controller
 
     public function paymentMethod($transactionId)
     {
-        try
-        {
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($transactionId);
-            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/' . $id ,[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $transaction = json_decode($response->getBody()->getContents(),true);
+            $transaction = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/customer/profile/' . Auth::id(),[
+            $response = $client->request('GET', config('app.url').'/api/customer/profile/'.Auth::id(), [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
 
-            $profile = json_decode($response->getBody()->getContents(),true);
+            $profile = json_decode($response->getBody()->getContents(), true);
 
             $travelPackage = $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package'];
-            $response = $client->request('GET', config('app.url').'/api/public/voucherUserReview/active/' . $travelPackage['voucherId'] ,[
+            $response = $client->request('GET', config('app.url').'/api/public/voucherUserReview/active/'.$travelPackage['voucherId'], [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ]
+                ],
             ]);
-            $reviews = json_decode($response->getBody()->getContents(),true);
+            $reviews = json_decode($response->getBody()->getContents(), true);
 
             $noOfVouchers = $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['count'];
-            $response = $client->request('GET', config('app.url').'/api/travelPackage/checkAvailability/'.$travelPackage['voucherId'] .'/'. $noOfVouchers ,[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/checkAvailability/'.$travelPackage['voucherId'].'/'.$noOfVouchers, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $checkAvailability = json_decode($response->getBody()->getContents(),true);
+            $checkAvailability = json_decode($response->getBody()->getContents(), true);
 
             return view('customer.tours.payment', [
                 'transaction' => $transaction['transaction'],
@@ -293,8 +277,8 @@ class TourController extends Controller
                 'pageType' => 'withHeader',
                 'memberDetails' => $profile['profile'],
                 'noOfReviews' => count($reviews['voucherReviews']),
-                'average' =>  $reviews['average'],
-                'checkAvailability' => $checkAvailability
+                'average' => $reviews['average'],
+                'checkAvailability' => $checkAvailability,
             ]);
 
         } catch (ClientException $e) {
@@ -304,40 +288,40 @@ class TourController extends Controller
 
     public function getTransactionItems($transactionId, $amountPaid, $paymentReferenceNo)
     {
-        try{
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/' . Crypt::decryptString($transactionId) ,[
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/'.Crypt::decryptString($transactionId), [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $transaction = json_decode($response->getBody()->getContents(),true);
+            $transaction = json_decode($response->getBody()->getContents(), true);
 
             $items = [];
             $item = $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0];
             // foreach($transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'] as $item)
             // {
-                $rooms = [
-                    'amount' => ['value' => $item['travel_package']['voucher']['price'], 'description' => 'per voucher'],
-                    'totalAmount' => ['value' => $amountPaid],
-                    'name' => $item['travel_package']['voucher']['voucherName'],
-                    'code' => "".$item['travelPackageId']."",
-                    'description' => 'Purchase Tour Voucher',
-                    'quantity' => "".$item['count']."",
-                ];
+            $rooms = [
+                'amount' => ['value' => $item['travel_package']['voucher']['price'], 'description' => 'per voucher'],
+                'totalAmount' => ['value' => $amountPaid],
+                'name' => $item['travel_package']['voucher']['voucherName'],
+                'code' => ''.$item['travelPackageId'].'',
+                'description' => 'Purchase Tour Voucher',
+                'quantity' => ''.$item['count'].'',
+            ];
 
-                array_push($items, $rooms);
+            array_push($items, $rooms);
             // }
 
             $transactionDetails = [
-                'successRedirectUrl' => env('APP_URL')."/voucherPayment/tours/paymaya/success/".$paymentReferenceNo."/".$transactionId,
-                'failureRedirectUrl' => env('APP_URL')."/tourPayment/".$transactionId,
+                'successRedirectUrl' => env('APP_URL').'/voucherPayment/tours/paymaya/success/'.$paymentReferenceNo.'/'.$transactionId,
+                'failureRedirectUrl' => env('APP_URL').'/tourPayment/'.$transactionId,
                 'items' => $items,
                 'transaction' => $transaction,
                 'amountPaid' => $amountPaid,
-                'paymentReferenceNo' => $paymentReferenceNo
+                'paymentReferenceNo' => $paymentReferenceNo,
             ];
 
             return $transactionDetails;
@@ -350,29 +334,28 @@ class TourController extends Controller
     public function paymentSuccess($request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request['transactionId']);
 
-            $response = $client->request('POST', config('app.url').'/api/travelPackage/transaction/paymentSuccess/' . $id,[
+            $response = $client->request('POST', config('app.url').'/api/travelPackage/transaction/paymentSuccess/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'paymentMethod' => $request['paymentMethod'], // this should come from payment gateway
                     'amountPaid' => $request['amount'], // this should come from payment gateway
                     'paymentReferenceNo' => $request['paymentReferenceNo'], // this should come from payment gateway
                     'currency' => $request['currency'],
-                ]
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect('/listBooking#containerTour')->with(['status' => 'You have secured a booking with us.']);
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
-
-
 }

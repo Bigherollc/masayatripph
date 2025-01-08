@@ -3,14 +3,15 @@
 namespace App\Mail\Hotel;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class CustomerCancellation extends Mailable
 {
     use Queueable, SerializesModels;
+
     public $details;
+
     /**
      * Create a new message instance.
      *
@@ -29,6 +30,6 @@ class CustomerCancellation extends Mailable
     public function build()
     {
         return $this->subject($this->details['subject'])
-                        ->view('email.customer.cancel');
+            ->view('email.customer.cancel');
     }
 }

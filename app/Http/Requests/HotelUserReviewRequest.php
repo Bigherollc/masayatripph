@@ -45,8 +45,8 @@ class HotelUserReviewRequest extends FormRequest
             'success' => false,
             'message' => 'Validation Error',
             'errors' => $errors,
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

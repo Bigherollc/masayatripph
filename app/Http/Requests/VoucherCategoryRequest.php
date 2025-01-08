@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class VoucherCategoryRequest extends FormRequest
@@ -38,8 +38,8 @@ class VoucherCategoryRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $errors(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

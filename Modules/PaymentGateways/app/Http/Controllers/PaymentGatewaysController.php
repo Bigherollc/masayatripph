@@ -12,8 +12,8 @@ class PaymentGatewaysController extends Controller
      */
     public function index()
     {
-        return view('paymentgateways::index',[
-            'pageType' => 'withHeader'
+        return view('paymentgateways::index', [
+            'pageType' => 'withHeader',
         ]);
     }
 

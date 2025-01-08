@@ -15,7 +15,7 @@ class CreateUserProfilesTable extends Migration
     {
         Schema::create('userProfile', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('userId')->constrained('users'); 
+            $table->foreignId('userId')->constrained('users');
             $table->date('birthday');
             $table->string('passportNumber');
             $table->date('passportExpiry');

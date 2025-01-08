@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class TransportationRequest extends FormRequest
@@ -30,10 +30,10 @@ class TransportationRequest extends FormRequest
             // 'voucherId' =>'required|integer|exists:vouchers,id' ,
             'merchantId' => 'required|integer|exists:merchants,id',
             'startingPoint' => 'required|string',
-            'endPoint' => 'required|string'
+            'endPoint' => 'required|string',
         ];
     }
-    
+
     public function failedValidation(Validator $validator)
     {
         $errors = $validator->errors();
@@ -41,8 +41,8 @@ class TransportationRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

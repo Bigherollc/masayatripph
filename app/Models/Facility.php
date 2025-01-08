@@ -11,7 +11,7 @@ class Facility extends Model
 
     protected $fillable = [
         'facility',
-        'categoryId'
+        'categoryId',
     ];
 
     public function hotelFacility()
@@ -23,5 +23,4 @@ class Facility extends Model
     {
         return $this->belongsTo(FacilityCategory::class, 'categoryId', 'id');
     }
-
 }

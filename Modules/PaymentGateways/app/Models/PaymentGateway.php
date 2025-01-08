@@ -2,8 +2,9 @@
 
 namespace Modules\PaymentGateways\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
 // use Modules\PaymentGateways\Database\Factories\PaymentGatewayFactory;
 
 class PaymentGateway extends Model

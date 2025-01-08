@@ -13,9 +13,10 @@ class MembershipPlanController extends Controller
     public function index()
     {
         $data = [
-            'pageType' => 'withHeader'
+            'pageType' => 'withHeader',
         ];
-        return view('membership::membership-plan.index',$data);
+
+        return view('membership::membership-plan.index', $data);
     }
 
     /**
@@ -24,9 +25,10 @@ class MembershipPlanController extends Controller
     public function create()
     {
         $data = [
-            'pageType' => 'withHeader'
+            'pageType' => 'withHeader',
         ];
-        return view('membership::membership-plan.create',$data);
+
+        return view('membership::membership-plan.create', $data);
     }
 
     /**
@@ -54,7 +56,8 @@ class MembershipPlanController extends Controller
             'pageType' => 'withHeader',
             'id' => $id,
         ];
-        return view('membership::membership-plan.edit',$data);
+
+        return view('membership::membership-plan.edit', $data);
     }
 
     /**

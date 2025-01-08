@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class HotelFacility extends Model
 {
     use HasFactory;
+
     protected $table = 'hotelFacilities';
+
     protected $fillable = [
         'hotelId',
         'facilityId',
-        'isHighlight'
+        'isHighlight',
     ];
 
     public function hotel()

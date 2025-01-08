@@ -29,7 +29,7 @@ class WebhookController extends Controller
     {
         // TODO: Implement the actual logic to process the webhook data
         // i.e., Idempotency, DB updates, fulfillment flow, etc.
-        
+
         // Log the data for now (to simulate the processing step)
         Log::info('Queue data for processing:', $data);
 

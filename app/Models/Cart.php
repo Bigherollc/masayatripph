@@ -8,12 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class Cart extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'hotelId',
         'customerId',
         'voucherId',
         'quantity',
-        'status'
+        'status',
     ];
 
     public function hotel()

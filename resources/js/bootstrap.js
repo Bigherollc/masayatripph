@@ -3,6 +3,8 @@ import _ from 'lodash';
 import * as Popper from '@popperjs/core';
 import $ from 'jquery';
 import 'bootstrap';
+import 'jquery.easing';
+
 
 window._ = _;
 window.Popper = Popper;

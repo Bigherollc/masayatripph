@@ -2,22 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\TravelAgency;
 use App\Http\Requests\TravelAgencyRequest;
 use App\Models\ActionHistory;
+use App\Models\TravelAgency;
 
 class TravelAgencyController extends Controller
 {
-    
     public function fetchAllTravelAgencies()
     {
         try {
             $travelAgencies = TravelAgency::get();
 
-            return response()->json(['message' => 'success', 'travelAgencies' => $travelAgencies],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'travelAgencies' => $travelAgencies], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -37,15 +34,15 @@ class TravelAgencyController extends Controller
             ]);
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add Travel Agency",
-                'description' => "Added " . $request->input('travelAgency') . " in Travel Agency",
+                'userId' => auth()->id(),
+                'action' => 'Add Travel Agency',
+                'description' => 'Added '.$request->input('travelAgency').' in Travel Agency',
             ]);
 
             $travelAgency->save();
-            return response()->json(['message' => 'Travel Agency Created!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Travel Agency Created!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -55,12 +52,12 @@ class TravelAgencyController extends Controller
         try {
             $travelAgency = TravelAgency::where('id', $id)->first();
 
-            return response()->json(['message' => 'success', 'travelAgency' => $travelAgency],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'travelAgency' => $travelAgency], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
     public function updateTravelAgency($id, TravelAgencyRequest $request)
     {
         try {
@@ -76,14 +73,13 @@ class TravelAgencyController extends Controller
             $travelAgency->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Update Travel Agency",
-                'description' => "Updated " . $request->input('travelAgency') . " in Travel Agency",
+                'userId' => auth()->id(),
+                'action' => 'Update Travel Agency',
+                'description' => 'Updated '.$request->input('travelAgency').' in Travel Agency',
             ]);
 
-            return response()->json(['message' => 'Travel Agency Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Travel Agency Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -93,9 +89,8 @@ class TravelAgencyController extends Controller
         try {
             TravelAgency::find($id)->delete();
 
-            return response()->json(['message' => 'Travel Agency Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Travel Agency Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

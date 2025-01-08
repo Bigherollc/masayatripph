@@ -3,18 +3,14 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use GuzzleHttp\Client;
-use GuzzleHttp\RequestOptions;
-use GuzzleHttp\Middleware;
-use Session;
-use App\Models\UserRole;
 use App\Models\Hotel;
 use App\Models\User;
+use App\Models\UserRole;
 use App\Models\Voucher;
 use App\Models\VoucherCategory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 
 class HotelAdminController extends Controller
 {
@@ -26,15 +22,15 @@ class HotelAdminController extends Controller
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/user/hoteladmin/all',[
+            $response = $client->request('GET', env('API_URL').'/user/hoteladmin/all', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);  
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
 
             // if(Auth::user()->userRole[0]->roleId == 1)
             // {
@@ -43,7 +39,7 @@ class HotelAdminController extends Controller
             //             'Accept' => 'application/json',
             //             'Authorization' => 'Bearer ' . $token,
             //         ]
-            //     ]);        
+            //     ]);
             // }
             // else
             // {
@@ -53,17 +49,17 @@ class HotelAdminController extends Controller
             //             'Accept' => 'application/json',
             //             'Authorization' => 'Bearer ' . $token,
             //         ]
-            //     ]);    
+            //     ]);
             // }
-            $users = json_decode($response->getBody()->getContents(),true);      
+            $users = json_decode($response->getBody()->getContents(), true);
 
             return view('users.hotelAdmin.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'users' => $users,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
 
     }
@@ -72,124 +68,122 @@ class HotelAdminController extends Controller
     {
         try {
 
-            $hotelName = "";
-            if(Auth::user()->userRole[0]->roleId != 1)
-            {
-               $hotelName = Hotel::where('id', Auth::user()->userRole[0]->hotelId)->first()->hotelName;
+            $hotelName = '';
+            if (Auth::user()->userRole[0]->roleId != 1) {
+                $hotelName = Hotel::where('id', Auth::user()->userRole[0]->hotelId)->first()->hotelName;
             }
-            
+
             $hotels = Hotel::all();
-            
+
             return view('users.hotelAdmin.new', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'hotels' => $hotels,
-                'hotelName' => $hotelName
+                'hotelName' => $hotelName,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function store(Request $request)
     {
         try {
-            
-            $client = new \GuzzleHttp\Client();
+
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
 
-            $response = $client->request('POST', env('API_URL') . '/user/hoteladmin/store',[
+            $response = $client->request('POST', env('API_URL').'/user/hoteladmin/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'firstName' => $request->input('firstName'),
                     'lastName' => $request->input('lastName'),
                     'email' => $request->input('email'),
                     'mobileNumber' => $request->input('mobileNumber'),
                     'hotel' => $request->input('hotel'),
-                ]
-            ]);              
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
-                'pageType' => 'withHeader', 
+                'response' => $response,
+                'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function show($id, Request $request)
     {
         try {
-            
-            $client = new \GuzzleHttp\Client();
+
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/user/' . $request->id,[
+            $response = $client->request('GET', env('API_URL').'/user/'.$request->id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);              
-            $user = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $user = json_decode($response->getBody()->getContents(), true);
 
-            $hotelName = "";
-            if(Auth::user()->userRole[0]->roleId != 1)
-            {
-               $hotelName = Hotel::where('id', Auth::user()->userRole[0]->hotelId)->first()->hotelName;
+            $hotelName = '';
+            if (Auth::user()->userRole[0]->roleId != 1) {
+                $hotelName = Hotel::where('id', Auth::user()->userRole[0]->hotelId)->first()->hotelName;
             }
-            
+
             $hotels = Hotel::all();
 
             return view('users.hotelAdmin.show', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'user' => $user,
                 'hotels' => $hotels,
                 'hotelName' => $hotelName,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function update(Request $request)
     {
-         try {
-            
-            $client = new \GuzzleHttp\Client();
+        try {
+
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
-           
-            $response = $client->request('POST', env('API_URL') . '/user/hoteladmin/update',[
+
+            $response = $client->request('POST', env('API_URL').'/user/hoteladmin/update', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'id' => $request->input('id'),
                     'firstName' => $request->input('firstName'),
                     'lastName' => $request->input('lastName'),
                     'email' => $request->input('email'),
                     'mobileNumber' => $request->input('mobileNumber'),
-                    'hotel'  => $request->input('hotel'),
-                ]
-            ]);              
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'hotel' => $request->input('hotel'),
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
-                'pageType' => 'withHeader', 
+                'response' => $response,
+                'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -201,10 +195,10 @@ class HotelAdminController extends Controller
         $hotel = Hotel::where('id', $hotelId)->first();
 
         return view('voucher.hotelAdmin.hotelAdminVoucherList', [
-            'pageType' => 'withHeader', 
+            'pageType' => 'withHeader',
             'vouchers' => $vouchers,
             'hotel' => $hotel,
-            'categories' => $categories
+            'categories' => $categories,
         ]);
     }
 
@@ -216,10 +210,10 @@ class HotelAdminController extends Controller
         $discountedPrice = $voucher->originalPrice - ($voucher->originalPrice * ($voucher->percentDiscount / 100));
 
         return view('voucher.hotelAdmin.editHotelAdminVoucher', [
-            'pageType' => 'withHeader', 
+            'pageType' => 'withHeader',
             'voucher' => $voucher,
             'categories' => $categories,
-            'discountedPrice' => $discountedPrice
+            'discountedPrice' => $discountedPrice,
         ]);
     }
 
@@ -228,10 +222,11 @@ class HotelAdminController extends Controller
         $hotelId = Hotel::where('id', Auth::user()->userRole[0]->hotelId)->first()->id;
         $categories = VoucherCategory::where('hotelId', $hotelId)->get();
         $hotel = Hotel::where('id', $hotelId)->first();
+
         return view('voucherCategory.hotelAdmin.list', [
-            'pageType' => 'withHeader', 
+            'pageType' => 'withHeader',
             'categories' => $categories,
-            'hotel' => $hotel
+            'hotel' => $hotel,
         ]);
     }
 
@@ -239,10 +234,10 @@ class HotelAdminController extends Controller
     {
         $hotelId = Crypt::decryptString($id);
         $category = VoucherCategory::with('hotel.voucherCategory')->where('id', $hotelId)->first();
+
         return view('voucherCategory.hotelAdmin.edit', [
-            'pageType' => 'withHeader', 
-            'category' => $category
+            'pageType' => 'withHeader',
+            'category' => $category,
         ]);
     }
-
 }

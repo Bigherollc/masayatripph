@@ -16,7 +16,8 @@ class MerchantTermsAndCondition extends Model
         'termsAndConditions',
     ];
 
-    public function merchant() {
+    public function merchant()
+    {
         return $this->belongsTo(Merchant::class, 'merchantId', 'id');
     }
 }

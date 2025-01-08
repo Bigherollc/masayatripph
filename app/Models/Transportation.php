@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Transportation extends Model
 {
     use HasFactory;
-    
+
     protected $fillable = [
         'voucherId',
         'merchantId',
@@ -17,19 +17,23 @@ class Transportation extends Model
         'endPoint',
     ];
 
-    public function voucher() {
+    public function voucher()
+    {
         return $this->belongsTo(Voucher::class, 'voucherId', 'id');
     }
 
-    public function merchant() {
+    public function merchant()
+    {
         return $this->belongsTo(Merchant::class, 'merchantId', 'id');
     }
 
-    public function transportationCategory() {
+    public function transportationCategory()
+    {
         return $this->belongsTo(TransportationCategory::class, 'transportationCategoryId', 'id');
     }
 
-    public function carRental() {
+    public function carRental()
+    {
         return $this->hasOne(CarRental::class, 'transportationId', 'id');
     }
 }

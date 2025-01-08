@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class TransactionTypeRequest extends FormRequest
@@ -26,10 +26,10 @@ class TransactionTypeRequest extends FormRequest
     public function rules()
     {
         return [
-            'transactionType' => 'required|string'
+            'transactionType' => 'required|string',
         ];
     }
-    
+
     public function failedValidation(Validator $validator)
     {
         $errors = $validator->errors();
@@ -37,8 +37,8 @@ class TransactionTypeRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

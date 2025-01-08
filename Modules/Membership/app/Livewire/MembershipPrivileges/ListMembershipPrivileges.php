@@ -1,13 +1,10 @@
 <?php
 
-
 namespace Modules\Membership\Livewire\MembershipPrivileges;
 
-use Livewire\WithPagination;
 use Livewire\Component;
-use Modules\Membership\Models\MembershipPlan;
+use Livewire\WithPagination;
 use Modules\Membership\Models\MembershipPrivilege;
-
 
 class ListMembershipPrivileges extends Component
 {
@@ -20,7 +17,7 @@ class ListMembershipPrivileges extends Component
     public $columns = [
         ['field' => 'id', 'title' => 'ID'],
         ['field' => 'name', 'title' => 'Name'],
-//        ['field' => 'description', 'title' => 'Description'],
+        //        ['field' => 'description', 'title' => 'Description'],
         ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '20%'],
         ['field' => 'updated_at', 'title' => 'Date Updated', 'type' => 'datetime', 'width' => '20%'],
     ];
@@ -29,16 +26,17 @@ class ListMembershipPrivileges extends Component
     {
         $data = MembershipPrivilege::query()
             ->where(function ($query) {
-                $query->where('name', 'like', '%' . $this->search . '%');
-                $query->orWhere('description', 'like', '%' . $this->search . '%');
+                $query->where('name', 'like', '%'.$this->search.'%');
+                $query->orWhere('description', 'like', '%'.$this->search.'%');
             })
             ->paginate(10);
+
         return view('membership::livewire.membership-privileges.list-membership-privileges', ['data' => $data]);
     }
 
-    public function destroy($id){
+    public function destroy($id)
+    {
         MembershipPrivilege::find($id)->delete();
         session()->flash('success', 'Data deleted successfully.');
     }
-
 }

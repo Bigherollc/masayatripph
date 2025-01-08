@@ -14,7 +14,7 @@ class VoucherImage extends Model
     protected $fillable = [
         'voucherId',
         'imagePath',
-        'isPrimary'
+        'isPrimary',
     ];
 
     public function voucher()

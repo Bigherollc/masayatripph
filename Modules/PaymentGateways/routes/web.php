@@ -14,6 +14,6 @@ use Modules\PaymentGateways\Http\Controllers\PaymentGatewaysController;
 |
 */
 
-Route::group(['middleware' => 'auth', 'as'=>'payment-gateways.', 'prefix' => 'payment-gateways'], function () {
+Route::group(['middleware' => 'auth', 'as' => 'payment-gateways.', 'prefix' => 'payment-gateways'], function () {
     Route::get('/', [PaymentGatewaysController::class, 'index']);
 });

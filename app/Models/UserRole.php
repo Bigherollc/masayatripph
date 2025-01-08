@@ -14,7 +14,7 @@ class UserRole extends Model
     protected $fillable = [
         'userId',
         'roleId',
-        'hotelId'
+        'hotelId',
     ];
 
     public function user()

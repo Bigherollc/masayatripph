@@ -17,11 +17,11 @@ class RoleSeeder extends Seeder
         $array = [
             [
                 'role' => 'Super Admin',
-            ],[
+            ], [
                 'role' => 'Hotel Admin',
-            ],[
+            ], [
                 'role' => 'Hotel Attendee',
-            ]
+            ],
         ];
         DB::table('roles')->insert($array);
     }

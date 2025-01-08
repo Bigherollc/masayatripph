@@ -10,13 +10,15 @@ class VisaType extends Model
     use HasFactory;
 
     protected $table = 'visaTypes';
+
     protected $fillable = [
         'visaType',
         'description',
-        'imagePath'
+        'imagePath',
     ];
 
-    public function visa() {
+    public function visa()
+    {
         return $this->hasMany(Visa::class, 'visaTypeId', 'id');
     }
 }

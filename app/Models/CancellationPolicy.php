@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class CancellationPolicy extends Model
 {
     use HasFactory;
+
     protected $table = 'cancellationPolicies';
+
     protected $fillable = [
         'hotelId',
         'daysToCancel',
@@ -16,7 +18,7 @@ class CancellationPolicy extends Model
         'cancellationFee',
         'isRefundable',
         'refund',
-        'policy'
+        'policy',
     ];
 
     public function hotel()

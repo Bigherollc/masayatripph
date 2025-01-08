@@ -12,15 +12,16 @@ use Illuminate\Support\Facades\Validator;
 
 class DiningController extends Controller
 {
-    public function index() {
+    public function index()
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $response = $client->request('GET', config('app.url').'/api/dining', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $dinings = json_decode($response->getBody()->getContents(), true);
@@ -35,15 +36,16 @@ class DiningController extends Controller
         }
     }
 
-    public function create() {
+    public function create()
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $response = $client->request('GET', config('app.url').'/api/dining/merchants', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $merchants = json_decode($response->getBody()->getContents(), true);
@@ -51,7 +53,7 @@ class DiningController extends Controller
             $response = $client->request('GET', config('app.url').'/api/voucherInclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $voucherInclusions = json_decode($response->getBody()->getContents(), true);
@@ -59,18 +61,18 @@ class DiningController extends Controller
             $response = $client->request('GET', config('app.url').'/api/voucherExclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $voucherExclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/country',[
+            $response = $client->request('GET', config('app.url').'/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
+            $countries = json_decode($response->getBody()->getContents(), true);
 
             return view('dining.create', [
                 'pageType' => 'withHeader',
@@ -85,18 +87,20 @@ class DiningController extends Controller
         }
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if($request->hasFile('image')) {
+            if ($request->hasFile('image')) {
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,png,jpg|max:2048',
-                    'primaryImage' => 'required|string'
+                    'primaryImage' => 'required|string',
                 ]);
-                if($validator->fails()) {
-                    $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+
                     return redirect()->back()->withInput()->with([
                         'response' => $response,
                         'pageType' => 'withHeader',
@@ -105,13 +109,13 @@ class DiningController extends Controller
                 $images = $request->file('image');
                 $imagePath = [];
                 $ctr = 0;
-                foreach($images as $image) {
+                foreach ($images as $image) {
                     $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
                     $ctr++;
                 }
-            }
-            else {
-                $response = ['errors' => array('Voucher Image is required.'), 'message' => 'Image Error'];
+            } else {
+                $response = ['errors' => ['Voucher Image is required.'], 'message' => 'Image Error'];
+
                 return redirect()->back()->withInput()->with([
                     'response' => $response,
                     'pageType' => 'withHeader',
@@ -121,7 +125,7 @@ class DiningController extends Controller
             $response = $client->request('POST', config('app.url').'/api/dining/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'voucherName' => $request->input('voucherName'),
@@ -155,16 +159,17 @@ class DiningController extends Controller
         }
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
             $response = $client->request('GET', config('app.url').'/api/dining/merchants', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $merchants = json_decode($response->getBody()->getContents(), true);
@@ -172,7 +177,7 @@ class DiningController extends Controller
             $response = $client->request('GET', config('app.url').'/api/voucherInclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $voucherInclusions = json_decode($response->getBody()->getContents(), true);
@@ -180,26 +185,26 @@ class DiningController extends Controller
             $response = $client->request('GET', config('app.url').'/api/voucherExclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $voucherExclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/country',[
+            $response = $client->request('GET', config('app.url').'/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
+            $countries = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/dining/' . $id,[
+            $response = $client->request('GET', config('app.url').'/api/dining/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $dining = json_decode($response->getBody()->getContents(),true);
+            $dining = json_decode($response->getBody()->getContents(), true);
 
             return view('dining.edit', [
                 'pageType' => 'withHeader',
@@ -215,19 +220,21 @@ class DiningController extends Controller
         }
     }
 
-    public function update(Request $request, $id) {
+    public function update(Request $request, $id)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
             $imagePath = [];
 
-            if($request->hasFile('image')) {
+            if ($request->hasFile('image')) {
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,png,jpg|max:2048',
                 ]);
-                if($validator->fails()) {
-                    $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+
                     return redirect()->back()->withInput()->with([
                         'response' => $response,
                         'pageType' => 'withHeader',
@@ -236,17 +243,17 @@ class DiningController extends Controller
                 $images = $request->file('image');
                 $imagePath = [];
                 $ctr = 0;
-                foreach($images as $image) {
+                foreach ($images as $image) {
                     $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
                     $ctr++;
                 }
             }
 
             // dd($request->input), $imagePath, $id);
-            $response = $client->request('PUT', config('app.url').'/api/dining/update/' . $id, [
+            $response = $client->request('PUT', config('app.url').'/api/dining/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'voucherName' => $request->input('voucherName'),

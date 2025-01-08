@@ -10,6 +10,7 @@ class TransactionTransportationDetail extends Model
     use HasFactory;
 
     protected $table = 'transactionTransportationDetails';
+
     protected $fillable = [
         'transactionDealsId',
         'transportationId',
@@ -18,11 +19,13 @@ class TransactionTransportationDetail extends Model
         'consumedAt',
     ];
 
-    public function transactionDeal() {
+    public function transactionDeal()
+    {
         return $this->belongsTo(TransactionDeal::class, 'transactionDealsId', 'id');
     }
 
-    public function transportation() {
+    public function transportation()
+    {
         return $this->belongsTo(Transportation::class, 'transportationId', 'id');
     }
 }

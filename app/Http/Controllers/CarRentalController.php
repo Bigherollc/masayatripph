@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CarRentalRequest;
 use App\Models\CarRental;
-use Illuminate\Http\Request;
 
 class CarRentalController extends Controller
 {
@@ -12,9 +11,9 @@ class CarRentalController extends Controller
     {
         try {
             $carRentals = CarRental::with('transportation')->get();
-            return response()->json(['message' => 'success', 'carRentals' => $carRentals],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'success', 'carRentals' => $carRentals], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -23,9 +22,9 @@ class CarRentalController extends Controller
     {
         try {
             $carRental = CarRental::with('transportation')->find($id);
-            return response()->json(['message' => 'success', 'carRental' => $carRental],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'success', 'carRental' => $carRental], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -40,9 +39,9 @@ class CarRentalController extends Controller
                 'carType' => $request->input('carType'),
                 'capacity' => $request->input('capacity'),
             ]);
-            return response()->json(['message' => 'Car Rental Added!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Car Rental Added!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -58,9 +57,8 @@ class CarRentalController extends Controller
             $carRental->capacity = $request->input('capacity');
             $carRental->save();
 
-            return response()->json(['message' => 'Car Rental Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Car Rental Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -71,9 +69,8 @@ class CarRentalController extends Controller
             $carRental = CarRental::find($id);
             $carRental->delete();
 
-            return response()->json(['message' => 'Car Rental Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Car Rental Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

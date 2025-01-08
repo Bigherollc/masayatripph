@@ -12,14 +12,16 @@ class ArticleOffCanvas extends Component
      * @return void
      */
     public $articleID;
+
     public $description;
+
     public $title;
 
-    public function __construct($articleID,$description,$title)
+    public function __construct($articleID, $description, $title)
     {
         $this->articleID = $articleID;
         $this->description = $description;
-        $this->title = $title; 
+        $this->title = $title;
     }
 
     /**

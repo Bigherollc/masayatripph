@@ -4,10 +4,8 @@ namespace Modules\Membership\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-
 class MembershipPlan extends Model
 {
-
     protected $fillable = [
         'name',
         'description',
@@ -22,6 +20,4 @@ class MembershipPlan extends Model
             'membership_privilege_id'
         );
     }
-
-
 }

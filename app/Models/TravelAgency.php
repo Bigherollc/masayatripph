@@ -19,7 +19,7 @@ class TravelAgency extends Model
         'address',
         'city',
         'country',
-        'status'
+        'status',
     ];
 
     public function travelPackage()

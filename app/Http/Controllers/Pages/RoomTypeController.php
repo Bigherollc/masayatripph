@@ -13,39 +13,38 @@ class RoomTypeController extends Controller
 {
     public function index($id)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $hotelId = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/roomType/'.$hotelId,[
+            $response = $client->request('GET', env('API_URL').'/roomType/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $roomTypes = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $roomTypes = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel/'.$hotelId,[
+            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
             // $response = $client->request('GET', env('API_URL') . '/room/'.$hotelId,[
             //     'headers' => [
             //         'Accept' => 'application/json',
             //         'Authorization' => 'Bearer ' . $token,
             //     ],
-            // ]);           
+            // ]);
             // $rooms = json_decode($response->getBody()->getContents(),true);
 
-
             return view('roomType.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'roomTypes' => $roomTypes['roomTypes'],
                 'id' => $id,
                 'hotel' => $hotel['hotel'],
@@ -54,92 +53,89 @@ class RoomTypeController extends Controller
                 'hotelId' => $hotelId,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function create(Request $request, $id)
     {
-        
+
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $hotelId = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL') . '/hotel/'.$hotelId,[
+            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL') . '/amenity',[
+            $response = $client->request('GET', env('API_URL').'/amenity', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $amenities = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $amenities = json_decode($response->getBody()->getContents(), true);
 
             return view('roomType.create', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'id' => $hotelId,
                 'hotel' => $hotel['hotel'],
                 'amenities' => $amenities,
-                'hotelSubCategory' => true
+                'hotelSubCategory' => true,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function store(Request $request, $id)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if($request->hasFile('image'))
-            {
+            if ($request->hasFile('image')) {
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,jpg,png|max:2048',
                 ]);
-                if($validator->fails())
-                {
-                    $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+
                     return redirect()->back()->withInput()->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
                 $images = $request->file('image');
                 $imagePath = [];
                 $ctr = 0;
-                foreach($images as $image)
-                {
+                foreach ($images as $image) {
                     // $imagePath[$ctr] = $image->store('room_images', 'public');
-                    $imagePath[$ctr] = Storage::disk('s3')->put('room_images', $image); 
+                    $imagePath[$ctr] = Storage::disk('s3')->put('room_images', $image);
                     $ctr++;
                 }
-            }
-            else
-            {
-                $response = ['errors' => array('Room Type Image is required.'), 'message' => 'Image Error'];
+            } else {
+                $response = ['errors' => ['Room Type Image is required.'], 'message' => 'Image Error'];
+
                 return redirect()->back()->withInput()->with([
-                    'response' => $response, 
+                    'response' => $response,
                     'pageType' => 'withHeader',
                 ]);
             }
             // $hotelId = Crypt::decryptString($id);
-            $response = $client->request('POST', env('API_URL') . '/roomType/store/'.$id,[
+            $response = $client->request('POST', env('API_URL').'/roomType/store/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'hotelId' => $request->input('hotelId'),
@@ -156,49 +152,49 @@ class RoomTypeController extends Controller
                     'primaryImageIndex' => $request->input('primaryImage'),
                     // 'roomAmenity' => $request->input('roomAmenity'),
                     // 'isHighlight' => $request->input('isHighlight')
-                ]
-            ]);           
-            $response = json_decode($response->getBody()->getContents(),true);
-            
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function show($id)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL') . '/roomType/get/'.$id,[
+            $response = $client->request('GET', env('API_URL').'/roomType/get/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $roomType = json_decode($response->getBody()->getContents(),true);
-            
-            $response = $client->request('GET', env('API_URL') . '/hotel/'.$roomType['roomType']['hotelId'],[
+            ]);
+            $roomType = json_decode($response->getBody()->getContents(), true);
+
+            $response = $client->request('GET', env('API_URL').'/hotel/'.$roomType['roomType']['hotelId'], [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
             // $response = $client->request('GET', env('API_URL') . '/amenity',[
             //     'headers' => [
             //         'Accept' => 'application/json',
             //         'Authorization' => 'Bearer ' . $token,
             //     ],
-            // ]);           
+            // ]);
             // $amenities = json_decode($response->getBody()->getContents(),true);
 
             // $ctr = 0;
@@ -221,38 +217,37 @@ class RoomTypeController extends Controller
             // }
 
             return view('roomType.edit', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'roomType' => $roomType['roomType'],
                 'hotel' => $hotel['hotel'],
                 'id' => $id,
                 // 'amenities' => $amenities,
-                'hotelSubCategory' => true
+                'hotelSubCategory' => true,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function update(Request $request, $id)
     {
-        try {   
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $imagePath = $request->input('imagePath');
             $newImageUpload = false; // not updated or no new image have been uploaded
-            if($request->hasFile('image'))
-            {
+            if ($request->hasFile('image')) {
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,jpg,png|max:2048',
                 ]);
-                if($validator->fails())
-                {
-                    $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+
                     return redirect()->back()->withInput()->with([
-                        'response' => $response, 
+                        'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
@@ -260,19 +255,18 @@ class RoomTypeController extends Controller
                 $images = $request->file('image');
                 $imagePath = [];
                 $ctr = 0;
-                foreach($images as $image)
-                {
-                    $imagePath[$ctr] = Storage::disk('s3')->put('room_images', $image); 
+                foreach ($images as $image) {
+                    $imagePath[$ctr] = Storage::disk('s3')->put('room_images', $image);
                     $ctr++;
                 }
                 $newImageUpload = true; // new images have been uploaded
             }
 
             $status = $request->input('status') == 'on' ? 1 : 0;
-            $response = $client->request('PUT', env('API_URL') . '/roomType/update/'.$id,[
+            $response = $client->request('PUT', env('API_URL').'/roomType/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'type' => $request->input('type'),
@@ -288,138 +282,136 @@ class RoomTypeController extends Controller
                     'primaryImageIndex' => $request->input('primaryImage'), // to check only if there is selected primary image
                     // 'roomAmenity' => $request->input('roomAmenity'),
                     // 'isHighlight' => $request->input('isHighlight')
-                ]
+                ],
             ]);
-           
-            $response = json_decode($response->getBody()->getContents(),true);
-            if($response['message'] == 'Room Type Updated!')
-            {
-                $response = $client->request('PUT', env('API_URL') . '/roomType/image/update',[
+
+            $response = json_decode($response->getBody()->getContents(), true);
+            if ($response['message'] == 'Room Type Updated!') {
+                $response = $client->request('PUT', env('API_URL').'/roomType/image/update', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer ' . $token,
+                        'Authorization' => 'Bearer '.$token,
                     ],
                     'json' => [
                         'roomTypeId' => $id,
                         'imagePath' => $imagePath,
                         'newImageUpload' => $newImageUpload,
                         'primaryImageIndex' => $request->input('primaryImage'),
-                        'toDelete' => $request->input('toDelete')
-                    ]
-                ]);           
-                $response = json_decode($response->getBody()->getContents(),true);
+                        'toDelete' => $request->input('toDelete'),
+                    ],
+                ]);
+                $response = json_decode($response->getBody()->getContents(), true);
             }
-            
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function delete($id)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', env('API_URL') . '/roomType/delete/'.$id,[
+            $response = $client->request('DELETE', env('API_URL').'/roomType/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $response = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function activate($id)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL') . '/roomType/activate/'.$id,[
+            $response = $client->request('PUT', env('API_URL').'/roomType/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);           
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function deactivate(Request $request, $id)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL') . '/roomType/deactivate/'.$id,[
+            $response = $client->request('PUT', env('API_URL').'/roomType/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);           
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function deactivateMany(Request $request)
-    {   
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $ids = explode(',', $request->input('id'));
-            foreach($ids as $id)
-            {
-                $response = $client->request('PUT', env('API_URL') . '/roomType/deactivate/' . $id ,[
+            foreach ($ids as $id) {
+                $response = $client->request('PUT', env('API_URL').'/roomType/deactivate/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer ' . $token,
-                    ]
+                        'Authorization' => 'Bearer '.$token,
+                    ],
                 ]);
             }
-            
-            $response = json_decode($response->getBody()->getContents(),true);
+
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }

@@ -13,7 +13,7 @@ class VoucherHighlight extends Model
 
     protected $fillable = [
         'voucherId',
-        'highlights'
+        'highlights',
     ];
 
     public function voucher()

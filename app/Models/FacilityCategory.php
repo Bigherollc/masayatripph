@@ -8,14 +8,16 @@ use Illuminate\Database\Eloquent\Model;
 class FacilityCategory extends Model
 {
     use HasFactory;
+
     protected $table = 'facilityCategories';
+
     protected $fillable = [
         'icon',
-        'category'
+        'category',
     ];
 
     public function facility()
     {
-        return $this->hasMany(Facility::class, 'categoryId', 'id')->select(['id', 'facility','categoryId']);
+        return $this->hasMany(Facility::class, 'categoryId', 'id')->select(['id', 'facility', 'categoryId']);
     }
 }

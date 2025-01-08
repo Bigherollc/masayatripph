@@ -2,22 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\VoucherClaimStatusRequest;
 use App\Models\ActionHistory;
 use App\Models\VoucherClaimStatus;
 
 class VoucherClaimStatusController extends Controller
 {
-
     public function fetchAllClaimStatus()
     {
         try {
             $voucherClaimStatus = VoucherClaimStatus::all();
 
-            return response()->json(['message' => 'Voucher Claim Status Created!', 'voucherClaimStatus' => $voucherClaimStatus],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Voucher Claim Status Created!', 'voucherClaimStatus' => $voucherClaimStatus], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -31,14 +28,13 @@ class VoucherClaimStatusController extends Controller
             $voucherClaimStatus->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add Voucher Claim Status",
-                'description' => "Added " . $request->input('claimStatus') . "  in Voucher Claim Status",
+                'userId' => auth()->id(),
+                'action' => 'Add Voucher Claim Status',
+                'description' => 'Added '.$request->input('claimStatus').'  in Voucher Claim Status',
             ]);
 
-            return response()->json(['message' => 'Voucher Claim Status Created!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Voucher Claim Status Created!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -51,14 +47,13 @@ class VoucherClaimStatusController extends Controller
             $voucherClaimStatus->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Update Voucher Claim Status",
-                'description' => "Updated " . $request->input('claimStatus') . "  in Voucher Claim Status",
+                'userId' => auth()->id(),
+                'action' => 'Update Voucher Claim Status',
+                'description' => 'Updated '.$request->input('claimStatus').'  in Voucher Claim Status',
             ]);
 
-            return response()->json(['message' => 'Voucher Claim Status Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Voucher Claim Status Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

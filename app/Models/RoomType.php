@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class RoomType extends Model
 {
     use HasFactory;
+
     protected $table = 'roomTypes';
+
     protected $fillable = [
         'hotelId',
         'type',

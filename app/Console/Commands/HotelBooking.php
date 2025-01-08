@@ -2,12 +2,11 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Models\Transaction;
 use App\Models\TransactionActionHistory;
 use App\Models\TransactionStatus;
-use App\Models\User;
 use App\Services\MasayaServices;
+use Illuminate\Console\Command;
 
 class HotelBooking extends Command
 {
@@ -32,20 +31,19 @@ class HotelBooking extends Command
     {
         $used = TransactionStatus::used();
         $paid = TransactionStatus::paid();
-        $transactions = Transaction::whereHas('transactionDeal.transactionHotelDetail', function($query) {
-                            $query->whereDate('checkIn', '<=', date('Y-m-d'));
-                        })
-                        ->with('transactionDeal.transactionHotelDetail')
-                        ->where('transactionStatusId', $paid)
-                        ->get();
+        $transactions = Transaction::whereHas('transactionDeal.transactionHotelDetail', function ($query) {
+            $query->whereDate('checkIn', '<=', date('Y-m-d'));
+        })
+            ->with('transactionDeal.transactionHotelDetail')
+            ->where('transactionStatusId', $paid)
+            ->get();
 
-        foreach($transactions as $transaction)
-        {
+        foreach ($transactions as $transaction) {
             $transaction->transactionStatusId = $used;
-            if($transaction->paymentMethod != 'Masaya Points'){
+            if ($transaction->paymentMethod != 'Masaya Points') {
                 $currency = $transaction->currency == 'EP' ? 'PHP' : $transaction->currency;
 
-                $masayaPoints = $masayaServices->convertToUsd($currency, $transaction->totalPrice); 
+                $masayaPoints = $masayaServices->convertToUsd($currency, $transaction->totalPrice);
                 $transaction->accumulatedMasayaPoints = $masayaPoints;
             }
             $transaction->save();
@@ -54,7 +52,7 @@ class HotelBooking extends Command
                 'transactionId' => $transaction->id,
                 'userId' => 1,
                 'action' => 'SYSTEM: Booking Status updated to USED.',
-                'description' => 'The booking status has been updated to USED.'
+                'description' => 'The booking status has been updated to USED.',
             ]);
         }
 

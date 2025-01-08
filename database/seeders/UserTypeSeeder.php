@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class UserTypeSeeder extends Seeder
 {
@@ -22,7 +22,7 @@ class UserTypeSeeder extends Seeder
             ], [
                 'type' => 'Customer',
                 'created_at' => Carbon::now(),
-            ]
+            ],
         ];
         DB::table('userTypes')->insert($array);
     }

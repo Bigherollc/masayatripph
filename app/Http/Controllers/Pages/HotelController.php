@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
 use Http;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -15,35 +15,35 @@ class HotelController extends Controller
     public function index(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = $request->get('propertyTypeId') != null ? Crypt::decryptString($request->get('propertyTypeId')) :  null;
+            $id = $request->get('propertyTypeId') != null ? Crypt::decryptString($request->get('propertyTypeId')) : null;
 
-            $url = config('app.url') . '/api/hotel/byProperty';
-            if($id){
-                $url = $url . '/' . $id;
+            $url = config('app.url').'/api/hotel/byProperty';
+            if ($id) {
+                $url = $url.'/'.$id;
             }
-            $response = $client->request('GET', $url ,[
+            $response = $client->request('GET', $url, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
 
-            $hotels = json_decode($response->getBody()->getContents(),true);
+            $hotels = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url') . '/api/propertyType',[
+            $response = $client->request('GET', config('app.url').'/api/propertyType', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $propertyTypes = json_decode($response->getBody()->getContents(),true);
+            $propertyTypes = json_decode($response->getBody()->getContents(), true);
 
             return view('hotel.index', [
                 'pageType' => 'withHeader',
                 'hotels' => $hotels,
-                'propertyTypes' => $propertyTypes
+                'propertyTypes' => $propertyTypes,
 
             ]);
 
@@ -56,46 +56,46 @@ class HotelController extends Controller
     {
 
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/country',[
+            $response = $client->request('GET', config('app.url').'/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
+            $countries = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/facilityCategory',[
+            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $categories = json_decode($response->getBody()->getContents(),true);
+            $categories = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/facility',[
+            $response = $client->request('GET', config('app.url').'/api/facility', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $facilities = json_decode($response->getBody()->getContents(),true);
+            $facilities = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/propertyType',[
+            $response = $client->request('GET', config('app.url').'/api/propertyType', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $propertyTypes = json_decode($response->getBody()->getContents(),true);
+            $propertyTypes = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/userType/hotel',[
+            $response = $client->request('GET', config('app.url').'/api/userType/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
             $userTypes = json_decode($response->getBody()->getContents(), true);
 
@@ -105,7 +105,7 @@ class HotelController extends Controller
                 'facilities' => $facilities,
                 'propertyTypes' => $propertyTypes,
                 'categories' => $categories['categories'],
-                'userTypes' => $userTypes['userTypes']
+                'userTypes' => $userTypes['userTypes'],
             ]);
 
         } catch (ClientException $e) {
@@ -116,18 +116,16 @@ class HotelController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if($request->hasFile('contract'))
-            {
+            if ($request->hasFile('contract')) {
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'contract.*' => 'max:2048',
                 ]);
-                if($validator->fails())
-                {
-                    $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
 
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
                         'response' => $response,
@@ -137,10 +135,9 @@ class HotelController extends Controller
 
                 // $contract = $request->file('contract')->store('hotel_contracts', 'public');
                 $contract = Storage::disk('s3')->put('hotel_contracts', $request->file('contract'));
-            }
-            else
-            {
-                $response = ['errors' => array('Contract is required.'), 'message' => 'Image Error'];
+            } else {
+                $response = ['errors' => ['Contract is required.'], 'message' => 'Image Error'];
+
                 return redirect()->back()->withInput()->with([
                     'response' => $response,
                     'pageType' => 'withHeader',
@@ -148,14 +145,12 @@ class HotelController extends Controller
             }
 
             // Hotel Images
-            if($request->hasFile('image'))
-            {
+            if ($request->hasFile('image')) {
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,jpg,png|max:2048',
                 ]);
-                if($validator->fails())
-                {
+                if ($validator->fails()) {
                     $response = ['errors' => $validator->messages(), 'message' => 'Error'];
 
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
@@ -166,16 +161,14 @@ class HotelController extends Controller
                 $images = $request->file('image');
                 $imagePath = [];
                 $ctr = 0;
-                foreach($images as $image)
-                {
+                foreach ($images as $image) {
                     // $imagePath[$ctr] = $image->store('hotel_images', 'public');
                     $imagePath[$ctr] = Storage::disk('s3')->put('hotel_images', $image);
                     $ctr++;
                 }
-            }
-            else
-            {
-                $response = ['errors' => array('Hotel Image is required.'), 'message' => 'Image Error'];
+            } else {
+                $response = ['errors' => ['Hotel Image is required.'], 'message' => 'Image Error'];
+
                 return redirect()->back()->withInput()->with([
                     'response' => $response,
                     'pageType' => 'withHeader',
@@ -184,32 +177,28 @@ class HotelController extends Controller
 
             $x = 0;
             $contactPeople = [];
-            while($x < $request->input('noOfContacts'))
-            {
-                if(!empty($request->input('email'. $x)) && !empty($request->input('contactNumber'. $x)) && !empty($request->input('firstName'. $x)))
-                {
+            while ($x < $request->input('noOfContacts')) {
+                if (! empty($request->input('email'.$x)) && ! empty($request->input('contactNumber'.$x)) && ! empty($request->input('firstName'.$x))) {
                     $contactPerson = [
-                        'firstName' => $request->input('firstName'. $x),
-                        'lastName' => $request->input('lastName'. $x),
-                        'email'=> $request->input('email'. $x),
-                        'contactNumber'=> $request->input('contactNumber'. $x),
-                        'designation'=> $request->input('designation'. $x),
-                        'userTypeId'=> $request->input('userType'. $x),
+                        'firstName' => $request->input('firstName'.$x),
+                        'lastName' => $request->input('lastName'.$x),
+                        'email' => $request->input('email'.$x),
+                        'contactNumber' => $request->input('contactNumber'.$x),
+                        'designation' => $request->input('designation'.$x),
+                        'userTypeId' => $request->input('userType'.$x),
                     ];
 
                     array_push($contactPeople, $contactPerson);
                     $x++;
-                }
-                else
-                {
+                } else {
                     $x++;
                 }
             }
 
-            $response = $client->request('POST', config('app.url').'/api/hotel/store',[
+            $response = $client->request('POST', config('app.url').'/api/hotel/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'propertyTypeId' => $request->input('propertyTypeId'),
@@ -229,20 +218,20 @@ class HotelController extends Controller
                     'hotelFacility' => $request->input('hotelFacility'),
                     'isHighlight' => $request->input('isHighlight'),
                     'latitude' => $request->input('latitude'),
-                    'longitude' =>  $request->input('longitude'),
+                    'longitude' => $request->input('longitude'),
                     'checkIn' => $request->input('checkIn'),
-                    'checkOut' =>  $request->input('checkOut'),
-                    'contactPeople'=> $contactPeople,
+                    'checkOut' => $request->input('checkOut'),
+                    'contactPeople' => $contactPeople,
                     'termsAndConditions' => $request->input('termsandconditions-trixFields')['content'],
                     'daysToCancel' => $request->input('daysToCancel'),
                     'isWithCancellationFee' => $request->input('isWithCancellationFee'),
                     'cancellationFee' => $request->input('cancellationFee'),
                     'isRefundable' => $request->input('isRefundable'),
                     'refund' => $request->input('refund'),
-                    'policy' => $request->input('cancellationpolicy-trixFields')['content']
-                ]
+                    'policy' => $request->input('cancellationpolicy-trixFields')['content'],
+                ],
             ]);
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
             // if($hotel['message'] == 'Hotel Created!')
             // {
@@ -292,22 +281,17 @@ class HotelController extends Controller
 
             // return $hotel;
 
-
-            if($hotel['message'] == 'Error')
-            {
+            if ($hotel['message'] == 'Error') {
                 return redirect()->back()->withInput()->withErrors($hotel['errors'])->with([
                     'response' => $hotel,
                     'pageType' => 'withHeader',
                 ]);
-            }
-            else
-            {
+            } else {
                 return redirect()->back()->withInput()->with([
                     'response' => $hotel,
                     'pageType' => 'withHeader',
                 ]);
             }
-
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
@@ -317,52 +301,48 @@ class HotelController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', config('app.url').'/api/hotel/' .$id, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/country',[
+            $response = $client->request('GET', config('app.url').'/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
+            $countries = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/facility',[
+            $response = $client->request('GET', config('app.url').'/api/facility', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $facilities = json_decode($response->getBody()->getContents(),true);
+            $facilities = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/facilityCategory',[
+            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $categories = json_decode($response->getBody()->getContents(),true);
+            $categories = json_decode($response->getBody()->getContents(), true);
 
             $ctr = 0;
-            foreach($facilities['facilities'] as $facility)
-            {
-                for($x=0; $x<count($hotel['hotel']['hotel_facility']); $x++)
-                {
-                    if($facility['id'] == $hotel['hotel']['hotel_facility'][$x]['facilityId'])
-                    {
+            foreach ($facilities['facilities'] as $facility) {
+                for ($x = 0; $x < count($hotel['hotel']['hotel_facility']); $x++) {
+                    if ($facility['id'] == $hotel['hotel']['hotel_facility'][$x]['facilityId']) {
                         $facilities['facilities'][$ctr]['isChecked'] = 1;
-                        if($hotel['hotel']['hotel_facility'][$x]['isHighlight'] == 1)
-                        {
+                        if ($hotel['hotel']['hotel_facility'][$x]['isHighlight'] == 1) {
                             $facilities['facilities'][$ctr]['isHighlight'] = 1;
                         }
                         break;
@@ -372,19 +352,19 @@ class HotelController extends Controller
                 $ctr++;
             }
 
-            $response = $client->request('GET', config('app.url').'/api/propertyType',[
+            $response = $client->request('GET', config('app.url').'/api/propertyType', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $propertyTypes = json_decode($response->getBody()->getContents(),true);
+            $propertyTypes = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/userType/hotel',[
+            $response = $client->request('GET', config('app.url').'/api/userType/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
             $userTypes = json_decode($response->getBody()->getContents(), true);
 
@@ -395,7 +375,7 @@ class HotelController extends Controller
                 'facilities' => $facilities,
                 'propertyTypes' => $propertyTypes,
                 'categories' => $categories['categories'],
-                'userTypes' => $userTypes['userTypes']
+                'userTypes' => $userTypes['userTypes'],
             ]);
 
         } catch (ClientException $e) {
@@ -407,41 +387,37 @@ class HotelController extends Controller
     {
         // return $request->all();
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if($request->hasFile('contract'))
-            {
+            if ($request->hasFile('contract')) {
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'contract.*' => 'max:2048',
                 ]);
-                if($validator->fails())
-                {
-                    $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
                         'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
                 $contract = Storage::disk('s3')->put('hotel_contracts', $request->file('contract'));
-            }
-            else
-            {
+            } else {
                 $contract = $request->input('oldContract');
             }
 
             $imagePath = $request->input('imagePath');
             $newImageUpload = false; // not updated or no new image have been uploaded
-            if($request->hasFile('image'))
-            {
+            if ($request->hasFile('image')) {
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,jpg,png|max:2048',
                 ]);
-                if($validator->fails())
-                {
-                    $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
                         'response' => $response,
                         'pageType' => 'withHeader',
@@ -451,8 +427,7 @@ class HotelController extends Controller
                 $images = $request->file('image');
                 $imagePath = [];
                 $ctr = 0;
-                foreach($images as $image)
-                {
+                foreach ($images as $image) {
                     $imagePath[$ctr] = Storage::disk('s3')->put('hotel_images', $image);
                     $ctr++;
                 }
@@ -462,34 +437,30 @@ class HotelController extends Controller
 
             $x = 0;
             $contactPeople = [];
-            while($x < $request->input('noOfContacts'))
-            {
-                if(!empty($request->input('email'. $x)) && !empty($request->input('contactNumber'. $x)) && !empty($request->input('firstName'. $x)))
-                {
+            while ($x < $request->input('noOfContacts')) {
+                if (! empty($request->input('email'.$x)) && ! empty($request->input('contactNumber'.$x)) && ! empty($request->input('firstName'.$x))) {
                     $contactPerson = [
-                        'id' => $request->input('contactPersonId'. $x),
-                        'firstName' => $request->input('firstName'. $x),
-                        'lastName' => $request->input('lastName'. $x),
-                        'email'=> $request->input('email'. $x),
-                        'contactNumber'=> $request->input('contactNumber'. $x),
-                        'designation'=> $request->input('designation'. $x),
-                        'userTypeId'=> $request->input('userType'. $x),
+                        'id' => $request->input('contactPersonId'.$x),
+                        'firstName' => $request->input('firstName'.$x),
+                        'lastName' => $request->input('lastName'.$x),
+                        'email' => $request->input('email'.$x),
+                        'contactNumber' => $request->input('contactNumber'.$x),
+                        'designation' => $request->input('designation'.$x),
+                        'userTypeId' => $request->input('userType'.$x),
                     ];
 
                     array_push($contactPeople, $contactPerson);
                     $x++;
-                }
-                else
-                {
+                } else {
                     $x++;
                 }
             }
 
             $status = $request->input('status') == 'on' ? 1 : 0;
-            $response = $client->request('PUT', config('app.url').'/api/hotel/update/'.$id,[
+            $response = $client->request('PUT', config('app.url').'/api/hotel/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'propertyTypeId' => $request->input('propertyTypeId'),
@@ -511,10 +482,10 @@ class HotelController extends Controller
                     'hotelFacility' => $request->input('hotelFacility'),
                     'isHighlight' => $request->input('isHighlight'),
                     'latitude' => $request->input('latitude'),
-                    'longitude' =>  $request->input('longitude'),
+                    'longitude' => $request->input('longitude'),
                     'checkIn' => $request->input('checkIn'),
-                    'checkOut' =>  $request->input('checkOut'),
-                    'contactPeople'=> $contactPeople,
+                    'checkOut' => $request->input('checkOut'),
+                    'contactPeople' => $contactPeople,
                     'daysToCancel' => $request->input('daysToCancel'),
                     'isWithCancellationFee' => $request->input('isWithCancellationFee'),
                     'cancellationFee' => $request->input('cancellationFee'),
@@ -522,23 +493,19 @@ class HotelController extends Controller
                     'refund' => $request->input('refund'),
                     'policy' => $request->input('cancellationpolicy-trixFields')['content'],
                     'termsAndConditions' => $request->input('termsandconditions-trixFields')['content'],
-                    'toDelete' => $request->input('toDelete')
+                    'toDelete' => $request->input('toDelete'),
 
-
-                ]
+                ],
             ]);
 
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
-            if($hotel['message'] == 'Error')
-            {
+            if ($hotel['message'] == 'Error') {
                 return redirect()->back()->withInput()->withErrors($hotel['errors'])->with([
                     'response' => $hotel,
                     'pageType' => 'withHeader',
                 ]);
-            }
-            else
-            {
+            } else {
                 return redirect()->back()->withInput()->with([
                     'response' => $hotel,
                     'pageType' => 'withHeader',
@@ -553,18 +520,19 @@ class HotelController extends Controller
     public function delete($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('DELETE', config('app.url').'/api/hotel/delete/' .$id,[
+            $response = $client->request('DELETE', config('app.url').'/api/hotel/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
 
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -578,18 +546,19 @@ class HotelController extends Controller
     public function deactivate($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', config('app.url').'/api/hotel/deactivate/' .$id,[
+            $response = $client->request('PUT', config('app.url').'/api/hotel/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
 
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -603,18 +572,19 @@ class HotelController extends Controller
     public function activate($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', config('app.url').'/api/hotel/activate/' .$id,[
+            $response = $client->request('PUT', config('app.url').'/api/hotel/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
 
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -628,21 +598,21 @@ class HotelController extends Controller
     public function deactivateMany(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $ids = explode(',', $request->input('id'));
-            foreach($ids as $id)
-            {
-                $response = $client->request('PUT', config('app.url').'/api/hotel/deactivate/' . $id ,[
+            foreach ($ids as $id) {
+                $response = $client->request('PUT', config('app.url').'/api/hotel/deactivate/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer ' . $token,
-                    ]
+                        'Authorization' => 'Bearer '.$token,
+                    ],
                 ]);
             }
 
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -656,23 +626,21 @@ class HotelController extends Controller
     public function hotelDetails()
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Auth::user()->hotelDetails()->hotelId;
 
-            $response = $client->request('GET', config('app.url').'/api/hotel/' .$id, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
             $imagePath = '';
-            foreach($hotel['hotel']['hotel_image'] as $image)
-            {
-                if($image['isPrimary'] == 1)
-                {
+            foreach ($hotel['hotel']['hotel_image'] as $image) {
+                if ($image['isPrimary'] == 1) {
                     $imagePath = $image['imagePath'];
                 }
             }
@@ -680,7 +648,7 @@ class HotelController extends Controller
             return view('hotel.myHotel', [
                 'pageType' => 'withHeader',
                 'hotel' => $hotel['hotel'],
-                'imagePath' => $imagePath
+                'imagePath' => $imagePath,
             ]);
 
         } catch (ClientException $e) {
@@ -691,41 +659,38 @@ class HotelController extends Controller
     public function showHotelDetails()
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Auth::user()->hotelDetails()->hotelId;
 
-            $response = $client->request('GET', config('app.url').'/api/hotel/' .$id, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/country',[
+            $response = $client->request('GET', config('app.url').'/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
+            $countries = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/facility',[
+            $response = $client->request('GET', config('app.url').'/api/facility', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $facilities = json_decode($response->getBody()->getContents(),true);
+            $facilities = json_decode($response->getBody()->getContents(), true);
 
             $ctr = 0;
-            foreach($facilities['facilities'] as $facility)
-            {
-                for($x=0; $x<count($hotel['hotel']['hotel_facility']); $x++)
-                {
-                    if($facility['id'] == $hotel['hotel']['hotel_facility'][$x]['facilityId'])
-                    {
+            foreach ($facilities['facilities'] as $facility) {
+                for ($x = 0; $x < count($hotel['hotel']['hotel_facility']); $x++) {
+                    if ($facility['id'] == $hotel['hotel']['hotel_facility'][$x]['facilityId']) {
                         $facilities['facilities'][$ctr]['isChecked'] = 1;
                         break;
                     }
@@ -738,53 +703,52 @@ class HotelController extends Controller
                 'pageType' => 'withHeader',
                 'hotel' => $hotel['hotel'],
                 'countries' => $countries,
-                'facilities' => $facilities
+                'facilities' => $facilities,
             ]);
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
 
-
     }
 
     public function dashboard($id, Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($request->id);
 
-            $response = $client->request('GET', config('app.url').'/api/voucher/overview/' .$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/voucher/overview/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $voucherOverview = json_decode($response->getBody()->getContents(),true);
+            $voucherOverview = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/vouchersales/overview/' .$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/vouchersales/overview/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $voucherSalesOverview = json_decode($response->getBody()->getContents(),true);
+            $voucherSalesOverview = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/vouchersales/hotel/' . $hotelId,[
+            $response = $client->request('GET', config('app.url').'/api/vouchersales/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $voucherSales = json_decode($response->getBody()->getContents(),true);
+            $voucherSales = json_decode($response->getBody()->getContents(), true);
 
             return view('hotel.dashboard', [
                 'pageType' => 'withHeader',
                 'voucherOverview' => $voucherOverview,
                 'voucherSalesOverview' => $voucherSalesOverview,
                 'id' => $request->id,
-                'voucherSales' => $voucherSales
+                'voucherSales' => $voucherSales,
             ]);
 
         } catch (ClientException $e) {
@@ -795,17 +759,18 @@ class HotelController extends Controller
     public function deleteContactPerson(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('DELETE', config('app.url').'/api/contactPerson/delete/' .$request->get('id'),[
+            $response = $client->request('DELETE', config('app.url').'/api/contactPerson/delete/'.$request->get('id'), [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
 
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -822,17 +787,17 @@ class HotelController extends Controller
 
         // Your Google Maps Geocoding API Key
         $apiKey = env('GOOGLE_MAPS_API_KEY');
-        $response = Http::get("https://maps.googleapis.com/maps/api/geocode/json?address=" . urlencode($city) . "&key={$apiKey}");
+        $response = Http::get('https://maps.googleapis.com/maps/api/geocode/json?address='.urlencode($city)."&key={$apiKey}");
 
         $data = $response->json();
         $location = null;
 
         // Parse the response to get the coordinates
-        if (!empty($data['results'])) {
+        if (! empty($data['results'])) {
             $geometry = $data['results'][0]['geometry']['location'];
             $location = [
                 'lat' => $geometry['lat'],
-                'lng' => $geometry['lng']
+                'lng' => $geometry['lng'],
             ];
         }
 
@@ -842,19 +807,18 @@ class HotelController extends Controller
     public function updateContract(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            if($request->hasFile('contract'))
-            {
+            if ($request->hasFile('contract')) {
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'contract.*' => 'max:2048',
                 ]);
-                if($validator->fails())
-                {
-                    $response = ['errors' => array($validator->messages()->all()), 'message' => 'Error'];
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+
                     return redirect()->back()->withInput()->with([
                         'response' => $response,
                         'pageType' => 'withHeader',
@@ -862,28 +826,28 @@ class HotelController extends Controller
                 }
 
                 $contract = $request->file('contract')->store('hotel_contracts', 'public');
-            }
-            else
-            {
-                $response = ['errors' => array('Contract is required.'), 'message' => 'Image Error'];
+            } else {
+                $response = ['errors' => ['Contract is required.'], 'message' => 'Image Error'];
+
                 return redirect()->back()->withInput()->with([
                     'response' => $response,
                     'pageType' => 'withHeader',
                 ]);
             }
 
-            $response = $client->request('PUT', config('app.url').'/api/hotel/uploadContract/' .$id,[
+            $response = $client->request('PUT', config('app.url').'/api/hotel/uploadContract/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-                'json'=> [
+                'json' => [
                     'contract' => $contract,
-                    'contractExpiration' => $request->input('contractExpiration')
-                ]
+                    'contractExpiration' => $request->input('contractExpiration'),
+                ],
             ]);
 
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -897,20 +861,21 @@ class HotelController extends Controller
     public function featureHotels(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', config('app.url').'/api/hotel/feature',[
+            $response = $client->request('PUT', config('app.url').'/api/hotel/feature', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
-                    'id' => $request->input('id')
-                ]
+                    'id' => $request->input('id'),
+                ],
             ]);
 
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return $response;
 
         } catch (ClientException $e) {
@@ -921,18 +886,19 @@ class HotelController extends Controller
     public function addFeatureHotel($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', config('app.url').'/api/hotel/addFeature/' .$id,[
+            $response = $client->request('PUT', config('app.url').'/api/hotel/addFeature/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
 
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -946,18 +912,19 @@ class HotelController extends Controller
     public function removeFeature($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', config('app.url').'/api/hotel/removeFeature/' .$id,[
+            $response = $client->request('PUT', config('app.url').'/api/hotel/removeFeature/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
 
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -971,18 +938,18 @@ class HotelController extends Controller
     public function downloadContract($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', config('app.url').'/api/hotel/' .$id,[
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
 
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
             return Storage::download($hotel['hotel']['contract']);
 
@@ -994,16 +961,16 @@ class HotelController extends Controller
     public function getHotelContract($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId,[
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
             return view('hotel.contract', [
                 'pageType' => 'withHeader',
@@ -1019,22 +986,22 @@ class HotelController extends Controller
     public function deleteImage(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('DELETE', config('app.url').'/api/hotel/deleteImage/'.$id,[
+            $response = $client->request('DELETE', config('app.url').'/api/hotel/deleteImage/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            $hotel = json_decode($response->getBody()->getContents(), true);
 
             Storage::delete($request->input('imagePath'));
-            return "OK";
+
+            return 'OK';
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
-
 }

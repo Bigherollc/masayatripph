@@ -13,7 +13,7 @@ class CreateSettingBannersTable extends Migration
      */
     public function up()
     {
-        Schema::table('settings', function($table) {
+        Schema::table('settings', function ($table) {
             $table->dropColumn('banner');
         });
 
