@@ -221,7 +221,7 @@ class MasayaPointController extends Controller
                 ],
                 'json' => [
                     'userId' => Auth::id(),
-                    'masayaPoints' => $request->input('masayaPoints'), //will be converted in api
+                    'masayaPoints' => $request->input('masayaPoints'), // will be converted in api
                     'unitPrice' => $unit,
                     'totalPrice' => $totalPrice,
                 ],

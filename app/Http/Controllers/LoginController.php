@@ -24,7 +24,7 @@ class LoginController extends Controller
                 'message' => 'All fields required.',
             ]]);
 
-            //return $validator->messages();
+            // return $validator->messages();
         }
 
         $credentials = request(['email', 'password']);

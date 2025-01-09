@@ -27,8 +27,8 @@ class RegisterController extends Controller
             return response()->json(['data' => [
                 'errorMessage' => $validator->messages(),
             ]]);
-            //return response()->json(['message' => $validator->messages()]);
-            //return $validator->messages();
+            // return response()->json(['message' => $validator->messages()]);
+            // return $validator->messages();
         }
 
         $user = User::create([

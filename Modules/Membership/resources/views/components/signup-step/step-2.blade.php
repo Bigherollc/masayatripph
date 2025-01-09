@@ -22,7 +22,10 @@
             <x-form.dateinput wire:model="birthday" placeholder="Date of Birth" name="birthday"/>
         </div>
         <div class="mb-3 mt-6">
-            <button type="button" wire:click="step(3)" class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-16 tw-py-5 ">
+            <button type="button"
+                    wire:loading.attr="disabled"
+                    wire:loading.class="tw-bg-[#f614cd]/50 tw-cursor-not-allowed"
+                    wire:click="step(3)" class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-16 tw-py-5 ">
                 Continue
             </button>
         </div>

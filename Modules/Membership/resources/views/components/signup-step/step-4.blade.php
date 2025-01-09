@@ -13,7 +13,7 @@ $password_checks = [
     <div class="mt-4">
         <div class="row">
             <div class="mb-3 col-md-12">
-                <x-form.textinput wire:model="password" type="password" placeholder="Password" name="title"/>
+                <x-form.passwordinput wire:model="password"  placeholder="Password" name="password"/>
             </div>
             <div class="mb-3 col-md-12">
                 @foreach($password_checks as $check)
@@ -36,11 +36,17 @@ $password_checks = [
                         </p>
                     </div>
                 </div>
+                @error('agree')
+                <small class="text-danger">{{ $message }}</small>
+                @enderror
             </div>
         </div>
 
         <div class="mb-3 mt-2">
-            <button type="button" wire:click="step(5)"
+            <button type="button"
+                    wire:loading.attr="disabled"
+                    wire:loading.class="tw-bg-[#f614cd]/50 tw-cursor-not-allowed"
+                    wire:click="step(5)"
                class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-16 tw-py-5 ">
                 Verify mobile number
             </button>
