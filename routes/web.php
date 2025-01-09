@@ -54,7 +54,7 @@ use App\Http\Controllers\Pages\VoucherCategoryController;
 use App\Http\Controllers\Pages\VoucherClaimStatusController;
 use App\Http\Controllers\Pages\VoucherExclusionController;
 use App\Http\Controllers\Pages\VoucherInclusionController;
-//use App\Http\Controllers\Pages\VoucherController;
+// use App\Http\Controllers\Pages\VoucherController;
 use App\Http\Controllers\Pages\VoucherSalesController;
 use App\Http\Controllers\Pages\VoucherUserReviewController;
 use Illuminate\Support\Facades\Route;

@@ -38,23 +38,86 @@
     <div class="col-md-5 pl-5 ">
         <div class="tw-ml-8">
 
-            @switch((int) $signup_step)
-                @case(1)
+            @if($signup_step < 5)
+                @if($signup_step === 1)
                     <x-membership::signup-step.step-1 :countries="$countries"/>
-                    @break
-                @case(2)
+                @elseif($signup_step === 2)
                     <x-membership::signup-step.step-2 :titles="$title_options"/>
-                    @break
-                @case(3)
+                @elseif($signup_step === 3)
                     <x-membership::signup-step.step-3/>
-                    @break
-                @case(4)
+                @elseif($signup_step === 4)
                     <x-membership::signup-step.step-4/>
-                    @break
-                @case(5)
-                    <x-membership::signup-step.step-5/>
-                    @break
-            @endswitch
+                @endif
+            @endif
+                <div class="{{ $signup_step !== 5 ? 'tw-hidden' : '' }}">
+                    <x-membership::signup-step.final-step :code="$code" :phone="$phone"/>
+                </div>
+
         </div>
     </div>
 </div>
+@section('customPageCSS')
+    <style>
+        .hidden {
+            display: none;
+        }
+
+        input::placeholder {
+
+            opacity: 0.5;
+
+        }
+
+        input::-ms-input-placeholder {
+            opacity: 0.5;
+        }
+
+        .otp-input {
+            width: 40px;
+            aspect-ratio: 1 / 1;
+            text-align: center;
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+    </style>
+@endsection
+@section('customPageJS')
+    <script>
+        const otpInputs = document.querySelectorAll('.otp-input');
+
+        otpInputs.forEach((element, index) => {
+            element.addEventListener('input', function () {
+
+                if (this.value.length === 1 && index < 5) {
+                    otpInputs[index + 1].focus();
+                }
+                combineOtp();
+            });
+
+
+            element.addEventListener('paste', function (event) {
+                const pastedData = event.clipboardData.getData('text').trim();
+
+                // If pasted data length is 6, fill each input
+                if (pastedData.length === 6) {
+                    for (let i = 0; i < 6; i++) {
+                        otpInputs[i].value = pastedData[i];
+                    }
+                    otpInputs[5].focus(); // Focus on the last input after pasting
+                    combineOtp();
+                }
+                event.preventDefault();
+            });
+        });
+
+        function combineOtp() {
+            let otp = '';
+            otpInputs.forEach(input => {
+                otp += input.value;
+            });
+            @this.
+            set('otp', otp);
+        }
+
+    </script>
+@endsection

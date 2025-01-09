@@ -65,7 +65,7 @@ if (get_magic_quotes_gpc()) {
 
 // Example $address = "test@yourdomain.com";
 
-//$address = "example@themeforest.net";
+// $address = "example@themeforest.net";
 
 $address = 'cyclone.themes@gmail.com';
 

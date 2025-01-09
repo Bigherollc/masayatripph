@@ -16,6 +16,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
     'enable_otp' => env('ENABLE_OTP', true),
 
+    'twilio_sid' => env('TWILIO_SID', 'AC5deb19a4ead35d3fa61d01a1d9476285'),
+    'twilio_token' => env('TWILIO_TOKEN', '3814da9e5de741c91be0791ea225f2cd'),
+    'twilio_phone' => env('TWILIO_PHONE', '+17172105799'),
+
+    'semaphore_key' => env('SEMAPHORE_KEY', 'b1b849c082829065880fa0b08fa1423a'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

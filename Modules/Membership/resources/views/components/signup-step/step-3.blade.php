@@ -26,7 +26,10 @@
         </div>
 
         <div class="mb-3 mt-2">
-            <button type="button" wire:click="step(4)"
+            <button type="button"
+                    wire:loading.attr="disabled"
+                    wire:loading.class="tw-bg-[#f614cd]/50 tw-cursor-not-allowed"
+                    wire:click="step(4)"
                class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-16 tw-py-5 ">
                 Continue
             </button>

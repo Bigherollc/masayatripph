@@ -54,7 +54,7 @@ class MailController extends Controller
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $failedEmails .= $email;
             $failedEmails .= "\n";
-            //return response()->json(['message' => 'error'],200);
+            // return response()->json(['message' => 'error'],200);
         } else {
             \Mail::to($email)->send(new \App\Mail\RegistrationEmail($details));
             DB::table($eventTable)->where('id', $guestId)->update(['emailStatus' => 1]);
@@ -140,7 +140,7 @@ class MailController extends Controller
             if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $failedEmails .= $email;
                 $failedEmails .= "\n";
-                //return response()->json(['message' => 'error'],200);
+                // return response()->json(['message' => 'error'],200);
             } else {
                 \Mail::to($email)->send(new \App\Mail\RegistrationEmail($details));
                 DB::table($eventTable)->where('id', $guestlist[$i])->update(['emailStatus' => 1]);

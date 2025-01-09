@@ -26,6 +26,9 @@ class User extends Authenticatable
         'password',
         'userTypeId',
         'status',
+        'phoneCode',
+        'subscribe',
+        'title',
     ];
 
     /**
