@@ -251,7 +251,7 @@
             <span class="tw-from-yellow-500 tw-to-yellow-700"></span>
             <span class="tw-from-gray-600 tw-to-gray-900"></span>
         </div>
-        <div class="row tw-pt-44">
+        <div class="row tw-pt-24">
            @foreach($plans as $plan)
               <div class="col-md-3 ">
                   <a href="#">
