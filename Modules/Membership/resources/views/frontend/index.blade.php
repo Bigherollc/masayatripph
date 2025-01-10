@@ -234,15 +234,41 @@
     </div>
     <div class="container tw-py-12 tw-flex tw-flex-col tw-space-y-4">
         <div class="fs-2 ">
-            Lorem ipsum dolor sit amet
+            Experience Exceptional Travel with {{config('app.name')}}
         </div>
         <div class="tw-max-6xl">
-            Lorem ipsum dolor sit amet, consectetur adipisicing elit. A beatae blanditiis consectetur cum dicta doloribus ea fugit hic, illo iste iusto laudantium minima necessitatibus odit quae repellendus, ullam unde voluptatum.
+            Masaya Trip is an innovative online travel agency dedicated to providing exceptional tour experiences. We specialize in creating personalized itineraries that ensure each traveler enjoys a unique adventure tailored to their interests and preferences. Our team is passionate about travel and committed to delivering memorable experiences for every customer.
         </div>
         <div class="tw-pt-12">
             <a href="/membership/sign-up" class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-6 tw-py-5">
                 Become a member
             </a>
+        </div>
+
+        <div>
+            <span class="tw-from-cyan-400 tw-to-cyan-600"></span>
+            <span class="tw-from-gray-300 tw-to-gray-500"></span>
+            <span class="tw-from-yellow-500 tw-to-yellow-700"></span>
+            <span class="tw-from-gray-600 tw-to-gray-900"></span>
+        </div>
+        <div class="row tw-pt-44">
+           @foreach($plans as $plan)
+              <div class="col-md-3 ">
+                  <a href="#">
+                      <div  class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden">
+                          <h4 class="text-center">{{$plan['name']}}</h4>
+                          <div style="border-radius: 10px" class="tw-w-100 tw-h-[150px] tw-flex tw-items-end tw-justify-end  tw-bg-gradient-to-br {{$bg_color[trim($plan['name'])]}} tw-p-2">
+                             <div class="tw-mr-2">
+                                 <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image" style="height: 2.5rem">
+                             </div>
+                          </div>
+                          <div class="tw-mt-10 tw-flex tw-h-100 tw-w-100">
+                              <p class="text-center tw-text-xl">{{$plan['description']}}</p>
+                          </div>
+                      </div>
+                  </a>
+              </div>
+           @endforeach
         </div>
     </div>
 @endsection
