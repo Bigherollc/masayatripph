@@ -176,12 +176,17 @@ class CustomerController extends Controller
         }
     }
 
-    public function profile($id)
+    public function profile(Request $request,$id)
     {
         try {
             $profile = User::with('customer')->with('masayaPoints')->find($id);
 
-            return response()->json(['message' => 'success', 'profile' => $profile], 200);
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'success', 'profile' => $profile], 200);
+            }else{
+                return $profile;
+            }
+
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
