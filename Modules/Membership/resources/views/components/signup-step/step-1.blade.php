@@ -2,7 +2,9 @@
     <p class="tw-text-3xl mb-2">Enter your mobile phone number</p>
     <p>This mobile phone number will be used as your sign-in ID.</p>
     <p>
-        * If you were already an Asia Miles/Marco Polo Club member, simply <a class="tw-text-[#f614cd]" href="/signin">sign</a>
+        * If you were already an Asia Miles/Marco Polo Club member, simply  <button class="tw-text-[#f614cd]"  data-bs-toggle="modal" data-bs-target="#loginModal">
+            sign in
+        </button>
         in to unlock a world
         of Masaya member benefits and rewards.
     </p>
