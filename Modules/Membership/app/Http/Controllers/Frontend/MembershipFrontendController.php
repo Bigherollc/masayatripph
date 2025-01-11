@@ -3,10 +3,17 @@
 namespace Modules\Membership\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redirect;
 use Modules\Membership\Models\MembershipPlan;
 
 class MembershipFrontendController extends Controller
 {
+
+    public function __construct()
+    {
+
+    }
     public function index()
     {
         $bg_color = [

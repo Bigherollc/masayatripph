@@ -6,6 +6,7 @@ use App\Models\CountryPhoneCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Redirect;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
 
@@ -72,6 +73,13 @@ class MemberSignup extends Component
         'agree.boolean' => 'Invalid value for agreement.',
         'birthday.before' => 'You must be at least 18 years old to sign up.',
     ];
+
+    public function mount()
+    {
+        if (Auth::check()) {
+            return Redirect::to('/membership/welcome');
+        }
+    }
 
     public function render()
     {

@@ -243,12 +243,14 @@
             to their interests and preferences. Our team is passionate about travel and committed to delivering
             memorable experiences for every customer.
         </div>
-        <div class="tw-pt-12">
-            <a href="/membership/sign-up"
-               class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-6 tw-py-5">
-                Become a member
-            </a>
-        </div>
+        @if(!\Illuminate\Support\Facades\Auth::check())
+            <div class="tw-pt-12">
+                <a href="/membership/sign-up"
+                   class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-6 tw-py-5">
+                    Become a member
+                </a>
+            </div>
+        @endif
 
         <div>
             <span class="tw-from-cyan-400 tw-to-cyan-600"></span>
