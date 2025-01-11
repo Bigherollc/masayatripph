@@ -266,7 +266,7 @@
                             class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden">
                             <h4 class="text-center">{{$plan['name']}}</h4>
                             <div style="border-radius: 10px"
-                                 class="tw-w-100 tw-h-[150px] tw-flex tw-items-end tw-justify-end  tw-bg-gradient-to-br {{ array_key_exists($plan['name'],$bg_color) ? $bg_color[trim($plan['name'])] : 'tw-from-teal-400 tw-to-teal-600'}} tw-p-2">
+                                 class="tw-w-100 tw-h-[150px] tw-flex tw-items-end tw-justify-end  tw-bg-gradient-to-br {{ array_key_exists(trim($plan['name']),$bg_color) ? $bg_color[trim($plan['name'])] : 'tw-from-teal-400 tw-to-teal-600'}} tw-p-2">
                                 <div class="tw-mr-2">
                                     <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image"
                                          style="height: 2.5rem">
