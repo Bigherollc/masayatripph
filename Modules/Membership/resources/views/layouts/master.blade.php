@@ -66,7 +66,23 @@
 <script src="{{ asset('customer/js/main.js') }}"></script>
 <script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
 <script src="{{ asset('customer/js/custom-nav.js') }}"></script>
-@yield('customPageJS')
+<script>
+    $('#forgotPassword').on('click', function() {
+        $('#loginModal').modal("hide")
+        $('#forgotPasswordModal').modal("show")
+    })
+    $(document).ready(function() {
+        var response = <?php echo json_encode(session('response')); ?>;
+        if (response !== null) {
+            if (response.message == 'Error') {
+                $('#loginModal').modal("show")
+            } else if (response.message == 'Registration Error') {
+                $('#registerModal').modal("show")
+            }
+        }
+    })
+</script>
+
 
 
 
