@@ -1,4 +1,4 @@
-@extends('customer.components.layout')
+@extends('membership::layouts.master')
 @section('title', 'Masaya Trip - Membership')
 @section('customPageCSS')
     <style>
@@ -104,7 +104,6 @@
         }
 
 
-
         .destination-card-content h1 {
             font-size: 42px;
         }
@@ -129,7 +128,6 @@
             }
 
         }
-
 
 
         .destination-card:hover .destination-description {
@@ -181,7 +179,8 @@
             border-bottom: none !important;
 
         }
-        .hero{
+
+        .hero {
             height: 45vh;
             margin-bottom: unset;
         }
@@ -219,15 +218,17 @@
             @endif
 
             <div class="hero-gradient"></div>
-            <div style="width: 100%; height: 100%; max-width: unset;align-items: start; justify-content: end" class=" hero-content tw-flex tw-items-end tw-py-10">
-               <div class="container">
-                   <div class="fs-1 text-white ">
-                       Membership
-                   </div>
-                   <div class="text-white">
-                       Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium animi blanditiis culpa dicta dolore ducimus.
-                   </div>
-               </div>
+            <div style="width: 100%; height: 100%; max-width: unset;align-items: start; justify-content: end"
+                 class=" hero-content tw-flex tw-items-end tw-py-10">
+                <div class="container">
+                    <div class="fs-1 text-white ">
+                        Membership
+                    </div>
+                    <div class="text-white">
+                        Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium animi blanditiis culpa
+                        dicta dolore ducimus.
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -237,10 +238,14 @@
             Experience Exceptional Travel with {{config('app.name')}}
         </div>
         <div class="tw-max-6xl">
-            Masaya Trip is an innovative online travel agency dedicated to providing exceptional tour experiences. We specialize in creating personalized itineraries that ensure each traveler enjoys a unique adventure tailored to their interests and preferences. Our team is passionate about travel and committed to delivering memorable experiences for every customer.
+            Masaya Trip is an innovative online travel agency dedicated to providing exceptional tour experiences. We
+            specialize in creating personalized itineraries that ensure each traveler enjoys a unique adventure tailored
+            to their interests and preferences. Our team is passionate about travel and committed to delivering
+            memorable experiences for every customer.
         </div>
         <div class="tw-pt-12">
-            <a href="/membership/sign-up" class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-6 tw-py-5">
+            <a href="/membership/sign-up"
+               class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-6 tw-py-5">
                 Become a member
             </a>
         </div>
@@ -250,25 +255,31 @@
             <span class="tw-from-gray-300 tw-to-gray-500"></span>
             <span class="tw-from-yellow-500 tw-to-yellow-700"></span>
             <span class="tw-from-gray-600 tw-to-gray-900"></span>
+            <span class="tw-from-teal-red-300 tw-to-teal-500"></span>
         </div>
         <div class="row tw-pt-24">
-           @foreach($plans as $plan)
-              <div class="col-md-3 ">
-                  <a href="#">
-                      <div  class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden">
-                          <h4 class="text-center">{{$plan['name']}}</h4>
-                          <div style="border-radius: 10px" class="tw-w-100 tw-h-[150px] tw-flex tw-items-end tw-justify-end  tw-bg-gradient-to-br {{$bg_color[trim($plan['name'])]}} tw-p-2">
-                             <div class="tw-mr-2">
-                                 <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image" style="height: 2.5rem">
-                             </div>
-                          </div>
-                          <div class="tw-mt-10 tw-flex tw-h-100 tw-w-100">
-                              <p class="text-center tw-text-xl">{{$plan['description']}}</p>
-                          </div>
-                      </div>
-                  </a>
-              </div>
-           @endforeach
+            @foreach($plans as $plan)
+
+                <div class="col-md-3 ">
+                    <a href="#">
+                        <div
+                            class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden">
+                            <h4 class="text-center">{{$plan['name']}}</h4>
+                            <div style="border-radius: 10px"
+                                 class="tw-w-100 tw-h-[150px] tw-flex tw-items-end tw-justify-end  tw-bg-gradient-to-br {{ array_key_exists($plan['name'],$bg_color) ? $bg_color[trim($plan['name'])] : 'tw-from-teal-400 tw-to-teal-600'}} tw-p-2">
+                                <div class="tw-mr-2">
+                                    <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image"
+                                         style="height: 2.5rem">
+                                </div>
+                            </div>
+                            <div class="tw-mt-10 tw-flex tw-h-100 tw-w-100">
+                                <p class="text-center tw-text-xl">{{$plan['description']}}</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+            @endforeach
         </div>
     </div>
 @endsection
