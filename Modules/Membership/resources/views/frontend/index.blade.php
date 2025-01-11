@@ -1,4 +1,4 @@
-@extends('membership::layouts.master')
+@extends('customer.components.layout')
 @section('title', 'Masaya Trip - Membership')
 @section('customPageCSS')
     <style>

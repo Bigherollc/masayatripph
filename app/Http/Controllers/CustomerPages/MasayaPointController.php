@@ -41,16 +41,10 @@ class MasayaPointController extends Controller
     public function show($value, Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('GET', env('MASAYA_POINT_API_URL').'/masayaPoint', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
 
-            $masayaPoint = json_decode($response->getBody()->getContents(), true);
+            $masayaPoint = MemberMasayaPoint::where('userId', Auth::id())
+                ->pluck('masayaPoints')
+                ->first();
 
             if ($value < 4000) {
                 $masayaPoints = $value;
@@ -63,7 +57,7 @@ class MasayaPointController extends Controller
             return view('customer.masayaPoints.checkout', [
                 'value' => $value,
                 'totalMasayaPoints' => $masayaPoints,
-                'masayaPoint' => $masayaPoint['current'],
+                'masayaPoint' => $masayaPoint,
                 'tid' => $request->input('tid'),
                 'type' => $request->input('type'),
                 'mop' => $request->input('mop'),
