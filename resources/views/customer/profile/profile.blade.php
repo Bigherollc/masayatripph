@@ -21,21 +21,21 @@
                             </div>
                             <div class="form-group mb-3">
                                 <label for="city">{{ $masaya->translate('City') }}</label>
-                                <input type="text" name="city" class="form-control" id="city" placeholder="City" value="{{ $profile['customer'][0]['city'] }}" required>
+                                <input type="text" name="city" class="form-control" id="city" placeholder="City" value="{{ count($profile['customer']) ?$profile['customer'][0]['city'] : '' }}" required>
                             </div>
                             <div class="form-group mb-3">
                                 <label for="country">{{ $masaya->translate('Country') }}</label>
-                                <input type="text" name="country" class="form-control" id="country" placeholder="Country" value="{{ $profile['customer'][0]['country'] }}" required>
+                                <input type="text" name="country" class="form-control" id="country" placeholder="Country" value="{{ count($profile['customer']) ? $profile['customer'][0]['country'] : '' }}" required>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group mb-3">
                                 <label for="birthday">{{ $masaya->translate('Birthday') }}</label>
-                                <input type="date" name="birthday" class="form-control" id="birthday" placeholder="Birthday" value="{{ $profile['customer'][0]['birthday'] }}" required>
+                                <input type="date" name="birthday" class="form-control" id="birthday" placeholder="Birthday" value="{{ count($profile['customer']) ? $profile['customer'][0]['birthday'] : '' }}" required>
                             </div>
                             <div class="form-group mb-3">
                                 <label for="passport">{{ $masaya->translate('Passport') }}</label>
-                                <input type="text" name="passport" class="form-control" id="passport" placeholder="Passport Number" value="{{ $profile['customer'][0]['passport'] }}">
+                                <input type="text" name="passport" class="form-control" id="passport" placeholder="Passport Number" value="{{ count($profile['customer']) ? $profile['customer'][0]['passport'] : '' }}">
                             </div>
                             <div class="form-group mb-3">
                                 <label for="mobileNumber">{{ $masaya->translate('Mobile Number') }}</label>

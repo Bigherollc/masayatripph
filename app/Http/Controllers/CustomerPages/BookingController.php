@@ -627,7 +627,7 @@ class BookingController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $customerId = Auth::user()->id;
-            $response = $client->request('GET', env('API_URL').'/transaction/getAllBookings/'.$customerId, [
+            $response = $client->request('GET', config('app.url').'/api/transaction/getAllBookings/'.$customerId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -636,7 +636,7 @@ class BookingController extends Controller
 
             $bookings = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/travelPackage/transaction/user/'.$customerId, [
+            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/user/'.$customerId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

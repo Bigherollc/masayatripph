@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\CustomerPages;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\CustomerController;
+use App\Models\MemberMasayaPoint;
 use App\Services\MasayaServices;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
@@ -15,40 +17,25 @@ class MasayaPointController extends Controller
 {
     public $epicPointValue = 1.25;
 
-    public function index(Request $request)
+    public function index(Request $request, CustomerController $customer)
     {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Auth::user()->id;
-            $response = $client->request('GET', env('MASAYA_POINT_API_URL').'/masayaPoint', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $masayaPoint = json_decode($response->getBody()->getContents(), true);
+        $id = Auth::user()->id;
 
-            $response = $client->request('GET', env('API_URL').'/customer/profile/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
+        $masayaPoint = MemberMasayaPoint::where('userId', $id)->select(['masayaPoints'])->pluck('masayaPoints')->first() ?? 0;
 
-            $profile = json_decode($response->getBody()->getContents(), true);
 
-            return view('customer.masayaPoints.index', [
-                'value' => $masayaPoint['current'],
-                'masayaPoints' => $profile['profile']['masaya_points'],
-                'tid' => ! empty($request->input('tid')) ? $request->input('tid') : 0,
-                'type' => ! empty($request->input('type')) ? $request->input('type') : 0,
-                'epicPointValue' => $this->epicPointValue,
-            ]);
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
+        $profile =  $customer ->profile($request,$id);
+
+
+        return view('customer.masayaPoints.index', [
+            'value' => $masayaPoint,
+            'masayaPoints' => $profile['masaya_points'],
+            'tid' => ! empty($request->input('tid')) ? $request->input('tid') : 0,
+            'type' => ! empty($request->input('type')) ? $request->input('type') : 0,
+            'epicPointValue' => $this->epicPointValue,
+        ]);
+
     }
 
     public function show($value, Request $request)
