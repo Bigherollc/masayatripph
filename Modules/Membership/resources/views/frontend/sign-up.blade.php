@@ -1,4 +1,4 @@
-@extends('customer.components.layout')
+@extends('membership::layouts.master')
 @section('title', 'Masaya Trip - Membership')
 @section('content')
     <div class="container tw-py-16 tw-flex tw-flex-col tw-space-y-12">
