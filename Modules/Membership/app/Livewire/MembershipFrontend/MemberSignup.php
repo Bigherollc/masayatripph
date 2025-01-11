@@ -31,7 +31,7 @@ class MemberSignup extends Component
     #[Rule('required|max:15')]
     public $title = '';
 
-    #[Rule('required|max:255|email:rfc,dns')]
+    #[Rule('required|max:255|email|unique:users,email')]
     public $email = '';
 
     #[Rule('required|max:255')]
@@ -112,7 +112,6 @@ class MemberSignup extends Component
         }
         if ($step > 5) {
             $this->signup();
-            info('ssssss');
         }
     }
 
@@ -137,7 +136,7 @@ class MemberSignup extends Component
                 ];
                 break;
             case 3:
-                $rules = ['email' => 'required|email|max:255|email:rfc,dns'];
+                $rules = ['email' => 'required|email|max:255|email|unique:users,email'];
                 break;
             case 4:
                 $rules = [

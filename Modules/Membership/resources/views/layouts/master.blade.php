@@ -19,11 +19,55 @@
 
     {{-- Vite CSS --}}
     {{-- {{ module_vite('build-membership', 'resources/assets/sass/app.scss', storage_path('vite.hot')) }} --}}
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+    <!-- Favicon -->
+    <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+    <!-- Bootstrap core CSS -->
+    <link href="{{ asset('customer/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
+    <!--Custom CSS-->
+    <link href="{{ asset('customer/css/style.css') }}" rel="stylesheet" type="text/css">
+    <!--Plugin CSS-->
+    <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
+
+    <!--Font Awesome-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
+    @yield('customPageCSS')
 </head>
 
 <body>
-    @yield('content')
+<x-loading />
+<!-- Preloader -->
+<div id="preloader">
+    <div id="status"></div>
+</div>
+<x-development />
 
-    {{-- Vite JS --}}
-    {{-- {{ module_vite('build-membership', 'resources/assets/js/app.js', storage_path('vite.hot')) }} --}}
+<!-- Preloader Ends -->
+@if (!Auth::user())
+    @include('customer.login')
+@endif
+@include('customer.language')
+@include('customer.currency')
+@include('customer.forgotPassword')
+@include('customer.components.navigation')
+@yield('content')
+
+@include('customer.components.footer')
+
+@livewireScripts
+<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
+<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+<script src="{{ asset('customer/js/particles.js') }}"></script>
+<script src="{{ asset('customer/js/particlerun.js') }}"></script>
+<script src="{{ asset('customer/js/main.js') }}"></script>
+<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
+<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+@yield('customPageJS')
+
+
+
 </body>
