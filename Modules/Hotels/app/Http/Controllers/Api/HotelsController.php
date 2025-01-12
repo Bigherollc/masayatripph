@@ -136,7 +136,7 @@ class HotelsController extends Controller
                 $nights = 1;
             }
 
-            $details = $query->get();
+            $details = $query->whereNotNull('availability')->get();
 
             //return response()->json(['details' =>  $details], 200);
             $room =  $details[0];
