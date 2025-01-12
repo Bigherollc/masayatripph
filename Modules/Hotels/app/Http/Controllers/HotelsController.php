@@ -115,6 +115,11 @@ class HotelsController extends Controller
             
             $transaction = json_decode($response->getBody()->getContents(),true);
 
+            
+            if($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()){
+                return redirect()->to('/hotels/booking/details/'.Crypt::encryptString($transaction['transaction']['id']));
+            }
+
             $response = $client->request('GET', env('API_URL') . '/public/room/reviews/' . $transaction['roomTypeId'] ,[
                 'headers' => [
                     'Accept' => 'application/json',
@@ -163,7 +168,7 @@ class HotelsController extends Controller
                 ],'query' => [
                     'startDate' => $request->startDate ?? null,
                     'endDate' => $request->endDate ?? null,
-                    'adults' => is_null($request->adults) ? $request->adults : 2,
+                    'adults' => !is_null($request->adults) ? $request->adults : 2,
                     'children' => !is_null($request->children) ? $request->children : 0,
                     'rooms' => !is_null($request->rooms) ? $request->rooms : 1,
                 ]
