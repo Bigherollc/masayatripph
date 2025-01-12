@@ -20,7 +20,7 @@ class MemberSignup extends Component
 
     public $max = 1;
 
-    public $otp = '';
+    public $otp = [];
 
     public $verification_code = '';
 
@@ -171,33 +171,39 @@ class MemberSignup extends Component
     {
         info($this->otp);
         info($this->verification_code);
-        if ((int)$this->otp === (int)$this->verification_code) {
-           $user = User::create([
-                'title' => $this->title,
-                'firstName' => $this->first_name,
-                'lastName' => $this->last_name,
-                'email' => $this->email,
-                'mobileNumber' => ltrim($this->phone, '0'),
-                'phoneCode' => ltrim($this->code, '+'),
-                'password' => bcrypt($this->password),
-                'subscribe' => $this->subscribe,
-                'userTypeId' => 3,
-            ]);
 
-            MembershipUser::create([
-                'user_id' => $user->id,
-                'plan_id' => $this->plan->id
-            ]);
+        if (count($this->otp) === 6 && !in_array(null, $this->otp, true)) {
+            $otpValue = implode('', $this->otp);
+            if ((int)$otpValue === (int)$this->verification_code) {
 
-           Auth::login($user);
-           $this->reset();
-            return redirect()->to('/membership/welcome');
+                $user = User::create([
+                    'title' => $this->title,
+                    'firstName' => $this->first_name,
+                    'lastName' => $this->last_name,
+                    'email' => $this->email,
+                    'mobileNumber' => ltrim($this->phone, '0'),
+                    'phoneCode' => ltrim($this->code, '+'),
+                    'password' => bcrypt($this->password),
+                    'subscribe' => $this->subscribe,
+                    'userTypeId' => 3,
+                ]);
+    
+                MembershipUser::create([
+                    'user_id' => $user->id,
+                    'plan_id' => $this->plan->id
+                ]);
+    
+                Auth::login($user);
+                $this->reset();
+                return redirect()->to('/membership/welcome');
+
+            } else {
+                $this->addError('otp', 'The verification code is incorrect.');
+            }
         } else {
-            $this->addError('otp', 'The verification code is incorrect.');
+            $this->addError('otp', 'Please fill in all OTP fields.');
         }
     }
-
-
 
     public function updated($propertyName)
     {

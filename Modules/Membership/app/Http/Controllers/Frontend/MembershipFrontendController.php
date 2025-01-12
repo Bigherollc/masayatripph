@@ -34,8 +34,8 @@ class MembershipFrontendController extends Controller
     public function signup($id)
     {   
         try {
-            
-            $plan = MembershipPlan::find(Crypt::decryptString($id));
+            $planId = Crypt::decryptString($id);
+            $plan = MembershipPlan::find($planId);
             if(!$plan){
                 return redirect()->to('/membership');
             }
@@ -45,7 +45,7 @@ class MembershipFrontendController extends Controller
                 ]
             );
 
-        } catch (\DecryptException $e) {
+        } catch (\Exception $e) {
             return redirect()->to('/membership');
         }
     }
