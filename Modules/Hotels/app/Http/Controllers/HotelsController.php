@@ -259,7 +259,7 @@ class HotelsController extends Controller
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ],
-                'json' => [
+                'query' => [
                     'startDate' => session('startDate'),
                     'endDate' => session('endDate'),
                     'roomTypeId' => $room['room'][0]['roomTypeId'],
