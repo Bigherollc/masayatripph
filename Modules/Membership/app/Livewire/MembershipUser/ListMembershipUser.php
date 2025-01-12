@@ -15,9 +15,11 @@ class ListMembershipUser extends Component
     public $search;
 
     public $columns = [
-        ['field' => 'id', 'title' => 'ID'],
-        ['field' => 'name', 'title' => 'Name'],
-        ['field' => 'description', 'title' => 'Description'],
+        ['field' => 'user.id', 'title' => 'ID'],
+        ['field' => 'user.firstName', 'title' => 'First Name'],
+        ['field' => 'user.lastName', 'title' => 'Last Name'],
+        ['field' => 'user.email', 'title' => 'Email'],
+        ['field' => 'plan.name', 'title' => 'Plan'],
         ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '20%'],
         ['field' => 'updated_at', 'title' => 'Date Updated', 'type' => 'datetime', 'width' => '20%'],
     ];
@@ -25,6 +27,7 @@ class ListMembershipUser extends Component
     public function render()
     {
         $data = MembershipUser::query()
+            ->with(['user','plan'])
 //            ->where(function ($query) {
 //                $query->where('name', 'like', '%' . $this->search . '%');
 //                $query->orWhere('description', 'like', '%' . $this->search . '%');

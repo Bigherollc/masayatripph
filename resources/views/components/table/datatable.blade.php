@@ -15,10 +15,18 @@
                 @foreach($data as $item)
                     <tr>
                         @foreach($columns as $column)
+
+                        @php
+                            $field = explode('.', $column['field']); // Split nested field names by dot
+                            $value = $item;
+                            foreach ($field as $key) {
+                                $value = $value->$key ?? null;
+                            }
+                        @endphp
                             @if(isset($column['type']) && $column['type'] === 'datetime')
                                 <td>{{ $item[$column['field']]->diffForHumans() }}</td>
                             @else
-                                <td>{{$item[$column['field']]}}</td>
+                                <td>{{$value}}</td>
                             @endif
                         @endforeach
                         <td>

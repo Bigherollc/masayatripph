@@ -4,6 +4,7 @@ namespace Modules\Membership\Livewire\MembershipFrontend;
 
 use App\Models\CountryPhoneCode;
 use App\Models\User;
+use Modules\Membership\Models\MembershipUser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
@@ -11,7 +12,10 @@ use Livewire\Attributes\Rule;
 use Livewire\Component;
 
 class MemberSignup extends Component
-{
+{   
+
+    public $plan;
+
     public $signup_step = 1;
 
     public $max = 1;
@@ -74,11 +78,13 @@ class MemberSignup extends Component
         'birthday.before' => 'You must be at least 18 years old to sign up.',
     ];
 
-    public function mount()
+    public function mount($plan)
     {
         if (Auth::check()) {
             return Redirect::to('/membership/welcome');
         }
+
+        $this->plan = $plan;
     }
 
     public function render()
@@ -177,6 +183,12 @@ class MemberSignup extends Component
                 'subscribe' => $this->subscribe,
                 'userTypeId' => 3,
             ]);
+
+            MembershipUser::create([
+                'user_id' => $user->id,
+                'plan_id' => $this->plan->id
+            ]);
+
            Auth::login($user);
            $this->reset();
             return redirect()->to('/membership/welcome');

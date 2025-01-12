@@ -4,7 +4,7 @@ namespace Modules\Membership\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Crypt;
 use Modules\Membership\Models\MembershipPlan;
 
 class MembershipFrontendController extends Controller
@@ -31,9 +31,23 @@ class MembershipFrontendController extends Controller
         );
     }
 
-    public function signup()
-    {
-        return view('membership::frontend.sign-up');
+    public function signup($id)
+    {   
+        try {
+            
+            $plan = MembershipPlan::find(Crypt::decryptString($id));
+            if(!$plan){
+                return redirect()->to('/membership');
+            }
+            return view('membership::frontend.sign-up',
+                [
+                    'plan' => $plan
+                ]
+            );
+
+        } catch (\DecryptException $e) {
+            return redirect()->to('/membership');
+        }
     }
     public function welcome()
     {

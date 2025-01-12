@@ -243,14 +243,7 @@
             to their interests and preferences. Our team is passionate about travel and committed to delivering
             memorable experiences for every customer.
         </div>
-        @if(!\Illuminate\Support\Facades\Auth::check())
-            <div class="tw-pt-12">
-                <a href="/membership/sign-up"
-                   class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-6 tw-py-5">
-                    Become a member
-                </a>
-            </div>
-        @endif
+    
 
         <div>
             <span class="tw-from-cyan-400 tw-to-cyan-600"></span>
@@ -263,9 +256,9 @@
             @foreach($plans as $plan)
 
                 <div class="col-md-3 ">
-                    <a href="#">
+                    <a href="/membership/sign-up/{{ Crypt::encryptString($plan->id) }}">
                         <div
-                            class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden">
+                            class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden  text-center">
                             <h4 class="text-center">{{$plan['name']}}</h4>
                             <div style="border-radius: 10px"
                                  class="tw-w-100 tw-h-[150px] tw-flex tw-items-end tw-justify-end  tw-bg-gradient-to-br {{ array_key_exists(trim($plan['name']),$bg_color) ? $bg_color[trim($plan['name'])] : 'tw-from-teal-400 tw-to-teal-600'}} tw-p-2">
@@ -279,6 +272,7 @@
                             </div>
                         </div>
                     </a>
+
                 </div>
 
             @endforeach
