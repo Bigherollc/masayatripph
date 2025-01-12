@@ -107,7 +107,6 @@
                             :aria-checked="payment_mode === option.value ? 'true' : 'false'"
                             role="radio"
                             tabindex="0"
-                            v-tooltip.top="{ value: option.value === 'masaya_points' ? 'Available Masaya points - '+ user_masaya_points : null, class: 'text-center' }"
                         >
                         <div class="card-body text-center">
                             <input
@@ -180,7 +179,8 @@
 
                 <div class="flex justify-content-between flex-wrap mt-3">
                     <Button label="Back" severity="secondary" icon="pi pi-arrow-left" @click="activateCallback(2)" />
-                    <Button label="Process Booking" icon="pi pi-arrow-right" :disabled="processing" :loading="processing" iconPos="right" @click="processBooking()" />
+                    <Button v-if="payment_mode == 'masaya_points' && user_masaya_points <  masaya_points_payment"  label="Process Booking" icon="pi pi-arrow-right" data-bs-toggle="modal" data-bs-target="#masayaPointsConfirmation" />
+                    <Button v-else label="Process Booking" icon="pi pi-arrow-right" :disabled="processing" :loading="processing" iconPos="right" @click="processBooking()" />
                 </div>
             </div>
         </StepPanel>
@@ -300,17 +300,17 @@ onMounted(() => {
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z"></path>
             </svg>`, 
         value: 'masaya_points', 
-        active: props.user_masaya_points >=  props.masaya_points_payment ? true : false
-    });
-
-    payment_mode_options.value.push({ 
-        label: 'Epic Points', 
-        icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-2.25-1.313M21 7.5v2.25m0-2.25-2.25 1.313M3 7.5l2.25-1.313M3 7.5l2.25 1.313M3 7.5v2.25m9 3 2.25-1.313M12 12.75l-2.25-1.313M12 12.75V15m0 6.75 2.25-1.313M12 21.75V19.5m0 2.25-2.25-1.313m0-16.875L12 2.25l2.25 1.313M21 14.25v2.25l-2.25 1.313m-13.5 0L3 16.5v-2.25"></path>
-        </svg>`, 
-        value: 'epic_points', 
         active: true
     });
+
+    // payment_mode_options.value.push({ 
+    //     label: 'Epic Points', 
+    //     icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
+    //         <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-2.25-1.313M21 7.5v2.25m0-2.25-2.25 1.313M3 7.5l2.25-1.313M3 7.5l2.25 1.313M3 7.5v2.25m9 3 2.25-1.313M12 12.75l-2.25-1.313M12 12.75V15m0 6.75 2.25-1.313M12 21.75V19.5m0 2.25-2.25-1.313m0-16.875L12 2.25l2.25 1.313M21 14.25v2.25l-2.25 1.313m-13.5 0L3 16.5v-2.25"></path>
+    //     </svg>`, 
+    //     value: 'epic_points', 
+    //     active: true
+    // });
 
     console.log(payment_mode_options.value)
 
