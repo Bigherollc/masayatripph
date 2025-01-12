@@ -8,8 +8,12 @@
 
     <title>@yield('title', 'Masaya Trip')</title>
     <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')">
-    
     @livewireStyles
+
+    @if(!request()->is('hotels/*'))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
+
     <!-- Favicon -->
     <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     <!-- Bootstrap core CSS -->
