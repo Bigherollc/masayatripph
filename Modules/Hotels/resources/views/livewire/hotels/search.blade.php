@@ -273,10 +273,11 @@
         <div class="col-sm-12 col-lg-9 p-2" wire:loading>
             <div class="w-100 h-100 d-flex justify-content-center mt-5">
                 <div class="d-flex flex-column text-center align-items-center">
-                    <div class="fs-4 lh-1 theme mb-3">Searching hotels, please wait ....</div>
+                   
                     <div class="spinner-border theme" role="status" style="width: 3rem; height: 3rem;">
                         <span class="visually-hidden">Loading...</span>
                     </div>
+                    <div class="fs-5 lh-1 theme my-3">Searching hotels, please wait ....</div>
                 </div>
             </div>
         </div>
