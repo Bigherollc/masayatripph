@@ -43,7 +43,7 @@
                     <div class="navbar-collapse1 d-flex align-items-center" id="bs-example-navbar-collapse-1">
                         <ul class="nav navbar-nav custom-nav-item " id="responsive-menu">
                             <li><a href="/">{{ $masaya->translate('Home') }}</a></li>
-                            <li><a href="/listHotel">{{ $masaya->translate('Hotel') }}</a></li>
+                            <li><a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ $masaya->translate('Hotel') }}</a></li>
                             <li>
                                 <a href="/listDestination">{{ $masaya->translate('Destination') }}</a>
                             </li>

@@ -192,7 +192,7 @@
                                                 @endphp
                                                 <div class="col-md-6 col-xl-4 px-1">
                                                     <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
-                                                        <a href="/bookingDetail/{{ Crypt::encryptString($booking['id']) }}" aria-label="Upcoming Image">
+                                                        <a href="{{ Module::has('Hotels') ? '/hotels/booking/details' : '/bookingDetail' }}/{{ Crypt::encryptString($booking['id']) }}" aria-label="Upcoming Image">
                                                             <div class="trend-image position-relative">
 
                                                                 <div class="card-bg-img" style="background-image: url('{{ Storage::url($room['room_type']['room_image'][0]['imagePath']) }}')">
@@ -209,7 +209,7 @@
                                                             </small>
                                                             <div class="d-flex">
                                                                 <a class="text-truncate w-100 fs-5" style="font-weight:550;"
-                                                                    href="/bookingDetail/{{ Crypt::encryptString($booking['id']) }}">{{ $hotel['hotelName'] }}
+                                                                    href="{{ Module::has('Hotels') ? '/hotels/booking/details' : '/bookingDetail' }}/{{ Crypt::encryptString($booking['id']) }}">{{ $hotel['hotelName'] }}
                                                                 </a>
                                                             </div>
                                                             <div class=" mt-1 d-flex align-items-center gap-3">
@@ -246,7 +246,7 @@
                                                                 <small
                                                                     class="custom-font-h6 text-success">{{ $hotel['cancellation'][0]['isWithCancellationFee'] == 0 ? 'No cancellation fee' : 'With ' . $hotel['cancellation'][0]['cancellationFee'] . '% cancellation fee' }}</small>
                                                             @endif
-                                                            <a href="/bookingDetail/{{ Crypt::encryptString($booking['id']) }}"
+                                                            <a href="{{ Module::has('Hotels') ? '/hotels/booking/details' : '/bookingDetail' }}/{{ Crypt::encryptString($booking['id']) }}"
                                                                 class="nir-btn-black justify-content-center custom-font-h6 rounded text-white w-100 mt-2">View Booking Details</a>
                                                         </div>
 
@@ -268,7 +268,7 @@
                                                 @endphp
                                                 <div class="col-md-6 col-xl-4 px-1">
                                                     <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
-                                                        <a href="/bookingDetail/{{ Crypt::encryptString($booking['id']) }}" aria-label="Completed Image">
+                                                        <a href="{{ Module::has('Hotels') ? '/hotels/booking/details' : '/bookingDetail' }}/{{ Crypt::encryptString($booking['id']) }}" aria-label="Completed Image">
                                                             <div class="trend-image position-relative">
                                                                 <div class="card-bg-img" style="background-image: url('{{ Storage::url($room['room_type']['room_image'][0]['imagePath']) }}')">
                                                                 </div>
@@ -286,7 +286,7 @@
 
                                                             <div class="d-flex">
                                                                 <a class="text-truncate w-100 fs-5" style="font-weight:550;"
-                                                                    href="/bookingDetail/{{ Crypt::encryptString($booking['id']) }}">{{ $hotel['hotelName'] }} </a>
+                                                                    href="{{ Module::has('Hotels') ? '/hotels/booking/details' : '/bookingDetail' }}/{{ Crypt::encryptString($booking['id']) }}">{{ $hotel['hotelName'] }} </a>
                                                             </div>
                                                             <div class=" mt-1 d-flex align-items-center gap-3">
                                                                 <div class="">{{ $room['room_type']['type'] }} |
@@ -318,7 +318,7 @@
                                                             {{-- @if ($booking['hasReview'] == 0)
                                                                     <small class="custom-font-h6 theme">Send us your feedback.</small>
                                                                 @endif --}}
-                                                            <a href="/bookingDetail/{{ Crypt::encryptString($booking['id']) }}"
+                                                            <a href="{{ Module::has('Hotels') ? '/hotels/booking/details' : '/bookingDetail' }}/{{ Crypt::encryptString($booking['id']) }}"
                                                                 class="nir-btn-black justify-content-center custom-font-h6 rounded text-white w-100 mt-2">View Booking Details</a>
                                                         </div>
 
@@ -341,7 +341,7 @@
                                                 @endphp
                                                 <div class="col-md-6 col-xl-4 px-1">
                                                     <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
-                                                        <a href="/bookingDetail/{{ Crypt::encryptString($booking['id']) }}" aria-label="Cancelled Image">
+                                                        <a href="{{ Module::has('Hotels') ? '/hotels/booking/details' : '/bookingDetail' }}/{{ Crypt::encryptString($booking['id']) }}" aria-label="Cancelled Image">
                                                             <div class="trend-image position-relative">
                                                                 <div class="card-bg-img" style="background-image: url('{{ Storage::url($room['room_type']['room_image'][0]['imagePath']) }}')">
                                                                 </div>
@@ -357,7 +357,7 @@
                                                             </small>
                                                             <div class=" d-flex">
                                                                 <a class="text-truncate w-100 fs-5" style="font-weight:550;"
-                                                                    href="/bookingDetail/{{ Crypt::encryptString($booking['id']) }}">{{ $hotel['hotelName'] }} </a>
+                                                                    href="{{ Module::has('Hotels') ? '/hotels/booking/details' : '/bookingDetail' }}/{{ Crypt::encryptString($booking['id']) }}">{{ $hotel['hotelName'] }} </a>
                                                             </div>
                                                             <div class=" mt-1 d-flex align-items-center gap-3">
                                                                 <div class="">{{ $room['room_type']['type'] }} |
@@ -390,7 +390,7 @@
                                                                 <small
                                                                     class="custom-font-h6 text-success">{{ $hotel['cancellation'][0]['isWithCancellationFee'] == 0 ? 'No cancellation fee' : 'With ' . $hotel['cancellation'][0]['cancellationFee'] . '% cancellation fee' }}</small>
                                                             @endif
-                                                            <a href="/bookingDetail/{{ Crypt::encryptString($booking['id']) }}"
+                                                            <a href="{{ Module::has('Hotels') ? '/hotels/booking/details' : '/bookingDetail' }}/{{ Crypt::encryptString($booking['id']) }}"
                                                                 class="nir-btn-black justify-content-center custom-font-h6 rounded text-white w-100 mt-2">View Booking Details</a>
                                                         </div>
 

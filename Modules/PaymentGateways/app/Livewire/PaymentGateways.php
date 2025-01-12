@@ -12,6 +12,7 @@ class PaymentGateways extends Component
             'credentials' => [
                 'secret_key' => '',
                 'publishable_key' => '',
+                'webhook_secret' => ''
             ],
             'active' => false,
         ],

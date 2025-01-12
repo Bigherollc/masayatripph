@@ -123,6 +123,19 @@ class MasayaServices
         echo $translatedText;
     }
 
+    public function translateVue($string)
+    {
+        // Set the source and target languages
+        $targetLanguage = Session::get('language') ? Session::get('language') : 'en';
+        TranslateTextHelper::setSource('en')->setTarget($targetLanguage);
+
+        // Translate the text
+        $translatedText = TranslateTextHelper::translate($string);
+
+        // Output the translated text
+        return $translatedText;
+    }
+
     public function translateNonVoid($string)
     {
         // Set the source and target languages

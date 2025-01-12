@@ -432,7 +432,7 @@
                         @if ($hotel['country'] == Request::get('destination') || $hotel['city'] == Request::get('destination'))
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    <a href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}">
+                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}">
                                         <div class="trend-image position-relative">
                                             <div class="card-bg-img" style="background-image: url('{{ Storage::url($hotel['hotel_image'][0]['imagePath']) }}')">
                                             </div>
@@ -446,7 +446,7 @@
                                         <div class="d-flex flex-column">
                                             <small class="theme text-truncate"> {{ $hotel['city'] }},
                                                 {{ $hotel['country'] }}</small>
-                                            <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}">
+                                            <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}">
                                                 {{ $hotel['hotelName'] }} </a>
                                         </div>
 

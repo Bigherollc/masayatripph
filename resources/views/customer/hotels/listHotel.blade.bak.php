@@ -347,7 +347,7 @@
 
 @section('content')
 
-    <form action="/listHotel" method="GET" id="searchForm">
+    <form action="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}" method="GET" id="searchForm">
         <div class="container-fluid px-2 bg-dark headerBg ">
             <div class="container w-100 position-absolute top-50 start-50 translate-middle p-2">
                 <div class="search-container p-4 shadow rounded">
@@ -460,7 +460,7 @@
         <div class="container">
             <section class="trending">
                 <div class="container-fluid px-4" style="max-width: 1920px;">
-                    {{-- <form action="/listHotel" method="GET" id="sortHotel"> --}}
+                    {{-- <form action="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}" method="GET" id="sortHotel"> --}}
                     {{--                <div class="row ">--}}
                     {{--                    <div class="col-md-8 col-xl-10 mb-md-0 px-1 mb-1">--}}
                     {{--                        <div class="list-results-sort">--}}
@@ -485,7 +485,7 @@
 
                     <div class="row g-3">
                         <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pe-0 pe-lg-2 pt-2">
-                            {{-- <form action="/listHotel" method="GET" id="searchProperty" class="gap-4 p-2"> --}}
+                            {{-- <form action="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}" method="GET" id="searchProperty" class="gap-4 p-2"> --}}
 
                         </div>
                     </div>
@@ -494,7 +494,7 @@
 
                         {{-- Filter --}}
                         <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pe-0 pe-lg-2 pt-2">
-                            {{-- <form action="/listHotel" method="GET" id="searchProperty" class="gap-4 p-2"> --}}
+                            {{-- <form action="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}" method="GET" id="searchProperty" class="gap-4 p-2"> --}}
                             <div class="w-100 bg-white border rounded">
                                 <div class="w-100 p-3  border-b ">
                                     <div class="custom-font-h1 text-start">{{ $masaya->translate('Filter by:') }} </div>
@@ -588,7 +588,7 @@
             @foreach ($hotels as $hotel)
                 <div class="col-md-4  col-xl-4 p-1">
                     <div class="trend-item rounded border box-shadow">
-                        <a href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}?destination={{ Request::get('destination') }}&dates={{ Request::get('dates') }}">
+                        <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}?destination={{ Request::get('destination') }}&dates={{ Request::get('dates') }}">
                             <div class="trend-image position-relative">
 
                                 <div class="card-bg-img"
@@ -605,7 +605,7 @@
                                 <small class="theme text-truncate"> {{ $hotel['city'] }}
                                     , {{ $hotel['country'] }}</small>
                                 <a class="text-truncate w-100 fs-5" style="font-weight:550;"
-                                   href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}?destination={{ Request::get('destination') }}&dates={{ Request::get('dates') }}">{{ $hotel['hotelName'] }}
+                                   href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}?destination={{ Request::get('destination') }}&dates={{ Request::get('dates') }}">{{ $hotel['hotelName'] }}
                                 </a>
                             </div>
 

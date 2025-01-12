@@ -121,7 +121,7 @@
                                         <p class="pb-3">
                                             {{ $masaya->translate('Enjoy a relaxing stay at our partner hotels and earn Masaya Points with every booking. Use your points for exciting rewards!') }}
                                         </p>
-                                        <a href="/listHotel" class="bg-theme px-5 py-2 text-white rounded">{{ $masaya->translate('Partner Hotels') }}</a>
+                                        <a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}" class="bg-theme px-5 py-2 text-white rounded">{{ $masaya->translate('Partner Hotels') }}</a>
                                     </div>
                                 </div>
                             </div>

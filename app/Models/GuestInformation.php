@@ -13,8 +13,7 @@ class GuestInformation extends Model
 
     protected $fillable = [
         'transactionId',
-        'firstName',
-        'lastName',
+        'fullName',
         'email',
         'mobileNo',
     ];

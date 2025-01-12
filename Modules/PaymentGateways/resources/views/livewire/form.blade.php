@@ -27,6 +27,10 @@
                             <label for="navbarColor">Publishable Key</label>
                             <input type="text" class="form-control"  wire:model="formData.stripe.credentials.publishable_key">
                         </div>
+                        <div class="form-group mb-6">
+                            <label for="navbarColor">Webhook Secret</label>
+                            <input type="text" class="form-control"  wire:model="formData.stripe.credentials.webhook_secret">
+                        </div>
                         <div class="mb-6 form-check form-switch">
                             <input class="form-check-input" type="checkbox" wire:model="formData.stripe.active" @if($formData['stripe']['active']) checked @endif>
                             <label class="form-check-label">Active</label>

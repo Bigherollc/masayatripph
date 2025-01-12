@@ -1,0 +1,426 @@
+<?php
+
+namespace Modules\Hotels\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use App\Services\MasayaServices;
+use Modules\Hotels\Services\BookingService;
+use Modules\PaymentGateways\Services\PaymentGatewayService;
+use App\Models\Transaction;
+use App\Models\TransactionType;
+use App\Models\TransactionActionHistory;
+use App\Models\TransactionDeal;
+use App\Models\TransactionHotelDetail;
+use App\Models\TransactionStatus;
+use App\Models\FacilityCategory;
+use App\Models\GuestInformation;
+use App\Models\MemberMasayaPoint;
+use App\Models\HotelPropertyType;
+use App\Models\Hotel;
+use App\Models\Room;
+
+
+class HotelsController extends Controller
+{
+    public function list(Request $request)
+    {
+        
+    }
+
+    public function details($id, Request $request)
+    {
+        try {
+
+            $hotel = Hotel::with('hotelFacility.facility.category')->with('hotelFacility', function ($query) {
+                $query->orderBy('isHighlight', 'DESC');
+            })
+                ->with('roomType.roomImage')
+                ->with('cancellation')
+                ->with('termsAndConditions')
+                ->with('hotelImage', function ($query) {
+                    $query->orderBy('isPrimary', 'DESC');
+                })
+                ->where('id', $id)->first();
+
+            $roomsQuery = Room::query()->where('hotelId', $id)
+                ->whereHas('ratePlan', function ($query) {
+                    $query->where('status', 1);
+                })
+                ->whereHas('roomType', function ($query) use($request) {
+                    $query->where('status', 1);
+                    $query->where('adultMax', '>=', $request->adults);
+                    $query->where('childMax', '>=',$request->children);
+                })
+                ->with('ratePlan.inclusion.amenity')
+                ->with('discountRate')
+                ->whereHas('roomType.roomImage')
+                ->with('roomType.roomImage', function ($query) {
+                    $query->orderBy('isPrimary', 'DESC');
+                })
+                ->groupBy('roomTypeId', 'ratePlanId')
+                ->select('*', DB::raw('MIN(sellingPrice) as price'), DB::raw('MIN(masayaPoints) as masayaPoints'))
+                ->where('status', 1)
+                // ->where('date', '>=', date('Y-m-d'))
+                ->where('availability', '>=', $request->rooms)
+                ->where('sellingPrice', '>', 0)
+                ->where('masayaPoints', '>', 0)
+                ->orderBy('price');
+
+            if($request->has('startDate') && $request->filled('startDate') && $request->has('endDate') && $request->filled('endDate')){
+                $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
+                $endDate = \Carbon\Carbon::parse($request->input('endDate'))->format('Y-m-d');
+                $roomsQuery = $roomsQuery->whereDate('date', '>=', $startDate)->whereDate('date', '<=', $endDate);
+
+            } else {
+
+                $startDate = \Carbon\Carbon::today()->format('Y-m-d');
+                if($request->filled('startDate')){
+                    $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
+                }
+                $roomsQuery = $roomsQuery->whereDate('date', '>=', $startDate);
+            }
+
+            $rooms = $roomsQuery->get();
+            // $rooms = Room::whereHas('ratePlan')->groupBy('ratePlanId')->get();
+
+            $categories = FacilityCategory::whereHas('facility.hotelFacility', function ($query) use ($id) {
+                $query->where('hotelId', $id);
+            })->get();
+
+            if ($request->input('sortBy') != null) {
+                $sort = explode('|', $request->input('sortBy'));
+                if ($sort[1] == 'asc') {
+                    $rooms = $rooms->sortBy('price');
+                } else {
+                    $rooms = $rooms->sortByDesc('price');
+                }
+
+            }
+
+            return response()->json(['message' => 'success', 'hotel' => $hotel, 'rooms' => $rooms, 'categories' => $categories], 200);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+
+    public function roomAvailable(Request $request, MasayaServices $masayaServices)
+    {
+        try {
+
+            Session::put('currency', $request->input('currency'));
+            $query = Room::with(['discountRate','roomType'])
+                        ->where('roomTypeId', $request->input('roomTypeId'))
+                        ->where('ratePlanId', $request->input('ratePlanId'));
+
+            if($request->has('startDate') && $request->filled('startDate') && $request->has('endDate') && $request->filled('endDate')){
+                $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
+                $endDate = \Carbon\Carbon::parse($request->input('endDate'))->format('Y-m-d');
+                $nights = (strtotime($endDate) - strtotime($startDate)) / (60*60*24);
+                if($nights > 1){
+                    $query = $query->where('date', '>=', date('Y-m-d', strtotime($startDate)))->where('date', '<=', date('Y-m-d', strtotime('-1 day '. $endDate)));
+                } else {
+                    $query = $query->where('date', date('Y-m-d', strtotime($startDate)));
+                }
+            } else {
+                $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
+                $query = $query->where('date', $startDate);
+                $nights = 1;
+            }
+
+            $details = $query->get();
+
+            //return response()->json(['details' =>  $details], 200);
+            $room =  $details[0];
+
+            $price = 0;
+            $discount = 0;
+            $masayaPoints = 0;
+            $selectedRooms = [];
+            $ctr = 0;
+            foreach($details as $detail)
+            {
+                if($detail['discountRateId'] > 0)
+                {
+                    $roomDiscount = $detail['sellingPrice'] * ($detail['discount_rate']['rate']/100);
+                    $discount += $roomDiscount;
+                    $price += $detail['sellingPrice'] - $roomDiscount;
+                } else {
+                    $price += $detail->sellingPrice;
+                }
+
+                $selectedRooms[$ctr] = ['date' => $detail['date'], 'price' => $masayaServices->convert($detail['sellingPrice'])];
+                $masayaPoints += $detail['masayaPoints'];
+                $ctr++;
+            }
+            $price = $price * $request->input('total_rooms');
+
+            return response()->json(['message' => 'success',
+                'details' => $details,
+                'room' => $room,
+                'nights' => $nights,
+                'converted' => $masayaServices->convertValue($price),
+                'originalPrice' => $price,
+                'minimumAvailability' => $room->availability,
+                'currency' => Session::get('currency'),
+                'discount' => $discount,
+                'masayaPoints' => $masayaPoints,
+                'selectedRooms' => $selectedRooms],
+            200);
+        }
+        catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }   
+    
+    public function book(Request $request)
+    {
+        try {
+
+            DB::beginTransaction();
+
+            $dates = $request->input('dates');
+            if($dates[1] == null){
+                $dates[1] = \Carbon\Carbon::parse($dates[0])->addDay()->format('Y-m-d');
+            }
+
+            $addToCart = TransactionStatus::cart();
+            $transaction = new Transaction([
+                'userId' => auth()->user()->id,
+                // 'transactionNumber' => $this->generateTransactionNo(),
+                'transactionStatusId' => $addToCart,
+                'addedToCart' => date('Y-m-d'),
+            ]);
+            $transaction->save();
+
+            $transactionTypeId = TransactionType::where('transactionType', 'Hotel')->first()->id;
+            $transactionDeal = new TransactionDeal([
+                'transactionId' => $transaction->id,
+                'transactionTypeId' => $transactionTypeId,
+            ]);
+            $transactionDeal->save();
+
+            for($x=0; $x<count($request->input('rooms')); $x++)
+            {
+                $room = Room::find($request->input('rooms')[$x]);
+                $transaction->unitPrice = $request->input('original_sub_total');
+                $transaction->totalPrice = $request->input('original_sub_total');
+                $transaction->save();
+
+                if($room->availability < $request->input('total_rooms'))
+                {
+                    DB::rollBack();
+
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Quantity exceed the availability of room for the selected date(s), available rooms are '.$room->availability.'.'
+                    ],500);
+                }
+
+                TransactionHotelDetail::create([
+                    'transactionDealsId' => $transactionDeal->id,
+                    'roomId' => $request->input('rooms')[$x],
+                    'count' => $request->input('total_rooms'),
+                    'hotelId' => $room->hotelId,
+                    'adults' => $request->input('adults'),
+                    'children' => $request->input('children'),
+                    'checkIn' => $dates[0],
+                    'checkOut' => $dates[1],
+                ]);
+
+                TransactionActionHistory::create([
+                    'transactionId' => $transaction->id,
+                    'userId' => Auth::id(),
+                    'action' => 'Added to Cart',
+                    'description' => 'Hotel Room has been added to cart'
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Successfully Booked!',
+                'checkout_url' => url('/hotels/checkout/'.Crypt::encryptString($transaction->id))
+            ],200);
+            
+        } catch (\Exception $e) { 
+            DB::rollBack();
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ],500);
+        }
+    }
+
+
+    public function processBooking(Request $request, PaymentGatewayService $paymentGatewayService, BookingService $bookingService)
+    {
+
+        $transaction = Transaction::with([
+            'transactionDeal.transactionHotelDetail.room.roomType' => function ($query) {
+                $query->with(['roomImage', 'hotel']);
+            }
+        ])->with('guestInformation')->find($request->transaction_id);
+        
+
+        if($transaction){
+
+            //lets delete old guest information first
+            GuestInformation::where('transactionId',$transaction->id)->delete();
+            foreach ($request->room_guests as $key => $rooms) {
+                foreach ($rooms as $key => $guest) {
+                    GuestInformation::create([
+                        'transactionId' => $transaction->id,
+                        'fullName' => $guest['full_name'],
+                        'email' => $guest['email'],
+                        'type' =>  $guest['type']
+                    ]);
+                }
+            }
+
+            TransactionActionHistory::create([
+                'transactionId' => $transaction->id,
+                'userId' => $transaction->userId,
+                'action' => 'Save Guest Information',
+                'description' => 'Guest Information has been saved.'
+            ]);
+
+            $transaction->specialRequest = $request->special_request;
+            $transaction->save();
+
+            if($request->payment_mode =='masaya_points'){
+
+                $memberMasayaPoint = MemberMasayaPoint::where('userId', $transaction->userId)->first();
+                if($memberMasayaPoint && $memberMasayaPoint->masayaPoints >=  $request->masaya_points_payment){
+                    
+                    $memberMasayaPoint->masayaPoints -= $request->masaya_points_payment;
+                    $memberMasayaPoint->redeemed += $request->masaya_points_payment;
+                    $memberMasayaPoint->save();
+
+                    $bookingService->paid($transaction, Str::random(20),'Masaya Points',$request->masaya_points_payment,'MP');
+
+                    return response()->json([
+                        'status' => 'success', 
+                        'message' => 'Successfully Booked!'
+                    ],200);
+                    
+                } else {
+                    
+                    return response()->json([
+                        'status' => 'error', 
+                        'message' => 'Not enough Masaya Points!'
+                    ],500);
+                }
+
+            } else if($request->payment_mode == 'stripe'){
+
+                $transaction_hotel = $transaction->transactionDeal[0]->transactionHotelDetail[0];
+                $room_type =  $transaction_hotel->room->roomType;
+                $hotel =  $room_type->hotel;
+                $roomImages = array_map(function ($item) {
+                    return Storage::url($item['imagePath']);
+                }, $room_type->roomImage->toArray());
+
+                $sessionData = [
+                    'line_items' => [[
+                        'price_data' => [
+                            'currency' => session('currency') ?? 'PHP',
+                            'product_data' => [
+                                'name' => $hotel->hotelName,
+                                'description' => 'From ' . date('D M d Y', strtotime($transaction_hotel->checkIn)) . ', ' . 
+                                                 date('g:i A', strtotime($hotel->checkIn)) . 
+                                                 ' to ' . date('D M d Y', strtotime($transaction_hotel->checkOut)) . ', ' . 
+                                                 date('g:i A', strtotime($hotel->checkOut)) . 
+                                                 ' (' . $transaction_hotel->count . ' '.$room_type->type. ' ' . Str::plural('Room', $transaction_hotel->count) . ', ' .
+                                                 $transaction_hotel->adults . ' ' . Str::plural('Adult', $transaction_hotel->adults). ', ' .
+                                                 $transaction_hotel->children . ' ' . Str::plural('Children', $transaction_hotel->children) . ')',
+                                'images' => $roomImages,
+                            ],
+                            'unit_amount' => $transaction->totalPrice * 100, // Convert to cents
+                        ],
+                        'quantity' => 1,
+                    ]],
+                    'mode' => 'payment',
+                    'payment_intent_data' => [
+                        'metadata' => [
+                            'transaction_id' => $transaction->id
+                        ],
+                    ],
+                    'success_url' => url('/listBooking'),
+                    'cancel_url' => url('/hotels/checkout/' . Crypt::encryptString($transaction->id)),
+                ];
+
+
+                $session_id = $paymentGatewayService->striperCheckoutSession($sessionData);
+
+                return response()->json([
+                    'status' => 'success', 
+                    'session_id' => $session_id
+                ],200);
+            }
+        }
+            
+    }
+
+    public function transaction($id){
+
+        try {
+            $transaction = Transaction::with('transactionDeal.transactionHotelDetail.room.roomType.hotel')->with('guestInformation')->find($id);
+
+            $masayaPoints = 0;
+            $nights = 0;
+            $roomIds = [];
+            foreach($transaction['transactionDeal'][0]['transactionHotelDetail'] as $transactionHotelDetail)
+            {
+                $nights += 1;
+                $masayaPoints += $transactionHotelDetail['room']['masayaPoints'] * $transactionHotelDetail['count'];
+                $noOfRooms = $transactionHotelDetail['count'];
+                $adults = $transactionHotelDetail['adults'];
+                $children = $transactionHotelDetail['children'];
+                array_push($roomIds, $transactionHotelDetail['room']['id']);
+            }
+
+            $hotelId = $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']['id'];
+            $roomId = $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['room']['id'];
+
+            $room = Room::with('ratePlan.inclusion.amenity')->with('roomType.roomImage')->find($roomId);
+            $hotel = Hotel::with('cancellation')->with('hotelFacility.facility.category')->with('hotelImage', function($query){
+                    $query->orderBy('isPrimary', 'ASC');
+            })->find($hotelId);
+
+            // Take the first contact number of all
+            $contactNumber = $hotel['contactNumber'];
+            $contactNumber = strtok($contactNumber, "/");
+            $hotel['contactNumber'] = $contactNumber;
+
+            return response()->json(['message' => 'success', 
+                'transaction' => $transaction,
+                'masayaPoints' => $masayaPoints, 
+                'nights' => $nights,
+                'adults' => $adults,
+                'children' => $children,
+                'noOfRooms' => $noOfRooms,
+                'hotel' => $hotel, 
+                'room' => $room,
+                'roomIds' => $roomIds,
+                'roomTypeId' => $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['room']['roomTypeId']
+            ],200);
+        }
+        catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ],500);
+        }
+    }
+
+}

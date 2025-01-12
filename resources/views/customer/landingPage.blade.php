@@ -424,7 +424,7 @@
 
         <div class="container search-container w-100 ">
             <div class="bg-white p-4 shadow rounded">
-                <form action="/listHotel" method="GET" id="searchForm">
+                <form action="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}" method="GET" id="searchForm">
                     <div class="row g-3 customSearch">
                         <div class="col-lg-3">
                             <div class="position-relative">
@@ -487,7 +487,7 @@
                         @foreach ($featuredHotels as $featuredHotel)
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    <a href="/hotelPage/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ $featuredHotel['hotelName'] }} Image">
+                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ $featuredHotel['hotelName'] }} Image">
                                         <div class="trend-image position-relative">
                                             @if($featuredHotel->image_thumbnail())
                                                 <div class="card-bg-img" style="background-image: url('{{ Storage::url($featuredHotel->image_thumbnail()) }}')">
@@ -501,7 +501,7 @@
 
                                         <small class="theme "> {{ $featuredHotel['city'] }}, {{ $featuredHotel['country'] }}</small>
                                         <div class="d-flex">
-                                            <a href="/hotelPage/{{ Crypt::encryptString($featuredHotel['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                            <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
                                                 {{ $featuredHotel['hotelName'] }}
                                             </a>
                                         </div>
