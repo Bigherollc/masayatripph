@@ -1,64 +1,63 @@
 <?php
 
-use App\Http\Controllers\CustomerPages\HomePageController;
-use App\Http\Controllers\CustomerPages\DestinationController;
-use App\Http\Controllers\CustomerPages\HotelController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerPages\AuthController;
-use App\Http\Controllers\CustomerPages\CartController;
-use App\Http\Controllers\CustomerPages\MasayaPointController;
-use App\Http\Controllers\CustomerPages\TourController;
 use App\Http\Controllers\CustomerPages\BookingController;
-use App\Http\Controllers\CustomerPages\VoucherPaymentController;
-use App\Http\Controllers\CustomerPages\ProfileController;
-use App\Http\Controllers\CustomerPages\VoucherController;
+use App\Http\Controllers\CustomerPages\CartController;
+use App\Http\Controllers\CustomerPages\DestinationController;
 use App\Http\Controllers\CustomerPages\FavoritesController;
-use App\Http\Controllers\Pages\DashboardController;
-use App\Http\Controllers\Pages\UserController;
-use App\Http\Controllers\Pages\CustomerController;
-use App\Http\Controllers\Pages\HotelController as PageHotelController;
-use App\Http\Controllers\Pages\HotelAttendeeController;
-use App\Http\Controllers\Pages\HotelGroupController;
-use App\Http\Controllers\Pages\HotelUserReviewController;
-use App\Http\Controllers\Pages\HotelPropertyTypeController;
-use App\Http\Controllers\Pages\RoomController;
-use App\Http\Controllers\Pages\TransactionController;
-use App\Http\Controllers\Pages\VoucherSalesController;
-use App\Http\Controllers\Pages\VoucherCategoryController;
-use App\Http\Controllers\Pages\VoucherClaimStatusController;
-use App\Http\Controllers\Pages\VoucherInclusionController;
-use App\Http\Controllers\Pages\VoucherExclusionController;
-use App\Http\Controllers\Pages\VoucherUserReviewController;
-use App\Http\Controllers\Pages\SettingsController;
-use App\Http\Controllers\Pages\DiningController;
-use App\Http\Controllers\Pages\RoomTypeController;
-use App\Http\Controllers\Pages\RoomDiscountRateController;
-use App\Http\Controllers\Pages\UserTypeController;
-use App\Http\Controllers\Pages\RatePlanController;
+use App\Http\Controllers\CustomerPages\HomePageController;
+use App\Http\Controllers\CustomerPages\HotelController;
+use App\Http\Controllers\CustomerPages\MasayaPointController;
+use App\Http\Controllers\CustomerPages\ProfileController;
+use App\Http\Controllers\CustomerPages\TourController;
+use App\Http\Controllers\CustomerPages\VoucherController;
+use App\Http\Controllers\CustomerPages\VoucherPaymentController;
 use App\Http\Controllers\Pages\ActionHistoryController;
-use App\Http\Controllers\Pages\PermissionController;
-use App\Http\Controllers\Pages\UserPermissionController;
+use App\Http\Controllers\Pages\AmenityController;
 use App\Http\Controllers\Pages\BannerController;
+use App\Http\Controllers\Pages\CustomerController;
+use App\Http\Controllers\Pages\DashboardController;
+use App\Http\Controllers\Pages\DiningController;
+use App\Http\Controllers\Pages\FacilityCategoryController;
+use App\Http\Controllers\Pages\FacilityController;
+use App\Http\Controllers\Pages\HotelAttendeeController;
+use App\Http\Controllers\Pages\HotelController as PageHotelController;
+use App\Http\Controllers\Pages\HotelGroupController;
+use App\Http\Controllers\Pages\HotelPropertyTypeController;
+use App\Http\Controllers\Pages\HotelUserReviewController;
 use App\Http\Controllers\Pages\MerchantController;
 use App\Http\Controllers\Pages\MerchantTypeController;
-use App\Http\Controllers\Pages\FacilityController;
-use App\Http\Controllers\Pages\FacilityCategoryController;
-use App\Http\Controllers\Pages\AmenityController;
-use App\Http\Controllers\Pages\TravelAgencyController;
-use App\Http\Controllers\Pages\TransactionTypeController;
+use App\Http\Controllers\Pages\PermissionController;
+use App\Http\Controllers\Pages\RatePlanController;
+use App\Http\Controllers\Pages\RoomController;
+use App\Http\Controllers\Pages\RoomDiscountRateController;
+use App\Http\Controllers\Pages\RoomTypeController;
+use App\Http\Controllers\Pages\SettingsController;
+use App\Http\Controllers\Pages\TransactionController;
 use App\Http\Controllers\Pages\TransactionDiningDetailsController;
+use App\Http\Controllers\Pages\TransactionTypeController;
 use App\Http\Controllers\Pages\TransportationCategoryController;
 use App\Http\Controllers\Pages\TransportationController;
 use App\Http\Controllers\Pages\TransportationTransactionController;
+use App\Http\Controllers\Pages\TravelAgencyController;
 use App\Http\Controllers\Pages\TravelPackageController;
 use App\Http\Controllers\Pages\TravelPackageTransactionController;
+use App\Http\Controllers\Pages\UserController;
+use App\Http\Controllers\Pages\UserPermissionController;
+use App\Http\Controllers\Pages\UserTypeController;
 use App\Http\Controllers\Pages\VisaApplicantTypeController;
 use App\Http\Controllers\Pages\VisaFrequentlyAskedQuestionController;
 use App\Http\Controllers\Pages\VisaTypeController;
-//use App\Http\Controllers\Pages\VoucherController;
+use App\Http\Controllers\Pages\VoucherCategoryController;
+use App\Http\Controllers\Pages\VoucherClaimStatusController;
+use App\Http\Controllers\Pages\VoucherExclusionController;
+use App\Http\Controllers\Pages\VoucherInclusionController;
+// use App\Http\Controllers\Pages\VoucherController;
+use App\Http\Controllers\Pages\VoucherSalesController;
+use App\Http\Controllers\Pages\VoucherUserReviewController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\LoginController;
-
 
 /*
 |--------------------------------------------------------------------------
@@ -76,42 +75,41 @@ use App\Http\Controllers\Auth\LoginController;
 | Masaya Customer Guest Routes
 |--------------------------------------------------------------------------
 */
-Route::get('/visaDetail', function(){
+Route::get('/visaDetail', function () {
     return view('customer.visa.index');
 });
-Route::get('/listVisa', function(){
+Route::get('/listVisa', function () {
     return view('customer.visa.listVisa');
 });
-Route::get('/visaCheckout', function(){
+Route::get('/visaCheckout', function () {
     return view('customer.visa.checkout');
 });
 
-Route::get('/diningDetail', function(){
+Route::get('/diningDetail', function () {
     return view('customer.dining.index');
 });
-Route::get('/listDining', function(){
+Route::get('/listDining', function () {
     return view('customer.dining.listDining');
 });
-Route::get('/diningCheckout', function(){
+Route::get('/diningCheckout', function () {
     return view('customer.dining.checkout');
 });
-Route::get('/transportationDetail', function(){
+Route::get('/transportationDetail', function () {
     return view('customer.transportation.index');
 });
-Route::get('/listTransportation', function(){
+Route::get('/listTransportation', function () {
     return view('customer.transportation.listTransportation');
 });
-Route::get('/transportationCheckout', function(){
+Route::get('/transportationCheckout', function () {
     return view('customer.transportation.checkout');
 });
 
-Route::get('/eSim', function(){
+Route::get('/eSim', function () {
     return view('customer.esim.index');
 });
-Route::get('/insurances', function(){
+Route::get('/insurances', function () {
     return view('customer.insurance.index');
 });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -121,28 +119,28 @@ Route::get('/insurances', function(){
 // Community
 Route::get('/', [HomePageController::class, 'index'])->name('home');
 Route::get('/community', [HomePageController::class, 'community'])->name('community');
-Route::get('/article', function(){
+Route::get('/article', function () {
     return view('customer.community.article');
 });
-Route::get('/article/ph-1', function(){
+Route::get('/article/ph-1', function () {
     return view('customer.community.articles.philippines.article1');
 });
-Route::get('/article/ph-2', function(){
+Route::get('/article/ph-2', function () {
     return view('customer.community.articles.philippines.article2');
 });
-Route::get('/article/ph-3', function(){
+Route::get('/article/ph-3', function () {
     return view('customer.community.articles.philippines.article3');
 });
-Route::get('/article/bali-1', function(){
+Route::get('/article/bali-1', function () {
     return view('customer.community.articles.indonesia.baliArticle1');
 });
-Route::get('/article/bali-2', function(){
+Route::get('/article/bali-2', function () {
     return view('customer.community.articles.indonesia.baliArticle2');
 });
-Route::get('/article/china-1', function(){
+Route::get('/article/china-1', function () {
     return view('customer.community.articles.china.article1');
 });
-Route::get('/article/china-2', function(){
+Route::get('/article/china-2', function () {
     return view('customer.community.articles.china.article2');
 });
 
@@ -159,8 +157,8 @@ Route::get('/tourDetail/{id}', [TourController::class, 'tourDetail']);
 Route::get('/listHotel', [HotelController::class, 'listHotel'])->name('listHotel');
 Route::get('/hotelPage/{id}', [HotelController::class, 'hotelPage'])->name('hotelPage');
 Route::get('/hotelRoomDetail/{id}', [HotelController::class, 'hotelRoomDetail'])->name('hotelRoomDetail');
-Route::get('/hotelRooms/details/{id}',[HotelController::class, 'showHotelRoomDetails'])->name('hotels.details');
-Route::get('/room/availability',[HotelController::class, 'getRoomAvailability'])->name('hotels.rooms.availability');
+Route::get('/hotelRooms/details/{id}', [HotelController::class, 'showHotelRoomDetails'])->name('hotels.details');
+Route::get('/room/availability', [HotelController::class, 'getRoomAvailability'])->name('hotels.rooms.availability');
 Route::post('/search', [HotelController::class, 'listHotel'])->name('search');
 
 // Translate
@@ -179,11 +177,11 @@ Route::get('/currency/{currency}', [HomePageController::class, 'currency']);
 Route::get('/otp/{id}', [AuthController::class, 'otp']);
 Route::post('/otp/{id}', [AuthController::class, 'otpLogin']);
 Route::post('/resendOtp/{id}', [AuthController::class, 'resendOtp']);
-Route::get('/privacy-policy', function(){
+Route::get('/privacy-policy', function () {
     return view('customer.privacyPolicy');
 });
 
-Route::get('/terms-and-conditions', function(){
+Route::get('/terms-and-conditions', function () {
     return view('customer.termsAndConditions');
 });
 
@@ -194,12 +192,12 @@ Route::get('/terms-and-conditions', function(){
 */
 Route::group(['middleware' => 'auth'], function () {
 
-     /*
+    /*
     |--------------------------------------------------------------------------
     | Cart Routes
     |--------------------------------------------------------------------------
     */
-//    Route::post('/paypal/notify', [PayPalController::class, 'notify']);
+    //    Route::post('/paypal/notify', [PayPalController::class, 'notify']);
     Route::prefix('cart')->group(function () {
         Route::get('/', [CartController::class, 'index']);
         Route::post('/store', [CartController::class, 'store']);
@@ -238,7 +236,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Voucher Payment
     |--------------------------------------------------------------------------
     */
-    Route::prefix('voucherPayment/{voucherCategory}')->group(function(){
+    Route::prefix('voucherPayment/{voucherCategory}')->group(function () {
         // paymaya
         Route::post('/paymaya/{id}', [VoucherPaymentController::class, 'payWithMaya'])->name('payWithMaya');
         Route::get('/paymaya/success/{refNo}/{id}', [VoucherPaymentController::class, 'payWithMayaSuccess'])->name('payWithMayaSuccess');
@@ -256,7 +254,6 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/epicPoints/otp/{id}', [VoucherPaymentController::class, 'epicPointsOtp'])->name('voucher.epicPointsOtp');
         Route::post('/epicPoints/verify/otp/{id}', [VoucherPaymentController::class, 'confirmEpicOtp'])->name('voucher.confirmEpicOtp');
     });
-
 
     /*
     |--------------------------------------------------------------------------
@@ -291,7 +288,6 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/payment/epicPoints/confirm/otp/{id}', [BookingController::class, 'epicPointsOtp'])->name('epicPointsOtp');
     Route::post('/payment/epicPoints/confirm/otp/{id}', [BookingController::class, 'confirmEpicOtp'])->name('confirmEpicOtp');
 
-
     /*
     |--------------------------------------------------------------------------
     | Profile Routes
@@ -308,20 +304,20 @@ Route::group(['middleware' => 'auth'], function () {
     | Masaya Point Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('masayaPoints')->group(function(){
+    Route::prefix('masayaPoints')->group(function () {
         Route::get('/', [MasayaPointController::class, 'index']);
         Route::get('/checkout/{value}', [MasayaPointController::class, 'show']);
         Route::get('/convert/{value}', [MasayaPointController::class, 'convertTotal']);
 
-        Route::prefix('payment')->group(function(){
+        Route::prefix('payment')->group(function () {
             // Paymaya
-            Route::prefix('paymaya')->group(function(){
+            Route::prefix('paymaya')->group(function () {
                 Route::post('/', [MasayaPointController::class, 'payWithMaya']);
                 Route::get('/success', [MasayaPointController::class, 'payWithMayaSuccess']);
             });
 
             // Epic Points
-            Route::prefix('epicPoints')->group(function(){
+            Route::prefix('epicPoints')->group(function () {
                 Route::get('/{id}', [MasayaPointController::class, 'payWithEpicPoints']);
                 Route::post('/{id}/{masayaTransactionId}', [MasayaPointController::class, 'confirmEpicPoints']);
                 Route::get('/otp/{id}/{masayaTransactionId}', [MasayaPointController::class, 'epicPointOtp']);
@@ -330,19 +326,19 @@ Route::group(['middleware' => 'auth'], function () {
         });
     });
 
-     /*
+    /*
     |--------------------------------------------------------------------------
     | Voucher Routes
     |--------------------------------------------------------------------------
     */
     Route::prefix('voucher')->group(function () {
-        Route::get('/buy/{id}',[VoucherController::class, 'buyVoucher']);
+        Route::get('/buy/{id}', [VoucherController::class, 'buyVoucher']);
         Route::post('/checkout', [VoucherController::class, 'checkoutVoucher']);
         Route::get('/checkout/success', [VoucherController::class, 'checkoutSuccess'])->name('voucherSuccess');
         Route::get('/checkout/fail', [VoucherController::class, 'checkoutFail'])->name('voucherFail');
     });
 
-     /*
+    /*
     |--------------------------------------------------------------------------
     | Favorites Routes
     |--------------------------------------------------------------------------
@@ -366,14 +362,13 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('/submitReview/{id}', [BookingController::class, 'submitReview'])->name('submitReview');
     Route::post('/submitVoucherReview/{id}', [BookingController::class, 'submitVoucherReview'])->name('submitVoucherReview');
 
-     /*
+    /*
     |--------------------------------------------------------------------------
     | Logout Routes
     |--------------------------------------------------------------------------
     */
     Route::get('/me/logout', ([AuthController::class, 'logout']));
 });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -382,12 +377,11 @@ Route::group(['middleware' => 'auth'], function () {
 |
 | Auth Routes
 */
-Route::get('/adminLogin', [AuthenticatedSessionController::class,'create'])->name('adminLogin');
+Route::get('/adminLogin', [AuthenticatedSessionController::class, 'create'])->name('adminLogin');
 Route::post('/adminLogin/sendOtp', [LoginController::class, 'sendOtp']);
 Route::get('/adminLogin/otp/{id}', [LoginController::class, 'otp']);
 Route::post('/adminLogin/otpLogin/{id}', [LoginController::class, 'otpLogin']);
 Route::post('/adminResendOtp/{id}', [LoginController::class, 'resendOtp']);
-
 
 /*
 |--------------------------------------------------------------------------
@@ -403,7 +397,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Dashboard Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('dashboard')->group(function(){
+    Route::prefix('dashboard')->group(function () {
         Route::get('/hotels', [DashboardController::class, 'hotelDashboard'])->name('dashboard');
         Route::get('/hotels/{id}', [DashboardController::class, 'hotelDashboardById'])->name('hotel.dashboard');
         Route::get('/tours', [DashboardController::class, 'tourDashboard'])->name('tours.dashboard');
@@ -424,7 +418,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/deactivate/{id}', [CustomerController::class, 'deactivate']);
         Route::get('/delete/{id}', [CustomerController::class, 'delete']);
         Route::get('/reset/{id}', [CustomerController::class, 'reset']);
-        Route::post('/deactivateMany',[CustomerController::class, 'deactivateMany']);
+        Route::post('/deactivateMany', [CustomerController::class, 'deactivateMany']);
         Route::get('/reset/{id}', [CustomerController::class, 'reset']);
     });
 
@@ -558,7 +552,7 @@ Route::group(['middleware' => 'auth'], function () {
         | Discount Rate Plan Routes
         |--------------------------------------------------------------------------
         */
-        Route::prefix('/discount')->group(function() {
+        Route::prefix('/discount')->group(function () {
             Route::get('/{hotelId}', [RoomDiscountRateController::class, 'index'])->name('hotel.discount');
             Route::get('/create/{hotelId}', [RoomDiscountRateController::class, 'create']);
             Route::get('/view/{id}', [RoomDiscountRateController::class, 'show']);
@@ -574,7 +568,7 @@ Route::group(['middleware' => 'auth'], function () {
         | Rate Plan Routes
         |--------------------------------------------------------------------------
         */
-        Route::prefix('/ratePlan')->group(function() {
+        Route::prefix('/ratePlan')->group(function () {
             Route::get('/{hotelId}', [RatePlanController::class, 'index']);
             Route::get('/create/{hotelId}', [RatePlanController::class, 'create']);
             Route::post('/store/{hotelId}', [RatePlanController::class, 'store']);
@@ -589,7 +583,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Hotel Group Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('hotelGroup')->group(function(){
+    Route::prefix('hotelGroup')->group(function () {
         Route::get('/', [HotelGroupController::class, 'index']);
         Route::get('/add', [HotelGroupController::class, 'add']);
         Route::get('/edit', [HotelGroupController::class, 'edit']);
@@ -612,7 +606,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Voucher Category Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('voucherCategory')->group(function() {
+    Route::prefix('voucherCategory')->group(function () {
         Route::get('/', [VoucherCategoryController::class, 'index']);
         Route::get('/create', [VoucherCategoryController::class, 'create']);
         Route::post('/store', [VoucherCategoryController::class, 'store']);
@@ -627,7 +621,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Dining Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('dining')->group(function() {
+    Route::prefix('dining')->group(function () {
         Route::get('/', [DiningController::class, 'index']);
         Route::get('/create', [DiningController::class, 'create']);
         Route::post('/store', [DiningController::class, 'store']);
@@ -635,12 +629,12 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/update/{id}', [DiningController::class, 'update']);
     });
 
-   /*
-    |--------------------------------------------------------------------------
-    | Dining Transaction Details Routes
-    |--------------------------------------------------------------------------
-    */
-    Route::prefix('diningTransactionDetail')->group(function() {
+    /*
+     |--------------------------------------------------------------------------
+     | Dining Transaction Details Routes
+     |--------------------------------------------------------------------------
+     */
+    Route::prefix('diningTransactionDetail')->group(function () {
         Route::get('', [TransactionDiningDetailsController::class, 'index']);
         Route::get('/create', [TransactionDiningDetailsController::class, 'create']);
         Route::post('/store', [TransactionDiningDetailsController::class, 'store']);
@@ -683,7 +677,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/update', [SettingsController::class, 'update']);
         Route::get('/activate/{id}', [SettingsController::class, 'activate']);
         Route::get('/deactivate/{id}', [SettingsController::class, 'deactivate']);
-        Route::post('/deactivateMany',[SettingsController::class, 'deactivateMany']);
+        Route::post('/deactivateMany', [SettingsController::class, 'deactivateMany']);
         Route::get('/delete/{id}', [SettingsController::class, 'delete']);
     });
 
@@ -707,7 +701,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('/edit/{id}', [TransportationTransactionController::class, 'show']);
         });
 
-        Route::prefix('/travelPackage')->group(function(){
+        Route::prefix('/travelPackage')->group(function () {
             Route::get('/', [TravelPackageTransactionController::class, 'index']);
             Route::get('/edit/{id}', [TravelPackageTransactionController::class, 'show']);
         });
@@ -773,11 +767,11 @@ Route::group(['middleware' => 'auth'], function () {
         Route::get('/delete/{id}', [PermissionController::class, 'delete']);
     });
 
-   /*
-    |--------------------------------------------------------------------------
-    | User Permission Routes
-    |--------------------------------------------------------------------------
-    */
+    /*
+     |--------------------------------------------------------------------------
+     | User Permission Routes
+     |--------------------------------------------------------------------------
+     */
     Route::prefix('userPermission')->group(function () {
         Route::get('/', [UserPermissionController::class, 'index']);
         Route::post('/store', [UserPermissionController::class, 'store']);
@@ -804,7 +798,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Banners Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('banners')->group(function(){
+    Route::prefix('banners')->group(function () {
         Route::get('/', [BannerController::class, 'index']);
         Route::post('/uploadVideo', [BannerController::class, 'uploadVideo']);
         Route::post('/uploadImages', [BannerController::class, 'uploadImages']);
@@ -816,7 +810,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Facilities Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('facilities')->group(function(){
+    Route::prefix('facilities')->group(function () {
         Route::get('/', [FacilityController::class, 'index']);
         Route::get('/create', [FacilityController::class, 'create']);
         Route::post('/store', [FacilityController::class, 'store']);
@@ -830,7 +824,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Facility Category Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('facilityCategories')->group(function(){
+    Route::prefix('facilityCategories')->group(function () {
         Route::get('/create', [FacilityCategoryController::class, 'create']);
         Route::post('/store', [FacilityCategoryController::class, 'store']);
         Route::get('/view/{id}', [FacilityCategoryController::class, 'show']);
@@ -842,7 +836,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Amenities Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('amenities')->group(function(){
+    Route::prefix('amenities')->group(function () {
         Route::get('/', [AmenityController::class, 'index']);
         Route::get('/create', [AmenityController::class, 'create']);
         Route::post('/store', [AmenityController::class, 'store']);
@@ -857,7 +851,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Hotel User Reviews Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('hotelUserReview')->group(function() {
+    Route::prefix('hotelUserReview')->group(function () {
         Route::get('/', [HotelUserReviewController::class, 'index']);
         Route::get('/create', [HotelUserReviewController::class, 'create']);
         Route::get('/approveMany', [HotelUserReviewController::class, 'approveMany']);
@@ -887,7 +881,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Transportation Category Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('transportationCategory')->group(function(){
+    Route::prefix('transportationCategory')->group(function () {
         Route::get('/', [TransportationCategoryController::class, 'index']);
         Route::get('/create', [TransportationCategoryController::class, 'create']);
         Route::get('/edit/{id}', [TransportationCategoryController::class, 'show']);
@@ -902,7 +896,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Transportation Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('transportation')->group(function(){
+    Route::prefix('transportation')->group(function () {
         Route::get('/', [TransportationController::class, 'index']);
         Route::get('/create', [TransportationController::class, 'create']);
         Route::get('/edit/{id}', [TransportationController::class, 'show']);
@@ -916,7 +910,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Visa Type Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('visaType')->group(function(){
+    Route::prefix('visaType')->group(function () {
         Route::get('/', [VisaTypeController::class, 'index']);
         Route::get('/create', [VisaTypeController::class, 'create']);
         Route::get('/edit/{id}', [VisaTypeController::class, 'show']);
@@ -929,7 +923,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Visa Applicant Type Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('visaApplicantType')->group(function(){
+    Route::prefix('visaApplicantType')->group(function () {
         Route::get('/', [VisaApplicantTypeController::class, 'index']);
         Route::get('/create', [VisaApplicantTypeController::class, 'create']);
         Route::get('/edit/{id}', [VisaApplicantTypeController::class, 'show']);
@@ -942,7 +936,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Visa FAQ Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('visaFAQ')->group(function(){
+    Route::prefix('visaFAQ')->group(function () {
         Route::get('/', [VisaFrequentlyAskedQuestionController::class, 'index']);
         Route::get('/create', [VisaFrequentlyAskedQuestionController::class, 'create']);
         Route::get('/edit/{id}', [VisaFrequentlyAskedQuestionController::class, 'show']);
@@ -957,7 +951,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Merchant Type Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('merchantType')->group(function() {
+    Route::prefix('merchantType')->group(function () {
         Route::get('/', [MerchantTypeController::class, 'index']);
         Route::get('/create', [MerchantTypeController::class, 'create']);
         Route::post('/store', [MerchantTypeController::class, 'store']);
@@ -970,7 +964,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Merchant Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('merchant')->group(function() {
+    Route::prefix('merchant')->group(function () {
         Route::get('/', [MerchantController::class, 'index']);
         Route::get('/create', [MerchantController::class, 'create']);
         Route::post('/store', [MerchantController::class, 'store']);
@@ -985,7 +979,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Voucher Inclusion Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('voucherInclusions')->group(function() {
+    Route::prefix('voucherInclusions')->group(function () {
         Route::get('/', [VoucherInclusionController::class, 'index']);
         Route::get('/create', [VoucherInclusionController::class, 'create']);
         Route::post('/store', [VoucherInclusionController::class, 'store']);
@@ -999,7 +993,7 @@ Route::group(['middleware' => 'auth'], function () {
     | Voucher Exclusion Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('voucherExclusions')->group(function() {
+    Route::prefix('voucherExclusions')->group(function () {
         Route::get('/', [VoucherExclusionController::class, 'index']);
         Route::get('/create', [VoucherExclusionController::class, 'create']);
         Route::post('/store', [VoucherExclusionController::class, 'store']);
@@ -1008,13 +1002,12 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/update/{id}', [VoucherExclusionController::class, 'update']);
     });
 
-
     /*
     |--------------------------------------------------------------------------
     | Travel Package Routes
     |-------------------------------------------------------------------------
     */
-    Route::prefix('/travelPackage/{category?}/{subCategory?}/{touristType?}')->group(function(){
+    Route::prefix('/travelPackage/{category?}/{subCategory?}/{touristType?}')->group(function () {
         Route::get('/', [TravelPackageController::class, 'index']);
         Route::get('/create', [TravelPackageController::class, 'create']);
         Route::post('/store', [TravelPackageController::class, 'store']);
@@ -1022,7 +1015,7 @@ Route::group(['middleware' => 'auth'], function () {
         Route::post('/update/{id}', [TravelPackageController::class, 'update']);
     });
 
-    Route::prefix('/travelPackageSales')->group(function(){
+    Route::prefix('/travelPackageSales')->group(function () {
         Route::get('/upcoming', [TravelPackageController::class, 'upcomingTravelPackage']);
         Route::get('/completed', [TravelPackageController::class, 'completedTravelPackage']);
         Route::get('/cancelled', [TravelPackageController::class, 'cancelledTravelPackage']);
@@ -1036,12 +1029,11 @@ Route::group(['middleware' => 'auth'], function () {
     | Voucher User Review Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('/{voucherRoute}')->group(function(){
-        Route::prefix('/voucherUserReview')->group(function(){
-        });
+    Route::prefix('/{voucherRoute}')->group(function () {
+        Route::prefix('/voucherUserReview')->group(function () {});
     });
 
-    Route::prefix('/voucherUserReview')->group(function(){
+    Route::prefix('/voucherUserReview')->group(function () {
         Route::get('/approve/{id}', [VoucherUserReviewController::class, 'approve']);
         Route::get('/unapprove/{id}', [VoucherUserReviewController::class, 'unapprove']);
         Route::get('/{type}', [VoucherUserReviewController::class, 'index']);
@@ -1052,54 +1044,54 @@ Route::group(['middleware' => 'auth'], function () {
     | Voucher Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('voucher')->group(function(){
+    Route::prefix('voucher')->group(function () {
         Route::get('activateDeactivateVoucher/{id}', [VoucherController::class, 'activateDeactivateVoucher']);
     });
 
     // Visa
-    Route::get('/visa', function(){
-        return view('visa.index',[
+    Route::get('/visa', function () {
+        return view('visa.index', [
             'pageType' => 'withHeader',
         ]);
     });
-    Route::get('/visa/create', function(){
-        return view('visa.create',[
+    Route::get('/visa/create', function () {
+        return view('visa.create', [
             'pageType' => 'withHeader',
         ]);
     });
-    Route::get('/visa/edit', function(){
-        return view('visa.edit',[
+    Route::get('/visa/edit', function () {
+        return view('visa.edit', [
             'pageType' => 'withHeader',
         ]);
     });
 
     // Visa Transaction Detail
-    Route::get('/visaTransactionDetail', function(){
-        return view('visa.transactionDetail.index',[
+    Route::get('/visaTransactionDetail', function () {
+        return view('visa.transactionDetail.index', [
             'pageType' => 'withHeader',
         ]);
     });
-    Route::get('/visaTransactionDetail/create', function(){
-        return view('visa.transactionDetail.create',[
+    Route::get('/visaTransactionDetail/create', function () {
+        return view('visa.transactionDetail.create', [
             'pageType' => 'withHeader',
         ]);
     });
-    Route::get('/visaTransactionDetail/edit', function(){
-        return view('visa.transactionDetail.edit',[
+    Route::get('/visaTransactionDetail/edit', function () {
+        return view('visa.transactionDetail.edit', [
             'pageType' => 'withHeader',
         ]);
     });
 
     // Booking Detail
-    Route::get('/diningBookingDetail', function(){
+    Route::get('/diningBookingDetail', function () {
         return view('customer.profile.diningBookingDetail');
     });
-    Route::get('/visaBookingDetail', function(){
+    Route::get('/visaBookingDetail', function () {
         return view('customer.profile.visaBookingDetail');
     });
-    Route::get('/transportationBookingDetail', function(){
+    Route::get('/transportationBookingDetail', function () {
         return view('customer.profile.transportationBookingDetail');
     });
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

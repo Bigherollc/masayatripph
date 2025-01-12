@@ -3,15 +3,15 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class RegistrationEmail extends Mailable
 {
     use Queueable, SerializesModels;
-  
+
     public $details;
+
     /**
      * Create a new message instance.
      *
@@ -29,7 +29,7 @@ class RegistrationEmail extends Mailable
      */
     public function build()
     {
-       return $this->subject($this->details['subject'])
-                    ->view('email.registration');
+        return $this->subject($this->details['subject'])
+            ->view('email.registration');
     }
 }

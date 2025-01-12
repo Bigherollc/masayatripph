@@ -18,8 +18,7 @@ class HotelContactPersonController extends Controller
     {
         try {
             DB::beginTransaction();
-            foreach($request->input('contactPeople') as $contact)
-            {
+            foreach ($request->input('contactPeople') as $contact) {
                 $generatedPassword = Str::random(8);
                 $token = Str::random(60);
                 $contactPerson = new HotelContactPerson([
@@ -40,38 +39,38 @@ class HotelContactPersonController extends Controller
                         'mobileNumber' => $contact['contactNumber'],
                         'password' => bcrypt($generatedPassword),
                         'userTypeId' => $contact['userTypeId'],
-                        'status' => 1
+                        'status' => 1,
                     ]);
                     $user->save();
-    
+
                     $setPassword = new SetPassword([
                         'userId' => $user->id,
                         'token' => $token,
                         'status' => 0,
                     ]);
                     $setPassword->save();
-        
-                    if($request->input('userTypeId') != 3)
-                    {
-                        $user->notify(new WelcomeEmailNotification($user,$token,$generatedPassword));
+
+                    if ($request->input('userTypeId') != 3) {
+                        $user->notify(new WelcomeEmailNotification($user, $token, $generatedPassword));
                     }
-    
+
                     $hotelUser = new HotelUser([
-                        "hotelId"=> $request->input("hotelId"),
-                        "userId"=> $user->id,
-                        "designation"=>  $contact['designation'],
+                        'hotelId' => $request->input('hotelId'),
+                        'userId' => $user->id,
+                        'designation' => $contact['designation'],
                     ]);
-        
+
                     $hotelUser->save();
                 }
-    
+
             }
 
             DB::commit();
-            return response()->json(['message' => 'Hotel Created!', 'api' => 'store'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Hotel Created!', 'api' => 'store'], 200);
+        } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -81,8 +80,7 @@ class HotelContactPersonController extends Controller
         try {
             $contactPerson = HotelContactPerson::find($id);
             $user = User::where('email', $contactPerson->email)->first();
-            if($user != null)
-            {
+            if ($user != null) {
                 $user->status = 0;
                 $user->save();
 
@@ -94,9 +92,9 @@ class HotelContactPersonController extends Controller
             }
 
             $contactPerson->delete();
-            return response()->json(['message' => 'Hotel Deleted!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Hotel Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -104,10 +102,8 @@ class HotelContactPersonController extends Controller
     public function updateContact(Request $request)
     {
         try {
-            foreach($request->input('contactPeople') as $contact)
-            {
-                if($contact['id']>=1)
-                {
+            foreach ($request->input('contactPeople') as $contact) {
+                if ($contact['id'] >= 1) {
                     $contactPerson = HotelContactPerson::find($contact['id']);
                     $contactPerson->firstName = $contact['firstName'];
                     $contactPerson->lastName = $contact['lastName'];
@@ -115,9 +111,7 @@ class HotelContactPersonController extends Controller
                     $contactPerson->contactNumber = $contact['contactNumber'];
                     $contactPerson->email = $contact['email'];
                     $contactPerson->save();
-                }
-                else
-                {
+                } else {
                     $contactPerson = new HotelContactPerson([
                         'hotelId' => $request->input('hotelId'),
                         'firstName' => $contact['firstName'],
@@ -131,8 +125,7 @@ class HotelContactPersonController extends Controller
 
                 $checker = User::where('email', $contact['email'])->first();
                 if ($contact['userTypeId'] != 0) {
-                    if($checker != null)
-                    {
+                    if ($checker != null) {
                         // update
                         $checker->firstName = $contact['firstName'];
                         $checker->lastName = $contact['lastName'];
@@ -145,9 +138,7 @@ class HotelContactPersonController extends Controller
                         $hotelUser = HotelUser::where('userId', $checker->id)->first();
                         $hotelUser->designation = $contact['designation'];
                         $hotelUser->save();
-                    }
-                    else
-                    {
+                    } else {
                         $generatedPassword = Str::random(8);
                         $token = Str::random(60);
                         $user = new User([
@@ -157,36 +148,32 @@ class HotelContactPersonController extends Controller
                             'mobileNumber' => $contact['contactNumber'],
                             'password' => bcrypt($generatedPassword),
                             'userTypeId' => $contact['userTypeId'],
-                            'status' => 1
+                            'status' => 1,
                         ]);
                         $user->save();
-        
+
                         $setPassword = new SetPassword([
                             'userId' => $user->id,
                             'token' => $token,
                             'status' => 0,
                         ]);
                         $setPassword->save();
-            
-                        if($request->input('userTypeId') != 3)
-                        {
-                            $user->notify(new WelcomeEmailNotification($user,$token,$generatedPassword));
+
+                        if ($request->input('userTypeId') != 3) {
+                            $user->notify(new WelcomeEmailNotification($user, $token, $generatedPassword));
                         }
-        
+
                         $hotelUser = new HotelUser([
-                            "hotelId"=> $request->input("hotelId"),
-                            "userId"=> $user->id,
-                            "designation"=>  $contact['designation'],
+                            'hotelId' => $request->input('hotelId'),
+                            'userId' => $user->id,
+                            'designation' => $contact['designation'],
                         ]);
-            
+
                         $hotelUser->save();
                     }
-                    
-                }
-                else
-                {
-                    if($checker != null)
-                    {
+
+                } else {
+                    if ($checker != null) {
                         $checker->status = 0;
                         $checker->save();
 
@@ -197,9 +184,8 @@ class HotelContactPersonController extends Controller
                 }
             }
 
-            return response()->json(['message' => 'Hotel Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

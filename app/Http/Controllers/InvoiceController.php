@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Invoice;
+use Illuminate\Http\Request;
 
 class InvoiceController extends Controller
 {
@@ -11,13 +11,12 @@ class InvoiceController extends Controller
     {
         try {
             $invoice = new Invoice([
-                'referenceNo' => $request->input('referenceNo')
+                'referenceNo' => $request->input('referenceNo'),
             ]);
             $invoice->save();
-            
+
             return response()->json(['message' => 'Invoice Added!', 'invoice' => $invoice], 200);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

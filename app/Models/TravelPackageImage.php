@@ -8,12 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 class TravelPackageImage extends Model
 {
     use HasFactory;
+
     protected $table = 'travelPackageImages';
+
     protected $fillable = [
         'travelPackageId',
         'imagePath',
         'status',
-        'isPrimary'
+        'isPrimary',
     ];
 
     public function travelPackage()

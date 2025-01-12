@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class HotelContactPersonRequest extends FormRequest
@@ -29,7 +29,7 @@ class HotelContactPersonRequest extends FormRequest
             'contactPeople.*.firstName' => 'required|string|max:255',
             'contactPeople.*.lastName' => 'required|string|max:255',
             'contactPeople.*.email' => 'required|email|max:255',
-            'contactPeople.*.mobileNumber' => 'nullable|max:11', 
+            'contactPeople.*.mobileNumber' => 'nullable|max:11',
             // 'hotelId' => 'required|integer|exists:hotels,id',
             'contactPeople.*.designation' => 'required',
         ];
@@ -42,8 +42,8 @@ class HotelContactPersonRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

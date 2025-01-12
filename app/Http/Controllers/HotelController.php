@@ -4,32 +4,23 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CancellationPolicyRequest;
 use App\Http\Requests\HotelContactPersonRequest;
+use App\Http\Requests\HotelRequest;
 use App\Http\Requests\TermsAndConditionsRequest;
 use App\Models\ActionHistory;
-use App\Models\Amenity;
-use App\Models\CancellationPolicy;
 use App\Models\FacilityCategory;
-use App\Models\HotelContactPerson;
+use App\Models\Hotel;
 use App\Models\HotelFacility;
 use App\Models\HotelImage;
-use App\Models\HotelUser;
 use App\Models\Room;
-use App\Models\SetPassword;
-use App\Models\TermsAndConditions;
-use App\Models\User;
-use App\Notifications\WelcomeEmailNotification;
-use App\Services\HotelServices;
-use Illuminate\Http\Request;
-use App\Http\Requests\HotelRequest;
-use Illuminate\Support\Facades\Auth;
-use App\Models\Hotel;
 use App\Models\UserRole;
+use App\Models\Voucher;
 use App\Models\VoucherCategory;
 use App\Models\VoucherHighlight;
 use App\Models\VoucherImage;
-use App\Models\Voucher;
+use App\Services\HotelServices;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Str;
 use Illuminate\Support\Facades\Storage;
 
 class HotelController extends Controller
@@ -45,7 +36,7 @@ class HotelController extends Controller
         }
     }
 
-    public function fetchAllHotelByProperty($id = null, Request $request)
+    public function fetchAllHotelByProperty($id, Request $request)
     {
         try {
             $hotels = Hotel::with('contactPerson.hotel')->with('propertyType')->with('hotelFacility.facility');
@@ -55,23 +46,22 @@ class HotelController extends Controller
 
             $hotels = $hotels->get();
 
-            if($request->wantsJson()){
+            if ($request->wantsJson()) {
                 return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
-            }else{
+            } else {
                 return $hotels;
             }
-
 
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function storeHotel(HotelRequest              $request,
-                               HotelServices             $hotelServices,
-                               HotelContactPersonRequest $hotelContactPersonRequest,
-                               CancellationPolicyRequest $cancellationPolicyRequest,
-                               TermsAndConditionsRequest $termsAndConditionsRequest)
+    public function storeHotel(HotelRequest $request,
+        HotelServices $hotelServices,
+        HotelContactPersonRequest $hotelContactPersonRequest,
+        CancellationPolicyRequest $cancellationPolicyRequest,
+        TermsAndConditionsRequest $termsAndConditionsRequest)
     {
         try {
             DB::beginTransaction();
@@ -107,18 +97,18 @@ class HotelController extends Controller
                 $hotelImage->save();
             }
 
-            if (!empty($request->input('hotelFacility'))) {
+            if (! empty($request->input('hotelFacility'))) {
                 for ($j = 0; $j < count($request->input('hotelFacility')); $j++) {
                     $hotelFacility = new HotelFacility([
                         'hotelId' => $hotel->id,
-                        'facilityId' => $request->input('hotelFacility')[$j]
+                        'facilityId' => $request->input('hotelFacility')[$j],
                     ]);
 
                     $hotelFacility->save();
                 }
             }
 
-            if (!empty($request->input('isHighlight'))) {
+            if (! empty($request->input('isHighlight'))) {
                 for ($k = 0; $k < count($request->input('isHighlight')); $k++) {
                     $highlight = HotelFacility::where('facilityId', $request->input('isHighlight')[$k])->where('hotelId', $hotel->id)->first();
                     $highlight->isHighlight = 1;
@@ -144,8 +134,8 @@ class HotelController extends Controller
 
             ActionHistory::create([
                 'userId' => auth()->id(),
-                'action' => "Add Hotel",
-                'description' => "Added " . $request->input('hotelName') . " in Hotels",
+                'action' => 'Add Hotel',
+                'description' => 'Added '.$request->input('hotelName').' in Hotels',
             ]);
 
             DB::commit();
@@ -153,6 +143,7 @@ class HotelController extends Controller
             return response()->json(['message' => 'Hotel Created!', 'id' => $hotel->id], 200);
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -207,7 +198,7 @@ class HotelController extends Controller
                     $hotelImage = new HotelImage([
                         'hotelId' => $id,
                         'imagePath' => $request->input('imagePath')[$i],
-                        'isPrimary' => 0
+                        'isPrimary' => 0,
                     ]);
 
                     $hotelImage->save();
@@ -228,18 +219,18 @@ class HotelController extends Controller
             }
 
             HotelFacility::where('hotelId', $id)->delete();
-            if (!empty($request->input('hotelFacility'))) {
+            if (! empty($request->input('hotelFacility'))) {
                 for ($j = 0; $j < count($request->input('hotelFacility')); $j++) {
                     $hotelFacility = new HotelFacility([
                         'hotelId' => $hotel->id,
-                        'facilityId' => $request->input('hotelFacility')[$j]
+                        'facilityId' => $request->input('hotelFacility')[$j],
                     ]);
 
                     $hotelFacility->save();
                 }
             }
 
-            if (!empty($request->input('isHighlight'))) {
+            if (! empty($request->input('isHighlight'))) {
                 for ($k = 0; $k < count($request->input('isHighlight')); $k++) {
                     $highlight = HotelFacility::where('facilityId', $request->input('isHighlight')[$k])->where('hotelId', $hotel->id)->first();
                     $highlight->isHighlight = 1;
@@ -265,14 +256,16 @@ class HotelController extends Controller
 
             ActionHistory::create([
                 'userId' => auth()->id(),
-                'action' => "Update Hotel",
-                'description' => "Updated " . $request->input('hotelName') . " in Hotels",
+                'action' => 'Update Hotel',
+                'description' => 'Updated '.$request->input('hotelName').' in Hotels',
             ]);
 
             DB::commit();
+
             return response()->json(['message' => 'Hotel Updated!'], 200);
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -296,8 +289,8 @@ class HotelController extends Controller
 
             ActionHistory::create([
                 'userId' => auth()->id(),
-                'action' => "Delete Hotel",
-                'description' => "Deleted " . $hotel->hotelName . " in Hotels",
+                'action' => 'Delete Hotel',
+                'description' => 'Deleted '.$hotel->hotelName.' in Hotels',
             ]);
 
             $hotel->delete();
@@ -317,8 +310,8 @@ class HotelController extends Controller
 
             ActionHistory::create([
                 'userId' => auth()->id(),
-                'action' => "Deactivate Hotel",
-                'description' => "Deactivated " . $hotel->hotelName . " in Hotels",
+                'action' => 'Deactivate Hotel',
+                'description' => 'Deactivated '.$hotel->hotelName.' in Hotels',
             ]);
 
             return response()->json(['message' => 'Hotel Deactivated!'], 200);
@@ -336,8 +329,8 @@ class HotelController extends Controller
 
             ActionHistory::create([
                 'userId' => auth()->id(),
-                'action' => "Activate Hotel",
-                'description' => "Activated " . $hotel->hotelName . " in Hotels",
+                'action' => 'Activate Hotel',
+                'description' => 'Activated '.$hotel->hotelName.' in Hotels',
             ]);
 
             return response()->json(['message' => 'Hotel Activated!'], 200);
@@ -350,6 +343,7 @@ class HotelController extends Controller
     {
         try {
             $hotelName = Hotel::where('id', Auth::user()->userRole[0]->hotelId)->first()->hotelName;
+
             return response()->json(['message' => 'success', 'hotelName' => $hotelName], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -370,10 +364,10 @@ class HotelController extends Controller
             $months = [];
 
             for ($i = 1; $i <= $currentMonth; $i++) {
-                $indexPadded = sprintf("%02d", $i);
+                $indexPadded = sprintf('%02d', $i);
                 $hotelMonthlyNewCount[$i - 1] = Hotel::whereYear('created_at', date('Y'))->whereMonth('created_at', $indexPadded)->count();
-                $hotelMonthlyTotalCount[$i - 1] = Hotel::where('created_at', '<=', date('Y-' . $indexPadded . '-t'))->count();
-                $months[$i - 1] = date("M", mktime(0, 0, 0, $indexPadded, 10));;
+                $hotelMonthlyTotalCount[$i - 1] = Hotel::where('created_at', '<=', date('Y-'.$indexPadded.'-t'))->count();
+                $months[$i - 1] = date('M', mktime(0, 0, 0, $indexPadded, 10));
             }
 
             return response()->json([
@@ -405,8 +399,7 @@ class HotelController extends Controller
     {
         try {
 
-            if (!empty($request->input('destination')) || !empty($request->input('dates'))) // from search
-            {
+            if (! empty($request->input('destination')) || ! empty($request->input('dates'))) { // from search
                 if (strpos($request->input('dates'), 'to')) {
                     $dates = explode('to', $request->input('dates'));
                     $startDate = date('Y-m-d', strtotime($dates[0]));
@@ -456,11 +449,11 @@ class HotelController extends Controller
                         $q->where('isPrimary', 1);
                     });
 
-                if (!empty($destination)) {
+                if (! empty($destination)) {
                     $query = $query->where(function ($query) use ($destination) {
-                        $query->orWhere('hotelName', 'LIKE', '%' . $destination . '%')
-                            ->orWhere('city', 'LIKE', '%' . $destination . '%')
-                            ->orWhere('country', 'LIKE', '%' . $destination . '%');
+                        $query->orWhere('hotelName', 'LIKE', '%'.$destination.'%')
+                            ->orWhere('city', 'LIKE', '%'.$destination.'%')
+                            ->orWhere('country', 'LIKE', '%'.$destination.'%');
                     });
                 }
             } else {
@@ -502,7 +495,6 @@ class HotelController extends Controller
                     });
             }
 
-
             if ($request->input('facilityIds') != null) {
                 $query = $query->whereHas('hotelFacility', function ($q) use ($request) {
                     $q->whereIn('facilityId', $request->input('facilityIds'));
@@ -510,14 +502,12 @@ class HotelController extends Controller
             }
 
             if ($request->input('rating') != null && is_array($request->input('rating'))) {
-                $ratings  = array_map('intval', $request->input('rating'));
-                if (is_array($ratings )) {
+                $ratings = array_map('intval', $request->input('rating'));
+                if (is_array($ratings)) {
                     $intArray = array_map('intval', $ratings);
                     $query->whereIn('starRating', $intArray);
                 }
             }
-
-
 
             if ($request->input('propertyTypeIds') != null) {
                 $query = $query->where(function ($q) use ($request) {
@@ -604,7 +594,6 @@ class HotelController extends Controller
         }
     }
 
-
     public function uploadContract(Request $request, $id)
     {
         try {
@@ -616,8 +605,8 @@ class HotelController extends Controller
 
             ActionHistory::create([
                 'userId' => auth()->id(),
-                'action' => "Hotel Contract Uploaded",
-                'description' => $hotel->hotelName . " Contract Uploaded in Hotels",
+                'action' => 'Hotel Contract Uploaded',
+                'description' => $hotel->hotelName.' Contract Uploaded in Hotels',
             ]);
 
             return response()->json(['message' => 'Hotel Contract Updated!'], 200);
@@ -714,12 +703,12 @@ class HotelController extends Controller
 
                     ActionHistory::create([
                         'userId' => auth()->id(),
-                        'action' => "Feature Hotel",
-                        'description' => "Featured " . $hotel->hotelName . " in Hotels",
+                        'action' => 'Feature Hotel',
+                        'description' => 'Featured '.$hotel->hotelName.' in Hotels',
                     ]);
                 } else {
 
-                    return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The ' . $hotel->hotelName . ' was not added to featured hotels.']]], 200);
+                    return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The '.$hotel->hotelName.' was not added to featured hotels.']]], 200);
                 }
             }
 
@@ -740,14 +729,14 @@ class HotelController extends Controller
 
                 ActionHistory::create([
                     'userId' => auth()->id(),
-                    'action' => "Feature Hotel",
-                    'description' => "Featured " . $hotel->hotelName . " in Hotels",
+                    'action' => 'Feature Hotel',
+                    'description' => 'Featured '.$hotel->hotelName.' in Hotels',
                 ]);
 
-                return response()->json(['message' => 'The ' . $hotel->hotelName . ' has been added to Featured Hotels!'], 200);
+                return response()->json(['message' => 'The '.$hotel->hotelName.' has been added to Featured Hotels!'], 200);
             } else {
 
-                return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The ' . $hotel->hotelName . ' was not added to featured hotels.']]], 200);
+                return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The '.$hotel->hotelName.' was not added to featured hotels.']]], 200);
             }
 
         } catch (\Exception $e) {
@@ -764,11 +753,11 @@ class HotelController extends Controller
 
             ActionHistory::create([
                 'userId' => auth()->id(),
-                'action' => "Remove Feature Hotel",
-                'description' => "Remove  sFeatured " . $hotel->hotelName . " in Hotels",
+                'action' => 'Remove Feature Hotel',
+                'description' => 'Remove  sFeatured '.$hotel->hotelName.' in Hotels',
             ]);
 
-            return response()->json(['message' => 'The ' . $hotel->hotelName . ' has been removed from Featured Hotels!'], 200);
+            return response()->json(['message' => 'The '.$hotel->hotelName.' has been removed from Featured Hotels!'], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -777,7 +766,7 @@ class HotelController extends Controller
     public function getAllFeaturedHotels(Request $request)
     {
         try {
-            
+
             $query = Hotel::where('status', 1)->where('contractExpiration', '>', date('Y-m-d'))->where('isFeatured', 1)
                 ->whereHas('room.ratePlan')
                 ->whereHas('room', function ($query) {
@@ -805,9 +794,9 @@ class HotelController extends Controller
                     ->get();
             }
 
-            if($request->wantsJson()){
+            if ($request->wantsJson()) {
                 return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
-            }else{
+            } else {
                 return $hotels;
             }
         } catch (\Exception $e) {
@@ -856,7 +845,6 @@ class HotelController extends Controller
             Storage::delete($hotelImage->imagePath);
             $hotelImage->delete();
 
-
             return response()->json(['message' => 'Hotel Image Deleted!'], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -867,6 +855,7 @@ class HotelController extends Controller
     {
         try {
             $hotels = Hotel::whereHas('room.transactionHotelDetail')->groupBy('id')->limit(5)->get();
+
             return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

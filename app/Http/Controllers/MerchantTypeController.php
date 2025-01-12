@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MerchantTypeRequest;
 use App\Models\ActionHistory;
 use App\Models\MerchantType;
-use Illuminate\Http\Request;
 
 class MerchantTypeController extends Controller
 {
@@ -56,12 +55,12 @@ class MerchantTypeController extends Controller
             $merchantType->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add Merchant Type",
-                'description' => "Added " . $merchantType->merchantType . " in Merchant Types",
+                'userId' => auth()->id(),
+                'action' => 'Add Merchant Type',
+                'description' => 'Added '.$merchantType->merchantType.' in Merchant Types',
             ]);
 
-            return response()->json(['message' => 'Merchant Type Created!', 'id' => $merchantType->id], 200);            
+            return response()->json(['message' => 'Merchant Type Created!', 'id' => $merchantType->id], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -80,7 +79,7 @@ class MerchantTypeController extends Controller
 
             return response()->json(['message' => 'success', 'merchantType' => $merchantType], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -96,7 +95,7 @@ class MerchantTypeController extends Controller
         try {
             $merchantType = MerchantType::find($id);
             $merchantType->merchantType = $request->input('merchantType');
-            
+
             if ($request->filled('isForTours')) {
                 $merchantType->isForTours = 1;
             }
@@ -116,14 +115,14 @@ class MerchantTypeController extends Controller
             $merchantType->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Update Merchant Type",
-                'description' => "Updated " . $merchantType->merchantType . " in Merchant Types",
+                'userId' => auth()->id(),
+                'action' => 'Update Merchant Type',
+                'description' => 'Updated '.$merchantType->merchantType.' in Merchant Types',
             ]);
 
             return response()->json(['message' => 'Merchant Type Updated!', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -139,16 +138,16 @@ class MerchantTypeController extends Controller
             $merchantType = MerchantType::find($id);
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Delete Merchant Type",
-                'description' => "Deleted " . $merchantType->merchantType . " in Merchant Types",
+                'userId' => auth()->id(),
+                'action' => 'Delete Merchant Type',
+                'description' => 'Deleted '.$merchantType->merchantType.' in Merchant Types',
             ]);
 
             $merchantType->delete();
 
             return response()->json(['message' => 'Merchant Deleted', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

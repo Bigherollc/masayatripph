@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class TravelPackageImageRequest extends FormRequest
@@ -27,7 +27,7 @@ class TravelPackageImageRequest extends FormRequest
     {
         return [
             'travelPackageId' => 'required|integer|exists:travelPackages,id',
-            'primaryImageIndex' => 'required'
+            'primaryImageIndex' => 'required',
         ];
     }
 
@@ -38,8 +38,8 @@ class TravelPackageImageRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

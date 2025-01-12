@@ -18,7 +18,7 @@ class AddAdditionalFieldsInUserpermissionsTable extends Migration
             $table->boolean('diningRead')->after('diningCreate');
             $table->boolean('diningUpdate')->after('diningRead');
             $table->boolean('diningDelete')->after('diningUpdate');
-            
+
             $table->boolean('transportationCreate')->after('diningDelete');
             $table->boolean('transportationRead')->after('transportationCreate');
             $table->boolean('transportationUpdate')->after('transportationRead');

@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class PasswordRequest extends FormRequest
 {
@@ -14,11 +14,11 @@ class PasswordRequest extends FormRequest
      *
      * @return bool
      */
-
     public function authorize()
     {
         return Auth::check();
     }
+
     public function rules()
     {
         return [
@@ -34,7 +34,7 @@ class PasswordRequest extends FormRequest
             'success' => false,
             'message' => 'Validation Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
         throw (new ValidationException($validator, $response));
     }

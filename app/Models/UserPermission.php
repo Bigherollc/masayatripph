@@ -51,5 +51,4 @@ class UserPermission extends Model
     {
         return $this->belongsTo(UserType::class, 'userTypeId', 'id');
     }
-
 }

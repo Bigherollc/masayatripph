@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class TransactionType extends Model
 {
     use HasFactory;
+
     protected $table = 'transactionTypes';
 
     protected $fillable = [
-        'transactionType'
+        'transactionType',
     ];
 
     public function transactionDeal()
@@ -22,19 +23,21 @@ class TransactionType extends Model
     public static function visaTransactionType()
     {
         $transactionType = TransactionType::where('transactionType', 'Visa')->first();
+
         return $transactionType->id;
     }
 
     public static function transportationTransactionType()
     {
         $transactionType = TransactionType::where('transactionType', 'Transportation')->first();
+
         return $transactionType->id;
     }
 
     public static function travelPackageTransactionType()
     {
         $transactionType = TransactionType::where('transactionType', 'Travel Package')->first();
+
         return $transactionType->id;
     }
-
 }

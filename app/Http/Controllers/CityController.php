@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CityRequest;
 use App\Models\ActionHistory;
 use App\Models\City;
-use Illuminate\Http\Request;
 
 class CityController extends Controller
 {
@@ -21,7 +20,7 @@ class CityController extends Controller
 
             return response()->json(['message' => 'success', 'cities' => $cities], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -41,14 +40,14 @@ class CityController extends Controller
             $city->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add City",
-                'description' => "Added " . $city->city . " in Cities",
+                'userId' => auth()->id(),
+                'action' => 'Add City',
+                'description' => 'Added '.$city->city.' in Cities',
             ]);
 
             return response()->json(['message' => 'City Created!', 'id' => $city->id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -65,7 +64,7 @@ class CityController extends Controller
 
             return response()->json(['message' => 'success', 'city' => $city], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -83,16 +82,16 @@ class CityController extends Controller
             $city->city = $request->input('city');
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Update City",
-                'description' => "Updated " . $city->city . " in Cities",
+                'userId' => auth()->id(),
+                'action' => 'Update City',
+                'description' => 'Updated '.$city->city.' in Cities',
             ]);
 
             $city->save();
 
             return response()->json(['message' => 'City Updated!', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -108,16 +107,16 @@ class CityController extends Controller
             $city = City::find($id);
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Delete City",
-                'description' => "Deleted " . $city->city . " in Cities",
+                'userId' => auth()->id(),
+                'action' => 'Delete City',
+                'description' => 'Deleted '.$city->city.' in Cities',
             ]);
 
             $city->delete();
-            
+
             return response()->json(['message' => 'City Deleted', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

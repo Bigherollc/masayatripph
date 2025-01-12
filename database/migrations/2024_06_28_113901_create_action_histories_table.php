@@ -20,7 +20,6 @@ class CreateActionHistoriesTable extends Migration
             $table->text('description')->nullable();
             $table->timestamps();
 
-         
         });
     }
 

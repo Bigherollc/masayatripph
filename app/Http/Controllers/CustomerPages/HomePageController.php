@@ -2,62 +2,56 @@
 
 namespace App\Http\Controllers\CustomerPages;
 
+use App\Data\DestinationData;
 use App\Helpers\TranslateTextHelper;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\RoomTypeController;
-use App\Models\Country;
+use App\Models\Hotel;
 use App\Services\MasayaServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Hotel;
-use App\Models\VoucherSales;
-use App\Models\Settings;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
-use App\Data\DestinationData;
 
 class HomePageController extends Controller
 {
-
     // public function index(Request $request)
     // {
-        // $hotel = Hotel::where('subdomain', $request->hotel)->first();
-        // $client = new \GuzzleHttp\Client();
-        // $response = $client->request('GET', config('api.url') . '/api/voucher/byHotel/' . $hotel->id ,[
-        //     'headers' => [
-        //         'Accept' => 'application/json',
-        //         'Authorization' => 'No Auth',
-        //     ]
-        // ]);
-        // $vouchers = json_decode($response->getBody()->getContents(),true);
+    // $hotel = Hotel::where('subdomain', $request->hotel)->first();
+    // $client = new \GuzzleHttp\Client();
+    // $response = $client->request('GET', config('api.url') . '/api/voucher/byHotel/' . $hotel->id ,[
+    //     'headers' => [
+    //         'Accept' => 'application/json',
+    //         'Authorization' => 'No Auth',
+    //     ]
+    // ]);
+    // $vouchers = json_decode($response->getBody()->getContents(),true);
 
-        // var_dump($vouchers);
-        // if (Session::has('isLoggedIn') && Session::get('isLoggedIn') == 1) {
-        //     // Get the mobile number from the session
-        //     $mobileNumber = Session::get('mobileNumber');
+    // var_dump($vouchers);
+    // if (Session::has('isLoggedIn') && Session::get('isLoggedIn') == 1) {
+    //     // Get the mobile number from the session
+    //     $mobileNumber = Session::get('mobileNumber');
 
-        //     // You can now use $mobileNumber as needed in your dashboard view
-        //     return view('regularUser/landingPage', ['vouchers' => $vouchers,'mobileNumber' => $mobileNumber]);
-        // }
-        // else
-        // {
-            // return view('regularUser/landingPage', ['vouchers' => $vouchers]);
-            // return view('customer.landingPage');
-            // return view('regularUser/travelin', ['vouchers' => $vouchers]);
-        // }
+    //     // You can now use $mobileNumber as needed in your dashboard view
+    //     return view('regularUser/landingPage', ['vouchers' => $vouchers,'mobileNumber' => $mobileNumber]);
+    // }
+    // else
+    // {
+    // return view('regularUser/landingPage', ['vouchers' => $vouchers]);
+    // return view('customer.landingPage');
+    // return view('regularUser/travelin', ['vouchers' => $vouchers]);
+    // }
     // }
 
     public function index(Request $request,
-                          CountryController $countryController,
-                          RoomTypeController $roomTypeController,
-                          BannerController $bannerController,
-                          \App\Http\Controllers\HotelController $hotelController)
+        CountryController $countryController,
+        RoomTypeController $roomTypeController,
+        BannerController $bannerController,
+        \App\Http\Controllers\HotelController $hotelController)
     {
-        try
-        {
+        try {
 
             $destinations = $countryController->getCountryStatistics($request);
 
@@ -82,9 +76,9 @@ class HomePageController extends Controller
                 'banners' => $bannerController->getActiveBanner($request),
                 'featuredHotels' => $hotelController->getAllFeaturedHotels($request),
                 'listDestinations' => $listDestinations,
-                'destinationCount' => $destinations ?? []
+                'destinationCount' => $destinations ?? [],
             ];
-            
+
             return view('customer.landingPage', $data);
 
         } catch (ClientException $e) {
@@ -125,9 +119,8 @@ class HomePageController extends Controller
 
     public function search(Request $request)
     {
-        try
-        {
-//            $client = new \GuzzleHttp\Client();
+        try {
+            //            $client = new \GuzzleHttp\Client();
             $dates = explode('to', $request->input('dates'));
             $startDate = date('Y-m-d', strtotime($dates[0]));
             $endDate = date('Y-m-d', strtotime($dates[1]));
@@ -135,21 +128,21 @@ class HomePageController extends Controller
             // $numbers = explode(',', $request->input('others'));
             // $adults = explode('Adults', $numbers[1]);
             // $rooms = explode('Room', $numbers[0]);
-//            $response = $client->request('GET', config('app.url') . '/api/public/hotel/search' ,[
-//                'headers' => [
-//                    'Accept' => 'application/json',
-//                    'Authorization' => 'No Auth',
-//                ],
-//                'json' => [
-//                    'destination' => $request->input('hotelName'),
-//                    'startDate' => $startDate,
-//                    'endDate' => $endDate,
-//                    'noOfAdult' => 1,
-//                    'noOfRooms' => 1,
-//                ]
-//            ]);
+            //            $response = $client->request('GET', config('app.url') . '/api/public/hotel/search' ,[
+            //                'headers' => [
+            //                    'Accept' => 'application/json',
+            //                    'Authorization' => 'No Auth',
+            //                ],
+            //                'json' => [
+            //                    'destination' => $request->input('hotelName'),
+            //                    'startDate' => $startDate,
+            //                    'endDate' => $endDate,
+            //                    'noOfAdult' => 1,
+            //                    'noOfRooms' => 1,
+            //                ]
+            //            ]);
 
-//            $hotel = json_decode($response->getBody()->getContents(),true);
+            //            $hotel = json_decode($response->getBody()->getContents(),true);
             return redirect('/listHotel');
 
         } catch (ClientException $e) {
@@ -160,8 +153,10 @@ class HomePageController extends Controller
     public function language($language)
     {
         Session::put('language', $language);
+
         return Session::get('language');
     }
+
     public function setLanguage(Request $request)
     {
         $language = $request->input('language');
@@ -169,27 +164,29 @@ class HomePageController extends Controller
 
         return response()->json(['success' => true]);
     }
+
     public function currency($currency)
     {
         Session::put('currency', $currency);
+
         return Session::get('currency');
     }
 
     public function destinationDetail(Request $request)
     {
-        try
-        {
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url') . '/api/public/getDestinationDetails' ,[
+        try {
+            $client = new \GuzzleHttp\Client;
+            $response = $client->request('GET', config('app.url').'/api/public/getDestinationDetails', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ],
                 'json' => [
                     'destination' => $request->input('destination'),
-                ]
+                ],
             ]);
-            $destination = json_decode($response->getBody()->getContents(),true);
+            $destination = json_decode($response->getBody()->getContents(), true);
+
             // return $destination['hotels'][1]['hotel'][0];
             return view('customer.destinations.destinationDetail', [
                 'hotels' => $destination['hotels'],
@@ -203,14 +200,13 @@ class HomePageController extends Controller
 
     public function translate(Request $request, MasayaServices $masayaServices)
     {
-        try
-        {
+        try {
             $targetLanguage = Session::get('language') ? Session::get('language') : 'en';
             TranslateTextHelper::setSource('en')->setTarget($targetLanguage);
 
             $data = [];
             $ctr = 0;
-            foreach($request->input('strings') as $string){
+            foreach ($request->input('strings') as $string) {
                 $data[$ctr] = TranslateTextHelper::translate($string);
                 $ctr++;
             }
@@ -221,5 +217,4 @@ class HomePageController extends Controller
             throw new \Exception($e->getMessage());
         }
     }
-
 }

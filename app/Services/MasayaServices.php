@@ -1,29 +1,31 @@
 <?php
+
 namespace App\Services;
+
+use Akaunting\Money\Currency;
+use Akaunting\Money\Money;
 use App\Helpers\TranslateTextHelper;
+use App\Models\Country;
+use App\Models\Hotel;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
-use App\Models\Hotel;
-use App\Models\Country;
-use Akaunting\Money\Currency;
-use Akaunting\Money\Money;
 
-class MasayaServices {
-
+class MasayaServices
+{
     protected $client;
+
     protected $baseUrl;
 
     public function __construct()
     {
-        $this->client = new Client();
+        $this->client = new Client;
         $this->baseUrl = 'https://api.frankfurter.app/';
     }
 
     public function hotels()
     {
-        try
-        {
+        try {
             // $client = new \GuzzleHttp\Client();
             // $response = $client->request('GET', config('app.url').'/api/public/hotel' ,[
             //     'headers' => [
@@ -36,7 +38,7 @@ class MasayaServices {
             // return $hotels['hotels'];
 
             return Hotel::query()
-                ->select(['id', 'hotelName','address'])
+                ->select(['id', 'hotelName', 'address'])
                 ->orderBy('hotelName')
                 ->get();
 
@@ -48,8 +50,7 @@ class MasayaServices {
 
     public function travelAgencies()
     {
-        try
-        {
+        try {
             // $client = new \GuzzleHttp\Client();
             // $response = $client->request('GET', config('app.url').'/api/public/travelAgency' ,[
             //     'headers' => [
@@ -69,8 +70,7 @@ class MasayaServices {
 
     public function countries()
     {
-        try
-        {
+        try {
             // $client = new \GuzzleHttp\Client();
             // $response = $client->request('GET', config('app.url').'/api/public/country' ,[
             //     'headers' => [
@@ -90,9 +90,8 @@ class MasayaServices {
 
     public function destinations()
     {
-        try
-        {
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             // $response = $client->request('GET', config('app.url').'/api/public/destinations' ,[
             //     'headers' => [
             //         'Accept' => 'application/json',
@@ -101,8 +100,9 @@ class MasayaServices {
             // ]);
             // $destinations = json_decode($response->getBody()->getContents(),true);
             $destinations = [
-                ['country' => 'Philippines']
+                ['country' => 'Philippines'],
             ];
+
             return $destinations;
 
         } catch (ClientException $e) {
@@ -140,18 +140,15 @@ class MasayaServices {
     {
         $toCurrency = Session::get('currency') ? Session::get('currency') : 'PHP';
         $rate = 1;
-        if($toCurrency != 'PHP')
-        {
-            $response = $this->client->get($this->baseUrl . 'latest?base=PHP');
+        if ($toCurrency != 'PHP') {
+            $response = $this->client->get($this->baseUrl.'latest?base=PHP');
             $data = json_decode($response->getBody(), true);
             $rate = $data['rates'][$toCurrency] ?? 0;
 
             if ($rate === 0) {
                 throw new \Exception('Currency conversion rate not found.');
             }
-        }
-        else
-        {
+        } else {
             Session::put('currency', 'PHP');
         }
 
@@ -162,18 +159,15 @@ class MasayaServices {
     {
         $toCurrency = Session::get('currency') ? Session::get('currency') : 'PHP';
         $rate = 1;
-        if($toCurrency != 'PHP')
-        {
-            $response = $this->client->get($this->baseUrl . 'latest?base=PHP');
+        if ($toCurrency != 'PHP') {
+            $response = $this->client->get($this->baseUrl.'latest?base=PHP');
             $data = json_decode($response->getBody(), true);
             $rate = $data['rates'][$toCurrency] ?? 0;
 
             if ($rate === 0) {
                 throw new \Exception('Currency conversion rate not found.');
             }
-        }
-        else
-        {
+        } else {
             Session::put('currency', 'PHP');
         }
 
@@ -183,9 +177,8 @@ class MasayaServices {
     public function convertToUsd($currency, $amount)
     {
         $rate = 1;
-        if($currency != 'USD')
-        {
-            $response = $this->client->get($this->baseUrl . 'latest?base='.$currency);
+        if ($currency != 'USD') {
+            $response = $this->client->get($this->baseUrl.'latest?base='.$currency);
             $data = json_decode($response->getBody(), true);
             $rate = $data['rates']['USD'] ?? 0;
 
@@ -195,7 +188,7 @@ class MasayaServices {
         }
 
         $convertedValue = $amount * $rate;
+
         return floor($convertedValue);
     }
 }
-?>

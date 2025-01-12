@@ -21,9 +21,9 @@ class Room extends Model
         'discountRateId',
         'masayaPoints',
         'highlight',
-        'status'
-    ]; 
-    
+        'status',
+    ];
+
     public function hotel()
     {
         return $this->belongsTo(Hotel::class, 'hotelId', 'id');
@@ -58,5 +58,4 @@ class Room extends Model
     {
         return $this->belongsTo(RatePlan::class, 'ratePlanId', 'id');
     }
-
 }

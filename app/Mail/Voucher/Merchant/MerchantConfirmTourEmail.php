@@ -3,14 +3,15 @@
 namespace App\Mail\Voucher\Merchant;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class MerchantConfirmTourEmail extends Mailable
 {
     use Queueable, SerializesModels;
+
     public $mail;
+
     /**
      * Create a new message instance.
      *
@@ -21,7 +22,6 @@ class MerchantConfirmTourEmail extends Mailable
         $this->mail = $mail;
     }
 
-
     /**
      * Build the message.
      *
@@ -30,6 +30,6 @@ class MerchantConfirmTourEmail extends Mailable
     public function build()
     {
         return $this->subject($this->mail['subject'])
-                            ->view('email.voucher.merchant.confirmTour');
+            ->view('email.voucher.merchant.confirmTour');
     }
 }

@@ -16,11 +16,13 @@ class Dining extends Model
         'longitude',
     ];
 
-    public function voucher() {
+    public function voucher()
+    {
         return $this->belongsTo(Voucher::class, 'voucherId', 'id');
     }
 
-    public function merchant() {
+    public function merchant()
+    {
         return $this->belongsTo(Merchant::class, 'merchantId', 'id');
     }
 }

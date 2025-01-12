@@ -2,13 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\VoucherInclusionRequest;
-use App\Http\Requests\VoucherPackageInclusionRequest;
 use App\Http\Requests\VoucherRequest;
 use App\Models\ActionHistory;
 use App\Models\Voucher;
 use App\Models\VoucherCategory;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class VoucherController extends Controller
@@ -25,7 +22,7 @@ class VoucherController extends Controller
 
             return response()->json(['message' => 'success', 'vouchers' => $vouchers], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -50,24 +47,25 @@ class VoucherController extends Controller
                 'noOfPax' => $request->input('noOfPax'),
                 'price' => $request->input('price'),
                 'description' => $request->input('description'),
-                'masayaPoints' => $request->input('masayaPoints'), 
-                'status' => 1
+                'masayaPoints' => $request->input('masayaPoints'),
+                'status' => 1,
             ]);
 
             // $inclusions = new VoucherInclusionController();
             // $inclusions = $inclusions->store($voucherInclusionRequest, $voucherPackageInclusionRequest);
             // if ($inclusions != "OK") { return $inclusions; }
-            
+
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add Voucher",
-                'description' => "Added " . $voucher->voucherName . " in Vouchers",
+                'userId' => auth()->id(),
+                'action' => 'Add Voucher',
+                'description' => 'Added '.$voucher->voucherName.' in Vouchers',
             ]);
 
             DB::commit();
+
             return response()->json(['message' => 'Voucher Created', 'id' => $voucher->id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -84,7 +82,7 @@ class VoucherController extends Controller
 
             return response()->json(['message' => 'success', 'voucher' => $voucher], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -114,14 +112,14 @@ class VoucherController extends Controller
             $voucher->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Update Voucher",
-                'description' => "Updated " . $voucher->voucherName . " in Vouchers",
+                'userId' => auth()->id(),
+                'action' => 'Update Voucher',
+                'description' => 'Updated '.$voucher->voucherName.' in Vouchers',
             ]);
 
             return response()->json(['message' => 'Voucher Updated', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -137,16 +135,16 @@ class VoucherController extends Controller
             $voucher = Voucher::find($id);
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Delete Voucher",
-                'description' => "Deleted " . $voucher->voucherName . " in Vouchers",
+                'userId' => auth()->id(),
+                'action' => 'Delete Voucher',
+                'description' => 'Deleted '.$voucher->voucherName.' in Vouchers',
             ]);
 
             $voucher->delete();
 
             return response()->json(['message' => 'Voucher Deleted', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -159,20 +157,19 @@ class VoucherController extends Controller
                 $voucher->status = 1;
 
                 ActionHistory::create([
-                    'userId' => auth()->id(), 
-                    'action' => "Activate Voucher",
-                    'description' => "Activated " . $voucher->voucherName . " in Vouchers",
+                    'userId' => auth()->id(),
+                    'action' => 'Activate Voucher',
+                    'description' => 'Activated '.$voucher->voucherName.' in Vouchers',
                 ]);
                 $message = 'Voucher Activated!';
-            }
-            else {
+            } else {
                 $voucher->status = 0;
                 $voucher->quantity = 0;
 
                 ActionHistory::create([
-                    'userId' => auth()->id(), 
-                    'action' => "Deactivate Voucher",
-                    'description' => "Deactivated " . $voucher->voucherName . " in Vouchers",
+                    'userId' => auth()->id(),
+                    'action' => 'Deactivate Voucher',
+                    'description' => 'Deactivated '.$voucher->voucherName.' in Vouchers',
                 ]);
                 $message = 'Voucher Deactivated!';
             }
@@ -181,18 +178,19 @@ class VoucherController extends Controller
 
             return response()->json(['message' => $message, 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function getVoucherByCategory($type) {
+    public function getVoucherByCategory($type)
+    {
         try {
             $category = VoucherCategory::where('category', $type)->first();
             $vouchers = Voucher::where('categoryId', $category->id)->get();
 
             return response()->json(['message' => 'success', 'vouchers' => $vouchers, 'categoryId' => $category->id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

@@ -13,30 +13,36 @@ use App\Models\VoucherCategory;
 use App\Models\VoucherImage;
 use App\Models\VoucherPackageExclusion;
 use App\Models\VoucherPackageInclusion;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class DiningController extends Controller
 {
     private $voucherRequest;
+
     private $voucherController;
+
     private $voucherImageRequest;
+
     private $voucherImageController;
+
     public $voucherPackageInclusionController;
+
     public $voucherPackageInclusionRequest;
+
     public $voucherPackageExclusionController;
 
     public function __construct()
     {
-        $this->voucherRequest = new VoucherRequest();
-        $this->voucherController = new VoucherController();
-        $this->voucherImageRequest = new VoucherImageRequest();
-        $this->voucherImageController = new VoucherImageController();
-        $this->voucherPackageInclusionRequest = new VoucherPackageInclusionRequest();
-        $this->voucherPackageInclusionController = new VoucherPackageInclusionController();
-        $this->voucherPackageExclusionController = new VoucherPackageExclusionController();
+        $this->voucherRequest = new VoucherRequest;
+        $this->voucherController = new VoucherController;
+        $this->voucherImageRequest = new VoucherImageRequest;
+        $this->voucherImageController = new VoucherImageController;
+        $this->voucherPackageInclusionRequest = new VoucherPackageInclusionRequest;
+        $this->voucherPackageInclusionController = new VoucherPackageInclusionController;
+        $this->voucherPackageExclusionController = new VoucherPackageExclusionController;
     }
+
     /**
      * Display a listing of the resource.
      *
@@ -45,17 +51,17 @@ class DiningController extends Controller
     public function index()
     {
         try {
-            $diningsActive = Dining::with('voucher')->with('merchant')->whereHas('voucher', function($query) {
+            $diningsActive = Dining::with('voucher')->with('merchant')->whereHas('voucher', function ($query) {
                 $query->whereDate('validUntil', '>=', date('Y-m-d'));
             })->get();
 
-            $diningsUnactive = Dining::with('voucher')->with('merchant')->whereHas('voucher', function($query) {
+            $diningsUnactive = Dining::with('voucher')->with('merchant')->whereHas('voucher', function ($query) {
                 $query->whereDate('validUntil', '<', date('Y-m-d'));
             })->get();
 
             return response()->json(['message' => 'success', 'diningsActive' => $diningsActive, 'diningsUnactive' => $diningsUnactive], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -85,7 +91,9 @@ class DiningController extends Controller
             ]);
             $voucher = $this->voucherController->store($this->voucherRequest);
             $voucher = json_decode($voucher->getContent());
-            if($voucher->message == 'Error'){ return $voucher; }
+            if ($voucher->message == 'Error') {
+                return $voucher;
+            }
 
             $dining = new Dining([
                 'voucherId' => $voucher->id,
@@ -104,48 +112,51 @@ class DiningController extends Controller
             ]);
             $voucherImage = $this->voucherImageController->storeVoucherImage($this->voucherImageRequest);
             $voucherImage = json_decode($voucherImage->getContent());
-            if($voucherImage->message == 'Error'){ return $voucherImage; }
+            if ($voucherImage->message == 'Error') {
+                return $voucherImage;
+            }
 
             // Voucher Inclusion
-            if(!empty($request->input('inclusions')))
-            {
-                for($x=0; $x<count($request->input('inclusions')); $x++)
-                {
+            if (! empty($request->input('inclusions'))) {
+                for ($x = 0; $x < count($request->input('inclusions')); $x++) {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
-                        'voucherId' => $voucher->id
+                        'voucherId' => $voucher->id,
                     ]);
                     $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->input('inclusions')[$x]);
                     $voucherPackageInclusion = json_decode($voucherPackageInclusion->getContent());
-                    if($voucherPackageInclusion->message == 'Error'){ return $voucherPackageInclusion; }
+                    if ($voucherPackageInclusion->message == 'Error') {
+                        return $voucherPackageInclusion;
+                    }
                 }
             }
 
             // Voucher Exclusion
-            if(!empty($request->input('exclusions')))
-            {
-                for($x=0; $x<count($request->input('exclusions')); $x++)
-                {
+            if (! empty($request->input('exclusions'))) {
+                for ($x = 0; $x < count($request->input('exclusions')); $x++) {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
-                        'voucherId' => $voucher->id
+                        'voucherId' => $voucher->id,
                     ]);
                     $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->input('exclusions')[$x]);
                     $voucherPackageExclusion = json_decode($voucherPackageExclusion->getContent());
-                    if($voucherPackageExclusion->message == 'Error'){ return $voucherPackageExclusion; }
+                    if ($voucherPackageExclusion->message == 'Error') {
+                        return $voucherPackageExclusion;
+                    }
                 }
             }
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add Dining",
-                'description' => "Added " . $dining->id . " in Dinings",
+                'userId' => auth()->id(),
+                'action' => 'Add Dining',
+                'description' => 'Added '.$dining->id.' in Dinings',
             ]);
 
             DB::commit();
+
             return response()->json(['message' => 'Dining Created', 'id' => $dining->id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -162,7 +173,7 @@ class DiningController extends Controller
 
             return response()->json(['message' => 'success', 'dining' => $dining], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -202,23 +213,21 @@ class DiningController extends Controller
             $this->voucherImageRequest->request->add([
                 'imagePath' => $request->input('imagePath'),
                 'voucherId' => $voucher->id,
-                'primaryImageIndex' => -1 // just add images
+                'primaryImageIndex' => -1, // just add images
             ]);
             $voucherImage = $this->voucherImageController->storeVoucherImage($this->voucherImageRequest);
             $voucherImage = json_decode($voucherImage->getContent());
-            if($voucherImage->message == 'Error'){ return $voucherImage; }
+            if ($voucherImage->message == 'Error') {
+                return $voucherImage;
+            }
 
             $imageToDelete = VoucherImage::where('voucherId', $dining->voucherId)->get();
             $ctr = 0;
-            foreach($imageToDelete as $image)
-            {
-                if($request->input('toDelete')[$ctr] == 1)
-                {
+            foreach ($imageToDelete as $image) {
+                if ($request->input('toDelete')[$ctr] == 1) {
                     Storage::delete($image['imagePath']);
                     $image->delete();
-                } 
-                else
-                {
+                } else {
                     // set the primary image
                     $image->isPrimary = $request->input('primaryImageIndex') == $ctr; // if primaryImageIndex is equal to $ctr
                     $image->save();
@@ -229,46 +238,47 @@ class DiningController extends Controller
 
             // Voucher Inclusion
             VoucherPackageInclusion::where('voucherId', $dining->voucherId)->delete();
-            if(!empty($request->input('inclusions')))
-            {
-                for($x=0; $x<count($request->input('inclusions')); $x++)
-                {
+            if (! empty($request->input('inclusions'))) {
+                for ($x = 0; $x < count($request->input('inclusions')); $x++) {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
-                        'voucherId' => $voucher->id
+                        'voucherId' => $voucher->id,
                     ]);
                     $voucherPackageInclusion = $this->voucherPackageInclusionController->store($this->voucherPackageInclusionRequest, $request->input('inclusions')[$x]);
                     $voucherPackageInclusion = json_decode($voucherPackageInclusion->getContent());
-                    if($voucherPackageInclusion->message == 'Error'){ return $voucherPackageInclusion; }
+                    if ($voucherPackageInclusion->message == 'Error') {
+                        return $voucherPackageInclusion;
+                    }
                 }
             }
 
             // Voucher Exclusion
             VoucherPackageExclusion::where('voucherId', $dining->voucherId)->delete();
-            if(!empty($request->input('exclusions')))
-            {
-                for($x=0; $x<count($request->input('exclusions')); $x++)
-                {
+            if (! empty($request->input('exclusions'))) {
+                for ($x = 0; $x < count($request->input('exclusions')); $x++) {
                     $this->voucherPackageInclusionRequest->request->add([
                         'isHighlight' => 0,
-                        'voucherId' => $voucher->id
+                        'voucherId' => $voucher->id,
                     ]);
                     $voucherPackageExclusion = $this->voucherPackageExclusionController->store($this->voucherPackageInclusionRequest, $request->input('exclusions')[$x]);
                     $voucherPackageExclusion = json_decode($voucherPackageExclusion->getContent());
-                    if($voucherPackageExclusion->message == 'Error'){ return $voucherPackageExclusion; }
+                    if ($voucherPackageExclusion->message == 'Error') {
+                        return $voucherPackageExclusion;
+                    }
                 }
             }
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Update Dining",
-                'description' => "Updated " . $dining->id . " in Dinings",
+                'userId' => auth()->id(),
+                'action' => 'Update Dining',
+                'description' => 'Updated '.$dining->id.' in Dinings',
             ]);
 
             DB::commit();
+
             return response()->json(['message' => 'Dining Updated', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -284,16 +294,16 @@ class DiningController extends Controller
             $dining = Dining::find($id);
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Delete Dining",
-                'description' => "Deleted " . $dining->id . " in Dinings",
+                'userId' => auth()->id(),
+                'action' => 'Delete Dining',
+                'description' => 'Deleted '.$dining->id.' in Dinings',
             ]);
 
             $dining->delete();
 
             return response()->json(['message' => 'Dining Deleted', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

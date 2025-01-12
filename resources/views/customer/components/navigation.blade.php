@@ -70,6 +70,7 @@
                                 </ul>
                             </li>
                             <li><a href="/community">{{ $masaya->translate('Community') }}</a></li>
+                            <li><a href="/membership">{{ $masaya->translate('Membership') }}</a></li>
                             <li>
                                 <div class="d-flex align-items-center gap-2" style="height: 1.5rem;">
                                     <a href="#" data-bs-toggle="modal" data-bs-target="#currencySelector" class="d-flex align-items-center gap-1">

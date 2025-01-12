@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 class UpdateUserPermissionsTable extends Migration
 {
@@ -15,7 +14,7 @@ class UpdateUserPermissionsTable extends Migration
     public function up()
     {
         Schema::table('userPermissions', function (Blueprint $table) {
-    
+
             $table->dropForeign(['permissionId']);
 
             $table->dropColumn('permissionId');
@@ -52,7 +51,7 @@ class UpdateUserPermissionsTable extends Migration
                 'userCreate', 'userRead', 'userUpdate', 'userDelete',
                 'hotelCreate', 'hotelRead', 'hotelUpdate', 'hotelDelete',
                 'transactionCreate', 'transactionRead', 'transactionUpdate', 'transactionDelete',
-                'travelCreate', 'travelRead', 'travelUpdate', 'travelDelete'
+                'travelCreate', 'travelRead', 'travelUpdate', 'travelDelete',
             ]);
 
             // Optionally add the foreign key constraint back
@@ -61,5 +60,3 @@ class UpdateUserPermissionsTable extends Migration
         });
     }
 }
-
-

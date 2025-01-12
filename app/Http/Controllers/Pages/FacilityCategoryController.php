@@ -12,7 +12,7 @@ class FacilityCategoryController extends Controller
     public function create()
     {
         return view('settings.facility.category.create', [
-            'pageType' => 'withHeader', 
+            'pageType' => 'withHeader',
         ]);
 
     }
@@ -20,52 +20,53 @@ class FacilityCategoryController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL') . '/facilityCategory/store',[
+            $response = $client->request('POST', env('API_URL').'/facilityCategory/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'icon' => $request->input('icon'),
                     'category' => $request->input('category'),
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
-    public function show($id) 
+    public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            
-            $response = $client->request('GET', env('API_URL') . '/facilityCategory/'.$id,[
+
+            $response = $client->request('GET', env('API_URL').'/facilityCategory/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return view('settings.facility.category.edit', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'category' => $response['category'],
 
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
 
@@ -74,26 +75,27 @@ class FacilityCategoryController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL') . '/facilityCategory/update/'.$id,[
+            $response = $client->request('PUT', env('API_URL').'/facilityCategory/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'icon' => $request->input('icon'),
                     'category' => $request->input('category'),
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }

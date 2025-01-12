@@ -3,10 +3,8 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use App\Models\User;
 
 class WelcomeCustomerEmailNotification extends Notification
 {
@@ -17,7 +15,7 @@ class WelcomeCustomerEmailNotification extends Notification
      *
      * @return void
      */
-    public function __construct($user,$token,$temporaryPassword)
+    public function __construct($user, $token, $temporaryPassword)
     {
         $this->user = $user;
         $this->token = $token;
@@ -44,11 +42,11 @@ class WelcomeCustomerEmailNotification extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                    ->greeting('Hello, '.$this->user->firstName)
-                    ->line('Welcome to VMS!')
-                    ->line('Your temporary password is '. $this->temporaryPassword)
-                    ->line('Please set your password via the link below.')
-                    ->action('Set Password', url('/customer/set-password/' . $this->token ));
+            ->greeting('Hello, '.$this->user->firstName)
+            ->line('Welcome to VMS!')
+            ->line('Your temporary password is '.$this->temporaryPassword)
+            ->line('Please set your password via the link below.')
+            ->action('Set Password', url('/customer/set-password/'.$this->token));
     }
 
     /**

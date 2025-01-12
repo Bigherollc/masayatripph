@@ -16,8 +16,7 @@ class TransactionActionHistoryController extends Controller
                 $actionHistories->where('userId', $request->input('userId'));
             }
 
-            if($request->input('search') == 1)
-            {
+            if ($request->input('search') == 1) {
                 $actionHistories->where('created_at', '>=', date('Y-m-d', strtotime($request->input('startDate'))))->where('created_at', '<=', date('Y-m-d', strtotime($request->input('endDate'))));
             }
 
@@ -35,8 +34,7 @@ class TransactionActionHistoryController extends Controller
     //         $startDate = date('Y-m-d', strtotime($request->get('startDate')));
     //         $endDate = date('Y-m-d', strtotime($request->get('endDate')));
 
-    //         $actionHistories = 
+    //         $actionHistories =
     //     }
     // }
 }
-

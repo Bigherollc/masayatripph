@@ -10,12 +10,13 @@ class RatePlan extends Model
     use HasFactory;
 
     protected $table = 'ratePlans';
+
     protected $fillable = [
         'hotelId',
         'planName',
         'validFrom',
         'validUntil',
-        'status'
+        'status',
     ];
 
     public function inclusion()

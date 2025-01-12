@@ -2,19 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Permission;
-use App\Models\UserPermission;
 use App\Http\Requests\UserPermissionRequest;
 use App\Models\ActionHistory;
+use App\Models\UserPermission;
 use App\Models\UserType;
-use App\Notifications\WelcomeEmailNotification;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
-
 
 class UserPermissionController extends Controller
 {
@@ -24,9 +16,8 @@ class UserPermissionController extends Controller
             // $userPermissions = UserPermission::get();
             $userPermissions = UserPermission::with('userType')->get();
 
-            return response()->json(['message' => 'Fetched All User Permission.', 'userPermissions' => $userPermissions],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Fetched All User Permission.', 'userPermissions' => $userPermissions], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -35,7 +26,7 @@ class UserPermissionController extends Controller
     {
         try {
             $checker = UserPermission::where('userTypeId', $request->userTypeId)->first();
-            if($checker){
+            if ($checker) {
                 return response()->json(['message' => 'Error', 'errors' => [['User Type has already been taken.']]]);
             }
 
@@ -76,15 +67,15 @@ class UserPermissionController extends Controller
             ]);
 
             $userType = UserType::find($request->input('userTypeId'));
-            
+
             $userPermissions->save();
-    
+
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add User Permission",
-                'description' => "Added " . $userType->type . "  in User Permission",
+                'userId' => auth()->id(),
+                'action' => 'Add User Permission',
+                'description' => 'Added '.$userType->type.'  in User Permission',
             ]);
-            
+
             return response()->json(['message' => 'User Permission Created!'], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -95,16 +86,16 @@ class UserPermissionController extends Controller
     {
         try {
             $userPermissions = UserPermission::find($id);
-            
-            if (!$userPermissions) {
+
+            if (! $userPermissions) {
                 return response()->json(['message' => 'Error', 'errors' => [['User Permission not found']]], 404);
-            } else if($userPermissions->userTypeId != $request->input('userTypeId')) {
+            } elseif ($userPermissions->userTypeId != $request->input('userTypeId')) {
                 $checker = UserPermission::where('userTypeId', $request->userTypeId)->first();
-                if($checker){
+                if ($checker) {
                     return response()->json(['message' => 'Error', 'errors' => [['User Type has already been taken.']]]);
                 }
             }
-             // Update fields
+            // Update fields
             $userPermissions->userTypeId = $request->input('userTypeId');
             $userPermissions->userCreate = $request->input('userCreate', false);
             $userPermissions->userRead = $request->input('userRead', false);
@@ -138,15 +129,15 @@ class UserPermissionController extends Controller
             $userPermissions->voucherRead = $request->input('voucherRead', false);
             $userPermissions->voucherUpdate = $request->input('voucherUpdate', false);
             $userPermissions->voucherDelete = $request->input('voucherDelete', false);
-            
+
             $userType = UserType::find($request->input('userTypeId'));
 
             $userPermissions->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Update User Permission",
-                'description' => "Updated " . $userType->type . "  in User Permission",
+                'userId' => auth()->id(),
+                'action' => 'Update User Permission',
+                'description' => 'Updated '.$userType->type.'  in User Permission',
             ]);
 
             return response()->json(['message' => 'User Permission Updated!'], 200);
@@ -155,23 +146,22 @@ class UserPermissionController extends Controller
         }
     }
 
-    public function deleteUserPermission(Request $request,$id)
+    public function deleteUserPermission(Request $request, $id)
     {
         try {
             $userPermissions = UserPermission::find($id);
             $userType = UserType::find($userPermissions->userTypeId);
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Deleted User Permission",
-                'description' => "Deleted " . $userType->type . "  in User Permission",
+                'userId' => auth()->id(),
+                'action' => 'Deleted User Permission',
+                'description' => 'Deleted '.$userType->type.'  in User Permission',
             ]);
 
             $userPermissions->delete();
 
-            return response()->json(['message' => 'User Permission Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'User Permission Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -180,9 +170,9 @@ class UserPermissionController extends Controller
     {
         try {
             $userPermissions = UserPermission::where('userTypeId', $id)->first();
+
             return $userPermissions;
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

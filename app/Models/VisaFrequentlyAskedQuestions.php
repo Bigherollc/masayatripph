@@ -10,9 +10,10 @@ class VisaFrequentlyAskedQuestions extends Model
     use HasFactory;
 
     protected $table = 'visaFrequentlyAskedQuestions';
+
     protected $fillable = [
         'question',
         'answer',
-        'status'
+        'status',
     ];
 }

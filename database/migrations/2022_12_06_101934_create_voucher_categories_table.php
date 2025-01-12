@@ -15,7 +15,7 @@ class CreateVoucherCategoriesTable extends Migration
     {
         Schema::create('voucherCategories', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('hotelId')->constrained('hotels'); 
+            $table->foreignId('hotelId')->constrained('hotels');
             $table->string('category');
             $table->string('description');
             $table->boolean('status');

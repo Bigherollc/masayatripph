@@ -8,20 +8,24 @@ use Illuminate\Database\Eloquent\Model;
 class VoucherClaimStatus extends Model
 {
     use HasFactory;
+
     protected $table = 'voucherClaimStatus';
+
     protected $fillable = [
-        'claimStatus'
+        'claimStatus',
     ];
 
     public static function getPurchaseStatusId()
     {
         $claimStatus = VoucherClaimStatus::where('claimStatus', 'Purchased')->first();
+
         return $claimStatus->id;
     }
 
     public static function getClaimedStatusId()
     {
         $claimStatus = VoucherClaimStatus::where('claimStatus', 'Claimed')->first();
+
         return $claimStatus->id;
     }
 }

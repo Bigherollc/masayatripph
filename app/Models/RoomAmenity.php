@@ -10,10 +10,11 @@ class RoomAmenity extends Model
     use HasFactory;
 
     protected $table = 'roomAmenities';
+
     protected $fillable = [
         'roomTypeId',
         'amenityId',
-        'isHighlight'
+        'isHighlight',
     ];
 
     public function roomType()

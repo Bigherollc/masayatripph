@@ -25,7 +25,7 @@ class Transaction extends Model
         'specialRequest',
         'accumulatedMasayaPoints',
         'reasonForCancellation',
-        'hasReview'
+        'hasReview',
     ];
 
     public function user()
@@ -47,5 +47,4 @@ class Transaction extends Model
     {
         return $this->hasMany(GuestInformation::class, 'transactionId', 'id');
     }
-    
 }

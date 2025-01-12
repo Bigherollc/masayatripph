@@ -16,7 +16,7 @@ class CreateRoomImagesTable extends Migration
         Schema::create('roomImages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('roomTypeId')->references('id')->on('roomTypes');
-            $table->string('imagePath');  
+            $table->string('imagePath');
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
@@ -29,6 +29,6 @@ class CreateRoomImagesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('roomImages');  
+        Schema::dropIfExists('roomImages');
     }
 }

@@ -21,7 +21,8 @@ class MerchantPolicy extends Model
         'policy',
     ];
 
-    public function merchant() {
+    public function merchant()
+    {
         return $this->belongsTo(Merchant::class, 'merchantId', 'id');
     }
 }

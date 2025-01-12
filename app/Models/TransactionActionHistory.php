@@ -10,11 +10,12 @@ class TransactionActionHistory extends Model
     use HasFactory;
 
     protected $table = 'transactionActionHistories';
+
     protected $fillable = [
         'transactionId',
         'userId',
         'action',
-        'description'
+        'description',
     ];
 
     public function user()

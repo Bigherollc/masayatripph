@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class RoomPhoto extends Model
 {
     use HasFactory;
+
     protected $table = 'roomPhotos';
+
     protected $fillable = [
         'roomId',
         'photo',
-        'status'
+        'status',
     ];
 
     public function room()

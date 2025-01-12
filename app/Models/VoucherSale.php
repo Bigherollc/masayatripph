@@ -20,30 +20,30 @@ class VoucherSale extends Model
         'hotelId',
         'purchaseDate',
         'claimStatusId',
-        'claimedAt'
+        'claimedAt',
     ];
 
-    public function user() 
+    public function user()
     {
         return $this->belongsTo(User::class, 'userId', 'id');
     }
 
-    public function hotel() 
+    public function hotel()
     {
         return $this->belongsTo(Hotel::class, 'hotelId', 'id');
     }
 
-    public function customer() 
+    public function customer()
     {
         return $this->belongsTo(Customer::class, 'customerId', 'id');
     }
 
-    public function voucher() 
+    public function voucher()
     {
         return $this->belongsTo(Voucher::class, 'voucherId', 'id');
     }
 
-    public function invoice() 
+    public function invoice()
     {
         return $this->belongsTo(Invoice::class, 'invoiceId', 'id');
     }

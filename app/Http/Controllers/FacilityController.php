@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\FacilityRequest;
 use App\Models\Facility;
 use App\Models\HotelFacility;
-use Illuminate\Http\Request;
 
 class FacilityController extends Controller
 {
@@ -14,9 +13,8 @@ class FacilityController extends Controller
         try {
             $facilities = Facility::with('category')->get();
 
-            return response()->json(['message' => 'success', 'facilities' => $facilities],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'facilities' => $facilities], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -28,12 +26,11 @@ class FacilityController extends Controller
                 'categoryId' => $request->input('categoryId'),
                 'facility' => $request->input('facility'),
             ]);
-            
+
             $facility->save();
 
-            return response()->json(['message' => 'Facility Created!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Facility Created!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -43,9 +40,8 @@ class FacilityController extends Controller
         try {
             $facility = Facility::find($id);
 
-            return response()->json(['message' => 'success', 'facility' => $facility],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'facility' => $facility], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -58,9 +54,8 @@ class FacilityController extends Controller
             $facility->facility = $request->input('facility');
             $facility->save();
 
-            return response()->json(['message' => 'Facility Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Facility Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -70,15 +65,14 @@ class FacilityController extends Controller
         try {
             $facility = Facility::find($id);
             $hotelFacility = HotelFacility::where('facilityId', $id)->first();
-            if($hotelFacility)
-            {   
+            if ($hotelFacility) {
                 $hotelFacility->delete();
             }
 
             $facility->delete();
-            return response()->json(['message' => 'Facility Deleted!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Facility Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

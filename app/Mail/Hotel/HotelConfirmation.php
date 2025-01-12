@@ -3,14 +3,15 @@
 namespace App\Mail\Hotel;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class HotelConfirmation extends Mailable
 {
     use Queueable, SerializesModels;
+
     public $details;
+
     /**
      * Create a new message instance.
      *
@@ -18,7 +19,7 @@ class HotelConfirmation extends Mailable
      */
     public function __construct($details)
     {
-         $this->details = $details;
+        $this->details = $details;
     }
 
     /**
@@ -29,6 +30,6 @@ class HotelConfirmation extends Mailable
     public function build()
     {
         return $this->subject($this->details['subject'])
-                            ->view('email.hotel.confirm');
+            ->view('email.hotel.confirm');
     }
 }

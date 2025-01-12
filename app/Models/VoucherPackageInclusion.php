@@ -17,11 +17,13 @@ class VoucherPackageInclusion extends Model
         'isHighLight',
     ];
 
-    public function voucherInclusion() {
+    public function voucherInclusion()
+    {
         return $this->belongsTo(VoucherInclusion::class, 'voucherInclusionId', 'id');
     }
 
-    public function voucher() {
+    public function voucher()
+    {
         return $this->belongsTo(Voucher::class, 'voucherId', 'id');
     }
 }

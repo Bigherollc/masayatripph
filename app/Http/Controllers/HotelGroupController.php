@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\HotelGroupRequest;
 use App\Models\HotelGroup;
-use Illuminate\Http\Request;
 
 class HotelGroupController extends Controller
 {
@@ -13,9 +12,8 @@ class HotelGroupController extends Controller
         try {
             $hotelGroups = HotelGroup::get();
 
-            return response()->json(['message' => 'success', 'hotelGroups' => $hotelGroups],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotelGroups' => $hotelGroups], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -28,9 +26,8 @@ class HotelGroupController extends Controller
             ]);
             $hotelGroup->save();
 
-            return response()->json(['message' => 'Hotel Group Created!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Group Created!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -40,9 +37,8 @@ class HotelGroupController extends Controller
         try {
             $hotelGroup = HotelGroup::find($id);
 
-            return response()->json(['message' => 'success', 'hotelGroup' => $hotelGroup],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotelGroup' => $hotelGroup], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -54,9 +50,8 @@ class HotelGroupController extends Controller
             $hotelGroup->hotelGroup = $request->input('hotelGroup');
             $hotelGroup->save();
 
-            return response()->json(['message' => 'Hotel Group Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Hotel Group Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -65,17 +60,14 @@ class HotelGroupController extends Controller
     {
         try {
             $hotelGroup = HotelGroup::with('hotel')->where('id', $id)->first();
-            if(count($hotelGroup['hotel']) > 0)
-            {
-                return response()->json(['message' => 'Hotel Group could not be deleted!'],200);
-            }
-            else
-            {
+            if (count($hotelGroup['hotel']) > 0) {
+                return response()->json(['message' => 'Hotel Group could not be deleted!'], 200);
+            } else {
                 $hotelGroup->delete();
-                return response()->json(['message' => 'Hotel Group Deleted!'],200);
+
+                return response()->json(['message' => 'Hotel Group Deleted!'], 200);
             }
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

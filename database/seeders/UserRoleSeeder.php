@@ -18,7 +18,7 @@ class UserRoleSeeder extends Seeder
             [
                 'userId' => 1,
                 'roleId' => 1,
-            ]
+            ],
         ];
         DB::table('userRoles')->insert($array);
     }

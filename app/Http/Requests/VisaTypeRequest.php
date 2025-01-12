@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class VisaTypeRequest extends FormRequest
@@ -28,7 +28,7 @@ class VisaTypeRequest extends FormRequest
         return [
             'visaType' => 'required|string|unique:visaTypes,visaType,'.$this->id,
             'description' => 'required|string',
-            'imagePath' => 'required|string'
+            'imagePath' => 'required|string',
         ];
     }
 
@@ -39,8 +39,8 @@ class VisaTypeRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

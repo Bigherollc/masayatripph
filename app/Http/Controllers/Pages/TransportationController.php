@@ -15,38 +15,38 @@ class TransportationController extends Controller
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/transportation',[
+            $response = $client->request('GET', config('app.url').'/api/transportation', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transportations = json_decode($response->getBody()->getContents(),true);
+            $transportations = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/country',[
+            $response = $client->request('GET', config('app.url').'/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
+            $countries = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/transportation/obsolete',[
+            $response = $client->request('GET', config('app.url').'/api/transportation/obsolete', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $obsoleteTransportations = json_decode($response->getBody()->getContents(),true);
+            $obsoleteTransportations = json_decode($response->getBody()->getContents(), true);
 
             return view('transportation.index', [
                 'pageType' => 'withHeader',
                 'transportations' => $transportations['transportations'],
                 'countries' => $countries,
-                'obsoleteTransportations' => $obsoleteTransportations['transportations']
+                'obsoleteTransportations' => $obsoleteTransportations['transportations'],
             ]);
 
         } catch (ClientException $e) {
@@ -57,48 +57,48 @@ class TransportationController extends Controller
     public function create()
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/country',[
+            $response = $client->request('GET', config('app.url').'/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
+            $countries = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/transportation/category/active',[
+            $response = $client->request('GET', config('app.url').'/api/transportation/category/active', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $categories = json_decode($response->getBody()->getContents(),true);
+            $categories = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/transportation/merchant',[
+            $response = $client->request('GET', config('app.url').'/api/transportation/merchant', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $merchants = json_decode($response->getBody()->getContents(),true);
+            $merchants = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/transportation',[
+            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/transportation', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $voucherInclusions = json_decode($response->getBody()->getContents(),true);
+            $voucherInclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/voucherExclusion/transportation',[
+            $response = $client->request('GET', config('app.url').'/api/voucherExclusion/transportation', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $voucherExclusions = json_decode($response->getBody()->getContents(),true);
+            $voucherExclusions = json_decode($response->getBody()->getContents(), true);
 
             return view('transportation.create', [
                 'pageType' => 'withHeader',
@@ -107,7 +107,7 @@ class TransportationController extends Controller
                 'merchants' => $merchants['merchants'],
                 'voucherInclusions' => $voucherInclusions['voucherInclusions'],
                 'voucherExclusions' => $voucherExclusions['voucherExclusions'],
-                'voucherCategoryId' => $voucherInclusions['voucherCategoryId']
+                'voucherCategoryId' => $voucherInclusions['voucherCategoryId'],
             ]);
 
         } catch (ClientException $e) {
@@ -118,67 +118,67 @@ class TransportationController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/transportation/' . $id,[
+            $response = $client->request('GET', config('app.url').'/api/transportation/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transportation = json_decode($response->getBody()->getContents(),true);
+            $transportation = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/country',[
+            $response = $client->request('GET', config('app.url').'/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $countries = json_decode($response->getBody()->getContents(),true);
+            $countries = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/transportation/merchant',[
+            $response = $client->request('GET', config('app.url').'/api/transportation/merchant', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $merchants = json_decode($response->getBody()->getContents(),true);
+            $merchants = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/transportation/category/active',[
+            $response = $client->request('GET', config('app.url').'/api/transportation/category/active', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $categories = json_decode($response->getBody()->getContents(),true);
-            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/transportation',[
+            $categories = json_decode($response->getBody()->getContents(), true);
+            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/transportation', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $voucherInclusions = json_decode($response->getBody()->getContents(),true);
-            for($x=0; $x<count($voucherInclusions['voucherInclusions']); $x++){
+            $voucherInclusions = json_decode($response->getBody()->getContents(), true);
+            for ($x = 0; $x < count($voucherInclusions['voucherInclusions']); $x++) {
                 $voucherInclusions['voucherInclusions'][$x]['isSelected'] = 0;
-                foreach($transportation['transportation']['voucher']['package_inclusion'] as $inclusion){
-                    if($inclusion['voucherInclusionId'] == $voucherInclusions['voucherInclusions'][$x]['id']){
+                foreach ($transportation['transportation']['voucher']['package_inclusion'] as $inclusion) {
+                    if ($inclusion['voucherInclusionId'] == $voucherInclusions['voucherInclusions'][$x]['id']) {
                         $voucherInclusions['voucherInclusions'][$x]['isSelected'] = 1;
                     }
                 }
             }
-            $response = $client->request('GET', config('app.url').'/api/voucherExclusion/transportation',[
+            $response = $client->request('GET', config('app.url').'/api/voucherExclusion/transportation', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $voucherExclusions = json_decode($response->getBody()->getContents(),true);
+            $voucherExclusions = json_decode($response->getBody()->getContents(), true);
 
-            for($x=0; $x<count($voucherExclusions['voucherExclusions']); $x++){
+            for ($x = 0; $x < count($voucherExclusions['voucherExclusions']); $x++) {
                 $voucherExclusions['voucherExclusions'][$x]['isSelected'] = 0;
-                foreach($transportation['transportation']['voucher']['package_exclusion'] as $exclusion){
-                    if($exclusion['voucherExclusionId'] == $voucherExclusions['voucherExclusions'][$x]['id']){
+                foreach ($transportation['transportation']['voucher']['package_exclusion'] as $exclusion) {
+                    if ($exclusion['voucherExclusionId'] == $voucherExclusions['voucherExclusions'][$x]['id']) {
                         $voucherExclusions['voucherExclusions'][$x]['isSelected'] = 1;
                     }
                 }
@@ -192,7 +192,7 @@ class TransportationController extends Controller
                 'merchants' => $merchants['merchants'],
                 'voucherInclusions' => $voucherInclusions['voucherInclusions'],
                 'voucherExclusions' => $voucherExclusions['voucherExclusions'],
-                'voucherCategoryId' => $voucherInclusions['voucherCategoryId']
+                'voucherCategoryId' => $voucherInclusions['voucherCategoryId'],
             ]);
 
         } catch (ClientException $e) {
@@ -204,17 +204,16 @@ class TransportationController extends Controller
     {
         // return $request->all();
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            if($request->hasFile('image'))
-            {
+            if ($request->hasFile('image')) {
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,jpg,png|max:2048',
                 ]);
-                if($validator->fails())
-                {
+                if ($validator->fails()) {
                     $response = ['errors' => $validator->messages(), 'message' => 'Error'];
+
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
                         'response' => $response,
                         'pageType' => 'withHeader',
@@ -223,25 +222,23 @@ class TransportationController extends Controller
                 $images = $request->file('image');
                 $imagePath = [];
                 $ctr = 0;
-                foreach($images as $image)
-                {
+                foreach ($images as $image) {
                     $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
                     $ctr++;
                 }
-            }
-            else
-            {
+            } else {
                 $response = ['errors' => ['image' => ['Voucher Image is required']], 'message' => 'Error'];
+
                 return redirect()->back()->withInput()->with([
                     'response' => $response,
                     'pageType' => 'withHeader',
                 ]);
             }
 
-            $response = $client->request('POST', config('app.url').'/api/transportation',[
+            $response = $client->request('POST', config('app.url').'/api/transportation', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'voucherName' => $request->input('voucherName'),
@@ -268,9 +265,10 @@ class TransportationController extends Controller
                     'inclusions' => $request->input('inclusions'),
                     'exclusions' => $request->input('exclusions'),
                     'primaryImageIndex' => $request->input('primaryImage'),
-                ]
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -285,18 +283,17 @@ class TransportationController extends Controller
     {
         try {
 
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $imagePath = [];
-            if($request->hasFile('image'))
-            {
+            if ($request->hasFile('image')) {
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,jpg,png|max:2048',
                 ]);
-                if($validator->fails())
-                {
+                if ($validator->fails()) {
                     $response = ['errors' => $validator->messages(), 'message' => 'Error'];
+
                     return redirect()->back()->withInput()->withErrors($response['errors'])->with([
                         'response' => $response,
                         'pageType' => 'withHeader',
@@ -304,16 +301,15 @@ class TransportationController extends Controller
                 }
                 $images = $request->file('image');
                 $ctr = 0;
-                foreach($images as $image)
-                {
+                foreach ($images as $image) {
                     $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
                     $ctr++;
                 }
             }
-            $response = $client->request('PUT', config('app.url').'/api/transportation/' . $id,[
+            $response = $client->request('PUT', config('app.url').'/api/transportation/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'voucherName' => $request->input('voucherName'),
@@ -341,9 +337,10 @@ class TransportationController extends Controller
                     'inclusions' => $request->input('inclusions'),
                     'exclusions' => $request->input('exclusions'),
                     'primaryImageIndex' => $request->input('primaryImage'),
-                ]
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
@@ -357,16 +354,17 @@ class TransportationController extends Controller
     public function activateDeactivateVoucher($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', config('app.url').'/api/voucher/activateDeactivateVoucher/' . $id,[
+            $response = $client->request('PUT', config('app.url').'/api/voucher/activateDeactivateVoucher/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
+                    'Authorization' => 'Bearer '.$token,
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',

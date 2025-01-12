@@ -19,6 +19,7 @@ class UserType extends Model
     {
         return $this->hasMany(User::class, 'userTypeId', 'id');
     }
+
     public function userPermission()
     {
         return $this->hasMany(UserPermission::class, 'userTypeId', 'id');
@@ -27,13 +28,14 @@ class UserType extends Model
     public static function superAdmin()
     {
         $userType = UserType::where('type', 'Masaya Admin')->first();
+
         return $userType->id;
     }
 
     public static function customer()
     {
         $userType = UserType::where('type', 'Customer')->first();
+
         return $userType->id;
     }
-
 }

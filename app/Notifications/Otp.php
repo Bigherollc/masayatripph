@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -12,6 +11,7 @@ class Otp extends Notification
     use Queueable;
 
     private $otp;
+
     private $emailBody;
 
     /**
@@ -45,10 +45,10 @@ class Otp extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                ->subject($this->emailBody['subject'])
-                ->line($this->emailBody['body'])
-                ->line($this->otp)
-                ->line('If you did not initiate this action or need further assistance, please contact our support team immediately.');  
+            ->subject($this->emailBody['subject'])
+            ->line($this->emailBody['body'])
+            ->line($this->otp)
+            ->line('If you did not initiate this action or need further assistance, please contact our support team immediately.');
     }
 
     /**

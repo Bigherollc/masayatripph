@@ -8,10 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class RatePlanInclusion extends Model
 {
     use HasFactory;
+
     protected $table = 'ratePlanInclusions';
+
     protected $fillable = [
         'ratePlanId',
-        'amenityId'
+        'amenityId',
     ];
 
     public function ratePlan()

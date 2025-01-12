@@ -1,37 +1,38 @@
 <?php
 
 namespace App\Http\Controllers\Pages;
+
 use App\Http\Controllers\Controller;
+use App\Models\UserType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\UserType;
 
 class UserPermissionController extends Controller
 {
-    public function index() 
+    public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/userPermission/all',[
+            $response = $client->request('GET', env('API_URL').'/userPermission/all', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);        
-            $userPermissions = json_decode($response->getBody()->getContents(),true);  
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $userPermissions = json_decode($response->getBody()->getContents(), true);
             // dd($userPermissions);
-            
+
             $userTypes = UserType::all();
-        
+
             return view('userPermission.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'userPermissions' => $userPermissions,
                 'userTypes' => $userTypes,
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
 
@@ -40,15 +41,15 @@ class UserPermissionController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
-    
-            $response = $client->request('POST', env('API_URL') . '/userPermission/store', [
+
+            $response = $client->request('POST', env('API_URL').'/userPermission/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'userTypeId' => $request->input('userTypeId'),
                     'userCreate' => $request->has('userCreate') ? 1 : 0,
@@ -83,31 +84,31 @@ class UserPermissionController extends Controller
                     'voucherRead' => $request->has('voucherRead') ? 1 : 0,
                     'voucherUpdate' => $request->has('voucherUpdate') ? 1 : 0,
                     'voucherDelete' => $request->has('voucherDelete') ? 1 : 0,
-                ]
+                ],
             ]);
-    
+
             $response = json_decode($response->getBody()->getContents(), true);
-    
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
-                'pageType' => 'withHeader', 
+                'response' => $response,
+                'pageType' => 'withHeader',
             ]);
-    
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-    
-            $response = $client->request('PUT', env('API_URL') . '/userPermission/update/' . $id, [
+
+            $response = $client->request('PUT', env('API_URL').'/userPermission/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'id' => $request->input('id'),
@@ -146,64 +147,62 @@ class UserPermissionController extends Controller
                     'voucherDelete' => $request->has('voucherDelete') ? 1 : 0,
                 ],
             ]);
-    
+
             $response = json_decode($response->getBody()->getContents(), true);
-    
+
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-    
+
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
-    
 
     public function delete(Request $request, $id)
     {
         try {
-             
-            $client = new \GuzzleHttp\Client();
+
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
-        
-                $response = $client->request('DELETE', env('API_URL') . '/userPermission/delete/' . $request->id,[
-                    'headers' => [
-                        'Accept' => 'application/json',
-                        'Authorization' => 'Bearer ' . $token,
-                    ], 
-                ]);              
-                $response = json_decode($response->getBody()->getContents(),true);
-    
 
-            return redirect()->back()->with([
-                'response' => $response, 
-                'pageType' => 'withHeader', 
-            ]);
- 
-         } catch (ClientException $e) { 
-             throw new \Exception($e->getMessage()); 
-         }
-    }
-
-    public function show($id) 
-    {
-        try {
-            $client = new \GuzzleHttp\Client();
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', env('API_URL') . '/userPermission/'.$id,[
+            $response = $client->request('DELETE', env('API_URL').'/userPermission/delete/'.$request->id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);        
-            $userPermissions = json_decode($response->getBody()->getContents(),true);
-            
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
+
+            return redirect()->back()->with([
+                'response' => $response,
+                'pageType' => 'withHeader',
+            ]);
+
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function show($id)
+    {
+        try {
+            $client = new \GuzzleHttp\Client;
+            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+
+            $response = $client->request('GET', env('API_URL').'/userPermission/'.$id, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $userPermissions = json_decode($response->getBody()->getContents(), true);
+
             return $userPermissions;
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
 

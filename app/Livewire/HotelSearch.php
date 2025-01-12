@@ -2,31 +2,34 @@
 
 namespace App\Livewire;
 
-use App\Models\Amenity;
-use App\Models\Facility;
 use App\Models\FacilityCategory;
 use App\Models\Hotel;
 use App\Models\HotelPropertyType;
-use Livewire\WithPagination;
 use Livewire\Component;
-use Illuminate\Support\Facades\Cache;
+use Livewire\WithPagination;
 
 class HotelSearch extends Component
 {
     use WithPagination;
 
     public $search_destination = null;
+
     public $dateRange = null;
+
     public $minPrice = 0;
+
     public $maxPrice = 15000;
+
     public $rating = [];
+
     public $search_facility = [];
+
     public $propertyType = [];
 
-    protected $queryString = ['propertyType', 'minPrice', 'maxPrice','rating'];
+    protected $queryString = ['propertyType', 'minPrice', 'maxPrice', 'rating'];
 
     // Reset pagination when a filter is updated
-    public function updating($name,$value)
+    public function updating($name, $value)
     {
         if (in_array($name, ['minPrice', 'maxPrice']) || (strpos($name, 'propertyType.') === 0) || (strpos($name, 'rating.') === 0)) {
             $this->resetPage();
@@ -55,9 +58,9 @@ class HotelSearch extends Component
             ->whereHas('room.ratePlan')
             ->when($this->search_destination, function ($query) {
                 $query->where(function ($query) {
-                    $query->orWhere('hotelName', 'LIKE', '%' . $this->search_destination . '%')
-                        ->orWhere('city', 'LIKE', '%' . $this->search_destination . '%')
-                        ->orWhere('country', 'LIKE', '%' . $this->search_destination . '%');
+                    $query->orWhere('hotelName', 'LIKE', '%'.$this->search_destination.'%')
+                        ->orWhere('city', 'LIKE', '%'.$this->search_destination.'%')
+                        ->orWhere('country', 'LIKE', '%'.$this->search_destination.'%');
                 });
             })
             ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
@@ -80,14 +83,14 @@ class HotelSearch extends Component
 
         $propertyTypes = HotelPropertyType::withCount('hotel')->get();
         $facilities = FacilityCategory::with(['facility'])->get();
-        
+
         return view('livewire.hotel-search', [
             'hotels' => $hotels,
             'facilities' => $facilities,
             'propertyTypes' => $propertyTypes,
         ]);
     }
-    
+
     public function searchHotel()
     {
         // Handle search logic

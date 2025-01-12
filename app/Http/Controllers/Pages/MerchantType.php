@@ -8,8 +8,6 @@ use Illuminate\Http\Request;
 
 class MerchantType extends Controller
 {
-   
-
     // public function index(){
     //     $merchantTypes = MerchantTypeModel::all();
 
@@ -18,7 +16,7 @@ class MerchantType extends Controller
     //         'merchantTypes' => $merchantTypes,
     //     ]);
     // }
-    
+
     // public function updateStatus(Request $request){
     //     $merchantType = MerchantTypeModel::find($request->id);
 

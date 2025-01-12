@@ -2,31 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\UserType;
-use App\Models\SetPassword;
 use App\Http\Requests\UserTypeRequest;
 use App\Models\ActionHistory;
-use App\Notifications\WelcomeEmailNotification;
+use App\Models\UserType;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
-
-use Carbon\Carbon;
 
 class UserTypeController extends Controller
 {
-    
     public function fetchAllUserTypes()
     {
         try {
             $userTypes = UserType::get();
 
-            return response()->json(['message' => 'Fetched All User Types.', 'userTypes' => $userTypes],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Fetched All User Types.', 'userTypes' => $userTypes], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -37,18 +26,17 @@ class UserTypeController extends Controller
             $userType = new UserType([
                 'type' => $request->input('type'),
             ]);
-            
+
             $userType->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add User Type",
-                'description' => "Added " . $request->input('type') . "  in User Types",
+                'userId' => auth()->id(),
+                'action' => 'Add User Type',
+                'description' => 'Added '.$request->input('type').'  in User Types',
             ]);
 
-            return response()->json(['message' => 'User Type Created!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'User Type Created!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -61,34 +49,32 @@ class UserTypeController extends Controller
             $userType->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Update User Type",
-                'description' => "Updated " . $request->input('type') . "  in User Types",
+                'userId' => auth()->id(),
+                'action' => 'Update User Type',
+                'description' => 'Updated '.$request->input('type').'  in User Types',
             ]);
 
-            return response()->json(['message' => 'User Type Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'User Type Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function deleteUserType(Request $request,$id)
+    public function deleteUserType(Request $request, $id)
     {
         try {
             $userType = UserType::find($id);
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Add User Type",
-                'description' => "Added " . $userType->type . "  in User Types",
+                'userId' => auth()->id(),
+                'action' => 'Add User Type',
+                'description' => 'Added '.$userType->type.'  in User Types',
             ]);
 
             $userType->delete();
 
-            return response()->json(['message' => 'User Type Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'User Type Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -99,9 +85,9 @@ class UserTypeController extends Controller
             $superAdmin = UserType::superAdmin();
             $customer = UserType::customer();
             $userTypes = UserType::where('id', '!=', $superAdmin)->where('id', '!=', $customer)->with('userPermission')->get();
-            return response()->json(['userTypes' => $userTypes],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['userTypes' => $userTypes], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

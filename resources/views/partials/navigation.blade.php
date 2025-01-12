@@ -14,19 +14,19 @@
             </span>
         </a>
         @endif
-        
-        <nav class="nav"> 
+
+        <nav class="nav">
 
             <a href="#dashboard" class="nav-link " data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Dashboard">
                 <i data-feather="monitor" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end dashboard-->    
-            
+            </a><!--end dashboard-->
+
             @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelRead == 1)
             <a href="#hotel" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Hotel Management">
                 <i data-feather="layers" class="align-self-center menu-icon icon-dual"></i>
             </a><!--end hotels-->
             @endif
-            
+
             @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->travelRead == 1)
             <a href="#travel" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Tours">
                 <i data-feather="map" class="align-self-center menu-icon icon-dual"></i>
@@ -50,7 +50,7 @@
                 <i data-feather="globe" class="align-self-center menu-icon icon-dual"></i>
             </a><!--end visa-->
             @endif
-            
+
             @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->voucherRead == 1)
             <a href="#voucher" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Voucher Management">
                 <i data-feather="book" class="align-self-center menu-icon icon-dual"></i>
@@ -70,10 +70,15 @@
             @endif
 
             @if (Auth::user()->isSuperAdmin())
+            <a href="#membership" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Membership">
+                <i data-feather="credit-card" class="align-self-center menu-icon icon-dual"></i>
+            </a><!--end voucher-->
+            @endif
+            @if (Auth::user()->isSuperAdmin())
             <a href="#settings" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Settings">
                 <i data-feather="settings" class="align-self-center menu-icon icon-dual"></i>
             </a><!--end voucher-->
-            @endif 
+            @endif
         </nav><!--end nav-->
     </div><!--end main-icon-menu-->
 
@@ -86,10 +91,10 @@
             </a>
         </div>
         <!--end logo-->
-        <div class="menu-body slimscroll">                
+        <div class="menu-body slimscroll">
             <div id="dashboard" class="main-icon-menu-pane {{ Request::is('dashboard/*') ? 'active mm-active' : '' }}">
                 <div class="title-box">
-                    <h6 class="menu-title">Dashboard {{  Session::get('dashboardView') }}</h6>       
+                    <h6 class="menu-title">Dashboard {{  Session::get('dashboardView') }}</h6>
                 </div>
                 <ul class="nav">
                     @if (Auth::user()->isSuperAdmin())
@@ -101,13 +106,13 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('dashboard/hotels/*') ? 'active mm-active' : '' }} " href="/dashboard/hotels/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Hotel</a></li>
                     @endif
                 </ul>
-            </div><!-- end Dashboards -->      
-           
+            </div><!-- end Dashboards -->
+
             <div id="users" class="main-icon-menu-pane {{ Request::is('superAdmin/*') || Request::is('hotelAdmin/*') || Request::is('hotelAttendee/*') || Request::is('customers/*') ? 'active mm-active' : '' }}" >
                 <div class="title-box">
-                    <h6 class="menu-title">User Management</h6>       
+                    <h6 class="menu-title">User Management</h6>
                 </div>
-              
+
                 <ul class="nav">
                 @if (Auth::user()->isSuperAdmin())
                 <li class="nav-item"><a class="nav-link {{ Request::is('superAdmin/*') ? 'active mm-active' : '' }}" href="/superAdmin/list/1">Super Admin Users</a></li>
@@ -120,11 +125,11 @@
                 @endif
 
                 </ul>
-            </div><!-- end Dashboards -->   
+            </div><!-- end Dashboards -->
 
             <div id="hotel" class="main-icon-menu-pane {{ Request::is('hotel/*') || Request::is('room/*') || Request::is('myHotel/*') || Request::is('ratePlan/*') || Request::is('hotelUserReview/*') || Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" >
-                <div class="title-box"> 
-                    <h6 class="menu-title">Hotel Management</h6>       
+                <div class="title-box">
+                    <h6 class="menu-title">Hotel Management</h6>
                 </div>
                 <ul class="nav">
                     @if (Auth::user()->isSuperAdmin())
@@ -142,7 +147,7 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
                     @endif
-                    
+
                     @if (!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin())
                     <li class="nav-item"><a class="nav-link {{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
@@ -153,11 +158,11 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel/contract/{{Crypt::encryptString($hotel['id'])}}">Contract</a></li>
                     @endif
                 </ul>
-            </div><!-- end Hotel -->   
+            </div><!-- end Hotel -->
 
             <div id="voucher" class="main-icon-menu-pane {{ Request::is('voucherInclusions/*') || Request::is('voucherCategory/*') || Request::is('merchantType/*') || Request::is('merchant/*') ? 'active mm-active' : '' }}">
                 <div class="title-box">
-                    <h6 class="menu-title">Voucher Management</h6>       
+                    <h6 class="menu-title">Voucher Management</h6>
                 </div>
                 <ul class="nav">
                     {{-- @if (Auth::user()->isSuperAdmin())
@@ -176,11 +181,11 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('merchant/*') ? 'active mm-active' : '' }}" href="/merchant">Mechants</a></li>
                 </ul>
-            </div><!-- end Hotel --> 
-            @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionRead==1)  
+            </div><!-- end Hotel -->
+            @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionRead==1)
             <div id="transactions" class="main-icon-menu-pane {{ Request::is('transaction/*') || Request::is('transactionType/*') ? 'active mm-active' : '' }}" >
                 <div class="title-box">
-                    <h6 class="menu-title">Transactions</h6>       
+                    <h6 class="menu-title">Transactions</h6>
                 </div>
                 <ul class="nav">
                     <li class="nav-item"><a class="nav-link {{ Request::is('transaction/room*') ? 'active mm-active' : '' }}" href="/transaction/room">Hotels</a></li>
@@ -193,10 +198,10 @@
                     @endif
                 </ul>
             </div>
-            @endif      
+            @endif
             <div id="settings" class="main-icon-menu-pane {{ Request::is('voucherClaimStatus/*') || Request::is('generalTermsAndConditions/*') || Request::is('banners/*') || Request::is('facilities/*') || Request::is('amenities/*')   ? 'active mm-active' : '' }}" >
                 <div class="title-box">
-                    <h6 class="menu-title">Settings</h6>       
+                    <h6 class="menu-title">Settings</h6>
                 </div>
                 <ul class="nav">
                     <li class="nav-item"><a class="nav-link {{ Request::is('banners/*') ? 'active mm-active' : '' }}" href="/banners">Banners</a></li>
@@ -211,14 +216,15 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">Payment Gateways</a></li>
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
                     @endif
                 </ul>
             </div><!-- end Dashboards -->
-            
+
             <div id="dining" class="main-icon-menu-pane {{ Request::is('dining/*') ? 'active mm-active' : '' }}">
                 <div class="title-box">
-                    <h6 class="menu-title">Dining</h6>       
+                    <h6 class="menu-title">Dining</h6>
                 </div>
                 <ul class="nav">
                     <li class="nav-item"><a class="nav-link {{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Vouchers</a></li>
@@ -228,7 +234,7 @@
             </div><!-- end Dining -->
             <div id="transportation" class="main-icon-menu-pane {{ Request::is('transportationCategory/*') || Request::is('transportation/*')  ? 'active mm-active' : '' }}">
                 <div class="title-box">
-                    <h6 class="menu-title">Transportation</h6>       
+                    <h6 class="menu-title">Transportation</h6>
                 </div>
                 <ul class="nav">
                     <li class="nav-item"><a class="nav-link {{ Request::is('transportationCategory/*') ? 'active mm-active' : '' }}" href="/transportationCategory">Transportation Category</a></li>
@@ -236,10 +242,21 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('/voucherUserReview/transportation') ? 'active mm-active' : '' }}" href="/voucherUserReview/transportation">Voucher User Reviews</a></li>
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('transportationTransactionDetail/*') ? 'active mm-active' : '' }}" href="/transportationTransactionDetail">Transactions</a></li> --}}
                 </ul>
-            </div><!-- end Dining -->   
+            </div>
+            <div id="membership" class="main-icon-menu-pane {{ Request::is('admin/membership/*')  ? 'active mm-active' : '' }}">
+                <div class="title-box">
+                    <h6 class="menu-title">Membership</h6>
+                </div>
+                <ul class="nav">
+                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/plan') || Request::is('admin/membership/plan/*') ? 'active mm-active' : '' }}" href="/admin/membership/plan">Membership Plans</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/privileges') || Request::is('admin/membership/privileges/*') ? 'active mm-active' : '' }}" href="/admin/membership/privileges">Membership Privileges </a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/users') || Request::is('admin/membership/users/*') ? 'active mm-active' : '' }}" href="/admin/membership/users">Membership Users</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>
+                </ul>
+            </div><!-- end Dining -->
             <div id="visa" class="main-icon-menu-pane {{ Request::is('visaType/*') || Request::is('visaApplicantType/*') || Request::is('visaFAQ/*') ? 'active mm-active' : '' }}">
                 <div class="title-box">
-                    <h6 class="menu-title">Visa</h6>       
+                    <h6 class="menu-title">Visa</h6>
                 </div>
                 <ul class="nav">
                     <li class="nav-item"><a class="nav-link {{ Request::is('visaType/*') ? 'active mm-active' : '' }}" href="/visaType">Visa Type</a></li>
@@ -249,7 +266,7 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('/voucherUserReview/visa') ? 'active mm-active' : '' }}" href="/voucherUserReview/visa">Voucher User Reviews</a></li>
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Transactions</a></li> --}}
                 </ul>
-            </div><!-- end Dining -->   
+            </div><!-- end Dining -->
             <div id="travel" class="main-icon-menu-pane {{ Request::is('travelPackage/*') || Request::is('travelPackageSales/*') ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">Tours</h6>
@@ -274,7 +291,7 @@
                                                 </li>
                                             </ul>
                                         </div>
-                                </li><!--end nav-item--> 
+                                </li><!--end nav-item-->
                                 <li class="nav-item sub-nav">
                                     <a class="nav-link" href="#domesticLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticLandElements">Land</a>
                                         <div class="collapse {{ Request::is('travelPackage/domestic/land/*') ? 'show' : '' }}" id="domesticLandElements" style="">
@@ -312,7 +329,7 @@
                                                 </li>
                                             </ul>
                                         </div>
-                                </li><!--end nav-item--> 
+                                </li><!--end nav-item-->
                                 <li class="nav-item sub-nav">
                                     <a class="nav-link {{ Request::is('travelPackage/international/land/*') ? 'active mm-active' : '' }}" href="#internationalLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalLandElements">Land</a>
                                         <div class="collapse {{ Request::is('travelPackage/international/land/*') ? 'show' : '' }}" id="internationalLandElements" style="">
@@ -356,26 +373,26 @@
                 </ul>
             </div>
 
-            
+
         </div><!--end menu-body-->
     </div><!-- end main-menu-inner-->
 </div>
 <!-- end leftbar-tab-menu-->
 
 <!-- Top Bar Start -->
-<div class="topbar">           
+<div class="topbar">
     <!-- Navbar -->
-    <nav class="navbar-custom">    
-        <ul class="list-unstyled topbar-nav float-right mb-0"> 
+    <nav class="navbar-custom">
+        <ul class="list-unstyled topbar-nav float-right mb-0">
             <li class="dropdown">
                 <a class="nav-link dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
                     aria-haspopup="false" aria-expanded="false">
-                    <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" /> 
+                    <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
                     <span class="ml-1 nav-user-name hidden-sm">{{Auth::user()->firstName}}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
                     <a href="/user/profile" class="dropdown-item" type="submit"><i class="dripicons-user text-muted mr-2"></i> Profile</a>
-                    
+
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button class="dropdown-item" type="submit"><i class="dripicons-exit text-muted mr-2"></i> Logout</button>
@@ -385,14 +402,14 @@
 
         </ul><!--end topbar-nav-->
 
-        <ul class="list-unstyled topbar-nav mb-0">  
+        <ul class="list-unstyled topbar-nav mb-0">
             <li>
                 <a href="/dashboard">
                     <span class="responsive-logo">
                         <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm align-self-center" height="34">
                     </span>
-                </a>                        
-            </li>                      
+                </a>
+            </li>
             <li>
                 <button class="button-menu-mobile nav-link">
                     <i data-feather="menu" class="align-self-center"></i>

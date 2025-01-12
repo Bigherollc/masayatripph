@@ -19,8 +19,8 @@ class CreateVisasTable extends Migration
             $table->foreignId('voucherId')->constrained('vouchers');
             $table->foreignId('merchantId')->constrained('merchants');
             $table->string('country');
-            $table->float('visaFee', 15,2);
-            $table->float('processingFee', 15,2);
+            $table->float('visaFee', 15, 2);
+            $table->float('processingFee', 15, 2);
             $table->timestamps();
         });
     }

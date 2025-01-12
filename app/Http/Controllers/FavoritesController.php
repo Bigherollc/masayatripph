@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Favorite;
 use App\Http\Requests\FavoriteRequest;
+use App\Models\Favorite;
 
 class FavoritesController extends Controller
 {
@@ -14,8 +13,7 @@ class FavoritesController extends Controller
             $favorite = Favorite::with('hotel')->with('customer')->with('voucher')->get();
 
             return response()->json(['message' => 'success', 'favorite' => $favorite], 200);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -26,8 +24,7 @@ class FavoritesController extends Controller
             $favorite = Favorite::with('hotel')->with('customer')->with('voucher.voucherImage')->with('voucher.voucherCategory')->where('customerId', $id)->get();
 
             return response()->json(['message' => 'success', 'favorite' => $favorite], 200);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -36,8 +33,7 @@ class FavoritesController extends Controller
     {
         try {
             $checker = Favorite::where('voucherId', $request->input('voucherId'))->where('hotelId', $request->input('hotelId'))->where('customerId', $request->input('customerId'))->first();
-            if($checker==null)
-            {
+            if ($checker == null) {
                 $favorite = new Favorite([
                     'hotelId' => $request->input('hotelId'),
                     'customerId' => $request->input('customerId'),
@@ -47,13 +43,10 @@ class FavoritesController extends Controller
                 $favorite->save();
 
                 return response()->json(['message' => 'Successfully Added to Favorites!'], 200);
-            }
-            else
-            {
+            } else {
                 return response()->json(['message' => 'Voucher Already Exists!'], 200);
             }
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -69,12 +62,11 @@ class FavoritesController extends Controller
             $favorite->save();
 
             return response()->json(['message' => 'Favorites Updated!'], 200);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-    
+
     public function deleteFavorite($id)
     {
         try {
@@ -83,8 +75,7 @@ class FavoritesController extends Controller
             $favorite->delete();
 
             return response()->json(['message' => 'Favorite Deleted!'], 200);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

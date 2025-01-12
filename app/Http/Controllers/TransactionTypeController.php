@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\TransactionType;
 use App\Http\Requests\TransactionTypeRequest;
+use App\Models\TransactionType;
 
 class TransactionTypeController extends Controller
 {
@@ -13,9 +12,8 @@ class TransactionTypeController extends Controller
         try {
             $transactionTypes = TransactionType::get();
 
-            return response()->json(['message' => 'success', 'transactionTypes' => $transactionTypes],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'transactionTypes' => $transactionTypes], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -28,23 +26,24 @@ class TransactionTypeController extends Controller
             ]);
 
             $transactionType->save();
-            return response()->json(['message' => 'Transaction Type Created!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Transaction Type Created!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
     public function getTransactionType($id)
     {
         try {
             $transactionType = TransactionType::find($id);
 
-            return response()->json(['message' => 'success', 'transactionType' => $transactionType],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'transactionType' => $transactionType], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
     public function updateTransactionType(TransactionTypeRequest $request, $id)
     {
         try {
@@ -52,21 +51,19 @@ class TransactionTypeController extends Controller
             $transactionType->transactionType = $request->input('transactionType');
             $transactionType->save();
 
-            return response()->json(['message' => 'Transaction Type Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Transaction Type Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-    
+
     public function deleteTransactionType($id)
     {
         try {
             TransactionType::find($id)->delete();
 
-            return response()->json(['message' => 'Transaction Type Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Transaction Type Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

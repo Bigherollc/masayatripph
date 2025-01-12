@@ -11,12 +11,13 @@ class CustomAccordion extends Component
      *
      * @return void
      */
-
     public $booking;
+
     public $successBooking;
+
     public $cancelledBooking;
 
-    public function __construct($booking,$successBooking,$cancelledBooking)
+    public function __construct($booking, $successBooking, $cancelledBooking)
     {
         $this->booking = $booking;
         $this->successBooking = $successBooking;

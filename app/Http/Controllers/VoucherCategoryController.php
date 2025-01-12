@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\VoucherCategoryRequest;
 use App\Models\VoucherCategory;
 
@@ -12,9 +11,9 @@ class VoucherCategoryController extends Controller
     {
         try {
             $categories = VoucherCategory::where('hotelId', $id)->get();
-            return response()->json(['message' => 'success', 'voucherCategories' => $categories],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'success', 'voucherCategories' => $categories], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -23,9 +22,9 @@ class VoucherCategoryController extends Controller
     {
         try {
             $categories = VoucherCategory::where('hotelId', $id)->where('status', 1)->get();
-            return response()->json(['message' => 'success', 'categories' => $categories],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'success', 'categories' => $categories], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -40,9 +39,8 @@ class VoucherCategoryController extends Controller
             ]);
             $voucherCategory->save();
 
-            return response()->json(['message' => 'Voucher Category Created!', 'id' => $voucherCategory->id],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Voucher Category Created!', 'id' => $voucherCategory->id], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -51,9 +49,9 @@ class VoucherCategoryController extends Controller
     {
         try {
             $category = VoucherCategory::find($id);
-            return response()->json(['message' => 'success', 'category' => $category],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'success', 'category' => $category], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -66,9 +64,8 @@ class VoucherCategoryController extends Controller
             $voucherCategory->description = $request->input('description');
             $voucherCategory->save();
 
-            return response()->json(['message' => 'Voucher Category Updated!', 'id' => $voucherCategory->id],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Voucher Category Updated!', 'id' => $voucherCategory->id], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -79,9 +76,8 @@ class VoucherCategoryController extends Controller
             $voucherCategory = VoucherCategory::find($id);
             $voucherCategory->delete();
 
-            return response()->json(['message' => 'Voucher Category Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Voucher Category Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -93,9 +89,8 @@ class VoucherCategoryController extends Controller
             $voucherCategory->status = 0;
             $voucherCategory->save();
 
-            return response()->json(['message' => 'Voucher Category Deactivated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Voucher Category Deactivated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -107,9 +102,8 @@ class VoucherCategoryController extends Controller
             $voucherCategory->status = 1;
             $voucherCategory->save();
 
-            return response()->json(['message' => 'Voucher Category Activated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Voucher Category Activated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -118,9 +112,9 @@ class VoucherCategoryController extends Controller
     {
         try {
             $categories = VoucherCategory::all();
-            return response()->json(['message' => 'success', 'voucherCategories' => $categories],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'success', 'voucherCategories' => $categories], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

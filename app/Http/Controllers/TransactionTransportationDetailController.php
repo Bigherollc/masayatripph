@@ -16,17 +16,16 @@ class TransactionTransportationDetailController extends Controller
     {
         try {
             $transactions = TransactionTransportationDetail::select('*')
-                            ->whereHas('transactionDeal')
-                            ->with('transactionDeal.transaction.guestInformation')
-                            ->with('transactionDeal.transaction.transactionStatus')
-                            ->with('transportation.voucher')
-                            ->addSelect(DB::raw('count(transactionDealsId) as count'))
-                            ->groupBy('transactionDealsId')
-                            ->get();
+                ->whereHas('transactionDeal')
+                ->with('transactionDeal.transaction.guestInformation')
+                ->with('transactionDeal.transaction.transactionStatus')
+                ->with('transportation.voucher')
+                ->addSelect(DB::raw('count(transactionDealsId) as count'))
+                ->groupBy('transactionDealsId')
+                ->get();
 
-            return response()->json(['transactions' => $transactions],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['transactions' => $transactions], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -36,9 +35,8 @@ class TransactionTransportationDetailController extends Controller
         try {
             $transaction = Transaction::with('transactionDeal.transactionTransportationDetails.transportation.voucher')->find($id);
 
-            return response()->json(['transaction' => $transaction],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['transaction' => $transaction], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -61,7 +59,7 @@ class TransactionTransportationDetailController extends Controller
                 'transactionTypeId' => $transactionTypeId,
             ]);
             $transactionDeal->save();
-            
+
             $transactionTransportationDetail = new TransactionTransportationDetail([
                 'transactionDealsId' => $transactionDeal->id,
                 'transportationId' => $request->input('category'),
@@ -73,14 +71,14 @@ class TransactionTransportationDetailController extends Controller
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
                 'userId' => auth()->id(),
-                'action' => "Add Transaction Transportation Detail",
-                'description' => "Added " . $transaction->transactionNumber . " in Transaction Transportation Details",
+                'action' => 'Add Transaction Transportation Detail',
+                'description' => 'Added '.$transaction->transactionNumber.' in Transaction Transportation Details',
             ]);
 
             DB::commit();
-            return response()->json(['message' => 'Transportation Transaction Added!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Transportation Transaction Added!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -89,14 +87,14 @@ class TransactionTransportationDetailController extends Controller
     {
         try {
             $currentYear = date('Y');
-            $count =  TransactionTransportationDetail::where('voucherNo', '!=', null)
-                    ->whereDate('created_at', '>=', $currentYear.'-01-01')
-                    ->whereDate('created_at', '<=', ($currentYear).'-12-31')
-                    ->get()->count();
-            $voucherNo = 'TRP-'.$currentYear.'-'.sprintf('%04d', $count+1);
+            $count = TransactionTransportationDetail::where('voucherNo', '!=', null)
+                ->whereDate('created_at', '>=', $currentYear.'-01-01')
+                ->whereDate('created_at', '<=', ($currentYear).'-12-31')
+                ->get()->count();
+            $voucherNo = 'TRP-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+
             return $voucherNo;
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

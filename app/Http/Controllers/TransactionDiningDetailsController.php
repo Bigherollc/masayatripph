@@ -3,14 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TransactionDiningDetailRequest;
-use App\Models\ActionHistory;
 use App\Models\Dining;
 use App\Models\Transaction;
 use App\Models\TransactionActionHistory;
 use App\Models\TransactionDeal;
 use App\Models\TransactionDiningDetails;
 use App\Models\TransactionType;
-use App\Models\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -28,7 +26,7 @@ class TransactionDiningDetailsController extends Controller
 
             return response()->json(['message' => 'success', 'transactionDiningDetails' => $transactionDiningDetails], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -69,15 +67,16 @@ class TransactionDiningDetailsController extends Controller
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
-                'userId' => auth()->id(), 
-                'action' => "Add Transaction Dining Detail",
-                'description' => "Added " . $transaction->transactionNumber . " in Transaction Dining Details",
+                'userId' => auth()->id(),
+                'action' => 'Add Transaction Dining Detail',
+                'description' => 'Added '.$transaction->transactionNumber.' in Transaction Dining Details',
             ]);
 
             DB::commit();
+
             return response()->json(['message' => 'Transaction Dining Detail Created', 'id' => $transactionDiningDetail->id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -94,7 +93,7 @@ class TransactionDiningDetailsController extends Controller
 
             return response()->json(['message' => 'success', 'transactionDiningDetail' => $transactionDiningDetail], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -128,15 +127,16 @@ class TransactionDiningDetailsController extends Controller
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
-                'userId' => auth()->id(), 
-                'action' => "Update Transaction Dining Detail",
-                'description' => "Updated " . $transaction->transactionNumber . " in Transaction Dining Details",
+                'userId' => auth()->id(),
+                'action' => 'Update Transaction Dining Detail',
+                'description' => 'Updated '.$transaction->transactionNumber.' in Transaction Dining Details',
             ]);
 
             DB::commit();
+
             return response()->json(['message' => 'Transaction Dining Detail Updated', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -153,16 +153,16 @@ class TransactionDiningDetailsController extends Controller
 
             TransactionActionHistory::create([
                 'transactionId' => $transactionDiningDetail->transaction_deals->transaction->id,
-                'userId' => auth()->id(), 
-                'action' => "Delete Transaction Dining Detail",
-                'description' => "Deleted " . $transactionDiningDetail->transaction_deals->transaction->transactionNumber . " in Transaction Dining Details",
+                'userId' => auth()->id(),
+                'action' => 'Delete Transaction Dining Detail',
+                'description' => 'Deleted '.$transactionDiningDetail->transaction_deals->transaction->transactionNumber.' in Transaction Dining Details',
             ]);
 
             $transactionDiningDetail->delete();
 
             return response()->json(['message' => 'Transaction Dining Detail Deleted', 'id' => $id], 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -172,14 +172,14 @@ class TransactionDiningDetailsController extends Controller
             $currentYear = date('Y');
             $dining = Dining::with('voucher')->where('id', $request->input('diningId'))->first();
             $count = TransactionDiningDetails::with('dining')->where('voucherNo', '!=', null)
-                    ->where('created_at', '>=', $currentYear.'-01-01')
-                    ->where('created_at', '<=', ($currentYear).'-12-31')
-                    ->get()->count();
-            $voucherNo = $dining['voucher']['voucherName'].'-'.$currentYear.'-'.sprintf('%04d', $count+1);
+                ->where('created_at', '>=', $currentYear.'-01-01')
+                ->where('created_at', '<=', ($currentYear).'-12-31')
+                ->get()->count();
+            $voucherNo = $dining['voucher']['voucherName'].'-'.$currentYear.'-'.sprintf('%04d', $count + 1);
 
             return response()->json($voucherNo, 200);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500); 
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

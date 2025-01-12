@@ -3,42 +3,38 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\SetPassword;
-use App\Models\CustomerSetPassword;
 use App\Models\Customer;
+use App\Models\CustomerSetPassword;
+use App\Models\SetPassword;
 use App\Models\User;
-use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
-
 
 class SetPasswordController extends Controller
 {
     /**
      * Display the password reset view.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\View\View
      */
-    public function create(Request $request,$token)
+    public function create(Request $request, $token)
     {
-        $checkIfValidToken = SetPassword::where('token',$token)->where('status',0)->count();
+        $checkIfValidToken = SetPassword::where('token', $token)->where('status', 0)->count();
+
         return view('auth.set-password', ['request' => $request, 'checkIfValidToken' => $checkIfValidToken]);
     }
 
-    public function createCustomer(Request $request,$token)
+    public function createCustomer(Request $request, $token)
     {
-        $checkIfValidToken = CustomerSetPassword::where('token',$token)->where('status',0)->count();
+        $checkIfValidToken = CustomerSetPassword::where('token', $token)->where('status', 0)->count();
+
         return view('auth.customer-set-password', ['request' => $request, 'checkIfValidToken' => $checkIfValidToken]);
     }
 
     /**
      * Handle an incoming new password request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\RedirectResponse
      *
      * @throws \Illuminate\Validation\ValidationException
@@ -50,7 +46,7 @@ class SetPasswordController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $updateSetPassword =  SetPassword::where('token',$request->token)->first();
+        $updateSetPassword = SetPassword::where('token', $request->token)->first();
         $updateSetPassword->status = 1;
         $updateSetPassword->save();
 
@@ -65,7 +61,7 @@ class SetPasswordController extends Controller
         // }
         // else
         // {
-            return redirect()->route('adminLogin');
+        return redirect()->route('adminLogin');
         // }
     }
 
@@ -76,7 +72,7 @@ class SetPasswordController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $updateSetPassword =  CustomerSetPassword::where('token',$request->token)->first();
+        $updateSetPassword = CustomerSetPassword::where('token', $request->token)->first();
         $updateSetPassword->status = 1;
         $updateSetPassword->save();
 

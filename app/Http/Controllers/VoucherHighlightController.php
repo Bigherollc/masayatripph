@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\VoucherHighlight;
 use App\Http\Requests\VoucherHighlightRequest;
+use App\Models\VoucherHighlight;
 
 class VoucherHighlightController extends Controller
 {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Models\UserType;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
@@ -10,14 +11,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
-use App\Models\User;
 
 class NewPasswordController extends Controller
 {
     /**
      * Display the password reset view.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\View\View
      */
     public function create(Request $request)
@@ -33,7 +32,6 @@ class NewPasswordController extends Controller
     /**
      * Handle an incoming new password request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\RedirectResponse
      *
      * @throws \Illuminate\Validation\ValidationException
@@ -65,20 +63,17 @@ class NewPasswordController extends Controller
         // the application's home authenticated view. If there is an error we can
         // redirect them back to where they came from with their error message.
         $user = User::where('email', $request->email)->first();
-        if($user->userTypeId == UserType::customer())
-        {
+        if ($user->userTypeId == UserType::customer()) {
             return $status == Password::PASSWORD_RESET
             ? redirect()->route('home')->with('status', __($status))
             : back()->withInput($request->only('email'))
-                    ->withErrors(['email' => __($status)]);
-        }
-        else
-        {
+                ->withErrors(['email' => __($status)]);
+        } else {
 
             return $status == Password::PASSWORD_RESET
             ? redirect()->route('adminLogin')->with('status', __($status))
             : back()->withInput($request->only('email'))
-                    ->withErrors(['email' => __($status)]);
+                ->withErrors(['email' => __($status)]);
         }
     }
 
@@ -111,7 +106,7 @@ class NewPasswordController extends Controller
         return $status == Password::PASSWORD_RESET
                     ? redirect()->route('home')->with('status', __($status))
                     : back()->withInput($request->only('email'))
-                            ->withErrors(['email' => __($status)]);
+                        ->withErrors(['email' => __($status)]);
     }
 
     public function broker()

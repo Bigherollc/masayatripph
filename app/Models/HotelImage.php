@@ -10,10 +10,11 @@ class HotelImage extends Model
     use HasFactory;
 
     protected $table = 'hotelImages';
+
     protected $fillable = [
         'hotelId',
         'imagePath',
-        'isPrimary'
+        'isPrimary',
     ];
 
     public function hotel()

@@ -10,6 +10,7 @@ class TransactionTravelPackageDetail extends Model
     use HasFactory;
 
     protected $table = 'transactionTravelPackageDetails';
+
     protected $fillable = [
         'transactionDealsId',
         'travelPackageId',

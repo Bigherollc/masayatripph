@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class RoomRequest extends FormRequest
@@ -26,21 +26,21 @@ class RoomRequest extends FormRequest
     public function rules()
     {
         return [
-        'hotelId' => 'required|exists:hotels,id',
-        'roomTypeId' => 'required|exists:roomTypes,id',
-        'fromDate' => 'required|date|before_or_equal:toDate',
-        'toDate' => 'required|date|after_or_equal:fromDate',
-        'noOfPax' => 'required|integer|min:1',
-        'allocation' => 'required|integer|min:1',
-        'markupPercentage' => 'required|numeric|between:0,100',
-        'contractPrice' => 'required|numeric|min:0',
-        'sellingPrice' => 'required|numeric|min:0',
-        'masayaPoints' => 'required|integer|min:0',
-        'highlight' => 'required|string|max:255',
-        'status' => 'required',
+            'hotelId' => 'required|exists:hotels,id',
+            'roomTypeId' => 'required|exists:roomTypes,id',
+            'fromDate' => 'required|date|before_or_equal:toDate',
+            'toDate' => 'required|date|after_or_equal:fromDate',
+            'noOfPax' => 'required|integer|min:1',
+            'allocation' => 'required|integer|min:1',
+            'markupPercentage' => 'required|numeric|between:0,100',
+            'contractPrice' => 'required|numeric|min:0',
+            'sellingPrice' => 'required|numeric|min:0',
+            'masayaPoints' => 'required|integer|min:0',
+            'highlight' => 'required|string|max:255',
+            'status' => 'required',
         ];
     }
-    
+
     public function failedValidation(Validator $validator)
     {
         $errors = $validator->errors();
@@ -48,8 +48,8 @@ class RoomRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

@@ -8,13 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class Invoice extends Model
 {
     use HasFactory;
+
     protected $fillable = [
-        'referenceNo'
+        'referenceNo',
     ];
 
     public function voucherSale()
     {
         return $this->hasMany(VoucherSale::class, 'invoiceId', 'id');
     }
-
 }

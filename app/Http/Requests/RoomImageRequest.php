@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class RoomImageRequest extends FormRequest
@@ -17,7 +17,7 @@ class RoomImageRequest extends FormRequest
     {
         return [
             'roomTypeId' => 'required|integer|exists:roomTypes,id',
-            'primaryImageIndex' => 'required'
+            'primaryImageIndex' => 'required',
         ];
     }
 
@@ -28,8 +28,8 @@ class RoomImageRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

@@ -10,13 +10,15 @@ class VoucherExclusion extends Model
     use HasFactory;
 
     protected $table = 'voucherExclusions';
+
     protected $fillable = [
         'voucherCategoryId',
         'exclusion',
         'icon',
     ];
 
-    public function voucherCategory() {
+    public function voucherCategory()
+    {
         return $this->belongsTo(VoucherCategory::class, 'voucherCategoryId', 'id');
     }
 }

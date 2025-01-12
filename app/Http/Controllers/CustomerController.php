@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\PasswordRequest;
-use App\Models\MemberMasayaPoint;
-use Illuminate\Http\Request;
 use App\Http\Requests\CustomerRequest;
+use App\Http\Requests\PasswordRequest;
 use App\Models\ActionHistory;
-use App\Notifications\WelcomeCustomerEmailNotification;
-use App\Models\User;
 use App\Models\Customer;
-use App\Models\CustomerSetPassword;
+use App\Models\MemberMasayaPoint;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -19,12 +17,12 @@ class CustomerController extends Controller
     public function fetchAllCustomer()
     {
         try {
-           
+
             // $users = Customer::with('hotel')->get();
             $users = User::where('userTypeId', 3)->get();
-            return response()->json(['message' => 'success', 'users' => $users],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'success', 'users' => $users], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -32,11 +30,11 @@ class CustomerController extends Controller
     public function fetchHotelCustomer($id)
     {
         try {
-           
+
             $users = Customer::with('hotel')->where('hotelId', $id)->get();
-            return response()->json(['message' => 'success', 'users' => $users],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'success', 'users' => $users], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -55,10 +53,9 @@ class CustomerController extends Controller
                 'status' => 1,
             ]);
             $user->save();
-        
-            return response()->json(['message' => 'Customer Created!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Customer Created!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -66,11 +63,11 @@ class CustomerController extends Controller
     public function fetchCustomer($id)
     {
         try {
-           
+
             $customer = Customer::with('user')->where('id', $id)->firstOrFail();
-            return response()->json(['message' => 'success', 'customer' => $customer],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'success', 'customer' => $customer], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -83,9 +80,8 @@ class CustomerController extends Controller
             $customer->hotelId = $request->input('hotelId');
             $customer->save();
 
-            return response()->json(['message' => 'Customer Updated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Customer Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -98,14 +94,13 @@ class CustomerController extends Controller
             $customer->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Deactivate User",
-                'description' => "Deactivated " . $customer->userId . " in Users",
+                'userId' => auth()->id(),
+                'action' => 'Deactivate User',
+                'description' => 'Deactivated '.$customer->userId.' in Users',
             ]);
 
-            return response()->json(['message' => 'User Deactivated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'User Deactivated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -118,14 +113,13 @@ class CustomerController extends Controller
             $customer->save();
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Activate User",
-                'description' => "Activated " . $customer->userId . " in User",
+                'userId' => auth()->id(),
+                'action' => 'Activate User',
+                'description' => 'Activated '.$customer->userId.' in User',
             ]);
 
-            return response()->json(['message' => 'User Activated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'User Activated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -136,16 +130,15 @@ class CustomerController extends Controller
             $customer = Customer::find($id);
 
             ActionHistory::create([
-                'userId' => auth()->id(), 
-                'action' => "Delete Customer",
-                'description' => "Deactivated " . $customer->userId . " in Customers",
+                'userId' => auth()->id(),
+                'action' => 'Delete Customer',
+                'description' => 'Deactivated '.$customer->userId.' in Customers',
             ]);
 
             $customer->delete();
 
-            return response()->json(['message' => 'User Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'User Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -154,44 +147,47 @@ class CustomerController extends Controller
     {
         try {
             $customerTotalCount = Customer::count();
-            $customerNewCount = Customer::where('created_at','>=',date('Y-m-d 00:00:00'))
-                ->where('created_at','<=',date('Y-m-d 23:59:59'))->count();
-            
+            $customerNewCount = Customer::where('created_at', '>=', date('Y-m-d 00:00:00'))
+                ->where('created_at', '<=', date('Y-m-d 23:59:59'))->count();
+
             $customerMonthlyTotalCount = [];
             $customerMonthlyNewCount = [];
 
             $currentMonth = date('n');
             $months = [];
 
-            for($i = 1; $i<=$currentMonth; $i++) {
-                $indexPadded = sprintf("%02d", $i);
-                $customerMonthlyNewCount[$i-1] = Customer::whereYear('created_at',date('Y'))->whereMonth('created_at',$indexPadded)->count();
-                $customerMonthlyTotalCount[$i-1] = Customer::where('created_at','<=',date('Y-' .$indexPadded. '-t'))->count();
-                $months[$i-1] = date("M", mktime(0, 0, 0, $indexPadded, 10));;
+            for ($i = 1; $i <= $currentMonth; $i++) {
+                $indexPadded = sprintf('%02d', $i);
+                $customerMonthlyNewCount[$i - 1] = Customer::whereYear('created_at', date('Y'))->whereMonth('created_at', $indexPadded)->count();
+                $customerMonthlyTotalCount[$i - 1] = Customer::where('created_at', '<=', date('Y-'.$indexPadded.'-t'))->count();
+                $months[$i - 1] = date('M', mktime(0, 0, 0, $indexPadded, 10));
             }
 
             return response()->json([
-                'message' => 'success', 
+                'message' => 'success',
                 'customerTotalCount' => $customerTotalCount,
                 'customerNewCount' => $customerNewCount,
                 'customerMonthlyTotalCount' => $customerMonthlyTotalCount,
                 'customerMonthlyNewCount' => $customerMonthlyNewCount,
                 'months' => $months,
-            ],200);
-        }
-        catch (\Exception $e) {
+            ], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
-    public function profile($id)
+    public function profile(Request $request,$id)
     {
         try {
             $profile = User::with('customer')->with('masayaPoints')->find($id);
 
-            return response()->json(['message' => 'success', 'profile' => $profile], 200);
-        }
-        catch (\Exception $e) {
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'success', 'profile' => $profile], 200);
+            }else{
+                return $profile;
+            }
+
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -214,8 +210,7 @@ class CustomerController extends Controller
             $customer->save();
 
             return response()->json(['message' => 'Profile Updated!'], 200);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -224,22 +219,19 @@ class CustomerController extends Controller
     {
         try {
             $masayaPoints = MemberMasayaPoint::where('userId', $id)->first();
-            if($masayaPoints != null)
-            {
+            if ($masayaPoints != null) {
                 $masayaPoints->masayaPoints += $request->input('masayaPoints');
                 $masayaPoints->save();
-            }
-            else
-            {
+            } else {
                 MemberMasayaPoint::create([
                     'userId' => $id,
                     'masayaPoints' => $request->input('masayaPoints'),
-                    'redeemed' => 0
+                    'redeemed' => 0,
                 ]);
             }
+
             return response()->json(['message' => 'Masaya Points Saved!'], 200);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -248,26 +240,20 @@ class CustomerController extends Controller
     {
         try {
             $masayaPoints = MemberMasayaPoint::where('userId', $id)->first();
-            if($masayaPoints != null)
-            {
-                if($masayaPoints->masayaPoints >= $request->input('masayaPoints'))
-                {
+            if ($masayaPoints != null) {
+                if ($masayaPoints->masayaPoints >= $request->input('masayaPoints')) {
                     $masayaPoints->masayaPoints -= $request->input('masayaPoints');
                     $masayaPoints->redeemed += $request->input('masayaPoints');
                     $masayaPoints->save();
-                }
-                else
-                {
+                } else {
                     return response()->json(['success' => false, 'message' => 'You do not have enough masaya points to redeem.'], 404);
                 }
-            }
-            else
-            {
+            } else {
                 return response()->json(['success' => false, 'message' => 'You do not have enough masaya points to redeem.'], 404);
             }
+
             return response()->json(['message' => 'Masaya Points Saved!'], 200);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -276,19 +262,16 @@ class CustomerController extends Controller
     {
         try {
             $profile = User::find($id);
-            
-            if(Hash::check($request->input('oldPassword'), $profile->password))
-            {
+
+            if (Hash::check($request->input('oldPassword'), $profile->password)) {
                 $profile->password = bcrypt($request->input('password'));
                 $profile->save();
+
                 return response()->json(['message' => 'Password Changed!'], 200);
-            }
-            else
-            {
+            } else {
                 return response()->json(['message' => 'Validation Error', 'errors' => ['oldPassword' => ['Old Password does not match.']]], 200);
             }
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

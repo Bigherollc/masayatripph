@@ -12,103 +12,104 @@ class HotelPropertyTypeController extends Controller
 {
     public function index()
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/propertyType',[
+            $response = $client->request('GET', env('API_URL').'/propertyType', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $propertyTypes = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $propertyTypes = json_decode($response->getBody()->getContents(), true);
 
             return view('propertyType.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'propertyTypes' => $propertyTypes,
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
-    
+
     public function store(Request $request)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL') . '/propertyType/store',[
+            $response = $client->request('POST', env('API_URL').'/propertyType/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'propertyType' => $request->input('propertyType'),
-                ]
-            ]);           
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
-    
+
     public function show($id)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL') . '/propertyType/'.$id,[
+            $response = $client->request('GET', env('API_URL').'/propertyType/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
-            ]);           
-            $propertyType = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $propertyType = json_decode($response->getBody()->getContents(), true);
 
             return view('propertyType.edit', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'propertyType' => $propertyType['propertyType'],
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
+
     public function update(Request $request, $id)
     {
-        try {             
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', env('API_URL') . '/propertyType/update/'.$id,[
+            $response = $client->request('PUT', env('API_URL').'/propertyType/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'propertyType' => $request->input('propertyType'),
-                ]
-            ]);           
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 }

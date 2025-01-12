@@ -10,20 +10,19 @@ class PaymentController extends Controller
     public function getBalance(Request $request)
     {
         try {
-           
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', 'https://api.xendit.co/balance?account_type=CASH',[
+
+            $client = new \GuzzleHttp\Client;
+            $response = $client->request('GET', 'https://api.xendit.co/balance?account_type=CASH', [
                 'headers' => [
                     'Content-Type' => 'application/json',
                     'Accept' => 'application/json',
                     'Authorization' => 'Basic '.base64_encode(env('XND_KEY')),
                 ],
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return $response;
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -31,10 +30,10 @@ class PaymentController extends Controller
     public function storeCustomer(Request $request)
     {
         try {
-           
+
             $referenceId = Str::random(20);
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('POST', 'https://api.xendit.co/customers',[
+            $client = new \GuzzleHttp\Client;
+            $response = $client->request('POST', 'https://api.xendit.co/customers', [
                 'headers' => [
                     'Content-Type' => 'application/json',
                     'Accept' => 'application/json',
@@ -46,16 +45,15 @@ class PaymentController extends Controller
                     'individual_detail' => [
                         'given_names' => $request->input('firstName'),
                         'surname' => $request->input('lastName'),
-                    ], 
+                    ],
                     'email' => $request->input('email'),
-                    'mobile_number' => $request->input('mobileNo')
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'mobile_number' => $request->input('mobileNo'),
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return $response;
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -63,9 +61,9 @@ class PaymentController extends Controller
     public function eWallet(Request $request)
     {
         try {
-           
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('POST', 'https://api.xendit.co/payment_requests',[
+
+            $client = new \GuzzleHttp\Client;
+            $response = $client->request('POST', 'https://api.xendit.co/payment_requests', [
                 'headers' => [
                     'Content-Type' => 'application/json',
                     'Accept' => 'application/json',
@@ -74,7 +72,7 @@ class PaymentController extends Controller
                 'json' => [
                     'amount' => 1,
                     'currency' => 'PHP',
-                    'country' => 'PH', 
+                    'country' => 'PH',
                     'customer_id' => $request->input('customerId'),
                     'payment_method' => [
                         'type' => 'EWALLET',
@@ -87,13 +85,12 @@ class PaymentController extends Controller
                             ],
                         ],
                     ],
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return $response;
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -101,9 +98,9 @@ class PaymentController extends Controller
     public function redeemEWallet(Request $request)
     {
         try {
-           
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('POST', 'https://api.xendit.co/payment_requests',[
+
+            $client = new \GuzzleHttp\Client;
+            $response = $client->request('POST', 'https://api.xendit.co/payment_requests', [
                 'headers' => [
                     'Content-Type' => 'application/json',
                     'Accept' => 'application/json',
@@ -118,13 +115,12 @@ class PaymentController extends Controller
                         'success_return_url' => 'http://localhost:8082/api/payment/success',
                         'redeem_points' => 'REDEEM_ALL',
                     ],
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return $response;
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -132,8 +128,8 @@ class PaymentController extends Controller
     public function storeInvoice(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('POST', 'https://api.xendit.co/v2/invoices',[
+            $client = new \GuzzleHttp\Client;
+            $response = $client->request('POST', 'https://api.xendit.co/v2/invoices', [
                 'headers' => [
                     'Content-Type' => 'application/json',
                     'Accept' => 'application/json',
@@ -159,18 +155,17 @@ class PaymentController extends Controller
                         ],
                         'invoice_expired' => [
                             'sms',
-                        ]
+                        ],
                     ],
                     'items' => $request->input('items'),
                     'success_redirect_url' => $request->input('successCallbackUrl'),
                     'failure_redirect_url' => $request->input('failCallbackUrl'),
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return $response;
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -178,8 +173,8 @@ class PaymentController extends Controller
     public function mockStoreInvoice(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('POST', 'https://api.xendit.co/v2/invoices',[
+            $client = new \GuzzleHttp\Client;
+            $response = $client->request('POST', 'https://api.xendit.co/v2/invoices', [
                 'headers' => [
                     'Content-Type' => 'application/json',
                     'Accept' => 'application/json',
@@ -210,13 +205,12 @@ class PaymentController extends Controller
                     // // 'items' => $request->input('items'),
                     'success_redirect_url' => 'http://starhotel.localhost:8000/template-account',
                     'failure_redirect_url' => 'http://starhotel.localhost:8000/template-cart',
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return $response;
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

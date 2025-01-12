@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\SettingsRequest;
 use App\Models\Banner;
-use App\Models\Settings;
 use App\Models\Hotel;
+use App\Models\Settings;
 
 class SettingsController extends Controller
 {
@@ -15,9 +14,8 @@ class SettingsController extends Controller
         try {
             $settings = Settings::with('hotel')->with('banner')->get();
 
-            return response()->json(['message' => 'success', 'settings' => $settings],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'settings' => $settings], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -26,17 +24,15 @@ class SettingsController extends Controller
     {
         try {
             $settings = Settings::where('status', 1)->get('hotelId');
-            $hotelArray = array();
-            foreach($settings as $hotelId)
-            {
+            $hotelArray = [];
+            foreach ($settings as $hotelId) {
                 array_push($hotelArray, $hotelId['hotelId']);
             }
 
             $hotels = Hotel::whereNotIn('id', $hotelArray)->get();
 
-            return response()->json(['message' => 'success', 'hotels' => $hotels],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'hotels' => $hotels], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -56,17 +52,16 @@ class SettingsController extends Controller
             ]);
             $settings->save();
 
-            for($i=0; $i<count($request->input('banner'));$i++) {
+            for ($i = 0; $i < count($request->input('banner')); $i++) {
                 $banners = new Banner([
                     'settingsId' => $settings->id,
-                    'banner' =>$request->input('banner')[$i]
+                    'banner' => $request->input('banner')[$i],
                 ]);
                 $banners->save();
             }
-        
-            return response()->json(['message' => 'Settings Created!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Settings Created!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -76,9 +71,8 @@ class SettingsController extends Controller
         try {
             $settings = Settings::with('hotel')->with('banner')->find($id);
 
-            return response()->json(['message' => 'success', 'settings' => $settings],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'settings' => $settings], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -86,7 +80,7 @@ class SettingsController extends Controller
     public function updateSettings(SettingsRequest $request)
     {
         try {
-            if($request->input('background')=="Image") {
+            if ($request->input('background') == 'Image') {
                 $settings = Settings::find($request->input('id'));
                 $settings->hotelId = $request->input('hotelId');
                 $settings->navBarColor = $request->input('navBarColor');
@@ -107,23 +101,22 @@ class SettingsController extends Controller
                 $settings->fontStyle = $request->input('fontStyle');
                 $settings->save();
             }
-           
 
-            $bannerDelete = Banner::where('settingsId',$request->input('id'))->delete();
+            $bannerDelete = Banner::where('settingsId', $request->input('id'))->delete();
 
-            for($i=0; $i<count($request->input('banner'));$i++) {
-                if($request->input('banner')[$i]!=null) {
+            for ($i = 0; $i < count($request->input('banner')); $i++) {
+                if ($request->input('banner')[$i] != null) {
                     $banners = new Banner([
                         'settingsId' => $settings->id,
-                        'banner' =>$request->input('banner')[$i]
+                        'banner' => $request->input('banner')[$i],
                     ]);
                     $banners->save();
                 }
-               
+
             }
-            return response()->json(['message' => 'Settings Updated!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['message' => 'Settings Updated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -135,9 +128,8 @@ class SettingsController extends Controller
             $settings->status = 1;
             $settings->save();
 
-            return response()->json(['message' => 'Settings Activated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Settings Activated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -149,9 +141,8 @@ class SettingsController extends Controller
             $settings->status = 0;
             $settings->save();
 
-            return response()->json(['message' => 'Settings Deactivated!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Settings Deactivated!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -160,17 +151,15 @@ class SettingsController extends Controller
     {
         try {
             $banners = Banner::where('settingsId', $id)->get();
-            foreach($banners as $banner)
-            {
+            foreach ($banners as $banner) {
                 $banner->delete();
             }
 
             $settings = Settings::find($id);
             $settings->delete();
 
-            return response()->json(['message' => 'Settings Deleted!'],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'Settings Deleted!'], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -180,9 +169,8 @@ class SettingsController extends Controller
         try {
             $settings = Settings::with('hotel')->with('banner')->where('hotelId', $id)->where('status', 1)->first();
 
-            return response()->json(['message' => 'success', 'settings' => $settings],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['message' => 'success', 'settings' => $settings], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

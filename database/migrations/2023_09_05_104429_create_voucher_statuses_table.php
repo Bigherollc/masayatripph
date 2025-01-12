@@ -15,7 +15,7 @@ class CreateVoucherStatusesTable extends Migration
     {
         Schema::create('voucherStatus', function (Blueprint $table) {
             $table->id();
-            $table->string("voucherStatus");
+            $table->string('voucherStatus');
             $table->timestamps();
         });
     }

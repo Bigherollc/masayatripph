@@ -26,7 +26,7 @@ class UpdateVoucherCategories extends Migration
     public function down()
     {
         Schema::table('voucherCategories', function (Blueprint $table) {
-            $table->foreignId('hotelId')->constrained('hotels'); 
+            $table->foreignId('hotelId')->constrained('hotels');
         });
     }
 }

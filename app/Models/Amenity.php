@@ -8,15 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 class Amenity extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'amenity',
-        'icon'
+        'icon',
     ];
 
     public function roomAmenity()
     {
         return $this->hasMany(RoomAmenity::class, 'amenityId', 'id');
     }
-
-
 }

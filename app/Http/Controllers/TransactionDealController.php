@@ -17,8 +17,7 @@ class TransactionDealController extends Controller
 
             return response()->json(['transactionDeal' => $transactionDeal]);
 
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

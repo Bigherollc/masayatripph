@@ -10,27 +10,27 @@ use Illuminate\Support\Facades\Crypt;
 
 class AmenityController extends Controller
 {
-    public function index() 
+    public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL') . '/amenity',[
+            $response = $client->request('GET', env('API_URL').'/amenity', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return view('settings.amenity.index', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'amenities' => $response['amenities'],
 
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
 
@@ -39,7 +39,7 @@ class AmenityController extends Controller
     public function create()
     {
         return view('settings.amenity.create', [
-            'pageType' => 'withHeader', 
+            'pageType' => 'withHeader',
 
         ]);
 
@@ -48,52 +48,52 @@ class AmenityController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL') . '/amenity/store',[
+            $response = $client->request('POST', env('API_URL').'/amenity/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'icon' => $request->input('icon'),
                     'amenity' => $request->input('amenity'),
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
 
-    public function show($id) 
+    public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL') . '/amenity/'.$id,[
+            $response = $client->request('GET', env('API_URL').'/amenity/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return view('settings.amenity.edit', [
-                'pageType' => 'withHeader', 
+                'pageType' => 'withHeader',
                 'amenity' => $response['amenity'],
 
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
 
@@ -102,26 +102,27 @@ class AmenityController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL') . '/amenity/update/'.$id,[
+            $response = $client->request('PUT', env('API_URL').'/amenity/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'icon' => $request->input('icon'),
                     'amenity' => $request->input('amenity'),
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -129,23 +130,23 @@ class AmenityController extends Controller
     public function delete(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', env('API_URL') . '/amenity/delete/'.$id,[
+            $response = $client->request('DELETE', env('API_URL').'/amenity/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
-                'response' => $response, 
+                'response' => $response,
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -153,24 +154,24 @@ class AmenityController extends Controller
     public function storeThroughAjax(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL') . '/amenity/store',[
+            $response = $client->request('POST', env('API_URL').'/amenity/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ], 
+                    'Authorization' => 'Bearer '.$token,
+                ],
                 'json' => [
                     'icon' => $request->input('icon'),
                     'amenity' => $request->input('amenity'),
-                ]
-            ]);        
-            $response = json_decode($response->getBody()->getContents(),true);
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return $response;
 
-        } catch (ClientException $e) { 
+        } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }

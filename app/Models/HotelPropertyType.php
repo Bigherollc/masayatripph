@@ -12,7 +12,7 @@ class HotelPropertyType extends Model
     protected $table = 'hotelPropertyTypes';
 
     protected $fillable = [
-        'propertyType'
+        'propertyType',
     ];
 
     public function hotel()

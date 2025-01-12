@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Models\HotelUser;
+use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Models\UserType;
 use App\Services\OtpServices;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
-use App\Models\User;
-use App\Models\Hotel;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
@@ -70,11 +67,12 @@ class LoginController extends Controller
                 if (Hash::check($request->password, $user->password)) {
                     $emailBody = [
                         'subject' => 'Login with Masaya Trip - OTP',
-                        'body' => 'To continue logging in to Masaya Trip, kindly use the following PIN:'
+                        'body' => 'To continue logging in to Masaya Trip, kindly use the following PIN:',
                     ];
                     $otpServices->generateOTP($user->id, $emailBody);
                     $userId = Crypt::encryptString($user->id);
-                    return redirect('/adminLogin/otp/' . $userId . '?email=' . $request->email);
+
+                    return redirect('/adminLogin/otp/'.$userId.'?email='.$request->email);
                 } else {
                     return redirect()->back()->withInput()->with([
                         'error' => 'Incorrect password.',
@@ -87,7 +85,7 @@ class LoginController extends Controller
                     'pageType' => 'withHeader',
                 ]);
             }
-        }else{
+        } else {
             Auth::login($user);
             if (Auth::user()->isSuperAdmin()) {
                 return redirect('dashboard/hotels');
@@ -108,12 +106,13 @@ class LoginController extends Controller
 
         $checkUser = User::where('email', $request->email)->with('userType')->first();
         $fieldType = filter_var($request->email, FILTER_VALIDATE_EMAIL) ? 'email' : 'email';
-        if (auth()->attempt(array($fieldType => $input['email'], 'password' => $input['password']))) {
+        if (auth()->attempt([$fieldType => $input['email'], 'password' => $input['password']])) {
             if ($checkUser->userTypeId != UserType::customer()) {
 
                 // return $checkUser->status;
                 if ($checkUser->status == 0) {
                     $request->session()->flush();
+
                     return redirect()->route('adminLogin')->with(['error' => 'Access Denied. Please contact your system administrator.'])->withInput();
                 } else {
 
@@ -143,7 +142,7 @@ class LoginController extends Controller
 
     public function otpLogin(Request $request, $id)
     {
-        $otpServices = new OtpServices();
+        $otpServices = new OtpServices;
         $id = Crypt::decryptString($id);
         $user = User::find($id);
         $otpLogin = $otpServices->otpLogin($request->input('otp'), $id);
@@ -169,9 +168,10 @@ class LoginController extends Controller
             $id = Crypt::decryptString($id);
             $emailBody = [
                 'subject' => 'Login with Masaya Trip - OTP',
-                'body' => 'To continue logging in to Masaya Trip, kindly use the following PIN:'
+                'body' => 'To continue logging in to Masaya Trip, kindly use the following PIN:',
             ];
             $otpServices->resendOtp($id, $emailBody);
+
             return back();
 
         } catch (ClientException $e) {

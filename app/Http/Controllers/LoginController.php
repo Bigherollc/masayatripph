@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Carbon\Carbon;
 
 class LoginController extends Controller
 {
@@ -22,22 +19,21 @@ class LoginController extends Controller
             'email' => 'required',
             'password' => 'required|string',
         ]);
-        if($validator->fails()) 
-        {
+        if ($validator->fails()) {
             return response()->json(['data' => [
                 'message' => 'All fields required.',
             ]]);
 
-            //return $validator->messages();
+            // return $validator->messages();
         }
 
-        $credentials = request(['email','password']);
+        $credentials = request(['email', 'password']);
 
-        if(!Auth::attempt($credentials)) {
+        if (! Auth::attempt($credentials)) {
             return response()->json(['data' => [
                 'message' => 'Invalid Credentials.',
             ]]);
-               // return response()->json(['message' => 'Unauthorized'],401);
+            // return response()->json(['message' => 'Unauthorized'],401);
         }
 
         $user = $request->user();
@@ -51,5 +47,4 @@ class LoginController extends Controller
         ]]);
 
     }
-
 }

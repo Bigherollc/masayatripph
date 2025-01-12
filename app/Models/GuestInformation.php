@@ -10,12 +10,13 @@ class GuestInformation extends Model
     use HasFactory;
 
     protected $table = 'guestInformation';
+
     protected $fillable = [
         'transactionId',
         'firstName',
         'lastName',
         'email',
-        'mobileNo'
+        'mobileNo',
     ];
 
     public function transaction()

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
 class AmenityRequest extends FormRequest
@@ -26,7 +26,7 @@ class AmenityRequest extends FormRequest
     public function rules()
     {
         return [
-            'amenity' => 'required|unique:amenities,amenity,'.$this->id
+            'amenity' => 'required|unique:amenities,amenity,'.$this->id,
         ];
     }
 
@@ -37,8 +37,8 @@ class AmenityRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $validator->messages(),
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

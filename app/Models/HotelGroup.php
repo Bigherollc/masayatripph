@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class HotelGroup extends Model
 {
     use HasFactory;
+
     protected $table = 'hotelGroups';
+
     protected $fillable = [
-        'hotelGroup'
+        'hotelGroup',
     ];
 
     public function hotel()

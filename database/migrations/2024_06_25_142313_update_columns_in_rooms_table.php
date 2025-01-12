@@ -16,9 +16,8 @@ class UpdateColumnsInRoomsTable extends Migration
         Schema::table('rooms', function (Blueprint $table) {
             $table->dropColumn('fromDate', 'allocation', 'noOfPax');
 
-            $table->renameColumn('toDate','date');
+            $table->renameColumn('toDate', 'date');
             $table->integer('availability')->after('roomTypeId');
-
 
         });
     }

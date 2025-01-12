@@ -8,7 +8,8 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/js/app.js',
-                'resources/sass/app.scss'
+                'resources/sass/app.scss',
+                'resources/css/app.css'
             ],
             refresh: true,
         }),
@@ -25,6 +26,9 @@ export default defineConfig({
             ],
         }),
     ],
+    css: {
+        postcss: './postcss.config.js',
+    },
     build: {
         rollupOptions: {
             output: {

@@ -3,45 +3,39 @@
 namespace App\Http\Controllers\CustomerPages;
 
 use App\Http\Controllers\Controller;
-use App\Models\Transaction;
+use App\Models\Hotel;
+use App\Models\Invoice;
+use App\Models\VoucherClaimStatus;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
-use App\Models\VoucherClaimStatus;
-use App\Models\Invoice;
-use App\Models\Hotel;
 use Illuminate\Support\Str;
 
 class CartController extends Controller
 {
     public function index()
     {
-        try
-        {
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $customerId = Auth::user()->id;
-            $response = $client->request('GET', env('API_URL') . '/cart/' . $customerId,[
+            $response = $client->request('GET', env('API_URL').'/cart/'.$customerId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);   
-                   
-            $cart = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+
+            $cart = json_decode($response->getBody()->getContents(), true);
 
             $ctr = 0;
-            foreach($cart['hotelCart'] as $cartDetails)
-            {
+            foreach ($cart['hotelCart'] as $cartDetails) {
                 $hotelCart = $cartDetails['transaction_deal'][0]['transaction_hotel_detail'][0]['room'];
-                if($hotelCart['discount_rate'] != null)
-                {
+                if ($hotelCart['discount_rate'] != null) {
                     $cart['hotelCart'][$ctr]['discount'] = $hotelCart['sellingPrice'] * ($hotelCart['discount_rate']['rate'] / 100);
                     $cart['hotelCart'][$ctr]['discountedPrice'] = $hotelCart['sellingPrice'] - $cart['hotelCart'][$ctr]['discount'];
-                }
-                else
-                {
+                } else {
                     $cart['hotelCart'][$ctr]['discount'] = 0;
                     $cart['hotelCart'][$ctr]['discountedPrice'] = $hotelCart['sellingPrice'];
                 }
@@ -52,36 +46,30 @@ class CartController extends Controller
 
             return view('customer.cart.index', [
                 'hotelCarts' => $cart['hotelCart'],
-                'tourCarts' => $cart['tourCart']
+                'tourCarts' => $cart['tourCart'],
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
-    
-
     public function store(Request $request)
     {
-        try
-        {
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $customerId = Auth::user()->id;
-            if(strpos($request->input('date'), 'to'))
-            {
+            if (strpos($request->input('date'), 'to')) {
                 $date = explode(' to ', $request->input('date'));
-            }
-            else
-            {
+            } else {
                 $date[0] = $request->input('date');
                 $date[1] = date('Y-m-d', strtotime('+1 day '.$request->input('date')));
             }
-            $response = $client->request('POST', env('API_URL') . '/customer/book/hotel' ,[
+            $response = $client->request('POST', env('API_URL').'/customer/book/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'userId' => $customerId,
@@ -91,12 +79,12 @@ class CartController extends Controller
                     'totalPrice' => $request->input('originalTotalPrice'),
                     'subtotal' => $request->input('originalSubtotal'),
                     'checkIn' => date('Y-m-d', strtotime($date[0])),
-                    'checkOut' => date('Y-m-d', strtotime($date[1]))
-                ]
-            ]);   
-                
-            $response = json_decode($response->getBody()->getContents(),true);
-            if($response['message'] == 'DB Error'){
+                    'checkOut' => date('Y-m-d', strtotime($date[1])),
+                ],
+            ]);
+
+            $response = json_decode($response->getBody()->getContents(), true);
+            if ($response['message'] == 'DB Error') {
                 return redirect()->back()->withInput()->with([
                     'response' => $response,
                     'pageType' => 'withHeader',
@@ -104,30 +92,30 @@ class CartController extends Controller
             } else {
                 return redirect('/checkOut/'.Crypt::encryptString($response['transactionId']));
             }
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
-    
+
     public function delete($id)
     {
-        try
-        {
-            $client = new \GuzzleHttp\Client();
+        try {
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', env('API_URL') . '/cart/room/delete/' . $id,[
+            $response = $client->request('DELETE', env('API_URL').'/cart/room/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ]
-            ]);   
-                   
-            $cart = json_decode($response->getBody()->getContents(),true);
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+
+            $cart = json_decode($response->getBody()->getContents(), true);
+
             return $cart;
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
     }
 
@@ -142,13 +130,13 @@ class CartController extends Controller
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);   
-                   
+    //         ]);
+
     //         $cart = json_decode($response->getBody()->getContents(),true);
     //         return $cart;
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -163,13 +151,13 @@ class CartController extends Controller
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);   
-                   
+    //         ]);
+
     //         $cart = json_decode($response->getBody()->getContents(),true);
     //         return $cart;
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -187,13 +175,13 @@ class CartController extends Controller
     //             'json' => [
     //                 'quantity' => $request->quantity
     //             ]
-    //         ]);   
-                   
+    //         ]);
+
     //         $cart = json_decode($response->getBody()->getContents(),true);
     //         return $cart;
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -208,13 +196,13 @@ class CartController extends Controller
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
     //             ]
-    //         ]);   
-                   
+    //         ]);
+
     //         $cart = json_decode($response->getBody()->getContents(),true);
     //         return $cart;
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -223,27 +211,27 @@ class CartController extends Controller
     //     try
     //     {
 
-    //         $hotel = Hotel::where('subdomain', $request->hotel)->first(); 
+    //         $hotel = Hotel::where('subdomain', $request->hotel)->first();
     //         $client = new \GuzzleHttp\Client();
     //         $token = Auth::user()->createToken('auth_token')->plainTextToken;
     //         $response = $client->request('POST', env('API_URL') . '/cart/store' ,[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
-    //             ], 
+    //             ],
     //             'json' => [
     //                 'hotelId' => $hotel->id,
     //                 'voucherId' => Crypt::decryptString($request->input('voucherId')),
     //                 'customerId' => Auth::guard('customer')->id(),
     //                 'quantity' => 1
     //             ]
-    //         ]);   
-                   
+    //         ]);
+
     //         $cart = json_decode($response->getBody()->getContents(),true);
     //         return redirect('/cart');
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -269,12 +257,12 @@ class CartController extends Controller
     //         $cartId = array();
     //         $ctr = 0;
     //         while($ctr < count($request->input('id')))
-    //         { 
+    //         {
     //             $response = $client->request('GET', env('API_URL') . '/cart/get/' . $request->input('id')[$ctr] ,[
     //                 'headers' => [
     //                     'Accept' => 'application/json',
     //                     'Authorization' => 'Bearer ' . $token,
-    //                 ], 
+    //                 ],
     //             ]);
 
     //             $cart = json_decode($response->getBody()->getContents(),true);
@@ -302,7 +290,7 @@ class CartController extends Controller
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
-    //             ], 
+    //             ],
     //             'json' => [
     //                 'referenceNo' => $referenceNo,
     //                 'amount' => $request->input('amount'),
@@ -312,17 +300,15 @@ class CartController extends Controller
     //                 'successCallbackUrl' => route('success', ['hotel' => $request->hotel, 'voucherDetails' => $voucherDetails, 'cartId' => $cartId, 'referenceNo' => $referenceNo, 'items' => $items]),
     //                 'failCallbackUrl' => route('fail', ['hotel' => $request->hotel])
     //             ]
-    //         ]);   
-                
+    //         ]);
+
     //         $invoice = json_decode($response->getBody()->getContents(),true);
     //         return redirect($invoice['invoice_url']);
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
-
-
 
     // public function checkoutSuccess(Request $request)
     // {
@@ -378,8 +364,8 @@ class CartController extends Controller
 
     //         return redirect('/profile#nav-voucher');
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -398,33 +384,32 @@ class CartController extends Controller
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
-    //             ], 
+    //             ],
     //             'json' => [
     //                 'firstName' => $request->input('firstName'),
     //                 'lastName' => $request->input('lastName'),
     //                 'email' => $request->input('email'),
     //                 'mobileNo' => $request->input('mobileNo'),
     //             ]
-    //         ]);   
-                   
+    //         ]);
+
     //         $customer = json_decode($response->getBody()->getContents(),true);
 
     //         $response = $client->request('POST', env('API_URL') . '/payment/customer/ewallet' ,[
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //                 'Authorization' => 'Bearer ' . $token,
-    //             ], 
+    //             ],
     //             'json' => [
     //                 'customerId' => $customer['id'],
     //                 'hotel' => $request->hotel,
     //             ]
-    //         ]);   
-                   
+    //         ]);
+
     //         $paymentMethod = json_decode($response->getBody()->getContents(),true);
 
-
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 
@@ -437,13 +422,13 @@ class CartController extends Controller
     //             'headers' => [
     //                 'Accept' => 'application/json',
     //             ]
-    //         ]);   
-                
+    //         ]);
+
     //         $invoice = json_decode($response->getBody()->getContents(),true);
     //         return redirect($invoice['invoice_url']);
 
-    //     } catch (ClientException $e) { 
-    //         throw new \Exception($e->getMessage()); 
+    //     } catch (ClientException $e) {
+    //         throw new \Exception($e->getMessage());
     //     }
     // }
 }

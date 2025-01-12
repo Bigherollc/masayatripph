@@ -10,18 +10,19 @@ use Illuminate\Support\Facades\Crypt;
 
 class TransactionDiningDetailsController extends Controller
 {
-    public function index() {
+    public function index()
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails',[
+            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transactionDiningDetails = json_decode($response->getBody()->getContents(),true);
+            $transactionDiningDetails = json_decode($response->getBody()->getContents(), true);
 
             return view('dining.transactionDetail.index', [
                 'pageType' => 'withHeader',
@@ -32,34 +33,35 @@ class TransactionDiningDetailsController extends Controller
         }
     }
 
-    public function create() {
+    public function create()
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/user/list/3',[
+            $response = $client->request('GET', config('app.url').'/api/user/list/3', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $users = json_decode($response->getBody()->getContents(),true);
+            $users = json_decode($response->getBody()->getContents(), true);
 
             $response = $client->request('GET', config('app.url').'/api/dining', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $dinings = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/transactionStatus',[
+            $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transactionStatuses = json_decode($response->getBody()->getContents(),true);
+            $transactionStatuses = json_decode($response->getBody()->getContents(), true);
 
             return view('dining.transactionDetail.create', [
                 'pageType' => 'withHeader',
@@ -72,38 +74,39 @@ class TransactionDiningDetailsController extends Controller
         }
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $response = $client->request('GET', config('app.url').'/api/transaction/number', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $transactionNo = $response->getBody()->getContents();
 
-            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/voucherNo',[
+            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/voucherNo', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'diningId' => $request->input('diningId'),
-                ]
+                ],
             ]);
-            $voucherNo = json_decode($response->getBody()->getContents(),true);
+            $voucherNo = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('POST', config('app.url').'/api/transactionDiningDetails/store',[
+            $response = $client->request('POST', config('app.url').'/api/transactionDiningDetails/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
-                    'voucherNo' => str_replace('"','',$voucherNo),
-                    'transactionNumber' => str_replace('"','',$transactionNo),
+                    'voucherNo' => str_replace('"', '', $voucherNo),
+                    'transactionNumber' => str_replace('"', '', $transactionNo),
                     'userId' => $request->input('userId'),
                     'paymentReferenceNo' => $request->input('paymentReferenceNo'),
                     'transactionStatusId' => $request->input('transactionStatusId'),
@@ -111,9 +114,9 @@ class TransactionDiningDetailsController extends Controller
                     'roomId' => $request->input('roomId'),
                     'quantity' => $request->input('quantity'),
                     'diningId' => $request->input('diningId'),
-                ]
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
@@ -124,43 +127,44 @@ class TransactionDiningDetailsController extends Controller
         }
     }
 
-    public function edit($id) {
+    public function edit($id)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/' . $id,[
+            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transactionDiningDetail = json_decode($response->getBody()->getContents(),true);
+            $transactionDiningDetail = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/user/list/3',[
+            $response = $client->request('GET', config('app.url').'/api/user/list/3', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $users = json_decode($response->getBody()->getContents(),true);
+            $users = json_decode($response->getBody()->getContents(), true);
 
             $response = $client->request('GET', config('app.url').'/api/dining', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $dinings = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/transactionStatus',[
+            $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
-            $transactionStatuses = json_decode($response->getBody()->getContents(),true);
+            $transactionStatuses = json_decode($response->getBody()->getContents(), true);
 
             return view('dining.transactionDetail.edit', [
                 'pageType' => 'withHeader',
@@ -174,47 +178,48 @@ class TransactionDiningDetailsController extends Controller
         }
     }
 
-    public function update(Request $request, $id) {
+    public function update(Request $request, $id)
+    {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
             $response = $client->request('GET', config('app.url').'/api/transaction/number', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $transactionNo = $response->getBody()->getContents();
 
-            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/voucherNo',[
+            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/voucherNo', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
                     'diningId' => $request->input('diningId'),
-                ]
+                ],
             ]);
-            $voucherNo = json_decode($response->getBody()->getContents(),true);
+            $voucherNo = json_decode($response->getBody()->getContents(), true);
 
             $response = $client->request('GET', config('app.url').'/api/dining', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
             ]);
             $dinings = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('PUT', config('app.url').'/api/transactionDiningDetails/update/' . $id,[
+            $response = $client->request('PUT', config('app.url').'/api/transactionDiningDetails/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
+                    'Authorization' => 'Bearer '.$token,
                 ],
                 'json' => [
-                    'voucherNo' => str_replace('"','',$voucherNo),
-                    'transactionNumber' => str_replace('"','',$transactionNo),
+                    'voucherNo' => str_replace('"', '', $voucherNo),
+                    'transactionNumber' => str_replace('"', '', $transactionNo),
                     'userId' => $request->input('userId'),
                     'paymentReferenceNo' => $request->input('paymentReferenceNo'),
                     'transactionStatusId' => $request->input('transactionStatusId'),
@@ -222,9 +227,9 @@ class TransactionDiningDetailsController extends Controller
                     'roomId' => $request->input('roomId'),
                     'quantity' => $request->input('quantity'),
                     'diningId' => $request->input('diningId'),
-                ]
+                ],
             ]);
-            $response = json_decode($response->getBody()->getContents(),true);
+            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,

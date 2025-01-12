@@ -15,12 +15,13 @@ use Illuminate\Support\Facades\DB;
 class VisaController extends Controller
 {
     public $actionHistoryRequest;
+
     public $actionHistory;
 
     public function __construct()
     {
-        $this->actionHistoryRequest = new ActionHistoryRequest();
-        $this->actionHistory = new ActionHistoryController();
+        $this->actionHistoryRequest = new ActionHistoryRequest;
+        $this->actionHistory = new ActionHistoryController;
     }
 
     public function getVisa()
@@ -28,9 +29,8 @@ class VisaController extends Controller
         try {
             $visa = Visa::with('voucher.voucherCategory')->with('merchantId')->get();
 
-            return response()->json(['visa' => $visa],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['visa' => $visa], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -39,16 +39,15 @@ class VisaController extends Controller
     {
         try {
             $visa = Visa::with('voucher.voucherCategory')
-                    ->with('merchantId')
-                    ->with('visaStep')
-                    ->with('visaRequirement.applicantType')
-                    ->with('visaApplicationForm')
-                    ->with('visaType')
-                    ->find($id);
+                ->with('merchantId')
+                ->with('visaStep')
+                ->with('visaRequirement.applicantType')
+                ->with('visaApplicationForm')
+                ->with('visaType')
+                ->find($id);
 
-            return response()->json(['visa' => $visa],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['visa' => $visa], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -66,33 +65,42 @@ class VisaController extends Controller
                 'visaFee' => $request->input('visaFee'),
                 'processingFee' => $request->input('processingFee'),
             ]);
-            
-            $requirements = new VisaRequirementController();
+
+            $requirements = new VisaRequirementController;
             $requirements = $requirements->storeVisaRequirement($visaRequirementRequest, $visa->id);
-            if($requirements != "OK") { return $requirements; }
+            if ($requirements != 'OK') {
+                return $requirements;
+            }
 
-            $steps = new VisaStepController();
+            $steps = new VisaStepController;
             $steps = $steps->storeVisaStep($visaStepRequest, $visa->id);
-            if($steps != "OK") { return $steps; }
+            if ($steps != 'OK') {
+                return $steps;
+            }
 
-            $applicationForm = new VisaApplicationFormController();
+            $applicationForm = new VisaApplicationFormController;
             $applicationForm = $applicationForm->storeVisaApplicationForm($visaApplicationFormRequest, $visa->id);
-            if($applicationForm != "OK") { return $applicationForm; }
+            if ($applicationForm != 'OK') {
+                return $applicationForm;
+            }
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Add Visa Voucher',
-                'description' => 'Added Visa Voucher named: '. $voucher->voucherName.' with Visa ID: '.$visa->id
+                'description' => 'Added Visa Voucher named: '.$voucher->voucherName.' with Visa ID: '.$visa->id,
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());
-            if($actionHistory->message == 'Error'){ return $actionHistory; }
-            
+            if ($actionHistory->message == 'Error') {
+                return $actionHistory;
+            }
+
             DB::commit();
-            return response()->json(['visa' => 'Visa Added!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['visa' => 'Visa Added!'], 200);
+        } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -110,32 +118,41 @@ class VisaController extends Controller
             $visa->processingFee = $request->input('processingFee');
             $visa->save();
 
-            $requirements = new VisaRequirementController();
+            $requirements = new VisaRequirementController;
             $requirements = $requirements->updateVisaRequirement($visaRequirementRequest, $id);
-            if($requirements != "OK") { return $requirements; }
+            if ($requirements != 'OK') {
+                return $requirements;
+            }
 
-            $steps = new VisaStepController();
+            $steps = new VisaStepController;
             $steps = $steps->updateVisaStep($visaStepRequest, $id);
-            if($steps != "OK") { return $steps; }
+            if ($steps != 'OK') {
+                return $steps;
+            }
 
-            $applicationForm = new VisaApplicationFormController();
+            $applicationForm = new VisaApplicationFormController;
             $applicationForm = $applicationForm->updateVisaApplicationForm($visaApplicationFormRequest, $id);
-            if($applicationForm != "OK") { return $applicationForm; }
+            if ($applicationForm != 'OK') {
+                return $applicationForm;
+            }
 
             $this->actionHistoryRequest->request->add([
                 'userId' => Auth::id(),
                 'action' => 'Update Visa',
-                'description' => 'Update Visa Voucher named: '. $visa->voucher->voucherName.' with Visa ID: '.$visa->id
+                'description' => 'Update Visa Voucher named: '.$visa->voucher->voucherName.' with Visa ID: '.$visa->id,
             ]);
             $actionHistory = $this->actionHistory->storeActionHistories($this->actionHistoryRequest);
             $actionHistory = json_decode($actionHistory->getContent());
-            if($actionHistory->message == 'Error'){ return $actionHistory; }
-            
+            if ($actionHistory->message == 'Error') {
+                return $actionHistory;
+            }
+
             DB::commit();
-            return response()->json(['visa' => 'Visa Updated!'],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['visa' => 'Visa Updated!'], 200);
+        } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

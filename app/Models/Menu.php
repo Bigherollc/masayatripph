@@ -16,7 +16,8 @@ class Menu extends Model
         'status',
     ];
 
-    public function dining() {
+    public function dining()
+    {
         return $this->belongsTo(Dining::class, 'diningId', 'id');
     }
 }

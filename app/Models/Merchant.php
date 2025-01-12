@@ -17,15 +17,18 @@ class Merchant extends Model
         'status',
     ];
 
-    public function merchantPolicy() {
+    public function merchantPolicy()
+    {
         return $this->hasOne(MerchantPolicy::class, 'merchantId', 'id');
     }
 
-    public function merchantTermsAndConditions() {
+    public function merchantTermsAndConditions()
+    {
         return $this->hasOne(MerchantTermsAndCondition::class, 'merchantId', 'id');
     }
 
-    public function merchantType() {
+    public function merchantType()
+    {
         return $this->belongsTo(MerchantType::class, 'merchantTypeId', 'id');
     }
 }

@@ -40,8 +40,8 @@ class TransactionDiningDetailRequest extends FormRequest
             'success' => false,
             'message' => 'Error',
             'errors' => $errors,
-         ]);   
+        ]);
 
-         throw (new ValidationException($validator, $response));
+        throw (new ValidationException($validator, $response));
     }
 }

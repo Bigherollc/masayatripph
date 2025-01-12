@@ -3,7 +3,6 @@
 namespace App\Mail\Voucher\Customer;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
@@ -12,6 +11,7 @@ class CompleteTourEmail extends Mailable
     use Queueable, SerializesModels;
 
     public $mail;
+
     /**
      * Create a new message instance.
      *
@@ -22,7 +22,6 @@ class CompleteTourEmail extends Mailable
         $this->mail = $mail;
     }
 
-
     /**
      * Build the message.
      *
@@ -31,6 +30,6 @@ class CompleteTourEmail extends Mailable
     public function build()
     {
         return $this->subject($this->mail['subject'])
-                            ->view('email.voucher.customer.completeTour');
+            ->view('email.voucher.customer.completeTour');
     }
 }

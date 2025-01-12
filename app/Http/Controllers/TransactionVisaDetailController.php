@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\DB;
 
 class TransactionVisaDetailController extends Controller
 {
-
     public function getVisaTransactions()
     {
         try {
@@ -21,7 +20,7 @@ class TransactionVisaDetailController extends Controller
             //                 ->whereHas('transactionVisaDetails')
             //                 ->join('transactions', 'transactionDeals.transactionId', '=', 'transactions.id')
             //                 ->join('transactionVisaDetails', 'transactionDeals.id', '=', 'transactionVisaDetails.transactionDealsId')
-            //                 ->selectRaw('count(transactionVisaDetails.id) as count, 
+            //                 ->selectRaw('count(transactionVisaDetails.id) as count,
             //                             transactionVisaDetails.transactionDealsId as transactionDealsId,
             //                             transactions.*,
             //                             transactionDeals.*')
@@ -29,16 +28,15 @@ class TransactionVisaDetailController extends Controller
             //                 ->get();
 
             $transactions = TransactionVisaDetails::select('*')
-                            ->whereHas('transactionDeal')
-                            ->with('transactionDeal.transaction.guestInformation')
-                            ->with('visa.voucher')
-                            ->addSelect(DB::raw('count(transactionDealsId) as count'))
-                            ->groupBy('transactionDealsId')
-                            ->get();
+                ->whereHas('transactionDeal')
+                ->with('transactionDeal.transaction.guestInformation')
+                ->with('visa.voucher')
+                ->addSelect(DB::raw('count(transactionDealsId) as count'))
+                ->groupBy('transactionDealsId')
+                ->get();
 
-            return response()->json(['transactions' => $transactions],200);
-        }
-        catch (\Exception $e) {
+            return response()->json(['transactions' => $transactions], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -47,9 +45,9 @@ class TransactionVisaDetailController extends Controller
     {
         try {
             $transaction = Transaction::with('transactionDeal.transactionVisaDetails.visa.voucher')->with('guestInformation')->with('user')->find($id);
-            return response()->json(['transaction' => $transaction],200);
-        }
-        catch (\Exception $e) {
+
+            return response()->json(['transaction' => $transaction], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -67,30 +65,28 @@ class TransactionVisaDetailController extends Controller
             $request['transactionId'] = $transaction->id;
             $request['transactionTypeId'] = TransactionType::visaTransactionType();
 
-            $transactionDeal = new TransactionDealController();
+            $transactionDeal = new TransactionDealController;
             $transactionDeal = $transactionDeal->storeTransactionDeal($request);
             $transactionDeal = json_decode($transactionDeal->getContent());
 
-            for($x=1; $x<=$request->input('quantity'); $x++)
-            {
+            for ($x = 1; $x <= $request->input('quantity'); $x++) {
                 TransactionVisaDetails::create([
                     'visaId' => $request->input('visaId'),
                     'voucherNo' => $this->generateVoucherNo(),
-                    'transactionDealsId' => $transactionDeal->transactionDeal->id
+                    'transactionDealsId' => $transactionDeal->transactionDeal->id,
                 ]);
             }
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
                 'userId' => auth()->id(),
-                'action' => "Add Transaction Visa Detail",
-                'description' => "Added " . $transaction->transactionNumber . " in Transaction Visa Details",
+                'action' => 'Add Transaction Visa Detail',
+                'description' => 'Added '.$transaction->transactionNumber.' in Transaction Visa Details',
             ]);
 
-            return response()->json(['message' => 'Visa Transaction Added!'],200);
+            return response()->json(['message' => 'Visa Transaction Added!'], 200);
 
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -100,13 +96,13 @@ class TransactionVisaDetailController extends Controller
         try {
             $currentYear = date('Y');
             $count = TransactionVisaDetails::where('voucherNo', '!=', null)
-                    ->whereDate('created_at', '>=', $currentYear.'-01-01')
-                    ->whereDate('created_at', '<=', ($currentYear).'-12-31')
-                    ->get()->count();
-            $voucherNo = 'VISA-'.$currentYear.'-'.sprintf('%04d', $count+1);
+                ->whereDate('created_at', '>=', $currentYear.'-01-01')
+                ->whereDate('created_at', '<=', ($currentYear).'-12-31')
+                ->get()->count();
+            $voucherNo = 'VISA-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+
             return $voucherNo;
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
