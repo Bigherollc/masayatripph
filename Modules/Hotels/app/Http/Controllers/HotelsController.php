@@ -160,7 +160,7 @@ class HotelsController extends Controller
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ],'json' => [
+                ],'query' => [
                     'startDate' => $request->startDate ?? null,
                     'endDate' => $request->endDate ?? null,
                     'adults' => is_null($request->adults) ? $request->adults : 2,
@@ -221,7 +221,7 @@ class HotelsController extends Controller
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ],'json' => [
+                ],'query' => [
                     'dates' => $request->input('dates') ?? null
                 ]
             ]);
