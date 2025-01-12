@@ -163,9 +163,9 @@ class HotelsController extends Controller
                 ],'json' => [
                     'startDate' => $request->startDate ?? null,
                     'endDate' => $request->endDate ?? null,
-                    'adults' => $request->adults ?? 2,
-                    'children' => $request->children ?? 0,
-                    'rooms' => $request->rooms ?? 1,
+                    'adults' => is_null($request->adults) ? $request->adults : 2,
+                    'children' => !is_null($request->children) ? $request->children : 0,
+                    'rooms' => !is_null($request->rooms) ? $request->rooms : 1,
                 ]
             ]);
 
