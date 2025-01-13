@@ -283,7 +283,7 @@
                         @foreach($plan['privileges'] as $feature)
                             <div class="d-flex mb-3">
                                 @if($feature['icon'])
-                                    <span style="font-size: 16px;margin-right: 15px; margin-top: 4px" class="{{$feature['icon']}} mr-2"></span>
+                                    <span style="font-size: 22px;margin-right: 15px; margin-top: 4px" class="{{$feature['icon']}} mr-2"></span>
                                 @else
                                     <span style="font-size: 6px;margin-right: 25px; margin-top: 8px" class="fa fa-circle mr-2"></span>
                                 @endif
