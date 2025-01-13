@@ -1,16 +1,18 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
+import React from "react";
+import ReactDOM from "react-dom/client";
+import UserInformation from "./UserInformation";
 
 const App = () => {
     return (
         <div>
-            <h1></h1>
+            <h2 className="tw-text-center">Visa Appointment form</h2>
+            <UserInformation />
         </div>
     );
 };
 
-const root = document.getElementById('app');
-console.log(root, 'root')
+const root = document.getElementById("app");
+
 if (root) {
     ReactDOM.createRoot(root).render(<App />);
 }
