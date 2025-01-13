@@ -4,8 +4,8 @@ import UserInformation from "./UserInformation";
 
 const App = () => {
     return (
-        <div>
-            <h2 className="tw-text-center">Visa Appointment form</h2>
+        <div className="tw-p-4">
+            <h2 className="tw-text-center">Visa Appointment Form</h2>
             <UserInformation />
         </div>
     );
