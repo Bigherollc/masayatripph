@@ -17,6 +17,7 @@ class MembershipPrivilege extends Model
     protected $fillable = [
         'name',
         'description',
+        'description',
     ];
 
     // protected static function newFactory(): MembershipPrivilegesFactory

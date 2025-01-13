@@ -16,6 +16,9 @@ class FormMembershipPrivileges extends Component
     #[Rule('required|max:1000')]
     public $description = '';
 
+    #[Rule('required|max:255')]
+    public $icon = '';
+
     public function createMembershipPrivileges()
     {
         $this->validate();
@@ -25,12 +28,14 @@ class FormMembershipPrivileges extends Component
             $privileges->update([
                 'name' => $this->name,
                 'description' => $this->description,
+                'icon' => $this->icon,
             ]);
             session()->flash('success', 'Membership privileges updated successfully.');
         } else {
             MembershipPrivilege::create([
                 'name' => $this->name,
                 'description' => $this->description,
+                'icon' => $this->icon,
             ]);
             session()->flash('success', 'Membership privileges created successfully.');
         }
@@ -63,6 +68,7 @@ class FormMembershipPrivileges extends Component
             $this->id = $privileges->id;
             $this->name = $privileges->name;
             $this->description = $privileges->description;
+            $this->icon = $privileges->icon;
         }
     }
 

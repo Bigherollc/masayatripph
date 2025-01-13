@@ -16,6 +16,7 @@ class ListMembershipPrivileges extends Component
 
     public $columns = [
         ['field' => 'id', 'title' => 'ID'],
+        ['field' => 'icon', 'title' => 'Icon', 'type' => 'icon', 'width' => '5%'],
         ['field' => 'name', 'title' => 'Name'],
         //        ['field' => 'description', 'title' => 'Description'],
         ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '20%'],

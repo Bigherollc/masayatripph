@@ -3,8 +3,7 @@
 namespace Modules\Membership\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Crypt;
+use Illuminate\Http\Request;
 use Modules\Membership\Models\MembershipPlan;
 
 class MembershipFrontendController extends Controller
@@ -22,7 +21,7 @@ class MembershipFrontendController extends Controller
             'GOLD'     => 'tw-from-yellow-500 tw-to-yellow-700',
             'PLATINUM' => 'tw-from-gray-600 tw-to-gray-900',
         ];
-        $plans = MembershipPlan::select(['id','name','description'])->get();
+        $plans = MembershipPlan::with(['privileges'])->select(['id','name','description','slug'])->get();
         return view('membership::frontend.index',
             [
                 'plans'=>$plans,
@@ -31,11 +30,10 @@ class MembershipFrontendController extends Controller
         );
     }
 
-    public function signup($id)
-    {   
+    public function signup(Request $request)
+    {
         try {
-            $planId = Crypt::decryptString($id);
-            $plan = MembershipPlan::find($planId);
+            $plan = MembershipPlan::where('slug',$request->plan)->first();
             if(!$plan){
                 return redirect()->to('/membership');
             }

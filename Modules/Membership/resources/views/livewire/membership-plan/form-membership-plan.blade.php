@@ -6,11 +6,18 @@
             </div>
         @endif
     </div>
-    <div class="col-md-6">
+{{--    <div class="col-md-12">--}}
+{{--       <div class="row mb-4">--}}
+{{--          <div class="col-md-4">--}}
+{{--              <x-form.uploadinput name="image" placeholder="Click to upload image"/>--}}
+{{--          </div>--}}
+{{--       </div>--}}
+{{--    </div>--}}
+    <div class="col-md-12">
         <x-form.textinput name="name" label="Name" placeholder="Enter name"/>
     </div>
-    <div class="col-md-6">
-        <x-form.textinput name="description" label="Description" placeholder="Enter description"/>
+    <div class="col-md-12">
+        <x-form.textareainput name="description" label="Description" placeholder="Enter description"/>
     </div>
     <div class="col-md-12">
         <hr>

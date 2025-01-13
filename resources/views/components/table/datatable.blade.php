@@ -24,14 +24,31 @@
                             }
                         @endphp
                             @if(isset($column['type']) && $column['type'] === 'datetime')
-                                <td>{{ $item[$column['field']]->diffForHumans() }}</td>
+                                <td style="vertical-align: top" class="align-top ">{{ $item[$column['field']] }}</td>
+                            @elseif(isset($column['type']) && $column['type'] === 'icon')
+                                <td><i class="{{$value}}"></i></td>
+                            @elseif(isset($column['type']) && $column['type'] === 'array')
+                                <td>
+                                    <ul style="list-style: none">
+                                        @foreach($item[$column['field']] as $icon)
+                                            <li class="d-flex">
+                                                @if($icon['icon'])
+                                                    <span style="font-size: 16px;margin-right: 15px;" class="{{$icon['icon']}}"></span>
+                                                @else
+                                                    <span style="font-size: 8px;margin-right: 25px; margin-top: 6px" class="fa fa-circle"></span>
+                                                @endif
+                                                <span>{{$icon['name']}}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </td>
                             @else
                                 <td>{{$value}}</td>
                             @endif
                         @endforeach
                         <td>
                             @if(isset($edit))
-                                <a href="{{$edit.$item['id'].'/edit'}}">
+                                <a href="{{$edit.$item[isset($id_key) ? $id_key : 'id'].'/edit'}}">
                                     <i class="fas fa-edit text-primary font-16" title="Edit"></i>
                                 </a>
                             @endif

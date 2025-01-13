@@ -12,7 +12,7 @@ use Livewire\Attributes\Rule;
 use Livewire\Component;
 
 class MemberSignup extends Component
-{   
+{
 
     public $plan;
 
@@ -187,12 +187,12 @@ class MemberSignup extends Component
                     'subscribe' => $this->subscribe,
                     'userTypeId' => 3,
                 ]);
-    
+
                 MembershipUser::create([
                     'user_id' => $user->id,
                     'plan_id' => $this->plan->id
                 ]);
-    
+
                 Auth::login($user);
                 $this->reset();
                 return redirect()->to('/membership/welcome');
