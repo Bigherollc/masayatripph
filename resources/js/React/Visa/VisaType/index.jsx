@@ -22,6 +22,7 @@ export default function VisaType({ hookForm }) {
                         placeholder="Select the visa type"
                         {...field}
                     >
+                        <option value={""}>Please select</option>
                         {visaTypes.map((v) => (
                             <option value={v}>{v}</option>
                         ))}

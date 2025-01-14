@@ -13,13 +13,14 @@ export default function PlaceOrigin({ hookForm }) {
                 name="place_origin"
                 render={({ field, fieldState: { error } }) => (
                     <select
-                        name="visa_place_origin"
                         id="placeOrigin"
                         class="form-control tw-w-full"
                         required
                         placeholder="Select the place of origin"
+                        defaultValue={null}
                         {...field}
                     >
+                        <option value={""}>Please select</option>
                         {nationalities.map((v) => (
                             <option value={v?.code}>{v?.country_name}</option>
                         ))}

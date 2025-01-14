@@ -8,7 +8,7 @@ export default function Appearance({ hookForm }) {
     return (
         <div className="tw-w-full">
             <label htmlFor="visaAppear">
-                What is your vias appearance status?
+                What is your visa appearance status?
             </label>
             <Controller
                 control={control}
@@ -21,6 +21,7 @@ export default function Appearance({ hookForm }) {
                         placeholder="Select the visa appearance"
                         {...field}
                     >
+                        <option value={""}>Please select</option>
                         {appearanceTypes.map((v) => (
                             <option value={v?.value}>{v?.label}</option>
                         ))}
