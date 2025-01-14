@@ -17,6 +17,7 @@ class MemberSignup extends Component
     public $plan;
 
     public $signup_step = 1;
+    public $membership_number = '';
 
     public $max = 1;
 
@@ -81,7 +82,7 @@ class MemberSignup extends Component
     public function mount($plan)
     {
         if (Auth::check()) {
-            return Redirect::to('/membership/welcome');
+            return Redirect::to('/membership/my-account');
         }
 
         $this->plan = $plan;
@@ -169,8 +170,6 @@ class MemberSignup extends Component
 
     public function completeSighUp()
     {
-        info($this->otp);
-        info($this->verification_code);
 
         if (count($this->otp) === 6 && !in_array(null, $this->otp, true)) {
             $otpValue = implode('', $this->otp);
@@ -186,7 +185,9 @@ class MemberSignup extends Component
                     'password' => bcrypt($this->password),
                     'subscribe' => $this->subscribe,
                     'userTypeId' => 3,
+                    'membership_number' => $this->generateUniqueMembershipNumber(),
                 ]);
+
 
                 MembershipUser::create([
                     'user_id' => $user->id,
@@ -205,6 +206,15 @@ class MemberSignup extends Component
         }
     }
 
+    private function generateUniqueMembershipNumber()
+    {
+        do {
+            $number = random_int(1000000000, 9999999999);
+        } while (User::where('membership_number', $number)->exists());
+
+        return $number;
+    }
+
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
@@ -214,11 +224,12 @@ class MemberSignup extends Component
     {
         $this->verification_code = random_int(100000, 999999);
         $receiver = $this->code . '' . ltrim($this->phone, '0');
-        Http::post('https://api.semaphore.co/api/v4/otp', [
-            'apikey' => config('app.semaphore_key'),
-            'number' => $receiver,
-            'message' => 'Thank for signing up to Masaya Trip Ph!',
-            'code' => $this->verification_code,
-        ]);
+        info($this->verification_code);
+//        Http::post('https://api.semaphore.co/api/v4/otp', [
+//            'apikey' => config('app.semaphore_key'),
+//            'number' => $receiver,
+//            'message' => 'Thank for signing up to Masaya Trip Ph!',
+//            'code' => $this->verification_code,
+//        ]);
     }
 }

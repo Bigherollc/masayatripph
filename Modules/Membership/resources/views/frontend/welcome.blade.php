@@ -189,7 +189,7 @@
     </style>
 @endsection
 @section('content')
-    {{-- <x-language-prompt /> --}}
+     <x-language-prompt />
 
     <div class="hero">
         <div class="hero-video">

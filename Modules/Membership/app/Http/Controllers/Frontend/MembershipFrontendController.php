@@ -51,4 +51,8 @@ class MembershipFrontendController extends Controller
     {
         return view('membership::frontend.welcome');
     }
+    public function myAccount()
+    {
+        return view('membership::frontend.my-account');
+    }
 }

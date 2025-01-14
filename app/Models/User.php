@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Membership\Models\MembershipPlan;
 
 class User extends Authenticatable
 {
@@ -29,6 +30,7 @@ class User extends Authenticatable
         'phoneCode',
         'subscribe',
         'title',
+        'membership_number',
     ];
 
     /**
@@ -49,6 +51,9 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+
+
 
     public function sendPasswordResetNotification($token)
     {
@@ -161,5 +166,13 @@ class User extends Authenticatable
     public function masayaPoints()
     {
         return $this->hasMany(MemberMasayaPoint::class, 'userId', 'id');
+    }
+    public function membership_plan()
+    {
+        return $this->belongsToMany(MembershipPlan::class, 'membership_users', 'user_id','plan_id');
+    }
+    public function latestMembershipPlan()
+    {
+        return $this->membership_plan()->latest()->first();
     }
 }

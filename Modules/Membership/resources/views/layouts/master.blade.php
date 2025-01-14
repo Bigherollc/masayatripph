@@ -66,6 +66,7 @@
 <script src="{{ asset('customer/js/main.js') }}"></script>
 <script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
 <script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+@yield('customPageJS')
 <script>
     $('#forgotPassword').on('click', function() {
         $('#loginModal').modal("hide")
@@ -82,6 +83,7 @@
         }
     })
 </script>
+
 
 
 

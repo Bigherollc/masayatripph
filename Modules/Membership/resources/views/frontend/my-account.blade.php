@@ -1,0 +1,136 @@
+@extends('membership::layouts.master')
+@section('title', 'Masaya Trip - Membership')
+@section('customPageCSS')
+    <style>
+        .headerBg {
+            position: relative;
+            background-image: url({{ asset('images/header/header1.png') }});
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            min-height: 20rem;
+            /* min-height: 20rem; */
+
+        }
+
+        video {
+            min-width: 100%;
+            min-height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+    </style>
+@endsection
+@section('content')
+    <div class="container py-8 mb-11">
+        <div class="tw-h-100 tw-relative">
+            <div class="headerBg tw-h-[400px] tw-opacity-80">
+
+            </div>
+            <div class="tw-absolute tw-text-4xl  tw-top-32 tw-text-slate-900  tw-left-16">
+                <p>Welcome to {{config('app.name')}},</p>
+                <p>{{auth()->user()->title}} {{auth()->user()->firstName}}</p>
+                <p class="tw-text-base">Have a wonderful day! </p>
+            </div>
+            <div
+                class="tw-absolute tw-w-[500px]  -tw-top-16 tw-bg-pink-50 tw-right-0 tw-text-slate-600 tw-p-12">
+                <div>
+                    <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
+                    <div class="d-flex align-items-center gx-2">
+                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
+{{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
+                            <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>  |
+                        @endif
+                    <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
+                    </div>
+
+                </div>
+                <div class="tw-grid tw-grid-cols-2 mt-4">
+                    <div>
+                        <p class="tw-text-slate-900">Masaya Points</p>
+                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
+                    </div>
+                    <div>
+                        <p class="tw-text-slate-900">Epic Points</p>
+                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
+                    </div>
+                </div>
+                <hr class="my-3">
+                <div class="my-4 tw-grid tw-grid-cols-2">
+                    <a href="#" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                    <a href="#" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
+                    <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
+                </div>
+                <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
+                    <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
+                    <p>Explore your travel achievements now.</p>
+                    <div class="mt-4 tw-flex">
+                        <a href="#" class="tw-text-pink-400 tw-underline">View now </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @php
+            $links = [
+                ['link'=> '/profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
+                ['link'=> '#', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
+                ['link'=> '#', 'label' => 'Voucher & Reward', 'icon' => 'fa fa-tags'],
+                ['link'=> '/listBooking', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
+            ]
+        @endphp
+        <div class="row tw-pt-32">
+            <div class="col-md-7">
+                <div class="d-flex justify-content-between ">
+                    @foreach($links as $index => $link)
+                        <div class="tw-flex">
+                            <a class="hover:tw-underline" href="{{$link['link']}}">
+                                <i class="{{$link['icon']}} tw-mr-2"></i>
+                                <span>{{$link['label']}}</span>
+                                @if($index < count($links) -1)
+                                    <span class="tw-ml-4 tw-text-slate-300">|</span>
+                                @endif
+                            </a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+        <div class="row tw-pt-24 gx-4">
+            <div class="col-md-8 tw-bg-pink-50 ">
+                <div class=" tw-p-8">
+                    <p class="tw-text-2xl">
+                        If you have existing bookings with us
+                    </p>
+                    <p>
+                        Enjoy priority online check-in and earn Asia Miles and Status Points for this trip. Link your booking with the "Add a booking" function by entering your booking reference or e-ticket number.
+                    </p>
+                    <div class="tw-my-4">
+                        <a href="#" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                    </div>
+                    <div>
+                        <small>For redemption hotels, cars and experiences, you'll be able to find these on the Asia Miles Manage redemption booking page.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4  ">
+                <div  class="tw-bg-pink-50 h-100 tw-h-100 tw-p-8 d-flex flex-column align-content-around">
+                    <div>
+                        <p class="tw-text-2xl">
+                            Don't have a booking yet?
+                        </p>
+                        <p>
+                            Book a trip and start planning your next getaway with us now.
+                        </p>
+                    </div>
+                    <div class="tw-mt-16">
+                        <a href="#" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
