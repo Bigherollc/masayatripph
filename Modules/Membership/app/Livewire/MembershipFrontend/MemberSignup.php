@@ -172,7 +172,12 @@ class MemberSignup extends Component
     {
 
         if (count($this->otp) === 6 && !in_array(null, $this->otp, true)) {
-            $otpValue = implode('', $this->otp);
+            if(is_array($this->otp)){
+                $otpValue = implode('', $this->otp);
+            }
+            else{
+                $otpValue = $this->otp;
+            }
             if ((int)$otpValue === (int)$this->verification_code) {
 
                 $user = User::create([
