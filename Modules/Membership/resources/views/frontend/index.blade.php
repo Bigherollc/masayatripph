@@ -279,7 +279,7 @@
                             @endif
                         </div>
                     </a>
-                    <div style="color: black" class="tw-mt-10 text-left text-black">
+                    <div style="" class="tw-mt-10 text-left text-black">
                         @foreach($plan['privileges'] as $feature)
                             <div class="d-flex mb-3">
                                 @if($feature['icon'])
@@ -287,7 +287,7 @@
                                 @else
                                     <span style="font-size: 6px;margin-right: 25px; margin-top: 8px" class="fa fa-circle mr-2"></span>
                                 @endif
-                                <p>{{$feature['name']}}</p>
+                                <p style="font-size: 15px">{{$feature['name']}}</p>
                             </div>
                         @endforeach
                     </div>
