@@ -1,20 +1,29 @@
-  <div class="customer-information">
+<style>
+    .tab{
+        margin-right: 40px;
+    }
+    .tab.active{
+        border-bottom: 3px solid #f614cd;
+        color: black;
+    }
+</style>
+<div class="customer-information">
 
 
       <div class="trending-topic-main">
           <!-- tab navs -->
           <ul class="nav nav-tabs nav-pills nav-fill d-flex gap-2 flex-column flex-lg-row" role="tablist">
-              <li class="nav-item m-0" role="presentation">
-                  <button aria-controls="{{$booking}}" aria-selected="false" class="nav-link active custom-font-h6" data-bs-target="#{{$booking}}" data-bs-toggle="tab" id="{{$booking}}-tab" role="tab"
-                      type="button">Upcoming Bookings</button>
+              <li class=" m-0" role="presentation">
+                  <button aria-controls="{{$booking}}" aria-selected="false" class="tab pb-2 active custom-font-h4" data-bs-target="#{{$booking}}" data-bs-toggle="tab" id="{{$booking}}-tab" role="tab"
+                      type="button">Upcoming</button>
               </li>
-              <li class="nav-item m-0" role="presentation">
-                  <button aria-controls="{{$successBooking}}" aria-selected="true" class="nav-link custom-font-h6" data-bs-target="#{{$successBooking}}" data-bs-toggle="tab"
-                      id="{{$successBooking}}-tab" role="tab" type="button">Completed Bookings </button>
+              <li class="m-0" role="presentation">
+                  <button aria-controls="{{$successBooking}}" aria-selected="true" class="tab pb-2 custom-font-h4" data-bs-target="#{{$successBooking}}" data-bs-toggle="tab"
+                      id="{{$successBooking}}-tab" role="tab" type="button">Completed </button>
               </li>
-              <li class="nav-item m-0" role="presentation">
-                  <button aria-controls="{{$cancelledBooking}}" aria-selected="true" class="nav-link custom-font-h6" data-bs-target="#{{$cancelledBooking}}" data-bs-toggle="tab"
-                      id="{{$cancelledBooking}}-tab" role="tab" type="button">Cancelled Bookings </button>
+              <li class="m-0" role="presentation">
+                  <button aria-controls="{{$cancelledBooking}}" aria-selected="true" class="tab pb-2 custom-font-h4" data-bs-target="#{{$cancelledBooking}}" data-bs-toggle="tab"
+                      id="{{$cancelledBooking}}-tab" role="tab" type="button">Cancelled </button>
               </li>
           </ul>
 

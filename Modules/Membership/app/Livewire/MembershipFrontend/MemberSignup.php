@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
-use Twilio\Rest\Client;
 
 class MemberSignup extends Component
 {
@@ -124,11 +123,40 @@ class MemberSignup extends Component
             $this->signup_step = $step;
         }
         if ($step == 5) {
-            $this->sendOTP();
+            if(config('app.enable_otp')){
+                $this->sendOTP();
+            }else{
+                $this->signup();
+            }
         }
         if ($step > 5) {
             $this->signup();
         }
+    }
+
+    public function signup(){
+        $user = User::create([
+            'title' => $this->title,
+            'firstName' => $this->first_name,
+            'lastName' => $this->last_name,
+            'email' => $this->email,
+            'mobileNumber' => ltrim($this->phone, '0'),
+            'phoneCode' => ltrim($this->code, '+'),
+            'password' => bcrypt($this->password),
+            'subscribe' => $this->subscribe,
+            'userTypeId' => 3,
+            'membership_number' => $this->generateUniqueMembershipNumber(),
+        ]);
+
+
+        MembershipUser::create([
+            'user_id' => $user->id,
+            'plan_id' => $this->plan->id
+        ]);
+
+        Auth::login($user);
+        $this->reset();
+        return redirect()->to('/membership/welcome');
     }
 
     public function back()
@@ -181,28 +209,7 @@ class MemberSignup extends Component
             }
             if ((int)$otpValue === (int)$this->verification_code) {
 
-                $user = User::create([
-                    'title' => $this->title,
-                    'firstName' => $this->first_name,
-                    'lastName' => $this->last_name,
-                    'email' => $this->email,
-                    'mobileNumber' => ltrim($this->phone, '0'),
-                    'phoneCode' => ltrim($this->code, '+'),
-                    'password' => bcrypt($this->password),
-                    'subscribe' => $this->subscribe,
-                    'userTypeId' => 3,
-                    'membership_number' => $this->generateUniqueMembershipNumber(),
-                ]);
-
-
-                MembershipUser::create([
-                    'user_id' => $user->id,
-                    'plan_id' => $this->plan->id
-                ]);
-
-                Auth::login($user);
-                $this->reset();
-                return redirect()->to('/membership/welcome');
+               $this->signup;
 
             } else {
                 $this->addError('otp', 'The verification code is incorrect.');
@@ -230,25 +237,12 @@ class MemberSignup extends Component
     {
         $this->verification_code = random_int(100000, 999999);
         $receiver = $this->code . '' . ltrim($this->phone, '0');
-        $token = config('app.twilio_token');
-        $sid = config('app.twilio_sid');
-        $sender = config('app.twilio_phone');
-
-        if(config('app.sms_driver') === 'semaphore') {
-            Http::post('https://api.semaphore.co/api/v4/otp', [
-                'apikey' => config('app.semaphore_key'),
-                'number' => $receiver,
-                'message' => 'Thank for signing up to Masaya Trip Ph!',
-                'code' => $this->verification_code,
-            ]);
-        }
-        if(config('app.sms_driver') === 'twilio') {
-            $twilio = new Client($sid, $token);
-            $message = $twilio->messages->create($receiver, [
-                'from' => $sender,
-                'body' => "Your One Time Password is: {$this->verification_code}",
-            ]);
-        }
+//        Http::post('https://api.semaphore.co/api/v4/otp', [
+//            'apikey' => config('app.semaphore_key'),
+//            'number' => $receiver,
+//            'message' => 'Thank for signing up to Masaya Trip Ph!',
+//            'code' => $this->verification_code,
+//        ]);
 
     }
 }

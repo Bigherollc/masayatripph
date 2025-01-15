@@ -51,18 +51,18 @@
                 </div>
                 <div class="tw-grid tw-grid-cols-2 mt-4">
                     <div>
-                        <p class="tw-text-slate-900">Masaya Points</p>
+                        <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
                         <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
                     </div>
                     <div>
-                        <p class="tw-text-slate-900">Epic Points</p>
+                        <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
                         <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
                     </div>
                 </div>
                 <hr class="my-3">
                 <div class="my-4 tw-grid tw-grid-cols-2">
-                    <a href="#" class="tw-text-pink-400 tw-underline">Latest transaction </a>
-                    <a href="#" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
+                    <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                    <a href="/profile#containerMasayaPoints" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
                     <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
                 </div>
                 <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
@@ -77,7 +77,7 @@
         @php
             $links = [
                 ['link'=> '/profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
-                ['link'=> '#', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
+                ['link'=> '/profile#containerMasayaPoints', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
                 ['link'=> '#', 'label' => 'Voucher & Reward', 'icon' => 'fa fa-tags'],
                 ['link'=> '/listBooking', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
             ]
@@ -99,10 +99,10 @@
                 </div>
             </div>
         </div>
-        <div class="row tw-pt-24 gx-4">
+        <div class="row tw-pt-16 gx-4">
             <div class="col-md-8 tw-bg-pink-50 ">
                 <div class=" tw-p-8">
-                    <p class="tw-text-2xl">
+                    <p class="tw-text-xl">
                         If you have existing bookings with us
                     </p>
                     <p>
@@ -119,7 +119,7 @@
             <div class="col-md-4  ">
                 <div  class="tw-bg-pink-50 h-100 tw-h-100 tw-p-8 d-flex flex-column align-content-around">
                     <div>
-                        <p class="tw-text-2xl">
+                        <p class="tw-text-xl">
                             Don't have a booking yet?
                         </p>
                         <p>
@@ -132,5 +132,29 @@
                 </div>
             </div>
         </div>
+{{--        <div class="fs-3 tw-mt-16">Benefits & rewards</div>--}}
+{{--        <div class="row  tw-bg-pink-50">--}}
+{{--            <div class="col-md-8">--}}
+{{--                <div class="tw-p-8">--}}
+{{--                    <div class="mt-4">--}}
+{{--                        <div class="d-flex justify-content-between tw-bg-red-500 w-100">--}}
+{{--                            <div>--}}
+{{--                                <p class="tw-text-slate-900 tw-text-xl">Masaya Points</p>--}}
+{{--                                <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>--}}
+{{--                            </div>--}}
+{{--                        </div>--}}
+{{--                        <a href="#" class="tw-text-pink-400 tw-underline">View now </a>--}}
+{{--                    </div>--}}
+{{--                    <hr class="my-3">--}}
+{{--                    <div class="tw-grid tw-grid-cols-2 mt-4">--}}
+{{--                        <div>--}}
+{{--                            <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>--}}
+{{--                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
+{{--                    <hr class="my-3">--}}
+{{--                </div>--}}
+{{--            </div>--}}
+{{--        </div>--}}
     </div>
 @endsection

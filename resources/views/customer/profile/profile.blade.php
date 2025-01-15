@@ -1,15 +1,15 @@
 <form action="/profile/update/{{ Crypt::encryptString($profile['id']) }}" method="POST" id="formProfile">
     @csrf
-    <div class="row gy-4">
+    <div class="row ">
         <div class="col-12">
-            <div class="border p-5 rounded">
-                <div class="fs-2 fw-bold text-dark">
-                    Profile
+            <div class="px-5 rounded">
+                <div class="fs-3  text-dark">
+                    Personal and account information
                 </div>
                 <p style="max-width: 40rem">Keep us posted by managing your profile here.</p>
 
                 <div class="card-body">
-                    <div class="row">
+                    <div class="row ">
                         <div class="col-lg-6">
                             <div class="form-group mb-3">
                                 <label for="firstName">{{ $masaya->translate('First Name') }}</label>

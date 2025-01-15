@@ -137,19 +137,28 @@
 
 
         <div class="container">
+            <div class="row ">
+                <div class="col">
+                    <a href="/membership/my-account" class="tw-text-pink-400 tw-underline"><i class="fa fa-arrow-left"></i> Account overview</a>
+                </div>
+            </div>
+            <div class="row tw-pt-8">
+                <div class="col">
+                    <div class="mb-1 fs-3">{{ $masaya->translate('Manage booking') }}</div>
+                </div>
+            </div>
             <div class="row px-3">
                 <!-- sidebar starts -->
                 <div class="col-lg-3 col-2xl-2 px-1">
                     <div class="sidebar-sticky">
                         <div class="list-sidebar">
-                            <div class="border rounded mt-3  py-4">
-                                <div class="mb-1 text-dark custom-font-h2 px-4">{{ $masaya->translate('My Bookings') }}</div>
-                                <div id="hotel" class="px-4 py-1" style="border-left: 5px #F614CD solid; background-color: rgba(246, 20, 205, 0.1);">
+                            <div class="rounded mt-3 ">
+                                <div id="hotel" class="px-4 py-3" style="border-left: 5px #F614CD solid; background-color: rgba(246, 20, 205, 0.1);">
                                     <a href="#containerHotel" id="hotelBtn">
                                         {{ $masaya->translate('Hotels') }}
                                     </a>
                                 </div>
-                                <div id="tour" class="px-4 py-1">
+                                <div id="tour" class="px-4 py-3">
                                     <a href="#containerTour" id="tourBtn">
                                         {{ $masaya->translate('Tours') }}
                                     </a>
@@ -175,10 +184,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-9 col-2xl-10 px-1">
+                <div class="col-lg-9 col-2xl-10 ps-5">
 
                     <div class="single-content mt-3">
-
                         <div id="#containerHotel">
                             <x-custom-accordion booking="hotelBooking" successBooking="hotelSuccessBooking" cancelledBooking="hotelCancelledBooking">
                                 <x-slot name="slotBooking">
