@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
+use Twilio\Rest\Client;
 
 class MemberSignup extends Component
 {
@@ -229,11 +230,22 @@ class MemberSignup extends Component
     {
         $this->verification_code = random_int(100000, 999999);
         $receiver = $this->code . '' . ltrim($this->phone, '0');
-        Http::post('https://api.semaphore.co/api/v4/otp', [
-            'apikey' => config('app.semaphore_key'),
-            'number' => $receiver,
-            'message' => 'Thank for signing up to Masaya Trip Ph!',
-            'code' => $this->verification_code,
+//        Http::post('https://api.semaphore.co/api/v4/otp', [
+//            'apikey' => config('app.semaphore_key'),
+//            'number' => $receiver,
+//            'message' => 'Thank for signing up to Masaya Trip Ph!',
+//            'code' => $this->verification_code,
+//        ]);
+
+        $token = config('app.twilio_token');
+        $sid = config('app.twilio_sid');
+        $sender = config('app.twilio_phone');
+
+        $twilio = new Client($sid, $token);
+        $message = $twilio->messages->create($receiver,[
+            'from' => $sender,
+            'body' => "Your One Time Password is: {$this->verification_code}",
         ]);
+
     }
 }

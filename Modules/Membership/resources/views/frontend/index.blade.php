@@ -254,7 +254,6 @@
         </div>
         <div class="row tw-pt-24">
             @foreach($plans as $plan)
-
                 <div class="col-md-3 ">
                     <a  href="/membership/sign-up?plan={{$plan->slug }}">
                         <div

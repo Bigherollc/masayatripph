@@ -109,7 +109,7 @@
                         Enjoy priority online check-in and earn Asia Miles and Status Points for this trip. Link your booking with the "Add a booking" function by entering your booking reference or e-ticket number.
                     </p>
                     <div class="tw-my-4">
-                        <a href="#" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>
                     </div>
                     <div>
                         <small>For redemption hotels, cars and experiences, you'll be able to find these on the Asia Miles Manage redemption booking page.</small>
@@ -127,7 +127,7 @@
                         </p>
                     </div>
                     <div class="tw-mt-16">
-                        <a href="#" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>
                     </div>
                 </div>
             </div>
