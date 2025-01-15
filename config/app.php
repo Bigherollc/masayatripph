@@ -20,7 +20,8 @@ return [
     'twilio_token' => env('TWILIO_TOKEN', '3814da9e5de741c91be0791ea225f2cd'),
     'twilio_phone' => env('TWILIO_PHONE', '+17172105799'),
 
-    'semaphore_key' => env('SEMAPHORE_KEY', 'b1b849c082829065880fa0b08fa1423a'),
+    'semaphore_key' => env('SEMAPHORE_KEY', 'ca0a1267a30db4dbb2547b8926d2a8ba'),
+    'sms_driver' => env('SMS_DRIVER', 'semaphore'),
 
     /*
     |--------------------------------------------------------------------------
