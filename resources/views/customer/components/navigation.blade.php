@@ -25,23 +25,23 @@
 
     .custom-nav-button:hover {
         color: white !important;
-    }
+    }    
 </style>
 <header class="main_header_area">
 
-    <div class="header_menu" id="header_menu">
+    <div class="header_menu" id="header_menu" style="z-index: 0">
         <nav class="navbar navbar-default">
             <div class="container">
                 <div class="navbar-flex d-flex align-items-center justify-content-between w-100 py-2">
                     <!-- Brand and toggle get grouped for better mobile display -->
-                    <div class="navbar-header">
+                    <div class="navbar-header d-flex">
                         <a class="navbar-brand" href="/">
                             <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image" style="height: 3.7rem">
                         </a>
-                    </div>
+                    </div>                  
                     <!-- Collect the nav links, forms, and other content for toggling -->
                     <div class="navbar-collapse1 d-flex align-items-center" id="bs-example-navbar-collapse-1">
-                        <ul class="nav navbar-nav custom-nav-item " id="responsive-menu">
+                        <ul class="nav navbar-nav custom-nav-item" id="responsive-menu">
                             <li><a href="/">{{ $masaya->translate('Home') }}</a></li>
                             <li><a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ $masaya->translate('Hotel') }}</a></li>
                             <li>
@@ -207,10 +207,13 @@
                     </div>
 
 
-                    <div id="slicknav-mobile"></div>
+                    <div id="slicknav-mobile">
+                        <button id="toggle_nav" class="slicknav_menu"><i class="fa-solid fa-bars" style="font-size: 24px; color:#F614CD; padding-right: 10px" ></i></button>
+               </div>
                 </div>
             </div><!-- /.container-fluid -->
         </nav>
     </div>
+    @include('customer.components.mobileNavigation')
     <!-- Navigation Bar Ends -->
 </header>
