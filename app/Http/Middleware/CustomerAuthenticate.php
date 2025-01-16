@@ -9,5 +9,6 @@ class CustomerAuthenticate
         if (! $request->expectsJson()) {
             return route('home', ['hotel' => $request->hotel]);
         }
+        
     }
 }

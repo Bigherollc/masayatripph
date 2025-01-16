@@ -25,7 +25,29 @@
 
     .custom-nav-button:hover {
         color: white !important;
-    }    
+    }
+    .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: -300px !important;
+        z-index: 1000;
+        display: none;
+        float: left;
+        min-width: 10rem;
+        padding: 4px 0;
+        margin: 0.125rem 0 0;
+        font-size: 0.845rem;
+        color: #303e67;
+        text-align: left;
+        list-style: none;
+        background-color: #ffffff;
+        background-clip: padding-box;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 0.25rem;
+    }
+    a:hover{
+        background-color: transparent !important;
+    }
 </style>
 <header class="main_header_area">
 
@@ -38,7 +60,7 @@
                         <a class="navbar-brand" href="/">
                             <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image" style="height: 3.7rem">
                         </a>
-                    </div>                  
+                    </div>
                     <!-- Collect the nav links, forms, and other content for toggling -->
                     <div class="navbar-collapse1 d-flex align-items-center" id="bs-example-navbar-collapse-1">
                         <ul class="nav navbar-nav custom-nav-item" id="responsive-menu">
@@ -170,17 +192,71 @@
                                         <i class="icon-arrow-down" aria-hidden="true"></i></a>
                                     <ul class="dropdown-menu text-center">
                                         <li>
-                                            <a href="/profile">{{ $masaya->translate('Profile') }}</a>
+                                            <div style="width: 450px;" class="tw-bg-pink-50 tw-p-8">
+                                                <div>
+                                                    <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
+                                                    <div class="d-flex align-items-center gx-2">
+                                                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
+                                                            {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
+                                                            <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>  |
+                                                        @endif
+                                                        <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
+                                                    </div>
+
+                                                </div>
+                                                <div class="tw-grid tw-grid-cols-2 mt-4 px-2">
+                                                    <div>
+                                                        <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
+                                                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
+                                                    </div>
+                                                    <div>
+                                                        <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
+                                                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                  <div class="col">
+                                                     <u class="hover:tw-text-white">
+                                                         <a href="/membership/my-account" class="tw-text-pink-400 tw-underline">Account overview </a>
+                                                     </u>
+                                                  </div>
+                                                </div>
+                                                <hr class="my-3">
+                                                <div>
+                                                    <p class="tw-text-2xl tw-text-slate-900">My account</p>
+                                                </div>
+                                                <div class="my-4 tw-grid tw-grid-cols-2">
+                                                    <u class="hover:tw-text-white"> <a href="/profile" class="tw-text-pink-400 tw-underline">Update profile </a></u>
+                                                    <u class="hover:tw-text-white">
+                                                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transactions</a>
+                                                    </u>
+                                                    <u class="hover:tw-text-white">
+                                                       <a href="/profile#containerMasayaPoints" class="tw-text-pink-400 tw-underline">Masaya Points</a>
+                                                   </u>
+                                                    <u class="hover:tw-text-white">
+                                                       <a href="#" class="tw-text-pink-400 tw-underline">Epic Points</a>
+                                                   </u>
+                                                </div>
+                                                <div>
+                                                    <u class="hover:tw-text-white">
+                                                        <a href="/me/logout" class="tw-text-pink-400 tw-underline">Sign out</a>
+                                                    </u>
+                                                </div>
+
+                                            </div>
                                         </li>
-                                        <li>
-                                            <a href="/masayaPoints">{{ $masaya->translate('Masaya Points') }}</a>
-                                        </li>
-                                        <li>
-                                            <a href="/listBooking">{{ $masaya->translate('My Bookings') }}</a>
-                                        </li>
-                                        <li>
-                                            <a href="/me/logout">{{ $masaya->translate('Logout') }}</a>
-                                        </li>
+{{--                                        <li>--}}
+{{--                                            <a href="/profile">{{ $masaya->translate('Profile') }}</a>--}}
+{{--                                        </li>--}}
+{{--                                        <li>--}}
+{{--                                            <a href="/masayaPoints">{{ $masaya->translate('Masaya Points') }}</a>--}}
+{{--                                        </li>--}}
+{{--                                        <li>--}}
+{{--                                            <a href="/listBooking">{{ $masaya->translate('My Bookings') }}</a>--}}
+{{--                                        </li>--}}
+{{--                                        <li>--}}
+{{--                                            <a href="/me/logout">{{ $masaya->translate('Logout') }}</a>--}}
+{{--                                        </li>--}}
                                     </ul>
                                 </li>
                             </ul>
