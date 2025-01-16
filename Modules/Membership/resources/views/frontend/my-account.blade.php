@@ -94,13 +94,13 @@
             <div class="col-md-7">
                 <div class="md:tw-flex md:tw-justify-content-between ">
                     @foreach($links as $index => $link)
-                        <div class="tw-flex tw-py-4">
+                        <div class="tw-flex tw-py-4 mx-4">
                             <a class="hover:tw-underline" href="{{$link['link']}}">
                                 <i class="{{$link['icon']}} tw-mr-2"></i>
                                 <span>{{$link['label']}}</span>
-                                @if($index < count($links) -1)
-                                    <span class="tw-ml-4 tw-text-slate-300 tw-hidden md:tw-block">|</span>
-                                @endif
+{{--                                @if($index < count($links) -1)--}}
+{{--                                    <span class="tw-ml-4 tw-text-slate-300 tw-hidden md:tw-block">|</span>--}}
+{{--                                @endif--}}
                             </a>
                         </div>
                     @endforeach
