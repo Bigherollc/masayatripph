@@ -27,52 +27,60 @@
 @endsection
 @section('content')
     <div class="container py-8 mb-11">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="headerBg tw-h-[400px] tw-opacity-80">
+
+                </div>
+                <div class="tw-absolute tw-text-4xl  tw-top-32 tw-text-slate-900  tw-left-16">
+                    <p>Welcome to {{config('app.name')}},</p>
+                    <p>{{auth()->user()->title}} {{auth()->user()->firstName}}</p>
+                    <p class="tw-text-base">Have a wonderful day! </p>
+                </div>
+            </div>
+            <div class="col-md-4 tw-relative">
+                <div
+                    class="md:tw-absolute md:tw-w-[500px]  -tw-top-16 tw-bg-pink-50 tw-right-0 tw-text-slate-600 tw-p-12">
+                    <div>
+                        <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
+                        <div class="d-flex align-items-center gx-2">
+                            @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
+                                {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
+                                <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>  |
+                            @endif
+                            <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
+                        </div>
+
+                    </div>
+                    <div class="tw-grid tw-grid-cols-2 mt-4">
+                        <div>
+                            <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
+                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
+                        </div>
+                        <div>
+                            <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
+                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
+                        </div>
+                    </div>
+                    <hr class="my-3">
+                    <div class="my-4 tw-grid tw-grid-cols-2">
+                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                        <a href="/profile#containerMasayaPoints" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
+                        <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
+                    </div>
+                    <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
+                        <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
+                        <p>Explore your travel achievements now.</p>
+                        <div class="mt-4 tw-flex">
+                            <a href="#" class="tw-text-pink-400 tw-underline">View now </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="tw-h-100 tw-relative">
-            <div class="headerBg tw-h-[400px] tw-opacity-80">
 
-            </div>
-            <div class="tw-absolute tw-text-4xl  tw-top-32 tw-text-slate-900  tw-left-16">
-                <p>Welcome to {{config('app.name')}},</p>
-                <p>{{auth()->user()->title}} {{auth()->user()->firstName}}</p>
-                <p class="tw-text-base">Have a wonderful day! </p>
-            </div>
-            <div
-                class="tw-absolute tw-w-[500px]  -tw-top-16 tw-bg-pink-50 tw-right-0 tw-text-slate-600 tw-p-12">
-                <div>
-                    <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
-                    <div class="d-flex align-items-center gx-2">
-                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
-{{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
-                            <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>  |
-                        @endif
-                    <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
-                    </div>
 
-                </div>
-                <div class="tw-grid tw-grid-cols-2 mt-4">
-                    <div>
-                        <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
-                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
-                    </div>
-                    <div>
-                        <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
-                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
-                    </div>
-                </div>
-                <hr class="my-3">
-                <div class="my-4 tw-grid tw-grid-cols-2">
-                    <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>
-                    <a href="/profile#containerMasayaPoints" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
-                    <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
-                </div>
-                <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
-                    <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
-                    <p>Explore your travel achievements now.</p>
-                    <div class="mt-4 tw-flex">
-                        <a href="#" class="tw-text-pink-400 tw-underline">View now </a>
-                    </div>
-                </div>
-            </div>
         </div>
         @php
             $links = [
@@ -84,14 +92,14 @@
         @endphp
         <div class="row tw-pt-32">
             <div class="col-md-7">
-                <div class="d-flex justify-content-between ">
+                <div class="md:tw-flex md:tw-justify-content-between ">
                     @foreach($links as $index => $link)
-                        <div class="tw-flex">
+                        <div class="tw-flex tw-py-4">
                             <a class="hover:tw-underline" href="{{$link['link']}}">
                                 <i class="{{$link['icon']}} tw-mr-2"></i>
                                 <span>{{$link['label']}}</span>
                                 @if($index < count($links) -1)
-                                    <span class="tw-ml-4 tw-text-slate-300">|</span>
+                                    <span class="tw-ml-4 tw-text-slate-300 tw-hidden md:tw-block">|</span>
                                 @endif
                             </a>
                         </div>

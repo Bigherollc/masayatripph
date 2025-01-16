@@ -278,7 +278,7 @@
                             @endif
                         </div>
                     </a>
-                    <div style="" class="tw-mt-10 text-left text-black">
+                    <div style="" class="md:tw-mt-10 text-left text-black">
                         @foreach($plan['privileges'] as $feature)
                             <div class="d-flex mb-3">
                                 @if($feature['icon'])
