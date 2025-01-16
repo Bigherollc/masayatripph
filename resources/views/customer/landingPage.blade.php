@@ -382,12 +382,15 @@
 
         }
     </style>
+
+    {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
+
 @endsection
 @section('content')
     {{-- <x-language-prompt /> --}}
 
     <div class="hero">
-        <div class="hero-video">
+        <div class="hero-video d-none d-md-block">
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
                     <video autoplay muted loop id="vid">
@@ -423,40 +426,8 @@
         </div>
 
         <div class="container search-container w-100 ">
-            <div class="bg-white p-4 shadow rounded">
-                <form action="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}" method="GET" id="searchForm">
-                    <div class="row g-3 customSearch">
-                        <div class="col-lg-3">
-                            <div class="position-relative">
-                                <label for="destination">{{ $masaya->translate('Destination') }}</label>
-                                <input type="text" name="destination" id="destination" class="customInput form-control" autocomplete="off"
-                                    placeholder="{{ $masaya->translate('Where are you going?') }}">
-
-                                <div id="hotel-list" class="position-absolute w-100 rounded bg-white shadow border d-none animate__animated">
-                                    @foreach ($masaya->hotels() as $hotel)
-                                        <div class="border-bottom py-1 list-item"
-                                            data-search="{{ strtolower($hotel['hotelName']) }} {{ strtolower($hotel['address']) }} {{ strtolower($hotel['city']) }} {{ strtolower($hotel['country']) }}"
-                                            data-hotel="{{ $hotel['hotelName'] }}">
-                                            <div class="text-dark one-truncated px-3">{{ $hotel['hotelName'] }}</div>
-                                            <p class="custom-font-h7 one-truncated px-3">{{ $hotel['address'] }} {{ $hotel['city'] }},
-                                                {{ $hotel['country'] }}</p>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <label for="date">{{ $masaya->translate('Check In - Out') }}</label>
-                            <input type="text" name="dates" class="customInput" id="date" placeholder="{{ $masaya->translate('Select date range') }}" required>
-                        </div>
-                        <div class="col-lg-3">
-                            <div class="d-flex align-items-end h-100">
-                                <button type="submit" class="nir-btn w-100" style="height: 56.1px;" onclick="search()"><i class="fa fa-search mr-2"></i>
-                                    {{ $masaya->translate('Search Now') }}</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
+            <div class="bg-white p-4 shadow rounded" id="app-hotels">
+                <search/>
             </div>
         </div>
     </div>
@@ -627,6 +598,8 @@
 @section('customPageJS')
     {{-- Search Destination --}}
     @include('customer.components.searchScript')
+
+    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 
     {{-- Date Range --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">

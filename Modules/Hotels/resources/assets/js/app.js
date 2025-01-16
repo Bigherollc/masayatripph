@@ -6,6 +6,7 @@ import Hotels from './components/Hotels';
 import Rooms from './components/Rooms';
 import Booking from './components/Booking';
 import Checkout from './components/Checkout';
+import Search from './components/Search';
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -30,6 +31,11 @@ import SelectButton from 'primevue/selectbutton';
 import Message from 'primevue/message';
 import Checkbox from 'primevue/checkbox';
 import Textarea from 'primevue/textarea';
+import Slider from 'primevue/slider';
+import AutoComplete from 'primevue/autocomplete';
+import Dialog from 'primevue/dialog';
+
+
 
 import 'primeicons/primeicons.css'; 
 import 'primeflex/primeflex.css'; 
@@ -87,9 +93,30 @@ app.component('SelectButton', SelectButton);
 app.component('Message', Message);
 app.component('Checkbox', Checkbox);
 app.component('Textarea', Textarea);
+app.component('Slider', Slider);
+app.component('AutoComplete', AutoComplete);
+app.component('Dialog', Dialog);
 
 app.component('Hotels', Hotels)
 app.component('Rooms', Rooms)
 app.component('Booking', Booking)
 app.component('Checkout', Checkout)
+app.component('Search', Search)
 app.mount('#app-hotels')
+
+document.addEventListener("DOMContentLoaded", () => {
+  const occupancyButton = document.getElementById("occupancy");
+  const popup = document.getElementById("occupancy-popup");
+
+  // Show or hide the popup when the button is clicked
+  occupancyButton.addEventListener("click", (event) => {
+      event.stopPropagation(); // Prevent click from propagating to the document
+      popup.classList.toggle("d-none");
+  });
+
+  document.addEventListener("click", (event) => {
+      if (!popup.contains(event.target) && !occupancyButton.contains(event.target)) {
+          popup.classList.add("d-none");
+      }
+  });
+});

@@ -5,8 +5,6 @@ namespace Modules\Hotels\Providers;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Nwidart\Modules\Traits\PathNamespace;
-use Livewire\Livewire;
-use Modules\Hotels\Livewire\HotelSearch;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
@@ -29,12 +27,6 @@ class HotelsServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
-        $this->registerLivewireComponent();
-    }
-    
-    private function registerLivewireComponent()
-    {
-        Livewire::component('hotels::search', HotelSearch::class);
     }
 
     /**

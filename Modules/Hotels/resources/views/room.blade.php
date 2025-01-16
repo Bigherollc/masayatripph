@@ -454,7 +454,7 @@
                                         {{ $room[0]['room_type']['hotel']['country'] }}</d>
                                     </div>
                                 </div>
-                                <div class="">
+                                {{-- <div class="">
                                     <div class="mb-1 fs-5 theme">{{ $masaya->translate('Contact Information') }} </div>
                                     <div>
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
@@ -470,7 +470,7 @@
                                         </svg>
                                         {{ $room[0]['room_type']['hotel']['contactNumber'] }}
                                     </div>
-                                </div>
+                                </div> --}}
 
                             </div>
                         </div>

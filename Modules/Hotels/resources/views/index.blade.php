@@ -421,145 +421,16 @@
                 transform: rotate(360deg);
             }
         }
-
-        [wire\:loading] {
-            transition: opacity 0.3s ease;
-            opacity: 1;
-        }
-        [wire\:loading.remove] {
-            transition: opacity 0.3s ease;
-            opacity: 0;
-        }
     </style>
+    {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
 @endsection
 @section('content')
-   <livewire:hotels::search/>
+<div id="app-hotels">
+    <hotels/>
+</div>
+
 @endsection
 
 @section('customPageJS')
-
-    @include('customer.components.searchScript')
-
-    <script>
-
-        document.addEventListener("DOMContentLoaded", () => {
-            const occupancyButton = document.getElementById("occupancy");
-            const popup = document.getElementById("occupancy-popup");
-
-            // Show or hide the popup when the button is clicked
-            occupancyButton.addEventListener("click", (event) => {
-                event.stopPropagation(); // Prevent click from propagating to the document
-                popup.classList.toggle("d-none");
-            });
-
-            document.addEventListener("click", (event) => {
-                if (!popup.contains(event.target) && !occupancyButton.contains(event.target)) {
-                    popup.classList.add("d-none");
-                }
-            });
-        });
-
-        $('#adults').on('input', function() {
-            const adults = $('#adults').val();
-            if(adults > 1){
-                $('#adults-value').text(`${adults} adults`);
-            } else {
-                $('#adults-value').text(`${adults} adult`);
-            }
-        });
-
-        $('#childrens').on('input', function() {
-            $('#children-value').text($('#childrens').val());
-        });
-
-        $('#rooms').on('input', function() {
-            $('#rooms-value').text($('#rooms').val());
-        });
-    </script>
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script>
-
-        function getDefaultDateRange() {
-            const today = new Date();
-            const tomorrow = new Date();
-            tomorrow.setDate(today.getDate() + 1); // Set tomorrow's date
-
-            return [today, tomorrow]; // Return an array with today and tomorrow
-        }
-        const existingDateRange = document.getElementById('date').value;
-
-        flatpickr("#date", {
-            mode: "range",
-            minDate: "today",
-            dateFormat: "M d, Y",
-            showMonths: window.innerWidth < 768 ? 1 : 2,
-            defaultDate: existingDateRange ? existingDateRange.split(' to ') : getDefaultDateRange(),
-            onChange: function(selectedDates, dateStr, instance) {
-
-                console.log("Selected range:", selectedDates);
-            }
-        });
-    </script>
-
-    {{-- Filter --}}
-    <script>
-        window.onload = function () {
-            slideOne();
-            slideTwo();
-        }
-
-        let sliderOne = document.getElementById("slider-1");
-        let sliderTwo = document.getElementById("slider-2");
-        let displayValOne = document.getElementById("range1");
-        let displayValTwo = document.getElementById("range2");
-        let minGap = 0;
-        let sliderTrack = document.querySelector(".slider-track");
-        let sliderMaxValue = document.getElementById("slider-1").max;
-
-        function slideOne() {
-            if (parseInt(sliderTwo.value) - parseInt(sliderOne.value) <= minGap) {
-                sliderOne.value = parseInt(sliderTwo.value) - minGap;
-            }
-            displayValOne.textContent = sliderOne.value; // Updates the displayed value
-            fillColor(); // Updates the track color
-        }
-
-        function slideTwo() {
-            if (parseInt(sliderTwo.value) - parseInt(sliderOne.value) <= minGap) {
-                sliderTwo.value = parseInt(sliderOne.value) + minGap;
-            }
-            displayValTwo.textContent = sliderTwo.value; // Updates the displayed value
-            fillColor(); // Updates the track color
-        }
-
-        function fillColor() {
-            // Dynamically calculate percentages to color the slider track
-            percent1 = (sliderOne.value / sliderMaxValue) * 100;
-            percent2 = (sliderTwo.value / sliderMaxValue) * 100;
-            sliderTrack.style.background = `linear-gradient(to right, #dadae5 ${percent1}%, #3264fe ${percent1}%, #3264fe ${percent2}%, #dadae5 ${percent2}%)`;
-        }
-        sliderTwo.addEventListener("mouseup", () => {
-            document.getElementById('searchForm').submit()
-        });
-    </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Attach event listeners to all category checkboxes
-            document.querySelectorAll('.category-checkbox').forEach(checkbox => {
-                checkbox.addEventListener('change', function () {
-                    const targetId = this.dataset.target;
-                    const facilityGroup = document.getElementById(targetId);
-
-                    if (this.checked) {
-                        facilityGroup.style.display = 'block';
-                    } else {
-                        facilityGroup.style.display = 'none';
-                    }
-                });
-            });
-        });
-    </script>
-
+    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 @endsection

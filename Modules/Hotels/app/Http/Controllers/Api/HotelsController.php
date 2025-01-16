@@ -10,9 +10,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use App\Services\MasayaServices;
 use Modules\Hotels\Services\BookingService;
 use Modules\PaymentGateways\Services\PaymentGatewayService;
+use Modules\Hotels\Notifications\GroupRatesNotification;
+use Modules\Hotels\Transformers\HotelResource;
+use Modules\Hotels\Transformers\PropertyResource;
+use Modules\Hotels\Transformers\FacilityResource;
 use App\Models\Transaction;
 use App\Models\TransactionType;
 use App\Models\TransactionActionHistory;
@@ -25,13 +30,124 @@ use App\Models\MemberMasayaPoint;
 use App\Models\HotelPropertyType;
 use App\Models\Hotel;
 use App\Models\Room;
-
+use Carbon\Carbon;
 
 class HotelsController extends Controller
 {
-    public function list(Request $request)
+
+    public function all(Request $request)
+    {
+        $hotels = Hotel::query()
+            ->orderBy('hotelName')
+            ->get();
+
+        return response()->json([
+            'hotels' => HotelResource::collection($hotels)
+        ], 200);
+    }
+
+    public function search(Request $request)
     {
         
+        $startDate = null;
+        $endDate = null;
+        $destination = isset($request->destination->name) ? $request->destination->name : $request->destination;
+        $propertyType = $request->propertyType ?? [];
+        $facilities = $request->facilities ?? [];
+        $ratings = $request->ratings ?? [];
+        $adults = $request->adults ?? 2;
+        $childrens = $request->childrens ?? 0;
+        $rooms = $request->rooms ?? 1;
+        
+        session()->forget('startDate');
+        session()->forget('endDate');
+
+        if ($request->filled('dates')) {
+            $dates = $request->dates;
+            $startDate = Carbon::parse($dates[0]);
+            if (isset($dates[1])) {
+                $endDate = Carbon::parse($dates[1]);
+            } else {
+                $endDate = $startDate->addDay();
+            }
+        } else {
+            $startDate = Carbon::now();
+            $endDate =Carbon::now()->addDay();
+            
+        }
+
+        session(['startDate' => $startDate->format('Y-m-d'), 'endDate' => $endDate->format('Y-m-d')]);
+
+        $hotels = Hotel::query()
+            ->when($request->filled('destination'), function ($query) use($destination) {
+                $query->where(function ($query)  use($destination) {
+                    $query->orWhere('hotelName', 'LIKE', '%' . $destination . '%')
+                        ->orWhere('city', 'LIKE', '%' . $destination . '%')
+                        ->orWhere('country', 'LIKE', '%' . $destination . '%');
+                });
+            })
+            ->whereHas('room', function ($q) use ($startDate, $endDate, $rooms) {
+                $q->where('status', 1)
+                    ->where('date', '>=', $startDate)
+                    ->where('date', '<=', $endDate)
+                    ->where('availability', '>=', $rooms)
+                    ->where('sellingPrice', '>', 0)
+                    ->where('masayaPoints', '>', 0)
+                    ->whereHas('ratePlan', function ($subQuery) {
+                        $subQuery->where('status', 1);
+                    });
+            })
+            ->whereHas('roomType', function ($q) use($adults,$childrens) {
+                $q->where('adultMax','>=', $adults)
+                    ->where('childMax', '>=', $childrens);
+            })
+            ->when($request->filled('facilities'), function ($query) use($facilities) {
+                $query->whereHas('hotelFacility', function ($q) use($facilities) {
+                    $q->whereIn('facilityId', $facilities);
+                });
+            })
+            ->whereHas('room.ratePlan')
+            ->propertyType($propertyType)
+            ->rating($ratings)
+            ->roomPrice($request->minPrice, $request->maxPrice)
+            ->paginate(12);
+
+        $propertyTypes = HotelPropertyType::withCount('hotel')->get();
+        $facilities = FacilityCategory::with(['facility'])->get();
+
+        return response()->json([
+            'message' => 'success', 
+            'hotels' => [
+                'data' => HotelResource::collection($hotels),
+                'current_page' => $hotels->currentPage(),
+                'per_page' => $hotels->perPage(),
+                'total' => $hotels->total(),
+                'last_page' => $hotels->lastPage(),
+                'next_page_url' => $hotels->nextPageUrl(),
+                'prev_page_url' => $hotels->previousPageUrl(),
+            ], 
+            'propertyTypes' => PropertyResource::collection($propertyTypes), 
+            'facilities' => FacilityResource::collection($facilities)
+        ], 200);
+
+    }
+
+    public function groupRates(Request $request)
+    {
+        $details = [
+            'subject' => 'Exclusive Group Rates',
+            'name' => $request->name,
+            'email' => $request->email,
+            'destination' => $request->destination,
+            'dates' => count($request->dates) > 0 ? implode(' to ', $request->dates) : null,
+            'adults' => $request->adults,
+            'childrens' => $request->childrens,
+            'rooms' => $request->rooms
+        ];
+    
+        Notification::route('mail', env('BOOKING_EMAIL'))->notify(new GroupRatesNotification($details));
+    
+        return response()->json(['message' => 'Your email has been successfully sent to the admins. We will get back to you shortly.'],200);
     }
 
     public function details($id, Request $request)

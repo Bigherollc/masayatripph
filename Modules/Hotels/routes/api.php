@@ -15,7 +15,9 @@ use Modules\Hotels\Http\Controllers\Api\HotelsController;
 */
 
 
-Route::get('/hotels', [HotelsController::class, 'list']);
+Route::get('/hotels/all', [HotelsController::class, 'all']);
+Route::get('/hotels/search', [HotelsController::class, 'search']);
+Route::post('/hotels/group-rates', [HotelsController::class, 'groupRates']);
 Route::get('/hotels/details/{id}', [HotelsController::class, 'details']);
 Route::get('/hotels/room/available', [HotelsController::class, 'roomAvailable']);
 
