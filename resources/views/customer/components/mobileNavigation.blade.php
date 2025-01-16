@@ -74,7 +74,7 @@
         </li>
         <li>
             <i class="fa-solid fa-hotel"></i>
-            <a href="/listHotel">{{ $masaya->translate('Hotel') }}</a>
+            <a href="/hotels">{{ $masaya->translate('Hotel') }}</a>
         </li>
         <li>
             <i class="fa-solid fa-location-dot"></i>

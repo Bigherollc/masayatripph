@@ -33,6 +33,8 @@
     <!--Font Awesome-->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css">
+    <!-- Latest version of Font Awesome-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
     @yield('customPageCSS')
@@ -81,6 +83,23 @@
                 $('#registerModal').modal("show")
             }
         }
+
+        // Mobile View: Script for showing the navigation
+        $(".masaya_menu").click(function() {
+            $("#masaya_list").toggleClass('masaya_show');
+        });
+
+        $(".masaya_menu").click(function() {
+            $(".icon-arrow-down").toggleClass('icon_rotate');
+        });
+
+        $("#toggle_nav").click(function() {
+            $("#mobile_nav").toggleClass('active');
+        });
+
+        $(".close_button").click(function() {
+            $("#mobile_nav").toggleClass('active');
+        });
     })
 </script>
 
