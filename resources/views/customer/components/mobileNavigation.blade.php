@@ -50,6 +50,7 @@
         text-align: right;
         padding-right: 25px;
         position: absolute;
+        cursor: pointer;
     }
 
     .navigation-list {
