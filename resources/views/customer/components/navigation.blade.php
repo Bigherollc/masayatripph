@@ -283,9 +283,9 @@
                     </div>
 
 
-                    <div id="slicknav-mobile">
+                    <div id="slicknav-mobile-new">
                         <button id="toggle_nav" class="slicknav_menu"><i class="fa-solid fa-bars" style="font-size: 24px; color:#F614CD; padding-right: 10px" ></i></button>
-               </div>
+                    </div>
                 </div>
             </div><!-- /.container-fluid -->
         </nav>
