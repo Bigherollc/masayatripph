@@ -326,6 +326,7 @@
                     {{ hotel.city }} , {{ hotel.country }}</small
                   >
                   <a
+                    :href="`/hotels/${hotel.id}?destination=${encodeURIComponent(destination)}&startDate=${formattedDateRange.length > 1 ? formattedDateRange[0] : ''}&endDate=${formattedDateRange.length == 2 ? formattedDateRange[1] : ''}&adults=${adults}&children=${childrens}&rooms=${rooms}`"
                     class="text-truncate w-100 fs-5"
                     style="font-weight: 550"
                     href=""
