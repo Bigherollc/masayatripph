@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Toast />
+    
     <form id="searchForm">
       <div style="z-index: 8" class="container-fluid px-2 bg-dark headerBg">
         <div
@@ -126,98 +126,17 @@
                       v-if="rooms > 9"
                       class="d-flex gap-2 justify-content-center"
                     >
-                      <Checkbox v-model="groupRates" binary />
+                      <Checkbox v-model="groupRates" binary @change="toggleGroupRates"/>
                       <div>Exclusive Group Rates</div>
-                      <Dialog
-                        v-model:visible="groupRates"
-                        modal
-                        header="Exclusive Group Rates"
-                        :style="{ width: '30vw' }"
-                        :breakpoints="{ '1199px': '30vw', '575px': '90vw' }"
-                      >
-                        <span
-                          class="text-surface-500 dark:text-surface-400 block mb-2"
-                          >Enter your name and email to unlock exclusive group
-                          rates</span
-                        >
-
-                        <div class="d-flex flex-column gap-3 w-full">
-                          <div class="d-flex flex-column">
-                            <InputText
-                              v-model="groupRatesForm.group"
-                              name="name"
-                              type="text"
-                              placeholder="Event Group Name"
-                              fluid
-                              :class="{ 'p-invalid': errors.group }"
-                            />
-                            <small
-                              v-if="errors.group"
-                              class="text-danger"
-                              >{{ errors.group }}</small
-                            >
-                          </div>
-                          <div class="d-flex flex-column">
-                            <InputText
-                              v-model="groupRatesForm.name"
-                              name="name"
-                              type="text"
-                              placeholder="Contact Persons Full Name"
-                              fluid
-                              :class="{ 'p-invalid': errors.name }"
-                            />
-                            <small
-                              v-if="errors.name"
-                              class="text-danger"
-                              >{{ errors.name }}</small
-                            >
-                          </div>
-                          <div class="d-flex flex-column">
-                            <InputText
-                              v-model="groupRatesForm.email"
-                              name="email"
-                              type="email"
-                              placeholder="Email Address"
-                              fluid
-                              :class="{ 'p-invalid': errors.email }"
-                            />
-                            <small
-                              v-if="errors.email"
-                              class="text-danger"
-                              >{{ errors.email }}</small
-                            >
-                          </div>
-                          <div class="d-flex flex-column">
-                            <!-- <vue-tel-input 
-                              v-model="groupRatesForm.phone" 
-                              :auto-format="true"
-                              :input-options="{ showDialCode: true, autocolplete: 'on', name: 'phone' }"
-                              :mode="'international'"
-                              :valid-characters-only="true"
-                             
-                              :class="{ 'p-invalid': errors.phone }"></vue-tel-input> -->
-                              <InputText
-                              v-model="groupRatesForm.phone"
-                              name="name"
-                              type="text"
-                              placeholder="Phone Number"
-                              fluid
-                              :class="{ 'p-invalid': errors.phone }"
-                            />
-                            <small
-                              v-if="errors.phone"
-                              class="text-danger"
-                              >{{ errors.phone }}</small
-                            >
-                          </div>
-                          <Button
-                            @click="onGroupRatesSubmit"
-                            :loading="sending"
-                            :disabled="sending"
-                            label="Submit"
-                          />
-                        </div>
-                      </Dialog>
+                      <GroupRatesDialog 
+                        ref="groupRatesRef" 
+                        :destination="destination" 
+                        :dates="formattedDateRange" 
+                        :adults="adults" 
+                        :childrens="childrens" 
+                        :rooms="rooms" 
+                        @close="groupRates = false"
+                      />
                     </div>
                   </div>
                 </div>
@@ -495,10 +414,9 @@
 
 <script setup>
 import { ref, computed, onMounted, reactive } from 'vue';
-import { useToast } from 'primevue/usetoast';
+import GroupRatesDialog from './dialogs/GroupRatesDialog';
 import axios from 'axios';
 
-const toast = useToast();
 const loading = ref(false);
 const destination = ref();
 const dates = ref([]);
@@ -523,14 +441,7 @@ const propertyTypes = ref({});
 const facilities = ref({});
 const filteredDestination = ref();
 const groupRates = ref(false);
-const groupRatesForm = ref({
-  group: '',
-  name: '',
-  email: '',
-  phone: ''
-});
-const sending = ref(false);
-const errors = ref({});
+const groupRatesRef = ref(null);
 
 onMounted(() => {
   const currentUrl = window.location.href;
@@ -624,77 +535,8 @@ const toggleFacilityGroup = (categoryId) => {
   }
 };
 
-// const validatePhone = (data) => {
-//   console.log(data)
-//   if(!data.valid){
-//     errors.value.phone = 'Phone Number is format is invalid.';
-//   }
-// };
-
-const validateForm = () => {
-  errors.value = {}; // Reset errors
-
-  console.log(groupRatesForm.value.phone)
-
-  if (!groupRatesForm.value.group) {
-    errors.value.group = 'Event Group Name is required.';
-  }
-
-  if (!groupRatesForm.value.name) {
-    errors.value.name = 'Contact Persons Full Name is required.';
-  }
-
-  if (!groupRatesForm.value.email) {
-    errors.value.email = 'Email Address is required.';
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(groupRatesForm.value.email)) {
-    errors.value.email = 'Invalid email address.';
-  }
-
-  if (!groupRatesForm.value.phone) {
-    errors.value.phone = 'Phone Number is required.';
-  }
-
-  //validatePhone();
-
-  return Object.keys(errors.value).length === 0;
-};
-
-const onGroupRatesSubmit = async (event) => {
-  event.preventDefault();
-  if (validateForm()) {
-
-    sending.value = true;
-
-    try {
-
-      const response = await axios.post('/api/hotels/group-rates',{
-        name: groupRatesForm.value.name,
-        email: groupRatesForm.value.email,
-        group: groupRatesForm.value.group,
-        phone: groupRatesForm.value.phone,
-        destination:  destination.value?.name ? destination.value.name : destination.value,
-        dates: formattedDateRange.value,
-        adults: adults.value,
-        childrens: childrens.value,
-        rooms: rooms.value,
-      });
-
-      groupRates.value = false;
-      groupRatesForm.value = {
-        name: null,
-        email: null
-      };
-      rooms.value = 2;
-      toast.add({ severity: 'success', summary: response.data.message, life: 3000 });
-
-    } catch (error) {
-        console.error('Error sending exclusive group rates:', error);
-    } finally {
-      sending.value = false;
-    }
-  } else {
-    console.log('Validation failed:', errors.value);
-  }
+const toggleGroupRates = (event) => {
+  groupRatesRef.value.show(event.target.checked);
 };
 
 const changePage = (page) => {
