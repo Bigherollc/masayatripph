@@ -52,7 +52,7 @@
                 <span id="rooms-value">{{ rooms }}</span> room
             </button>
             <!-- Occupancy Popup -->
-            <div id="occupancy-popup" class="position-absolute rounded bg-white shadow border d-none animate__animated p-4 mt-1">
+            <div id="occupancy-popup"  style="min-width: 350px; z-index: 999999;" class="position-absolute rounded bg-white shadow border d-none animate__animated p-4 mt-1">
                 <div class="d-flex flex-column gap-3">
                 <!-- Adults Input -->
                 <div class="d-flex justify-content-between align-items-center gap-2">
@@ -98,29 +98,17 @@
                 </div>
                 <!-- Exclusive Group Rates Checkbox -->
                 <div v-if="rooms > 9" class="d-flex gap-2 justify-content-center">
-                    <Checkbox v-model="groupRates" binary />
+                    <Checkbox v-model="groupRates" binary @change="toggleGroupRates"/>
                     <div>Exclusive Group Rates</div>
-                    <Dialog
-                    v-model:visible="groupRates"
-                    modal
-                    header="Exclusive Group Rates"
-                    :style="{ width: '30vw' }"
-                    >
-                    <span class="text-surface-500 dark:text-surface-400 block mb-2">
-                        Enter your name and email to unlock exclusive group rates
-                    </span>
-                    <div class="d-flex flex-column gap-3 w-full">
-                        <div>
-                        <InputText v-model="groupRatesForm.name" placeholder="Name" fluid :class="{ 'p-invalid': errors.name }" />
-                        <small v-if="errors.name" class="text-danger">{{ errors.name }}</small>
-                        </div>
-                        <div>
-                        <InputText v-model="groupRatesForm.email" placeholder="Email Address" fluid :class="{ 'p-invalid': errors.email }" />
-                        <small v-if="errors.email" class="text-danger">{{ errors.email }}</small>
-                        </div>
-                        <Button @click="onGroupRatesSubmit" :loading="sending" :disabled="sending" label="Submit" />
-                    </div>
-                    </Dialog>
+                    <GroupRatesDialog 
+                        ref="groupRatesRef" 
+                        :destination="destination" 
+                        :dates="formattedDateRange" 
+                        :adults="adults" 
+                        :childrens="childrens" 
+                        :rooms="rooms" 
+                        @close="groupRates = false"
+                    />
                 </div>
                 </div>
             </div>
@@ -145,7 +133,9 @@
   
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue';
+import GroupRatesDialog from './dialogs/GroupRatesDialog';
 import axios from 'axios';
+
 const destination = ref('');
 const dates = ref([]);
 const minDate = ref(new Date());
@@ -154,11 +144,8 @@ const childrens = ref(0);
 const hotels = ref({});
 const rooms = ref(1);
 const groupRates = ref(false);
-const groupRatesForm = reactive({ name: '', email: '' });
-const errors = reactive({ name: '', email: '' });
-const sending = ref(false);
+const groupRatesRef = ref(null);
 const loading = ref(false);
-
 
 onMounted(() => {
     fetchHotels();
@@ -205,9 +192,11 @@ const formattedDateRange = computed(() => {
 });
 
 const search = () => {
-
-    //console.log(dates.value, dates.value[0] ? formatDate(dates.value[0]) : '');
     window.location.href = `/hotels?destination=${encodeURIComponent(destination.value)}&startDate=${dates.value[0] ? formatDate(dates.value[0]) : ''}&endDate=${dates.value[1] ? formatDate(dates.value[1]) : ''}&adults=${adults.value}&children=${childrens.value}&rooms=${rooms.value}`;
 };
-  </script>
+
+const toggleGroupRates = (event) => {
+  groupRatesRef.value.show(event.target.checked);
+};
+</script>
   

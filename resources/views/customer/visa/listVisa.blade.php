@@ -50,10 +50,10 @@
     </style>
 @endsection
 @section('content')
-    @include('customer.components.comingSoon')
-    
+    <!-- @include('customer.components.comingSoon') -->
+
     {{-- Remove d-none --}}
-    <div class="d-none position-relative d-flex justify-content-center">
+    <div class=" position-relative d-flex justify-content-center">
         <div id="list-visa-header" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
             <div class="carousel-inner">
                 <div class="carousel-item active" data-bs-interval="5000">
@@ -62,7 +62,8 @@
                     </div>
                 </div>
                 <div class="carousel-item" data-bs-interval="5000">
-                    <div class="cover-image-main" style="background-image: url('https://www.thewanderinglens.com/wp-content/uploads/2018/01/header.jpg');">
+                    <div class="cover-image-main"
+                        style="background-image: url('https://www.thewanderinglens.com/wp-content/uploads/2018/01/header.jpg');">
                     </div>
                 </div>
                 <div class="carousel-item" data-bs-interval="5000">
@@ -82,15 +83,15 @@
         </div>
     </div>
     {{-- Remove d-none --}}
-    <section class="d-none trending  pt-3 pb-5">
+    <section class="trending  pt-3 pb-5">
         <div class="container">
             <div class="row g-3">
                 <div class="col-sm-6 col-md-4 col-lg-3 px-2 ">
                     <div class="trend-item rounded border box-shadow h-100">
                         <a href="">
                             <div class="trend-image position-relative">
-                                <img src="{{ asset('https://images.pexels.com/photos/2260784/pexels-photo-2260784.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') }}" style="height: 200px;"
-                                    alt="image" class=" img-fluid">
+                                <img src="{{ asset('https://images.pexels.com/photos/2260784/pexels-photo-2260784.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') }}"
+                                    style="height: 200px;" alt="image" class=" img-fluid">
                                 <div class="color-overlay">
                                 </div>
                             </div>
@@ -107,8 +108,8 @@
                     <div class="trend-item rounded border box-shadow h-100">
                         <a href="">
                             <div class="trend-image position-relative">
-                                <img src="{{ asset('https://images.pexels.com/photos/5368745/pexels-photo-5368745.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') }}" style="height: 200px;"
-                                    alt="image" class=" img-fluid">
+                                <img src="{{ asset('https://images.pexels.com/photos/5368745/pexels-photo-5368745.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') }}"
+                                    style="height: 200px;" alt="image" class=" img-fluid">
                                 <div class="color-overlay">
                                 </div>
                             </div>
@@ -125,8 +126,8 @@
                     <div class="trend-item rounded border box-shadow h-100">
                         <a href="">
                             <div class="trend-image position-relative">
-                                <img src="{{ asset('https://images.pexels.com/photos/1381415/pexels-photo-1381415.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') }}" style="height: 200px;"
-                                    alt="image" class=" img-fluid">
+                                <img src="{{ asset('https://images.pexels.com/photos/1381415/pexels-photo-1381415.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') }}"
+                                    style="height: 200px;" alt="image" class=" img-fluid">
                                 <div class="color-overlay">
                                 </div>
                             </div>
@@ -144,8 +145,8 @@
                     <div class="trend-item rounded border box-shadow h-100">
                         <a href="">
                             <div class="trend-image position-relative">
-                                <img src="{{ asset('https://images.pexels.com/photos/3973947/pexels-photo-3973947.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') }}" style="height: 200px;"
-                                    alt="image" class=" img-fluid">
+                                <img src="{{ asset('https://images.pexels.com/photos/3973947/pexels-photo-3973947.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1') }}"
+                                    style="height: 200px;" alt="image" class=" img-fluid">
                                 <div class="color-overlay">
                                 </div>
                             </div>
@@ -165,7 +166,28 @@
         </div>
     </section>
 
+    <script>
+        document.getElementById('visa-appointment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
 
+            fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                            'content'),
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Step completed! Proceeding to step ' + data.next_step);
+                        // Load the next step dynamically
+                    }
+                });
+        });
+    </script>
 @endsection
 @section('customPageJS')
 

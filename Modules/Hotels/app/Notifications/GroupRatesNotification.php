@@ -44,8 +44,10 @@ class GroupRatesNotification extends Notification
     {   
         return (new MailMessage)
             ->subject($this->details['subject'])
-            ->line('Name ' . $this->details['name'])
-            ->line('Email ' . $this->details['email'])
+            ->line('Event Group Name: ' . $this->details['group'])
+            ->line('Contact Persons Full Name: ' . $this->details['name'])
+            ->line('Email Address: ' . $this->details['email'])
+            ->line('Phone Number: ' . $this->details['phone'])
             ->line('Destination: ' . $this->details['destination'])
             ->line('Dates: ' . $this->details['dates'])
             ->line('Rooms: ' . $this->details['rooms'])
