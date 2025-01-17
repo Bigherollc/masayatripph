@@ -381,6 +381,14 @@
             border-bottom: none !important;
 
         }
+
+
+        /* Hide on mobile view */
+        @media screen and (max-width: 768px) {
+            .hero-video {
+                display: none;
+            }
+        }
     </style>
 
     {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
@@ -390,7 +398,7 @@
     {{-- <x-language-prompt /> --}}
 
     <div class="hero">
-        <div class="hero-video d-none d-md-block">
+        <div class="hero-video">
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
                     <video autoplay muted loop id="vid">
