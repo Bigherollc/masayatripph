@@ -18,3 +18,5 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+.masaya_db_dump.sql
+masaya_db_dump.sql

@@ -59,6 +59,7 @@ use App\Http\Controllers\Pages\VoucherSalesController;
 use App\Http\Controllers\Pages\VoucherUserReviewController;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\ListVisaController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -78,9 +79,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/visaDetail', function () {
     return view('customer.visa.index');
 });
-Route::get('/listVisa', function () {
-    return view('customer.visa.listVisa');
-});
+Route::get('/listVisa', [ListVisaController::class, 'index'])->name('visa.appointment');
+Route::post('/visa-appointment/step', [ListVisaController::class, 'processStep'])->name('visa.appointment.step');
+Route::post('/visa-appointment/upload', [ListVisaController::class, 'uploadDocuments'])->name('visa.appointment.upload');
 Route::get('/visaCheckout', function () {
     return view('customer.visa.checkout');
 });
