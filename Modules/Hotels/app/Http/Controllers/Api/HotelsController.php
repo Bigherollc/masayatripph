@@ -138,6 +138,8 @@ class HotelsController extends Controller
             'subject' => 'Exclusive Group Rates',
             'name' => $request->name,
             'email' => $request->email,
+            'group' => $request->group,
+            'phone' => $request->phone,
             'destination' => $request->destination,
             'dates' => count($request->dates) > 0 ? implode(' to ', $request->dates) : null,
             'adults' => $request->adults,

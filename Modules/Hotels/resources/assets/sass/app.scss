@@ -154,6 +154,31 @@
     color-scheme: light;
 } 
 
+.vue-tel-input {
+    background-color: #fff!important;
+    border: 1px solid #f1f1f1!important;
+    border-radius: 10px!important;
+    color: #777!important;
+    padding: 7px 7px;
+}
+
+.vue-tel-input.p-invalid {
+    border-color: #f87171!important;
+}
+
+.vue-tel-input:focus-within {
+    box-shadow: none!important;
+    border-color: #f614cd!important;
+}
+
+.vti__dropdown.open, .vti__dropdown:hover {
+    background-color: transparent!important;
+}
+
+.vti__input {
+    border: none!important;
+}
+
 .occupancy-btn {
     font-size: 15px;
     font-weight: 300;

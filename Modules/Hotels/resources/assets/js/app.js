@@ -2,6 +2,8 @@ import { createApp } from 'vue';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
+import VueTelInput from 'vue-tel-input';
+
 import Hotels from './components/Hotels';
 import Rooms from './components/Rooms';
 import Booking from './components/Booking';
@@ -35,8 +37,6 @@ import Slider from 'primevue/slider';
 import AutoComplete from 'primevue/autocomplete';
 import Dialog from 'primevue/dialog';
 
-
-
 import 'primeicons/primeicons.css'; 
 import 'primeflex/primeflex.css'; 
 
@@ -69,6 +69,11 @@ app.use(PrimeVue, {
    }
   });
 app.use(ToastService);
+
+
+import 'vue-tel-input/vue-tel-input.css';
+
+app.use(VueTelInput);
 
 app.directive('tooltip', Tooltip);
 

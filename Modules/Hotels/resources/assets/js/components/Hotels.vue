@@ -69,7 +69,7 @@
                 </button>
 
                 <div
-                  style="min-width: 350px"
+                  style="min-width: 350px; z-index: 999999;"
                   id="occupancy-popup"
                   class="position-absolute rounded bg-white shadow border d-none animate__animated p-4 mt-1"
                 >
@@ -144,10 +144,25 @@
                         <div class="d-flex flex-column gap-3 w-full">
                           <div class="d-flex flex-column">
                             <InputText
+                              v-model="groupRatesForm.group"
+                              name="name"
+                              type="text"
+                              placeholder="Event Group Name"
+                              fluid
+                              :class="{ 'p-invalid': errors.group }"
+                            />
+                            <small
+                              v-if="errors.group"
+                              class="text-danger"
+                              >{{ errors.group }}</small
+                            >
+                          </div>
+                          <div class="d-flex flex-column">
+                            <InputText
                               v-model="groupRatesForm.name"
                               name="name"
                               type="text"
-                              placeholder="Name"
+                              placeholder="Contact Persons Full Name"
                               fluid
                               :class="{ 'p-invalid': errors.name }"
                             />
@@ -170,6 +185,29 @@
                               v-if="errors.email"
                               class="text-danger"
                               >{{ errors.email }}</small
+                            >
+                          </div>
+                          <div class="d-flex flex-column">
+                            <!-- <vue-tel-input 
+                              v-model="groupRatesForm.phone" 
+                              :auto-format="true"
+                              :input-options="{ showDialCode: true, autocolplete: 'on', name: 'phone' }"
+                              :mode="'international'"
+                              :valid-characters-only="true"
+                             
+                              :class="{ 'p-invalid': errors.phone }"></vue-tel-input> -->
+                              <InputText
+                              v-model="groupRatesForm.phone"
+                              name="name"
+                              type="text"
+                              placeholder="Phone Number"
+                              fluid
+                              :class="{ 'p-invalid': errors.phone }"
+                            />
+                            <small
+                              v-if="errors.phone"
+                              class="text-danger"
+                              >{{ errors.phone }}</small
                             >
                           </div>
                           <Button
@@ -486,8 +524,10 @@ const facilities = ref({});
 const filteredDestination = ref();
 const groupRates = ref(false);
 const groupRatesForm = ref({
-    name: '',
-    email: ''
+  group: '',
+  name: '',
+  email: '',
+  phone: ''
 });
 const sending = ref(false);
 const errors = ref({});
@@ -584,18 +624,37 @@ const toggleFacilityGroup = (categoryId) => {
   }
 };
 
+// const validatePhone = (data) => {
+//   console.log(data)
+//   if(!data.valid){
+//     errors.value.phone = 'Phone Number is format is invalid.';
+//   }
+// };
+
 const validateForm = () => {
   errors.value = {}; // Reset errors
 
+  console.log(groupRatesForm.value.phone)
+
+  if (!groupRatesForm.value.group) {
+    errors.value.group = 'Event Group Name is required.';
+  }
+
   if (!groupRatesForm.value.name) {
-    errors.value.name = 'Name is required.';
+    errors.value.name = 'Contact Persons Full Name is required.';
   }
 
   if (!groupRatesForm.value.email) {
-    errors.value.email = 'Email is required.';
+    errors.value.email = 'Email Address is required.';
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(groupRatesForm.value.email)) {
     errors.value.email = 'Invalid email address.';
   }
+
+  if (!groupRatesForm.value.phone) {
+    errors.value.phone = 'Phone Number is required.';
+  }
+
+  //validatePhone();
 
   return Object.keys(errors.value).length === 0;
 };
@@ -611,6 +670,8 @@ const onGroupRatesSubmit = async (event) => {
       const response = await axios.post('/api/hotels/group-rates',{
         name: groupRatesForm.value.name,
         email: groupRatesForm.value.email,
+        group: groupRatesForm.value.group,
+        phone: groupRatesForm.value.phone,
         destination:  destination.value?.name ? destination.value.name : destination.value,
         dates: formattedDateRange.value,
         adults: adults.value,

@@ -52,7 +52,7 @@
                 <span id="rooms-value">{{ rooms }}</span> room
             </button>
             <!-- Occupancy Popup -->
-            <div id="occupancy-popup" class="position-absolute rounded bg-white shadow border d-none animate__animated p-4 mt-1">
+            <div id="occupancy-popup"  style="min-width: 350px; z-index: 999999;" class="position-absolute rounded bg-white shadow border d-none animate__animated p-4 mt-1">
                 <div class="d-flex flex-column gap-3">
                 <!-- Adults Input -->
                 <div class="d-flex justify-content-between align-items-center gap-2">
