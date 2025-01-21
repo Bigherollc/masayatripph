@@ -479,6 +479,7 @@ class RoomController extends Controller
 
     public function store(Request $request, $id)
     {
+
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
@@ -499,6 +500,7 @@ class RoomController extends Controller
                         'sellingPrice' => $request->input('sellingPrice'.$ctr),
                         'masayaPoints' => $request->input('masayaPoints'.$ctr),
                         'hotelId' => $hotelId,
+                        'currency' => $request->input('currency'.$ctr),
                         'ratePlanId' => $request->input('ratePlan'),
                     ];
                     array_push($roomTypes, $roomType);

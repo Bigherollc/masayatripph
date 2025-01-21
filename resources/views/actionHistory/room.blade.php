@@ -11,7 +11,7 @@
         {{-- Selectize Email Tags Plugin --}}
         <link href={{asset('plugins/selectize/css/selectize.default.css')}} rel="stylesheet" type="text/css" />
         <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
-        
+
         <style>
             th{ vertical-align: middle !important;}
             .dt-button{
@@ -36,7 +36,7 @@
             }
 
         </style>
-        
+
 @endsection
 
 @section('content')
@@ -79,7 +79,7 @@
                                             <option value="{{ Crypt::encryptString($hotel['id']) }}"
                                                 @if (Request::get('hotel') && Request::get('hotel')!='all')
                                                     @if (Crypt::decryptString(Request::get('hotel')) == $hotel['id'])
-                                                        {{ "selected" }} 
+                                                        {{ "selected" }}
                                                     @endif
                                                 @endif>
                                                 {{ $hotel['hotelName'] }}
@@ -98,7 +98,7 @@
                                             <option value="{{ Crypt::encryptString($user['id']) }}"
                                                 @if (Request::get('user') && Request::get('user')!='all')
                                                     @if (Crypt::decryptString(Request::get('user')) == $user['id'])
-                                                        {{ "selected" }} 
+                                                        {{ "selected" }}
                                                     @endif
                                                 @endif>
                                                 {{ $user['firstName'] }} {{ $user['lastName'] }}
@@ -148,33 +148,36 @@
                   </thead>
 
                   <tbody>
-                     
-                    @foreach ($actionHistories['actionHistories'] as $history)
+
+                    @foreach ($actionHistories as $history)
                         <tr>
                             <td>{{ $history['user']['firstName'] }} {{ $history['user']['lastName'] }} </td>
                             <td>{{ $history['hotel']['hotelName'] }}</td>
-                            <td>{{ $history['room']['room_type']['type'] }} - {{ $history['room']['date'] }}</td>
+                            <td>
+                                {{ optional($history['room']['room_type'])->type ?? 'N/A' }} -
+                                {{ $history['room']['date'] ?? 'N/A' }}
+                            </td>
                             <td>{{ $history['action'] }}</td>
                             <td>{{ $history['description'] }}</td>
                             <td>{{ date('F j, Y g:i a ', strtotime($history['created_at'])) }}</td>
                             <td>{{ date('F j, Y g:i a ', strtotime($history['updated_at'])) }}</td>
                         </tr>
                     @endforeach
-                
+
                   </tbody>
-                </table>                    
-              </div>                                         
-            </div><!--end card-body--> 
-          </div><!--end card--> 
-        </div> <!--end col-->                               
-      </div><!--end row--> 
+                </table>
+              </div>
+            </div><!--end card-body-->
+          </div><!--end card-->
+        </div> <!--end col-->
+      </div><!--end row-->
     </div>
   </div>
 </div>
 @endsection
 
 @section('customPageJS')
-    
+
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 {{-- Required datatable js --}}
@@ -192,14 +195,14 @@
 <script src={{asset('plugins/datatables/responsive.bootstrap4.min.js')}}></script>
 
 {{-- Selectize Email Tags Plugin --}}
-<script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script> 
+<script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script>
 
 {{-- Datatable Script --}}
 <script>
     $(document).ready(function() {
         var table = $('#hotelTable').DataTable( {
             dom: 'Bfrtip',
-            
+
             buttons: ['csv','excel', 'copy']
         } );
     } );

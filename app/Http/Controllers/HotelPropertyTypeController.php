@@ -12,8 +12,13 @@ class HotelPropertyTypeController extends Controller
     {
         try {
             $propertyTypes = HotelPropertyType::get();
+            if(request()->wantsJson()){
+                return response()->json(['message' => 'success', 'propertyTypes' => $propertyTypes], 200);
+            }else{
+                return $propertyTypes;
+            }
 
-            return response()->json(['message' => 'success', 'propertyTypes' => $propertyTypes], 200);
+
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

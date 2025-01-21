@@ -12,7 +12,8 @@ class RoomActionHistoryController extends Controller
     public function fetchRoomActionHistories(Request $request)
     {
         try {
-            $actionHistories = RoomActionHistory::with('user')->with('room.roomType')->with('hotel');
+
+            $actionHistories = RoomActionHistory::with(['user','room.roomType','hotel'])->latest()->limit(500)->get();
 
             if ($request->input('userId') > 0) {
                 $actionHistories->where('userId', $request->input('userId'));
@@ -26,9 +27,14 @@ class RoomActionHistoryController extends Controller
                 $actionHistories->where('created_at', '>=', date('Y-m-d', strtotime($request->input('startDate'))))->where('created_at', '<=', date('Y-m-d', strtotime($request->input('endDate'))));
             }
 
-            $actionHistories = $actionHistories->get();
 
-            return response()->json(['message' => 'success', 'actionHistories' => $actionHistories], 200);
+            if($request->wantsJson()) {
+                return response()->json(['message' => 'success', 'actionHistories' => $actionHistories], 200);
+            }else{
+                return $actionHistories;
+            }
+
+
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

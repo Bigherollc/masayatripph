@@ -237,7 +237,7 @@
                             </div>
                         </div>
                         {{-- <div class="row"> --}}
-                            
+
                             @php $days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; @endphp
                             <table class="table">
                                 <tr>
@@ -277,31 +277,88 @@
                                     @endforeach
                                 </tr>
                             </table>
-                            
+
                         {{-- </div> --}}
                         @for($i=0; $i<count($roomTypes);$i++)
                             <div class="row" style="background-color: @if($i%2==0) {{ '#f4eff8' }} @endif; padding: 15px">
-                                <div class="col-1">
-                                    <input type="checkbox" name="check{{$i}}" id="checkRates{{$i}}" class="check-rates">
-                                </div>
                                 <div class="col-2" id="bulkRoomType{{$roomTypes[$i]['id']}}">
-                                    <span><b>{{ $roomTypes[$i]['type'] }} - {{ $roomTypes[$i]['bedConfiguration'] }}</b></span><br>
-                                    @if ($roomTypes[$i]['status'] == 0)
-                                    <small class="text-danger">(Deactivated)</small>
-                                    @endif
-                                    @if (!empty($roomActionHistory[$roomTypes[$i]['id']]))
-                                        <div class="logs">
-                                            <small>View Logs</small>
-                                            <div class="tooltip-content border">
-                                                <small>List of dates with rates:</small> <br>
-                                                <ul style="text-align: start; list-style-type: disc !important" id="dates{{$roomTypes[$i]['id']}}">
-                                                    @for ($y=0; $y < count($months[$roomTypes[$i]['id']]); $y++)
-                                                        <li><small> {{ !empty($actionHistory) ?  $actionHistory[$roomTypes[$i]['id']][$y] : '' }} </small></li>
-                                                    @endfor
-                                                </ul>
-                                            </div>
+                                    <div class="d-flex">
+                                        <div style="padding-right: 10px; padding-top: 3px">
+                                            <input type="checkbox" name="check{{$i}}" id="checkRates{{$i}}" class="check-rates">
                                         </div>
-                                    @endif
+                                        <div >
+                                            <span><b>{{ $roomTypes[$i]['type'] }} - {{ $roomTypes[$i]['bedConfiguration'] }}</b></span><br>
+                                            @if ($roomTypes[$i]['status'] == 0)
+                                                <small class="text-danger">(Deactivated)</small>
+                                            @endif
+                                            @if (!empty($roomActionHistory[$roomTypes[$i]['id']]))
+                                                <div class="logs">
+                                                    <small>View Logs</small>
+                                                    <div class="tooltip-content border">
+                                                        <small>List of dates with rates:</small> <br>
+                                                        <ul style="text-align: start; list-style-type: disc !important" id="dates{{$roomTypes[$i]['id']}}">
+                                                            @for ($y=0; $y < count($months[$roomTypes[$i]['id']]); $y++)
+                                                                <li><small> {{ !empty($actionHistory) ?  $actionHistory[$roomTypes[$i]['id']][$y] : '' }} </small></li>
+                                                            @endfor
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                                @php
+                                    // $currencies = [
+                                    //     'USD',
+                                    //     'PHP',
+                                    //     'AUD',
+                                    //     'BGN',
+                                    //     'BRL',
+                                    //     'CAD',
+                                    //     'CHF',
+                                    //     'CNY',
+                                    //     'CZK',
+                                    //     'DKK',
+                                    //     'EUR',
+                                    //     'GBP',
+                                    //     'HKD',
+                                    //     'HUF',
+                                    //     'IDR',
+                                    //     'ILS',
+                                    //     'INR',
+                                    //     'ISK',
+                                    //     'JPY',
+                                    //     'KRW',
+                                    //     'MXN',
+                                    //     'MYR',
+                                    //     'NOK',
+                                    //     'NZD',
+                                    //     'PLN',
+                                    //     'RON',
+                                    //     'SEK',
+                                    //     'SGD',
+                                    //     'THB',
+                                    //     'TRY',
+                                    //     'ZAR',
+                                    // ];
+                                    $currencies = [
+                                        'USD', // US Dollar
+                                        'PHP', // Philippine Peso
+                                        'CNY', // Chinese Yuan (RMB)
+                                        'JPY', // Japanese Yen
+                                        'IDR', // Indonesian Rupiah
+                                        'KRW', // South Korean Won
+                                    ];
+
+                                @endphp
+                                <div class="col-2">
+                                    <label for="curency{{$i}}">Currency</label>
+                                    <select required disabled type="number" name="currency{{$i}}" id="currency{{$i}}" class="form-control price input-rates{{$i}}" min="{{ $hotel['minimumRate'] }}" step="0.01">
+                                        <option value="" style="display: none"></option>
+                                        @foreach($currencies as $currency)
+                                            <option value="{{$currency}}">{{$currency}}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 @if (Auth::user()->isSuperAdmin())
                                     <div class="col-2">
@@ -313,7 +370,7 @@
                                         <input type="text" name="markupPercentage{{$i}}" id="markupPercentage{{$i}}" class="form-control computeable input-rates{{$i}}" disabled>
                                     </div>
                                 @endif
-                                <div class="col-3">
+                                <div class="col-2">
                                     <label for="sellingPrice{{$i}}">Selling Price</label>
                                     <input type="number" name="sellingPrice{{$i}}" id="sellingPrice{{$i}}" class="form-control price input-rates{{$i}}" min="{{ $hotel['minimumRate'] }}" step="0.01" disabled required>
                                 </div>
@@ -348,7 +405,7 @@
                 </small>
             </div>
             <div class="card-body">
-                
+
                 <form action="/hotel/room/update/{{Crypt::encryptString($hotel['id'])}}" method="POST" id="ratesForm">
                     @csrf
                     <div class="row mb-6">
@@ -391,7 +448,7 @@
                             <tbody>
                                 @php $j = 0; @endphp
                                 @foreach ($roomTypes as $roomType)
-                                <tr> 
+                                <tr>
                                     <td class="data-roomType text-center" scope="row">{{ $roomType['type'] }} <br> <small>({{ $roomType['bedConfiguration'] }})</small><br> @if ($roomType['status'] == 0) <small class="text-danger">Deactivated</small> @endif</td>
                                     @for ($x=0; $x <= $noOfDays; $x++)
                                     <td class="text-center">
@@ -409,10 +466,10 @@
                                 </tr>
                                 {{-- @endfor --}}
                                 @endforeach
-                            </tbody>  
+                            </tbody>
                         </table>
                     </div>
-                    
+
                     <div class="row text-center mt-4">
                         <input type="hidden" name="dateRange" value="{{ $dateRange }}">
                         <div class="col-6">
@@ -421,8 +478,8 @@
                         <div class="col-6">
                             <button class="btn btn-success mt-1" id="update" type="submit" style="width:50%; display: none" value="ratesForm">Update</button>
                         </div>
-                    </div> 
-                </form>              
+                    </div>
+                </form>
             </div><!--end card-body-->
         </div><!--end card-->
     </div> <!--end col-->

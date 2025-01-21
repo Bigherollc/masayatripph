@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\RoomActionHistoryController;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -57,20 +58,17 @@ class ActionHistoryController extends Controller
             $userId = $request->input('user') == 'all' || empty($request->input('user')) ? 0 : Crypt::decryptString($request->input('user'));
             $hotelId = $request->input('hotel') == 'all' || empty($request->input('hotel')) ? 0 : Crypt::decryptString($request->input('hotel'));
 
-            $response = $client->request('GET', config('app.url').'/api/actionHistory/room', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'startDate' => $startDate,
-                    'endDate' => $endDate,
-                    'userId' => $userId,
-                    'hotelId' => $hotelId,
-                    'search' => $search,
-                ],
+            $data = array_merge($request->all(), [
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+                'userId' => $userId,
+                'hotelId' => $hotelId,
+                'search' => $search,
             ]);
-            $actionHistories = json_decode($response->getBody()->getContents(), true);
+
+            $customRequest = new Request($data);
+
+            $actionHistories = (new RoomActionHistoryController())->fetchRoomActionHistories($customRequest);
 
             $response = $client->request('GET', config('app.url').'/api/user/admin', [
                 'headers' => [
