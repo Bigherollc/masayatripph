@@ -241,7 +241,7 @@
                                                     <div class="col-6">
                                                         <p class="tw-text-slate-900 fs-5  tw-text-xl">Masaya Points</p>
                                                         <p style="color: black" class="tw-text-2xl bold fs-4 tw-font-semibold tw-text-slate-900">
-                                                            0</p>
+                                                            {{number_format(auth()->user()->total_masaya_points ?? 0)}}</p>
                                                     </div>
                                                     <div class="col-6">
                                                         <p class="tw-text-slate-900 fs-5  t tw-text-xl">Epic Points</p>

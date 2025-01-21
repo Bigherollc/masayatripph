@@ -250,37 +250,41 @@
     //     }
     // }
     function submitRegister() {
-        // Get references to required fields
-        var firstName = document.getElementById('firstName').value.trim();
-        var lastName = document.getElementById('lastName').value.trim();
-        var birthday = document.getElementById('birthday').value.trim();
-        var city = document.getElementById('city').value.trim();
-        var country = document.getElementById('country').value.trim();
-        var email = document.getElementById('emailRegister').value.trim();
-        var mobileNumber = document.getElementById('mobileNumber').value.trim();
-        var password = document.getElementById('passwordRegister').value.trim();
-        var passwordConfirmation = document.getElementById('password_confirmation').value.trim();
-        var tnc = document.getElementById('tncRegister').checked;
 
-        if (!firstName || !lastName || !birthday || !city || !country || !email || !mobileNumber || !password || !passwordConfirmation) {
+        console.log(document.getElementById('signUp'))
 
-            return false;
-        }
 
-        if (!tnc) {
-            $('#tncRegisterError').attr('hidden', false);
-            return false;
-        } else {
-            $('#tncRegisterError').attr('hidden', true);
-        }
+
+        // var firstName = document.getElementById('firstName').value.trim();
+        // var lastName = document.getElementById('lastName').value.trim();
+        // var birthday = document.getElementById('birthday').value.trim();
+        // var city = document.getElementById('city').value.trim();
+        // var country = document.getElementById('country').value.trim();
+        // var email = document.getElementById('emailRegister').value.trim();
+        // var mobileNumber = document.getElementById('mobileNumber').value.trim();
+        // var password = document.getElementById('passwordRegister').value.trim();
+        // var passwordConfirmation = document.getElementById('password_confirmation').value.trim();
+        // var tnc = document.getElementById('tncRegister').checked;
+        //
+        // if (!firstName || !lastName || !birthday || !city || !country || !email || !mobileNumber || !password || !passwordConfirmation) {
+        //
+        //     return false;
+        // }
+
+        document.getElementById('signUp').submit();
+
+        // if (!tnc) {
+        //     $('#tncRegisterError').attr('hidden', false);
+        //     return false;
+        // } else {
+        //     $('#tncRegisterError').attr('hidden', true);
+        // }
 
 
         // if (password !== passwordConfirmation) {
         //     return false;
         // }
 
-
-        document.getElementById('formRegister').submit();
     }
 
 

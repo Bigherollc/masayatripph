@@ -167,6 +167,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(MemberMasayaPoint::class, 'userId', 'id');
     }
+    public function getTotalMasayaPointsAttribute()
+    {
+        return $this->masayaPoints()->sum('masayaPoints');
+    }
     public function membership_plan()
     {
         return $this->belongsToMany(MembershipPlan::class, 'membership_users', 'user_id','plan_id');
