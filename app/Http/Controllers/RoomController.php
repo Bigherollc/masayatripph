@@ -125,6 +125,7 @@ class RoomController extends Controller
                             $roomDetails->markupPercentage = $roomType['markupPercentage'];
                             $roomDetails->sellingPrice = $roomType['sellingPrice'];
                             $roomDetails->masayaPoints = $roomType['masayaPoints'];
+                            $roomDetails->currency = $roomType['currency'];
                             $roomDetails->hotelId = $roomType['hotelId'];
                             $roomDetails->status = 1;
                             $roomDetails->discountRateId = $discountRateId;
@@ -150,6 +151,7 @@ class RoomController extends Controller
                                 'contractPrice' => $roomType['contractPrice'],
                                 'markupPercentage' => $roomType['markupPercentage'],
                                 'sellingPrice' => $roomType['sellingPrice'],
+                                'currency' => $roomType['currency'],
                                 'masayaPoints' => $roomType['masayaPoints'],
                                 'status' => 1,
                                 'hotelId' => $roomType['hotelId'],

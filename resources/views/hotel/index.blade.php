@@ -108,7 +108,7 @@
                             <div class="col-md-9">
                                 <select name="propertyTypeId" id="propertyTypeId" class="form-control">
                                   <option value="">All</option>
-                                  @foreach ($propertyTypes['propertyTypes'] as $propertyType)
+                                  @foreach ($propertyTypes as $propertyType)
                                     <option value="{{ Crypt::encryptString($propertyType['id']) }}" @if (!empty(Request::get('propertyTypeId')) && Crypt::decryptString(Request::get('propertyTypeId')) == $propertyType['id']) {{ "selected" }} @endif>{{ $propertyType['propertyType'] }}</option>
                                   @endforeach
                                 </select>
@@ -131,7 +131,7 @@
                                 <small>Below are the list of active hotels.</small>
                             </div>
                             <div class="card-body">
-                                
+
                                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelCreate == 1)
                                 <div class="float-right">
                                     <a href="/hotel/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Hotel</a>
@@ -154,7 +154,7 @@
                                         </thead>
 
                                         <tbody>
-                                            @foreach ($hotels['hotels'] as $hotel)
+                                            @foreach ($hotels as $hotel)
                                                 @if ($hotel['status'] == 1 && $hotel['contractExpiration'] > date('Y-m-d'))
                                                 <tr>
                                                     <td>{{ $hotel['id'] }}</td>
@@ -194,7 +194,7 @@
                                                             <a href="/hotel/ratePlan/{{ Crypt::encryptString($hotel['id']) }}"
                                                                 type="button" class="mr-2"><i class="fa fa-home text-info font-16"></i></a>
                                                         </div>
-                                                        
+
                                                         @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelUpdate == 1)
                                                             <div class="btn-group" role="group">
                                                                 <a href="/hotel/view/{{ Crypt::encryptString($hotel['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
@@ -304,7 +304,7 @@
                                         </thead>
 
                                         <tbody>
-                                            @foreach ($hotels['hotels'] as $hotel)
+                                            @foreach ($hotels as $hotel)
                                                 @if ($hotel['status'] == 0 || $hotel['contractExpiration'] < date('Y-m-d'))
                                                 <tr>
                                                     <td>{{ $hotel['id'] }}</td>
@@ -313,7 +313,7 @@
                                                     <td>
                                                         <ul>
                                                             @php $ctr=0; @endphp
-                                                            @foreach ($hotel['contact_person'] as $contact)
+                                                            @foreach ($hotel['contact_person'] ?? [] as $contact)
                                                                 @if ($ctr <= 2)
                                                                     <li>{{ $contact['firstName'] }} {{ $contact['lastName'] }}</li>
                                                                 @endif

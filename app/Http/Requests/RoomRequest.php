@@ -38,6 +38,7 @@ class RoomRequest extends FormRequest
             'masayaPoints' => 'required|integer|min:0',
             'highlight' => 'required|string|max:255',
             'status' => 'required',
+            'currency' => 'required',
         ];
     }
 

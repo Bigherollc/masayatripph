@@ -22,6 +22,7 @@ class Room extends Model
         'masayaPoints',
         'highlight',
         'status',
+        'currency',
     ];
 
     public function hotel()

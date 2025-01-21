@@ -175,7 +175,7 @@
                         <li class="nav-item"><a class="nav-link {{ Request::is('voucherSales/*') ? 'active mm-active' : '' }}" href="/voucherSales/list/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Voucher Sales</a></li>
                     @endif --}}
                     <li class="nav-item"><a class="nav-link {{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory">Voucher Categories</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherUserReview/*') ? 'active mm-active' : '' }}" href="/voucherUserReview">Voucher User Reviews</a></li>
+{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherUserReview/*') ? 'active mm-active' : '' }}" href="/voucherUserReview">Voucher User Reviews</a></li>--}}
                     <li class="nav-item"><a class="nav-link {{ Request::is('voucherInclusions/*') ? 'active mm-active' : '' }}" href="/voucherInclusions">Inclusions</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('voucherExclusions/*') ? 'active mm-active' : '' }}" href="/voucherExclusions">Exclusions</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a></li>
