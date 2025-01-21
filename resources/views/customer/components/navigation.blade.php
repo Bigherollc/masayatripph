@@ -149,7 +149,7 @@
                                 </div>
                             </li>
 
-                            @if (Auth::user())
+                            {{-- @if (Auth::user())
                                 <li class="submenu dropdown d-block d-xl-none">
                                     <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button"
                                        aria-haspopup="true" aria-expanded="false">
@@ -174,9 +174,6 @@
                                 </li>
                             @else
                                 <li class="submenu dropdown d-block d-xl-none">
-                                    {{--                                    <button class="custom-nav-item bg-transparent" data-bs-toggle="modal" data-bs-target="#registerModal">--}}
-                                    {{--                                        Sign up--}}
-                                    {{--                                    </button>--}}
                                     <a class="custom-nav-item bg-transparent" href="/register">
                                         Sign up
                                     </a>
@@ -188,7 +185,7 @@
                                         Login
                                     </button>
                                 </li>
-                            @endif
+                            @endif --}}
                         </ul>
                     </div>
                     <!-- /.navbar-collapse -->
@@ -329,7 +326,12 @@
                     </div>
 
 
-                    <div id="slicknav-mobile-new">
+                    <div id="slicknav-mobile-new" class="d-flex gap-3">
+                        <div class="slicknav_menu">
+            <div class="d-flex align-items-center gap-2" style="height: 1.5rem;">
+               
+            </div>
+                        </div>
                         <button id="toggle_nav" class="slicknav_menu"><i class="fa-solid fa-bars"
                                                                          style="font-size: 24px; color:#F614CD; padding-right: 10px"></i>
                         </button>
