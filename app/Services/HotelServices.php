@@ -337,4 +337,8 @@ class HotelServices
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+    public function getTransaction(){
+
+    }
 }

@@ -152,8 +152,13 @@
                                                     <td>{{ $transaction['transactionNumber'] }}</td>
                                                     <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucher']['voucherName'] }}</td>
                                                     <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['count'] }}</td>
-                                                    <td>{{  !empty($transaction['guest_information']) ? $transaction['guest_information'][0]['firstName'].' '.$transaction['guest_information'][0]['lastName'] : '--' }}</td>
-                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['merchant']['merchantName'] }}</td>
+                                                    <td>
+                                                        {{
+                                                            !empty($transaction['guest_information']) && isset($transaction['guest_information'][0]['firstName'], $transaction['guest_information'][0]['lastName'])
+                                                                ? $transaction['guest_information'][0]['firstName'] . ' ' . $transaction['guest_information'][0]['lastName']
+                                                                : '--'
+                                                        }}
+                                                    </td>                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['merchant']['merchantName'] }}</td>
                                                     <td>{{ $transaction['orderDate'] != null ? date('M j, Y', strtotime($transaction['orderDate'])) : '--' }}</td>
                                                     <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'] != null ? date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'])) : '--' }}</td>
                                                     <td>{{ $transaction['paymentMethod'] }}</td>
@@ -230,7 +235,7 @@
             var table = $('#hotelTable').DataTable({
                 dom: 'Bfrtip',
                 buttons: ['csv', 'excel', 'pdf']
-                    
+
             });
         });
         $('input[name="dates"]').daterangepicker();
