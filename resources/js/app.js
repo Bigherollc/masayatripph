@@ -2,11 +2,13 @@ import "./bootstrap"
 import Alpine from "alpinejs"
 
 // Vue
-import { createApp } from "vue"
-import App from "./App/index.vue"
+import { createApp } from "vue/dist/vue.esm-bundler"
+import Visa from "./App/pages/Visa/index.vue"
 
-window.Alpine = Alpine
-Alpine.start()
+// window.Alpine = Alpine
+// Alpine.start()
 
-const app = createApp(App)
+const app = createApp({})
+
+app.component("visa-component", Visa)
 app.mount("#app")
