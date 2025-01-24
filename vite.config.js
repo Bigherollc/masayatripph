@@ -10,7 +10,7 @@ export default defineConfig({
          input: [
             "resources/js/app.js",
             // "resources/js/React/**/*.jsx",
-            "resources/js/Vue/**/*.vue",
+            "resources/js/App/**/*.vue",
             "resources/sass/app.scss",
             "resources/css/app.css",
          ],
