@@ -34,6 +34,7 @@ export default defineConfig({
       postcss: "./postcss.config.js",
    },
    build: {
+      chunkSizeWarningLimit: 1600,
       rollupOptions: {
          output: {
             sourcemap: true,
