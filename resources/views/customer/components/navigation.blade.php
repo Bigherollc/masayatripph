@@ -91,7 +91,7 @@
                             <li>
                                 <a href="/listTour">{{ $masaya->translate('Tours') }}</a>
                             </li>
-                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>
+{{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
                             <li><a href="/listDining">{{ $masaya->translate('Dining') }}</a></li>
                             <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
