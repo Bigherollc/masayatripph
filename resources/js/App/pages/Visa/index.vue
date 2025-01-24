@@ -1,8 +1,17 @@
 <template lang="">
-   <div class="d-flex gap-4 justify-content-center">
-      <div v-for="visa in visas" :key="index">
-         <label>{{ visa.label }}</label>
-         <img :src="visa.image" />
+   <div class="container">
+      <div class="row gap-4">
+         <div class="col-md-12 text-center">
+            <h1 class="fs-1">Super VIP</h1>
+         </div>
+         <div class="col-md-12">
+            <div class="d-flex gap-4 justify-content-center">
+               <div v-for="visa in visas" :key="index" class="pe-auto">
+                  <label>{{ visa.label }}</label>
+                  <img :src="visa.image" class="pe-auto" />
+               </div>
+            </div>
+         </div>
       </div>
    </div>
 </template>
