@@ -31,6 +31,9 @@
 
     <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
     @yield('customPageCSS')
+
+    {{-- Vue --}}
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body>
