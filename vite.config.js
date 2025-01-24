@@ -30,10 +30,6 @@ export default defineConfig({
         postcss: './postcss.config.js',
     },
     build: {
-        rollupOptions: {
-            output: {
-                sourcemap: true,
-            },
-        },
+        sourcemap: true,
     }
 });
