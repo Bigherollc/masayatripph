@@ -8,7 +8,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/js/app.js',
-                'resources/js/React/**/*.jsx',
+                // 'resources/js/React/**/*.jsx',
                 'resources/sass/app.scss',
                 'resources/css/app.css'
             ],
