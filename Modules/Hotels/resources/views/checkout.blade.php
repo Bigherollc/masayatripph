@@ -1,4 +1,4 @@
-@extends('customer.components.layout')
+@extends('hotels::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel Checkout')
 @section('customPageCSS')
@@ -36,7 +36,7 @@
       </nav>
       <div class="row">
           <div class="col-lg-7 mb-4" id="app-hotels">
-             <checkout :hotel="{{ json_encode($hotel) }}" :transaction="{{ json_encode($transaction) }}" :total_rooms="{{ $noOfRooms }}" :total_adults="{{ $adults }}" :total_children="{{ $children }}" :room_type="{{ json_encode($room['room_type']) }}" :user_masaya_points="{{  !empty($profile['masaya_points']) ? $profile['masaya_points'][0]['masayaPoints'] : 0 }}" :masaya_points_payment="{{ $masayaPoints }}" :payment_gateways="{{ json_encode($payment_gateways) }}" />
+             <checkout :hotel="{{ json_encode($hotel) }}" :transaction="{{ json_encode($transaction) }}" :total_rooms="{{ $noOfRooms }}" :total_adults="{{ $adults }}" :total_children="{{ $children }}" :room_type="{{ json_encode($room['room_type']) }}" :user_masaya_points="{{  !empty($profile['masaya_points']) ? $profile['masaya_points']['available_points'] : 0 }}" :masaya_points_payment="{{ $masayaPoints }}" :payment_gateways="{{ json_encode($payment_gateways) }}" />
           </div>
 
           <div class="col-lg-5 mb-4 ps-ld-4">
@@ -172,14 +172,14 @@
             <div class="modal-body">
                 <p class="text-dark">
                     {{ $masaya->translate('You don’t have enough points to complete this booking. Your current balance is') }} <b
-                        class="theme">{{ !empty($profile['masaya_points']) ? $profile['masaya_points'][0]['masayaPoints'] : 0 }} Masaya {{ $masaya->translate('Points') }}</b>.
+                        class="theme">{{ !empty($profile['masaya_points']) ? $profile['masaya_points']['available_points'] : 0 }} Masaya {{ $masaya->translate('Points') }}</b>.
                     <br>
                     <br>
                     {{ $masaya->translate('To continue, please click the button below to buy more points in the Masaya Store, or you may choose to go back and explore other options.') }}
                 </p>
             </div>
             <div class="modal-footer">
-                <a href="/masayaPoints?tid={{ Crypt::encryptString($transaction['id']) }}&type=hotel" target="_blank" class="nir-btn-black">{{ $masaya->translate('Visit Masaya Store') }}</a>
+                <a href="/masaya-points/purchase" target="_blank" class="nir-btn-black">{{ $masaya->translate('Visit Masaya Store') }}</a>
             </div>
         </div>
     </div>

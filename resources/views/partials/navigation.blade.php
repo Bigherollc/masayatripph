@@ -74,6 +74,7 @@
                 <i data-feather="credit-card" class="align-self-center menu-icon icon-dual"></i>
             </a><!--end voucher-->
             @endif
+            @include('masayapoints::partials.navigation-menu')
             @if (Auth::user()->isSuperAdmin())
             <a href="#settings" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Settings">
                 <i data-feather="settings" class="align-self-center menu-icon icon-dual"></i>
@@ -254,6 +255,7 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>
                 </ul>
             </div><!-- end Dining -->
+            @include('masayapoints::partials.navigation-list')
             <div id="visa" class="main-icon-menu-pane {{ Request::is('visaType/*') || Request::is('visaApplicantType/*') || Request::is('visaFAQ/*') ? 'active mm-active' : '' }}">
                 <div class="title-box">
                     <h6 class="menu-title">Visa</h6>

@@ -15,7 +15,7 @@
                   :showEmptyMessage="false"
                   :suggestions="filteredDestination"
                   @complete="searchDestination"
-                  placeholder="Destination"
+                  placeholder="Where To?"
                   class="w-100"
                 >
                   <template #option="slotProps">
@@ -404,7 +404,7 @@
               <i class="fas fa-times-circle fa-3x text-danger"></i>
             </div>
             <div class="fs-5 lh-1 theme my-3">
-              No hotels found, please change your search criteria.
+              No available rooms found!
             </div>
           </div>
         </div>
