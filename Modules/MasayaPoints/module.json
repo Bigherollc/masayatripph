@@ -1,0 +1,11 @@
+{
+    "name": "MasayaPoints",
+    "alias": "masayapoints",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\MasayaPoints\\Providers\\MasayaPointsServiceProvider"
+    ],
+    "files": []
+}

@@ -31,6 +31,8 @@ use App\Models\HotelPropertyType;
 use App\Models\Hotel;
 use App\Models\Room;
 use Carbon\Carbon;
+use Modules\MasayaPoints\Models\MasayaPoints;
+use Modules\MasayaPoints\Services\MasayaPointsService;
 
 class HotelsController extends Controller
 {
@@ -417,22 +419,20 @@ class HotelsController extends Controller
 
             if($request->payment_mode =='masaya_points'){
 
-                $memberMasayaPoint = MemberMasayaPoint::where('userId', $transaction->userId)->first();
-                if($memberMasayaPoint && $memberMasayaPoint->masayaPoints >=  $request->masaya_points_payment){
-                    
-                    $memberMasayaPoint->masayaPoints -= $request->masaya_points_payment;
-                    $memberMasayaPoint->redeemed += $request->masaya_points_payment;
-                    $memberMasayaPoint->save();
+                $masaya_points_payment = $request->masaya_points_payment;
+                $payment_reference_no = Str::random(20);
+                $description =  'Deduct '.$request->masaya_points_payment.' points for hotel booking (Payment Reference # '.$payment_reference_no.')';
 
-                    $bookingService->paid($transaction, Str::random(20),'Masaya Points',$request->masaya_points_payment,'MP');
+                if((new MasayaPointsService)->deduct($transaction->userId,$masaya_points_payment,$description)){
+
+                    $bookingService->paid($transaction, $payment_reference_no,'Masaya Points',$masaya_points_payment,'MP');
 
                     return response()->json([
                         'status' => 'success', 
                         'message' => 'Successfully Booked!'
                     ],200);
-                    
+
                 } else {
-                    
                     return response()->json([
                         'status' => 'error', 
                         'message' => 'Not enough Masaya Points!'

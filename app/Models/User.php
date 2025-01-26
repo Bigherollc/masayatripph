@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\Membership\Models\MembershipPlan;
+use Modules\MasayaPoints\Models\MasayaPoints;
 
 class User extends Authenticatable
 {
@@ -165,12 +166,9 @@ class User extends Authenticatable
 
     public function masayaPoints()
     {
-        return $this->hasMany(MemberMasayaPoint::class, 'userId', 'id');
+        return $this->hasOne(MasayaPoints::class, 'user_id', 'id');
     }
-    public function getTotalMasayaPointsAttribute()
-    {
-        return $this->masayaPoints()->sum('masayaPoints');
-    }
+
     public function membership_plan()
     {
         return $this->belongsToMany(MembershipPlan::class, 'membership_users', 'user_id','plan_id');
