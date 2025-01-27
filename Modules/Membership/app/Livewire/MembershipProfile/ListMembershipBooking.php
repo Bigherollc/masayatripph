@@ -1,0 +1,85 @@
+<?php
+
+namespace Modules\Membership\Livewire\MembershipProfile;
+
+use App\Models\Transaction;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Livewire\Component;
+use Livewire\WithPagination;
+use Modules\Membership\Models\MembershipPlan;
+
+class ListMembershipBooking extends Component
+{
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
+    public $search;
+
+    public $columns = [
+        ['field' => 'id', 'title' => 'Booking ID'],
+        ['field' => 'hotelName', 'title' => 'Hotel Name'],
+        ['field' => 'stayPeriod', 'title' => 'Booking Period'],
+        ['field' => 'totalPrice', 'title' => 'Amount Charge'],
+        ['field' => 'transactionStatus', 'title' => 'Booking Status'],
+    ];
+
+    public function render(Request $request)
+    {
+        if (empty($request->input('dates'))) {
+            $startDate = date('m/d/Y', strtotime('monday this week'));
+            $endDate = date('m/d/Y', strtotime('sunday this week'));
+        } else {
+            $filter = explode(' - ', $request->input('dates'));
+            $startDate = $filter[0];
+            $endDate = $filter[1];
+        }
+
+
+        $data = Transaction::with('user')->with('transactionStatus');
+        $trans_type = 'Hotel';
+        $data->join('users', 'users.id', '=', 'transactions.userId')
+            ->leftJoin('transactionDeals', 'transactionDeals.transactionId', '=', 'transactions.id')
+            ->leftJoin('transactionStatus', 'transactions.transactionStatusId', '=', 'transactionStatus.id')
+            ->leftJoin('transactionTypes', 'transactionTypes.id', '=', 'transactionDeals.transactionTypeId')
+            ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
+            ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
+            ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
+            ->join('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
+            ->where('transactionTypes.transactionType', $trans_type)
+            ->when($request->has('filterBy'), function ($query) use ($startDate, $endDate, $request) {
+                if ($request->get('filterBy') == 'bookingDate') {
+                    $query->where('transactions.orderDate', '>=', $startDate)->where('transactions.orderDate', '<=', $endDate);
+                } elseif ($request->get('filterBy') == 'stayDate') {
+                    $query->where('rooms.date', '>=', $startDate)->where('rooms.date', '<=', $endDate);
+                }
+            })
+            ->when($request->has('paymentStatus') && $request->get('paymentStatus'), function ($query) use ($startDate, $endDate, $request) {
+                $query->where('transactions.transactionStatusId', (int)$request->get('paymentStatus'));
+            })
+            ->orderBy('transactions.created_at', 'desc')
+            ->select([
+                'transactions.id',
+                'transactions.created_at',
+                'transactions.paymentMethod',
+                'transactions.specialRequest',
+                'transactions.totalPrice',
+                'transactions.transactionStatusId',
+                'transactionStatus.transactionStatus',
+                DB::raw('CONCAT(transactionHotelDetails.checkIn, " - ", transactionHotelDetails.checkOut) AS stayPeriod'),
+                'hotels.hotelName',
+                'roomTypes.type as roomType',
+                'rooms.date as stayDate',
+                DB::raw('CONCAT(users.firstName, " ", users.lastName) AS guestName'),
+            ]);
+
+        return view('membership::livewire.membership-profile.list-membership-booking', ['data' => $data->paginate(10)]);
+    }
+
+    public function destroy($id)
+    {
+        MembershipPlan::find($id)->delete();
+        session()->flash('success', 'Data deleted successfully.');
+    }
+}

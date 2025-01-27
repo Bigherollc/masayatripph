@@ -46,7 +46,7 @@
                                 <td>{{$value}}</td>
                             @endif
                         @endforeach
-                        <td>
+                        <td class="py-2">
                             @if(isset($edit))
                                 <a href="{{$edit.$item[isset($id_key) ? $id_key : 'id'].'/edit'}}">
                                     <i class="fas fa-edit text-primary font-16" title="Edit"></i>
