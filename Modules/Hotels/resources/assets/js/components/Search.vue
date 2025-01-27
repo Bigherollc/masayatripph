@@ -9,7 +9,7 @@
                 :showEmptyMessage="false"
                 :suggestions="filteredDestination"
                 @complete="searchDestination"
-                placeholder="Destination"
+                placeholder="Where To?"
                 class="w-100"
             >
                 <template #option="slotProps">

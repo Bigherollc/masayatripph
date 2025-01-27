@@ -1,4 +1,4 @@
-@extends('customer.components.layout')
+@extends('hotels::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel Room')
 @section('customPageCSS')

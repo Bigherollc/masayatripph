@@ -1,4 +1,4 @@
-@extends('customer.components.layout')
+@extends('masayapoints::layouts.master')
 @section('title', 'Masaya Trip - Hotels')
 @section('customPageCSS')
     <style>
