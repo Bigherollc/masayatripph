@@ -39,15 +39,16 @@ class ListMembershipBooking extends Component
 
         $data = Transaction::with('user')->with('transactionStatus');
         $trans_type = 'Hotel';
-        $data->join('users', 'users.id', '=', 'transactions.userId')
+        $data->leftjoin('users', 'users.id', '=', 'transactions.userId')
             ->leftJoin('transactionDeals', 'transactionDeals.transactionId', '=', 'transactions.id')
             ->leftJoin('transactionStatus', 'transactions.transactionStatusId', '=', 'transactionStatus.id')
             ->leftJoin('transactionTypes', 'transactionTypes.id', '=', 'transactionDeals.transactionTypeId')
             ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
             ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
             ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
-            ->join('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
+            ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
             ->where('transactionTypes.transactionType', $trans_type)
+            ->where('transactions.userID', auth()->user()->id)
             ->when($request->has('filterBy'), function ($query) use ($startDate, $endDate, $request) {
                 if ($request->get('filterBy') == 'bookingDate') {
                     $query->where('transactions.orderDate', '>=', $startDate)->where('transactions.orderDate', '<=', $endDate);
@@ -67,12 +68,11 @@ class ListMembershipBooking extends Component
                 'transactions.totalPrice',
                 'transactions.transactionStatusId',
                 'transactionStatus.transactionStatus',
-                DB::raw('CONCAT(transactionHotelDetails.checkIn, " - ", transactionHotelDetails.checkOut) AS stayPeriod'),
-                'hotels.hotelName',
+                DB::raw('CONCAT(DATE_FORMAT(transactionHotelDetails.checkIn, "%b %e, %Y"), " - ", DATE_FORMAT(transactionHotelDetails.checkOut, "%b %e, %Y")) AS stayPeriod'),                'hotels.hotelName',
                 'roomTypes.type as roomType',
                 'rooms.date as stayDate',
                 DB::raw('CONCAT(users.firstName, " ", users.lastName) AS guestName'),
-            ]);
+            ])->groupBy('transactions.id');
 
         return view('membership::livewire.membership-profile.list-membership-booking', ['data' => $data->paginate(10)]);
     }

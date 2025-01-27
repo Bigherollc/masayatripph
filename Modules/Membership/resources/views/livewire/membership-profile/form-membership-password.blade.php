@@ -22,6 +22,7 @@
     </div>
 
     <div class="col-md-6 pb-2">
+        <input wire:model="old_password">
         <x-form.textinput  name="old_password" label="Old Password" placeholder="Enter old password"/>
     </div>
 

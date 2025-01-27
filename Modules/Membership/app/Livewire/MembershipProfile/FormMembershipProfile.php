@@ -5,37 +5,34 @@ namespace Modules\Membership\Livewire\MembershipProfile;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
-use Modules\Membership\Models\MembershipPlan;
-use Modules\Membership\Models\MembershipPrivilege;
-use function Symfony\Component\Translation\t;
 
 class FormMembershipProfile extends Component
 {
     public $id;
 
     #[Rule('required|max:255')]
-    public $firstName = 'dddd';
+    public $firstName = '';
 
     #[Rule('required|max:255')]
-    public $lastName = 'asa';
+    public $lastName = '';
 
     #[Rule('required|max:255')]
-    public $city = 'sas';
+    public $city = '';
 
     #[Rule('required|max:255')]
-    public $country = 'sa';
+    public $country = '';
 
     #[Rule('required|max:255')]
-    public $passport = 'dd';
+    public $passport = '';
 
     #[Rule('required|max:255')]
-    public $email = 'dsd';
+    public $email = '';
 
     #[Rule('required|max:255')]
-    public $mobileNumber = 'sds';
+    public $mobileNumber = '';
 
     #[Rule('required|max:255')]
-    public $birthdate = 'sdsd';
+    public $birthdate = '';
 
 
 
@@ -48,18 +45,16 @@ class FormMembershipProfile extends Component
 
     public function mount($id = null)
     {
-        $this->firstName = "Jayvee";
         if (Auth::check()) {
-//            $this->firstName = auth()->firstName;
-//            $this->lastName = auth()->lastName;
-//            $this->email = auth()->email;
-//            $this->mobileNumber = auth()->mobileNumber;
+            $this->firstName = auth()->user()->firstName;
+            $this->lastName = auth()->user()->lastName;
+            $this->email = auth()->user()->email;
+            $this->mobileNumber = auth()->user()->mobileNumber;
         }
     }
 
     public function render()
     {
-        $this->firstName = "Jayvee";
         return view('membership::livewire.membership-profile.form-membership-profile');
     }
 }

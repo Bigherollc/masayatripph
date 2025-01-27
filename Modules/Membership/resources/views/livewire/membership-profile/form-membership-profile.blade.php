@@ -22,7 +22,7 @@
     </div>
 
     <div class="col-md-6 pb-2">
-        <x-form.textinput  name="firstName" label="First Name" placeholder="Enter first name"/>
+        <x-form.textinput wire:model.live="firstName" name="firstName" label="First Name" placeholder="Enter first name"/>
     </div>
 
     <div class="col-md-6 pb-2">

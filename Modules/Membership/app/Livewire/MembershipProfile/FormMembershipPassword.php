@@ -43,7 +43,6 @@ class FormMembershipPassword extends Component
 
     public function render()
     {
-        $this->firstName = "Jayvee";
         return view('membership::livewire.membership-profile.form-membership-password');
     }
 }

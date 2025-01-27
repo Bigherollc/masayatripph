@@ -1,6 +1,6 @@
 <div class="table-responsive dash-social">
 
-    <table id="hotelTable" class="table">
+    <table id="hotelTable" class="table tw-bg-white">
         <thead class="thead-light">
         <tr>
             @foreach($columns as $column)
