@@ -1,3 +1,4 @@
+@section('customPageCSS')
 <style>
     table,tr,th,td {
         border: none !important;
@@ -12,6 +13,7 @@
         color: #f614cd !important;
     }
 </style>
+@endsection
 <div class="row">
     <div class="col-12 mb-8">
         <div class="fs-5  text-dark">

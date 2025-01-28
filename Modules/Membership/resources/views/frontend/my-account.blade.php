@@ -1,5 +1,5 @@
-@extends('customer.components.layout')
-@section('title', 'Masaya Trip - Membership')
+@extends('membership::layouts.master')
+@section('title', 'Masaya Trip - My Account')
 @section('customPageCSS')
     <style>
         .headerBg {
@@ -139,19 +139,6 @@
         @endphp
         <div class="row tw-pt-32">
             <div class="col-md-12">
-{{--                <div class="md:tw-flex md:tw-justify-content-between ">--}}
-{{--                    @foreach($links as $index => $link)--}}
-{{--                        <div class="tw-flex tw-py-4 mx-4">--}}
-{{--                            <a class="hover:tw-underline" href="{{$link['link']}}">--}}
-{{--                                <i class="{{$link['icon']}} tw-mr-2"></i>--}}
-{{--                                <span>{{$link['label']}}</span>--}}
-{{--                                @if($index < count($links) -1)--}}
-{{--                                    <span class="tw-ml-4 tw-text-slate-300 tw-hidden md:tw-block">|</span>--}}
-{{--                                @endif--}}
-{{--                            </a>--}}
-{{--                        </div>--}}
-{{--                    @endforeach--}}
-{{--                </div>--}}
                 <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
                     @foreach($links as $index => $link)
                         <li class="nav-item me-4" role="presentation">
@@ -165,19 +152,20 @@
                 <div class="tab-content " id="myTabContent">
                     <div class="tab-pane show active" id="profile" role="tabpanel" aria-labelledby="profile">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
-                            <livewire:membership::form-membership-profile/>
+                            <livewire:membership::form-membership-profile wire:key="profile-{{\Illuminate\Support\Str::uuid()}}"/>
                             <hr class="mt-8 mb-8">
-                            <livewire:membership::form-membership-password/>
+                            <livewire:membership::form-membership-password wire:key="profile-{{\Illuminate\Support\Str::uuid()}}"/>
                         </div>
                     </div>
                     <div class="tab-pane" id="masaya-points" role="tabpanel" aria-labelledby="masaya-points">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+
                         </div>
                     </div>
 
                     <div class="tab-pane" id="bookings" role="tabpanel" aria-labelledby="bookings">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
-                            <livewire:membership::list-membership-booking/>
+                            <livewire:membership::list-membership-booking wire:key="profile-{{\Illuminate\Support\Str::uuid()}}"/>
                         </div>
                     </div>
                 </div>

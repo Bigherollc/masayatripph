@@ -8,7 +8,9 @@
         wire:model="{{ $name }}">
         <option value="" style="display: none">{{ $placeholder ?? 'Select an option' }}</option>
         @foreach($options as $option)
-            <option value="{{ $option['value'] }}">{{ $option['title'] }}</option>
+            <option value="{{ $option['value'] }}" {{ $option['value'] == $selected ? 'selected' : '' }}>
+                {{ $option['title'] }}
+            </option>
         @endforeach
     </select>
     @error($name)

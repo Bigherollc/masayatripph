@@ -99,6 +99,11 @@ class User extends Authenticatable
         return $this->hasMany(Customer::class, 'userId', 'id');
     }
 
+    public function profile()
+    {
+        return $this->hasOne(Customer::class, 'userId', 'id');
+    }
+
     public function roomActionHistory()
     {
         return $this->hasMany(RoomActionHistory::class, 'userId', 'id');

@@ -3,6 +3,7 @@
 namespace Modules\Membership\Livewire\MembershipProfile;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
 use Modules\Membership\Models\MembershipPlan;
@@ -18,28 +19,34 @@ class FormMembershipPassword extends Component
     #[Rule('required|max:255')]
     public $old_password = '';
 
-    #[Rule('required|max:255')]
+    #[Rule('required|same:password|max:255')]
     public $password_confirmation = '';
 
-
-
-
-    public function create()
-    {
-        $this->createMembershipPlan();
-
-    }
-
-    public function mount($id = null)
+    public function updatePassword()
     {
 
-        if (Auth::check()) {
-//            $this->firstName = auth()->firstName;
-//            $this->lastName = auth()->lastName;
-//            $this->email = auth()->email;
-//            $this->mobileNumber = auth()->mobileNumber;
+        $this->validate([
+            'old_password' => 'required',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $user = Auth::user();
+
+        if (!Hash::check($this->old_password, $user->password)) {
+            $this->addError('old_password', 'The old password is incorrect.');
+            return;
         }
+
+        $user->update([
+            'password' => Hash::make($this->password),
+        ]);
+
+        $this->reset(['old_password', 'password', 'password_confirmation']);
+
+
+        session()->flash('success', 'Your password has been updated successfully.');
     }
+
 
     public function render()
     {

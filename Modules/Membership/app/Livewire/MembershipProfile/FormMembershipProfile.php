@@ -2,13 +2,15 @@
 
 namespace Modules\Membership\Livewire\MembershipProfile;
 
+
+use App\Models\Country;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
 
 class FormMembershipProfile extends Component
 {
-    public $id;
 
     #[Rule('required|max:255')]
     public $firstName = '';
@@ -32,29 +34,58 @@ class FormMembershipProfile extends Component
     public $mobileNumber = '';
 
     #[Rule('required|max:255')]
-    public $birthdate = '';
+    public $birthday = '';
 
-
-
-
-    public function create()
+    public function mount()
     {
-        $this->createMembershipPlan();
-
-    }
-
-    public function mount($id = null)
-    {
+        $user = auth()->user();
+        $user->load('profile');
         if (Auth::check()) {
             $this->firstName = auth()->user()->firstName;
             $this->lastName = auth()->user()->lastName;
             $this->email = auth()->user()->email;
             $this->mobileNumber = auth()->user()->mobileNumber;
+            $this->birthday = optional($user->profile)->birthday;
+            $this->city = optional($user->profile)->city;
+            $this->country = optional($user->profile)->country;
+            $this->passport = optional($user->profile)->passport;
         }
+    }
+
+    public function submit()
+    {
+        $user = User::find(Auth::id());
+
+        $user->update([
+            'firstName' => $this->firstName,
+            'lastName' => $this->lastName,
+            'email' => $this->email,
+            'mobileNumber' => $this->mobileNumber,
+        ]);
+
+        $profile = [
+            'birthday' => $this->birthday,
+            'city' => $this->city,
+            'country' => $this->country,
+            'passport' => $this->passport,
+        ];
+
+        if ($user->profile) {
+            $user->profile()->update($profile);
+        } else {
+            $user->profile()->create($profile);
+        }
+
+        session()->flash('success', 'Profile successfully updated.');
     }
 
     public function render()
     {
-        return view('membership::livewire.membership-profile.form-membership-profile');
+        $countries = Country::orderBy('name')->get();
+        $countries = $countries->map(function ($item) {
+            return ['value' => $item['name'], 'title' => $item['name']];
+        });
+        return view('membership::livewire.membership-profile.form-membership-profile', compact('countries'));
     }
+
 }
