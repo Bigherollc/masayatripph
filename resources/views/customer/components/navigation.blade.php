@@ -241,7 +241,11 @@
                                                     <div class="col-6">
                                                         <p class="tw-text-slate-900 fs-5  tw-text-xl">Masaya Points</p>
                                                         <p style="color: black" class="tw-text-2xl bold fs-4 tw-font-semibold tw-text-slate-900">
-                                                            {{number_format(auth()->user()->total_masaya_points ?? 0)}}</p>
+
+                                                        @php
+                                                            $masaya_points = Modules\MasayaPoints\Models\MasayaPoints::firstOrCreate(['user_id' =>  auth()->user()->id]);
+                                                        @endphp
+                                                            {{number_format($masaya_points->available_points ?? 0)}}</p>
                                                     </div>
                                                     <div class="col-6">
                                                         <p class="tw-text-slate-900 fs-5  t tw-text-xl">Epic Points</p>
@@ -263,7 +267,7 @@
                                                 <div class="my-2 row p-0">
                                                     <div class="col-6">
 
-                                                        <a href="/profile#containerMasayaPoints"
+                                                        <a href="/membership/my-account#masaya-points"
                                                            class="tw-text-pink-400 tw-underline">Masaya Points</a>
 
                                                     </div>
@@ -275,7 +279,7 @@
                                                     </div>
                                                     <div class="col-12">
 
-                                                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest
+                                                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest
                                                             transactions</a>
 
                                                     </div>

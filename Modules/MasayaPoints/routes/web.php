@@ -16,6 +16,6 @@ use Modules\MasayaPoints\Http\Controllers\Member\MasayaPointsController;
 
 Route::group(['prefix' => 'masaya-points'], function () {
     Route::middleware(['auth'])->group(function () {
-        Route::get('/purchase', [MasayaPointsController::class, 'index']);
+        // Route::get('/purchase', [MasayaPointsController::class, 'index']);
     });
 });
