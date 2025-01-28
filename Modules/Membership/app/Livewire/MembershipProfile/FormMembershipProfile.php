@@ -85,6 +85,7 @@ class FormMembershipProfile extends Component
         $countries = $countries->map(function ($item) {
             return ['value' => $item['name'], 'title' => $item['name']];
         });
+
         return view('membership::livewire.membership-profile.form-membership-profile', compact('countries'));
     }
 
