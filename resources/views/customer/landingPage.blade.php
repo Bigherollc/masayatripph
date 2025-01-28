@@ -391,7 +391,7 @@
         }
     </style>
 
-    {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
+    @vite('resources/assets/sass/app.scss', 'build-hotel')
 
 @endsection
 @section('content')
@@ -607,7 +607,7 @@
     {{-- Search Destination --}}
     @include('customer.components.searchScript')
 
-    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
+    @vite('resources/assets/js/app.js', 'build-hotel')
 
     {{-- Date Range --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">

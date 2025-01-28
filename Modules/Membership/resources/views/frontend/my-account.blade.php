@@ -72,6 +72,7 @@
 
 
     </style>
+    @vite('resources/assets/sass/app.scss', 'build-masaya-points')
 @endsection
 @section('content')
     <div class="container py-8 mb-11">
@@ -103,7 +104,7 @@
                     <div class="tw-grid tw-grid-cols-2 mt-4">
                         <div>
                             <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
-                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
+                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">{{ number_format($masaya_points->available_points ?? 0) }}</p>
                         </div>
                         <div>
                             <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
@@ -112,8 +113,8 @@
                     </div>
                     <hr class="my-3">
                     <div class="my-4 tw-grid tw-grid-cols-2">
-                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>
-                        <a href="/profile#containerMasayaPoints" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
+                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                        <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
                         <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
                     </div>
                     <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
@@ -132,9 +133,9 @@
         </div>
         @php
             $links = [
-                ['link'=> '/profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
-                ['link'=> '/profile#containerMasayaPoints', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
-                ['link'=> '/listBooking', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
+                ['link'=> '/membership/my-account#profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
+                ['link'=> '/membership/my-account#masaya-points', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
+                ['link'=> '/membership/my-account#bookings', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
             ]
         @endphp
         <div class="row tw-pt-32">
@@ -158,8 +159,8 @@
                         </div>
                     </div>
                     <div class="tab-pane" id="masaya-points" role="tabpanel" aria-labelledby="masaya-points">
-                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
-
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded" id="app-masaya-points">
+                            <purchase :user="{{ json_encode(auth()->user()) }}"/>
                         </div>
                     </div>
 
@@ -229,4 +230,38 @@
 {{--            </div>--}}
 {{--        </div>--}}
     </div>
+@endsection
+@section('customPageJS')
+    @vite('resources/assets/js/app.js', 'build-masaya-points')
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', function () {
+          // Check if there is a hash in the URL
+            const hash = window.location.hash;
+            if (hash) {
+                const triggerEl = document.querySelector(`#myTab button[data-bs-target="${hash}"]`);
+                if (triggerEl) {
+                    const tab = new bootstrap.Tab(triggerEl);
+                    tab.show();
+                }
+            }
+        });
+
+        $(document).ready(function() {
+            // Bind to the hashchange event
+            $(window).on('hashchange', function() {
+                // Get the current hash
+                var hash = window.location.hash;
+                if (hash) {
+                    const triggerEl = document.querySelector(`#myTab button[data-bs-target="${hash}"]`);
+                    if (triggerEl) {
+                        const tab = new bootstrap.Tab(triggerEl);
+                        tab.show();
+                    }
+                }
+            });
+        });
+
+    </script>
+      
 @endsection

@@ -1,11 +1,11 @@
 <template>
     <Toast />
     <Stepper v-model:value="activeStep">
-        <StepPanels class="px-0">
-            <StepPanel class="py-3" v-slot="{ activateCallback }" :value="1">
-                <div class="row my-5">
+        <StepPanels>
+            <StepPanel v-slot="{ activateCallback }" :value="1">
+                <div class="row">
                     <div class="col-md-8">
-                        <Card class="py-3 my-2">
+                        <Card>
                             <template #title>
                                 <div>
                                     <h4>Hi {{ user.firstName }} {{ user.lastName  }}, how many points would you like to buy?</h4>
@@ -49,7 +49,7 @@
                         </Card>         
                     </div>
                     <div class="col-md-4">
-                        <Card class="py-3  my-2">
+                        <Card>
                             <template #title>
                                 <div>
                                     <h4>Purchase Information</h4>
@@ -64,10 +64,10 @@
                     </div>
                 </div>
             </StepPanel>
-            <StepPanel class="py-3" v-slot="{ activateCallback }" :value="2">
-                <div class="row my-5">
+            <StepPanel v-slot="{ activateCallback }" :value="2">
+                <div class="row">
                     <div class="col-md-8">
-                        <Card class="py-3 my-2">
+                        <Card>
                             <template #title>
                                 <div>
                                     <h4>Hi {{ user.firstName }} {{ user.lastName  }}, how many points would you like to buy?</h4>
@@ -157,7 +157,7 @@
                         </Card>         
                     </div>
                     <div class="col-md-4">
-                        <Card class="py-3  my-2">
+                        <Card>
                             <template #title>
                                 <div>
                                     <h4>Purchase Information</h4>
@@ -220,7 +220,20 @@
         </StepPanels>
     </Stepper>
 </template>
+<style scoped>
 
+    .p-select {
+        font-size: 15px !important;
+        font-weight: 300;
+        background-color: #fff !important;
+        border: 1px solid #f1f1f1 !important;
+        border-radius: 10px !important;
+        padding: 4px 10px !important;
+        color: #777 !important;
+        margin-bottom: 0 !important;
+        box-shadow: none !important;
+    }
+</style>
 <script setup>
 import { ref, reactive, defineProps, onMounted } from 'vue';
 import { useToast } from 'primevue/usetoast';
@@ -263,7 +276,6 @@ const fetchPoints = async () => {
   try {
     const response = await axios.get('/api/masaya-points');
     user_points.value = response.data;
-    console.log(user_points.value)
   } catch (error) {
     console.error('Error fetching point_prices:', error);
   } 
