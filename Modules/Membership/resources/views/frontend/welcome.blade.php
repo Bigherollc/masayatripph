@@ -255,7 +255,7 @@
                 <p>We just need to verify your mobile phone number and email address so we can provide a truly
                     personalised experience.</p>
                 <div class="tw-pt-16 tw-flex">
-                    <a href="/profile"
+                    <a href="/membership/my-account"
                        class="hover:tw-underline tw-bg-pink-500 tw-text-white hover:tw-text-white tw-py-5 tw-px-8 tw-block">
                         Complete your profile
                     </a>
@@ -279,7 +279,7 @@
                     enjoy priority online check-in up to 48 hours in advance.</p>
                 <p>Link up your booking now to start managing your booking online as a Cathay member.</p>
                 <div class="tw-pt-16 tw-flex">
-                    <a href="/listBooking"
+                    <a href="/membership/my-account"
                        class="tw-bg-pink-500 hover:tw-underline tw-text-white hover:tw-text-white tw-py-5 tw-px-8 tw-block">
                         Manage bookings
                     </a>

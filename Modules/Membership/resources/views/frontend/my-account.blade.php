@@ -23,6 +23,54 @@
             transform: translate(-50%, -50%);
         }
 
+        .nav-tabs > li.nav-item button {
+            border-radius: 10px;
+            padding: 15px;
+            margin: 0;
+            line-height: inherit;
+            border: 0 !important;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .nav-tabs > li.nav-item button {
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+         .nav-tabs > li.nav-item button.active {
+            color: #f614cd !important;
+            background: #ffffff;
+             text-decoration: underline;
+        }
+
+
+        .nav-tabs > li.nav-item button.active:hover {
+            color: #f614cd !important;
+            background: #ffffff;
+            text-decoration: underline;
+        }
+
+        .nav-tabs > li.nav-item button:hover {
+            color: #f614cd !important;
+            background: #ffffff;
+            text-decoration: underline;
+        }
+
+        .nav-tabs > li.nav-item button i {
+            color: inherit !important;
+        }
+
+        .nav-tabs > li.nav-item button.active i {
+            color: #f614cd;
+        }
+
+
+        .nav-tabs > li.nav-item button:hover i {
+            color: #f614cd;
+        }
+
+
     </style>
 @endsection
 @section('content')
@@ -40,7 +88,7 @@
             </div>
             <div class="col-md-4 tw-relative">
                 <div
-                    class="md:tw-absolute md:tw-w-[500px]  -tw-top-16 tw-bg-pink-50 tw-right-0 tw-text-slate-600 tw-p-12">
+                    class="md:tw-absolute md:tw-w-[500px] tw-rounded  -tw-top-16 tw-bg-[#F8F9FA] tw-right-0 tw-text-slate-600 tw-p-12">
                     <div>
                         <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
                         <div class="d-flex align-items-center gx-2">
@@ -86,62 +134,90 @@
             $links = [
                 ['link'=> '/profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
                 ['link'=> '/profile#containerMasayaPoints', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
-                ['link'=> '#', 'label' => 'Voucher & Reward', 'icon' => 'fa fa-tags'],
                 ['link'=> '/listBooking', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
             ]
         @endphp
         <div class="row tw-pt-32">
-            <div class="col-md-7">
-                <div class="md:tw-flex md:tw-justify-content-between ">
-                    @foreach($links as $index => $link)
-                        <div class="tw-flex tw-py-4 mx-4">
-                            <a class="hover:tw-underline" href="{{$link['link']}}">
-                                <i class="{{$link['icon']}} tw-mr-2"></i>
-                                <span>{{$link['label']}}</span>
+            <div class="col-md-12">
+{{--                <div class="md:tw-flex md:tw-justify-content-between ">--}}
+{{--                    @foreach($links as $index => $link)--}}
+{{--                        <div class="tw-flex tw-py-4 mx-4">--}}
+{{--                            <a class="hover:tw-underline" href="{{$link['link']}}">--}}
+{{--                                <i class="{{$link['icon']}} tw-mr-2"></i>--}}
+{{--                                <span>{{$link['label']}}</span>--}}
 {{--                                @if($index < count($links) -1)--}}
 {{--                                    <span class="tw-ml-4 tw-text-slate-300 tw-hidden md:tw-block">|</span>--}}
 {{--                                @endif--}}
-                            </a>
-                        </div>
+{{--                            </a>--}}
+{{--                        </div>--}}
+{{--                    @endforeach--}}
+{{--                </div>--}}
+                <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
+                    @foreach($links as $index => $link)
+                        <li class="nav-item me-4" role="presentation">
+                            <button class="nav-link fst-normal {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" aria-selected="true">
+                                <i class="{{$link['icon']}} me-2"></i>{{$link['label']}}
+                            </button>
+                        </li>
                     @endforeach
-                </div>
-            </div>
-        </div>
-        <div class="row tw-pt-16 gx-4">
-            <div class="col-md-8 tw-bg-pink-50 ">
-                <div class=" tw-p-8">
-                    <p class="tw-text-xl">
-                        If you have existing bookings with us
-                    </p>
-                    <p>
-                        Enjoy priority online check-in and earn Asia Miles and Status Points for this trip. Link your booking with the "Add a booking" function by entering your booking reference or e-ticket number.
-                    </p>
-                    <div class="tw-my-4">
-                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                </ul>
+
+                <div class="tab-content " id="myTabContent">
+                    <div class="tab-pane show active" id="profile" role="tabpanel" aria-labelledby="profile">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+                            <livewire:membership::form-membership-profile/>
+                            <hr class="mt-8 mb-8">
+                            <livewire:membership::form-membership-password/>
+                        </div>
                     </div>
-                    <div>
-                        <small>For redemption hotels, cars and experiences, you'll be able to find these on the Asia Miles Manage redemption booking page.</small>
+                    <div class="tab-pane" id="masaya-points" role="tabpanel" aria-labelledby="masaya-points">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+                        </div>
                     </div>
-                </div>
-            </div>
-            <div class="col-md-4  ">
-                <div  class="tw-bg-pink-50 h-100 tw-h-100 tw-p-8 d-flex flex-column align-content-around">
-                    <div>
-                        <p class="tw-text-xl">
-                            Don't have a booking yet?
-                        </p>
-                        <p>
-                            Book a trip and start planning your next getaway with us now.
-                        </p>
-                    </div>
-                    <div class="tw-mt-16">
-                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+
+                    <div class="tab-pane" id="bookings" role="tabpanel" aria-labelledby="bookings">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+                            <livewire:membership::list-membership-booking/>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+{{--        <div class="row tw-pt-16 gx-4">--}}
+{{--            <div class="col-md-8 tw-bg-[#F8F9FA] ">--}}
+{{--                <div class=" tw-p-8">--}}
+{{--                    <p class="tw-text-xl">--}}
+{{--                        If you have existing bookings with us--}}
+{{--                    </p>--}}
+{{--                    <p>--}}
+{{--                        Enjoy priority online check-in and earn Asia Miles and Status Points for this trip. Link your booking with the "Add a booking" function by entering your booking reference or e-ticket number.--}}
+{{--                    </p>--}}
+{{--                    <div class="tw-my-4">--}}
+{{--                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
+{{--                    </div>--}}
+{{--                    <div>--}}
+{{--                        <small>For redemption hotels, cars and experiences, you'll be able to find these on the Asia Miles Manage redemption booking page.</small>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
+{{--            </div>--}}
+{{--            <div class="col-md-4  ">--}}
+{{--                <div  class="tw-bg-[#F8F9FA] h-100 tw-h-100 tw-p-8 d-flex flex-column align-content-around">--}}
+{{--                    <div>--}}
+{{--                        <p class="tw-text-xl">--}}
+{{--                            Don't have a booking yet?--}}
+{{--                        </p>--}}
+{{--                        <p>--}}
+{{--                            Book a trip and start planning your next getaway with us now.--}}
+{{--                        </p>--}}
+{{--                    </div>--}}
+{{--                    <div class="tw-mt-16">--}}
+{{--                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
+{{--            </div>--}}
+{{--        </div>--}}
 {{--        <div class="fs-3 tw-mt-16">Benefits & rewards</div>--}}
-{{--        <div class="row  tw-bg-pink-50">--}}
+{{--        <div class="row  tw-bg-[#F8F9FA]">--}}
 {{--            <div class="col-md-8">--}}
 {{--                <div class="tw-p-8">--}}
 {{--                    <div class="mt-4">--}}

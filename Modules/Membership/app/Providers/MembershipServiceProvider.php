@@ -10,6 +10,9 @@ use Modules\Membership\Livewire\Membership\ListMembershipPlan;
 use Modules\Membership\Livewire\MembershipFrontend\MemberSignup;
 use Modules\Membership\Livewire\MembershipPrivileges\FormMembershipPrivileges;
 use Modules\Membership\Livewire\MembershipPrivileges\ListMembershipPrivileges;
+use Modules\Membership\Livewire\MembershipProfile\FormMembershipPassword;
+use Modules\Membership\Livewire\MembershipProfile\FormMembershipProfile;
+use Modules\Membership\Livewire\MembershipProfile\ListMembershipBooking;
 use Modules\Membership\Livewire\MembershipSetting\ListMembershipSetting;
 use Modules\Membership\Livewire\MembershipUser\FormMembershipUser;
 use Modules\Membership\Livewire\MembershipUser\ListMembershipUser;
@@ -53,6 +56,10 @@ class MembershipServiceProvider extends ServiceProvider
         Livewire::component('membership::list-membership-setting', ListMembershipSetting::class);
 
         Livewire::component('membership::membership-signup', MemberSignup::class);
+
+        Livewire::component('membership::form-membership-profile', FormMembershipProfile::class);
+        Livewire::component('membership::form-membership-password', FormMembershipPassword::class);
+        Livewire::component('membership::list-membership-booking', ListMembershipBooking::class);
     }
 
     /**
