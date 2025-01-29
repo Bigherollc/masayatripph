@@ -55,26 +55,26 @@ class TranslateTextHelper
      */
     public static function translate(string $text): string
     {
-        $translatedText = '';
+//        $translatedText = '';
+//
+//        try {
+//            $translator = new GoogleTranslate;
+//            $translator->setSource(self::$source);
+//            $translator->setTarget(self::$target);
+//
+//            $translatedText = $translator->translate($text);
+//        } catch (LargeTextException|RateLimitException|TranslationRequestException $ex) {
+//            Log::error('TranslateTextHelperException', [
+//                'message' => $ex->getMessage(),
+//            ]);
+//        }
 
-        try {
-            $translator = new GoogleTranslate;
-            $translator->setSource(self::$source);
-            $translator->setTarget(self::$target);
-
-            $translatedText = $translator->translate($text);
-        } catch (LargeTextException|RateLimitException|TranslationRequestException $ex) {
-            Log::error('TranslateTextHelperException', [
-                'message' => $ex->getMessage(),
-            ]);
-        }
-
-        return $translatedText;
+        return $text;
     }
 
     public static function getLanguages()
     {
-       return collect(Language::all())->pluck('locale')->toArray();
+       return collect(Language::all())->toArray();
     }
 
 
