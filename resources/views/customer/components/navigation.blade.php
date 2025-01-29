@@ -133,11 +133,11 @@
                                        class="d-flex align-items-center gap-1">
                                         @if (empty(Session::get('language')))
                                             <img src="{{ asset('assets/blade-flags/resources/svg/language-en.svg') }}"
-                                                 height="14" style="object-fit: cover" alt="selected language"/>
+                                                width="19" height="14" style="object-fit: cover" alt="selected language"/>
                                         @else
                                             <img
                                                 src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('language') . '.svg') }}"
-                                                height="14" style="object-fit: cover"
+                                                height="14"  width="19" style="object-fit: cover"
                                                 alt="selected language"/>
                                         @endif
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
