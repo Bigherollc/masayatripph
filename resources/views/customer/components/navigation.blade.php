@@ -27,20 +27,24 @@
         color: white !important;
     }
 
+
+    .dropdown-menu.profile {
+        min-width: 450px !important;
+        left: -300px !important;
+        background-color: #fdf2f8 !important;
+        top: 100%;
+    }
+
     .dropdown-menu {
         position: absolute;
-        top: 100%;
-        left: -300px !important;
         z-index: 1000;
         display: none;
         float: left;
-        min-width: 450px !important;
         padding: 4px 0;
         margin: 0.125rem 0 0;
         font-size: 0.845rem;
         color: #303e67;
         text-align: left;
-        background-color: #fdf2f8 !important;
         list-style: none;
         background-clip: padding-box;
         border: 1px solid rgba(0, 0, 0, 0.05);
@@ -81,25 +85,25 @@
                     <!-- Collect the nav links, forms, and other content for toggling -->
                     <div class="navbar-collapse1 d-flex align-items-center" id="bs-example-navbar-collapse-1">
                         <ul class="nav navbar-nav custom-nav-item" id="responsive-menu">
-                            <li><a href="/">{{ $masaya->translate('Home') }}</a></li>
+                            <li><a href="/">{{ __('messages.home') }}</a></li>
                             <li>
-                                <a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ $masaya->translate('Hotel') }}</a>
+                                <a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ __('messages.hotel') }}</a>
                             </li>
                             <li>
-                                <a href="/listDestination">{{ $masaya->translate('Destination') }}</a>
+                                <a href="/listDestination">{{ __('messages.destination') }}</a>
                             </li>
                             <li>
-                                <a href="/listTour">{{ $masaya->translate('Tours') }}</a>
+                                <a href="/listTour">{{ __('messages.tour') }}</a>
                             </li>
 {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
-                            <li><a href="/listDining">{{ $masaya->translate('Dining') }}</a></li>
+                            <li><a href="/listDining">{{__('messages.dining') }}</a></li>
                             <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                    data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
                                     Masaya Plus
                                     <i class="icon-arrow-down" aria-hidden="true"></i>
                                 </a>
-                                <ul class="dropdown-menu text-center">
+                                <ul class="dropdown-menu text-center p-3">
                                     <li>
                                         <a href="/eSim">{{ $masaya->translate('eSim') }}</a>
                                     </li>
@@ -111,8 +115,8 @@
                                     </li>
                                 </ul>
                             </li>
-                            <li><a href="/community">{{ $masaya->translate('Community') }}</a></li>
-                            <li><a href="/membership">{{ $masaya->translate('Membership') }}</a></li>
+                            <li><a href="/community">{{ __('messages.community') }}</a></li>
+                            <li><a href="/membership">{{ __('messages.membership') }}</a></li>
                             <li>
                                 <div class="d-flex align-items-center gap-2" style="height: 1.5rem;">
                                     <a href="#" data-bs-toggle="modal" data-bs-target="#currencySelector"
@@ -129,24 +133,40 @@
                                         </svg>
 
                                     </a>
-                                    <a href="#" data-bs-toggle="modal" data-bs-target="#languageSelector"
-                                       class="d-flex align-items-center gap-1">
-                                        @if (empty(Session::get('language')))
-                                            <img src="{{ asset('assets/blade-flags/resources/svg/language-en.svg') }}"
-                                                width="19" height="14" style="object-fit: cover" alt="selected language"/>
-                                        @else
-                                            <img
-                                                src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('language') . '.svg') }}"
-                                                height="14"  width="19" style="object-fit: cover"
-                                                alt="selected language"/>
-                                        @endif
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                             stroke-width="1.5" stroke="currentColor" width="14">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                  d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
-                                        </svg>
-                                    </a>
                                 </div>
+                            </li>
+                            <li class="submenu dropdown pt-1">
+                                <a href="#" class="dropdown-toggle d-flex gap-2 align-items-center"
+                                   data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                                    @if (empty(Session::get('language')))
+                                        <img src="{{ asset('assets/blade-flags/resources/svg/language-en.svg') }}"
+                                             height="14" width="19" style="object-fit: cover" alt="selected language"/>
+                                    @else
+                                        <img
+                                            src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('language') . '.svg') }}"
+                                            height="14"  width="19" style="object-fit: cover"
+                                            alt="selected language"/>
+                                    @endif
+{{--                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"--}}
+{{--                                         stroke-width="1.5" stroke="currentColor" width="14">--}}
+{{--                                        <path stroke-linecap="round" stroke-linejoin="round"--}}
+{{--                                              d="m19.5 8.25-7.5 7.5-7.5-7.5"/>--}}
+{{--                                    </svg>--}}
+                                </a>
+                                <ul class="dropdown-menu tw-w-[200px] text-center p-3">
+                                    @php $languages = \App\Helpers\TranslateTextHelper::getLanguages();  @endphp
+
+                                    @foreach($languages as $language)
+                                        <li class="p-1.5">
+                                            <a class="d-flex" href="/set-locale/{{$language['locale']}}">
+                                                <img src="{{ asset('assets/blade-flags/resources/svg/language-' . $language['locale'] . '.svg') }}" width="20" height="20"
+                                                     alt="Flag for {{ $language['locale'] }} language" />
+
+                                                <div class="ms-3">{{$language['name']}}</div>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
                             </li>
 
                             @if (Auth::user())
@@ -155,7 +175,7 @@
                                        aria-haspopup="true" aria-expanded="false">
                                         {{ Auth::user()->firstName }} {{ Auth::user()->lastName }}
                                         <i class="icon-arrow-down" aria-hidden="true"></i></a>
-                                    <ul class="dropdown-menu text-center">
+                                    <ul class="dropdown-menu  text-center">
                                         <li class="submenu dropdown">
                                             <a href="/profile">{{ $masaya->translate('Profile') }}</a>
                                         </li>
@@ -222,9 +242,9 @@
                                         {{ Auth::user()->firstName }}
                                         {{ Auth::user()->lastName }}
                                         <i class="icon-arrow-down" aria-hidden="true"></i></a>
-                                    <ul class="dropdown-menu text-center">
+                                    <ul class="dropdown-menu profile text-center">
                                         <li>
-                                            <div style="width: 450px; !important;" class="tw-bg-pink-50 p-4">
+                                            <div style="width: 450px; !important;" class="tw-bg-[#F8F9FA] p-4">
                                                 <div>
                                                     <p class="tw-text-2xl fs-4 tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
                                                     <div class="d-flex align-items-center fs-6 gx-2">
