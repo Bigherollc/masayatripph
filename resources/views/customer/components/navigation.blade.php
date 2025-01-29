@@ -143,7 +143,7 @@
                                              height="14" width="19" style="object-fit: cover" alt="selected language"/>
                                     @else
                                         <img
-                                            src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('language') . '.svg') }}"
+                                            src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('locale') . '.svg') }}"
                                             height="14"  width="19" style="object-fit: cover"
                                             alt="selected language"/>
                                     @endif
