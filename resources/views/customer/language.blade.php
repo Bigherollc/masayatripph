@@ -53,13 +53,15 @@
                     //     'hr',
                     //     'et',
                     // ];
-                    $languages = [
-                        'en', // English
-                        'ko', // Korean
-                        'zh', // Chinese
-                        'ja', // Japanese
-                        'id', // Bahasa Indonesia
-                    ];
+//                    $languages = [
+//                        'en', // English
+//                        'ko', // Korean
+//                        'zh', // Chinese
+//                        'ja', // Japanese
+//                        'id', // Bahasa Indonesia
+//                    ];
+
+                    $languages = \App\Helpers\TranslateTextHelper::getLanguages();
 
                 @endphp
                 <form action="">
