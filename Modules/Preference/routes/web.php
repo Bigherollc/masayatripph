@@ -16,4 +16,5 @@ use Modules\Preference\Http\Controllers\PreferenceController;
 
 Route::group([], function () {
     Route::resource('preferences', PreferenceController::class)->names('preference');
+    Route::get('set-locale/{lang}', \Modules\Preference\Http\Controllers\SetLocaleController::class);
 });
