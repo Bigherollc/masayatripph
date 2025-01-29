@@ -9,7 +9,7 @@
                     {{ session()->get('currency') === $currency['code'] ? 'tw-text-white tw-bg-[#506ee4]/90' : '' }}">
                     <p class="tw-text-lg">{{$currency['name']}}</p>
                     <p class="{{ session()->get('currency') === $currency['code'] ? 'tw-text-white' : 'tw-text-slate-500' }} group-hover:tw-text-white">
-                        {{ $language['code'] }}
+                        {{ $currency['code'] }}
                     </p>
                 </div>
             </div>
