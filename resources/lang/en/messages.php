@@ -33,6 +33,7 @@ return [
     'preferences' => 'Preferences',
     'transportation' => 'Transportation',
     'visa' => 'Visa',
+    'currency' => 'Currency',
 ];
 
 

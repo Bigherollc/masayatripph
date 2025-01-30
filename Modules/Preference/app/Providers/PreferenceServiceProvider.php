@@ -5,6 +5,10 @@ namespace Modules\Preference\Providers;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Modules\Preference\Livewire\Admin\Currency\CurrencyForm;
+use Modules\Preference\Livewire\Admin\Currency\CurrencyList;
+use Modules\Preference\Livewire\Admin\Language\LanguageForm;
+use Modules\Preference\Livewire\Admin\Language\LanguageList;
 use Modules\Preference\Livewire\Currency;
 use Modules\Preference\Livewire\Language;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -39,6 +43,13 @@ class PreferenceServiceProvider extends ServiceProvider
         Livewire::component('preference::preference',Preference::class );
         Livewire::component('preference::currency',Currency::class );
         Livewire::component('preference::language',Language::class );
+
+        Livewire::component('preference::language-form',LanguageForm::class );
+        Livewire::component('preference::language-list',LanguageList::class );
+
+        Livewire::component('preference::currency-form',CurrencyForm::class );
+        Livewire::component('preference::currency-list',CurrencyList::class );
+
     }
 
     /**
