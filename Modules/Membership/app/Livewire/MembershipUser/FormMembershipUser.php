@@ -2,52 +2,80 @@
 
 namespace Modules\Membership\Livewire\MembershipUser;
 
+use App\Models\Customer;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
+use Modules\Membership\Models\MembershipPlan;
 use Modules\Membership\Models\MembershipPrivilege;
+use Modules\Membership\Models\MembershipUser;
 
 class FormMembershipUser extends Component
 {
     public $id;
 
-    #[Rule('required|max:255')]
-    public $name = '';
+    public $plan = '';
+    public $phone = '';
+    public $first_name = '';
+    public $last_name = '';
+    public $title = '';
+    public $email = '';
+    public $password = '';
+    public $password_confirmation = '';
+    public $birthday = '';
 
-    #[Rule('required|max:1000')]
-    public $description = '';
-
-    public function createMembershipPrivileges()
+    protected function rules()
     {
-        $this->validate();
+        return [
+            'plan' => 'required',
+            'phone' => 'required|max:15',
+            'first_name' => 'required|max:255',
+            'last_name' => 'required|max:255',
+            'title' => 'required|max:15',
+            'email' => 'required|max:255|email|unique:users,email,' . ($this->id ?? 'NULL'),
+            'password' => 'required|max:255',
+            'password_confirmation' => 'required|max:255|same:password',
+            'birthday' => 'required|max:255',
+        ];
+    }
 
-        if ($this->id) {
-            $users = MembershipPrivilege::findOrFail($this->id);
-            $users->update([
-                'name' => $this->name,
-                'description' => $this->description,
-            ]);
-            session()->flash('success', 'Membership user updated successfully.');
-        } else {
-            MembershipPrivilege::create([
-                'name' => $this->name,
-                'description' => $this->description,
-            ]);
-            session()->flash('success', 'Membership user created successfully.');
+    public $title_options = [
+        ['value' => 'Mr', 'title' => 'Mr'],
+        ['value' => 'Mrs', 'title' => 'Mrs'],
+        ['value' => 'Ms', 'title' => 'Ms'],
+        ['value' => 'Miss', 'title' => 'Miss'],
+    ];
+
+    public function mount($id = null)
+    {
+        if ($id) {
+            $user = User::with(['profile','plan'])->findOrFail($id);
+//dd($user);
+            $this->id = $user->id;
+            $this->title = $user->title ?? '';
+            $this->plan = $user->plan?->id ?? null;
+            $this->first_name = $user->firstName ?? '';
+            $this->last_name = $user->lastName ?? '';
+            $this->email = $user->email ?? '';
+            $this->birthday = $user->profile?->birthday ?? null;
+            $this->phone = $user->mobileNumber ?? '';
         }
 
-        $this->reset();
     }
 
     public function create()
     {
-        $this->createMembershipPrivileges();
+        $this->signup();
 
         return redirect()->to('/admin/membership/users');
     }
 
+
     public function createAnother()
     {
-        $this->createMembershipPrivileges();
+        $this->signup();
     }
 
     public function cancel()
@@ -55,21 +83,73 @@ class FormMembershipUser extends Component
         $this->reset();
     }
 
-    public function mount($id = null)
-    {
-        info($id);
-        if ($id) {
-            $users = MembershipPrivilege::findOrFail($id);
-            $this->id = $users->id;
-            $this->name = $users->name;
-            $this->description = $users->description;
-        }
-    }
 
+    public function signup(){
+
+        if ($this->password !== $this->password_confirmation) {
+            throw ValidationException::withMessages(['password' => 'Passwords do not match.']);
+        }
+        $this->validate();
+
+        $userData = [
+            'id' => $this->id,
+            'title' => $this->title,
+            'firstName' => $this->first_name,
+            'lastName' => $this->last_name,
+            'email' => $this->email,
+            'mobileNumber' => ltrim($this->phone, '0'),
+            'phoneCode' => '0',
+            'password' => bcrypt($this->password),
+            'subscribe' => false,
+            'userTypeId' => 3,
+            'membership_number' => $this->generateUniqueMembershipNumber()
+        ];
+
+        if(!$this->id){
+            $user = User::create($userData);
+            Customer::create([
+                'userId' => $user->id,
+                'birthday' => $this->birthday,
+            ]);
+            MembershipUser::create([
+                'user_id' => $user->id,
+                'plan_id' => $this->plan
+            ]);
+        }else{
+            $user = User::findOrFail($this->id);
+            $user->update($userData);
+
+            $user->profile->update([
+                'birthday' => $this->birthday,
+            ]);
+            $user->membershipPlan()->update([
+                'plan_id' => $this->plan
+            ]);
+        }
+
+
+        $this->reset();
+        session()->flash('success', 'Membership record created successfully.');
+    }
     public function render()
     {
-        $data = MembershipPrivilege::paginate(10);
+        $plans = MembershipPlan::select(['name','id'])->get();
+        $plans = $plans->map(function ($plan) {
+            return [
+                'value' => $plan->id,
+                'title' => $plan->name,
+            ];
+        });
 
-        return view('membership::livewire.membership-user.form-membership-user');
+        return view('membership::livewire.membership-user.form-membership-user',['plans' => $plans]);
+    }
+
+    private function generateUniqueMembershipNumber()
+    {
+        do {
+            $number = random_int(1000000000, 9999999999);
+        } while (User::where('membership_number', $number)->exists());
+
+        return $number;
     }
 }

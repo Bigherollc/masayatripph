@@ -62,7 +62,6 @@ class FormMembershipPrivileges extends Component
 
     public function mount($id = null)
     {
-        info($id);
         if ($id) {
             $privileges = MembershipPrivilege::findOrFail($id);
             $this->id = $privileges->id;

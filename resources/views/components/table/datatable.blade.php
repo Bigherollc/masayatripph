@@ -1,6 +1,6 @@
 <div class="table-responsive dash-social">
 
-    <table id="hotelTable" class="table tw-bg-white">
+    <table id="hotelTable" class="table tw-bg-white table-striped">
         <thead class="thead-light">
         <tr>
             @foreach($columns as $column)
@@ -24,7 +24,7 @@
                             }
                         @endphp
                             @if(isset($column['type']) && $column['type'] === 'datetime')
-                                <td style="vertical-align: top" class="align-top ">{{ $item[$column['field']] }}</td>
+                                <td style="vertical-align: top" class="align-top ">{{ \Carbon\Carbon::parse($item[$column['field']])->format('M d, Y   h:i A') }}</td>
                             @elseif(isset($column['type']) && $column['type'] === 'icon')
                                 <td><i class="{{$value}}"></i></td>
                             @elseif(isset($column['type']) && $column['type'] === 'array')

@@ -15,23 +15,26 @@ class ListMembershipUser extends Component
     public $search;
 
     public $columns = [
-        ['field' => 'user.id', 'title' => 'ID'],
-        ['field' => 'user.firstName', 'title' => 'First Name'],
-        ['field' => 'user.lastName', 'title' => 'Last Name'],
-        ['field' => 'user.email', 'title' => 'Email'],
-        ['field' => 'plan.name', 'title' => 'Plan'],
-        ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '20%'],
-        ['field' => 'updated_at', 'title' => 'Date Updated', 'type' => 'datetime', 'width' => '20%'],
+        ['field' => 'membership_number', 'title' => 'Member ID', 'width' => '10%'],
+        ['field' => 'firstName', 'title' => 'First Name', 'width' => '15%'],
+        ['field' => 'lastName', 'title' => 'Last Name', 'width' => '15%'],
+        ['field' => 'email', 'title' => 'Email', 'width' => '15%'],
+        ['field' => 'plan', 'title' => 'Plan', 'width' => '15%'],
+        ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '15%'],
+        ['field' => 'updated_at', 'title' => 'Date Updated', 'type' => 'datetime', 'width' => '15%'],
     ];
 
     public function render()
     {
         $data = MembershipUser::query()
-            ->with(['user','plan'])
-//            ->where(function ($query) {
-//                $query->where('name', 'like', '%' . $this->search . '%');
-//                $query->orWhere('description', 'like', '%' . $this->search . '%');
-//            })
+            ->join('users', 'users.id', '=', 'membership_users.user_id')
+            ->join('membership_plans', 'membership_plans.id', '=', 'membership_users.plan_id')
+            ->where(function ($query) {
+                $query->where('firstName', 'like', '%' . $this->search . '%');
+                $query->orWhere('lastName', 'like', '%' . $this->search . '%');
+                $query->orWhere('membership_plans.name', 'like', '%' . $this->search . '%');
+            })
+            ->select('users.id as id','membership_users.created_at','membership_users.updated_at', 'users.email' ,'users.firstName','users.membership_number', 'users.lastName', 'membership_plans.name as plan')
             ->paginate(10);
 
         return view('membership::livewire.membership-user.list-membership-user', ['data' => $data]);

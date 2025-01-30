@@ -253,7 +253,7 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/plan') || Request::is('admin/membership/plan/*') ? 'active mm-active' : '' }}" href="/admin/membership/plan">Membership Plans</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/privileges') || Request::is('admin/membership/privileges/*') ? 'active mm-active' : '' }}" href="/admin/membership/privileges">Membership Privileges </a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/users') || Request::is('admin/membership/users/*') ? 'active mm-active' : '' }}" href="/admin/membership/users">Membership Users</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>
+{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>--}}
                 </ul>
             </div><!-- end Dining -->
             @include('masayapoints::partials.navigation-list')
@@ -385,13 +385,34 @@
 <!-- Top Bar Start -->
 <div class="topbar">
     <!-- Navbar -->
-    <nav class="navbar-custom">
-        <ul class="list-unstyled topbar-nav float-right mb-0">
+    <nav class="navbar-custom d-flex justify-content-between">
+
+        <ul class="list-unstyled topbar-nav mb-0 d-flex">
+            <li>
+                <a href="/dashboard">
+                    <span class="responsive-logo">
+                        <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm align-self-center" height="34">
+                    </span>
+                </a>
+            </li>
+            <li class="d-flex justify-content-center align-items-center">
+                <button class="button-menu-mobile nav-link">
+                    <i data-feather="menu" class="align-self-center"></i>
+                </button>
+            </li>
+            <li class="hide-phone app-search">
+                <form role="search" class="">
+                    <input type="text" id="AllCompo" placeholder="Search..." class="form-control">
+                    <a class="d-flex justify-content-center align-items-center" href=""><i class="fas fa-search"></i></a>
+                </form>
+            </li>
+        </ul>
+        <ul class="list-unstyled topbar-nav float-right mb-0 ">
             <li class="dropdown">
-                <a class="nav-link dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
-                    aria-haspopup="false" aria-expanded="false">
+                <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
+                   aria-haspopup="false" aria-expanded="false">
                     <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
-                    <span class="ml-1 nav-user-name hidden-sm">{{Auth::user()->firstName}}<i class="mdi mdi-chevron-down"></i> </span>
+                    <span class="ml-2 nav-user-name hidden-sm">{{Auth::user()->firstName}}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
                     <a href="/user/profile" class="dropdown-item" type="submit"><i class="dripicons-user text-muted mr-2"></i> Profile</a>
@@ -404,27 +425,6 @@
             </li>
 
         </ul><!--end topbar-nav-->
-
-        <ul class="list-unstyled topbar-nav mb-0">
-            <li>
-                <a href="/dashboard">
-                    <span class="responsive-logo">
-                        <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm align-self-center" height="34">
-                    </span>
-                </a>
-            </li>
-            <li>
-                <button class="button-menu-mobile nav-link">
-                    <i data-feather="menu" class="align-self-center"></i>
-                </button>
-            </li>
-            <li class="hide-phone app-search">
-                <form role="search" class="">
-                    <input type="text" id="AllCompo" placeholder="Search..." class="form-control">
-                    <a href=""><i class="fas fa-search"></i></a>
-                </form>
-            </li>
-        </ul>
     </nav>
     <!-- end navbar-->
 </div>
