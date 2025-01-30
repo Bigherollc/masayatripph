@@ -391,7 +391,7 @@
         }
     </style>
 
-    {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
+    @vite('resources/assets/sass/app.scss', 'build-hotel')
 
 @endsection
 @section('content')
@@ -428,7 +428,7 @@
             <div class="hero-content">
                 <div class="text-white">Masaya trip</div>
                 <div class="fs-1 fw-bold text-white text-center">
-                    {{ $masaya->translate('Find your perfect stay with us today.') }}
+                    {{ __('messages.welcome_message') }}
                 </div>
             </div>
         </div>
@@ -453,7 +453,7 @@
 
                             </div>
                             <p>
-                                {{ $masaya->translate('Book the best hotel rooms for unparalleled comfort and luxury. Your perfect stay awaits!') }}
+                                {{ __('messages.hotel_booking_subtitle') }}
 
                             </p>
                         </div>
@@ -607,7 +607,7 @@
     {{-- Search Destination --}}
     @include('customer.components.searchScript')
 
-    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
+    @vite('resources/assets/js/app.js', 'build-hotel')
 
     {{-- Date Range --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">

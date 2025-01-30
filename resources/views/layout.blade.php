@@ -12,7 +12,6 @@
         <!-- App favicon -->
         {{-- <link rel="shortcut icon" href="{{ URL::asset('assets/images/favicon.ico') }}"> --}}
         <link rel="shortcut icon" type="image/x-icon" href="{{ asset('images/masaya-favicon.png') }}">
-
         @yield('headerStyle')
 
         <!-- App css -->
@@ -21,7 +20,7 @@
         <link href="{{ URL::asset('assets/css/icons.min.css')}}" rel="stylesheet" type="text/css" />
         <link href="{{ URL::asset('assets/css/metisMenu.min.css')}}" rel="stylesheet" type="text/css" />
         <link href="{{ URL::asset('assets/css/app.min.css')}}" rel="stylesheet" type="text/css" />
-
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         {{-- Additional Page Specific CSS --}}
         @yield('customPageCSS')
 

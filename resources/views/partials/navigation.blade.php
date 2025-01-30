@@ -189,35 +189,43 @@
                     <h6 class="menu-title">Transactions</h6>
                 </div>
                 <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('transaction/room*') ? 'active mm-active' : '' }}" href="/transaction/room">Hotels</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('transaction/room*') ? 'active mm-active' : '' }}" href="/transaction/room">{{__('messages.hotel')}}</a></li>
                     @if (Auth::user()->isSuperAdmin())
-                    <li class="nav-item"><a class="nav-link {{ Request::is('transaction/travelPackage/*') ? 'active mm-active' : '' }}" href="/transaction/travelPackage">Tours</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Dining</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('transaction/transportation/*') ? 'active mm-active' : '' }}" href="/transaction/transportation">Transportation</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Visa</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('transaction/travelPackage/*') ? 'active mm-active' : '' }}" href="/transaction/travelPackage">{{__('messages.tour')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">{{__('messages.dining')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('transaction/transportation/*') ? 'active mm-active' : '' }}" href="/transaction/transportation">{{__('messages.transportation')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">{{__('messages.visa') ?? 'Visa'}}</a></li>
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('transactionType/*') ? 'active mm-active' : '' }}" href="/transactionType">Transaction Type</a></li> --}}
                     @endif
                 </ul>
             </div>
             @endif
-            <div id="settings" class="main-icon-menu-pane {{ Request::is('voucherClaimStatus/*') || Request::is('generalTermsAndConditions/*') || Request::is('banners/*') || Request::is('facilities/*') || Request::is('amenities/*')   ? 'active mm-active' : '' }}" >
+            <div id="settings" class="main-icon-menu-pane {{
+                            Request::is('preference/*') ||
+                            Request::is('voucherClaimStatus/*') ||
+                            Request::is('generalTermsAndConditions/*') ||
+                            Request::is('banners/*') ||
+                            Request::is('facilities/*') ||
+                            Request::is('amenities/*')   ? 'active mm-active' : '' }}" >
                 <div class="title-box">
-                    <h6 class="menu-title">Settings</h6>
+                    <h6 class="menu-title">{{__('messages.settings')}}</h6>
                 </div>
                 <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('banners/*') ? 'active mm-active' : '' }}" href="/banners">Banners</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('facilities/*') ? 'active mm-active' : '' }}" href="/facilities">Facilities</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('amenities/*') ? 'active mm-active' : '' }}" href="/amenities">Amenities</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('propertyType/*') ? 'active mm-active' : '' }}" href="/propertyType">Property Types</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherClaimStatus/*') ? 'active mm-active' : '' }}" href="/voucherClaimStatus">Voucher Claim Status</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userType">User Types </a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('banners/*') ? 'active mm-active' : '' }}" href="/banners">{{__('messages.banners')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('facilities/*') ? 'active mm-active' : '' }}" href="/facilities">{{__('messages.facilities')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('amenities/*') ? 'active mm-active' : '' }}" href="/amenities">{{__('messages.amenities')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('propertyType/*') ? 'active mm-active' : '' }}" href="/propertyType">{{__('messages.property_types')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherClaimStatus/*') ? 'active mm-active' : '' }}" href="/voucherClaimStatus">{{__('messages.voucher_claim_status')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userType">{{__('messages.user_types')}}</a></li>
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/permission">Permissions</a></li> --}}
-                    <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userPermission">User Permissions</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userPermission">{{__('messages.user_permissions')}}</a></li>
                     @if(Auth::user()->isSuperAdmin())
-                    <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">Payment Gateways</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">{{__('messages.action_history')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">{{__('messages.room_action_history')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">{{__('messages.transaction_action_history')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">{{__('messages.payment_gateways')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is(' preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">{{__('messages.currency')}}</a></li>
+{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
                     @endif
                 </ul>
@@ -252,7 +260,7 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/plan') || Request::is('admin/membership/plan/*') ? 'active mm-active' : '' }}" href="/admin/membership/plan">Membership Plans</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/privileges') || Request::is('admin/membership/privileges/*') ? 'active mm-active' : '' }}" href="/admin/membership/privileges">Membership Privileges </a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/users') || Request::is('admin/membership/users/*') ? 'active mm-active' : '' }}" href="/admin/membership/users">Membership Users</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>
+{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>--}}
                 </ul>
             </div><!-- end Dining -->
             @include('masayapoints::partials.navigation-list')
@@ -384,13 +392,34 @@
 <!-- Top Bar Start -->
 <div class="topbar">
     <!-- Navbar -->
-    <nav class="navbar-custom">
-        <ul class="list-unstyled topbar-nav float-right mb-0">
+    <nav class="navbar-custom d-flex justify-content-between">
+
+        <ul class="list-unstyled topbar-nav mb-0 d-flex">
+            <li>
+                <a href="/dashboard">
+                    <span class="responsive-logo">
+                        <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm align-self-center" height="34">
+                    </span>
+                </a>
+            </li>
+            <li class="d-flex justify-content-center align-items-center">
+                <button class="button-menu-mobile nav-link">
+                    <i data-feather="menu" class="align-self-center"></i>
+                </button>
+            </li>
+            <li class="hide-phone app-search">
+                <form role="search" class="">
+                    <input type="text" id="AllCompo" placeholder="Search..." class="form-control">
+                    <a class="d-flex justify-content-center align-items-center" href=""><i class="fas fa-search"></i></a>
+                </form>
+            </li>
+        </ul>
+        <ul class="list-unstyled topbar-nav float-right mb-0 ">
             <li class="dropdown">
-                <a class="nav-link dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
-                    aria-haspopup="false" aria-expanded="false">
+                <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
+                   aria-haspopup="false" aria-expanded="false">
                     <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
-                    <span class="ml-1 nav-user-name hidden-sm">{{Auth::user()->firstName}}<i class="mdi mdi-chevron-down"></i> </span>
+                    <span class="ml-2 nav-user-name hidden-sm">{{Auth::user()->firstName}}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
                     <a href="/user/profile" class="dropdown-item" type="submit"><i class="dripicons-user text-muted mr-2"></i> Profile</a>
@@ -403,27 +432,6 @@
             </li>
 
         </ul><!--end topbar-nav-->
-
-        <ul class="list-unstyled topbar-nav mb-0">
-            <li>
-                <a href="/dashboard">
-                    <span class="responsive-logo">
-                        <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm align-self-center" height="34">
-                    </span>
-                </a>
-            </li>
-            <li>
-                <button class="button-menu-mobile nav-link">
-                    <i data-feather="menu" class="align-self-center"></i>
-                </button>
-            </li>
-            <li class="hide-phone app-search">
-                <form role="search" class="">
-                    <input type="text" id="AllCompo" placeholder="Search..." class="form-control">
-                    <a href=""><i class="fas fa-search"></i></a>
-                </form>
-            </li>
-        </ul>
     </nav>
     <!-- end navbar-->
 </div>

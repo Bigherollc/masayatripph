@@ -1,14 +1,23 @@
-<style>
-    .form-control:focus {
-        border-color: rgba(246, 20, 205, 0.44) !important;
-        box-shadow: none;
-    }
-</style>
+@section('customPageCSS')
+    <style>
+
+        .form-control:focus {
+            border-color: rgba(246, 20, 205, 0.44) !important;
+            box-shadow: none;
+        }
+        .alert {
+            margin-bottom: 10px;
+            border-radius: 0px;
+            color: #033a13 !important;
+            padding: 0;
+        }
+    </style>
+@endsection
 
 <div class="row">
     <div class="col-12">
         @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert" wire:poll.3s>
+            <div style="color: #026e22 !important" class="alert alert-success alert-dismissible p-3 fade show" role="alert" wire:poll.3s>
                 {{ session('success') }}
             </div>
         @endif
@@ -22,7 +31,7 @@
     </div>
 
     <div class="col-md-6 pb-2">
-        <x-form.textinput wire:model.live="firstName" name="firstName" label="First Name" placeholder="Enter first name"/>
+        <x-form.textinput  wire:model.live="firstName" name="firstName" label="First Name" placeholder="Enter first name"/>
     </div>
 
     <div class="col-md-6 pb-2">
@@ -30,7 +39,7 @@
     </div>
 
     <div class="col-md-6 pb-2">
-        <x-form.dateinput name="birthdate" label="Birthday" placeholder="Enter birthday"/>
+        <x-form.dateinput name="birthday" label="Birthday" placeholder="Enter birthday"/>
     </div>
 
     <div class="col-md-6 pb-2">
@@ -50,15 +59,13 @@
     </div>
 
     <div class="col-md-6 pb-2">
-        <x-form.textinput name="country" label="Country" placeholder="Enter country"/>
+        <x-form.selectinput :options="$countries" :selected="$country" name="country" label="Country" placeholder="Select country"/>
     </div>
-
-
 
 
     <div class="col mt-4">
         <div class="col-md-4 float-end">
-            <button type="submit" class="nir-btn w-100" id="btnUpdateProfile">Update Profile</button>
+            <button wire:click="submit" class="nir-btn w-100" id="btnUpdateProfile">Update Profile</button>
         </div>
     </div>
 

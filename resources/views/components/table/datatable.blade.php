@@ -1,6 +1,6 @@
 <div class="table-responsive dash-social">
 
-    <table id="hotelTable" class="table tw-bg-white">
+    <table id="hotelTable" class="table tw-bg-white table-striped">
         <thead class="thead-light">
         <tr>
             @foreach($columns as $column)
@@ -24,9 +24,22 @@
                             }
                         @endphp
                             @if(isset($column['type']) && $column['type'] === 'datetime')
-                                <td style="vertical-align: top" class="align-top ">{{ $item[$column['field']] }}</td>
+                                <td style="vertical-align: top" class="align-top ">{{ \Carbon\Carbon::parse($item[$column['field']])->format('M d, Y   h:i A') }}</td>
                             @elseif(isset($column['type']) && $column['type'] === 'icon')
                                 <td><i class="{{$value}}"></i></td>
+                            @elseif(isset($column['type']) && $column['type'] === 'activate')
+                                <td>
+                                    <div class="form-switch form-check ms-2">
+                                        <input
+                                            wire:change.debounce.300="activate({{ $item['id'] }})"
+                                            @checked($value)
+                                            class="form-check-input"
+                                            type="checkbox"
+                                            role="switch"
+                                        >
+                                    </div>
+
+                                </td>
                             @elseif(isset($column['type']) && $column['type'] === 'array')
                                 <td>
                                     <ul style="list-style: none">
@@ -53,9 +66,11 @@
                                 </a>
                             @endif
                             @if(isset($delete))
-                                <a href="javascript:void(0);" wire:confirm wire:click="destroy({{ $item['id'] }})">
-                                    <i class="fas fa-trash-alt text-danger font-16" title="Delete"></i>
-                                </a>
+                                    <a href="javascript:void(0);"
+                                       wire:confirm
+                                       wire:click="destroy({{ $item[$id_key ?? 'id'] }})">
+                                        <i class="fas fa-trash-alt text-danger font-16" title="Delete"></i>
+                                    </a>
                             @endif
                         </td>
                     </tr>

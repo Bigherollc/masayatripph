@@ -1,5 +1,7 @@
 {
     "Membership": true,
     "PaymentGateways": true,
-    "Hotels": true
+    "Hotels": true,
+    "MasayaPoints": true,
+    "Preference": true
 }

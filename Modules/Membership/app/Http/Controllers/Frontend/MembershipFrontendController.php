@@ -4,6 +4,7 @@ namespace Modules\Membership\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipPlan;
 
 class MembershipFrontendController extends Controller
@@ -53,6 +54,12 @@ class MembershipFrontendController extends Controller
     }
     public function myAccount()
     {
-        return view('membership::frontend.my-account');
+        $masaya_points = MasayaPoints::firstOrCreate(['user_id' =>  auth()->user()->id]);
+
+        return view('membership::frontend.my-account',
+            [
+                'masaya_points' => $masaya_points
+            ]
+        );  
     }
 }

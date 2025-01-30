@@ -9,6 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\Membership\Models\MembershipPlan;
 use Modules\MasayaPoints\Models\MasayaPoints;
+use Modules\Membership\Models\MembershipUser;
 
 class User extends Authenticatable
 {
@@ -97,6 +98,27 @@ class User extends Authenticatable
     public function customer()
     {
         return $this->hasMany(Customer::class, 'userId', 'id');
+    }
+
+    public function profile()
+    {
+        return $this->hasOne(Customer::class, 'userId', 'id');
+    }
+    public function plan()
+    {
+        return $this->hasOneThrough(
+            MembershipPlan::class, // The final model you want to access
+            MembershipUser::class, // The intermediate model
+            'user_id',             // Foreign key on MembershipUser table (to User)
+            'id',                  // Local key on MembershipPlan table
+            'id',                  // Local key on User table
+            'plan_id'              // Foreign key on MembershipUser table (to MembershipPlan)
+        );
+    }
+
+    public function membershipPlan()
+    {
+        return $this->hasOne(MembershipUser::class,'user_id') ;   // Foreign key on MembershipUser table (to MembershipPlan)
     }
 
     public function roomActionHistory()

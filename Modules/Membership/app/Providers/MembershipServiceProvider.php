@@ -7,6 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Membership\Livewire\Membership\FormMembershipPlan;
 use Modules\Membership\Livewire\Membership\ListMembershipPlan;
+use Modules\Membership\Livewire\MembershipFrontend\MemberProfile;
 use Modules\Membership\Livewire\MembershipFrontend\MemberSignup;
 use Modules\Membership\Livewire\MembershipPrivileges\FormMembershipPrivileges;
 use Modules\Membership\Livewire\MembershipPrivileges\ListMembershipPrivileges;

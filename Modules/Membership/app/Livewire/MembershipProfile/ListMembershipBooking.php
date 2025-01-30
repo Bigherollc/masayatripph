@@ -48,7 +48,7 @@ class ListMembershipBooking extends Component
             ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
             ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
             ->where('transactionTypes.transactionType', $trans_type)
-            ->where('transactions.userID', auth()->user()->id)
+            ->where('transactions.userId', auth()->user()->id)
             ->when($request->has('filterBy'), function ($query) use ($startDate, $endDate, $request) {
                 if ($request->get('filterBy') == 'bookingDate') {
                     $query->where('transactions.orderDate', '>=', $startDate)->where('transactions.orderDate', '<=', $endDate);

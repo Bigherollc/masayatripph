@@ -1,5 +1,5 @@
-@extends('customer.components.layout')
-@section('title', 'Masaya Trip - Membership')
+@extends('membership::layouts.master')
+@section('title', 'Masaya Trip - My Account')
 @section('customPageCSS')
     <style>
         .headerBg {
@@ -72,6 +72,7 @@
 
 
     </style>
+    @vite('resources/assets/sass/app.scss', 'build-masaya-points')
 @endsection
 @section('content')
     <div class="container py-8 mb-11">
@@ -103,7 +104,7 @@
                     <div class="tw-grid tw-grid-cols-2 mt-4">
                         <div>
                             <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
-                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
+                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">{{ number_format($masaya_points->available_points ?? 0) }}</p>
                         </div>
                         <div>
                             <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
@@ -112,8 +113,8 @@
                     </div>
                     <hr class="my-3">
                     <div class="my-4 tw-grid tw-grid-cols-2">
-                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>
-                        <a href="/profile#containerMasayaPoints" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
+                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+                        <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
                         <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
                     </div>
                     <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
@@ -132,26 +133,13 @@
         </div>
         @php
             $links = [
-                ['link'=> '/profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
-                ['link'=> '/profile#containerMasayaPoints', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
-                ['link'=> '/listBooking', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
+                ['link'=> '/membership/my-account#profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
+                ['link'=> '/membership/my-account#masaya-points', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
+                ['link'=> '/membership/my-account#bookings', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
             ]
         @endphp
         <div class="row tw-pt-32">
             <div class="col-md-12">
-{{--                <div class="md:tw-flex md:tw-justify-content-between ">--}}
-{{--                    @foreach($links as $index => $link)--}}
-{{--                        <div class="tw-flex tw-py-4 mx-4">--}}
-{{--                            <a class="hover:tw-underline" href="{{$link['link']}}">--}}
-{{--                                <i class="{{$link['icon']}} tw-mr-2"></i>--}}
-{{--                                <span>{{$link['label']}}</span>--}}
-{{--                                @if($index < count($links) -1)--}}
-{{--                                    <span class="tw-ml-4 tw-text-slate-300 tw-hidden md:tw-block">|</span>--}}
-{{--                                @endif--}}
-{{--                            </a>--}}
-{{--                        </div>--}}
-{{--                    @endforeach--}}
-{{--                </div>--}}
                 <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
                     @foreach($links as $index => $link)
                         <li class="nav-item me-4" role="presentation">
@@ -165,19 +153,20 @@
                 <div class="tab-content " id="myTabContent">
                     <div class="tab-pane show active" id="profile" role="tabpanel" aria-labelledby="profile">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
-                            <livewire:membership::form-membership-profile/>
+                            <livewire:membership::form-membership-profile wire:key="profile-{{\Illuminate\Support\Str::uuid()}}"/>
                             <hr class="mt-8 mb-8">
-                            <livewire:membership::form-membership-password/>
+                            <livewire:membership::form-membership-password wire:key="profile-{{\Illuminate\Support\Str::uuid()}}"/>
                         </div>
                     </div>
                     <div class="tab-pane" id="masaya-points" role="tabpanel" aria-labelledby="masaya-points">
-                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded" id="app-masaya-points">
+                            <purchase :user="{{ json_encode(auth()->user()) }}"/>
                         </div>
                     </div>
 
                     <div class="tab-pane" id="bookings" role="tabpanel" aria-labelledby="bookings">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
-                            <livewire:membership::list-membership-booking/>
+                            <livewire:membership::list-membership-booking wire:key="profile-{{\Illuminate\Support\Str::uuid()}}"/>
                         </div>
                     </div>
                 </div>
@@ -241,4 +230,38 @@
 {{--            </div>--}}
 {{--        </div>--}}
     </div>
+@endsection
+@section('customPageJS')
+    @vite('resources/assets/js/app.js', 'build-masaya-points')
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', function () {
+          // Check if there is a hash in the URL
+            const hash = window.location.hash;
+            if (hash) {
+                const triggerEl = document.querySelector(`#myTab button[data-bs-target="${hash}"]`);
+                if (triggerEl) {
+                    const tab = new bootstrap.Tab(triggerEl);
+                    tab.show();
+                }
+            }
+        });
+
+        $(document).ready(function() {
+            // Bind to the hashchange event
+            $(window).on('hashchange', function() {
+                // Get the current hash
+                var hash = window.location.hash;
+                if (hash) {
+                    const triggerEl = document.querySelector(`#myTab button[data-bs-target="${hash}"]`);
+                    if (triggerEl) {
+                        const tab = new bootstrap.Tab(triggerEl);
+                        tab.show();
+                    }
+                }
+            });
+        });
+
+    </script>
+      
 @endsection

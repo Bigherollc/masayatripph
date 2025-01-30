@@ -3,6 +3,7 @@
 namespace App\Helpers;
 
 use Illuminate\Support\Facades\Log;
+use Modules\Preference\Models\Language;
 use Stichoza\GoogleTranslate\Exceptions\LargeTextException;
 use Stichoza\GoogleTranslate\Exceptions\RateLimitException;
 use Stichoza\GoogleTranslate\Exceptions\TranslationRequestException;
@@ -54,20 +55,27 @@ class TranslateTextHelper
      */
     public static function translate(string $text): string
     {
-        $translatedText = '';
+//        $translatedText = '';
+//
+//        try {
+//            $translator = new GoogleTranslate;
+//            $translator->setSource(self::$source);
+//            $translator->setTarget(self::$target);
+//
+//            $translatedText = $translator->translate($text);
+//        } catch (LargeTextException|RateLimitException|TranslationRequestException $ex) {
+//            Log::error('TranslateTextHelperException', [
+//                'message' => $ex->getMessage(),
+//            ]);
+//        }
 
-        try {
-            $translator = new GoogleTranslate;
-            $translator->setSource(self::$source);
-            $translator->setTarget(self::$target);
-
-            $translatedText = $translator->translate($text);
-        } catch (LargeTextException|RateLimitException|TranslationRequestException $ex) {
-            Log::error('TranslateTextHelperException', [
-                'message' => $ex->getMessage(),
-            ]);
-        }
-
-        return $translatedText;
+        return $text;
     }
+
+    public static function getLanguages()
+    {
+       return collect(Language::all())->toArray();
+    }
+
+
 }

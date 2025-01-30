@@ -6,7 +6,8 @@
         class="form-control px-4 py-2 {{ $errors->has($name) ? 'border-danger' : '' }}"
         placeholder="{{ $placeholder ?? '' }}"
         name="{{ $name }}"
-        wire:model.live="{{ $name }}">
+        type="text"
+        wire:model="{{ $name }}">
         @if(isset($link))
           <div class="mt-1">
               <a href="{{$link}}" target="_" class="underline mt-1 tw-text-blue-500">Click here to view all free icon here</a>
