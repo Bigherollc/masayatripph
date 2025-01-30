@@ -2,6 +2,9 @@
 
 namespace Modules\Membership\Livewire\MembershipUser;
 
+use App\Models\Customer;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\Membership\Models\MembershipUser;
@@ -42,7 +45,23 @@ class ListMembershipUser extends Component
 
     public function destroy($id)
     {
-        MembershipUser::find($id)->delete();
+        DB::transaction(function () use ($id) {
+            $membershipUser = MembershipUser::where('user_id', $id)->first();
+            if ($membershipUser) {
+                $membershipUser->delete();
+            }
+
+            $user = User::find($id);
+            if ($user) {
+                $user->delete();
+            }
+
+            $customer = Customer::where('userId', $id)->first();
+            if ($customer) {
+                $customer->delete();
+            }
+        });
+
         session()->flash('success', 'Data deleted successfully.');
     }
 }

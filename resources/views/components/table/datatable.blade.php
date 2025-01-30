@@ -53,9 +53,11 @@
                                 </a>
                             @endif
                             @if(isset($delete))
-                                <a href="javascript:void(0);" wire:confirm wire:click="destroy({{ $item['id'] }})">
-                                    <i class="fas fa-trash-alt text-danger font-16" title="Delete"></i>
-                                </a>
+                                    <a href="javascript:void(0);"
+                                       wire:confirm
+                                       wire:click="destroy({{ $item[$id_key ?? 'id'] }})">
+                                        <i class="fas fa-trash-alt text-danger font-16" title="Delete"></i>
+                                    </a>
                             @endif
                         </td>
                     </tr>
