@@ -117,55 +117,54 @@
                             </li>
                             <li><a href="/community">{{ __('messages.community') }}</a></li>
                             <li><a href="/membership">{{ __('messages.membership') }}</a></li>
-                            <li>
-                                <div class="d-flex align-items-center gap-2" style="height: 1.5rem;">
-                                    <a href="#" data-bs-toggle="modal" data-bs-target="#currencySelector"
-                                       class="d-flex align-items-center gap-1">
-                                        @if (empty(Session::get('currency')))
-                                            <p class="mb-0">PHP</p>
-                                        @else
-                                            <p class="mb-0">{{ Session::get('currency') }}</p>
-                                        @endif
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                             stroke-width="1.5" stroke="currentColor" width="14">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                  d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+{{--                            <li>--}}
+{{--                                <div class="d-flex align-items-center gap-2" style="height: 1.5rem;">--}}
+{{--                                    <a href="#" data-bs-toggle="modal" data-bs-target="#currencySelector"--}}
+{{--                                       class="d-flex align-items-center gap-1">--}}
+{{--                                        @if (empty(Session::get('currency')))--}}
+{{--                                            <p class="mb-0">PHP</p>--}}
+{{--                                        @else--}}
+{{--                                            <p class="mb-0">{{ Session::get('currency') }}</p>--}}
+{{--                                        @endif--}}
+{{--                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"--}}
+{{--                                             stroke-width="1.5" stroke="currentColor" width="14">--}}
+{{--                                            <path stroke-linecap="round" stroke-linejoin="round"--}}
+{{--                                                  d="m19.5 8.25-7.5 7.5-7.5-7.5"/>--}}
+{{--                                        </svg>--}}
+
+{{--                                    </a>--}}
+{{--                                </div>--}}
+{{--                            </li>--}}
+                            <li  class="submenu dropdown ">
+                                <a href="#" class="dropdown-toggle d-flex align-items-center block "
+                                   data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                                    <div class="d-flex rounded tw-bg-pink-100  px-2 p-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20" class="size-6">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
                                         </svg>
 
-                                    </a>
-                                </div>
-                            </li>
-                            <li class="submenu dropdown pt-1">
-                                <a href="#" class="dropdown-toggle d-flex gap-2 align-items-center"
-                                   data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
-                                    @if (empty(Session::get('language')))
-                                        <img src="{{ asset('assets/blade-flags/resources/svg/language-en.svg') }}"
-                                             height="14" width="19" style="object-fit: cover" alt="selected language"/>
-                                    @else
-                                        <img
-                                            src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('locale') . '.svg') }}"
-                                            height="14"  width="19" style="object-fit: cover"
-                                            alt="selected language"/>
-                                    @endif
+                                        <span class="mx-1">|</span>
+                                        {{session()->get('currency') ?? 'PHP'}}
+                                    </div>
+{{--                                    @if (empty(Session::get('locale')))--}}
+{{--                                        <img src="{{ asset('assets/blade-flags/resources/svg/language-en.svg') }}"--}}
+{{--                                             height="14" width="19" style="object-fit: cover" alt="selected language"/>--}}
+{{--                                    @else--}}
+{{--                                        <img--}}
+{{--                                            src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('locale') . '.svg') }}"--}}
+{{--                                            height="14"  width="19" style="object-fit: cover"--}}
+{{--                                            alt="selected language"/>--}}
+{{--                                    @endif--}}
 {{--                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"--}}
 {{--                                         stroke-width="1.5" stroke="currentColor" width="14">--}}
 {{--                                        <path stroke-linecap="round" stroke-linejoin="round"--}}
 {{--                                              d="m19.5 8.25-7.5 7.5-7.5-7.5"/>--}}
 {{--                                    </svg>--}}
                                 </a>
-                                <ul class="dropdown-menu tw-w-[200px] text-center p-3">
-                                    @php $languages = \App\Helpers\TranslateTextHelper::getLanguages();  @endphp
-
-                                    @foreach($languages as $language)
-                                        <li class="p-1.5">
-                                            <a class="d-flex" href="/set-locale/{{$language['locale']}}">
-                                                <img src="{{ asset('assets/blade-flags/resources/svg/language-' . $language['locale'] . '.svg') }}" width="20" height="20"
-                                                     alt="Flag for {{ $language['locale'] }} language" />
-
-                                                <div class="ms-3">{{$language['name']}}</div>
-                                            </a>
-                                        </li>
-                                    @endforeach
+                                <ul  style="width: 600px !important; left: -500px !important;"  class="dropdown-menu tw-w-[200px] text-center p-3">
+                                    <li>
+                                        <livewire:preference::preference/>
+                                    </li>
                                 </ul>
                             </li>
 
