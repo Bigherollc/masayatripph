@@ -33,7 +33,8 @@ return [
     'preferences' => 'Preferences',
     'transportation' => 'Transportation',
     'visa' => 'Visa',
-    'currency' => 'Currency',
+    'currency_list' => 'Currency List',
+    'language_setting' => 'Language Setting',
 ];
 
 

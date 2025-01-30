@@ -30,5 +30,7 @@ return [
     'transportation' => '运输',
     'visa' => '签证',
     'currency' => '货币',
+    'currency_list' => '货币列表',
+    'language_setting' => '语言设置',
 
 ];

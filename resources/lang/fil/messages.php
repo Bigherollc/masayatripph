@@ -29,5 +29,7 @@ return [
     'preferences' => 'Mga Kagustuhan',
     'transportation' => 'Transportasyon',
     'visa' => 'Visa',
-    'currency' => 'Currency',
+    'currency_list' => 'Currency List',
+    'language_setting' => 'Language Setting',
+
 ];

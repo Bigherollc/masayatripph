@@ -224,7 +224,8 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">{{__('messages.room_action_history')}}</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">{{__('messages.transaction_action_history')}}</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">{{__('messages.payment_gateways')}}</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is(' preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">{{__('messages.currency')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">{{__('messages.currency_list')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('preference/languages/*') ? 'active mm-active' : '' }}" href="/preference/languages">{{__('messages.language_setting')}}</a></li>
 {{--                    <li class="nav-item"><a class="nav-link {{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
                     @endif
