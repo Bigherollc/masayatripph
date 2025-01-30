@@ -13,17 +13,21 @@ class CurrencyForm extends Component
 
     public $currency;
 
-    #[Rule('required|max:255')]
     public $name;
-
-    #[Rule('required|max:255')]
     public $code;
-
-    #[Rule('required|max:255')]
     public $symbol;
-
-    #[Rule('required')]
+    public $status;
     public $convert_rate;
+
+    public function rules()
+    {
+        return [
+            'name' => 'required|max:255',
+            'code' => 'required|max:255|unique:currencies,code,' . ($this->id ?? 'NULL') . ',id',
+            'symbol' => 'required|max:255',
+            'convert_rate' => 'required',
+        ];
+    }
     public function render()
     {
         return view('preference::livewire.admin.currency.currency-form');
@@ -60,7 +64,7 @@ class CurrencyForm extends Component
         }
 
 
-        return redirect()->route('preference.currency.index');
+        return redirect()->to('/preference/currencies');
     }
 
     public function cancel()
