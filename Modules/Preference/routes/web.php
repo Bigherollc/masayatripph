@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Preference\Http\Controllers\PreferenceController;
+use Modules\Preference\Http\Controllers\LanguageController;
+use Modules\Preference\Http\Controllers\CurrencyController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,8 +16,14 @@ use Modules\Preference\Http\Controllers\PreferenceController;
 |
 */
 
-Route::group([], function () {
+
+Route::group(['as' => 'preference.', 'prefix' => 'preference', 'middleware' => 'auth'], function () {
     Route::resource('preferences', PreferenceController::class)->names('preference');
-    Route::get('set-locale/{lang}', \Modules\Preference\Http\Controllers\SetLocaleController::class);
-    Route::get('set-currency/{currency}', \Modules\Preference\Http\Controllers\SetCurrencyController::class);
+    Route::resource('languages', LanguageController::class)->names('languages');
+    Route::resource('currencies', CurrencyController::class)->names('currencies');
 });
+Route::get('set-locale/{lang}', \Modules\Preference\Http\Controllers\SetLocaleController::class);
+Route::get('set-currency/{currency}', \Modules\Preference\Http\Controllers\SetCurrencyController::class);
+
+
+

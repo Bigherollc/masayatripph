@@ -19,4 +19,8 @@ class Currency extends Model
     // {
     //     // return CurrencyFactory::new();
     // }
+
+    public function scopeActive($query){
+        return $query->where('is_active', 1);
+    }
 }

@@ -27,6 +27,19 @@
                                 <td style="vertical-align: top" class="align-top ">{{ \Carbon\Carbon::parse($item[$column['field']])->format('M d, Y   h:i A') }}</td>
                             @elseif(isset($column['type']) && $column['type'] === 'icon')
                                 <td><i class="{{$value}}"></i></td>
+                            @elseif(isset($column['type']) && $column['type'] === 'activate')
+                                <td>
+                                    <div class="form-switch form-check ms-2">
+                                        <input
+                                            wire:change.debounce.300="activate({{ $item['id'] }})"
+                                            @checked($value)
+                                            class="form-check-input"
+                                            type="checkbox"
+                                            role="switch"
+                                        >
+                                    </div>
+
+                                </td>
                             @elseif(isset($column['type']) && $column['type'] === 'array')
                                 <td>
                                     <ul style="list-style: none">

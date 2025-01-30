@@ -29,4 +29,5 @@ return [
     'preferences' => 'Mga Kagustuhan',
     'transportation' => 'Transportasyon',
     'visa' => 'Visa',
+    'currency' => 'Currency',
 ];

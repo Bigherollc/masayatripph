@@ -200,7 +200,13 @@
                 </ul>
             </div>
             @endif
-            <div id="settings" class="main-icon-menu-pane {{ Request::is('voucherClaimStatus/*') || Request::is('generalTermsAndConditions/*') || Request::is('banners/*') || Request::is('facilities/*') || Request::is('amenities/*')   ? 'active mm-active' : '' }}" >
+            <div id="settings" class="main-icon-menu-pane {{
+                            Request::is('preference/*') ||
+                            Request::is('voucherClaimStatus/*') ||
+                            Request::is('generalTermsAndConditions/*') ||
+                            Request::is('banners/*') ||
+                            Request::is('facilities/*') ||
+                            Request::is('amenities/*')   ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">{{__('messages.settings')}}</h6>
                 </div>
@@ -218,6 +224,7 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">{{__('messages.room_action_history')}}</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">{{__('messages.transaction_action_history')}}</a></li>
                     <li class="nav-item"><a class="nav-link {{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">{{__('messages.payment_gateways')}}</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is(' preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">{{__('messages.currency')}}</a></li>
 {{--                    <li class="nav-item"><a class="nav-link {{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
                     @endif

@@ -29,5 +29,6 @@ return [
     'preferences' => '偏好设置',
     'transportation' => '运输',
     'visa' => '签证',
+    'currency' => '货币',
 
 ];
