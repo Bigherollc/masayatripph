@@ -1,50 +1,59 @@
 <template>
-   <div v-if="showTypeAhead" @click="handleClickClose" class="showOption"></div>
    <form>
-      <div class="row gap-2" v-if="FF">
-         <div class="col-md-12 d-flex gap-4 flex-column">
-            <div class="d-flex gap-4 container flex-column">
-               <div class="d-flex flex-column">
-                  <p class="text-dark font-weight-bold">Location</p>
-                  <div
-                     style="position: relative; width: 100%"
-                     tabindex="0"
-                     @blur="handleTypeAheadBlur"
-                  >
-                     <select class="custom-select" v-model="destination">
-                        <option value="" disabled selected>
-                           Destination to search...
-                        </option>
-                        <option
-                           v-for="destination in MOCK_DESTINATIONS"
-                           :value="destination.label"
-                           :key="destination.id"
-                        >
-                           {{ destination.label }}
-                        </option>
-                     </select>
-                  </div>
-               </div>
-
-               <div class="d-flex flex-column">
-                  <p class="text-dark font-weight-bold">Desired Date</p>
-                  <DatePicker
-                     v-model="startDate"
-                     :minDate="minDate"
-                     dateFormat="MM d yy"
-                     :manualInput="false"
-                     class="w-100 flex-1"
-                     placeholder="Select Date"
-                     @update:modelValue="updateDateRange"
-                  />
+      <div class="row">
+         <div class="col-md-12 mb-4">
+            <div class="d-flex flex-column">
+               <p class="text-dark font-weight-bold">Location</p>
+               <div class="position-relative w-100">
+                  <select class="custom-select" v-model="destination">
+                     <option value="" disabled selected>
+                        Destination to search...
+                     </option>
+                     <option
+                        v-for="destination in MOCK_DESTINATIONS"
+                        :value="destination.label"
+                        :key="destination.id"
+                     >
+                        {{ destination.label }}
+                     </option>
+                  </select>
                </div>
             </div>
+         </div>
+         <div class="col-md-6 mb-4">
+            <div class="d-flex flex-column">
+               <p class="text-dark font-weight-bold">Start Date</p>
+               <DatePicker
+                  v-model="startDate"
+                  :minDate="minDate"
+                  dateFormat="MM d yy"
+                  :manualInput="false"
+                  class="w-100 flex-1"
+                  placeholder="Select Date"
+                  @update:modelValue="updateDateRange"
+               />
+            </div>
+         </div>
+         <div class="col-md-6 mb-4">
+            <div class="d-flex flex-column">
+               <p class="text-dark font-weight-bold">End Date</p>
+               <DatePicker
+                  v-model="endDate"
+                  :minDate="minDate"
+                  dateFormat="MM d yy"
+                  :manualInput="false"
+                  class="w-100 flex-1"
+                  placeholder="Select Date"
+                  @update:modelValue="updateDateRange"
+               />
+            </div>
+         </div>
+
+         <div class="col-md-12 d-flex justify-content-center">
             <Button
                @click="search"
                label="Search"
                icon="pi pi-search"
-               :loading="loading"
-               :disabled="loading || rooms > 9"
                class="w-50 align-self-center"
                size="large"
                raised
@@ -80,24 +89,11 @@
       },
    ]
 
-   const FF = true
    const destination = ref("")
    const dates = ref([])
    const minDate = ref(new Date())
-   const adults = ref(2)
-   const childrens = ref(0)
-   const rooms = ref(1)
-   const loading = ref(false)
-
-   const showTypeAhead = ref(false)
-
-   const handleTypeAheadBlur = () => {
-      showTypeAhead.value = false
-   }
-
-   const handleClickClose = () => {
-      showTypeAhead.value = false
-   }
+   const startDate = ref(null)
+   const endDate = ref(null)
 
    const formatDate = (date) => {
       if (!date) return null
@@ -109,11 +105,10 @@
    const search = () => {
       window.location.href = `/listTour?destination=${encodeURIComponent(
          destination.value
-      )}&startDate=${startDate.value ? formatDate(startDate.value) : ""}`
+      )}&startDate=${
+         startDate.value ? formatDate(startDate.value) : ""
+      }&endDate=${dates.value[1] ? formatDate(dates.value[1]) : ""}`
    }
-
-   const startDate = ref(null)
-   const endDate = ref(null)
 
    const updateDateRange = () => {
       dates.value = [startDate.value, endDate.value]
@@ -124,7 +119,8 @@
       endDate.value = newDates?.[1] || null
    })
 </script>
-<style>
+
+<style scoped>
    .custom-select {
       appearance: none;
       -webkit-appearance: none;
