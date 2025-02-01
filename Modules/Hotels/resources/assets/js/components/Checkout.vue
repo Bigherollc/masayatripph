@@ -374,7 +374,7 @@ const processBooking = async () => {
     if(payment_mode.value == 'masaya_points'){
 
         toast.add({ severity: 'success', summary: 'Success', detail: 'Book Successfully!', life: 3000 });
-        window.location.href = '/listBooking';
+        window.location.href = '/membership/my-account#bookings';
 
     } else if(payment_mode.value == 'stripe'){
 

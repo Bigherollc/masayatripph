@@ -31,6 +31,7 @@ use App\Models\HotelPropertyType;
 use App\Models\Hotel;
 use App\Models\Room;
 use Carbon\Carbon;
+use Modules\Hotels\Transformers\BookingResource;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\MasayaPoints\Services\MasayaPointsService;
 
@@ -45,6 +46,33 @@ class HotelsController extends Controller
 
         return response()->json([
             'hotels' => HotelResource::collection($hotels)
+        ], 200);
+    }
+
+    public function bookings(Request $request)
+    {
+        $query = TransactionHotelDetail::query()
+            ->with(['hotel','transactionDeal','room.roomType.roomImage']);
+     
+        $upcoming =  $query->whereHas('transactionDeal.transaction', function ($q) {
+            $q->where('userId', auth()->user()->id)
+                ->where('transactionStatusId', TransactionStatus::paid());
+        })->get();
+
+        $completed =  $query->whereHas('transactionDeal.transaction', function ($q) {
+            $q->where('userId', auth()->user()->id)
+                ->whereIn('transactionStatusId', [TransactionStatus::used(),TransactionStatus::earn()]);
+        })->get();
+
+        $cancelled =  $query->whereHas('transactionDeal.transaction', function ($q) {
+            $q->where('userId', auth()->user()->id)
+                ->where('transactionStatusId', TransactionStatus::cancelled());
+        })->get();
+        
+        return response()->json([
+            'upcoming' => BookingResource::collection($upcoming),
+            'completed' => BookingResource::collection($completed),
+            'cancelled' => BookingResource::collection($cancelled)
         ], 200);
     }
 
@@ -470,10 +498,11 @@ class HotelsController extends Controller
                     'mode' => 'payment',
                     'payment_intent_data' => [
                         'metadata' => [
-                            'transaction_id' => $transaction->id
+                            'transaction_id' => $transaction->id,
+                            'type' => 'hotels'
                         ],
                     ],
-                    'success_url' => url('/listBooking'),
+                    'success_url' => url('/membership/my-account#bookings'),
                     'cancel_url' => url('/hotels/checkout/' . Crypt::encryptString($transaction->id)),
                 ];
 

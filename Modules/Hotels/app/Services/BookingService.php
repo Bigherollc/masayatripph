@@ -16,43 +16,46 @@ class BookingService
 {
     public function paid($transaction,$payment_reference_no,$payment_mode,$amount_paid = 0,$currency = 'PHP')
     {
-
-        DB::beginTransaction();
-
-         if($transaction->transactionNumber == null){
-            $transactionNumber = $this->generateTransactionNo();
-            $transaction->transactionNumber = $transactionNumber;
-        } else {
-            $transactionNumber = $transaction->transactionNumber;
-        }
-
-        foreach($transaction['transactionDeal'][0]['transactionHotelDetail'] as $transactionHotelDetail){
+        try {
             
-            $room = Room::with('ratePlan.inclusion.amenity')->find($transactionHotelDetail['room']['id']);
-            $remainingAvailability = $room->availability - $transactionHotelDetail['count'];
-      
+            DB::beginTransaction();
 
-            // update room availability count
-            Room::where('date', $transactionHotelDetail['room']['date'])->where('roomTypeId', $room['roomTypeId'])
-                ->update(['availability' => $remainingAvailability]);
+            if($transaction->transactionNumber == null){
+                $transaction->transactionNumber = $this->generateTransactionNo();
+            } 
+
+            foreach($transaction['transactionDeal'][0]['transactionHotelDetail'] as $transactionHotelDetail){
+                
+                $room = Room::with('ratePlan.inclusion.amenity')->find($transactionHotelDetail['room']['id']);
+                $remainingAvailability = $room->availability - $transactionHotelDetail['count'];
+        
+
+                // update room availability count
+                Room::where('date', $transactionHotelDetail['room']['date'])->where('roomTypeId', $room['roomTypeId'])
+                    ->update(['availability' => $remainingAvailability]);
+            }
+
+            $transaction->transactionStatusId = TransactionStatus::paid();
+            $transaction->orderDate = date('Y-m-d');
+            $transaction->paymentMethod =$payment_mode;
+            $transaction->paymentReferenceNo = $payment_reference_no;
+            $transaction->amountPaid = $amount_paid;
+            $transaction->currency = $currency;
+            $transaction->save();
+
+            TransactionActionHistory::create([
+                'transactionId' => $transaction->id,
+                'userId' => $transaction->userId,
+                'action' => 'Confirmed Hotel Booking',
+                'description' => $transaction->transactionNumber.' booking has been confirmed.'
+            ]);
+
+            DB::commit();
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            
         }
-
-        $transaction->transactionStatusId = TransactionStatus::paid();
-        $transaction->orderDate = date('Y-m-d');
-        $transaction->paymentMethod =$payment_mode;
-        $transaction->paymentReferenceNo = $payment_reference_no;
-        $transaction->amountPaid = $amount_paid;
-        $transaction->currency = $currency;
-        $transaction->save();
-
-        TransactionActionHistory::create([
-            'transactionId' => $transaction->id,
-            'userId' => $transaction->userId,
-            'action' => 'Confirmed Hotel Booking',
-            'description' => $transaction->transactionNumber.' booking has been confirmed.'
-        ]);
-
-        DB::commit();
     }
 
     public function generateTransactionNo()

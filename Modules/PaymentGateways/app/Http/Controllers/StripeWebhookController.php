@@ -7,7 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Modules\PaymentGateways\Models\PaymentGateway;
-use Modules\Hotels\Services\BookingService;
+use Modules\Hotels\Services\BookingService as HotelBookingService;
+use Modules\Tours\Services\BookingService as TourBookingService;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use App\Models\TransactionActionHistory;
@@ -20,7 +21,7 @@ use Stripe\Event;
 
 class StripeWebhookController extends Controller
 {   
-    public function handleWebhook(Request $request, BookingService $bookingService)
+    public function handleWebhook(Request $request)
     {
         $stripe = PaymentGateway::where('gateway', 'stripe')->first();
         if($stripe){
@@ -45,21 +46,41 @@ class StripeWebhookController extends Controller
 
                         $session = $event->data->object;
                         $transactionId = $session->metadata->transaction_id ?? null;
+                        $type = $session->metadata->type ?? null;
 
                         Log::info('Checkout session completed', [
                             'transaction_id' => $transactionId,
+                            'type' => $type,
                             'session_id' => $session->id,
                         ]);
 
-                        $transaction = Transaction::with('user')->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')->with('guestInformation')->find($transactionId);
+                        if($type == 'hotels'){
 
-                        if($transaction){
-                            
-                            $bookingService->paid($transaction, $session->metadata->transaction_id ?? null, 'Stripe', $session->amount / 100,$session->currency);
+                            $transaction = Transaction::with('user')->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')->with('guestInformation')->find($transactionId);
 
-                            Log::info('Successfully Booked!', [
-                                'transaction' => $transaction
-                            ]);
+                            if($transaction){
+                                
+                                (new HotelBookingService)->paid($transaction, $transactionId, 'Stripe', $session->amount / 100,$session->currency);
+
+                                Log::info('Successfully Booked!', [
+                                    'transaction' => $transaction
+                                ]);
+                            }
+                        } else if($type == 'tours'){
+
+                            $transaction = Transaction::with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher')->find($transactionId);
+
+                            if($transaction){
+
+                                $travel_package_details = $transaction->transactionDeal[0]->transactionTravelPackageDetail[0];
+                                $voucher = $travel_package_details->travelPackage->voucher;
+
+                                (new TourBookingService)->paid($transaction,$voucher,$travel_package_details, $transactionId, 'Stripe', $session->amount / 100,$session->currency);
+
+                                Log::info('Successfully Booked!', [
+                                    'transaction' => $transaction
+                                ]);
+                            }
                         }
 
                         break;
