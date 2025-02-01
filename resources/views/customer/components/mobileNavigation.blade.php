@@ -74,7 +74,7 @@
         </li>
         <li>
             <i class="fa-solid fa-hotel"></i>
-            <a href="/listHotel">{{ $masaya->translate('Hotel') }}</a>
+            <a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ $masaya->translate('Hotel') }}</a>
         </li>
         <li>
             <i class="fa-solid fa-location-dot"></i>
@@ -82,7 +82,7 @@
         </li>
         <li>
             <i class="fa-solid fa-map"></i>
-            <a href="/listTour">{{ $masaya->translate('Tours') }}</a>
+            <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ $masaya->translate('Tours') }}</a>
         </li>
         <li>
             <i class="fa-brands fa-cc-visa"></i>

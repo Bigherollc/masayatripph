@@ -93,7 +93,7 @@
                                 <a href="/listDestination">{{ __('messages.destination') }}</a>
                             </li>
                             <li>
-                                <a href="/listTour">{{ __('messages.tour') }}</a>
+                                <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ __('messages.tour') }}</a>
                             </li>
 {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
                             <li><a href="/listDining">{{__('messages.dining') }}</a></li>
