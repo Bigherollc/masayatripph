@@ -15,7 +15,7 @@ class AddLastNameInHotelContactPersonsTable extends Migration
     {
         Schema::table('hotelContactPersons', function (Blueprint $table) {
             $table->renameColumn('name', 'firstName');
-            $table->string('lastName')->after('name');
+            $table->string('lastName')->after('firstName');
             $table->string('designation')->after('lastName');
         });
     }
