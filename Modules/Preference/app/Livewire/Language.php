@@ -7,7 +7,7 @@ use Livewire\Component;
 class Language  extends Component
 {
     public function render(){
-        $languages = \Modules\Preference\Models\Language::all();
+        $languages = \Modules\Preference\Models\Language::orderBy('name')->get();
         return view('preference::livewire.language',compact('languages'));
     }
 

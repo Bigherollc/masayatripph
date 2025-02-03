@@ -10,6 +10,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerPages\DestinationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiningController;
 use App\Http\Controllers\EpicPointController;
@@ -152,6 +153,13 @@ Route::prefix('public')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::get('/travelAgency', [TravelAgencyController::class, 'fetchAllTravelAgencies']);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Destinations Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/destinations/all', [DestinationController::class, 'getDestinations']);
 
     /*
     |--------------------------------------------------------------------------

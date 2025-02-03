@@ -15,6 +15,7 @@ class TransactionTravelPackageDetail extends Model
         'transactionDealsId',
         'travelPackageId',
         'count',
+        'pax',
         'desiredDate',
         'transactionStatusId',
         'consumedAt',

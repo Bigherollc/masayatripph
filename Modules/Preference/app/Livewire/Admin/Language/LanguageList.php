@@ -2,11 +2,51 @@
 
 namespace Modules\Preference\Livewire\Admin\Language;
 
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
+use Livewire\WithPagination;
+use Modules\Preference\Models\Language;
+
 class LanguageList extends Component
 {
+    use WithPagination;
+
+    protected $paginationTheme = 'bootstrap';
+
+    public $search;
+
+    public $columns = [
+        ['field' => 'id', 'title' => 'ID'],
+        ['field' => 'name', 'title' => 'Name'],
+        ['field' => 'locale', 'title' => 'Code'],
+        ['field' => 'direction', 'title' => 'RTL/LTR','type'=>'chips'],
+        ['field' => 'country', 'title' => 'Country'],
+        ['field' => 'is_active', 'title' => 'Activate','type'=>'activate'],
+    ];
+
     public function render()
     {
-        return view('language::livewire.admin.language.language-list');
+        $data = Language::orderBy('name', 'asc')
+            ->join('countries', 'countries.id', '=', 'languages.country_id')
+            ->where(function ($query) {
+                $query->where('languages.name', 'like', '%'.$this->search.'%')
+                    ->orWhere('countries.name', 'like', '%'.$this->search.'%')
+                    ->orWhere('languages.locale', 'like', '%'.$this->search.'%')
+                    ->orWhere('languages.direction', 'like', '%'.$this->search.'%');
+            })
+            ->select('languages.*', 'countries.name as country')
+            ->paginate(10);
+        return view('preference::livewire.admin.language.language-list',['data'=>$data]);
+    }
+
+    public function activate($id){
+        Language::where('id', $id)->update(['is_active' => DB::raw('1 - is_active')]);
+
+    }
+
+    public function destroy($id)
+    {
+        Language::find($id)->delete();
+        session()->flash('success', 'Data deleted successfully.');
     }
 }

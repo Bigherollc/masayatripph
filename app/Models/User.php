@@ -191,6 +191,14 @@ class User extends Authenticatable
         return $this->hasOne(MasayaPoints::class, 'user_id', 'id');
     }
 
+    public function getAvailableMasayaPointsAttribute()
+    {
+        if ($this->masayaPoints) { 
+            return $this->masayaPoints->available_points;
+        }
+        return 0;
+    }
+
     public function membership_plan()
     {
         return $this->belongsToMany(MembershipPlan::class, 'membership_users', 'user_id','plan_id');

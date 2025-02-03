@@ -13,7 +13,7 @@
     </div>
     <div class="col-12">
         <x-table.datatable
-            edit="/admin/settings/languages/"
+            edit="/preference/languages/"
             :delete="true"
             :columns="$columns"
             :data="$data"/>

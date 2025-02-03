@@ -93,7 +93,7 @@
                                 <a href="/listDestination">{{ __('messages.destination') }}</a>
                             </li>
                             <li>
-                                <a href="/listTour">{{ __('messages.tour') }}</a>
+                                <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ __('messages.tour') }}</a>
                             </li>
 {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
                             <li><a href="/listDining">{{__('messages.dining') }}</a></li>
@@ -260,11 +260,8 @@
                                                     <div class="col-6">
                                                         <p class="tw-text-slate-900 fs-5  tw-text-xl">Masaya Points</p>
                                                         <p style="color: black" class="tw-text-2xl bold fs-4 tw-font-semibold tw-text-slate-900">
-
-                                                        @php
-                                                            $masaya_points = Modules\MasayaPoints\Models\MasayaPoints::firstOrCreate(['user_id' =>  auth()->user()->id]);
-                                                        @endphp
-                                                            {{number_format($masaya_points->available_points ?? 0)}}</p>
+                                                             {{number_format(auth()->user()->available_masaya_points ?? 0)}}
+                                                        </p>
                                                     </div>
                                                     <div class="col-6">
                                                         <p class="tw-text-slate-900 fs-5  t tw-text-xl">Epic Points</p>

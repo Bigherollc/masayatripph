@@ -14,6 +14,7 @@ class TravelPackage extends Model
     protected $fillable = [
         'voucherId',
         'merchantId',
+        'type',
         'touristCategory',
         'tourCategory',
         'tourSubCategory',

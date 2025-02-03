@@ -1,0 +1,437 @@
+<?php
+
+namespace Modules\Tours\Http\Controllers\API;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\Pages\TravelPackageController;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use App\Models\ActionHistory;
+use App\Models\GuestInformation;
+use App\Models\Transaction;
+use App\Models\TransactionActionHistory;
+use App\Models\TransactionDeal;
+use App\Models\TransactionStatus;
+use App\Models\TransactionTravelPackageDetail;
+use App\Models\TransactionType;
+use App\Models\TravelPackage;
+use App\Models\TravelPackageImage;
+use App\Models\Voucher;
+use App\Models\VoucherCategory;
+use App\Models\VoucherImage;
+use App\Models\VoucherInclusion;
+use App\Models\VoucherPackageExclusion;
+use App\Models\VoucherPackageInclusion;
+use Carbon\Carbon;
+use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Storage;
+use Modules\MasayaPoints\Services\MasayaPointsService;
+use Modules\PaymentGateways\Services\PaymentGatewayService;
+use Modules\Tours\Services\BookingService;
+use Modules\Tours\Transformers\InclusionResource;
+use Modules\Tours\Transformers\TourResource;
+use Modules\Tours\Transformers\DetailResource;
+use Modules\Tours\Transformers\TransactionResource;
+
+class ToursController extends Controller
+{
+
+    public function tourDetails($id)
+    {
+        try {
+
+            $id = Crypt::decryptString($id);
+            $tour = TravelPackage::whereHas('voucher')
+                ->with('voucher', function ($query) {
+                    $query->where('status', 1)->whereDate('validUntil', '>=', date('Y-m-d'));
+                })->with('merchant.merchantPolicy')
+                ->with('merchant.merchantTermsAndConditions')
+                ->with('voucher.voucherImage')
+                ->with('voucher.packageInclusion.voucherInclusion')
+                ->with('voucher.packageExclusion.voucherExclusion')
+                ->find($id);
+                
+            return response()->json(['message' => 'success', 'tour' => new DetailResource($tour)], 200);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function locations(Request $request)
+    {
+        try {
+
+            $locations = Voucher::whereHas('travelPackage')
+                ->select('country')
+                ->groupBy('country')
+                ->orderBy('country', 'ASC')
+                ->get()->map(function ($location) {
+                    // Add a custom value 'status' to each post
+                    $location->cities = Voucher::where('country', $location->country)
+                    ->distinct()
+                    ->pluck('city')
+                    ->toArray();
+
+                    return $location;
+                });
+
+            
+
+            return response()->json(['message' => 'success', 'locations' => $locations], 200);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function inclusions(Request $request)
+    {
+        try {
+
+            $inclusions = VoucherInclusion::where('voucherCategoryId', VoucherCategory::tours())->get();
+
+            return response()->json(['message' => 'success', 'inclusions' => InclusionResource::collection($inclusions)], 200);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function search(Request $request)
+    {
+        try {
+
+            $destination = $request->destination;
+            $country = $request->country;
+            $city = $request->city;
+            $inclusions = $request->inclusions;
+            $tour_types = $request->tour_types;
+            $filters = $request->filters;
+
+            $query = TravelPackage::with(['voucher','voucher.packageInclusion','voucher.voucherImage'])
+                ->whereIn('tourCategory', ['domestic', 'international'])
+                ->whereHas('voucher', function ($q) use ($request,$country,$city,$inclusions,$destination) {
+                    $q->whereDate('validUntil', '>=', Carbon::now()->format('Y-m-d'))
+                        ->whereDate('validFrom', '<=', Carbon::now()->format('Y-m-d'))
+                        ->where('status', 1)
+                        ->where('quantity', '>', 0);
+                    $q->when($request->filled('destination'), function ($q) use($destination) {
+                        $q->where(function ($q)  use($destination) {
+                            $q->orWhere('voucherName', 'LIKE', '%' . $destination . '%')
+                                ->orWhere('city', 'LIKE', '%' . $destination . '%')
+                                ->orWhere('country', 'LIKE', '%' . $destination . '%');
+                        });
+                    });
+                    $q->when($request->filled('inclusions') && count($inclusions) > 0, function ($q) use($inclusions) {
+                        $q->whereHas('packageInclusion', function ($query) use ($inclusions) {
+                            $query->whereIn('voucherInclusionId', $inclusions);
+                        });
+                    });
+                    $q->when($request->filled('country'), function ($q) use($country) {
+                        $q->where('country', $country);
+                    });
+                    $q->when($request->filled('city'), function ($q) use($city) {
+                        $q->where('city', $city);
+                    });;
+                })
+                ->when($request->filled('tour_types') && count($tour_types) > 0, function ($q) use($tour_types) {
+                    $q->whereIn('touristCategory', $tour_types);
+                })
+                ->when($request->filled('filters') && count($filters) > 0, function ($q) use($filters) {
+                    if (in_array('accommodation', $filters)) {
+                        $q->whereNotNull('accommodation');
+                    }
+                    if (in_array('transportations', $filters)) {
+                        $q->whereNotNull('transportations');
+                    }
+                });
+               
+            
+            $tours = $query->paginate(12);
+
+            return response()->json([
+                'message' => 'success', 
+                'tours' =>  [
+                    'data' =>  TourResource::collection($tours),
+                    'current_page' => $tours->currentPage(),
+                    'per_page' => $tours->perPage(),
+                    'total' => $tours->total(),
+                    'last_page' => $tours->lastPage(),
+                    'next_page_url' => $tours->nextPageUrl(),
+                    'prev_page_url' => $tours->previousPageUrl(),
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function transactionDetails($id)
+    {
+
+        try {
+
+            $id = Crypt::decryptString($id);
+
+            $transaction = Transaction::with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantPolicy')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions')
+                ->with('guestInformation')
+                ->with('user')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion')
+                ->find($id);
+
+            return response()->json(['message' => 'success', 'transaction' => new TransactionResource($transaction)], 200);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function checkout(Request $request)
+    {
+        try {
+
+            DB::beginTransaction();
+
+            $tour_id = Crypt::decryptString($request->tour_id);
+            $total_voucher = $request->total_voucher;
+            $pax = $request->pax;
+            $travelPackage = TravelPackage::with('voucher')->find($tour_id);
+
+         
+            if(!$travelPackage){
+                return response()->json([
+                    'status' => 'error', 
+                    'message' => 'Tour not found!'
+                ],500);
+            }
+
+            
+
+            if($travelPackage->voucher->quantity < $total_voucher){
+                return response()->json([
+                    'status' => 'error', 
+                    'message' => 'Quantity exceed the availability of this tour package.'
+                ],500);
+            }
+
+
+            if($pax > ($total_voucher * $travelPackage->voucher->noOfPax) ){
+                return response()->json([
+                    'status' => 'error', 
+                    'message' => 'Max pax for ' .$total_voucher. ' voucher is ' .($travelPackage->voucher->noOfPax * $total_voucher).' only.'
+                ],500);
+            }
+
+
+            $expiration_date = Carbon::parse($travelPackage->voucher->validUntil);
+            $desired_date = Carbon::parse($request->desired_date);
+            if($desired_date->gt($expiration_date)){
+                return response()->json([
+                    'status' => 'error', 
+                    'message' => 'Tour is valid until ' . $expiration_date->format('F d, Y'). ' only!'
+                ],500);
+            }
+            
+            $totalPrice = $travelPackage->voucher->price * $total_voucher;
+            $transaction = Transaction::create([
+                'userId' => auth()->user()->id,
+                'transactionStatusId' => TransactionStatus::cart(),
+                'addedToCart' => Carbon::now(),
+                'totalPrice' => $totalPrice,
+                'unitPrice' => $travelPackage->voucher->price,
+            ]);
+
+            $transactionDeal = TransactionDeal::create([
+                'transactionTypeId' => TransactionType::travelPackageTransactionType(),
+                'transactionId' => $transaction->id,
+            ]);
+
+            // loop to generate x number of vouchers and voucher no
+            for ($x = 1; $x <= $total_voucher; $x++) {
+                TransactionTravelPackageDetail::create([
+                    'travelPackageId' => $travelPackage->id,
+                    'voucherNo' => $this->generateVoucherNo(),
+                    'transactionDealsId' => $transactionDeal->id,
+                    'count' => $total_voucher,
+                    'pax' => $pax,
+                    'desiredDate' => $desired_date->format('Y-m-d'),
+                    'transactionStatusId' => TransactionStatus::cart(),
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Travel Package Transaction Added!',
+                'checkout_url' => url('/tours/checkout/'.Crypt::encryptString($transaction->id))
+            ],200);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function processBooking(Request $request)
+    {
+
+        try {
+           
+
+            $id = Crypt::decryptString($request->transaction_id);
+            $transaction = Transaction::with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher')->find($id);
+
+            if(!$transaction){
+                return response()->json([
+                    'status' => 'error', 
+                    'message' => 'Transaction not found!'
+                ],500);
+            }
+
+            $travel_package_details = $transaction->transactionDeal[0]->transactionTravelPackageDetail[0];
+            $voucher = $travel_package_details->travelPackage->voucher;
+            if($voucher->quantity <  $travel_package_details->count){
+                return response()->json([
+                    'status' => 'error', 
+                    'message' => 'Quantity exceed the availability of this tour package.'
+                ],500);
+            }
+
+            GuestInformation::where('transactionId',$transaction->id)->delete();
+            foreach ($request->guest_info as $key => $guest) {
+                GuestInformation::create([
+                    'transactionId' => $transaction->id,
+                    'fullName' => $guest['full_name'],
+                    'email' => $guest['email'],
+                    'type' =>  'Adult'
+                ]);
+            }
+
+            TransactionActionHistory::create([
+                'transactionId' => $transaction->id,
+                'userId' => $transaction->userId,
+                'action' => 'Save Guest Information',
+                'description' => 'Guest Information has been saved.'
+            ]);
+
+
+            $transaction->specialRequest = $request->special_request;
+            $transaction->transactionStatusId = TransactionStatus::unpaid();
+            $transaction->save();
+
+            $travel_package_details->transactionStatusId =  TransactionStatus::unpaid();
+            $travel_package_details->save();
+
+
+            if($request->payment_mode =='masaya_points'){
+
+                $masaya_points_payment = $voucher->masayaPoints * $travel_package_details->count;
+                $payment_reference_no = Str::random(20);
+                $description =  'Deduct '.$masaya_points_payment.' points for tour booking (Payment Reference # '.$payment_reference_no.')';
+
+                if((new MasayaPointsService)->deduct($transaction->userId,$masaya_points_payment,$description)){
+
+                    (new BookingService)->paid($transaction,$voucher,$travel_package_details,$payment_reference_no,'Masaya Points',$masaya_points_payment,'MP');
+
+                    return response()->json([
+                        'status' => 'success', 
+                        'message' => 'Successfully Booked!'
+                    ],200);
+
+                } else {
+
+                    return response()->json([
+                        'status' => 'error', 
+                        'message' => 'Not enough Masaya Points!'
+                    ],500);
+                }
+
+            } else if($request->payment_mode == 'stripe'){
+
+                $tourImages = array_map(function ($item) {
+                    return Storage::url($item['imagePath']);
+                }, $voucher->voucherImage->toArray());
+
+                $sessionData = [
+                    'line_items' => [[
+                        'price_data' => [
+                            'currency' => session('currency') ?? 'PHP',
+                            'product_data' => [
+                                'name' => $voucher->voucherName,
+                                'description' => 'Tour Package'.' on '.date('D M d Y', strtotime($travel_package_details->desiredDate)).' for '. $travel_package_details->pax.' pax',
+                                'images' => $tourImages,
+                            ],
+                            'unit_amount' => $transaction->totalPrice * 100, // Convert to cents
+                        ],
+                        'quantity' => 1,
+                    ]],
+                    'mode' => 'payment',
+                    'payment_intent_data' => [
+                        'metadata' => [
+                            'transaction_id' => $transaction->id,
+                            'type' => 'tours'
+                        ],
+                    ],
+                    'success_url' => url('/membership/my-account#bookings'),
+                    'cancel_url' => url('/tours/checkout/' . Crypt::encryptString($transaction->id)),
+                ];
+
+
+                $session_id = (new PaymentGatewayService)->striperCheckoutSession($sessionData);               
+
+                return response()->json([
+                    'status' => 'success', 
+                    'session_id' => $session_id
+                ],200);
+            }
+            
+
+        } catch (\Exception $e) {
+            
+            return response()->json(['error' => $e->getMessage()], 500);
+        }    
+    }
+
+    public function generateVoucherNo()
+    {
+        try {
+            $currentYear = date('Y');
+            $count = TransactionTravelPackageDetail::where('voucherNo', '!=', null)
+                ->whereDate('created_at', '>=', $currentYear.'-01-01')
+                ->whereDate('created_at', '<=', ($currentYear).'-12-31')
+                ->get()->count();
+            $voucherNo = 'TOUR-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+
+            return $voucherNo;
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function generateTransactionNo()
+    {
+        try {
+            
+            $currentYear = date('Y');
+            $count = Transaction::with('user')->where('transactionNumber', '!=', null)
+                ->where('orderDate', '>=', $currentYear.'-01-01')
+                ->where('orderDate', '<=', ($currentYear).'-12-31')
+                ->get()->count();
+            $transactionNo = 'MASAYA-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+
+            return response()->json($transactionNo, 200);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+}

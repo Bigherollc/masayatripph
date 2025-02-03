@@ -14,9 +14,14 @@ class PaymentGateway extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected $fillable = ['gateway', 'credentials', 'active'];
+    protected $fillable = [
+        'label',
+        'logo',
+        'gateway', 
+        'credentials', 
+        'active'];
 
     protected $casts = [
-        'credentials' => 'array', // Automatically cast JSON to array
+        'credentials' => 'array', 
     ];
 }

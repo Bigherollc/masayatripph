@@ -18,13 +18,13 @@
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Currency List</a></li>
                                 </ol>
                             </div>
-                            <h4 class="page-title">Currency</h4>
+                            <h4 class="page-title">Currency List</h4>
                         </div>
                     </div>
                 </div>
                 <div class="row pb-4">
                     <div class="col d-flex justify-content-end">
-                        <a href="{{route('preference.currencies.create')}}" class="btn btn-primary">Add New</a>
+                        <a href="{{route('preference.currencies.create')}}" class="btn btn-primary">Add New Currency</a>
                     </div>
                 </div>
                 <div class="row">
