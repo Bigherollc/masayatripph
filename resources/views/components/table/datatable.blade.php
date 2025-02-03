@@ -62,6 +62,11 @@
                             @endif
                         @endforeach
                         <td class="py-2">
+                            @if(isset($show))
+                                <a class="mx-1" href="{{$edit.$item[isset($id_key) ? $id_key : 'id']}}">
+                                    <i class="fas fa-eye text-success font-16" title="Translation List"></i>
+                                </a>
+                            @endif
                             @if(isset($edit))
                                 <a href="{{$edit.$item[isset($id_key) ? $id_key : 'id'].'/edit'}}">
                                     <i class="fas fa-edit text-primary font-16" title="Edit"></i>

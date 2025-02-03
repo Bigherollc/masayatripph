@@ -32,4 +32,13 @@ class LanguageController extends Controller
         ];
         return view('preference::admin.language.edit', $data);
     }
+
+    public function show($id)
+    {
+        $data = [
+            'pageType' => 'withHeader',
+            'id' => $id,
+        ];
+        return view('preference::admin.language.show', $data);
+    }
 }
