@@ -13,9 +13,6 @@
     </div>
     <div class="col-12">
         <x-table.datatable
-            edit="/preference/languages/"
-            :delete="true"
-            :show="true"
             :columns="$columns"
             :data="$data">
         </x-table.datatable>

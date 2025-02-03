@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\Preference\Models\Language;
+use Modules\Preference\Models\Translation;
 
 class LanguageTranslationList extends Component
 {
@@ -24,7 +25,7 @@ class LanguageTranslationList extends Component
 
     public function render()
     {
-        $data = Transaction::orderBy('name', 'asc')
+        $data = Translation::orderBy('from', 'asc')
             ->paginate(10);
         return view('preference::livewire.admin.language.language-translation-list',['data'=>$data]);
     }
