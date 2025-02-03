@@ -7,7 +7,8 @@
         placeholder="{{ $placeholder ?? '' }}"
         name="{{ $name }}"
         type="text"
-        wire:model="{{ $name }}">
+        value="{{$value}}"
+        wire:model.live="{{ $name }}">
         @if(isset($link))
           <div class="mt-1">
               <a href="{{$link}}" target="_" class="underline mt-1 tw-text-blue-500">Click here to view all free icon here</a>

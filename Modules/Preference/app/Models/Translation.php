@@ -11,14 +11,4 @@ class Translation extends Model
 
     protected $guarded = [];
 
-   public static function boot()
-   {
-       parent::boot();
-       self::creating(function ($model) {
-          $model->key = $model->text;
-       });
-       self::updating(function ($model) {
-          $model->key = $model->text;
-       });
-   }
 }

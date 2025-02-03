@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('translations', function (Blueprint $table) {
             $table->id();
-            $table->string('from');
-            $table->string('to');
+            $table->text('from');
+            $table->text('to');
             $table->string('locale');
             $table->timestamps();
         });

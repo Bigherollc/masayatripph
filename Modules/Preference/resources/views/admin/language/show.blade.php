@@ -18,40 +18,16 @@
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Translation List</a></li>
                                 </ol>
                             </div>
-                            <h4 class="page-title">Translation List</h4>
+                            <h4 class="page-title">Translation List - {{$language->name}} ({{$language->locale}})</h4>
                         </div>
                     </div>
                 </div>
-                <div class="row">
-                    <div class="col-4">
-                        <div class="card">
-                            <div class="card-header">
-                                <div class="d-flex justify-content-between">
-                                    <div>
-                                        <small>Below are the list of languages.</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-body">
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-8">
-                        <div class="card">
-                            <div class="card-header">
-                                <div class="d-flex justify-content-between">
-                                    <div>
-                                        <small>Below are the list of languages.</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-body">
-                                <livewire:preference::language-translation-list/>
-                            </div>
-                        </div>
+                <div class="row pb-4">
+                    <div class="col d-flex justify-content-end">
+                        <a href="{{route('preference.languages.index')}}" class="btn btn-primary">Back</a>
                     </div>
                 </div>
+                <livewire:preference::language-translation-list :id="$language->id"/>
             </div>
         </div>
     </div>
