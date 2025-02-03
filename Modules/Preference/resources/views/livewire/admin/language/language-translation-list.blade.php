@@ -22,7 +22,7 @@
             </div>
         </div>
     </div>
-    <div class="col-8">
+    <div class="col-8" wire:key="{{\Carbon\Carbon::now()->addSecond()}}">
         <div class="card">
             <div class="card-header">
                 <div class="d-flex justify-content-between">

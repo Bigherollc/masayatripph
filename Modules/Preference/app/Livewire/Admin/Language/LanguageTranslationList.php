@@ -3,8 +3,10 @@
 namespace Modules\Preference\Livewire\Admin\Language;
 
 use App\Models\Transaction;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Livewire\Attributes\Rule;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\Preference\Models\Language;
@@ -25,8 +27,10 @@ class LanguageTranslationList extends Component
     protected function rules()
     {
         return [
-            'from' => 'required',
-            'to' => 'required',
+            'from' => ['required',Rule::unique('translations', 'from')
+                ->where('locale', $this->language->locale)
+                ->ignore($this->translation_id),],
+            'to' => ['required'],
         ];
     }
 
@@ -66,8 +70,8 @@ class LanguageTranslationList extends Component
 
         if ($this->translation) {
             $this->translation_id = $this->translation->id;
-            $this->from = $this->translation->from; // Debug this value
-            $this->to = $this->translation->to;     // Debug this value
+            $this->from = $this->translation->from;
+            $this->to = $this->translation->to;
         } else {
             session()->flash('error', 'Translation not found.');
         }
@@ -94,6 +98,8 @@ class LanguageTranslationList extends Component
             session()->flash('success', 'Translation created successfully.');
         }
 
+        $cacheKey = "translation_{$this->language->locale}_" . Str::slug($this->from,'_');
+        Cache::forget($cacheKey);
 
         return redirect()->back();
 
