@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\TravelPackage;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,27 +13,27 @@ use Illuminate\Support\Facades\Validator;
 
 class TravelPackageController extends Controller
 {
-    public function index($category = null, $subCategory = null, $touristType = null)
+    public function index($category = null, $subCategory = null,  $touristType = null)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('GET', config('app.url').'/api/travelPackage', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'tourCategory' => $category,
-                    'tourSubCategory' => $subCategory,
-                    'touristCategory' => $touristType,
-                ],
-            ]);
-            $travelPackages = json_decode($response->getBody()->getContents(), true);
+
+            $travelPackages = TravelPackage::with('voucher')->with('merchant');
+
+            if ($category) {
+                $travelPackages = $travelPackages->where('tourCategory', $category);
+            }
+            if ($subCategory) {
+                $travelPackages = $travelPackages->where('tourSubCategory', $subCategory);
+            }
+            if ($touristType) {
+                $travelPackages = $travelPackages->where('touristCategory', $touristType);
+            }
+
+            $travelPackages = $travelPackages->get();
 
             return view('travelPackage.index', [
                 'pageType' => 'withHeader',
-                'travelPackages' => $travelPackages['travelPackages'],
+                'travelPackages' => $travelPackages,
                 'category' => $category,
                 'subCategory' => $subCategory,
                 'touristType' => $touristType,
