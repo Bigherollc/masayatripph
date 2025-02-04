@@ -285,43 +285,26 @@
         <div class="scroll-container position-relative">
 
             <div class="row g-3 py-3 flex-nowrap scroll-row">
-                <div class="col-6 col-lg-2 px-2">
+                <div class="col-12 col-lg-4 px-2">
                     <button type="button" data-bs-toggle="offcanvas" data-bs-target="#aboutManilaOffCanvas" aria-controls="aboutManilaOffCanvas"
                         class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
                         <img src="{{ asset('images/tour/location.svg') }}" class="tour-icon" alt="location">
                         <div class="one-truncated"> {{ $masaya->translate('About')}} {{ Request::get('destination') }}</div>
                     </button>
                 </div>
-                <div class="col-6 col-lg-2 px-2">
+                <div class="col-12 col-lg-4 px-2">
                     <a href="#tours" class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
                         <img src="{{ asset('images/tour/travel.svg') }}" class="tour-icon" alt="Travel">
                         <div class="text-dark one-truncated">{{ $masaya->translate('Tours') }}</div>
                     </a>
                 </div>
-                <div class="col-6 col-lg-2 px-2">
+                <div class="col-12 col-lg-4 px-2">
                     <a href="#hotels" class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
                         <img src="{{ asset('images/tour/hotel.svg') }}" class="tour-icon" alt="Hotel">
                         <div class="text-dark one-truncated">{{ $masaya->translate('Hotels')}}</div>
                     </a>
                 </div>
-                <div class="col-6 col-lg-2 px-2">
-                    <a href="/listTransportation" class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
-                        <img src="{{ asset('images/tour/transportation.svg') }}" class="tour-icon" alt="transportation">
-                        <div class="text-dark one-truncated">{{ $masaya->translate('Transportations') }}</div>
-                    </a>
-                </div>
-                <div class="col-6 col-lg-2 px-2">
-                    <a href="/listDining" class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
-                        <img src="{{ asset('images/tour/food.svg') }}" class="tour-icon" alt="Dining">
-                        <div class="text-dark one-truncated">{{ $masaya->translate('Dining') }}</div>
-                    </a>
-                </div>
-                <div class="col-6 col-lg-2 px-2">
-                    <a href="/listVisa" class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
-                        <img src="{{ asset('images/tour/visa.svg') }}" class="tour-icon" alt="visa">
-                        <div class="text-dark one-truncated">{{ $masaya->translate('Visa') }}</div>
-                    </a>
-                </div>
+               
             </div>
         </div>
         <button class="btn scroll-btn prev-btn" onclick="scrollContent('left')" aria-label="Previous">
@@ -530,7 +513,7 @@
                     @foreach ($tours as $voucher)
                         <div class="px-2">
                             <div class="trend-item rounded border box-shadow">
-                                <a href="/tourDetail/{{ Crypt::encryptString($voucher['travel_package']['id']) }}">
+                                <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($voucher['travel_package']['id']) }}">
                                     <div class="trend-image position-relative">
                                         @if (count($voucher['voucher_image']) > 0)
                                             <div class="card-bg-img" style="background-image: url('{{ Storage::url($voucher['voucher_image'][0]['imagePath']) }}')"></div>
@@ -546,7 +529,7 @@
                                     <div class="d-flex flex-column mb-1">
                                         <small class="theme text-truncate"> {{ $voucher['city'] }},
                                             {{ $voucher['country'] }}</small>
-                                        <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="/tourDetail/{{ Crypt::encryptString($voucher['travel_package']['id']) }}">
+                                        <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($voucher['travel_package']['id']) }}">
                                             {{ $voucher['voucherName'] }}</a>
                                     </div>
                                     <div class="d-flex flex-wrap gap-2 mb-2">
