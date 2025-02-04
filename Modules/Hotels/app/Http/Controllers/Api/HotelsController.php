@@ -570,4 +570,11 @@ class HotelsController extends Controller
         }
     }
 
+    public function getHotels(Request $request) {
+        $hotels = Hotel::query()
+            ->when($request->filled('search'), fn($query) => $query->where('hotelName', 'like', "%{$request->search}%"))
+            ->when($request->filled('perPage'), fn($query) => $query->paginate($request->perPage), fn($query) => $query->paginate(15));
+
+        return HotelResource::collection($hotels);
+    }
 }

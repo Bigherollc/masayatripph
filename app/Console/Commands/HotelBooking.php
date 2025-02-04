@@ -7,6 +7,7 @@ use App\Models\TransactionActionHistory;
 use App\Models\TransactionStatus;
 use App\Services\MasayaServices;
 use Illuminate\Console\Command;
+use Modules\MasayaPoints\Services\MasayaPointsService;
 
 class HotelBooking extends Command
 {
@@ -29,22 +30,22 @@ class HotelBooking extends Command
      */
     public function handle(MasayaServices $masayaServices)
     {
-        $used = TransactionStatus::used();
-        $paid = TransactionStatus::paid();
         $transactions = Transaction::whereHas('transactionDeal.transactionHotelDetail', function ($query) {
             $query->whereDate('checkIn', '<=', date('Y-m-d'));
         })
             ->with('transactionDeal.transactionHotelDetail')
-            ->where('transactionStatusId', $paid)
+            ->where('transactionStatusId', TransactionStatus::paid())
             ->get();
 
         foreach ($transactions as $transaction) {
-            $transaction->transactionStatusId = $used;
+            $transaction->transactionStatusId = TransactionStatus::used();;
             if ($transaction->paymentMethod != 'Masaya Points') {
                 $currency = $transaction->currency == 'EP' ? 'PHP' : $transaction->currency;
 
                 $masayaPoints = $masayaServices->convertToUsd($currency, $transaction->totalPrice);
                 $transaction->accumulatedMasayaPoints = $masayaPoints;
+
+                (new MasayaPointsService)->add($transaction->userId,$masayaPoints,'Hotel Booking Rewards');
             }
             $transaction->save();
 

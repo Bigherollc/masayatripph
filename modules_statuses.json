@@ -3,5 +3,7 @@
     "PaymentGateways": true,
     "Hotels": true,
     "MasayaPoints": true,
-    "Preference": true
+    "Preference": true,
+    "Tours": true,
+    "Bookings": true
 }

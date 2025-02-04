@@ -14,6 +14,7 @@ use Modules\Hotels\Http\Controllers\Api\HotelsController;
  *
 */
 
+Route::get('/hotels', [HotelsController::class, 'getHotels']);
 
 Route::get('/hotels/all', [HotelsController::class, 'all']);
 Route::get('/hotels/search', [HotelsController::class, 'search']);

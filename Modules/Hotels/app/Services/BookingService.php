@@ -58,6 +58,41 @@ class BookingService
         }
     }
 
+    public function cancel($transaction,$reason)
+    {
+        try {
+            
+            DB::beginTransaction();
+
+            foreach($transaction['transactionDeal'][0]['transactionHotelDetail'] as $transactionHotelDetail){
+                
+                $room = Room::with('ratePlan.inclusion.amenity')->find($transactionHotelDetail['room']['id']);
+                $totalAvailability = $room->availability + $transactionHotelDetail['count'];
+
+                Room::where('date', $transactionHotelDetail['room']['date'])->where('roomTypeId', $room['roomTypeId'])
+                     ->update(['availability' => $totalAvailability]);
+            }
+
+            $transaction->transactionStatusId = TransactionStatus::cancelled();
+            $transaction->cancelledDate = date('Y-m-d');
+            $transaction->reasonForCancellation = $reason;
+            $transaction->save();
+
+            TransactionActionHistory::create([
+                'transactionId' => $transaction->id,
+                'userId' => $transaction->userId,
+                'action' => 'Customer Cancelled a Hotel Booking',
+                'description' => $transaction->transactionNumber.' booking has been cancelled by customer.',
+            ]);
+
+            DB::commit();
+
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            
+        }
+    }
+
     public function generateTransactionNo()
     {
         $currentYear = date('Y');
