@@ -98,7 +98,9 @@ class VoucherController extends Controller
         try {
             $voucher = Voucher::find($id);
             $voucher->voucherName = $request->input('voucherName');
-            $voucher->categoryId = $request->input('categoryId');
+            if ($request->has('categoryId')) {
+                $voucher->categoryId = $request->input('categoryId');
+            }
             $voucher->quantity = $request->input('quantity');
             $voucher->city = $request->input('city');
             $voucher->country = $request->input('country');
