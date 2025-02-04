@@ -264,7 +264,7 @@
 
                                                             <a
                                                                href="{{route('transaction-action.confirm',$transaction->id)}}"
-                                                               class="mr-2 {{ in_array($transaction->transactionStatusId, [34,4,8]) ? 'disabled-link' : '' }}"
+                                                               class="mr-2 {{ in_array($transaction->transactionStatusId, [34,4,8,1,2]) ? 'disabled-link' : '' }}"
                                                                onclick="return confirm('Are you sure you want to confirm this transaction?')"
 
                                                             ><i
