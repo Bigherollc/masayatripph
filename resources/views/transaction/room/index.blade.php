@@ -63,6 +63,7 @@
      'Used' => 'dark',
      'Checkout / Unpaid' => 'warning',
      'Added to Cart / Unpaid' => 'light',
+     'Masaya Point Earned' => 'light',
      'Cancelled By Masaya Team' => 'danger',
     ]
 @endphp
