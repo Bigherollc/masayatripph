@@ -57,6 +57,7 @@ use App\Http\Controllers\Pages\VoucherInclusionController;
 // use App\Http\Controllers\Pages\VoucherController;
 use App\Http\Controllers\Pages\VoucherSalesController;
 use App\Http\Controllers\Pages\VoucherUserReviewController;
+use App\Http\Controllers\TransactionActionController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ListVisaController;
@@ -1082,6 +1083,9 @@ Route::group(['middleware' => 'auth'], function () {
             'pageType' => 'withHeader',
         ]);
     });
+
+    Route::get('/transaction-action/{id}/confirm', [TransactionActionController::class, 'confirm'])->name('transaction-action.confirm');
+    Route::get('/transaction-action/{id}/cancel', [TransactionActionController::class, 'cancel'])->name('transaction-action.cancel');
 
     // Booking Detail
     Route::get('/diningBookingDetail', function () {

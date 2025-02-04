@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\TransactionStatus;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -42,7 +43,13 @@ class TransactionStatusSeeder extends Seeder
             [
                 'transactionStatus' => 'Forfeited',
             ],
+            [
+                'transactionStatus' => 'Confirmed',
+            ],
         ];
-        DB::table('transactionStatus')->insert($array);
+        foreach ($array as $value) {
+            TransactionStatus::updateOrCreate($value);
+        }
+
     }
 }

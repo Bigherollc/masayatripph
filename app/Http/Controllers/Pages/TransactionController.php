@@ -37,6 +37,7 @@ class TransactionController extends Controller
         if ($trans_type == 'Hotel') {
             $query->join('users', 'users.id', '=', 'transactions.userId')
                 ->leftJoin('transactionDeals', 'transactionDeals.transactionId', '=', 'transactions.id')
+                ->leftJoin('transactionStatus', 'transactionStatus.id', '=', 'transactions.transactionStatusId')
                 ->leftJoin('transactionTypes', 'transactionTypes.id', '=', 'transactionDeals.transactionTypeId')
                 ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
                 ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
@@ -55,6 +56,7 @@ class TransactionController extends Controller
                 })
                 ->orderBy('transactions.created_at', 'desc')
                 ->select([
+                    'transactionStatus.transactionStatus as status',
                     'transactions.id',
                     'transactions.created_at',
                     'transactions.paymentMethod',

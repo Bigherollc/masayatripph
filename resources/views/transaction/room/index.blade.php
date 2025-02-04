@@ -44,13 +44,32 @@
         .short-select {
             width: 200px;
         }
+        .disabled-link {
+            pointer-events: none !important;
+            cursor: default !important;
+            opacity: .5;
+        }
     </style>
 
 @endsection
-
+@php
+    $status= [
+     'Confirmed' => 'success',
+     'Cancelled' => 'danger',
+     'Added to Cart' => 'warning',
+     'Paid' => 'info',
+     'Forfeited' => 'danger',
+     'Forfeited' => 'secondary',
+     'Used' => 'dark',
+     'Checkout / Unpaid' => 'warning',
+     'Added to Cart / Unpaid' => 'light',
+     'Cancelled By Masaya Team' => 'danger',
+    ]
+@endphp
 @section('content')
     {{-- @include('transaction.room.create') --}}
     <div class="page-wrapper">
+
         <!-- Page Content-->
         <div class="page-content-tab">
             <div class="container-fluid">
@@ -209,6 +228,7 @@
                                             <th>Mode of Payment</th>
                                             <th>Room Type</th>
                                             <th>Price</th>
+                                            <th>Transaction Status</th>
                                             <th>Remarks for the Special Request</th>
                                             <th class="text-right">Action</th>
                                         </tr>
@@ -228,6 +248,10 @@
                                                 <td>{{$transaction->paymentMethod ?? '-'}}</td>
                                                 <td>{{$transaction->roomType}}</td>
                                                 <td>{{number_format($transaction->totalPrice,2)}}</td>
+                                                <td>
+                                                    <span
+                                                        class="badge badge-{{$status[$transaction->status]}}">{{$transaction->status}}</span>
+                                                </td>
                                                 <td>{{$transaction->specialRequest ?? '-'}}</td>
                                                 <td class="text-right">
                                                     <span class="btn-group" role="group">
@@ -236,15 +260,27 @@
                                                              <span class="badge  badge-success">New</span>
                                                         </div>
                                                         @endif
-                                                        <a href="#" class="mr-2"><i
-                                                                class="fas fa-check-circle text-success font-16"
-                                                                title="Confirm"></i></a>
+
+
+                                                            <a
+                                                               href="{{route('transaction-action.confirm',$transaction->id)}}"
+                                                               class="mr-2 {{ in_array($transaction->transactionStatusId, [34,4,8]) ? 'disabled-link' : '' }}"
+                                                               onclick="return confirm('Are you sure you want to confirm this transaction?')"
+
+                                                            ><i
+                                                                    class="fas fa-check-circle text-success font-16"
+                                                                    title="Confirm"></i></a>
                                                         <a href="#" class="mr-2"><i
                                                                 class="fas fa-eye text-primary font-16"
                                                                 title="View"></i></a>
-                                                        <a href="#" class="mr-2"><i
-                                                                class="fas fa-times-circle text-danger font-16"
-                                                                title="Cancel"></i></a>
+
+                                                            <a
+                                                               href="{{route('transaction-action.cancel',$transaction->id)}}"
+                                                               class="mr-2 {{ in_array($transaction->transactionStatusId, [4,8,33,34]) ? 'disabled-link' : '' }}"
+                                                               onclick="return confirm('Are you sure you want to cancel this transaction?')"
+                                                               ><i
+                                                                    class="fas fa-times-circle text-danger font-16"
+                                                                    title="Cancel"></i></a>
                                                     </span>
                                                 </td>
 
