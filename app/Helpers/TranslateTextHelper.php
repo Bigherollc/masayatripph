@@ -64,7 +64,7 @@ class TranslateTextHelper
         $cacheKey = "translation_{$locale}_" . md5($text);
 
 
-        $translate = Translation::where('from', 'like', '%' . $text . '%')
+        $translate = Translation::where('from', $text )
             ->where('locale', $locale)
             ->select(['to'])
             ->first();
