@@ -152,7 +152,6 @@
 
     onMounted(() => {
         fetchBookings();
-       // fetchTourBookings();
     });
 
     const fetchBookings = async (page = 1) => {

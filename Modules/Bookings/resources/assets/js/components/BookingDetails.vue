@@ -84,11 +84,11 @@
                             </div>
                             <div class="d-flex flex-column">
                                 <h6 class="text-sm mb-1">Check In</h6>
-                                <p class="text-md text-gray-6">{{  details?.transaction.check_in }}</p>
+                                <p class="text-md text-gray-6">{{  details?.transaction.check_in }}, {{ details?.transaction.hotel.check_in }}</p>
                             </div>
                             <div class="d-flex flex-column">
                                 <h6 class="text-sm mb-1">Check Out</h6>
-                                <p class="text-md text-gray-6">{{  details?.transaction.check_out }}</p>
+                                <p class="text-md text-gray-6">{{  details?.transaction.check_out }}, {{ details?.transaction.hotel.check_out }}</p>
                             </div>
                             <div class="d-flex flex-column">
                                 <h6 class="text-sm mb-1">No of Days Stay</h6>

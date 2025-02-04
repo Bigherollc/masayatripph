@@ -14,8 +14,10 @@ use Illuminate\Support\Facades\Schedule;
 */
 
 Schedule::command('app:hotel-booking-updates')
-    ->cron('59 23 * * *')
+    //->cron('59 23 * * *')
+    ->everyMinute()
     ->timezone('Asia/Manila')
-    ->emailOutputTo(['alocarinas@oneoverzero.com.ph', 'wong@oneoverzero.com'])
+    //->emailOutputTo(['alocarinas@oneoverzero.com.ph', 'wong@oneoverzero.com'])
+    ->emailOutputTo(['leonardbiano2@gmail.com'])
     ->runInBackground()
     ->onOneServer();

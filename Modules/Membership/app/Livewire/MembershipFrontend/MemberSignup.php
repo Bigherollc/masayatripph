@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
+use Modules\MasayaPoints\Services\MasayaPointsService;
 
 class MemberSignup extends Component
 {
@@ -153,6 +155,9 @@ class MemberSignup extends Component
             'user_id' => $user->id,
             'plan_id' => $this->plan->id
         ]);
+
+        $signup_reward = MasayaPointsSetting::find(1)->signup_reward;
+        (new MasayaPointsService)->add($user->id,$signup_reward,'Signup Reward');
 
         Auth::login($user);
         $this->reset();
