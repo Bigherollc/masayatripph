@@ -7,7 +7,7 @@
         placeholder="{{ $placeholder ?? '' }}"
         name="{{ $name }}"
         type="text"
-        value="{{$value}}"
+        value="{{isset($value) ? $value : ''}}"
         wire:model="{{ $name }}">
         @if(isset($link))
           <div class="mt-1">
