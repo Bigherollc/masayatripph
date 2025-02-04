@@ -12,13 +12,14 @@
          <p class="text-nowrap">{{ menu.label }}</p>
       </button>
    </div>
-   <!-- <FlightHotel /> -->
-   <Destinations
-      v-if="selectedTab === NAVIGATIONS.Destinations"
-      :loading="loading"
-   />
-   <Tours v-if="selectedTab === NAVIGATIONS.Tours" />
-   <Hotels v-if="selectedTab === NAVIGATIONS.Hotels" />
+   <div class="pt-4">
+      <Destinations
+         v-if="selectedTab === NAVIGATIONS.Destinations"
+         :loading="loading"
+      />
+      <Tours v-if="selectedTab === NAVIGATIONS.Tours" />
+      <Hotels v-if="selectedTab === NAVIGATIONS.Hotels" />
+   </div>
 </template>
 
 <script setup>
