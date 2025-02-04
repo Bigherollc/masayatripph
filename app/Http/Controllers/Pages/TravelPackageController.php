@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
 use App\Models\TravelPackage;
+use App\Services\TourPackageService;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -255,69 +256,72 @@ class TravelPackageController extends Controller
     public function update(Request $request, $category, $subCategory, $touristType, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+//            $client = new \GuzzleHttp\Client;
+//            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+//            $id = Crypt::decryptString($id);
+//
+//            $imagePath = [];
+//            if ($request->hasFile('image')) {
+//                // Custom validation for file to upload
+//                $validator = Validator::make($request->all(), [
+//                    'image.*' => 'mimes:jpeg,jpg,png|max:2048',
+//                ]);
+//                if ($validator->fails()) {
+//                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+//
+//                    return redirect()->back()->withInput()->with([
+//                        'response' => $response,
+//                        'pageType' => 'withHeader',
+//                    ]);
+//                }
+//
+//                $images = $request->file('image');
+//                $ctr = 0;
+//                foreach ($images as $image) {
+//                    // $imagePath[$ctr] = $image->store('travel_package_images', 'public');
+//                    $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
+//                    $ctr++;
+//                }
+//            }
+//
+//            $status = $request->input('status') == 'on' ? 1 : 0;
+//            $response = $client->request('PUT', config('app.url').'/api/travelPackage/update/'.$id, [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//                'json' => [
+//                    'voucherName' => $request->input('voucherName'),
+//                    'quantity' => $request->input('quantity'),
+//                    'city' => $request->input('city'),
+//                    'country' => $request->input('country'),
+//                    'validFrom' => $request->input('validFrom'),
+//                    'validUntil' => $request->input('validUntil'),
+//                    'noOfPax' => $request->input('noOfPax'),
+//                    'price' => $request->input('price'),
+//                    'masayaPoints' => $request->input('masayaPoints'),
+//                    'voucherId' => $request->input('voucherId'),
+//                    'merchantId' => $request->input('merchantId'),
+//                    'touristCategory' => $touristType,
+//                    'tourCategory' => $category,
+//                    'tourSubCategory' => $subCategory,
+//                    'description' => $request->input('voucher-trixFields')['description'],
+//                    'itinerary' => $request->input('voucher-trixFields')['itinerary'],
+//                    'accommodation' => $request->input('voucher-trixFields')['accommodation'],
+//                    'transportation' => $request->input('voucher-trixFields')['transportation'],
+//                    'latitude' => $request->input('latitude'),
+//                    'longitude' => $request->input('longitude'),
+//                    'inclusions' => $request->input('inclusions'),
+//                    'exclusions' => $request->input('exclusions'),
+//                    'imagePath' => $imagePath,
+//                    'toDelete' => $request->input('toDelete'),
+//                    'primaryImageIndex' => $request->input('primaryImage'),
+//                ],
+//            ]);
+//            $response = json_decode($response->getBody()->getContents(), true);
             $id = Crypt::decryptString($id);
+            $response = (new TourPackageService())->update($request, $category, $subCategory, $touristType, $id);
 
-            $imagePath = [];
-            if ($request->hasFile('image')) {
-                // Custom validation for file to upload
-                $validator = Validator::make($request->all(), [
-                    'image.*' => 'mimes:jpeg,jpg,png|max:2048',
-                ]);
-                if ($validator->fails()) {
-                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
-
-                    return redirect()->back()->withInput()->with([
-                        'response' => $response,
-                        'pageType' => 'withHeader',
-                    ]);
-                }
-
-                $images = $request->file('image');
-                $ctr = 0;
-                foreach ($images as $image) {
-                    // $imagePath[$ctr] = $image->store('travel_package_images', 'public');
-                    $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
-                    $ctr++;
-                }
-            }
-
-            $status = $request->input('status') == 'on' ? 1 : 0;
-            $response = $client->request('PUT', config('app.url').'/api/travelPackage/update/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'voucherName' => $request->input('voucherName'),
-                    'quantity' => $request->input('quantity'),
-                    'city' => $request->input('city'),
-                    'country' => $request->input('country'),
-                    'validFrom' => $request->input('validFrom'),
-                    'validUntil' => $request->input('validUntil'),
-                    'noOfPax' => $request->input('noOfPax'),
-                    'price' => $request->input('price'),
-                    'masayaPoints' => $request->input('masayaPoints'),
-                    'voucherId' => $request->input('voucherId'),
-                    'merchantId' => $request->input('merchantId'),
-                    'touristCategory' => $touristType,
-                    'tourCategory' => $category,
-                    'tourSubCategory' => $subCategory,
-                    'description' => $request->input('voucher-trixFields')['description'],
-                    'itinerary' => $request->input('voucher-trixFields')['itinerary'],
-                    'accommodation' => $request->input('voucher-trixFields')['accommodation'],
-                    'transportation' => $request->input('voucher-trixFields')['transportation'],
-                    'latitude' => $request->input('latitude'),
-                    'longitude' => $request->input('longitude'),
-                    'inclusions' => $request->input('inclusions'),
-                    'exclusions' => $request->input('exclusions'),
-                    'imagePath' => $imagePath,
-                    'toDelete' => $request->input('toDelete'),
-                    'primaryImageIndex' => $request->input('primaryImage'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
