@@ -85,18 +85,18 @@
                     <!-- Collect the nav links, forms, and other content for toggling -->
                     <div class="navbar-collapse1 d-flex align-items-center" id="bs-example-navbar-collapse-1">
                         <ul class="nav navbar-nav custom-nav-item" id="responsive-menu">
-                            <li><a href="/">{{ __('messages.home') }}</a></li>
+                            <li><a href="/">{{ $masaya->translate('Home') }}</a></li>
                             <li>
-                                <a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ __('messages.hotel') }}</a>
+                                <a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ $masaya->translate('Hotel') }}</a>
                             </li>
                             <li>
-                                <a href="/listDestination">{{ __('messages.destination') }}</a>
+                                <a href="/listDestination">{{ $masaya->translate('Destination') }}</a>
                             </li>
                             <li>
-                                <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ __('messages.tour') }}</a>
+                                <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ $masaya->translate('Tour') }}</a>
                             </li>
 {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
-                            <li><a href="/listDining">{{__('messages.dining') }}</a></li>
+                            <li><a href="/listDining">{{$masaya->translate('Dining') }}</a></li>
                             <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                    data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
@@ -115,8 +115,8 @@
                                     </li>
                                 </ul>
                             </li>
-                            <li><a href="/community">{{ __('messages.community') }}</a></li>
-                            <li><a href="/membership">{{ __('messages.membership') }}</a></li>
+                            <li><a href="/community">{{ $masaya->translate('Community') }}</a></li>
+                            <li><a href="/membership">{{ $masaya->translate('Membership') }}</a></li>
 {{--                            <li>--}}
 {{--                                <div class="d-flex align-items-center gap-2" style="height: 1.5rem;">--}}
 {{--                                    <a href="#" data-bs-toggle="modal" data-bs-target="#currencySelector"--}}

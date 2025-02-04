@@ -20,12 +20,12 @@
     "src": "node_modules/primeicons/fonts/primeicons.woff2"
   },
   "resources/assets/js/app.js": {
-    "file": "assets/app-CV2J-AVR.js",
+    "file": "assets/app-BrabTL8o.js",
     "name": "app",
     "src": "resources/assets/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-Bkrv0qh4.css"
+      "assets/app-DwIGY_vG.css"
     ],
     "assets": [
       "assets/primeicons-DMOk5skT.eot",
@@ -36,7 +36,7 @@
     ]
   },
   "resources/assets/sass/app.scss": {
-    "file": "assets/app-BFGlnKMJ.css",
+    "file": "assets/app-Dhah2LbD.css",
     "src": "resources/assets/sass/app.scss",
     "isEntry": true
   }

@@ -16,15 +16,16 @@
                     <tr>
                         @foreach($columns as $column)
 
-                        @php
-                            $field = explode('.', $column['field']); // Split nested field names by dot
-                            $value = $item;
-                            foreach ($field as $key) {
-                                $value = $value->$key ?? null;
-                            }
-                        @endphp
+                            @php
+                                $field = explode('.', $column['field']); // Split nested field names by dot
+                                $value = $item;
+                                foreach ($field as $key) {
+                                    $value = $value->$key ?? null;
+                                }
+                            @endphp
                             @if(isset($column['type']) && $column['type'] === 'datetime')
-                                <td style="vertical-align: top" class="align-top ">{{ \Carbon\Carbon::parse($item[$column['field']])->format('M d, Y   h:i A') }}</td>
+                                <td style="vertical-align: top"
+                                    class="align-top ">{{ \Carbon\Carbon::parse($item[$column['field']])->format('M d, Y   h:i A') }}</td>
                             @elseif(isset($column['type']) && $column['type'] === 'icon')
                                 <td><i class="{{$value}}"></i></td>
                             @elseif(isset($column['type']) && $column['type'] === 'chips')
@@ -48,9 +49,11 @@
                                         @foreach($item[$column['field']] as $icon)
                                             <li class="d-flex">
                                                 @if($icon['icon'])
-                                                    <span style="font-size: 16px;margin-right: 15px;" class="{{$icon['icon']}}"></span>
+                                                    <span style="font-size: 16px;margin-right: 15px;"
+                                                          class="{{$icon['icon']}}"></span>
                                                 @else
-                                                    <span style="font-size: 8px;margin-right: 25px; margin-top: 6px" class="fa fa-circle"></span>
+                                                    <span style="font-size: 8px;margin-right: 25px; margin-top: 6px"
+                                                          class="fa fa-circle"></span>
                                                 @endif
                                                 <span>{{$icon['name']}}</span>
                                             </li>
@@ -62,18 +65,27 @@
                             @endif
                         @endforeach
                         <td class="py-2">
-                            @if(isset($edit))
+                            @isset($action)
+                                {{$action}}
+                            @endisset
+
+                            @isset($show)
+                                <a class="mx-1" href="{{$edit.$item[isset($id_key) ? $id_key : 'id']}}">
+                                    <i class="fas fa-eye text-success font-16" title="Translation List"></i>
+                                </a>
+                            @endisset
+                            @isset($edit)
                                 <a href="{{$edit.$item[isset($id_key) ? $id_key : 'id'].'/edit'}}">
                                     <i class="fas fa-edit text-primary font-16" title="Edit"></i>
                                 </a>
-                            @endif
-                            @if(isset($delete))
-                                    <a href="javascript:void(0);"
-                                       wire:confirm
-                                       wire:click="destroy({{ $item[$id_key ?? 'id'] }})">
-                                        <i class="fas fa-trash-alt text-danger font-16" title="Delete"></i>
-                                    </a>
-                            @endif
+                            @endisset
+                            @isset($delete)
+                                <a href="javascript:void(0);"
+                                   wire:confirm
+                                   wire:click="destroy({{ $item[$id_key ?? 'id'] }})">
+                                    <i class="fas fa-trash-alt text-danger font-16" title="Delete"></i>
+                                </a>
+                            @endisset
                         </td>
                     </tr>
                 @endforeach

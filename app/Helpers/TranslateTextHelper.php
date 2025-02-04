@@ -2,8 +2,11 @@
 
 namespace App\Helpers;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Modules\Preference\Models\Language;
+use Modules\Preference\Models\Translation;
 use Stichoza\GoogleTranslate\Exceptions\LargeTextException;
 use Stichoza\GoogleTranslate\Exceptions\RateLimitException;
 use Stichoza\GoogleTranslate\Exceptions\TranslationRequestException;
@@ -24,7 +27,7 @@ class TranslateTextHelper
     /**
      * Set the source language.
      *
-     * @param  string  $source  The source language code.
+     * @param string $source The source language code.
      * @return self This instance of the class.
      */
     public static function setSource(string $source): self
@@ -37,7 +40,7 @@ class TranslateTextHelper
     /**
      * Set the target language.
      *
-     * @param  string  $target  The target language code.
+     * @param string $target The target language code.
      * @return self This instance of the class.
      */
     public static function setTarget(string $target): self
@@ -50,31 +53,29 @@ class TranslateTextHelper
     /**
      * Translate the given text from the source language to the target language.
      *
-     * @param  string  $text  The text to be translated.
+     * @param string $text The text to be translated.
      * @return string The translated text.
      */
     public static function translate(string $text): string
     {
-//        $translatedText = '';
-//
-//        try {
-//            $translator = new GoogleTranslate;
-//            $translator->setSource(self::$source);
-//            $translator->setTarget(self::$target);
-//
-//            $translatedText = $translator->translate($text);
-//        } catch (LargeTextException|RateLimitException|TranslationRequestException $ex) {
-//            Log::error('TranslateTextHelperException', [
-//                'message' => $ex->getMessage(),
-//            ]);
-//        }
+        $locale = session()->get('locale') ?? 'en';
 
-        return $text;
+
+        $cacheKey = "translation_{$locale}_" . md5($text);
+
+
+        $translate = Translation::where('from', 'like', '%' . $text . '%')
+            ->where('locale', $locale)
+            ->select(['to'])
+            ->first();
+
+        return $translate ? $translate->to : $text;
+
     }
 
     public static function getLanguages()
     {
-       return collect(Language::all())->toArray();
+        return collect(Language::all())->toArray();
     }
 
 

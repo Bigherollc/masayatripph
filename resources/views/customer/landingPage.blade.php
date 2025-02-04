@@ -428,7 +428,7 @@
             <div class="hero-content">
                 <div class="text-white">Masaya trip</div>
                 <div class="fs-1 fw-bold text-white text-center">
-                    {{ __('messages.welcome_message') }}
+                    {{ $masaya->translate('Find your perfect stay with us today.') }}
                 </div>
             </div>
         </div>
@@ -453,7 +453,7 @@
 
                             </div>
                             <p>
-                                {{ __('messages.hotel_booking_subtitle') }}
+                                {{ $masaya->translate('Book the best hotel rooms for unparalleled comfort and luxury. Your perfect stay awaits!') }}
 
                             </p>
                         </div>

@@ -15,7 +15,9 @@
         <x-table.datatable
             edit="/preference/languages/"
             :delete="true"
+            :show="true"
             :columns="$columns"
-            :data="$data"/>
+            :data="$data">
+        </x-table.datatable>
     </div>
 </div>
