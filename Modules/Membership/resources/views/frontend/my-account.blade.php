@@ -70,9 +70,9 @@
             color: #f614cd;
         }
 
-
     </style>
     @vite('resources/assets/sass/app.scss', 'build-masaya-points')
+    @vite('resources/assets/sass/app.scss', 'build-bookings')
 @endsection
 @section('content')
     <div class="container py-8 mb-11">
@@ -166,7 +166,9 @@
 
                     <div class="tab-pane" id="bookings" role="tabpanel" aria-labelledby="bookings">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
-                            <livewire:membership::list-membership-booking wire:key="profile-{{\Illuminate\Support\Str::uuid()}}"/>
+                           <div id="app-bookings">
+                                <bookings />
+                           </div>
                         </div>
                     </div>
                 </div>
@@ -233,6 +235,7 @@
 @endsection
 @section('customPageJS')
     @vite('resources/assets/js/app.js', 'build-masaya-points')
+    @vite('resources/assets/js/app.js', 'build-bookings')
     <script>
         
         document.addEventListener('DOMContentLoaded', function () {

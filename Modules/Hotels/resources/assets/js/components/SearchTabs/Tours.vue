@@ -87,7 +87,7 @@
    }
 
    const search = () => {
-      window.location.href = `/listTour?destination=${encodeURIComponent(
+      window.location.href = `/tours?destination=${encodeURIComponent(
          destination.value
       )}&startDate=${
          startDate.value ? formatDate(startDate.value) : ""
