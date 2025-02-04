@@ -271,7 +271,7 @@
                                                             ><i
                                                                     class="fas fa-check-circle text-success font-16"
                                                                     title="Confirm"></i></a>
-                                                        <a href="#" class="mr-2"><i
+                                                        <a href="/transaction/room/show/{{\Illuminate\Support\Facades\Crypt::encryptString($transaction->id)}}" class="mr-2"><i
                                                                 class="fas fa-eye text-primary font-16"
                                                                 title="View"></i></a>
 
