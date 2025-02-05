@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,28 +27,60 @@ class TravelPackageTransactionController extends Controller
             }
 
             $dateRange = $startDate.' - '.$endDate;
+//
+//            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/all', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $transactions = json_decode($response->getBody()->getContents(), true);
+//
+//            $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $transactionStatuses = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/all', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $transactions = json_decode($response->getBody()->getContents(), true);
+//            $transactions = Transaction::whereHas('transactionDeal.transactionTravelPackageDetail')
+//                ->with('user')
+//                ->with('guestInformation')
+//                ->with('transactionStatus')
+//                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher')
+//                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant')
+//                ->paginate(10);
 
-            $response = $client->request('GET', config('app.url').'/api/transactionStatus', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $transactionStatuses = json_decode($response->getBody()->getContents(), true);
+            $transactions = Transaction::query()
+                ->join('guestInformation', 'guestInformation.transactionId', '=', 'transactions.id')
+                ->join('transactionStatus', 'transactionStatus.id', '=', 'transactions.transactionStatusId')
+                ->join('transactionDeals','transactionDeals.transactionId','=','transactions.id')
+                ->join('transactionTravelPackageDetails','transactionTravelPackageDetails.transactionDealsId','=','transactionDeals.id')
+                ->join('travelPackages','transactionTravelPackageDetails.travelPackageId','=','travelPackages.id')
+                ->leftJoin('merchants','travelPackages.merchantId','=','merchants.id')
+                ->leftJoin('vouchers','travelPackages.voucherId','=','vouchers.id')
+                ->select([
+                    'transactions.id',
+                    'transactions.orderDate as order_date',
+                    'transactions.amountPaid as amount_paid',
+                    'transactions.paymentMethod as payment_method',
+                    'guestInformation.fullname as guest_name',
+                    'merchants.merchantName as merchant_name',
+                    'transactions.transactionNumber',
+                    'vouchers.voucherName as voucher_name',
+                    'transactionTravelPackageDetails.count as quantity',
+                    'transactionTravelPackageDetails.desiredDate as desired_date',
+                    'transactionStatus.transactionStatus as status',
+                ])
+                ->orderBy('order_date', 'desc')
+                ->paginate(10);
 
+            //return $transactions;
             return view('transaction.travelPackage.index', [
                 'pageType' => 'withHeader',
                 'transactions' => $transactions,
                 'dateRange' => $dateRange,
-                'transactionStatuses' => $transactionStatuses,
             ]);
 
         } catch (ClientException $e) {
@@ -101,7 +134,7 @@ class TravelPackageTransactionController extends Controller
                 'masayaPoints' => $transaction['masayaPoints'],
                 'currencies' => $currencies,
                 'transactionStatuses' => $transactionStatuses,
-                'userPoints' => ! empty($profile['profile']['masaya_points']) ? $profile['profile']['masaya_points'][0]['masayaPoints'] : 0,
+                'userPoints' => data_get($profile, 'profile.masaya_points.0.masayaPoints', 0),
                 'cancelled' => TransactionStatus::cancelled(),
                 'cancelledByMasaya' => TransactionStatus::cancelledByMasaya(),
                 'likes' => TransactionStatus::liked(),

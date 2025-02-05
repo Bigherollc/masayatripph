@@ -46,7 +46,21 @@
     </style>
 
 @endsection
-
+@php
+    $status= [
+     'Confirmed' => 'success',
+     'Cancelled' => 'danger',
+     'Added to Cart' => 'warning',
+     'Paid' => 'success',
+     'Forfeited' => 'danger',
+     'Forfeited' => 'secondary',
+     'Used' => 'dark',
+     'Checkout / Unpaid' => 'warning',
+     'Added to Cart / Unpaid' => 'light',
+     'Masaya Point Earned' => 'light',
+     'Cancelled By Masaya Team' => 'danger',
+    ]
+@endphp
 @section('content')
     {{-- @include('transaction.travelPackage.create') --}}
     <div class="page-wrapper">
@@ -139,36 +153,27 @@
                                                 <th>Desired Date</th>
                                                 <th>Payment Method</th>
                                                 <th>Amount Paid</th>
-                                                <th>Transaction Status</th>
+                                                <th>Status</th>
                                                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach ($transactions['transactions'] as $transaction)
+                                            @foreach ($transactions as $transaction)
                                                 <tr>
                                                     <td>{{ $transaction['id'] }}</td>
                                                     <td>{{ $transaction['transactionNumber'] }}</td>
-                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucher']['voucherName'] }}</td>
-                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['count'] }}</td>
+                                                    <td>{{ $transaction['voucher_name'] }}</td>
+                                                    <td>{{ $transaction['count']}}</td>
+                                                    <td>{{ $transaction['guest_name'] ?? '-' }}</td>
+                                                    <td>{{ $transaction['merchant_name'] }}</td>
+                                                    <td>{{ $transaction['order_date'] != null ? date('M j, Y', strtotime($transaction['order_date'])) : '--' }}</td>
+                                                    <td>{{ $transaction['desired_date'] != null ? date('M d, Y', strtotime($transaction['desired_date'])) : '--' }}</td>
+                                                    <td>{{ $transaction['payment_method'] }}</td>
+                                                    <td>{{ $transaction['currency'].' '.number_format($transaction['amount_paid'], 2) }}</td>
                                                     <td>
-                                                        {{
-                                                            !empty($transaction['guest_information']) && isset($transaction['guest_information'][0]['firstName'], $transaction['guest_information'][0]['lastName'])
-                                                                ? $transaction['guest_information'][0]['firstName'] . ' ' . $transaction['guest_information'][0]['lastName']
-                                                                : '--'
-                                                        }}
-                                                    </td>                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['merchant']['merchantName'] }}</td>
-                                                    <td>{{ $transaction['orderDate'] != null ? date('M j, Y', strtotime($transaction['orderDate'])) : '--' }}</td>
-                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'] != null ? date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_travel_package_detail'][0]['desiredDate'])) : '--' }}</td>
-                                                    <td>{{ $transaction['paymentMethod'] }}</td>
-                                                    <td>{{ $transaction['currency'].' '.number_format($transaction['amountPaid'], 2) }}</td>
-                                                    <td>
-                                                        @foreach ($transactionStatuses as $transactionStatus)
-                                                            @if ($transaction['transactionStatusId'] == $transactionStatus['id'])
-                                                                {{ $transactionStatus['transactionStatus'] }}
-                                                            @endif
-                                                        @endforeach
+                                                        <span class="badge badge-{{$status[$transaction['status']]}}">{{$transaction['status']}}</span>
                                                     </td>
                                                     @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
                                                     <td>
@@ -191,6 +196,9 @@
                                             @endforeach
                                         </tbody>
                                     </table>
+                                    <div class="mt-4">
+                                        {{ $transactions->links("pagination::bootstrap-5") }}
+                                    </div>
                                 </div>
                             </div><!--end card-body-->
                         </div><!--end card-->

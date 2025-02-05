@@ -57,7 +57,7 @@
      'Confirmed' => 'success',
      'Cancelled' => 'danger',
      'Added to Cart' => 'warning',
-     'Paid' => 'info',
+     'Paid' => 'success',
      'Forfeited' => 'danger',
      'Forfeited' => 'secondary',
      'Used' => 'dark',
@@ -250,8 +250,7 @@
                                                 <td>{{$transaction->roomType}}</td>
                                                 <td>{{number_format($transaction->totalPrice,2)}}</td>
                                                 <td>
-                                                    <span
-                                                        class="badge badge-{{$status[$transaction->status]}}">{{$transaction->status}}</span>
+                                                    <span class="badge badge-{{$status[$transaction->status]}}">{{$transaction->status}}</span>
                                                 </td>
                                                 <td>{{$transaction->specialRequest ?? '-'}}</td>
                                                 <td class="text-right">
@@ -271,7 +270,7 @@
                                                             ><i
                                                                     class="fas fa-check-circle text-success font-16"
                                                                     title="Confirm"></i></a>
-                                                        <a href="/transaction/room/show/{{\Illuminate\Support\Facades\Crypt::encryptString($transaction->id)}}" class="mr-2"><i
+                                                        <a href="/transaction/room/view/{{\Illuminate\Support\Facades\Crypt::encryptString($transaction->id)}}" class="mr-2"><i
                                                                 class="fas fa-eye text-primary font-16"
                                                                 title="View"></i></a>
 

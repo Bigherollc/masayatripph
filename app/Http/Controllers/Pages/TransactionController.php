@@ -19,6 +19,7 @@ class TransactionController extends Controller
 {
     public function index(Request $request, $type)
     {
+
         if (empty($request->input('dates'))) {
             $startDate = date('m/d/Y', strtotime('monday this week'));
             $endDate = date('m/d/Y', strtotime('sunday this week'));
@@ -71,6 +72,7 @@ class TransactionController extends Controller
         } else {
             $query->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher');
         }
+
 
 
 
@@ -363,7 +365,7 @@ class TransactionController extends Controller
                 'KRW', // South Korean Won
             ];
 
-            return view('transaction.' . $type . '.edit', [
+            return view('transaction.' . $type . '.show', [
                 'pageType' => 'withHeader',
                 'transaction' => $transaction['transaction'],
                 'minimum' => $transaction['minimum'],
@@ -381,7 +383,7 @@ class TransactionController extends Controller
                 'used' => TransactionStatus::used(),
                 'earn' => TransactionStatus::earn(),
                 'currencies' => $currencies,
-                'userPoints' => !empty($profile['profile']['masaya_points']) ? $profile['profile']['masaya_points'][0]['masayaPoints'] : 0,
+                'userPoints' => data_get($profile, 'profile.masaya_points.0.masayaPoints', 0),
 
             ]);
 
