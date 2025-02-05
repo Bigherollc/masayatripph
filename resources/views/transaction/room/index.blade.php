@@ -196,12 +196,12 @@
                                     @endif
                                 @endif
                                 {{-- ENDS HERE --}}
-                                @if (Auth::user()->userPermission[0]->transactionCreate == 1)
-                                    <div class="float-right">
-                                        <a href="/transaction/room/create" class="btn btn-primary px-4 mt-0 mb-3"><i
-                                                class="mdi mdi-plus-circle-outline mr-2"></i>Add Transaction</a>
-                                    </div>
-                                @endif
+{{--                                @if (Auth::user()->userPermission[0]->transactionCreate == 1)--}}
+{{--                                    <div class="float-right">--}}
+{{--                                        <a href="/transaction/room/create" class="btn btn-primary px-4 mt-0 mb-3"><i--}}
+{{--                                                class="mdi mdi-plus-circle-outline mr-2"></i>Add Transaction</a>--}}
+{{--                                    </div>--}}
+{{--                                @endif--}}
                                 <div style="overflow-x: auto" class="table-responsive dash-social">
                                     <table id="hotelTable" class="table" style="width: 100%">
                                         <thead class="thead-light">
