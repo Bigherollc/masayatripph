@@ -202,6 +202,7 @@ class DashboardController extends Controller
 
     public function hotelDashboard(Request $request)
     {
+
         try {
             if (Auth::check() && Auth::user()->isCustomer()) {
                 return view('error.accessDenied', [

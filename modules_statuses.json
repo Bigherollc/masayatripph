@@ -5,5 +5,6 @@
     "MasayaPoints": true,
     "Preference": true,
     "Tours": true,
-    "Bookings": true
+    "Bookings": true,
+    "Dashboard": true
 }
