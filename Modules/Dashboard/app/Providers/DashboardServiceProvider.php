@@ -7,6 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Dashboard\Livewire\HotelDashboard;
 use Modules\Dashboard\Livewire\TourPackageDashboard;
+use Modules\Dashboard\Services\DashboardService;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -47,6 +48,8 @@ class DashboardServiceProvider extends ServiceProvider
         Livewire::component('dashboard::hotel-dashboard', HotelDashboard::class);
         Livewire::component('dashboard::tour-package-dashboard', TourPackageDashboard::class);
     }
+
+
 
     /**
      * Register commands in the format of Command::class
@@ -142,4 +145,5 @@ class DashboardServiceProvider extends ServiceProvider
 
         return $paths;
     }
+
 }

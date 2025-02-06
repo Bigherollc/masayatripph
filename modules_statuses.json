@@ -6,5 +6,6 @@
     "Preference": true,
     "Tours": true,
     "Bookings": true,
-    "Dashboard": true
+    "Dashboard": true,
+    "Transaction": true
 }
