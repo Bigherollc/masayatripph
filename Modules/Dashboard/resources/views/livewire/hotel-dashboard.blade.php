@@ -35,10 +35,7 @@
         <x-dashboard::stat-cards :data="$data['stat_cards']"/>
         <x-dashboard::report-cards :data="$data['report_cards']"/>
         <x-dashboard::sale-card/>
-        <?php echo json_encode($data['days']); ?>
-        <?php echo json_encode($data['dailySales']); ?>
-        <?php echo json_encode($data['dailyEpicSales']); ?>
-        <?php echo json_encode($data['dailyMasayaSales']); ?>
+
         <div class="row justify-content-center">
             <div class="col-lg-12">
                 <div class="card">
@@ -56,15 +53,12 @@
                                 </div>
                             </div>
                         </div>
-{{--                        <livewire:livewire-column-chart--}}
-{{--                            :column-chart-model="$columnChartModel"--}}
-{{--                        />--}}
                         <h4 class="header-title mt-0">Daily Revenue</h4>
                         <small>Shows overall daily revenue which divided into 3 payment methods: Credit/Debit, Epic Points and Masaya Points.</small>
-{{--                        <div  wire:key="chart-container-{{ now()->getTimestampMs() }}"  class="mb-4">--}}
-{{--                            <div  wire:key="chart-{{ now()->getTimestampMs() }}" id="chart" class="apex-charts"></div>--}}
-{{--                        </div>--}}
-{{--                        <x-dashboard::graphs :graphDateRange="$graphDateRange" :data="$data"/>--}}
+                        <div class="mb-4">
+                            <div id="daily_revenue" class="apex-charts"></div>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -72,117 +66,16 @@
     </div>
 </div>
 <script>
-    {{--var months = <?php echo json_encode($data['months']); ?>;--}}
-    {{--var monthlySales = <?php echo json_encode($data['monthlySales']); ?>;--}}
-    {{--var active = <?php echo count($data['active']); ?>;--}}
-    {{--var inactive = <?php echo count($data['inactive']); ?>;--}}
-    {{--var expiring = <?php echo count($data['expiringThisMonth']); ?>;--}}
-    {{--var expired = <?php echo count($data['expired']); ?>;--}}
-    {{--var hotels = <?php echo json_encode($data['hotelNames']); ?>;--}}
-    {{--var hotelSales = <?php echo json_encode($data['hotelSales']); ?>;--}}
-    var dailySales = <?php echo json_encode($data['dailySales']); ?>;
-    var dailyEpicSales = <?php echo json_encode($data['dailyEpicSales']); ?>;
-    var dailyMasayaSales = <?php echo json_encode($data['dailyMasayaSales']); ?>;
-    {{--var dailyBookingsReport = <?php echo json_encode($data['dailyBookingsReport']); ?>;--}}
-    {{--var dailyRoomCountReport = <?php echo json_encode($data['dailyRoomCountReport']); ?>;--}}
-    {{--var dailyRoomCountBookings = <?php echo json_encode($data['dailyRoomCountBookings']); ?>;--}}
-    {{--var monthlyEpicSales = <?php echo json_encode($data['monthlyEpicSales']); ?>;--}}
-    {{--var monthlyMasayaSales = <?php echo json_encode($data['monthlyMasayaSales']); ?>;--}}
-    var days = <?php echo json_encode($data['days']); ?>;
+
 </script>
 @section('customPageJS')
-
-
 
     <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
     <script type="text/javascript"
             src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-{{--    <script src="{{ URL::asset('assets/pages/overallHotelDashboard.js') }}"></script>--}}
+    <script src="{{ URL::asset('assets/pages/overallHotelDashboard.js') }}"></script>
 
 
-    <script>
-        var dailyRevenueOptions = {
-            chart: {
-                height: 340,
-                type: 'line',
-                toolbar: {
-                    show: false
-                }
-            },
-            plotOptions: {
-                bar: {
-                    horizontal: false,
-                    endingShape: 'rounded',
-                    columnWidth: '25%',
-                },
-            },
-            dataLabels: {
-                enabled: false
-            },
-            stroke: {
-                show: true,
-                width: 2,
-                colors: ['#345cfd', '#1ccab8', '#f614cd']
-            },
-            colors: ["#345cfd", "#1ccab8", '#f614cd'],
-            series: [
-                {
-                    name: 'Cash / Debit',
-                    data: dailySales
-                }, {
-                    name: 'Epic Points',
-                    data: dailyEpicSales
-                }, {
-                    name: 'Masaya Points',
-                    data: dailyMasayaSales
-                }],
-            xaxis: {
-                categories:  days,
-                axisBorder: {
-                    show: true,
-                    color: '#bec7e0',
-                },
-                axisTicks: {
-                    show: true,
-                    color: '#bec7e0',
-                },
-            },
-            legend: {
-                offsetY: 6,
-            },
-            yaxis: {
-                title: {
-                    text: 'Revenue',
-                },
-            },
-            fill: {
-                opacity: 1
-
-            },
-            // legend: {
-            //     floating: true
-            // },
-            grid: {
-                row: {
-                    colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
-                    opacity: 0.2,
-                },
-                strokeDashArray: 4,
-            },
-            tooltip: {
-                y: {
-                    formatter: function (val) {
-                        return val.toLocaleString() + ""
-                    }
-                }
-            }
-        }
-        var revenueChart = new ApexCharts(
-            document.querySelector("#chart"),
-            dailyRevenueOptions
-        );
-        revenueChart.render();
-    </script>
 
     <script>
         const date = new Date();
@@ -208,7 +101,6 @@
                 set("graphDateRange", e.target.value)
             }
         });
-
 
     </script>
 

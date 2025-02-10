@@ -5,8 +5,6 @@ namespace Modules\Dashboard\Livewire;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use App\Services\MasayaServices;
-use Asantibanez\LivewireCharts\Models\ColumnChartModel;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Modules\Dashboard\Facades\Dashboard;
@@ -26,18 +24,13 @@ class HotelDashboard extends Component
         ['label' => 'This Year', 'value' => 'yearly'],
     ];
 
-
-    public $columnChartModel;
-
     public $filter = [
       'duration' => 'all',
     ];
 
     public function mount(){
         $this->initialGraphDateRange();
-
     }
-
 
     public function render()
     {
@@ -46,30 +39,12 @@ class HotelDashboard extends Component
         $data = [
             'stat_cards' => $this->getStatData(),
             'report_cards' => $this->getReportData(),
-            'dailySales' => Dashboard::getDailyRevenue($this->filter,$this->graphDateRange),
+            'dailySales' => Dashboard::getDailyRevenue($this->filter,$this->graphDateRange,[]),
             'dailyEpicSales' => Dashboard::getDailyRevenue($this->filter,$this->graphDateRange,['Masaya Points']),
             'dailyMasayaSales' => Dashboard::getDailyRevenue($this->filter,$this->graphDateRange,['Epic Points']),
-            'days' => $this->getDays()
         ];
 
         return view('dashboard::livewire.hotel-dashboard', compact('data'));
-    }
-
-    public function getDays()
-    {
-        [$startDate, $endDate] = explode(' - ', $this->graphDateRange);
-
-        $startDate = Carbon::createFromFormat('m/d/Y', $startDate);
-        $endDate = Carbon::createFromFormat('m/d/Y', $endDate);
-
-        $days = [];
-
-        while ($startDate->lte($endDate)) {
-            $days[] = $startDate->format('M j');
-            $startDate->addDay();
-        }
-
-        return $days;
     }
 
     public function setFilterDuration($duration)
