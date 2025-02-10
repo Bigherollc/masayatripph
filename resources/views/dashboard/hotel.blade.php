@@ -44,25 +44,6 @@
         <script src="{{ URL::asset('assets/pages/overallHotelDashboard.js') }}"></script>
     @endsection
 
-    <script>
-        var months = <?php echo json_encode($response['months']); ?>;
-        var monthlySales = <?php echo json_encode($response['monthlySales']); ?>;
-        var active = <?php echo count($response['active']); ?>;
-        var inactive = <?php echo count($response['inactive']); ?>;
-        var expiring = <?php echo count($response['expiringThisMonth']); ?>;
-        var expired = <?php echo count($response['expired']); ?>;
-        var hotels = <?php echo json_encode($response['hotelNames']); ?>;
-        var hotelSales = <?php echo json_encode($response['hotelSales']); ?>;
-        var dailySales = <?php echo json_encode($response['dailySales']); ?>;
-        var dailyEpicSales = <?php echo json_encode($response['dailyEpicSales']); ?>;
-        var dailyMasayaSales = <?php echo json_encode($response['dailyMasayaSales']); ?>;
-        var dailyBookingsReport = <?php echo json_encode($response['dailyBookingsReport']); ?>;
-        var dailyRoomCountReport = <?php echo json_encode($response['dailyRoomCountReport']); ?>;
-        var dailyRoomCountBookings = <?php echo json_encode($response['dailyRoomCountBookings']); ?>;
-        var monthlyEpicSales = <?php echo json_encode($response['monthlyEpicSales']); ?>;
-        var monthlyMasayaSales = <?php echo json_encode($response['monthlyMasayaSales']); ?>;
-        var days = <?php echo json_encode($response['days']); ?>;
-    </script>
 
     @section('customPageJS')
 
