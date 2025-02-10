@@ -27,7 +27,7 @@
                     </div><!--end col-->
                 </div>
                 <!-- end page title end breadcrumb -->
-                <livewire:dashboard::hotel-dashboard/>
+                <livewire:dashboard::hotel-dashboard />
             </div><!-- container -->
 
             <footer class="footer text-center text-sm-left">
@@ -36,6 +36,13 @@
         </div>
         <!-- end page content -->
     </div>
+
+    @section('customPageJS')
+
+        <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+        <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+        <script src="{{ URL::asset('assets/pages/overallHotelDashboard.js') }}"></script>
+    @endsection
 
     <script>
         var months = <?php echo json_encode($response['months']); ?>;

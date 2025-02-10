@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.2",
         "akaunting/laravel-money": "^5.2",
+        "asantibanez/livewire-charts": "^4.1",
         "aws/aws-sdk-php": "^3.336",
         "doctrine/dbal": "^4.2",
         "guzzlehttp/guzzle": "^7.9",
