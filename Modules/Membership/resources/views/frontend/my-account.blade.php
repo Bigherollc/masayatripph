@@ -113,7 +113,7 @@
                     </div>
                     <hr class="my-3">
                     <div class="my-4 tw-grid tw-grid-cols-2">
-                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>
+{{--                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
                         <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
                         <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
                     </div>
@@ -237,7 +237,7 @@
     @vite('resources/assets/js/app.js', 'build-masaya-points')
     @vite('resources/assets/js/app.js', 'build-bookings')
     <script>
-        
+
         document.addEventListener('DOMContentLoaded', function () {
           // Check if there is a hash in the URL
             const hash = window.location.hash;
@@ -266,5 +266,5 @@
         });
 
     </script>
-      
+
 @endsection
