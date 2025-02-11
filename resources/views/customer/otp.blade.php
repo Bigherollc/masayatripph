@@ -87,6 +87,7 @@
             text-align: center;
             margin-right: 10px;
             font-size: 1.5rem;
+            border-color: #17233e !important;
         }
     </style>
 @endsection
@@ -219,7 +220,7 @@
             event.preventDefault();
 
             $(this).attr('disabled', true).text('Verifying...');
-            
+
             combineOtp();
             document.getElementById('otpLogin').submit();
         });
