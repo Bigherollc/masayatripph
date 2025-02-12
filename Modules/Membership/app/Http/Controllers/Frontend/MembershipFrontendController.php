@@ -55,11 +55,20 @@ class MembershipFrontendController extends Controller
     public function myAccount()
     {
         $masaya_points = MasayaPoints::firstOrCreate(['user_id' =>  auth()->user()->id]);
+        $plans = MembershipPlan::with(['privileges'])->select(['id','name','description','slug'])->get();
+        $bg_color = [
+            'BRONZE'   => 'tw-from-cyan-400 tw-to-cyan-600',
+            'SILVER'   => 'tw-from-gray-300 tw-to-gray-500',
+            'GOLD'     => 'tw-from-yellow-500 tw-to-yellow-700',
+            'PLATINUM' => 'tw-from-gray-600 tw-to-gray-900',
+        ];
 
         return view('membership::frontend.my-account',
             [
-                'masaya_points' => $masaya_points
+                'masaya_points' => $masaya_points,
+                'plans'=>$plans,
+                'bg_color'=>$bg_color,
             ]
-        );  
+        );
     }
 }

@@ -33,36 +33,15 @@
         </div>
 
         <x-dashboard::stat-cards :data="$data['stat_cards']"/>
-        <x-dashboard::report-cards :data="$data['report_cards']"/>
-{{--        <x-dashboard::sale-card/>--}}
-
-        <div class="row justify-content-center">
-            <div class="col-lg-12">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="row pb-4">
-                            <div class="col-md-2">
-                                <div>
-                                    <label for="filter">Filter By</label>
-                                    <input
-                                        type="text"
-                                        name="graph-dates"
-                                        id="graph-dates"
-                                        class="form-control dates rates-filter"
-                                        value="{{ $graphDateRange }}">
-                                </div>
-                            </div>
-                        </div>
-                        <h4 class="header-title mt-0">Daily Revenue</h4>
-                        <small>Shows overall daily revenue which divided into 3 payment methods: Credit/Debit, Epic Points and Masaya Points.</small>
-                        <div class="mb-4">
-                            <div id="daily_revenue" class="apex-charts"></div>
-                        </div>
-
-                    </div>
-                </div>
+        <div class="row">
+            <div class="col-md-12">
+                <livewire:dashboard::monthly-graph />
             </div>
         </div>
+
+{{--        <x-dashboard::report-cards :data="$data['report_cards']"/>--}}
+{{--        <x-dashboard::sale-card/>--}}
+
     </div>
 </div>
 <script>
@@ -73,8 +52,6 @@
     <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
     <script type="text/javascript"
             src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-    <script src="{{ URL::asset('assets/pages/overallHotelDashboard.js') }}"></script>
-
 
 
     <script>

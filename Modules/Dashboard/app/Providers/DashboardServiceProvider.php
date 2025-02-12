@@ -5,6 +5,7 @@ namespace Modules\Dashboard\Providers;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Modules\Dashboard\Livewire\Graph\MonthlyGraph;
 use Modules\Dashboard\Livewire\HotelDashboard;
 use Modules\Dashboard\Livewire\TourPackageDashboard;
 use Modules\Dashboard\Services\DashboardService;
@@ -47,6 +48,8 @@ class DashboardServiceProvider extends ServiceProvider
     {
         Livewire::component('dashboard::hotel-dashboard', HotelDashboard::class);
         Livewire::component('dashboard::tour-package-dashboard', TourPackageDashboard::class);
+
+        Livewire::component('dashboard::monthly-graph', MonthlyGraph::class);
     }
 
 
