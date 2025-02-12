@@ -1,27 +1,27 @@
 <div>
-    <img style="height: 100px;"
-         src="{{asset('/assets/images/plans/'.trim(strtolower(auth()->user()->membership_plan[0]->name)).'.png')}}">
-   <div class="mt-4">
-       <h3>
-           {{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} Member
-       </h3>
-   </div>
-    <div>
+{{--    <img style="height: 100px;"--}}
+{{--         src="{{asset('/assets/images/plans/'.trim(strtolower(auth()->user()->membership_plan[0]->name)).'.png')}}">--}}
+{{--   <div class="mt-4">--}}
+{{--       <h3>--}}
+{{--           {{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} Member--}}
+{{--       </h3>--}}
+{{--   </div>--}}
+{{--    <div>--}}
 
-    </div>
-    <div style="" class="md:tw-mt-10 text-left text-black tw-pb-8">
-        @foreach(auth()->user()->membership_plan[0]->privileges as $feature)
-            <div class="d-flex mb-3">
-                @if($feature['icon'])
-                    <span style="font-size: 22px;margin-right: 15px; margin-top: 4px" class="{{$feature['icon']}} mr-2"></span>
-                @else
-                    <span style="font-size: 6px;margin-right: 25px; margin-top: 8px" class="fa fa-circle mr-2"></span>
-                @endif
-                <p style="font-size: 15px">{{$feature['name']}}</p>
-            </div>
-        @endforeach
-    </div>
-    <hr>
+{{--    </div>--}}
+{{--    <div style="" class="md:tw-mt-10 text-left text-black tw-pb-8">--}}
+{{--        @foreach(auth()->user()->membership_plan[0]->privileges as $feature)--}}
+{{--            <div class="d-flex mb-3">--}}
+{{--                @if($feature['icon'])--}}
+{{--                    <span style="font-size: 22px;margin-right: 15px; margin-top: 4px" class="{{$feature['icon']}} mr-2"></span>--}}
+{{--                @else--}}
+{{--                    <span style="font-size: 6px;margin-right: 25px; margin-top: 8px" class="fa fa-circle mr-2"></span>--}}
+{{--                @endif--}}
+{{--                <p style="font-size: 15px">{{$feature['name']}}</p>--}}
+{{--            </div>--}}
+{{--        @endforeach--}}
+{{--    </div>--}}
+{{--    <hr>--}}
     <div>
         <div class="row tw-pt-24">
             @foreach($plans as $plan)
