@@ -23,7 +23,7 @@
 {{--    </div>--}}
 {{--    <hr>--}}
     <div>
-        <div class="row tw-pt-24">
+        <div class="row ">
             @foreach($plans as $plan)
                 <div class="col-md-3 ">
                     <div >
