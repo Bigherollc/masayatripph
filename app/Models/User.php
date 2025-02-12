@@ -201,7 +201,9 @@ class User extends Authenticatable
 
     public function membership_plan()
     {
-        return $this->belongsToMany(MembershipPlan::class, 'membership_users', 'user_id','plan_id')->with(['privileges']);
+        return $this->belongsToMany(MembershipPlan::class, 'membership_users', 'user_id', 'plan_id')
+            ->with(['privileges'])
+            ->latest('membership_users.created_at');
     }
     public function latestMembershipPlan()
     {

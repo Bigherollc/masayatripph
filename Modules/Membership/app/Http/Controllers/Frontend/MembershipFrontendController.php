@@ -4,8 +4,10 @@ namespace Modules\Membership\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipPlan;
+use Modules\Membership\Models\MembershipUser;
 
 class MembershipFrontendController extends Controller
 {
@@ -51,6 +53,14 @@ class MembershipFrontendController extends Controller
     public function welcome()
     {
         return view('membership::frontend.welcome');
+    }
+    public function changePlan(Request $request, $plan_id)
+    {
+        MembershipUser::create([
+            'user_id' => auth()->user()->id,
+            'plan_id' => Crypt::decryptString($plan_id)
+        ]);
+        return redirect()->back();
     }
     public function myAccount()
     {

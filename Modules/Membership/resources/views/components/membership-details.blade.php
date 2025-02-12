@@ -46,7 +46,9 @@
                     </div>
                     <div class="px-6">
                         @if( (int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
-                        <a  href="#">
+                        <a
+                            onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
+                            href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
                             <button style="background-color: #f614cd !important;border-color:  #f614cd !important;" class="btn btn-primary w-100" id="btnUpdateProfile">
                                 @if( (int) auth()->user()->membership_plan[0]->id > (int)$plan['id'])
                                     Downgrade
@@ -79,3 +81,16 @@
         </div>
     </div>
 </div>
+
+@section('customPageJS')
+    <script>
+        function confirmChangePlan(event, action) {
+            event.preventDefault();
+
+            let confirmAction = confirm(`Are you sure you want to ${action} your plan?`);
+            if (confirmAction) {
+                window.location.href = event.currentTarget.href; // Proceed if confirmed
+            }
+        }
+    </script>
+@endsection
