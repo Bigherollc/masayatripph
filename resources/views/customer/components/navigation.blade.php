@@ -242,19 +242,21 @@
                                 <li class="submenu dropdown">
                                     <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                        data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
-                                        <div>
+                                        <div class="d-flex flex-column">
                                             <div>
                                                 {{ Auth::user()->firstName }},
                                                 {{ Auth::user()->lastName }}
                                             </div>
-                                            <div  class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
-                                               <div class="tw-px-1">
-                                                   <img style="height: 15px;"
-                                                        src="{{asset('/assets/images/plans/'.strtolower(trim(ucfirst(strtolower(auth()->user()->membership_plan[0]->name)))).'.png')}}">
-                                               </div>
-                                               <div style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%);" class="tw-bg-[#f614cd] tw-text-white tw-pl-4 tw-px-2">
-                                                   <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</small>
-                                               </div>
+                                            <div class="d-flex">
+                                                <div  class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
+                                                    <div class="tw-px-1">
+                                                        <img style="height: 15px;"
+                                                             src="{{asset('/assets/images/plans/'.strtolower(trim(ucfirst(strtolower(auth()->user()->membership_plan[0]->name)))).'.png')}}">
+                                                    </div>
+                                                    <div style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%);" class="tw-bg-[#f614cd] tw-text-white tw-pl-4 tw-px-2">
+                                                        <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</small>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                         {{--                                        <i class="icon-arrow-down" aria-hidden="true"></i></a>--}}

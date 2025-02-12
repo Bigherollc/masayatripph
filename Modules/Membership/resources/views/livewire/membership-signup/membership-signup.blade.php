@@ -94,68 +94,68 @@
         </div>
     </div>
 </div>
-@section('customPageCSS')
-    <style>
-        .hidden {
-            display: none;
-        }
+{{--@section('customPageCSS')--}}
+{{--    <style>--}}
+{{--        .hidden {--}}
+{{--            display: none;--}}
+{{--        }--}}
 
-        input::placeholder {
+{{--        input::placeholder {--}}
 
-            opacity: 0.5;
+{{--            opacity: 0.5;--}}
 
-        }
+{{--        }--}}
 
-        input::-ms-input-placeholder {
-            opacity: 0.5;
-        }
+{{--        input::-ms-input-placeholder {--}}
+{{--            opacity: 0.5;--}}
+{{--        }--}}
 
-        .otp-input {
-            width: 40px;
-            aspect-ratio: 1 / 1;
-            text-align: center;
-            margin-right: 10px;
-            font-size: 1.5rem;
-        }
-    </style>
-@endsection
-@section('customPageJS')
-    <script>
-        const otpInputs = document.querySelectorAll('.otp-input');
+{{--        .otp-input {--}}
+{{--            width: 40px;--}}
+{{--            aspect-ratio: 1 / 1;--}}
+{{--            text-align: center;--}}
+{{--            margin-right: 10px;--}}
+{{--            font-size: 1.5rem;--}}
+{{--        }--}}
+{{--    </style>--}}
+{{--@endsection--}}
+{{--@section('customPageJS')--}}
+{{--    <script>--}}
+{{--        --}}{{--const otpInputs = document.querySelectorAll('.otp-input');--}}
 
-        otpInputs.forEach((element, index) => {
-            element.addEventListener('input', function () {
+{{--        --}}{{--otpInputs.forEach((element, index) => {--}}
+{{--        --}}{{--    element.addEventListener('input', function () {--}}
 
-                if (this.value.length === 1 && index < 5) {
-                    otpInputs[index + 1].focus();
-                }
-                combineOtp();
-            });
+{{--        --}}{{--        if (this.value.length === 1 && index < 5) {--}}
+{{--        --}}{{--            otpInputs[index + 1].focus();--}}
+{{--        --}}{{--        }--}}
+{{--        --}}{{--        combineOtp();--}}
+{{--        --}}{{--    });--}}
 
 
-            element.addEventListener('paste', function (event) {
-                const pastedData = event.clipboardData.getData('text').trim();
+{{--        --}}{{--    element.addEventListener('paste', function (event) {--}}
+{{--        --}}{{--        const pastedData = event.clipboardData.getData('text').trim();--}}
 
-                // If pasted data length is 6, fill each input
-                if (pastedData.length === 6) {
-                    for (let i = 0; i < 6; i++) {
-                        otpInputs[i].value = pastedData[i];
-                    }
-                    otpInputs[5].focus(); // Focus on the last input after pasting
-                    combineOtp();
-                }
-                event.preventDefault();
-            });
-        });
+{{--        --}}{{--        // If pasted data length is 6, fill each input--}}
+{{--        --}}{{--        if (pastedData.length === 6) {--}}
+{{--        --}}{{--            for (let i = 0; i < 6; i++) {--}}
+{{--        --}}{{--                otpInputs[i].value = pastedData[i];--}}
+{{--        --}}{{--            }--}}
+{{--        --}}{{--            otpInputs[5].focus(); // Focus on the last input after pasting--}}
+{{--        --}}{{--            combineOtp();--}}
+{{--        --}}{{--        }--}}
+{{--        --}}{{--        event.preventDefault();--}}
+{{--        --}}{{--    });--}}
+{{--        --}}{{--});--}}
 
-        function combineOtp() {
-            let otp = '';
-            otpInputs.forEach(input => {
-                otp += input.value;
-            });
-            @this.
-            set('otp', otp);
-        }
+{{--        --}}{{--function combineOtp() {--}}
+{{--        --}}{{--    let otp = '';--}}
+{{--        --}}{{--    otpInputs.forEach(input => {--}}
+{{--        --}}{{--        otp += input.value;--}}
+{{--        --}}{{--    });--}}
+{{--        --}}{{--    @this.--}}
+{{--        --}}{{--    set('otp', otp);--}}
+{{--        --}}{{--}--}}
 
-    </script>
-@endsection
+{{--    </script>--}}
+{{--@endsection--}}
