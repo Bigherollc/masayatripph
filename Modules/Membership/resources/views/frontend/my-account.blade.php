@@ -38,10 +38,10 @@
             font-weight: 500;
         }
 
-         .nav-tabs > li.nav-item button.active {
+        .nav-tabs > li.nav-item button.active {
             color: #f614cd !important;
             background: #ffffff;
-             text-decoration: underline;
+            text-decoration: underline;
         }
 
 
@@ -75,13 +75,13 @@
     @vite('resources/assets/sass/app.scss', 'build-bookings')
 @endsection
 @section('content')
-    <div class="container py-8 mb-11">
+    <div class="container mb-11">
         <div class="row">
             <div class="col-md-8">
-                <div class="headerBg tw-h-[400px] tw-opacity-80">
+                <div class="headerBg tw-h-[450px] tw-opacity-50">
 
                 </div>
-                <div class="tw-absolute tw-text-4xl  tw-top-32 tw-text-slate-900  tw-left-16">
+                <div class="tw-absolute   tw-w-full tw-text-4xl  tw-top-0 tw-text-slate-900 tw-pt-32 tw-py-4 tw-px-16">
                     <p>Welcome to {{config('app.name')}},</p>
                     <p>{{auth()->user()->title}} {{auth()->user()->firstName}}</p>
                     <p class="tw-text-base">Have a wonderful day! </p>
@@ -89,7 +89,7 @@
             </div>
             <div class="col-md-4 tw-relative">
                 <div
-                    class="md:tw-absolute md:tw-w-[500px] tw-rounded  -tw-top-16 tw-bg-[#F8F9FA] tw-right-0 tw-text-slate-600 tw-p-12">
+                    class="md:tw-absolute md:tw-w-[500px] tw-rounded  tw-top-0 tw-bg-[#F8F9FA] tw-right-0 tw-text-slate-600 tw-p-12">
                     <div>
                         <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
                         <div class="d-flex align-items-center gx-2">
@@ -113,7 +113,7 @@
                     </div>
                     <hr class="my-3">
                     <div class="my-4 tw-grid tw-grid-cols-2">
-{{--                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
+                        {{--                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
                         <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
                         <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
                     </div>
@@ -136,10 +136,12 @@
                 ['link'=> '/membership/my-account#profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
                 ['link'=> '/membership/my-account#masaya-points', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
                 ['link'=> '/membership/my-account#bookings', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
+                ['link'=> '/membership/my-account#membership', 'label' => 'Membership', 'icon' => 'fa fa-credit-card'],
             ]
         @endphp
         <div class="row tw-pt-32">
             <div class="col-md-12">
+
                 <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
                     @foreach($links as $index => $link)
                         <li class="nav-item me-4" role="presentation">
@@ -166,71 +168,78 @@
 
                     <div class="tab-pane" id="bookings" role="tabpanel" aria-labelledby="bookings">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
-                           <div id="app-bookings">
+                            <div id="app-bookings">
                                 <bookings />
-                           </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="membership" role="tabpanel" aria-labelledby="bookings">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+                            <div id="app-bookings">
+                                <x-membership::membership-details :plans="$plans" :bg_color="$bg_color"/>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-{{--        <div class="row tw-pt-16 gx-4">--}}
-{{--            <div class="col-md-8 tw-bg-[#F8F9FA] ">--}}
-{{--                <div class=" tw-p-8">--}}
-{{--                    <p class="tw-text-xl">--}}
-{{--                        If you have existing bookings with us--}}
-{{--                    </p>--}}
-{{--                    <p>--}}
-{{--                        Enjoy priority online check-in and earn Asia Miles and Status Points for this trip. Link your booking with the "Add a booking" function by entering your booking reference or e-ticket number.--}}
-{{--                    </p>--}}
-{{--                    <div class="tw-my-4">--}}
-{{--                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
-{{--                    </div>--}}
-{{--                    <div>--}}
-{{--                        <small>For redemption hotels, cars and experiences, you'll be able to find these on the Asia Miles Manage redemption booking page.</small>--}}
-{{--                    </div>--}}
-{{--                </div>--}}
-{{--            </div>--}}
-{{--            <div class="col-md-4  ">--}}
-{{--                <div  class="tw-bg-[#F8F9FA] h-100 tw-h-100 tw-p-8 d-flex flex-column align-content-around">--}}
-{{--                    <div>--}}
-{{--                        <p class="tw-text-xl">--}}
-{{--                            Don't have a booking yet?--}}
-{{--                        </p>--}}
-{{--                        <p>--}}
-{{--                            Book a trip and start planning your next getaway with us now.--}}
-{{--                        </p>--}}
-{{--                    </div>--}}
-{{--                    <div class="tw-mt-16">--}}
-{{--                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
-{{--                    </div>--}}
-{{--                </div>--}}
-{{--            </div>--}}
-{{--        </div>--}}
-{{--        <div class="fs-3 tw-mt-16">Benefits & rewards</div>--}}
-{{--        <div class="row  tw-bg-[#F8F9FA]">--}}
-{{--            <div class="col-md-8">--}}
-{{--                <div class="tw-p-8">--}}
-{{--                    <div class="mt-4">--}}
-{{--                        <div class="d-flex justify-content-between tw-bg-red-500 w-100">--}}
-{{--                            <div>--}}
-{{--                                <p class="tw-text-slate-900 tw-text-xl">Masaya Points</p>--}}
-{{--                                <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
-{{--                        <a href="#" class="tw-text-pink-400 tw-underline">View now </a>--}}
-{{--                    </div>--}}
-{{--                    <hr class="my-3">--}}
-{{--                    <div class="tw-grid tw-grid-cols-2 mt-4">--}}
-{{--                        <div>--}}
-{{--                            <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>--}}
-{{--                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
-{{--                    <hr class="my-3">--}}
-{{--                </div>--}}
-{{--            </div>--}}
-{{--        </div>--}}
+        {{--        <div class="row tw-pt-16 gx-4">--}}
+        {{--            <div class="col-md-8 tw-bg-[#F8F9FA] ">--}}
+        {{--                <div class=" tw-p-8">--}}
+        {{--                    <p class="tw-text-xl">--}}
+        {{--                        If you have existing bookings with us--}}
+        {{--                    </p>--}}
+        {{--                    <p>--}}
+        {{--                        Enjoy priority online check-in and earn Asia Miles and Status Points for this trip. Link your booking with the "Add a booking" function by entering your booking reference or e-ticket number.--}}
+        {{--                    </p>--}}
+        {{--                    <div class="tw-my-4">--}}
+        {{--                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
+        {{--                    </div>--}}
+        {{--                    <div>--}}
+        {{--                        <small>For redemption hotels, cars and experiences, you'll be able to find these on the Asia Miles Manage redemption booking page.</small>--}}
+        {{--                    </div>--}}
+        {{--                </div>--}}
+        {{--            </div>--}}
+        {{--            <div class="col-md-4  ">--}}
+        {{--                <div  class="tw-bg-[#F8F9FA] h-100 tw-h-100 tw-p-8 d-flex flex-column align-content-around">--}}
+        {{--                    <div>--}}
+        {{--                        <p class="tw-text-xl">--}}
+        {{--                            Don't have a booking yet?--}}
+        {{--                        </p>--}}
+        {{--                        <p>--}}
+        {{--                            Book a trip and start planning your next getaway with us now.--}}
+        {{--                        </p>--}}
+        {{--                    </div>--}}
+        {{--                    <div class="tw-mt-16">--}}
+        {{--                        <a href="/listBooking" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
+        {{--                    </div>--}}
+        {{--                </div>--}}
+        {{--            </div>--}}
+        {{--        </div>--}}
+        {{--        <div class="fs-3 tw-mt-16">Benefits & rewards</div>--}}
+        {{--        <div class="row  tw-bg-[#F8F9FA]">--}}
+        {{--            <div class="col-md-8">--}}
+        {{--                <div class="tw-p-8">--}}
+        {{--                    <div class="mt-4">--}}
+        {{--                        <div class="d-flex justify-content-between tw-bg-red-500 w-100">--}}
+        {{--                            <div>--}}
+        {{--                                <p class="tw-text-slate-900 tw-text-xl">Masaya Points</p>--}}
+        {{--                                <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>--}}
+        {{--                            </div>--}}
+        {{--                        </div>--}}
+        {{--                        <a href="#" class="tw-text-pink-400 tw-underline">View now </a>--}}
+        {{--                    </div>--}}
+        {{--                    <hr class="my-3">--}}
+        {{--                    <div class="tw-grid tw-grid-cols-2 mt-4">--}}
+        {{--                        <div>--}}
+        {{--                            <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>--}}
+        {{--                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>--}}
+        {{--                        </div>--}}
+        {{--                    </div>--}}
+        {{--                    <hr class="my-3">--}}
+        {{--                </div>--}}
+        {{--            </div>--}}
+        {{--        </div>--}}
     </div>
 @endsection
 @section('customPageJS')
@@ -239,7 +248,7 @@
     <script>
 
         document.addEventListener('DOMContentLoaded', function () {
-          // Check if there is a hash in the URL
+            // Check if there is a hash in the URL
             const hash = window.location.hash;
             if (hash) {
                 const triggerEl = document.querySelector(`#myTab button[data-bs-target="${hash}"]`);

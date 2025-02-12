@@ -32,9 +32,9 @@
 
         </div><!-- container -->
 
-        <footer class="footer text-center text-sm-left">
-            &copy; 2023 Voucher Management System <span class="text-muted d-none d-sm-inline-block float-right">Developed by One Over Zero Tech</span>
-        </footer><!--end footer-->
+{{--        <footer class="footer text-center text-sm-left">--}}
+{{--            &copy; 2023 Voucher Management System <span class="text-muted d-none d-sm-inline-block float-right">Developed by One Over Zero Tech</span>--}}
+{{--        </footer><!--end footer-->--}}
     </div>
     <!-- end page content -->
 </div>

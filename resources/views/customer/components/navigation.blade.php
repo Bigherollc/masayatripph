@@ -60,13 +60,13 @@
         letter-spacing: 0.3px;
         -webkit-transition: all 150ms linear;
         -o-transition: all 150ms linear;
-        text-decoration: underline !important;
+        /*text-decoration: underline !important;*/
     }
 
     .header_menu .navbar.navbar-default .nav.navbar-nav li.submenu .dropdown-menu li a:hover {
         background: transparent !important;
         color: #f614cd !important;
-        text-decoration: underline !important;
+        /*text-decoration: underline !important;*/
     }
 </style>
 <header class="main_header_area">
@@ -95,7 +95,7 @@
                             <li>
                                 <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ $masaya->translate('Tour') }}</a>
                             </li>
-{{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
+                            {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
                             <li><a href="/listDining">{{$masaya->translate('Dining') }}</a></li>
                             <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
@@ -117,51 +117,55 @@
                             </li>
                             <li><a href="/community">{{ $masaya->translate('Community') }}</a></li>
                             <li><a href="/membership">{{ $masaya->translate('Membership') }}</a></li>
-{{--                            <li>--}}
-{{--                                <div class="d-flex align-items-center gap-2" style="height: 1.5rem;">--}}
-{{--                                    <a href="#" data-bs-toggle="modal" data-bs-target="#currencySelector"--}}
-{{--                                       class="d-flex align-items-center gap-1">--}}
-{{--                                        @if (empty(Session::get('currency')))--}}
-{{--                                            <p class="mb-0">PHP</p>--}}
-{{--                                        @else--}}
-{{--                                            <p class="mb-0">{{ Session::get('currency') }}</p>--}}
-{{--                                        @endif--}}
-{{--                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"--}}
-{{--                                             stroke-width="1.5" stroke="currentColor" width="14">--}}
-{{--                                            <path stroke-linecap="round" stroke-linejoin="round"--}}
-{{--                                                  d="m19.5 8.25-7.5 7.5-7.5-7.5"/>--}}
-{{--                                        </svg>--}}
+                            {{--                            <li>--}}
+                            {{--                                <div class="d-flex align-items-center gap-2" style="height: 1.5rem;">--}}
+                            {{--                                    <a href="#" data-bs-toggle="modal" data-bs-target="#currencySelector"--}}
+                            {{--                                       class="d-flex align-items-center gap-1">--}}
+                            {{--                                        @if (empty(Session::get('currency')))--}}
+                            {{--                                            <p class="mb-0">PHP</p>--}}
+                            {{--                                        @else--}}
+                            {{--                                            <p class="mb-0">{{ Session::get('currency') }}</p>--}}
+                            {{--                                        @endif--}}
+                            {{--                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"--}}
+                            {{--                                             stroke-width="1.5" stroke="currentColor" width="14">--}}
+                            {{--                                            <path stroke-linecap="round" stroke-linejoin="round"--}}
+                            {{--                                                  d="m19.5 8.25-7.5 7.5-7.5-7.5"/>--}}
+                            {{--                                        </svg>--}}
 
-{{--                                    </a>--}}
-{{--                                </div>--}}
-{{--                            </li>--}}
-                            <li  class="submenu dropdown ">
+                            {{--                                    </a>--}}
+                            {{--                                </div>--}}
+                            {{--                            </li>--}}
+                            <li class="submenu dropdown ">
                                 <a href="#" class="dropdown-toggle d-flex align-items-center block "
                                    data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
                                     <div class="d-flex rounded tw-bg-pink-100  px-2 p-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20" height="20" class="size-6">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                             stroke-width="1.5" stroke="currentColor" width="20" height="20"
+                                             class="size-6">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"/>
                                         </svg>
 
                                         <span class="mx-1">|</span>
                                         {{session()->get('currency') ?? 'PHP'}}
                                     </div>
-{{--                                    @if (empty(Session::get('locale')))--}}
-{{--                                        <img src="{{ asset('assets/blade-flags/resources/svg/language-en.svg') }}"--}}
-{{--                                             height="14" width="19" style="object-fit: cover" alt="selected language"/>--}}
-{{--                                    @else--}}
-{{--                                        <img--}}
-{{--                                            src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('locale') . '.svg') }}"--}}
-{{--                                            height="14"  width="19" style="object-fit: cover"--}}
-{{--                                            alt="selected language"/>--}}
-{{--                                    @endif--}}
-{{--                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"--}}
-{{--                                         stroke-width="1.5" stroke="currentColor" width="14">--}}
-{{--                                        <path stroke-linecap="round" stroke-linejoin="round"--}}
-{{--                                              d="m19.5 8.25-7.5 7.5-7.5-7.5"/>--}}
-{{--                                    </svg>--}}
+                                    {{--                                    @if (empty(Session::get('locale')))--}}
+                                    {{--                                        <img src="{{ asset('assets/blade-flags/resources/svg/language-en.svg') }}"--}}
+                                    {{--                                             height="14" width="19" style="object-fit: cover" alt="selected language"/>--}}
+                                    {{--                                    @else--}}
+                                    {{--                                        <img--}}
+                                    {{--                                            src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('locale') . '.svg') }}"--}}
+                                    {{--                                            height="14"  width="19" style="object-fit: cover"--}}
+                                    {{--                                            alt="selected language"/>--}}
+                                    {{--                                    @endif--}}
+                                    {{--                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"--}}
+                                    {{--                                         stroke-width="1.5" stroke="currentColor" width="14">--}}
+                                    {{--                                        <path stroke-linecap="round" stroke-linejoin="round"--}}
+                                    {{--                                              d="m19.5 8.25-7.5 7.5-7.5-7.5"/>--}}
+                                    {{--                                    </svg>--}}
                                 </a>
-                                <ul  style="width: 600px !important; left: -500px !important;"  class="dropdown-menu tw-w-[200px] text-center p-3">
+                                <ul style="width: 600px !important; left: -500px !important;"
+                                    class="dropdown-menu tw-w-[200px] text-center p-3">
                                     <li>
                                         <livewire:preference::preference/>
                                     </li>
@@ -238,91 +242,114 @@
                                 <li class="submenu dropdown">
                                     <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                        data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
-                                        {{ Auth::user()->firstName }}
-                                        {{ Auth::user()->lastName }}
-                                        <i class="icon-arrow-down" aria-hidden="true"></i></a>
-                                    <ul class="dropdown-menu profile text-center">
-                                        <li>
-                                            <div style="width: 450px; !important;" class="tw-bg-[#F8F9FA] p-4">
-                                                <div>
-                                                    <p class="tw-text-2xl fs-4 tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
-                                                    <div class="d-flex align-items-center fs-6 gx-2">
-                                                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
-                                                            {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
-                                                            <span class="me-1">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>
-                                                            |
-                                                        @endif
-                                                        <span class="ms-1">{{auth()->user()->membership_number}}</span>
-                                                    </div>
-
-                                                </div>
-                                                <div class="row mt-3">
-                                                    <div class="col-6">
-                                                        <p class="tw-text-slate-900 fs-5  tw-text-xl">Masaya Points</p>
-                                                        <p style="color: black" class="tw-text-2xl bold fs-4 tw-font-semibold tw-text-slate-900">
-                                                             {{number_format(auth()->user()->available_masaya_points ?? 0)}}
-                                                        </p>
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <p class="tw-text-slate-900 fs-5  t tw-text-xl">Epic Points</p>
-                                                        <p style="color: black" class="tw-text-2xl bold tw-font-semibold fs-4 tw-text-slate-900">
-                                                            0</p>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col">
-                                                        <a href="/membership/my-account"
-                                                           class="tw-text-pink-400 tw-underline">Account
-                                                            overview </a>
-                                                    </div>
-                                                </div>
-                                                <hr class="my-2">
-                                                <div>
-                                                    <p class="tw-text-2xl fs-5 tw-text-slate-900">My account</p>
-                                                </div>
-                                                <div class="my-2 row p-0">
-                                                    <div class="col-6">
-
-                                                        <a href="/membership/my-account#masaya-points"
-                                                           class="tw-text-pink-400 tw-underline">Masaya Points</a>
-
-                                                    </div>
-                                                    <div class="col-6">
-
-                                                        <a href="#" class="tw-text-pink-400 tw-underline">Epic
-                                                            Points</a>
-
-                                                    </div>
-                                                    <div class="col-12">
-
-                                                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest
-                                                            transactions</a>
-
-                                                    </div>
-                                                    <div class="col-12 mt-3">
-
-                                                        <a href="/me/logout" class="tw-text-pink-400 tw-underline">Sign
-                                                            out</a>
-
-                                                    </div>
-
-                                                </div>
-
+                                        <div>
+                                            <div>
+                                                {{ Auth::user()->firstName }},
+                                                {{ Auth::user()->lastName }}
                                             </div>
-                                        </li>
-                                        {{--                                        <li>--}}
-                                        {{--                                            <a href="/profile">{{ $masaya->translate('Profile') }}</a>--}}
-                                        {{--                                        </li>--}}
-                                        {{--                                        <li>--}}
-                                        {{--                                            <a href="/masayaPoints">{{ $masaya->translate('Masaya Points') }}</a>--}}
-                                        {{--                                        </li>--}}
-                                        {{--                                        <li>--}}
-                                        {{--                                            <a href="/listBooking">{{ $masaya->translate('My Bookings') }}</a>--}}
-                                        {{--                                        </li>--}}
-                                        {{--                                        <li>--}}
-                                        {{--                                            <a href="/me/logout">{{ $masaya->translate('Logout') }}</a>--}}
-                                        {{--                                        </li>--}}
-                                    </ul>
+                                            <div  class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
+                                               <div class="tw-px-1">
+                                                   <img style="height: 15px;"
+                                                        src="{{asset('/assets/images/plans/'.strtolower(trim(ucfirst(strtolower(auth()->user()->membership_plan[0]->name)))).'.png')}}">
+                                               </div>
+                                               <div style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%);" class="tw-bg-[#f614cd] tw-text-white tw-pl-4 tw-px-2">
+                                                   <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</small>
+                                               </div>
+                                            </div>
+                                        </div>
+                                        {{--                                        <i class="icon-arrow-down" aria-hidden="true"></i></a>--}}
+                                        <ul style="margin-top: 10px" class="dropdown-menu profile text-center">
+                                            <li>
+                                                <div style="width: 450px;" class="tw-bg-[#F8F9FA] p-4 d-flex flex-column">
+                                                    <div>
+                                                        <p class="tw-text-2xl fs-4 tw-text-slate-900">
+                                                            {{auth()->user()->lastName}}, {{auth()->user()->firstName}}</p>
+                                                        <div class="d-flex align-items-center fs-6 gx-2">
+                                                            @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
+                                                                {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
+                                                                <span class="me-1">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>
+                                                                |
+                                                            @endif
+                                                            <span
+                                                                class="ms-1">{{auth()->user()->membership_number}}</span>
+                                                        </div>
+
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <div class="row mt-3">
+                                                                <div class="col-6">
+                                                                    <p class="tw-text-slate-900 fs-5  tw-text-xl">Masaya
+                                                                        Points</p>
+                                                                    <p style="color: black"
+                                                                       class="tw-text-2xl bold fs-4 tw-font-semibold tw-text-slate-900">
+                                                                        {{number_format(auth()->user()->available_masaya_points ?? 0)}}
+                                                                    </p>
+                                                                </div>
+                                                                <div class="col-6">
+                                                                    <p class="tw-text-slate-900 fs-5  t tw-text-xl">Epic
+                                                                        Points</p>
+                                                                    <p style="color: black"
+                                                                       class="tw-text-2xl bold tw-font-semibold fs-4 tw-text-slate-900">
+                                                                        0</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <a style="text-decoration: underline !important;" href="/membership/my-account"
+                                                               class="tw-text-pink-400 tw-underline">Account
+                                                                overview </a>
+                                                        </div>
+                                                    </div>
+                                                    <hr class="my-2">
+                                                    <div>
+                                                        <p class="tw-text-2xl fs-5 tw-text-slate-900">My account</p>
+                                                    </div>
+                                                    <div class="my-2 row p-0">
+                                                        <div class="col-6">
+
+                                                            <a style="text-decoration: underline !important;" href="/membership/my-account#masaya-points"
+                                                               class="tw-text-pink-400">Masaya Points</a>
+
+                                                        </div>
+                                                        <div class="col-6">
+
+                                                            <a style="text-decoration: underline !important;" href="#" class="tw-text-pink-400 ">Epic
+                                                                Points</a>
+
+                                                        </div>
+                                                        <div class="col-12">
+
+                                                            <a style="text-decoration: underline !important;" href="/membership/my-account#bookings"
+                                                               class="tw-text-pink-400 tw-underline">Latest
+                                                                transactions</a>
+
+                                                        </div>
+                                                        <div class="col-12 mt-3">
+
+                                                            <a style="text-decoration: underline !important;" href="/me/logout" class="tw-text-pink-400 tw-underline">Sign
+                                                                out</a>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                            </li>
+                                            {{--                                        <li>--}}
+                                            {{--                                            <a href="/profile">{{ $masaya->translate('Profile') }}</a>--}}
+                                            {{--                                        </li>--}}
+                                            {{--                                        <li>--}}
+                                            {{--                                            <a href="/masayaPoints">{{ $masaya->translate('Masaya Points') }}</a>--}}
+                                            {{--                                        </li>--}}
+                                            {{--                                        <li>--}}
+                                            {{--                                            <a href="/listBooking">{{ $masaya->translate('My Bookings') }}</a>--}}
+                                            {{--                                        </li>--}}
+                                            {{--                                        <li>--}}
+                                            {{--                                            <a href="/me/logout">{{ $masaya->translate('Logout') }}</a>--}}
+                                            {{--                                        </li>--}}
+                                        </ul>
                                 </li>
                             </ul>
                         @else

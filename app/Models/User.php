@@ -193,7 +193,7 @@ class User extends Authenticatable
 
     public function getAvailableMasayaPointsAttribute()
     {
-        if ($this->masayaPoints) { 
+        if ($this->masayaPoints) {
             return $this->masayaPoints->available_points;
         }
         return 0;
@@ -201,7 +201,7 @@ class User extends Authenticatable
 
     public function membership_plan()
     {
-        return $this->belongsToMany(MembershipPlan::class, 'membership_users', 'user_id','plan_id');
+        return $this->belongsToMany(MembershipPlan::class, 'membership_users', 'user_id','plan_id')->with(['privileges']);
     }
     public function latestMembershipPlan()
     {

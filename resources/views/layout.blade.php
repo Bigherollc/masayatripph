@@ -45,10 +45,14 @@
         <script src="{{ URL::asset('assets/js/waves.js') }}"></script>
         <script src="{{ URL::asset('assets/js/feather.min.js') }}"></script>
         <script src="{{ URL::asset('assets/js/jquery.slimscroll.min.js') }}"></script>
-        <script src="{{ URL::asset('plugins/apexcharts/apexcharts.min.js') }}"></script>
+{{--        <script src="{{ URL::asset('plugins/apexcharts/apexcharts.min.js') }}"></script>--}}
+        <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
+        <!-- Chart Script -->
+        @livewireChartsScripts
         <!-- footerScript -->
         @yield('customPageJS')
+        @stack('js')
 
         <!-- App js -->
         <script src="{{ URL::asset('assets/js/app.js') }}"></script>

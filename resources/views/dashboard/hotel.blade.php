@@ -30,9 +30,9 @@
                 <livewire:dashboard::hotel-dashboard />
             </div><!-- container -->
 
-            <footer class="footer text-center text-sm-left">
-                &copy; 2023 Voucher Management System <span class="text-muted d-none d-sm-inline-block float-right">Developed by One Over Zero Tech</span>
-            </footer><!--end footer-->
+{{--            <footer class="footer text-center text-sm-left">--}}
+{{--                &copy; 2023 Voucher Management System <span class="text-muted d-none d-sm-inline-block float-right">Developed by One Over Zero Tech</span>--}}
+{{--            </footer><!--end footer-->--}}
         </div>
         <!-- end page content -->
     </div>
@@ -46,7 +46,6 @@
 
 
     @section('customPageJS')
-
         <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
         <script type="text/javascript"
                 src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
