@@ -9,5 +9,6 @@ Route::group(['as' => 'membership.', 'prefix' => 'membership'], function () {
     Route::group(['middleware' => 'auth'],function (){
         Route::get('/welcome', [MembershipFrontendController::class, 'welcome'])->name('welcome');
         Route::get('/my-account', [MembershipFrontendController::class, 'myAccount'])->name('my-account');
+        Route::get('/my-account/{plan_id}/change-plan', [MembershipFrontendController::class, 'changePlan'])->name('changePlan');
     });
 });
