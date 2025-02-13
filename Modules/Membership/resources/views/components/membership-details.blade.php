@@ -14,9 +14,11 @@
             @foreach(auth()->user()->membership_plan[0]->privileges as $feature)
                 <div class="d-flex mb-3">
                     @if($feature['icon'])
-                        <span style="font-size: 22px;margin-right: 15px; margin-top: 4px" class="{{$feature['icon']}} mr-2"></span>
+                        <span style="font-size: 22px;margin-right: 15px; margin-top: 4px"
+                              class="{{$feature['icon']}} mr-2"></span>
                     @else
-                        <span style="font-size: 6px;margin-right: 25px; margin-top: 8px" class="fa fa-circle mr-2"></span>
+                        <span style="font-size: 6px;margin-right: 25px; margin-top: 8px"
+                              class="fa fa-circle mr-2"></span>
                     @endif
                     <p style="font-size: 15px">{{$feature['name']}}</p>
                 </div>
@@ -29,7 +31,7 @@
         <div class="row tw-pt-24">
             @foreach($plans as $plan)
                 <div class="col-md-3 ">
-                    <div >
+                    <div>
                         <div
                             style="height: 320px"
                             class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden  text-center">
@@ -38,7 +40,8 @@
                                  src="{{asset('/assets/images/plans/'.trim(strtolower($plan['name'])).'.png')}}">
                             @if($plan['description'])
                                 <div class="tw-mt-10 tw-h-100 tw-w-100">
-                                    <div class="d-flex justify-content-center align-bottom align-content-end align-items-end">
+                                    <div
+                                        class="d-flex justify-content-center align-bottom align-content-end align-items-end">
                                         <p class="text-center  tw-text-3xl ">{{$plan['description']}}</p>
                                         <span style="margin-bottom: 10px; margin-left: 5px">Php</span>
                                     </div>
@@ -48,21 +51,30 @@
                         </div>
                     </div>
                     <div class="px-6">
-                        @if( (int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
-                        <a
-                            onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
-                            href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
-                            <button style="background-color: #f614cd !important;border-color:  #f614cd !important;" class="btn btn-primary w-100" id="btnUpdateProfile">
-                                @if( (int) auth()->user()->membership_plan[0]->id > (int)$plan['id'])
-                                    Downgrade
-                                @else
-                                    Upgrade
-                                @endif
-                            </button>
-                        </a>
+                        @if( !count(auth()->user()->membership_plan))
+                            <a
+                                onclick="return confirmBuyPlan(event, 'buy');"
+                                href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/buy-plan">
+                                <button class="btn btn-primary  w-100" id="btnUpdateProfile">
+                                    Buy
+                                </button>
+                            </a>
+                        @elseif(count(auth()->user()->membership_plan) &&(int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
+                            <a
+                                onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
+                                href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
+                                <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
+                                        class="btn btn-primary w-100" id="btnUpdateProfile">
+                                    @if( (int) auth()->user()->membership_plan[0]->id > (int)$plan['id'])
+                                        Downgrade
+                                    @else
+                                        Upgrade
+                                    @endif
+                                </button>
+                            </a>
                         @else
                             <button class="btn btn-secondary  w-100" id="btnUpdateProfile">
-                               Current
+                                Current
                             </button>
                         @endif
                     </div>
@@ -70,9 +82,11 @@
                         @foreach($plan['privileges'] as $feature)
                             <div class="d-flex mb-3">
                                 @if($feature['icon'])
-                                    <span style="font-size: 22px;margin-right: 15px; margin-top: 4px" class="{{$feature['icon']}} mr-2"></span>
+                                    <span style="font-size: 22px;margin-right: 15px; margin-top: 4px"
+                                          class="{{$feature['icon']}} mr-2"></span>
                                 @else
-                                    <span style="font-size: 6px;margin-right: 25px; margin-top: 8px" class="fa fa-circle mr-2"></span>
+                                    <span style="font-size: 6px;margin-right: 25px; margin-top: 8px"
+                                          class="fa fa-circle mr-2"></span>
                                 @endif
                                 <p style="font-size: 15px">{{$feature['name']}}</p>
                             </div>
@@ -91,6 +105,14 @@
             event.preventDefault();
 
             let confirmAction = confirm(`Are you sure you want to ${action} your plan?`);
+            if (confirmAction) {
+                window.location.href = event.currentTarget.href; // Proceed if confirmed
+            }
+        }
+        function confirmBuyPlan(event, action) {
+            event.preventDefault();
+
+            let confirmAction = confirm(`Are you sure you want to ${action} this plan?`);
             if (confirmAction) {
                 window.location.href = event.currentTarget.href; // Proceed if confirmed
             }
