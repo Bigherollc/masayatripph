@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\CustomerPages;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
+use App\Models\SetPassword;
 use App\Models\User;
+use App\Models\UserType;
 use App\Services\OtpServices;
 use GuzzleHttp\Exception\ClientException;
 use Hash;
@@ -11,47 +14,89 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        $request->validate([
+            'firstName' => 'required|string',
+            'lastName' => 'required|string',
+            'email' => 'required|string|email|unique:users',
+            'password' => 'required|string|confirmed',
+            'birthday' => 'required',
+        ]);
+        $customerId = UserType::customer();
+        $token = Str::random(60);
 
-        try {
-            $client = new \GuzzleHttp\Client;
-            $mobileNo = $request->input('countryCode').$request->input('mobileNumber');
-            $response = $client->request('POST', config('app.url').'/api/public/register', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'json' => [
-                    'firstName' => $request->input('firstName'),
-                    'lastName' => $request->input('lastName'),
-                    'city' => $request->input('city'),
-                    'country' => $request->input('country'),
-                    'mobileNumber' => $mobileNo,
-                    'birthday' => $request->input('birthday'),
-                    'email' => $request->input('email'),
-                    'password' => $request->input('password'),
-                    'countryCode' => $request->input('code'),
-                    'password_confirmation' => $request->input('password_confirmation'),
-                ],
-            ]);
+        $user = new User([
+            'firstName' => $request->input('firstName'),
+            'lastName' => $request->input('lastName'),
+            'mobileNumber' => $request->input('mobileNumber'),
+            'email' => $request->input('email'),
+            'countryCode' => $request->input('countryCode'),
+            'password' => bcrypt($request->input('password')),
+            'userTypeId' => $customerId,
+            'status' => 1,
+        ]);
+        $user->save();
 
-            $response = json_decode($response->getBody()->getContents(), true);
-            if ($response['message'] == 'User Registered!') {
-                return $this->login($request);
-            } else {
-                return redirect()->back()->withInput()->with([
-                    'response' => $response,
-                    'pageType' => 'withHeader',
-                ]);
-            }
+        $customer = new Customer([
+            'userId' => $user->id,
+            'city' => $request->input('city'),
+            'country' => $request->input('country'),
+            'birthday' => $request->input('birthday'),
+        ]);
+        $customer->save();
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
+        $setPassword = new SetPassword([
+            'userId' => $user->id,
+            'token' => $token,
+            'status' => 0,
+        ]);
+        $setPassword->save();
+
+        Auth::login($user);
+
+        return redirect('/');
+
+
+//        try {
+//            $client = new \GuzzleHttp\Client;
+//            $mobileNo = $request->input('countryCode').$request->input('mobileNumber');
+//            $response = $client->request('POST', config('app.url').'/api/public/register', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'No Auth',
+//                ],
+//                'json' => [
+//                    'firstName' => $request->input('firstName'),
+//                    'lastName' => $request->input('lastName'),
+//                    'city' => $request->input('city'),
+//                    'country' => $request->input('country'),
+//                    'mobileNumber' => $mobileNo,
+//                    'birthday' => $request->input('birthday'),
+//                    'email' => $request->input('email'),
+//                    'password' => $request->input('password'),
+//                    'countryCode' => $request->input('code'),
+//                    'password_confirmation' => $request->input('password_confirmation'),
+//                ],
+//            ]);
+//
+//            $response = json_decode($response->getBody()->getContents(), true);
+//            if ($response['message'] == 'User Registered!') {
+//                return $this->login($request);
+//            } else {
+//                return redirect()->back()->withInput()->with([
+//                    'response' => $response,
+//                    'pageType' => 'withHeader',
+//                ]);
+//            }
+//
+//        } catch (ClientException $e) {
+//            throw new \Exception($e->getMessage());
+//        }
     }
 
     public function login(Request $request)

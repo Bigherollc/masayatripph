@@ -183,7 +183,7 @@ class User extends Authenticatable
     {
         $hotelUser = HotelUser::with('hotel')->where('userId', $this->id)->first();
 
-        return $hotelUser;
+        return $hotelUser ?? [];
     }
 
     public function masayaPoints()
