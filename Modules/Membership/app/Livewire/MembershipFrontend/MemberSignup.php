@@ -4,19 +4,26 @@ namespace Modules\Membership\Livewire\MembershipFrontend;
 
 use App\Models\CountryPhoneCode;
 use App\Models\User;
+use Modules\Membership\Models\MembershipUser;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
+use Modules\MasayaPoints\Services\MasayaPointsService;
 
 class MemberSignup extends Component
 {
+
+    public $plan;
+
     public $signup_step = 1;
+    public $membership_number = '';
 
     public $max = 1;
 
-    public $otp = '';
+    public $otp = [];
 
     public $verification_code = '';
 
@@ -74,11 +81,13 @@ class MemberSignup extends Component
         'birthday.before' => 'You must be at least 18 years old to sign up.',
     ];
 
-    public function mount()
+    public function mount($plan)
     {
         if (Auth::check()) {
-            return Redirect::to('/membership/welcome');
+            return Redirect::to('/membership/my-account');
         }
+
+        $this->plan = $plan;
     }
 
     public function render()
@@ -116,11 +125,43 @@ class MemberSignup extends Component
             $this->signup_step = $step;
         }
         if ($step == 5) {
-            $this->sendOTP();
+            if(config('app.enable_otp')){
+                $this->sendOTP();
+            }else{
+                $this->signup();
+            }
         }
         if ($step > 5) {
             $this->signup();
         }
+    }
+
+    public function signup(){
+        $user = User::create([
+            'title' => $this->title,
+            'firstName' => $this->first_name,
+            'lastName' => $this->last_name,
+            'email' => $this->email,
+            'mobileNumber' => ltrim($this->phone, '0'),
+            'phoneCode' => ltrim($this->code, '+'),
+            'password' => bcrypt($this->password),
+            'subscribe' => $this->subscribe,
+            'userTypeId' => 3,
+            'membership_number' => $this->generateUniqueMembershipNumber(),
+        ]);
+
+
+        MembershipUser::create([
+            'user_id' => $user->id,
+            'plan_id' => $this->plan->id
+        ]);
+
+        $signup_reward = MasayaPointsSetting::find(1)->signup_reward;
+        (new MasayaPointsService)->add($user->id,$signup_reward,'Signup Reward');
+
+        Auth::login($user);
+        $this->reset();
+        return redirect()->to('/membership/welcome');
     }
 
     public function back()
@@ -163,29 +204,34 @@ class MemberSignup extends Component
 
     public function completeSighUp()
     {
-        info($this->otp);
-        info($this->verification_code);
-        if ((int)$this->otp === (int)$this->verification_code) {
-           $user = User::create([
-                'title' => $this->title,
-                'firstName' => $this->first_name,
-                'lastName' => $this->last_name,
-                'email' => $this->email,
-                'mobileNumber' => ltrim($this->phone, '0'),
-                'phoneCode' => ltrim($this->code, '+'),
-                'password' => bcrypt($this->password),
-                'subscribe' => $this->subscribe,
-                'userTypeId' => 3,
-            ]);
-           Auth::login($user);
-           $this->reset();
-            return redirect()->to('/membership/welcome');
+
+        if (count($this->otp) === 6 && !in_array(null, $this->otp, true)) {
+            if(is_array($this->otp)){
+                $otpValue = implode('', $this->otp);
+            }
+            else{
+                $otpValue = $this->otp;
+            }
+            if ((int)$otpValue === (int)$this->verification_code) {
+
+               $this->signup;
+
+            } else {
+                $this->addError('otp', 'The verification code is incorrect.');
+            }
         } else {
-            $this->addError('otp', 'The verification code is incorrect.');
+            $this->addError('otp', 'Please fill in all OTP fields.');
         }
     }
 
+    private function generateUniqueMembershipNumber()
+    {
+        do {
+            $number = random_int(1000000000, 9999999999);
+        } while (User::where('membership_number', $number)->exists());
 
+        return $number;
+    }
 
     public function updated($propertyName)
     {
@@ -196,11 +242,12 @@ class MemberSignup extends Component
     {
         $this->verification_code = random_int(100000, 999999);
         $receiver = $this->code . '' . ltrim($this->phone, '0');
-        Http::post('https://api.semaphore.co/api/v4/otp', [
-            'apikey' => config('app.semaphore_key'),
-            'number' => $receiver,
-            'message' => 'Thank for signing up to Masaya Trip Ph!',
-            'code' => $this->verification_code,
-        ]);
+//        Http::post('https://api.semaphore.co/api/v4/otp', [
+//            'apikey' => config('app.semaphore_key'),
+//            'number' => $receiver,
+//            'message' => 'Thank for signing up to Masaya Trip Ph!',
+//            'code' => $this->verification_code,
+//        ]);
+
     }
 }

@@ -1,4 +1,11 @@
 {
     "Membership": true,
-    "PaymentGateways": true
+    "PaymentGateways": true,
+    "Hotels": true,
+    "MasayaPoints": true,
+    "Preference": true,
+    "Tours": true,
+    "Bookings": true,
+    "Dashboard": true,
+    "Transaction": true
 }

@@ -49,13 +49,13 @@ class TravelPackageController extends Controller
         try {
             $travelPackages = TravelPackage::with('voucher')->with('merchant');
 
-            if ($request->input('tourCategory') != null) {
+            if ($request->has('tourCategory')) {
                 $travelPackages = $travelPackages->where('tourCategory', $request->input('tourCategory'));
             }
-            if ($request->input('tourSubCategory') != null) {
+            if ($request->has('tourSubCategory')) {
                 $travelPackages = $travelPackages->where('tourSubCategory', $request->input('tourSubCategory'));
             }
-            if ($request->input('touristCategory') != null) {
+            if ($request->has('touristCategory')) {
                 $travelPackages = $travelPackages->where('touristCategory', $request->input('touristCategory'));
             }
 
@@ -289,7 +289,7 @@ class TravelPackageController extends Controller
 
     public function updateTravelPackage($id, TravelPackageRequest $request)
     {
-        try {
+//        try {
             DB::beginTransaction();
             $travelPackage = TravelPackage::find($id);
             // Voucher
@@ -306,6 +306,7 @@ class TravelPackageController extends Controller
                 'masayaPoints' => $request->input('masayaPoints'),
                 'description' => $request->input('description'),
             ]);
+
             $voucher = $this->voucherController->update($this->voucherRequest, $travelPackage->voucherId);
             $voucher = json_decode($voucher->getContent());
             if ($voucher->message == 'Error') {
@@ -389,9 +390,9 @@ class TravelPackageController extends Controller
             DB::commit();
 
             return response()->json(['message' => 'Travel Package Updated!', 'id' => $travelPackage->id], 200);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
+//        } catch (\Exception $e) {
+//            return response()->json(['error' => $e->getMessage()], 500);
+//        }
     }
 
     public function deleteTravelPackage($id)

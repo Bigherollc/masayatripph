@@ -14,8 +14,10 @@
     <div class="col-12">
         <x-table.datatable
             edit="/admin/membership/plan/"
+            id_key="membership_plan.id"
             :delete="true"
             :columns="$columns"
             :data="$data"/>
+
     </div>
 </div>

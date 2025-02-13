@@ -35,7 +35,7 @@
                         <div class="col-md-4 mb-3">
                             <ul class="d-flex flex-column gap-4">
                                 <li>
-                                    <a class="footer-link" href="/listHotel">
+                                    <a class="footer-link" href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">
                                         <span></span>
                                         Hotel
                                     </a>

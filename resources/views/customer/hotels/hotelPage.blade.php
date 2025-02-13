@@ -321,7 +321,7 @@
     <section>
         <div class="container w-100 ">
             <div class="search-container bg-white p-4 shadow rounded">
-                <form action="/listHotel" method="GET" id="searchForm">
+                <form action="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}" method="GET" id="searchForm">
                     <div class="row g-3 g-md-5 customSearch">
                         {{-- <div class="col-md-6 col-lg-3">
                         <label for="destination" class="">{{ $masaya->translate('Destination') }}</label>
@@ -384,7 +384,7 @@
             <nav aria-label="breadcrumb mb-2" class="d-block">
                 <ul class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/">{{ $masaya->translate('Home') }}</a></li>
-                    <li class="breadcrumb-item"><a href="/listHotel">{{ $masaya->translate('Hotels') }}</a></li>
+                    <li class="breadcrumb-item"><a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ $masaya->translate('Hotels') }}</a></li>
                     <li class="breadcrumb-item active text-muted" aria-current="page"> {{ $hotel['hotelName'] }}</li>
                 </ul>
             </nav>
@@ -597,7 +597,7 @@
         <div class="trending container" style="margin-top: -60px;">
             <div class="custom-font-h2 theme1 text-center">{{ $masaya->translate('What we offer') }}</div>
             <div class="border-b custom-font-h1 text-center">{{ $hotel['hotelName'] }} {{ $masaya->translate('Rooms') }}</div>
-            <form action="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}" id="sortRoom">
+            <form action="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}" id="sortRoom">
                 <div class="row mt-4">
                     <div class="col-md-8 col-lg-9 mb-md-0 p-3">
                         <div class="list-results-sort">

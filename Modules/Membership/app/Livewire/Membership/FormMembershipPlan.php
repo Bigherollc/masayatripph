@@ -14,7 +14,7 @@ class FormMembershipPlan extends Component
     #[Rule('required|max:255')]
     public $name = '';
 
-    #[Rule('required|max:1000')]
+    #[Rule('nullable|max:1000')]
     public $description = '';
 
     #[Rule('nullable')]

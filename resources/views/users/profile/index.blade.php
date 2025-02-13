@@ -12,7 +12,7 @@
 
         {{-- Selectize Email Tags Plugin --}}
         <link href={{asset('plugins/selectize/css/selectize.default.css')}} rel="stylesheet" type="text/css" />
-        
+
         <style>
             th{ vertical-align: middle !important;}
             .dt-button{
@@ -37,7 +37,7 @@
             }
 
         </style>
-        
+
 @endsection
 
 
@@ -78,7 +78,7 @@
                                             @foreach(session('response')['errors'] as $error)
                                                 <li> {{ $error }}</li>
                                             @endforeach
-                                        </ul>    
+                                        </ul>
                                     </div>
                                     @else
                                         <div class="alert alert-danger" role="alert">
@@ -87,7 +87,7 @@
                                                 @foreach(session('response')['errors'] as $error)
                                                     <li> {{ $error[0] }}</li>
                                                 @endforeach
-                                            </ul>    
+                                            </ul>
                                         </div>
                                     @endif
                                 @endif
@@ -95,11 +95,11 @@
 
                                 <div class="float-right">
                                     <a href="/user/profile/edit/{{ Crypt::encryptString($user['id']) }}" class="btn btn-primary px-4 mt-0 mb-3"><i class="fa fa-edit mr-2"></i>Edit Profile</a>
-                                    <!-- <a href="/importExcel" class="btn btn-primary px-4 mt-0 mb-3"><i class="fas fa-file-upload"></i> Batch Upload</a> --> 
+                                    <!-- <a href="/importExcel" class="btn btn-primary px-4 mt-0 mb-3"><i class="fas fa-file-upload"></i> Batch Upload</a> -->
                                 </div>
 
 
-                                <h4 class="header-title mt-0">User Profile</h4> 
+                                <h4 class="header-title mt-0">User Profile</h4>
                                 <div class="table-responsive dash-social">
                                     <table class="table">
                                         <tr>
@@ -118,26 +118,26 @@
                                             <th>Mobile No.</th>
                                             <td>{{ $user['mobileNumber'] }}</td>
                                         </tr>
-                                    </table>         
-                                </div>                                         
-                            </div><!--end card-body--> 
-                        </div><!--end card--> 
-                    </div> <!--end col-->                               
-                </div><!--end row--> 
+                                    </table>
+                                </div>
+                            </div><!--end card-body-->
+                        </div><!--end card-->
+                    </div> <!--end col-->
+                </div><!--end row-->
             </div>
         </div>
     </div>
 
-    
+
 
 @endsection
 
 @section('customPageJS')
         {{-- Required datatable js --}}
-        
+
         <script src={{asset('plugins/datatables/jquery.dataTables.min.js')}}></script>
         <script src={{asset('plugins/datatables/dataTables.select.min.js')}}></script>
-        
+
         <script src={{asset('plugins/datatables/dataTables.bootstrap4.min.js')}}></script>
         <script src={{asset('plugins/datatables/buttons.bootstrap4.min.js')}}></script>
         <script src={{asset('plugins/datatables/buttons.print.min.js')}}></script>
@@ -150,7 +150,7 @@
         <script src={{asset('plugins/datatables/responsive.bootstrap4.min.js')}}></script>
 
         {{-- Selectize Email Tags Plugin --}}
-        <script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script> 
+        <script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script>
 
         {{-- Datatable Script --}}
         <script>
@@ -160,12 +160,12 @@
                     'X-CSRF-TOKEN': "{{ csrf_token() }}"
                 }
                 });
-        
+
                 var table = $('#usersTable').DataTable( {
                     dom: 'Bfrtip',
-                    
+
                     buttons: ['csv','excel', 'copy',
-                        
+
                     {
                       text: '<i class="fas fa-toggle-off"></i>&nbsp;&nbsp; Deactivate',
                         action: function () {
@@ -173,13 +173,13 @@
                           var data = table.rows({selected:  true}).data();
                           var newarray=[];
                           var nameArray=[];
-        
+
                           for (var i=0; i < data.length ;i++){
                               newarray.push(data[i][0]);
                               nameArray.push(data[i][1]);
                               $('#dataList').append(`<li class="userClass">`+data[i][1]+`</li>`)
                           }
-                              
+
                           var sData = newarray.join()
                           $('#data').val(sData)
                           $('#deactivateModal').modal('show')
@@ -199,11 +199,11 @@
                             table.rows().deselect();
                         }
                     }
-                    ],  
+                    ],
                     select: {
                         style: 'multi'
                     },
-                    
+
                     initComplete: function () {
                         this.api().columns('.select-filter').every( function () {
                             var column = this;
@@ -213,7 +213,7 @@
                                     var val = $.fn.dataTable.util.escapeRegex(
                                         $(this).val()
                                     );
-            
+
                                     column
                                         .search( val ? '^'+val+'$' : '', true, false )
                                         .draw();
@@ -227,12 +227,12 @@
             } );
         </script>
         <script>
-          $('#btnDeactivateMany').on('click', function(){ 
+          $('#btnDeactivateMany').on('click', function(){
             $('#deactivateModal').modal('hide')
             var sData = $('#data').val()
-        
+
             $.ajax({
-        
+
               type:'POST',
               url:'/user/deactivateMany', // change to deactivate categories url
               data:{id:sData},

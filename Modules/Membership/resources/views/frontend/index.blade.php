@@ -1,4 +1,4 @@
-@extends('membership::layouts.master')
+@extends('customer.components.layout')
 @section('title', 'Masaya Trip - Membership')
 @section('customPageCSS')
     <style>
@@ -243,29 +243,22 @@
             to their interests and preferences. Our team is passionate about travel and committed to delivering
             memorable experiences for every customer.
         </div>
-        @if(!\Illuminate\Support\Facades\Auth::check())
-            <div class="tw-pt-12">
-                <a href="/membership/sign-up"
-                   class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-6 tw-py-5">
-                    Become a member
-                </a>
-            </div>
-        @endif
+
 
         <div>
-            <span class="tw-from-cyan-400 tw-to-cyan-600"></span>
-            <span class="tw-from-gray-300 tw-to-gray-500"></span>
-            <span class="tw-from-yellow-500 tw-to-yellow-700"></span>
-            <span class="tw-from-gray-600 tw-to-gray-900"></span>
-            <span class="tw-from-teal-red-300 tw-to-teal-500"></span>
+            <span class="tw-text-cyan-400 tw-from-cyan-400 tw-to-cyan-600"></span>
+            <span class="tw-text-gray-300 tw-from-gray-300 tw-to-gray-500"></span>
+            <span class="tw-text-yellow-500 tw-from-yellow-500 tw-to-yellow-700"></span>
+            <span class="tw-text-gray-600 tw-from-gray-600 tw-to-gray-900"></span>
+            <span class="tw-text-teal-300 tw-from-teal-300 tw-to-teal-500"></span>
         </div>
         <div class="row tw-pt-24">
             @foreach($plans as $plan)
-
                 <div class="col-md-3 ">
-                    <a href="#">
+                    <a  href="/membership/sign-up?plan={{$plan->slug }}">
                         <div
-                            class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden">
+                            style="height: 340px"
+                            class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden  text-center">
                             <h4 class="text-center">{{$plan['name']}}</h4>
                             <div style="border-radius: 10px"
                                  class="tw-w-100 tw-h-[150px] tw-flex tw-items-end tw-justify-end  tw-bg-gradient-to-br {{ array_key_exists(trim($plan['name']),$bg_color) ? $bg_color[trim($plan['name'])] : 'tw-from-teal-400 tw-to-teal-600'}} tw-p-2">
@@ -274,11 +267,29 @@
                                          style="height: 2.5rem">
                                 </div>
                             </div>
-                            <div class="tw-mt-10 tw-flex tw-h-100 tw-w-100">
-                                <p class="text-center tw-text-xl">{{$plan['description']}}</p>
-                            </div>
+                            @if($plan['description'])
+                                <div class="tw-mt-10 tw-h-100 tw-w-100">
+                                    <div class="d-flex justify-content-center align-bottom align-content-end align-items-end">
+                                        <p class="text-center  tw-text-4xl {{array_key_exists(trim($plan['name']),$bg_color) ? str_replace('tw-from','tw-text',$bg_color[trim($plan['name'])]) : ''}}">{{$plan['description']}}</p>
+                                        <span style="margin-bottom: 10px; margin-left: 5px">Php</span>
+                                    </div>
+                                    <p class="text-center ">Minimum spend</p>
+                                </div>
+                            @endif
                         </div>
                     </a>
+                    <div style="" class="md:tw-mt-10 text-left text-black">
+                        @foreach($plan['privileges'] as $feature)
+                            <div class="d-flex mb-3">
+                                @if($feature['icon'])
+                                    <span style="font-size: 22px;margin-right: 15px; margin-top: 4px" class="{{$feature['icon']}} mr-2"></span>
+                                @else
+                                    <span style="font-size: 6px;margin-right: 25px; margin-top: 8px" class="fa fa-circle mr-2"></span>
+                                @endif
+                                <p style="font-size: 15px">{{$feature['name']}}</p>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
 
             @endforeach

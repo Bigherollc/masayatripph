@@ -95,10 +95,12 @@ class VoucherController extends Controller
      */
     public function update(VoucherRequest $request, $id)
     {
-        try {
+//        try {
             $voucher = Voucher::find($id);
             $voucher->voucherName = $request->input('voucherName');
-            $voucher->categoryId = $request->input('categoryId');
+            if ($request->has('categoryId')) {
+                $voucher->categoryId = $request->input('categoryId');
+            }
             $voucher->quantity = $request->input('quantity');
             $voucher->city = $request->input('city');
             $voucher->country = $request->input('country');
@@ -118,9 +120,9 @@ class VoucherController extends Controller
             ]);
 
             return response()->json(['message' => 'Voucher Updated', 'id' => $id], 200);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
+//        } catch (\Exception $e) {
+//            return response()->json(['error' => $e->getMessage()], 500);
+//        }
     }
 
     /**

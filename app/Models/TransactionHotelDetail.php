@@ -15,6 +15,8 @@ class TransactionHotelDetail extends Model
         'hotelId',
         'transactionDealsId',
         'roomId',
+        'adults',
+        'children',
         'count',
         'checkIn',
         'checkOut',

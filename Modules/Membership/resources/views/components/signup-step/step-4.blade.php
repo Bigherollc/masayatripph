@@ -48,7 +48,7 @@ $password_checks = [
                     wire:loading.class="tw-bg-[#f614cd]/50 tw-cursor-not-allowed"
                     wire:click="step(5)"
                class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-16 tw-py-5 ">
-                Verify mobile number
+                {{config('app.enable_otp') ? 'Verify mobile number' : 'Complete sign up'}}
             </button>
         </div>
     </div>

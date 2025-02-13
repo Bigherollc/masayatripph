@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.2",
         "akaunting/laravel-money": "^5.2",
+        "asantibanez/livewire-charts": "^4.1",
         "aws/aws-sdk-php": "^3.336",
         "doctrine/dbal": "^4.2",
         "guzzlehttp/guzzle": "^7.9",
@@ -28,6 +29,8 @@
         "xendit/xendit-php": "^6.0"
     },
     "require-dev": {
+        "barryvdh/laravel-debugbar": "^3.14",
+        "barryvdh/laravel-ide-helper": "^3.5",
         "fakerphp/faker": "^1.23",
         "laravel/pail": "^1.1",
         "laravel/pint": "^1.13",

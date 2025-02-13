@@ -58,10 +58,10 @@
                                                 </tr>
                                                 <tr>
                                                     <td>
-                                                        <p><i class="fa fa-user mr-2"></i>{{ $transaction['user']['firstName'] }} {{ $transaction['user']['lastName'] }}</p>
-                                                        <p><i class="fa fa-phone mr-2"></i>{{ $transaction['user']['mobileNumber'] }} </p>
+                                                        <p><i class="fa fa-user mr-2"></i>{{ optional($transaction['user'])['firstName'] }} {{ optional($transaction['user'])['lastName'] }}</p>
+                                                        <p><i class="fa fa-phone mr-2"></i>{{ optional($transaction['user'])['mobileNumber'] }} </p>
                                                     <td>
-                                                        <p><i class="fa fa-envelope mr-2"></i>{{ $transaction['user']['email'] }}  </p>
+                                                        <p><i class="fa fa-envelope mr-2"></i>{{ optional($transaction['user'])['email'] }}  </p>
                                                         <p>Masaya Points Balance: {{ $userPoints }}</p>
                                                     </td>
                                                 </tr>
@@ -70,7 +70,7 @@
                                                 </tr>
                                                 <tr>
                                                     <td>
-                                                        <p><i class="fa fa-building mr-2"></i> {{ $travelPackage['merchant']['merchantName'] }}</p>
+                                                        <p><i class="fa fa-building mr-2"></i> {{ optional($travelPackage['merchant'])['merchantName'] }}</p>
                                                         <p><i class="fa fa-bell mr-2"></i>{{ ucfirst($travelPackage['tourCategory']) }} {{ ucfirst($travelPackage['tourSubCategory']) }} - {{ strtoupper($travelPackage['touristCategory']) }}</p>
                                                         <p><i class="fa fa-camera-retro mr-2"></i>{{ $voucher['voucherName'] }} <small>See details <a target="_blank" href="/travelPackage/{{ $travelPackage['tourCategory'] }}/{{ $travelPackage['tourSubCategory'] }}/{{ $travelPackage['touristCategory'] }}/edit/{{Crypt::encryptString($travelPackage['id'])}}">here.</a></small></p>
                                                     <td>
@@ -81,7 +81,7 @@
                                             </table>
                                         </div>
                                     </div>
-                
+
                                     <h6 class="pt-4 text-primary">Payment Details</h6>
 
                                     <div class="mb-3">
@@ -136,7 +136,7 @@
                                                 @if ($status['id'] != $likes)  {{-- remove add to likes --}}
                                                     @if ($transaction['transactionStatusId'] == $paid || $transaction['transactionStatusId'] == $cancelled || $transaction['transactionStatusId'] == $cancelledByMasaya)
                                                         {{-- paid transactions can either be cancelled, cancelled by masyaa or used --}}
-                                                        @if($status['id'] == $cancelled || $status['id'] == $cancelledByMasaya || $status['id'] == $used || $status['id'] == $paid)  
+                                                        @if($status['id'] == $cancelled || $status['id'] == $cancelledByMasaya || $status['id'] == $used || $status['id'] == $paid)
                                                             <option value="{{ $status['id'] }}" @if ($status['id'] == $transaction['transactionStatusId']) {{ "selected" }} @endif>{{ $status['transactionStatus'] }}</option>
                                                         @endif
                                                     @elseif($transaction['transactionStatusId'] == $cart || $transaction['transactionStatusId'] == $unpaid)
@@ -163,12 +163,26 @@
                                     <h6 class="pt-4 text-primary">Guest Information</h6>
                                     <div class="mb-3">
                                         <label for="firstName" class="form-label guest-label required">First Name</label>
-                                        <input type="text" name="firstName" class="form-control guest-information" id="firstName" value="{{ $transaction['guest_information'] == null ? '' : $transaction['guest_information'][0]['firstName'] }}" required>
+                                        <input
+                                            type="text"
+                                            name="firstName"
+                                            class="form-control guest-information"
+                                            id="firstName"
+                                            value="{{ isset($transaction['guest_information'][0]['firstName']) ? $transaction['guest_information'][0]['firstName'] : '' }}"
+                                            required
+                                        >
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="lastName" class="form-label guest-label required">Last Name</label>
-                                        <input type="text" name="lastName" class="form-control guest-information" id="lastName" value=" {{  $transaction['guest_information'] == null ? '' : $transaction['guest_information'][0]['lastName'] }}" required>
+                                        <input
+                                            type="text"
+                                            name="lastName"
+                                            class="form-control guest-information"
+                                            id="lastName"
+                                            value="{{ isset($transaction['guest_information'][0]['lastName']) ? $transaction['guest_information'][0]['lastName'] : '' }}"
+                                            required
+                                        >
                                     </div>
 
                                     <div class="mb-3">
@@ -185,7 +199,7 @@
                                         <label for="specialRequest" class="form-label">Special Request</label>
                                         <textarea name="specialRequest" id="specialRequest" cols="30" rows="3" class="form-control">{{ $transaction['specialRequest'] }}</textarea>
                                     </div>
-                                    
+
                                     <h6 class="pt-4 text-primary">Transaction Details</h6>
                                     <div class="mb-3">
                                         <label for="quantity" class="form-label quantity-label required">Quantity</label>
@@ -253,9 +267,9 @@
 
     function changeStatus(){
         var status = $('#transactionStatusId').val();
-        
+
         $('.cancellation-div').attr('hidden', true)
-        
+
         if(transactionStatus == cart || transactionStatus == unpaid){
             if(status == cart || status == unpaid){
                 $('.transaction-details, .payment-details, .cancellation-details, .guest-information').attr('required', false)
@@ -274,7 +288,7 @@
         else if(transactionStatus == paid || transactionStatus == used || transactionStatus === earn){
             $('.transaction-details, .payment-details, .cancellation-details').attr('readonly', true)
             $('#currency, #paymentMethod').attr('disabled', true)
-            
+
             $('.cancellation-div').attr('hidden', true)
             $('.cancellation-details').attr('required', false)
             if(transactionStatus == paid){
@@ -308,7 +322,7 @@
                     $('.transaction-details, .payment-details, .guest-information').attr('required', true)
                     $('.transaction-details, .payment-details').attr('readonly', false)
                     $('.transaction-label, .payment-label').addClass('required')
-                    $('#currency, #paymentMethod').attr('disabled', false) 
+                    $('#currency, #paymentMethod').attr('disabled', false)
                     computeAmountToPay();
                 }
             }
@@ -344,7 +358,7 @@
     function changeMethod(){
         var status = $('#transactionStatusId').val();
         var method = $('#paymentMethod').val()
-        
+
         if(method == "Masaya Points"){
             $('#currency').val("MP")
         } else if(method == "Epic Points") {
@@ -363,7 +377,7 @@
     $('#currency').on('change', function(){
         var status = $('#transactionStatusId').val()
         var currency = $(this).val()
-        
+
         if(currency == "MP"){
             $('#paymentMethod').val("Masaya Points")
         } else if(currency == "EP") {
@@ -376,7 +390,7 @@
         if(status == paid && transactionStatus != paid) {
             computeAmountToPay()
         }
-        
+
         computeMasayaPoints()
     })
 
@@ -392,7 +406,7 @@
         var unitPrice = "<?php echo $transaction['unitPrice'] ?>"
         var masayaPoints = 0
         var amountToPay = 0;
-            
+
         $('.masayaOption').attr('hidden', userPoints < (masayaPoints * count))
 
         if(paymentMethod == 'Masaya Points'){

@@ -357,7 +357,7 @@
         <div class="container">
             <nav aria-label="breadcrumb" class="d-block mt-5">
                 <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}">{{ $hotel['hotelName'] }}</a></li>
+                    <li class="breadcrumb-item"><a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}">{{ $hotel['hotelName'] }}</a></li>
                     <li class="breadcrumb-item"><a href="/hotelRoomDetail/{{ Crypt::encryptString($room['id']) }}">{{ $room['room_type']['type'] }}</a></li>
                     <li class="breadcrumb-item"><a href="/checkOut/{{ Crypt::encryptString($transaction['id']) }}">{{ $masaya->translate('Checkout') }}</a></li>
                     <li class="breadcrumb-item active text-muted" aria-current="page"> {{ $masaya->translate('Payment') }}</li>

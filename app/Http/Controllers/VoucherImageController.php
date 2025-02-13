@@ -11,16 +11,19 @@ class VoucherImageController extends Controller
     public function storeVoucherImage(VoucherImageRequest $request)
     {
         try {
-            for ($i = 0; $i < count($request->input('imagePath')); $i++) {
-                $isPrimary = $request->input('primaryImageIndex') == $i ? 1 : 0;
-                $voucherImage = new VoucherImage([
-                    'voucherId' => $request->input('voucherId'),
-                    'imagePath' => $request->input('imagePath')[$i],
-                    'isPrimary' => $isPrimary,
-                ]);
+            if($request->has('imagePath')) {
+                for ($i = 0; $i < count($request->input('imagePath')); $i++) {
+                    $isPrimary = $request->input('primaryImageIndex') == $i ? 1 : 0;
+                    $voucherImage = new VoucherImage([
+                        'voucherId' => $request->input('voucherId'),
+                        'imagePath' => $request->input('imagePath')[$i],
+                        'isPrimary' => $isPrimary,
+                    ]);
 
-                $voucherImage->save();
+                    $voucherImage->save();
+                }
             }
+
 
             return response()->json(['message' => 'Voucher Image Created!'], 200);
         } catch (\Exception $e) {

@@ -172,6 +172,13 @@ class Hotel extends Model
         return $image ? $image->imagePath : null;
     }
 
+    public function getImageAttribute()
+    {
+        $image = $this->hotel_images()->first();
+        return $image ? \Storage::url($image->imagePath) : null;
+    }
+
+
     public function scopePropertyType($query, $propertyType)
     {
         return $query->when(count($propertyType) > 0, function ($query) use ($propertyType) {

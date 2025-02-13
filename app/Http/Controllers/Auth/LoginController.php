@@ -132,6 +132,7 @@ class LoginController extends Controller
 
     public function otp(Request $request, $id)
     {
+
         try {
             return view('auth.otp', ['id' => $id, 'email' => $request->email]);
 

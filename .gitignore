@@ -2,6 +2,7 @@
 /node_modules
 /public/build
 /public/hot
+/public/build-hotel
 /public/storage
 /storage/*.key
 /vendor
@@ -18,3 +19,5 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+.masaya_db_dump.sql
+masaya_db_dump.sql

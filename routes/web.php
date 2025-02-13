@@ -57,8 +57,10 @@ use App\Http\Controllers\Pages\VoucherInclusionController;
 // use App\Http\Controllers\Pages\VoucherController;
 use App\Http\Controllers\Pages\VoucherSalesController;
 use App\Http\Controllers\Pages\VoucherUserReviewController;
+use App\Http\Controllers\TransactionActionController;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\ListVisaController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -78,9 +80,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/visaDetail', function () {
     return view('customer.visa.index');
 });
-Route::get('/listVisa', function () {
-    return view('customer.visa.listVisa');
-});
+Route::get('/listVisa', [ListVisaController::class, 'index'])->name('visa.appointment');
+Route::post('/visa-appointment/step', [ListVisaController::class, 'processStep'])->name('visa.appointment.step');
+Route::post('/visa-appointment/upload', [ListVisaController::class, 'uploadDocuments'])->name('visa.appointment.upload');
 Route::get('/visaCheckout', function () {
     return view('customer.visa.checkout');
 });
@@ -1081,6 +1083,9 @@ Route::group(['middleware' => 'auth'], function () {
             'pageType' => 'withHeader',
         ]);
     });
+
+    Route::get('/transaction-action/{id}/confirm', [TransactionActionController::class, 'confirm'])->name('transaction-action.confirm');
+    Route::get('/transaction-action/{id}/cancel', [TransactionActionController::class, 'cancel'])->name('transaction-action.cancel');
 
     // Booking Detail
     Route::get('/diningBookingDetail', function () {

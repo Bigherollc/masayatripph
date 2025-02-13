@@ -723,21 +723,23 @@ class HotelController extends Controller
         try {
             $count = Hotel::where('isFeatured', 1)->get()->count();
             $hotel = Hotel::find($id);
-            if ($count < 5) {
-                $hotel->isFeatured = 1;
-                $hotel->save();
 
-                ActionHistory::create([
-                    'userId' => auth()->id(),
-                    'action' => 'Feature Hotel',
-                    'description' => 'Featured '.$hotel->hotelName.' in Hotels',
-                ]);
+            $hotel->isFeatured = 1;
+            $hotel->save();
 
-                return response()->json(['message' => 'The '.$hotel->hotelName.' has been added to Featured Hotels!'], 200);
-            } else {
+            ActionHistory::create([
+                'userId' => auth()->id(),
+                'action' => 'Feature Hotel',
+                'description' => 'Featured '.$hotel->hotelName.' in Hotels',
+            ]);
 
-                return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The '.$hotel->hotelName.' was not added to featured hotels.']]], 200);
-            }
+            return response()->json(['message' => 'The '.$hotel->hotelName.' has been added to Featured Hotels!'], 200);
+//            if ($count < 5) {
+//
+//            } else {
+//
+//                return response()->json(['message' => 'Error', 'errors' => ['featuredHotel' => ['You have reached the maximum number of featured hotels. The '.$hotel->hotelName.' was not added to featured hotels.']]], 200);
+//            }
 
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

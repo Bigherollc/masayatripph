@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Membership\Models\MembershipPlan;
+use Modules\MasayaPoints\Models\MasayaPoints;
+use Modules\Membership\Models\MembershipUser;
 
 class User extends Authenticatable
 {
@@ -29,6 +32,7 @@ class User extends Authenticatable
         'phoneCode',
         'subscribe',
         'title',
+        'membership_number',
     ];
 
     /**
@@ -49,6 +53,9 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+
+
 
     public function sendPasswordResetNotification($token)
     {
@@ -91,6 +98,27 @@ class User extends Authenticatable
     public function customer()
     {
         return $this->hasMany(Customer::class, 'userId', 'id');
+    }
+
+    public function profile()
+    {
+        return $this->hasOne(Customer::class, 'userId', 'id');
+    }
+    public function plan()
+    {
+        return $this->hasOneThrough(
+            MembershipPlan::class, // The final model you want to access
+            MembershipUser::class, // The intermediate model
+            'user_id',             // Foreign key on MembershipUser table (to User)
+            'id',                  // Local key on MembershipPlan table
+            'id',                  // Local key on User table
+            'plan_id'              // Foreign key on MembershipUser table (to MembershipPlan)
+        );
+    }
+
+    public function membershipPlan()
+    {
+        return $this->hasOne(MembershipUser::class,'user_id') ;   // Foreign key on MembershipUser table (to MembershipPlan)
     }
 
     public function roomActionHistory()
@@ -160,6 +188,25 @@ class User extends Authenticatable
 
     public function masayaPoints()
     {
-        return $this->hasMany(MemberMasayaPoint::class, 'userId', 'id');
+        return $this->hasOne(MasayaPoints::class, 'user_id', 'id');
+    }
+
+    public function getAvailableMasayaPointsAttribute()
+    {
+        if ($this->masayaPoints) {
+            return $this->masayaPoints->available_points;
+        }
+        return 0;
+    }
+
+    public function membership_plan()
+    {
+        return $this->belongsToMany(MembershipPlan::class, 'membership_users', 'user_id', 'plan_id')
+            ->with(['privileges'])
+            ->latest('membership_users.created_at');
+    }
+    public function latestMembershipPlan()
+    {
+        return $this->membership_plan()->latest()->first();
     }
 }

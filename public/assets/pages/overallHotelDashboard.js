@@ -1,112 +1,111 @@
-
 var salesOptions = {
-chart: {
-    height: 340,
-    type: 'bar',
-    toolbar: {
-        show: false
-    }
-},
-plotOptions: {
-    bar: {
-        horizontal: false,
-        endingShape: 'rounded',
-        columnWidth: '25%',
+    chart: {
+        height: 340,
+        type: 'bar',
+        toolbar: {
+            show: false
+        }
     },
-},
-dataLabels: {
-    enabled: false
-},
-stroke: {
-    show: true,
-    width: 2,
-    colors: ['transparent']
-},
-colors: ['#345cfd', '#1ccab8', '#f614cd'],
-series: [
-    {
-    name: 'Credit/Debit',
-    data: monthlySales
-}, {
-    name: 'Epic Points',
-    data: monthlyEpicSales
-}, {
-    name: 'Masaya Points',
-    data: monthlyMasayaSales
-},],
-xaxis: {
-    categories: months,
-    axisBorder: {
-        show: true,
-        color: '#bec7e0',
-    },  
-    axisTicks: {
-        show: true,
-        color: '#bec7e0',
-    },    
-},
-legend: {
-    offsetY: 6,
-},
-yaxis: {
-    title: {
-        text: 'Revenue',
+    plotOptions: {
+        bar: {
+            horizontal: false,
+            endingShape: 'rounded',
+            columnWidth: '25%',
+        },
     },
-},
-fill: {
-    opacity: 1
+    dataLabels: {
+        enabled: false
+    },
+    stroke: {
+        show: true,
+        width: 2,
+        colors: ['transparent']
+    },
+    colors: ['#345cfd', '#1ccab8', '#f614cd'],
+    series: [
+        {
+            name: 'Credit/Debit',
+            data: monthlySales
+        }, {
+            name: 'Epic Points',
+            data: monthlyEpicSales
+        }, {
+            name: 'Masaya Points',
+            data: monthlyMasayaSales
+        },],
+    xaxis: {
+        categories: months,
+        axisBorder: {
+            show: true,
+            color: '#bec7e0',
+        },
+        axisTicks: {
+            show: true,
+            color: '#bec7e0',
+        },
+    },
+    legend: {
+        offsetY: 6,
+    },
+    yaxis: {
+        title: {
+            text: 'Revenue',
+        },
+    },
+    fill: {
+        opacity: 1
 
-},
+    },
 // legend: {
 //     floating: true
 // },
-grid: {
-    row: {
-        colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
-        opacity: 0.2,           
+    grid: {
+        row: {
+            colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
+            opacity: 0.2,
+        },
+        strokeDashArray: 4,
     },
-    strokeDashArray: 4,
-},
-tooltip: {
-    y: {
-        formatter: function (val) {
-            return "₱" + val.toLocaleString() + ""
+    tooltip: {
+        y: {
+            formatter: function (val) {
+                return "₱" + val.toLocaleString() + ""
+            }
         }
     }
 }
-}
 
 var salesChart = new ApexCharts(
-document.querySelector("#sales_overview"),
-salesOptions
+    document.querySelector("#sales_overview"),
+    salesOptions
 );
 
 salesChart.render();
-  
+
 
 //   Hotel Overview
 var hotelOptions = {
     chart: {
         height: 270,
         type: 'donut',
-    }, 
+    },
     plotOptions: {
-      pie: {
-        donut: {
-          size: '85%'
+        pie: {
+            donut: {
+                size: '85%'
+            }
         }
-      }
     },
     dataLabels: {
-      enabled: false,
+        enabled: false,
     },
 
     stroke: {
-      show: true,
-      width: 5,
-      colors: ['transparent']
+        show: true,
+        width: 5,
+        colors: ['transparent']
     },
-   
+
     series: [active, inactive],
     legend: {
         show: true,
@@ -118,17 +117,17 @@ var hotelOptions = {
         offsetX: 0,
         offsetY: 5
     },
-    labels: [ "Active", "Inactive"],
+    labels: ["Active", "Inactive"],
     colors: ["#FCDC94", "#C8CFA0"],
-   
+
     responsive: [{
         breakpoint: 600,
         options: {
-          plotOptions: {
-              donut: {
-                customScale: 0.2
-              }
-            },        
+            plotOptions: {
+                donut: {
+                    customScale: 0.2
+                }
+            },
             chart: {
                 height: 240
             },
@@ -137,47 +136,47 @@ var hotelOptions = {
             },
         }
     }],
-  
+
     tooltip: {
-      y: {
-          formatter: function (val) {
-              return   val + " %"
-          }
-      }
+        y: {
+            formatter: function (val) {
+                return val + " %"
+            }
+        }
     }
-    
-  }
-  
-  var hotelChart = new ApexCharts(
+
+}
+
+var hotelChart = new ApexCharts(
     document.querySelector("#hotel_overview"),
     hotelOptions
-  );
-  
-  hotelChart.render();
+);
+
+hotelChart.render();
 
 // Hotel Expiration Overview
 var hotelExpirationOptions = {
     chart: {
         height: 270,
         type: 'donut',
-    }, 
+    },
     plotOptions: {
-      pie: {
-        donut: {
-          size: '85%'
+        pie: {
+            donut: {
+                size: '85%'
+            }
         }
-      }
     },
     dataLabels: {
-      enabled: false,
+        enabled: false,
     },
 
     stroke: {
-      show: true,
-      width: 5,
-      colors: ['transparent']
+        show: true,
+        width: 5,
+        colors: ['transparent']
     },
-   
+
     series: [expiring, expired],
     legend: {
         show: true,
@@ -189,17 +188,17 @@ var hotelExpirationOptions = {
         offsetX: 0,
         offsetY: 5
     },
-    labels: [ "Expiring This Month", "Expired"],
+    labels: ["Expiring This Month", "Expired"],
     colors: ["#78ABA8", "#EF9C66"],
-   
+
     responsive: [{
         breakpoint: 600,
         options: {
-          plotOptions: {
-              donut: {
-                customScale: 0.2
-              }
-            },        
+            plotOptions: {
+                donut: {
+                    customScale: 0.2
+                }
+            },
             chart: {
                 height: 240
             },
@@ -208,23 +207,23 @@ var hotelExpirationOptions = {
             },
         }
     }],
-  
+
     tooltip: {
-      y: {
-          formatter: function (val) {
-              return   val + " %"
-          }
-      }
+        y: {
+            formatter: function (val) {
+                return val + " %"
+            }
+        }
     }
-    
-  }
-  
-  var hotelExpirationChart = new ApexCharts(
+
+}
+
+var hotelExpirationChart = new ApexCharts(
     document.querySelector("#hotel_expiring_overview"),
     hotelExpirationOptions
-  );
-  
-  hotelExpirationChart.render();
+);
+
+hotelExpirationChart.render();
 
 //   Hotel Sales
 var hotelSalesOptions = {
@@ -253,19 +252,19 @@ var hotelSalesOptions = {
     colors: ["#1ccab8"],
     series: [
         {
-        name: 'Sold Rooms',
-        data: hotelSales
-    },],
+            name: 'Sold Rooms',
+            data: hotelSales
+        },],
     xaxis: {
         categories: hotels,
         axisBorder: {
             show: true,
             color: '#bec7e0',
-        },  
+        },
         axisTicks: {
             show: true,
             color: '#bec7e0',
-        },    
+        },
     },
     legend: {
         offsetY: 6,
@@ -277,7 +276,7 @@ var hotelSalesOptions = {
     },
     fill: {
         opacity: 1
-    
+
     },
     // legend: {
     //     floating: true
@@ -285,7 +284,7 @@ var hotelSalesOptions = {
     grid: {
         row: {
             colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
-            opacity: 0.2,           
+            opacity: 0.2,
         },
         strokeDashArray: 4,
     },
@@ -323,25 +322,25 @@ var dailyRevenueOptions = {
     colors: ["#345cfd", "#1ccab8", '#f614cd'],
     series: [
         {
-        name: 'Cash / Debit',
-        data: dailySales
-    }, {
-        name: 'Epic Points',
-        data: dailyEpicSales
-    }, {
-        name: 'Masaya Points',
-        data: dailyMasayaSales
-    }],
+            name: 'Cash / Debit',
+            data: dailySales
+        }, {
+            name: 'Epic Points',
+            data: dailyEpicSales
+        }, {
+            name: 'Masaya Points',
+            data: dailyMasayaSales
+        }],
     xaxis: {
         categories: days,
         axisBorder: {
             show: true,
             color: '#bec7e0',
-        },  
+        },
         axisTicks: {
             show: true,
             color: '#bec7e0',
-        },    
+        },
     },
     legend: {
         offsetY: 6,
@@ -353,7 +352,7 @@ var dailyRevenueOptions = {
     },
     fill: {
         opacity: 1
-    
+
     },
     // legend: {
     //     floating: true
@@ -361,7 +360,7 @@ var dailyRevenueOptions = {
     grid: {
         row: {
             colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
-            opacity: 0.2,           
+            opacity: 0.2,
         },
         strokeDashArray: 4,
     },
@@ -376,8 +375,8 @@ var dailyRevenueOptions = {
 var revenueChart = new ApexCharts(
     document.querySelector("#daily_revenue"),
     dailyRevenueOptions
-    );
-    revenueChart.render();
+);
+revenueChart.render();
 
 // Daily Bookings
 var dailyBookingsOptions = {
@@ -406,19 +405,19 @@ var dailyBookingsOptions = {
     colors: ["#345cfd"],
     series: [
         {
-        name: 'Successful Bookings',
-        data: dailyBookingsReport
-    } ],
+            name: 'Successful Bookings',
+            data: dailyBookingsReport
+        }],
     xaxis: {
         categories: days,
         axisBorder: {
             show: true,
             color: '#bec7e0',
-        },  
+        },
         axisTicks: {
             show: true,
             color: '#bec7e0',
-        },    
+        },
     },
     legend: {
         offsetY: 6,
@@ -430,7 +429,7 @@ var dailyBookingsOptions = {
     },
     fill: {
         opacity: 1
-    
+
     },
     // legend: {
     //     floating: true
@@ -438,7 +437,7 @@ var dailyBookingsOptions = {
     grid: {
         row: {
             colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
-            opacity: 0.2,           
+            opacity: 0.2,
         },
         strokeDashArray: 4,
     },
@@ -453,8 +452,8 @@ var dailyBookingsOptions = {
 var bookingsChart = new ApexCharts(
     document.querySelector("#daily_bookings"),
     dailyBookingsOptions
-    );
-    bookingsChart.render();
+);
+bookingsChart.render();
 
 // Daily Room Count
 var dailyCountOptions = {
@@ -483,19 +482,19 @@ var dailyCountOptions = {
     colors: ["#345cfd"],
     series: [
         {
-        name: 'No. of Rooms Booked for this day',
-        data: dailyRoomCountReport
-    } ],
+            name: 'No. of Rooms Booked for this day',
+            data: dailyRoomCountReport
+        }],
     xaxis: {
         categories: days,
         axisBorder: {
             show: true,
             color: '#bec7e0',
-        },  
+        },
         axisTicks: {
             show: true,
             color: '#bec7e0',
-        },    
+        },
     },
     legend: {
         offsetY: 6,
@@ -507,7 +506,7 @@ var dailyCountOptions = {
     },
     fill: {
         opacity: 1
-    
+
     },
     // legend: {
     //     floating: true
@@ -515,7 +514,7 @@ var dailyCountOptions = {
     grid: {
         row: {
             colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
-            opacity: 0.2,           
+            opacity: 0.2,
         },
         strokeDashArray: 4,
     },
@@ -530,8 +529,8 @@ var dailyCountOptions = {
 var countChart = new ApexCharts(
     document.querySelector("#daily_count"),
     dailyCountOptions
-    );
-    countChart.render();
+);
+countChart.render();
 
 // Daily Bookings Room Count
 var dailyBookingsRoomCountOptions = {
@@ -560,19 +559,19 @@ var dailyBookingsRoomCountOptions = {
     colors: ["#345cfd"],
     series: [
         {
-        name: 'No. of Rooms Booked on this day',
-        data: dailyRoomCountBookings
-    } ],
+            name: 'No. of Rooms Booked on this day',
+            data: dailyRoomCountBookings
+        }],
     xaxis: {
         categories: days,
         axisBorder: {
             show: true,
             color: '#bec7e0',
-        },  
+        },
         axisTicks: {
             show: true,
             color: '#bec7e0',
-        },    
+        },
     },
     legend: {
         offsetY: 6,
@@ -584,7 +583,7 @@ var dailyBookingsRoomCountOptions = {
     },
     fill: {
         opacity: 1
-    
+
     },
     // legend: {
     //     floating: true
@@ -592,7 +591,7 @@ var dailyBookingsRoomCountOptions = {
     grid: {
         row: {
             colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
-            opacity: 0.2,           
+            opacity: 0.2,
         },
         strokeDashArray: 4,
     },
@@ -607,5 +606,5 @@ var dailyBookingsRoomCountOptions = {
 var bookingsRoomCountChart = new ApexCharts(
     document.querySelector("#daily_bookingRoomCount"),
     dailyBookingsRoomCountOptions
-    );
-    bookingsRoomCountChart.render();
+);
+bookingsRoomCountChart.render();

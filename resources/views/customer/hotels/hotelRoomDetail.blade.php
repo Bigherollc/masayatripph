@@ -242,7 +242,7 @@
         <div class="container">
             <nav aria-label="breadcrumb" class="d-block mt-3 mb-2">
                 <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="/hotelPage/{{ Crypt::encryptString($room[0]['hotelId']) }}">{{ $room[0]['room_type']['hotel']['hotelName'] }}</a>
+                    <li class="breadcrumb-item"><a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($room[0]['hotelId']) }}">{{ $room[0]['room_type']['hotel']['hotelName'] }}</a>
                     </li>
                     <li class="breadcrumb-item active text-muted" aria-current="page">{{ $room[0]['room_type']['type'] }}</li>
                 </ul>

@@ -33,62 +33,62 @@
                 <div class="col-md-3 col-lg-3">
                     <div class="card report-card">
                         <div class="card-body">
-                            <div class="row d-flex justify-content-center">    
+                            <div class="row d-flex justify-content-center">
                                 <div class="col-12 text-center">
                                     <p class="text-dark font-weight-semibold font-16">Total Revenue</p>
                                     <h3 class="my-3 text-primary">₱ {{ number_format($response['totalRevenue']) }}</h3>
                                     <small>Total sales paid with credit/debit card.</small>
-                                </div>       
+                                </div>
                             </div>
-                        </div><!--end card-body--> 
-                    </div><!--end card--> 
-                </div> <!--end col--> 
+                        </div><!--end card-body-->
+                    </div><!--end card-->
+                </div> <!--end col-->
                 <div class="col-md-3 col-lg-3">
                     <div class="card report-card">
                         <div class="card-body">
-                            <div class="row d-flex justify-content-center">    
+                            <div class="row d-flex justify-content-center">
                                 <div class="col-12 text-center">
                                     <p class="text-dark font-weight-semibold font-16">No. of Expected Guest Today</p>
                                     <h3 class="my-3 text-primary">{{ number_format($response['dailyGuest']) }}</h3>
                                     <small>Number of expected guest checking-in today.</small>
-                                </div>       
+                                </div>
                             </div>
-                        </div><!--end card-body--> 
-                    </div><!--end card--> 
-                </div> <!--end col--> 
+                        </div><!--end card-body-->
+                    </div><!--end card-->
+                </div> <!--end col-->
                 <div class="col-md-3 col-lg-3">
                     <div class="card report-card">
                         <div class="card-body">
-                            <div class="row d-flex justify-content-center">    
+                            <div class="row d-flex justify-content-center">
                                 <div class="col-12 text-center">
                                     <p class="text-dark font-weight-semibold font-16">Total Bookings</p>
                                     <h3 class="my-3 text-primary">{{ number_format($response['totalBookings']) }}</h3>
                                     <small>Total number of bookings made.</small>
-                                </div>       
+                                </div>
                             </div>
-                        </div><!--end card-body--> 
-                    </div><!--end card--> 
-                </div> <!--end col--> 
+                        </div><!--end card-body-->
+                    </div><!--end card-->
+                </div> <!--end col-->
                 <div class="col-md-3 col-lg-3">
                     <div class="card report-card">
                         <div class="card-body">
-                            <div class="row d-flex justify-content-center">    
+                            <div class="row d-flex justify-content-center">
                                 <div class="col-12 text-center">
                                     <p class="text-dark font-weight-semibold font-16">Total Room/Night</p>
                                     <h3 class="my-3 text-primary">{{ number_format($response['totalRoomCount']) }}</h3>
                                     <small>Total number of rooms / nights booked.</small>
-                                </div>       
+                                </div>
                             </div>
-                        </div><!--end card-body--> 
-                    </div><!--end card--> 
-                </div> <!--end col--> 
-            </div><!--end row--> 
+                        </div><!--end card-body-->
+                    </div><!--end card-->
+                </div> <!--end col-->
+            </div><!--end row-->
 
             <div class="row justify-content-center">
                 <div class="col-md-4 col-lg-4">
                     <div class="card report-card">
                         <div class="card-body">
-                            <div class="row d-flex justify-content-center">    
+                            <div class="row d-flex justify-content-center">
                                 <div class="col-12">
                                     <p class="text-dark font-weight-semibold font-16">{{ date('M d, Y') }}</p>
                                     <table class="table font-14">
@@ -113,15 +113,15 @@
                                             <td class="text-primary">{{ number_format($response['dailyRoomCount']) }}</td>
                                         </tr>
                                     </table>
-                                </div>       
+                                </div>
                             </div>
-                        </div><!--end card-body--> 
-                    </div><!--end card--> 
+                        </div><!--end card-body-->
+                    </div><!--end card-->
                 </div> <!--end col-->
                 <div class="col-md-4 col-lg-4">
                     <div class="card report-card">
                         <div class="card-body">
-                            <div class="row d-flex justify-content-center">    
+                            <div class="row d-flex justify-content-center">
                                 <div class="col-12">
                                     <p class="text-dark font-weight-semibold font-16">{{ date('F') }}</p>
                                     <table class="table font-14">
@@ -146,15 +146,15 @@
                                             <td class="text-primary">{{ number_format($response['monthlyRoomCount']) }}</td>
                                         </tr>
                                     </table>
-                                </div>       
+                                </div>
                             </div>
-                        </div><!--end card-body--> 
-                    </div><!--end card--> 
+                        </div><!--end card-body-->
+                    </div><!--end card-->
                 </div> <!--end col-->
                 <div class="col-md-4 col-lg-4">
                     <div class="card report-card">
                         <div class="card-body">
-                            <div class="row d-flex justify-content-center">    
+                            <div class="row d-flex justify-content-center">
                                 <div class="col-12">
                                     <p class="text-dark font-weight-semibold font-16">{{ date('Y') }}</p>
                                     <table class="table font-14">
@@ -179,61 +179,61 @@
                                             <td class="text-primary">{{ number_format($response['annualRoomCount']) }}</td>
                                         </tr>
                                     </table>
-                                </div>           
+                                </div>
                             </div>
-                        </div><!--end card-body--> 
-                    </div><!--end card--> 
+                        </div><!--end card-body-->
+                    </div><!--end card-->
                 </div> <!--end col-->
             </div>
 
             <div class="row justify-content-center">
-                <div class="col-lg-12">                                                        
+                <div class="col-lg-12">
                     <div class="card">
                         <div class="card-body">
                             <form action="/dashboard/hotels/{{$id}}" method="get" id="filterForm">
                                 <label for="filter">Filter By</label>
                                 <input type="text" name="dates" id="dates" class="form-control dates rates-filter" value="{{ $dateRange }}">
-                            </form>   
+                            </form>
                             <h4 class="header-title mt-0">Daily Revenue</h4>
-                            <small>Shows the daily revenue which divided into 3 payment methods: Credit/Debit, Epic Points and Masaya Points.</small>              
+                            <small>Shows the daily revenue which divided into 3 payment methods: Credit/Debit, Epic Points and Masaya Points.</small>
                             <div class="mb-4">
                                 <div id="daily_revenue" class="apex-charts"></div>
-                            </div> 
+                            </div>
 
                             <h4 class="header-title mt-0">Daily Bookings</h4>
                             <small>Shows a report of bookings made for a specific day.</small>
                             <div class="mb-4">
                                 <div id="daily_bookings" class="apex-charts"></div>
-                            </div>  
+                            </div>
 
                             <h4 class="header-title mt-0">No. of Rooms Booked on this day</h4>
-                            <small>Shows the number of rooms that are booked on this day, whether it is a same day booking or future booking.</small> 
+                            <small>Shows the number of rooms that are booked on this day, whether it is a same day booking or future booking.</small>
                             <div class="mb-4">
                                 <div id="daily_bookingRoomCount" class="apex-charts"></div>
                             </div>
 
                             <h4 class="header-title mt-0">No. of Rooms Booked for this day</h4>
-                            <small>Shows the number of rooms that are booked for a particular day.</small> 
+                            <small>Shows the number of rooms that are booked for a particular day.</small>
                             <div class="mb-4">
                                 <div id="daily_count" class="apex-charts"></div>
                             </div>
-                        </div><!--end card-body-->                          
-                    </div><!--end card-->                            
+                        </div><!--end card-body-->
+                    </div><!--end card-->
                 </div><!--end col-->
             </div>
 
-            
+
             <div class="row justify-content-center">
-                <div class="col-lg-12">                                                        
+                <div class="col-lg-12">
                     <div class="card">
                         <div class="card-body">
                         <a href="/transaction/room" class="float-right text-info">View All</a>
-                            <h4 class="header-title mt-0">Sales Overview</h4>  
-                            <small>Show monthly sales overview.</small>                                        
+                            <h4 class="header-title mt-0">Sales Overview</h4>
+                            <small>Show monthly sales overview.</small>
                             <div class="">
                                 <div id="sales_overview" class="apex-charts"></div>
-                            </div>  
-                        </div><!--end card-body--> 
+                            </div>
+                        </div><!--end card-body-->
                         <div class="card-body bg-light-alt chart-report-card">
                             <div class="row d-flex justify-content-between">
                                 <div class="col-lg-4">
@@ -241,12 +241,12 @@
                                 <div class="col-lg-4">
                                     <div class="media">
                                         <div class="report-main-icon bg-card mr-2">
-                                            <i data-feather="layers" class="align-self-center icon-dual-2"></i>  
-                                        </div>                                                                 
+                                            <i data-feather="layers" class="align-self-center icon-dual-2"></i>
+                                        </div>
                                         <div class="media-body align-self-center text-truncate">
                                             <h4 class="mt-0 mb-0 font-weight-semibold text-dark font-24">
                                                 <span class="text-success  font-12 font-weight-normal"><i class="mdi mdi-arrow-up mr-1"></i></span>
-                                            </h4> 
+                                            </h4>
                                             <p class="text-dark font-weight-semibold mb-0 font-14">Sales</p>
                                         </div><!--end media-body-->
                                     </div><!--end media-->
@@ -254,8 +254,8 @@
                                 <div class="col-lg-4">
                                 </div><!--end col-->
                             </div><!--end row-->
-                        </div> <!--end card-body-->                              
-                    </div><!--end card-->                            
+                        </div> <!--end card-body-->
+                    </div><!--end card-->
                 </div><!--end col-->
             </div>
         </div><!-- container -->
@@ -269,7 +269,7 @@
 
 <script>
     var months = <?php echo json_encode($response['months']); ?>;
-    var monthlySales = <?php echo json_encode($response['monthlySales']); ?>; 
+    var monthlySales = <?php echo json_encode($response['monthlySales']); ?>;
     var dailySales = <?php echo json_encode($response['dailySales']); ?>;
     var dailyEpicSales = <?php echo json_encode($response['dailyEpicSales']); ?>;
     var dailyMasayaSales = <?php echo json_encode($response['dailyMasayaSales']); ?>;
@@ -283,7 +283,7 @@
 @section('customPageJS')
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-<script src="{{ URL::asset('assets/pages/hotelAdminDashboard.js') }}"></script>   
+<script src="{{ URL::asset('assets/pages/hotelAdminDashboard.js') }}"></script>
 
 <script>
     const date = new Date();

@@ -202,23 +202,24 @@ class DashboardController extends Controller
 
     public function hotelDashboard(Request $request)
     {
-        try {
-            if (Auth::check() && Auth::user()->isCustomer()) {
-                return view('error.accessDenied', [
-                    'pageType' => 'withHeader',
-                ]);
-            }
-            //            $client = new \GuzzleHttp\Client();
-            //            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if (empty($request->input('dates'))) {
-                $startDate = date('m/d/Y', strtotime('-7 days today'));
-                $endDate = date('m/d/Y', strtotime('-1 day today'));
-            } else {
-                $filter = explode(' - ', $request->input('dates'));
-                $startDate = $filter[0];
-                $endDate = $filter[1];
-            }
+        try {
+//            if (Auth::check() && Auth::user()->isCustomer()) {
+//                return view('error.accessDenied', [
+//                    'pageType' => 'withHeader',
+//                ]);
+//            }
+//            //            $client = new \GuzzleHttp\Client();
+//            //            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+//
+//            if (empty($request->input('dates'))) {
+//                $startDate = date('m/d/Y', strtotime('-7 days today'));
+//                $endDate = date('m/d/Y', strtotime('-1 day today'));
+//            } else {
+//                $filter = explode(' - ', $request->input('dates'));
+//                $startDate = $filter[0];
+//                $endDate = $filter[1];
+//            }
 
             //            $response = $client->request('GET', config('app.url').'/dashboard/hotels',[
             //                'headers' => [
@@ -231,15 +232,21 @@ class DashboardController extends Controller
             //                ]
             //            ]);
             //            $response = json_decode($response->getBody()->getContents(),true);
-            $request->merge([
-                'startDate' => date('Y-m-d', strtotime($startDate)),
-                'endDate' => date('Y-m-d', strtotime($endDate)),
-            ]);
-            $response = (new \App\Http\Controllers\DashboardController)->getHotelRoomData($request);
+//            $request->merge([
+//                'startDate' => date('Y-m-d', strtotime($startDate)),
+//                'endDate' => date('Y-m-d', strtotime($endDate)),
+//            ]);
+//
+//            $response = (new \App\Http\Controllers\DashboardController)->getHotelRoomData($request);
+//
+//
+//            return view('dashboard.hotel', [
+//                'response' => $response,
+//                'dateRange' => $startDate.' - '.$endDate,
+//                'pageType' => 'withHeader',
+//            ]);
 
             return view('dashboard.hotel', [
-                'response' => $response,
-                'dateRange' => $startDate.' - '.$endDate,
                 'pageType' => 'withHeader',
             ]);
 

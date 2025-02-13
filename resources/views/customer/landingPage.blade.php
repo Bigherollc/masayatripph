@@ -381,7 +381,18 @@
             border-bottom: none !important;
 
         }
+
+
+        /* Hide on mobile view */
+        @media screen and (max-width: 768px) {
+            .hero-video {
+                display: none;
+            }
+        }
     </style>
+
+    @vite('resources/assets/sass/app.scss', 'build-hotel')
+
 @endsection
 @section('content')
     {{-- <x-language-prompt /> --}}
@@ -399,7 +410,7 @@
                             @foreach ($banners as $banner)
                                 <div class="carousel-item " data-bs-interval="5000">
                                     <div class="hero-carousel"
-                                        style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
+                                         style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
                                     </div>
                                 </div>
                             @endforeach
@@ -423,40 +434,8 @@
         </div>
 
         <div class="container search-container w-100 ">
-            <div class="bg-white p-4 shadow rounded">
-                <form action="/listHotel" method="GET" id="searchForm">
-                    <div class="row g-3 customSearch">
-                        <div class="col-lg-3">
-                            <div class="position-relative">
-                                <label for="destination">{{ $masaya->translate('Destination') }}</label>
-                                <input type="text" name="destination" id="destination" class="customInput form-control" autocomplete="off"
-                                    placeholder="{{ $masaya->translate('Where are you going?') }}">
-
-                                <div id="hotel-list" class="position-absolute w-100 rounded bg-white shadow border d-none animate__animated">
-                                    @foreach ($masaya->hotels() as $hotel)
-                                        <div class="border-bottom py-1 list-item"
-                                            data-search="{{ strtolower($hotel['hotelName']) }} {{ strtolower($hotel['address']) }} {{ strtolower($hotel['city']) }} {{ strtolower($hotel['country']) }}"
-                                            data-hotel="{{ $hotel['hotelName'] }}">
-                                            <div class="text-dark one-truncated px-3">{{ $hotel['hotelName'] }}</div>
-                                            <p class="custom-font-h7 one-truncated px-3">{{ $hotel['address'] }} {{ $hotel['city'] }},
-                                                {{ $hotel['country'] }}</p>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-lg-6">
-                            <label for="date">{{ $masaya->translate('Check In - Out') }}</label>
-                            <input type="text" name="dates" class="customInput" id="date" placeholder="{{ $masaya->translate('Select date range') }}" required>
-                        </div>
-                        <div class="col-lg-3">
-                            <div class="d-flex align-items-end h-100">
-                                <button type="submit" class="nir-btn w-100" style="height: 56.1px;" onclick="search()"><i class="fa fa-search mr-2"></i>
-                                    {{ $masaya->translate('Search Now') }}</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
+            <div class="bg-white p-4 shadow rounded" id="app-hotels">
+                <search/>
             </div>
         </div>
     </div>
@@ -487,7 +466,7 @@
                         @foreach ($featuredHotels as $featuredHotel)
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    <a href="/hotelPage/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ $featuredHotel['hotelName'] }} Image">
+                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ $featuredHotel['hotelName'] }} Image">
                                         <div class="trend-image position-relative">
                                             @if($featuredHotel->image_thumbnail())
                                                 <div class="card-bg-img" style="background-image: url('{{ Storage::url($featuredHotel->image_thumbnail()) }}')">
@@ -501,7 +480,7 @@
 
                                         <small class="theme "> {{ $featuredHotel['city'] }}, {{ $featuredHotel['country'] }}</small>
                                         <div class="d-flex">
-                                            <a href="/hotelPage/{{ Crypt::encryptString($featuredHotel['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                            <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
                                                 {{ $featuredHotel['hotelName'] }}
                                             </a>
                                         </div>
@@ -600,7 +579,7 @@
     <section class="">
         <div class="container">
             <a href="{{ Auth::check() ? '/masayaPoints#epicPoints' : '#' }}" @unless (Auth::check()) data-bs-toggle="modal" data-bs-target="#loginModal" @endunless
-                class=" d-flex justify-content-center">
+            class=" d-flex justify-content-center">
                 <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner" class="reward-banner">
             </a>
         </div>
@@ -624,9 +603,19 @@
     {{-- include login --}}
 @endsection
 
+@section('jsPlugin')
+    <script src="{{ asset('customer/js/plugin.js') }}">
+
+    </script>
+@endsection
+
 @section('customPageJS')
     {{-- Search Destination --}}
     @include('customer.components.searchScript')
+
+    @vite('resources/assets/js/app.js', 'build-hotel')
+
+
 
     {{-- Date Range --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">

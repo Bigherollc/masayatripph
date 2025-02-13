@@ -5,14 +5,14 @@
 @section('customPageCSS')
 
     <!-- DataTables -->
-    <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
+    <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css"/>
     {{-- <!-- <link href={{asset('plugins/datatables/buttons.dataTables.min.css')}} rel="stylesheet" type="text/css" /> --> --}}
-    <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
-    <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+    <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css"/>
+    <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css"/>
 
     {{-- Selectize Email Tags Plugin --}}
-    <link href={{ asset('plugins/selectize/css/selectize.default.css') }} rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link href={{ asset('plugins/selectize/css/selectize.default.css') }} rel="stylesheet" type="text/css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
 
 
     <style>
@@ -44,13 +44,33 @@
         .short-select {
             width: 200px;
         }
+        .disabled-link {
+            pointer-events: none !important;
+            cursor: default !important;
+            opacity: .5;
+        }
     </style>
 
 @endsection
-
+@php
+    $status= [
+     'Confirmed' => 'success',
+     'Cancelled' => 'danger',
+     'Added to Cart' => 'warning',
+     'Paid' => 'success',
+     'Forfeited' => 'danger',
+     'Forfeited' => 'secondary',
+     'Used' => 'dark',
+     'Checkout / Unpaid' => 'warning',
+     'Added to Cart / Unpaid' => 'light',
+     'Masaya Point Earned' => 'light',
+     'Cancelled By Masaya Team' => 'danger',
+    ]
+@endphp
 @section('content')
     {{-- @include('transaction.room.create') --}}
     <div class="page-wrapper">
+
         <!-- Page Content-->
         <div class="page-content-tab">
             <div class="container-fluid">
@@ -60,7 +80,8 @@
                         <div class="page-title-box">
                             <div class="float-right">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item active"><a href="javascript:void(0);">Transactions</a></li>
+                                    <li class="breadcrumb-item active"><a href="javascript:void(0);">Transactions</a>
+                                    </li>
                                 </ol>
                             </div>
                             <h4 class="page-title">Transactions</h4>
@@ -78,37 +99,68 @@
                             <div class="card-body">
                                 <form method="GET" action="/transaction/room">
                                     <div class="row">
-                                        <div class="col-4">
+                                        <div class="col-3">
                                             <div class="form-group">
                                                 <label for="filterBy">Filter By</label>
                                                 <select name="filterBy" id="filterBy" class="form-control">
                                                     <option value="" hidden>Select Filter</option>
-                                                    <option value="all" @if (Request::get('filterBy') == 'all') {{ 'selected' }} @endif>All</option>
-                                                    <option value="bookingDate" @if (Request::get('filterBy') == 'bookingDate') {{ 'selected' }} @endif>Booking Date</option>
-                                                    <option value="stayDate" @if (Request::get('filterBy') == 'stayDate') {{ 'selected' }} @endif>Stay Date</option>
+                                                    <option value="all" @if (Request::get('filterBy') == 'all')
+                                                        {{ 'selected' }}
+                                                        @endif>All
+                                                    </option>
+                                                    <option
+                                                        value="bookingDate" @if (Request::get('filterBy') == 'bookingDate')
+                                                        {{ 'selected' }}
+                                                        @endif>Booking Date
+                                                    </option>
+                                                    <option
+                                                        value="stayDate" @if (Request::get('filterBy') == 'stayDate')
+                                                        {{ 'selected' }}
+                                                        @endif>Stay Date
+                                                    </option>
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-6">
+                                        <div class="col-3">
                                             <div class="form-group w-100">
                                                 <label for="dates">Select Date</label>
-                                                <input type="text" name="dates" id="dates" class="form-control" value="{{ $dateRange }}" @if(Request::get('filterBy') == 'all'){{ 'disabled' }}@endif>
+                                                <input type="text" name="dates" id="dates" class="form-control"
+                                                       value="{{ $dateRange }}" @if(Request::get('filterBy') == 'all')
+                                                    {{ 'disabled' }}
+                                                    @endif>
                                             </div>
                                         </div>
-                                        <div class="col-2">
-                                            <button type="submit" class="btn btn-primary mt-4" style="width: 100%">Filter</button>
+                                        <div class="col-3">
+                                            <div class="form-group w-100">
+                                                <label for="paymentStatus">Filter By</label>
+                                                <select name="paymentStatus" id="paymentStatus" class="form-control">
+                                                    <option value="">All</option>
+                                                    <option
+                                                        @if(\Illuminate\Support\Facades\Request::get('paymentStatus')) selected
+                                                        @endif value="2">Unpaid
+                                                    </option>
+                                                    <option value="3">Paid</option>
+                                                    <option value="4">Cancelled</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <button type="submit" class="btn btn-primary mt-4" style="width: 100%">
+                                                Filter
+                                            </button>
                                         </div>
                                     </div>
                                 </form>
                             </div>
-                           </div>
+                        </div>
                         <div class="card">
                             <div class="card-header">
                                 <h5>List of Room Transactions</h5>
                                 @if (Auth::user()->isSuperAdmin())
-                                <small>Below are the list of transactions for all hotels.</small>
+                                    <small>Below are the list of transactions for all hotels.</small>
                                 @else
-                                <small>Below are the list of transactions under {{ Auth::user()->hotelDetails()->hotel->hotelName }}.</small>
+                                    <small>Below are the list of transactions
+                                        under {{ Auth::user()->hotelDetails()->hotel->hotelName }}.</small>
                                 @endif
                             </div>
 
@@ -122,7 +174,9 @@
                                             {{ session('response')['message'] }}
                                         </div>
                                     @elseif(session('response')['message'] == 'DB Error')
-                                        <div class="alert alert-danger" role="alert"><i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
+                                        <div class="alert alert-danger" role="alert"><i data-feather="info"
+                                                                                        class="align-self-center menu-icon "></i>
+                                            <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
                                             <ul>
                                                 @foreach (session('response')['errors'] as $error)
                                                     <li> {{ $error }}</li>
@@ -131,7 +185,8 @@
                                         </div>
                                     @else
                                         <div class="alert alert-danger" role="alert">
-                                            <i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
+                                            <i data-feather="info" class="align-self-center menu-icon "></i> <span
+                                                class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
                                             <ul>
                                                 @foreach (session('response')['errors'] as $error)
                                                     <li> {{ $error[0] }}</li>
@@ -141,215 +196,191 @@
                                     @endif
                                 @endif
                                 {{-- ENDS HERE --}}
-                                @if (Auth::user()->userPermission[0]->transactionCreate == 1)
-                                <div class="float-right">
-                                    <a href="/transaction/room/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Transaction</a>
-                                </div>
-                                @endif
-                                <div class="table-responsive dash-social">
+{{--                                @if (Auth::user()->userPermission[0]->transactionCreate == 1)--}}
+{{--                                    <div class="float-right">--}}
+{{--                                        <a href="/transaction/room/create" class="btn btn-primary px-4 mt-0 mb-3"><i--}}
+{{--                                                class="mdi mdi-plus-circle-outline mr-2"></i>Add Transaction</a>--}}
+{{--                                    </div>--}}
+{{--                                @endif--}}
+                                <div style="overflow-x: auto" class="table-responsive dash-social">
                                     <table id="hotelTable" class="table" style="width: 100%">
                                         <thead class="thead-light">
-                                            <tr>
-                                                <th>ID</th>
-                                                <th>Transaction No.</th>
-                                                <th>Property</th>
-                                                <th>Guest Name</th>
-                                                <th>Check In Date</th>
-                                                <th>Check Out Date</th>
-                                                <th>Rate Plan</th>
-                                                <th>Room Type</th>
-                                                <th>Payment Method</th>
-                                                <th>Amount Paid</th>
-                                                <th>Booked At</th>
-                                                <th>Canceled At</th>
-                                                <th>Status</th>
-                                                @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)
-                                                <th width="10%">Actions</th>
-                                                @endif
-                                            </tr>
+                                        <tr>
+                                            {{--                                            <th>ID</th>--}}
+                                            {{--                                            <th>Transaction No.</th>--}}
+                                            {{--                                            <th>Property</th>--}}
+                                            {{--                                            <th>Guest Name</th>--}}
+                                            {{--                                            <th>Check In Date</th>--}}
+                                            {{--                                            <th>Check Out Date</th>--}}
+                                            {{--                                            <th>Rate Plan</th>--}}
+                                            {{--                                            <th>Room Type</th>--}}
+                                            {{--                                            <th>Payment Method</th>--}}
+                                            {{--                                            <th>Amount Paid</th>--}}
+                                            {{--                                            <th>Booked At</th>--}}
+                                            {{--                                            <th>Canceled At</th>--}}
+                                            {{--                                            <th>Status</th>--}}
+                                            {{--                                            @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)--}}
+                                            {{--                                                <th width="10%">Actions</th>--}}
+                                            {{--                                            @endif--}}
+                                            <th>Transaction Date</th>
+                                            <th>Guest Name</th>
+                                            <th>Property Hotel</th>
+                                            <th>Stay Date</th>
+                                            <th>Mode of Payment</th>
+                                            <th>Room Type</th>
+                                            <th>Price</th>
+                                            <th>Transaction Status</th>
+                                            <th>Remarks for the Special Request</th>
+                                            <th class="text-right">Action</th>
+                                        </tr>
                                         </thead>
 
                                         <tbody>
-                                            @foreach ($transactions['transactions'] as $transaction)
-                                            @php
-                                                $count = isset($transaction['transaction_deal'][0]['transaction_hotel_detail'])
-                                                    ? count($transaction['transaction_deal'][0]['transaction_hotel_detail'])
-                                                    : 0;                                            @endphp
-                                                <tr>
-                                                    <td>{{ $transaction['id'] ?? '--' }}</td>
-                                                    <td>{{ $transaction['transactionNumber'] ?? '--' }}</td>
-                                                    <td>
-                                                        {{
-                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName'])
-                                                            ? $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName']
-                                                            : '--'
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            !empty($transaction['guest_information'])
-                                                            ? $transaction['guest_information'][0]['firstName'] . ' ' . $transaction['guest_information'][0]['lastName']
-                                                            : 'N/A'
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkIn'])
-                                                            ? date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkIn']))
-                                                            : '--'
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut'])
-                                                            ? date('M d, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut']))
-                                                            : '--'
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName'])
-                                                            ? $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName']
-                                                            : '--'
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            isset($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['type'])
-                                                            ? $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['type']
-                                                            : '--'
-                                                        }}
-                                                    </td>
-                                                    <td>{{ $transaction['paymentMethod'] ?? '--' }}</td>
-                                                    <td>{{ $transaction['currency'] ?? '' }} {{ number_format($transaction['amountPaid'] ?? 0) }}</td>
-                                                    <td>
-                                                        {{
-                                                            isset($transaction['orderDate'])
-                                                            ? date('M d, Y', strtotime($transaction['orderDate']))
-                                                            : '--'
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            isset($transaction['cancelledDate'])
-                                                            ? date('M d, Y', strtotime($transaction['cancelledDate']))
-                                                            : '--'
-                                                        }}
-                                                    </td>
-                                                    <td>
-                                                        {{
-                                                            isset($transaction['transaction_status']['transactionStatus'])
-                                                            ? $transaction['transaction_status']['transactionStatus']
-                                                            : '--'
-                                                        }}
-                                                    </td>
-
-
-                                                @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)
-                                                    <td>
-                                                        @if (Auth::user()->userPermission[0]->transactionUpdate == 1)
-                                                        <div class="btn-group" role="group">
-                                                            <a href="/transaction/room/view/{{ Crypt::encryptString($transaction['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
+                                        @foreach($transactions as $transaction)
+                                            <tr class="border-danger">
+                                                <td>
+                                                    {{\Carbon\Carbon::parse($transaction->created_at)->format('m/d/y')}}
+                                                </td>
+                                                <td>{{$transaction->guestName}}</td>
+                                                <td>{{$transaction->hotelName}}</td>
+                                                <td>
+                                                    {{\Carbon\Carbon::parse($transaction->stayDate)->format('m/d/y')}}
+                                                </td>
+                                                <td>{{$transaction->paymentMethod ?? '-'}}</td>
+                                                <td>{{$transaction->roomType}}</td>
+                                                <td>{{number_format($transaction->totalPrice,2)}}</td>
+                                                <td>
+                                                    <span class="badge badge-{{$status[$transaction->status]}}">{{$transaction->status}}</span>
+                                                </td>
+                                                <td>{{$transaction->specialRequest ?? '-'}}</td>
+                                                <td class="text-right">
+                                                    <span class="btn-group" role="group">
+                                                        @if(\Carbon\Carbon::parse($transaction->created_at)->isToday())
+                                                            <div class="mr-2">
+                                                             <span class="badge  badge-success">New</span>
                                                         </div>
                                                         @endif
 
-                                                        {{-- @if (Auth::user()->userPermission[0]->transactionDelete == 1)
-                                                        <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#deleteModal{{ $transaction['id'] }}" ype="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete"></i></a>
-                                                        </div>
-                                                        @endif --}}
-                                                    </td>
-                                                    @endif
-                                                </tr><!--end tr-->
 
-                                                @include('modals.delete', [
-                                                    'id' => $transaction['id'],
-                                                    'name' => $transaction['transactionNumber'],
-                                                    'type' => 'Transaction',
-                                                    'action' => '/transaction/room/delete/' . Crypt::encryptString($transaction['id']),
-                                                ])
-                                            @endforeach
+                                                            <a
+                                                               href="{{route('transaction-action.confirm',$transaction->id)}}"
+                                                               class="mr-2 {{ in_array($transaction->transactionStatusId, [34,4,8,1,2]) ? 'disabled-link' : '' }}"
+                                                               onclick="return confirm('Are you sure you want to confirm this transaction?')"
+
+                                                            ><i
+                                                                    class="fas fa-check-circle text-success font-16"
+                                                                    title="Confirm"></i></a>
+                                                        <a href="/transaction/room/view/{{\Illuminate\Support\Facades\Crypt::encryptString($transaction->id)}}" class="mr-2"><i
+                                                                class="fas fa-eye text-primary font-16"
+                                                                title="View"></i></a>
+
+                                                            <a
+                                                               href="{{route('transaction-action.cancel',$transaction->id)}}"
+                                                               class="mr-2 {{ in_array($transaction->transactionStatusId, [4,8,33,34]) ? 'disabled-link' : '' }}"
+                                                               onclick="return confirm('Are you sure you want to cancel this transaction?')"
+                                                               ><i
+                                                                    class="fas fa-times-circle text-danger font-16"
+                                                                    title="Cancel"></i></a>
+                                                    </span>
+                                                </td>
+
+                                            </tr>
+                                        @endforeach
                                         </tbody>
                                     </table>
+                                    <div class="mt-4">
+                                        {{ $transactions->links("pagination::bootstrap-5") }}
+                                    </div>
                                 </div>
                             </div><!--end card-body-->
                         </div><!--end card-->
 
-                        <div class="card">
-                            <div class="card-header">
-                                <h5>List of Paid Room Transactions</h5>
-                                @if (Auth::user()->isSuperAdmin())
-                                <small>Below are the list of transactions for all hotels that can be cancelled.</small>
-                                @else
-                                <small>Below are the list of transactions under {{ Auth::user()->hotelDetails()->hotel->hotelName }}.</small>
-                                @endif
-                            </div>
+                        {{--                        <div class="card">--}}
+                        {{--                            <div class="card-header">--}}
+                        {{--                                <h5>List of Paid Room Transactions</h5>--}}
+                        {{--                                @if (Auth::user()->isSuperAdmin())--}}
+                        {{--                                    <small>Below are the list of transactions for all hotels that can be--}}
+                        {{--                                        cancelled.</small>--}}
+                        {{--                                @else--}}
+                        {{--                                    <small>Below are the list of transactions--}}
+                        {{--                                        under {{ Auth::user()->hotelDetails()->hotel->hotelName }}.</small>--}}
+                        {{--                                @endif--}}
+                        {{--                            </div>--}}
 
-                            <div class="card-body">
-                                <div class="table-responsive dash-social">
-                                    <table id="paidHotelTable" class="table" style="width: 100%">
-                                        <thead class="thead-light">
-                                            <tr>
-                                                <th>ID</th>
-                                                <th>Transaction No.</th>
-                                                <th>Property</th>
-                                                <th>Guest Name</th>
-                                                <th>Check In Date</th>
-                                                <th>Check Out Date</th>
-                                                <th>Rate Plan</th>
-                                                <th>Room Type</th>
-                                                <th>Status</th>
-                                                @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)
-                                                <th width="10%">Actions</th>
-                                                @endif
-                                            </tr>
-                                        </thead>
+                        {{--                            <div class="card-body">--}}
+                        {{--                                <div class="table-responsive dash-social">--}}
+                        {{--                                    <table id="paidHotelTable" class="table" style="width: 100%">--}}
+                        {{--                                        <thead class="thead-light">--}}
+                        {{--                                        <tr>--}}
+                        {{--                                            <th>ID</th>--}}
+                        {{--                                            <th>Transaction No.</th>--}}
+                        {{--                                            <th>Property</th>--}}
+                        {{--                                            <th>Guest Name</th>--}}
+                        {{--                                            <th>Check In Date</th>--}}
+                        {{--                                            <th>Check Out Date</th>--}}
+                        {{--                                            <th>Rate Plan</th>--}}
+                        {{--                                            <th>Room Type</th>--}}
+                        {{--                                            <th>Status</th>--}}
+                        {{--                                            @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)--}}
+                        {{--                                                <th width="10%">Actions</th>--}}
+                        {{--                                            @endif--}}
+                        {{--                                        </tr>--}}
+                        {{--                                        </thead>--}}
 
-                                        <tbody>
-                                            @foreach ($transactions['transactions'] as $transaction)
-                                            @php
-                                                $count = count($transaction['transaction_deal'][0]['transaction_hotel_detail']);
-                                            @endphp
-                                                @if ($transaction['transactionStatusId'] == 3)
-                                                    <tr>
-                                                        <td>{{ $transaction['id'] }}</td>
-                                                        <td>{{ $transaction['transactionNumber'] }}</td>
-                                                        <td>{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName'] }}</td>
-                                                        <td>{{ !empty($transaction['guest_information']) ? $transaction['guest_information'][0]['firstName'].' '.$transaction['guest_information'][0]['lastName'] : 'N/A'}}</td>
-                                                        <td>{{ date('F j, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkIn'])) }}</td>
-                                                        <td>{{ date('F j, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut'])) }}</td>
-                                                        <td>{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName'] }}</td>
-                                                        <td>{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['type'] }}</td>
-                                                        <td>
-                                                            @if (!empty($transaction['transaction_status']))
-                                                                {{$transaction['transaction_status']['transactionStatus']}}
-                                                            @endif
-                                                        </td>
+                        {{--                                        <tbody>--}}
+                        {{--                                        @foreach ($transactions['transactions'] as $transaction)--}}
+                        {{--                                            @php--}}
+                        {{--                                                $count = count($transaction['transaction_deal'][0]['transaction_hotel_detail']);--}}
+                        {{--                                            @endphp--}}
+                        {{--                                            @if ($transaction['transactionStatusId'] == 3)--}}
+                        {{--                                                <tr>--}}
+                        {{--                                                    <td>{{ $transaction['id'] }}</td>--}}
+                        {{--                                                    <td>{{ $transaction['transactionNumber'] }}</td>--}}
+                        {{--                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['hotel']['hotelName'] }}</td>--}}
+                        {{--                                                    <td>--}}
+                        {{--                                                        {{--}}
+                        {{--                                                            !empty($transaction['guest_information'])--}}
+                        {{--                                                            ? optional($transaction['guest_information'][0])->firstName . ' ' . optional($transaction['guest_information'][0])->lastName--}}
+                        {{--                                                            : 'N/A'--}}
+                        {{--                                                        }}--}}
+                        {{--                                                    </td>                                                    <td>{{ date('F j, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkIn'])) }}</td>--}}
+                        {{--                                                    <td>{{ date('F j, Y', strtotime($transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['checkOut'])) }}</td>--}}
+                        {{--                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['rate_plan']['planName'] }}</td>--}}
+                        {{--                                                    <td>{{ $transaction['transaction_deal'][0]['transaction_hotel_detail'][0]['room']['room_type']['type'] }}</td>--}}
+                        {{--                                                    <td>--}}
+                        {{--                                                        @if (!empty($transaction['transaction_status']))--}}
+                        {{--                                                            {{$transaction['transaction_status']['transactionStatus']}}--}}
+                        {{--                                                        @endif--}}
+                        {{--                                                    </td>--}}
 
-                                                        @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)
-                                                        <td>
-                                                            @if (Auth::user()->userPermission[0]->transactionUpdate == 1)
-                                                            <div class="btn-group" role="group">
-                                                                <a href="#" data-toggle="modal" data-target="#cancelModal{{ $transaction['id'] }}" type="button" class="mr-2"><i class="fas fa-times-circle text-danger font-16" title="Cancel"></i></a>
-                                                            </div>
-                                                            @endif
-                                                        </td>
-                                                        @endif
-                                                    </tr><!--end tr-->
+                        {{--                                                    @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)--}}
+                        {{--                                                        <td>--}}
+                        {{--                                                            @if (Auth::user()->userPermission[0]->transactionUpdate == 1)--}}
+                        {{--                                                                <div class="btn-group" role="group">--}}
+                        {{--                                                                    <a href="#" data-toggle="modal"--}}
+                        {{--                                                                       data-target="#cancelModal{{ $transaction['id'] }}"--}}
+                        {{--                                                                       type="button" class="mr-2"><i--}}
+                        {{--                                                                                class="fas fa-times-circle text-danger font-16"--}}
+                        {{--                                                                                title="Cancel"></i></a>--}}
+                        {{--                                                                </div>--}}
+                        {{--                                                            @endif--}}
+                        {{--                                                        </td>--}}
+                        {{--                                                    @endif--}}
+                        {{--                                                </tr><!--end tr-->--}}
 
-                                                    @include('modals.cancel', [
-                                                        'id' => $transaction['id'],
-                                                        'name' => $transaction['transactionNumber'],
-                                                        'type' => 'Transaction',
-                                                        'action' => '/transaction/room/cancel/' . Crypt::encryptString($transaction['id']),
-                                                    ])
-                                                @endif
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div><!--end card-body-->
-                        </div><!--end card-->
+                        @include('modals.cancel', [
+                            'id' => $transaction['id'],
+                            'name' => $transaction['transactionNumber'],
+                            'type' => 'Transaction',
+                            'action' => '/transaction/room/cancel/' . Crypt::encryptString($transaction['id']),
+                        ])
+                        {{--                                            @endif--}}
+                        {{--                                        @endforeach--}}
+                        {{--                                        </tbody>--}}
+                        {{--                                    </table>--}}
+                        {{--                                </div>--}}
+                        {{--                            </div><!--end card-body-->--}}
+                        {{--                        </div><!--end card-->--}}
                     </div> <!--end col-->
                 </div><!--end row-->
             </div>
@@ -381,7 +412,7 @@
     <script src={{ asset('plugins/selectize/js/standalone/selectize.min.js') }}></script>
     {{-- Datatable Script --}}
     <script>
-        $(document).ready(function() {
+        $(document).ready(function () {
             $.ajaxSetup({
                 headers: {
                     'X-CSRF-TOKEN': "{{ csrf_token() }}"
@@ -395,7 +426,7 @@
             });
         });
 
-        $(document).ready(function() {
+        $(document).ready(function () {
             $.ajaxSetup({
                 headers: {
                     'X-CSRF-TOKEN': "{{ csrf_token() }}"
@@ -409,17 +440,17 @@
             });
         });
 
-        $('#hotelId').on('change', function(){
+        $('#hotelId').on('change', function () {
             var id = $(this).val()
             $.ajax({
                 type: 'GET',
                 url: '/transaction/getRooms/' + id,
-                success: function(data) {
+                success: function (data) {
                     console.log(data[0])
                     $('.room-dropdown').show()
                     var str = '';
                     for (var room of data) {
-                        str += '<option value='+room['id']+'>'+room['room_type']['type']+' - '+ room['date'] +'</option>'
+                        str += '<option value=' + room['id'] + '>' + room['room_type']['type'] + ' - ' + room['date'] + '</option>'
                     }
                     $('#roomId').append(str)
                 }
@@ -427,13 +458,10 @@
         })
         $('input[name="dates"]').daterangepicker();
 
-        $('#filterBy').on('change', function(){
-            if($(this).val() == 'all')
-            {
+        $('#filterBy').on('change', function () {
+            if ($(this).val() == 'all') {
                 $('#dates').attr('disabled', true)
-            }
-            else
-            {
+            } else {
                 $('#dates').attr('disabled', false)
             }
         })

@@ -10,7 +10,10 @@
         <x-form.textinput name="name" label="Name" placeholder="Enter name"/>
     </div>
     <div class="col-md-6">
-        <x-form.textinput name="description" label="Description" placeholder="Enter description"/>
+        <x-form.textinput name="icon" label="Icon" placeholder="Add icon E. fa fa-user " link="https://fontawesome.com/v6/search?o=r&m=free"/>
+    </div>
+    <div class="col-md-12">
+        <x-form.textareainput name="description" label="Description" placeholder="Enter description"/>
     </div>
     <div class="col">
         <button class="btn btn-primary" wire:click="create">{{$id ? 'Update' : 'Create'}}</button>

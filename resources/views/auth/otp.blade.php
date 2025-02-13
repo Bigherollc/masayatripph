@@ -112,7 +112,7 @@
                                     {{session('error') }}
                                 </div>
                             @endif
-                            
+
                             <form method="POST" action="/adminLogin/otpLogin/{{ $id }}" class="auth-input" id="otpLogin">
                                 @csrf
                                 <div class="d-flex justify-content-center mb-2">
@@ -123,8 +123,8 @@
                                     <input id="otp-5" type="text" maxlength="1" class="form-control otp-input" required>
                                     <input id="otp-6" type="text" maxlength="1" class="form-control otp-input" required>
                                 </div>
-        
-        
+
+
                                 <input type="hidden" id="otp" name="otp" value="{{ old('otp') }}">
                                 <div class="mt-4">
                                     <button class="btn btn-primary w-100" type="submit" id="btnOtpLogin">Verify</button>
@@ -162,7 +162,7 @@
 @endsection
 
 @section('customPageJS')
-    
+
 <script>
     const otpInputs = document.querySelectorAll('.otp-input');
     otpInputs.forEach((element, index) => {
@@ -203,7 +203,7 @@
         event.preventDefault();
 
         $(this).attr('disabled', true).text('Verifying...');
-        
+
         combineOtp();
         document.getElementById('otpLogin').submit();
     });

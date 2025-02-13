@@ -3,9 +3,11 @@
 namespace Modules\Membership\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipPlan;
+use Modules\Membership\Models\MembershipUser;
 
 class MembershipFrontendController extends Controller
 {
@@ -22,7 +24,7 @@ class MembershipFrontendController extends Controller
             'GOLD'     => 'tw-from-yellow-500 tw-to-yellow-700',
             'PLATINUM' => 'tw-from-gray-600 tw-to-gray-900',
         ];
-        $plans = MembershipPlan::select(['id','name','description'])->get();
+        $plans = MembershipPlan::with(['privileges'])->select(['id','name','description','slug'])->get();
         return view('membership::frontend.index',
             [
                 'plans'=>$plans,
@@ -31,12 +33,52 @@ class MembershipFrontendController extends Controller
         );
     }
 
-    public function signup()
+    public function signup(Request $request)
     {
-        return view('membership::frontend.sign-up');
+        try {
+            $plan = MembershipPlan::where('slug',$request->plan)->first();
+            if(!$plan){
+                return redirect()->to('/membership');
+            }
+            return view('membership::frontend.sign-up',
+                [
+                    'plan' => $plan
+                ]
+            );
+
+        } catch (\Exception $e) {
+            return redirect()->to('/membership');
+        }
     }
     public function welcome()
     {
         return view('membership::frontend.welcome');
+    }
+    public function changePlan(Request $request, $plan_id)
+    {
+        MembershipUser::create([
+            'user_id' => auth()->user()->id,
+            'plan_id' => Crypt::decryptString($plan_id)
+        ]);
+        return redirect()->back();
+    }
+    public function myAccount()
+    {
+        $masaya_points = MasayaPoints::firstOrCreate(['user_id' =>  auth()->user()->id]);
+        $plans = MembershipPlan::with(['privileges'])->select(['id','name','description','slug'])->get();
+        $bg_color = [
+            'BRONZE'   => 'tw-from-cyan-400 tw-to-cyan-600',
+            'SILVER'   => 'tw-from-gray-300 tw-to-gray-500',
+            'GOLD'     => 'tw-from-yellow-500 tw-to-yellow-700',
+            'PLATINUM' => 'tw-from-gray-600 tw-to-gray-900',
+        ];
+
+        return view('membership::frontend.my-account',
+            [
+                'masaya_points' => $masaya_points,
+                'plans'=>$plans,
+                'bg_color'=>$bg_color,
+            ]
+        );
     }
 }

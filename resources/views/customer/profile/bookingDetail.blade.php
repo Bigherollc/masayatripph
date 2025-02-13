@@ -434,7 +434,7 @@
                                         <b>{{ $masaya->translate('Cancellation') }}</b> {{ $masaya->translate('Expired') }}. <br>
                                     </div>
                                     <small>{{ $masaya->translate('For more details, review cancellation policy') }} <a
-                                            href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}">{{ $masaya->translate('here') }}.</a></small>
+                                            href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}">{{ $masaya->translate('here') }}.</a></small>
                                 </div>
                             @endif
                         </div> --}}
@@ -606,7 +606,7 @@
                                 <div class="custom-font-h2 theme mb-3">{{ $masaya->translate('Thank you for your feedback! ') }}</div>
                                 {{-- <p class="custom-font-h6">We appreciate you taking time to send us feedback!</p> --}}
                                 <div class="col-md-4">
-                                    <a href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}" class="bg-theme px-5 py-2 text-white rounded">{{ $masaya->translate('Book Again') }}</a>
+                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}" class="bg-theme px-5 py-2 text-white rounded">{{ $masaya->translate('Book Again') }}</a>
                                 </div>
                             </div>
                         @endif
@@ -811,7 +811,7 @@
                                             <b>{{ $masaya->translate('Cancellation') }}</b> {{ $masaya->translate('Expired') }}. <br>
                                         </div>
                                         <small>{{ $masaya->translate('For more details, review cancellation policy') }} <a
-                                                href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}">{{ $masaya->translate('here') }}.</a></small>
+                                                href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}">{{ $masaya->translate('here') }}.</a></small>
                                     </div>
                                 @endif
                             </div>

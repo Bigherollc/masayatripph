@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\PaymentGateways\Http\Controllers\PaymentGatewaysController;
+use Modules\PaymentGateways\Http\Controllers\StripeWebhookController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,6 +15,10 @@ use Modules\PaymentGateways\Http\Controllers\PaymentGatewaysController;
 |
 */
 
-Route::group(['middleware' => 'auth', 'as' => 'payment-gateways.', 'prefix' => 'payment-gateways'], function () {
-    Route::get('/', [PaymentGatewaysController::class, 'index']);
+Route::group(['prefix' => 'payment-gateways'], function () {
+    Route::middleware(['auth'])->group(function () {
+        Route::get('/', [PaymentGatewaysController::class, 'index']);
+    });
+
+    Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook']);
 });

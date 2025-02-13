@@ -55,4 +55,24 @@ class DestinationController extends Controller
             'tours' => $destinationDetail['tours'],
         ]);
     }
+
+    // APIs
+    public function getDestinations(Request $request) {
+        $destinations = DestinationData::all();
+
+        $destinations = array_map(function ($destination) {
+            return [
+                'id' => $destination['id'],
+                'country' => $destination['country'],
+                'description' => $destination['description'],
+                'images' => $destination['images'],
+            ];
+        }, $destinations);
+
+        $request->merge([
+            'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
+        ]);
+
+        return $destinations;
+    }
 }

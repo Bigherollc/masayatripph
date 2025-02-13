@@ -32,7 +32,7 @@
                     @endif
                 @endif
                 {{-- ENDS HERE --}}
-                <form action="/me/register" method="POST" id="formRegister">
+                <form action="/me/register" method="POST" id="signUp">
                     @csrf
                     <div class="row g-3">
                         {{-- First Name --}}

@@ -16,10 +16,11 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
+
         try {
             $client = new \GuzzleHttp\Client;
             $mobileNo = $request->input('countryCode').$request->input('mobileNumber');
-            $response = $client->request('POST', env('API_URL').'/public/register', [
+            $response = $client->request('POST', config('app.url').'/api/public/register', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',

@@ -13,7 +13,7 @@
     </div>
     <div class="col-12">
         <x-table.datatable
-            edit="/admin/membership/user/"
+            edit="/admin/membership/users/"
             :delete="true"
             :columns="$columns"
             :data="$data"/>

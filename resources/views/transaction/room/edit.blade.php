@@ -78,7 +78,7 @@
                                                         <p><i class="fa fa-user mr-2"></i>{{ $transaction['user']['firstName'] }} {{ $transaction['user']['lastName'] }}</p>
                                                         <p><i class="fa fa-phone mr-2"></i>{{ $transaction['user']['mobileNumber'] }} </p>
                                                     </td>
-                                                    
+
                                                     @if (Auth::user()->isSuperAdmin())
                                                     <td>
                                                         <p><i class="fa fa-envelope mr-2"></i>{{ $transaction['user']['email'] }}  </p>
@@ -142,7 +142,7 @@
                                         <input type="number" name="amountPaid" class="form-control payment-details" id="amountPaid" value="{{ $transaction['totalPrice'] }}" required>
                                     </div>
                                     @endif
-                                    
+
                                     @if (Auth::user()->isSuperAdmin())
                                     <div class="mb-3">
                                         <label for="accumulatedMasayaPoints" class="form-label payment-label required">Accumulated Masaya Points</label>
@@ -156,7 +156,7 @@
                                                 @if ($status['id'] != $likes  && $status['id'] != $unpaid)  {{-- remove add to likes --}}
                                                     @if ($transaction['transactionStatusId'] == $paid || $transaction['transactionStatusId'] == $cancelled || $transaction['transactionStatusId'] == $cancelledByMasaya)
                                                         {{-- paid transactions can either be cancelled, cancelled by masyaa or used --}}
-                                                        @if($status['id'] == $cancelled || $status['id'] == $cancelledByMasaya || $status['id'] == $used || $status['id'] == $paid)  
+                                                        @if($status['id'] == $cancelled || $status['id'] == $cancelledByMasaya || $status['id'] == $used || $status['id'] == $paid)
                                                             <option value="{{ $status['id'] }}" @if ($status['id'] == $transaction['transactionStatusId']) {{ "selected" }} @endif>{{ $status['transactionStatus'] }}</option>
                                                         @endif
                                                     @elseif($transaction['transactionStatusId'] == $cart || $transaction['transactionStatusId'] == $unpaid)
@@ -183,14 +183,25 @@
                                     <h6 class="pt-4 text-primary">Guest Information</h6>
                                     <div class="mb-3">
                                         <label for="firstName" class="form-label guest-label required">First Name</label>
-                                        <input type="text" name="firstName" class="form-control guest-information" id="firstName" value="{{ $transaction['guest_information'] == null ? '' : $transaction['guest_information'][0]['firstName'] }}" required>
+                                        <input type="text" name="firstName" class="form-control guest-information" id="firstName" value="{{
+                                            $transaction['guest_information'] != null && isset($transaction['guest_information'][0]['firstName'])
+                                                ? $transaction['guest_information'][0]['firstName']
+                                                : ''
+                                        }}" required>
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="lastName" class="form-label guest-label required">Last Name</label>
-                                        <input type="text" name="lastName" class="form-control guest-information" id="lastName" value=" {{  $transaction['guest_information'] == null ? '' : $transaction['guest_information'][0]['lastName'] }}" required>
+                                        <input
+                                            type="text"
+                                            name="lastName"
+                                            class="form-control guest-information"
+                                            id="lastName"
+                                            value="{{ isset($transaction['guest_information'][0]['lastName']) ? $transaction['guest_information'][0]['lastName'] : '' }}"
+                                            required
+                                        >
                                     </div>
-                                    
+
                                     @if (Auth::user()->isSuperAdmin())
                                     <div class="mb-3">
                                         <label for="mobileNo" class="form-label guest-label required">Mobile No</label>
@@ -201,14 +212,14 @@
                                         <label for="email" class="form-label guest-label required">Email</label>
                                         <input type="email" name="email" class="form-control guest-information" id="email" value="{{ $transaction['guest_information'] == null ? '' : $transaction['guest_information'][0]['email'] }}" required>
                                     </div>
-                                    @else 
+                                    @else
                                     @endif
 
                                     <div class="mb-3">
                                         <label for="specialRequest" class="form-label">Special Request</label>
                                         <textarea name="specialRequest" id="specialRequest" cols="30" rows="3" class="form-control">{{ $transaction['specialRequest'] }}</textarea>
                                     </div>
-                                    
+
                                     <h6 class="pt-4 text-primary">Transaction Details</h6>
                                     <div class="mb-3">
                                         <label for="quantity" class="form-label quantity-label required">Quantity</label>
@@ -295,17 +306,17 @@
 
         function changeStatus(){
             var status = $('#transactionStatusId').val();
-            
+
             $('.cancellation-div').attr('hidden', true)
 
             // $('.transaction-details').attr('required', true)
             // $('.payment-details').attr('required', true)
             // $('.cancellation-details').attr('required', false)
-            
+
             // $('.transaction-label, .payment-label, .cancellation-label').addClass('required')
             // $('.transaction-details, .payment-details, .cancellation-details, .guest-information').attr('readonly', false)
             // $('#currency, #specialRequest').attr('disabled', false)
-            
+
             if(transactionStatus == cart || transactionStatus == unpaid){
                 if(status == cart || status == unpaid){
                     $('.transaction-details, .payment-details, .cancellation-details, .guest-information').attr('required', false)
@@ -324,7 +335,7 @@
             else if(transactionStatus == paid || transactionStatus == used || transactionStatus === earn){
                 $('.transaction-details, .payment-details, .cancellation-details').attr('readonly', true)
                 $('#currency, #paymentMethod').attr('disabled', true)
-                
+
                 $('.cancellation-div').attr('hidden', true)
                 $('.cancellation-details').attr('required', false)
                 if(transactionStatus == paid){
@@ -358,7 +369,7 @@
                         $('.transaction-details, .payment-details, .guest-information').attr('required', true)
                         $('.transaction-details, .payment-details').attr('readonly', false)
                         $('.transaction-label, .payment-label').addClass('required')
-                        $('#currency, #paymentMethod').attr('disabled', false) 
+                        $('#currency, #paymentMethod').attr('disabled', false)
                         computeAmountToPay();
                     }
                 }
@@ -394,7 +405,7 @@
         function changeMethod(){
             var status = $('#transactionStatusId').val();
             var method = $('#paymentMethod').val()
-            
+
             if(method == "Masaya Points"){
                 $('#currency').val("MP")
             } else if(method == "Epic Points") {
@@ -413,7 +424,7 @@
         $('#currency').on('change', function(){
             var status = $('#transactionStatusId').val()
             var currency = $(this).val()
-            
+
             if(currency == "MP"){
                 $('#paymentMethod').val("Masaya Points")
             } else if(currency == "EP") {
@@ -426,7 +437,7 @@
             if(status == paid && transactionStatus != paid) {
                 computeAmountToPay()
             }
-            
+
             computeMasayaPoints()
         })
 
@@ -446,7 +457,7 @@
             rooms.forEach(element => {
                 masayaPoints += parseFloat(element['room']['masayaPoints'])
             });
-                
+
             $('.masayaOption').attr('hidden', userPoints < (masayaPoints * count))
 
             if(paymentMethod == 'Masaya Points'){
