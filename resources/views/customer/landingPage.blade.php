@@ -604,7 +604,9 @@
 @endsection
 
 @section('jsPlugin')
-    <script src="{{ asset('customer/js/plugin.js') }}"></script>
+    <script src="{{ asset('customer/js/plugin.js') }}">
+        
+    </script>
 @endsection
 
 @section('customPageJS')
