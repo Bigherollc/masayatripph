@@ -721,7 +721,7 @@ class HotelController extends Controller
     public function addFeature($id)
     {
         try {
-            $count = Hotel::where('isFeatured', 1)->get()->count();
+//            $count = Hotel::where('isFeatured', 1)->get()->count();
             $hotel = Hotel::find($id);
 
             $hotel->isFeatured = 1;
