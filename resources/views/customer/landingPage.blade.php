@@ -410,7 +410,7 @@
                             @foreach ($banners as $banner)
                                 <div class="carousel-item " data-bs-interval="5000">
                                     <div class="hero-carousel"
-                                        style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
+                                         style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
                                     </div>
                                 </div>
                             @endforeach
@@ -579,7 +579,7 @@
     <section class="">
         <div class="container">
             <a href="{{ Auth::check() ? '/masayaPoints#epicPoints' : '#' }}" @unless (Auth::check()) data-bs-toggle="modal" data-bs-target="#loginModal" @endunless
-                class=" d-flex justify-content-center">
+            class=" d-flex justify-content-center">
                 <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner" class="reward-banner">
             </a>
         </div>
@@ -603,11 +603,17 @@
     {{-- include login --}}
 @endsection
 
+@section('jsPlugin')
+    <script src="{{ asset('customer/js/plugin.js') }}"></script>
+@endsection
+
 @section('customPageJS')
     {{-- Search Destination --}}
     @include('customer.components.searchScript')
 
     @vite('resources/assets/js/app.js', 'build-hotel')
+
+
 
     {{-- Date Range --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">

@@ -247,6 +247,7 @@
                                                 {{ Auth::user()->firstName }},
                                                 {{ Auth::user()->lastName }}
                                             </div>
+                                            @if(count(auth()->user()->membership_plan))
                                             <div class="d-flex">
                                                 <div  class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
                                                     <div class="tw-px-1">
@@ -258,6 +259,7 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            @endif
                                         </div>
                                         {{--                                        <i class="icon-arrow-down" aria-hidden="true"></i></a>--}}
                                         <ul style="margin-top: 10px" class="dropdown-menu profile text-center">

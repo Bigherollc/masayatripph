@@ -70,7 +70,7 @@
     <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
     <script src="{{ asset('customer/js/particles.js') }}"></script>
     <script src="{{ asset('customer/js/particlerun.js') }}"></script>
-{{--    <script src="{{ asset('customer/js/plugin.js') }}"></script>--}}
+    @yield('jsPlugin')
     <script src="{{ asset('customer/js/main.js') }}"></script>
     <script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
     <script src="{{ asset('customer/js/custom-nav.js') }}"></script>
