@@ -3,7 +3,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title"> 
+                <h4 class="modal-title">
                 Feature {{ $type }}
                 </h4>
 
@@ -14,7 +14,7 @@
 
             <form autocomplete="off">
                 <div class="modal-body">
-                    <p>Are you sure you want to feature the following {{ $type }}?</p>
+                    <p>Are you sure you want to feature the following {{ $type }}?ssss</p>
                     <ul id="dataListFeatures">
                     </ul>
 
