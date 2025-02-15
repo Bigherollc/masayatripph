@@ -99,23 +99,3 @@
     </div>
 </div>
 
-@section('customPageJS')
-    <script>
-        function confirmChangePlan(event, action) {
-            event.preventDefault();
-
-            let confirmAction = confirm(`Are you sure you want to ${action} your plan?`);
-            if (confirmAction) {
-                window.location.href = event.currentTarget.href; // Proceed if confirmed
-            }
-        }
-        function confirmBuyPlan(event, action) {
-            event.preventDefault();
-
-            let confirmAction = confirm(`Are you sure you want to ${action} this plan?`);
-            if (confirmAction) {
-                window.location.href = event.currentTarget.href; // Proceed if confirmed
-            }
-        }
-    </script>
-@endsection

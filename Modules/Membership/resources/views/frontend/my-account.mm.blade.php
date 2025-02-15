@@ -1,7 +1,190 @@
-@extends('membership::layouts.master')
-@section('title', 'Masaya Trip - My Account')
+@extends('customer.components.layout')
+@section('title', 'Masaya Trip - Membership')
 @section('customPageCSS')
     <style>
+        .hero {
+            position: relative;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 60px;
+
+        }
+
+        .hero-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .hero-video {
+            position: relative;
+            height: 70vh;
+            /* Full viewport height */
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-video video {
+            min-width: 100%;
+            min-height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .hero-carousel {
+            height: 70vh;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+        }
+
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            z-index: 5;
+            max-width: 720px;
+        }
+
+
+        .customSearch label {
+            font-size: 15px;
+
+        }
+
+        .customSearch span {
+            font-size: 15px;
+        }
+
+
+        @media (min-width: 992px) {
+
+            .hero {
+                position: relative;
+                height: 70vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                margin-bottom: 120px;
+
+            }
+
+        }
+
+
+        .hotel-custom-dropdown input {
+            font-size: 15px !important;
+            font-weight: 200 !important;
+            color: #777;
+        }
+
+        .hotel-custom-dropdown input:focus {
+            border: 0px solid;
+            outline: none;
+
+        }
+
+
+        .destination-card-content h1 {
+            font-size: 42px;
+        }
+
+
+        @media (max-width: 768px) {
+            .destination-card {
+                height: 20rem;
+            }
+
+            .destination-description {
+                bottom: 5%;
+            }
+
+
+        }
+
+        @media (max-width: 425px) {
+
+            .destination-card-content h1 {
+                font-size: 32px;
+            }
+
+        }
+
+
+        .destination-card:hover .destination-description {
+            bottom: 5%;
+        }
+
+        .destination-card:hover .destination-backdrop {
+            backdrop-filter: blur(5px);
+        }
+
+
+        span.fa-star {
+            display: inline-block;
+            color: gray;
+        }
+
+        span.checked {
+            display: inline-block;
+            color: #ffbc00;
+        }
+
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+        }
+
+
+        #hotel-list .list-item:last-child {
+            border-bottom: none !important;
+
+        }
+
+        .hero {
+            height: 45vh;
+            margin-bottom: unset;
+        }
+
         .headerBg {
             position: relative;
             background-image: url({{ asset('images/header/header1.png') }});
@@ -66,8 +249,10 @@
     @vite('resources/assets/sass/app.scss', 'build-bookings')
 @endsection
 @section('content')
-    <div class="row">
-        <div class="col tw-bg-red-500">
+    <x-language-prompt/>
+
+    <div class="hero">
+        <div class="hero-video">
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
                     <video autoplay muted loop id="vid">
@@ -92,64 +277,67 @@
                 </video>
 
             @endif
+
+            <div class="hero-gradient"></div>
+            <div style="width: 100%; height: 100%; max-width: unset;align-items: start"
+                 class=" hero-content tw-flex  tw-py-10">
+                <div class="container">
+                    <div class="fs-1 text-white ">
+                        Hello, {{auth()->user()->title}} {{auth()->user()->firstName}}
+                    </div>
+                    <div class="fs-1 text-white ">
+                        Welcome to {{config('app.name')}}
+                    </div>
+                    <div class="text-white">
+                        Have a wonderful day!
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div  style="z-index: 2 !important;" class="md:tw-relative container tw-shadow">
+            <div
+
+                class="tw-bg-pink-50 md:tw-absolute tw-flex tw-p-10  md:tw-p-16 -tw-top-[25rem] tw-right-16 md:tw-w-[500px] tw-rounded  tw-flex-col tw-bg-[#F8F9FA]  tw-text-slate-600 ">
+                <div >
+                    <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
+                    <div class="d-flex align-items-center gx-2">
+                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
+                            {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
+                            <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>  |
+                        @endif
+                        <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
+                    </div>
+
+                </div>
+                <div class="tw-grid tw-grid-cols-2 mt-2">
+                    <div>
+                        <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
+                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">{{ number_format($masaya_points->available_points ?? 0) }}</p>
+                    </div>
+                    <div>
+                        <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
+                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
+                    </div>
+                </div>
+                <hr class="my-1">
+                <div class="my-3 tw-grid tw-grid-cols-2">
+                    {{--                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
+                    <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
+                    <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
+                </div>
+                <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
+                    <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
+                    <p>Explore your travel achievements now.</p>
+                    <div class="mt-4 tw-flex">
+                        <a href="#" class="tw-text-pink-400 tw-underline">View now </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-    <div class="container mb-11">
-        <div class="row">
-            <div class="col-md-8">
-                <div class="headerBg tw-h-[450px]  tw-opacity-50">
-
-                </div>
-                <div class="tw-absolute   tw-w-full tw-text-4xl  tw-top-0 tw-text-slate-900 tw-pt-32 tw-py-4 tw-px-16">
-                    <p>Welcome to {{config('app.name')}},</p>
-                    <p>{{auth()->user()->title}} {{auth()->user()->firstName}}</p>
-                    <p class="tw-text-base">Have a wonderful day! </p>
-                </div>
-            </div>
-            <div class="col-md-4 tw-relative">
-                <div
-                    class="md:tw-absolute md:tw-w-[500px] tw-rounded  tw-top-0 tw-bg-[#F8F9FA] tw-right-0 tw-text-slate-600 tw-p-12">
-                    <div>
-                        <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
-                        <div class="d-flex align-items-center gx-2">
-                            @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
-                                {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
-                                <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>  |
-                            @endif
-                            <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
-                        </div>
-
-                    </div>
-                    <div class="tw-grid tw-grid-cols-2 mt-4">
-                        <div>
-                            <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
-                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">{{ number_format($masaya_points->available_points ?? 0) }}</p>
-                        </div>
-                        <div>
-                            <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
-                            <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
-                        </div>
-                    </div>
-                    <hr class="my-3">
-                    <div class="my-4 tw-grid tw-grid-cols-2">
-                        {{--                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
-                        <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
-                        <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
-                    </div>
-                    <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
-                        <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
-                        <p>Explore your travel achievements now.</p>
-                        <div class="mt-4 tw-flex">
-                            <a href="#" class="tw-text-pink-400 tw-underline">View now </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="tw-h-100 tw-relative">
 
 
-        </div>
+    <div class="container tw-mt16 tw-mb-96">
         @php
             $links = [
                 ['link'=> '/membership/my-account#profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
@@ -161,7 +349,7 @@
         <div class="row tw-pt-32">
             <div class="col-md-12">
 
-                <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
+                <ul class="nav nav-tabs d-flex tw-bg-transparent" id="myTab" role="tablist">
                     @foreach($links as $index => $link)
                         <li class="nav-item me-4" role="presentation">
                             <button class="nav-link fst-normal {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" aria-selected="true">
@@ -239,3 +427,4 @@
     </script>
 
 @endsection
+
