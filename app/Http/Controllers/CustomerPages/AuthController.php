@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use Modules\Membership\Models\MembershipUser;
 
 class AuthController extends Controller
 {
@@ -56,6 +57,11 @@ class AuthController extends Controller
             'status' => 0,
         ]);
         $setPassword->save();
+
+        MembershipUser::create([
+            'user_id' => $user->id,
+            'plan_id' => 1
+        ]);
 
         Auth::login($user);
 
