@@ -14,14 +14,6 @@ const chartData = ref({
             tension: 0.4,
             fill: true,
         },
-        // {
-        //     label: "Masaya Points",
-        //     data: [],
-        //     borderColor: "rgba(246,20,205,0.71)",
-        //     backgroundColor: "rgba(246,20,205,0.35)",
-        //     tension: 0.4,
-        //     fill: true,
-        // },
     ],
 });
 
