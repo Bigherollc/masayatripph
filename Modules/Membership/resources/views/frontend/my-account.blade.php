@@ -247,6 +247,7 @@
     </style>
     @vite('resources/assets/sass/app.scss', 'build-masaya-points')
     @vite('resources/assets/sass/app.scss', 'build-bookings')
+
 @endsection
 @section('content')
     <div class="hero">
@@ -379,7 +380,7 @@
 
                     <div class="tab-pane" id="membership" role="tabpanel" aria-labelledby="bookings">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
-                            <div id="app-bookings">
+                            <div id="app-membership">
                                 <x-membership::membership-details :plans="$plans" :bg_color="$bg_color"/>
                             </div>
                         </div>
