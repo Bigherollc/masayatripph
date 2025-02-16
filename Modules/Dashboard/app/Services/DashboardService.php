@@ -15,15 +15,15 @@ class DashboardService
         $startDate = null;
         $endDate = Carbon::now();
 
-        if ($filter['duration'] == 'custom' && !empty($dateRange)) {
+        if ($filter == 'custom' && is_array($dateRange)) {
 
-            [$start, $end] = explode(' - ', $dateRange);
-            $startDate = Carbon::createFromFormat('m/d/Y', trim($start))->startOfDay();
-            $endDate = Carbon::createFromFormat('m/d/Y', trim($end))->endOfDay();
+            [$start, $end] =  $dateRange;
+            $startDate = Carbon::parse($start)->startOfDay();
+            $endDate = $end ? Carbon::parse($end)->endOfDay() : now()->endOfDay();
 
         } else {
-            $dateRange = '';
-            switch ($filter['duration']) {
+            $dateRange = null;
+            switch ($filter) {
                 case 'daily':
                     $startDate = Carbon::now()->startOfDay();
                     break;
@@ -51,7 +51,9 @@ class DashboardService
 
     public function getTotalRevenue($filter, $dateRange)
     {
+
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
+
 
         return Transaction::whereHas('transactionDeal.transactionHotelDetail')
             ->whereNotNull('transactionNumber')
@@ -61,21 +63,28 @@ class DashboardService
                 TransactionStatus::earn()
             ])
             ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
-            ->when($startDate, function ($query) use ($startDate, $endDate) {
+            ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
                 return $query->whereBetween('updated_at', [$startDate, $endDate]);
             })
-            ->sum('totalPrice');
+            ->sum('totalPrice') ?? 0;
     }
 
 
-    public function getDailyRevenue($filter, $dateRange, $paymentMethods = [])
+    public function getDailyRevenue($dateRange = 'this_month', $paymentMethods = [])
     {
-        // Split the date range into start and end dates
-        [$startDate, $endDate] = explode(' - ', $dateRange);
-
-        // Convert the date strings into Carbon instances
-        $startDate = Carbon::createFromFormat('m/d/Y', $startDate);
-        $endDate = Carbon::createFromFormat('m/d/Y', $endDate);
+        // Determine the start and end dates based on the selected option
+        if ($dateRange === 'last_month') {
+            $startDate = Carbon::now()->subMonthNoOverflow()->startOfMonth();
+            $endDate = Carbon::now()->subMonthNoOverflow()->endOfMonth();
+        } elseif ($dateRange === 'this_month') {
+            $startDate = Carbon::now()->startOfMonth();
+            $endDate = Carbon::now()->endOfMonth();
+        } else {
+            // Handle custom date range
+            [$startDate, $endDate] = explode(' - ', $dateRange);
+            $startDate = Carbon::createFromFormat('m/d/Y', trim($startDate));
+            $endDate = Carbon::createFromFormat('m/d/Y', trim($endDate));
+        }
 
         // Calculate the number of days in the range
         $daysInRange = $startDate->diffInDays($endDate) + 1;
@@ -83,7 +92,7 @@ class DashboardService
         // Initialize an array of 0's with the length of days in the range
         $dailyRevenue = array_fill(0, $daysInRange, 0);
 
-        // Query to get total revenue based on payment methods
+        // Fetch revenue data within the date range
         $revenues = Transaction::whereHas('transactionDeal.transactionHotelDetail')
             ->whereNotNull('transactionNumber')
             ->whereIn('transactionStatusId', [
@@ -97,18 +106,15 @@ class DashboardService
             ->whereBetween('updated_at', [$startDate, $endDate])
             ->get();
 
-        // Iterate through each transaction and assign daily revenue
+        // Populate the revenue data into the daily array
         foreach ($revenues as $transaction) {
-            // Get the day index based on the transaction's updated_at date
-            $dayIndex = $startDate->diffInDays($transaction->updated_at);
+            $dayIndex = $startDate->diffInDays(Carbon::parse($transaction->updated_at));
 
-            // Increment the revenue for that specific day
             if ($dayIndex >= 0 && $dayIndex < $daysInRange) {
                 $dailyRevenue[$dayIndex] += $transaction->totalPrice;
             }
         }
 
-        // Return the daily revenue array
         return $dailyRevenue;
     }
 

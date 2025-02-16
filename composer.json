@@ -71,6 +71,18 @@
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite"
+        ],
+        "enable-all-modules": [
+            "php artisan module:enable Membership",
+            "php artisan module:enable PaymentGateways",
+            "php artisan module:enable MasayaPoints",
+            "php artisan module:enable Hotels",
+            "php artisan module:enable Preference",
+            "php artisan module:enable Tours",
+            "php artisan module:enable Bookings",
+            "php artisan module:enable Dashboard",
+            "php artisan module:enable Transaction",
+            "composer dump-autoload"
         ]
     },
     "extra": {

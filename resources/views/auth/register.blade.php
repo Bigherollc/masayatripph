@@ -35,6 +35,7 @@
                 <form action="/me/register" method="POST" id="signUp">
                     @csrf
                     <div class="row g-3">
+
                         {{-- First Name --}}
                         <div class="col-md-6 px-2">
                             <div class=" form-group">
@@ -42,6 +43,9 @@
                                     Name <b class="text-danger">*</b></label>
                                 <input type="text" name="firstName" class="form-control customInput" id="firstName" placeholder="First Name" value="{{ old('firstName') }}" required>
                             </div>
+                            @error('firstName')
+                            <small class="text-red-500">{{ $message }}</small>
+                            @enderror
                         </div>
                         <div class="col-md-6 px-2">
                             {{-- Last Name --}}
@@ -49,7 +53,11 @@
                                 <label for="lastName" class="mb-0 text-dark" style="font-size: 14px;">Last
                                     Name <b class="text-danger">*</b></label>
                                 <input type="text" name="lastName" class="form-control customInput" id="lastName" placeholder="Last Name" value="{{ old('lastName') }}" required>
+                                @error('lastName')
+                                <small class="text-red-500">{{ $message }}</small>
+                                @enderror
                             </div>
+
                         </div>
                         <div class="col-md-12 px-2">
                             {{-- Email --}}
@@ -57,13 +65,20 @@
                                 <label for="email" class="mb-0 text-dark" style="font-size: 14px;">Email
                                     Address <b class="text-danger">*</b></label>
                                 <input type="email" name="email" class="form-control customInput" id="emailRegister" placeholder="Email Address" value="{{ old('email') }}" required>
+                                @error('email')
+                                <small class="text-red-500">{{ $message }}</small>
+                                @enderror
                             </div>
+
                         </div>
                         <div class="col-md-6 px-2">
                             {{-- Password --}}
                             <div class="form-group">
                                 <label for="password" class="mb-0 text-dark" style="font-size: 14px;">Password <b class="text-danger">*</b></label>
                                 <input type="password" name="password" class="form-control customInput" id="passwordRegister" placeholder="Password" value="{{ old('password') }}">
+                                @error('password')
+                                <small class="text-red-500">{{ $message }}</small>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-6 px-2">
@@ -72,6 +87,9 @@
                                 <label for="password_confirmation" class="mb-0 text-dark" style="font-size: 14px;">Re-enter Password <b class="text-danger">*</b></label>
                                 <input type="password" name="password_confirmation" class="form-control customInput" id="password_confirmation" placeholder="Re-enter Password"
                                        value="{{ old('password_confirmation') }}">
+                                @error('password_confirmation')
+                                <small class="text-red-500">{{ $message }}</small>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-6 px-2">
@@ -82,6 +100,9 @@
                                 <input type="hidden" id="countryCode" name="countryCode" value="+63">
                                 <input type="hidden" id="code" name="code" value="ph">
                                 <input type="text" name="mobileNumber" class="form-control customInput" id="mobileNumber" placeholder="Mobile No." value="{{ old('mobileNumber') }}" required>
+                                @error('mobileNumber')
+                                <small class="text-red-500">{{ $message }}</small>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-6 px-2">
@@ -90,6 +111,9 @@
                                 <label for="birthday" class="mb-0 text-dark" style="font-size: 14px;">Birthday
                                     <b class="text-danger">*</b></label>
                                 <input type="date" name="birthday" class="form-control customInput" id="birthday" placeholder="Birthday" value="{{ old('birthday') }}" required>
+                                @error('birthday')
+                                <small class="text-red-500">{{ $message }}</small>
+                                @enderror
                             </div>
                         </div>
 
@@ -99,6 +123,9 @@
                                 <label for="city" class="mb-0 text-dark" style="font-size: 14px;">City
                                     <b class="text-danger">*</b></label>
                                 <input type="text" name="city" class="form-control customInput" id="city" placeholder="City" value="{{ old('city') }}" required>
+                                @error('city')
+                                <small class="text-red-500">{{ $message }}</small>
+                                @enderror
                             </div>
                         </div>
 
@@ -113,6 +140,9 @@
                                         <option value="{{ $country['name'] }}">{{ $country['name'] }}</option>
                                     @endforeach
                                 </datalist>
+                                @error('country')
+                                <small class="text-red-500">{{ $message }}</small>
+                                @enderror
                             </div>
                         </div>
                         <div class="col-md-6 px-2 pt-4">
@@ -127,7 +157,7 @@
                         </div>
                         <div class="col-12 mt-5">
                             <div class="comment-btn mb-2 pb-2 border-b">
-                                <button type="submit" class="nir-btn " onclick="submitRegister()">Register</button>
+                                <button type="submit" class="nir-btn " >Register</button>
                             </div>
                         </div>
                     </div>
@@ -140,6 +170,14 @@
     </div>
     <!--end container-->
     <!-- End Log In page -->
+@endsection
+
+@section('customPageCSS')
+    <style>
+        .text-red-500{
+            color: red;
+        }
+    </style>
 @endsection
 
 

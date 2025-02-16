@@ -3,6 +3,7 @@
 namespace Modules\Membership\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Modules\MasayaPoints\Models\MasayaPoints;
@@ -61,6 +62,28 @@ class MembershipFrontendController extends Controller
             'plan_id' => Crypt::decryptString($plan_id)
         ]);
         return redirect()->back();
+    }
+    public function buyPlan(Request $request, $plan_id)
+    {
+        $membership_number = $request->membership_number;
+        if(!$membership_number){
+            $request->user()->update([
+                'membership_number' => $this->generateUniqueMembershipNumber(),
+            ]);
+        }
+        MembershipUser::create([
+            'user_id' => auth()->user()->id,
+            'plan_id' => Crypt::decryptString($plan_id)
+        ]);
+        return redirect()->back();
+    }
+    private function generateUniqueMembershipNumber()
+    {
+        do {
+            $number = random_int(1000000000, 9999999999);
+        } while (User::where('membership_number', $number)->exists());
+
+        return $number;
     }
     public function myAccount()
     {
