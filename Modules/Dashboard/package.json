@@ -1,15 +1,26 @@
 {
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build"
-  },
-  "devDependencies": {
-    "axios": "^1.1.2",
-    "laravel-vite-plugin": "^0.7.5",
-    "sass": "^1.69.5",
-    "postcss": "^8.3.7",
-    "vite": "^4.0.0"
-  }
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "watch-dev": "vite build --mode=development --watch",
+        "build": "vite build"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^5.2.1",
+        "axios": "^1.1.2",
+        "laravel-vite-plugin": "^1.0",
+        "postcss": "^8.3.7",
+        "sass": "^1.69.5",
+        "vite": "^5.0"
+    },
+    "dependencies": {
+        "@primevue/themes": "^4.2.5",
+        "@stripe/stripe-js": "^5.6.0",
+        "chart.js": "^4.4.7",
+        "primeflex": "^3.3.1",
+        "primeicons": "^7.0.0",
+        "primevue": "^4.2.5",
+        "vue": "^3.5.13"
+    }
 }

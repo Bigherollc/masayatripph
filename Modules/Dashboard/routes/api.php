@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Dashboard\Http\Controllers\DashboardController;
+use Modules\Dashboard\Http\Controllers\Api\HotelDashboardApiController;
 
 /*
  *--------------------------------------------------------------------------
@@ -16,4 +17,7 @@ use Modules\Dashboard\Http\Controllers\DashboardController;
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     Route::apiResource('dashboard', DashboardController::class)->names('dashboard');
+
+    Route::get('hotel-dashboard/get-stat-data',[HotelDashboardApiController::class,'getStatData'])->name('dashboard.getStatData');
+    Route::get('hotel-dashboard/get-graph-data',[HotelDashboardApiController::class,'getGraphData'])->name('dashboard.getGraphData');
 });
