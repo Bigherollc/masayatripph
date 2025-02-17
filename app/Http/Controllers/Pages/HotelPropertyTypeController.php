@@ -16,7 +16,7 @@ class HotelPropertyTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/propertyType', [
+            $response = $client->request('GET', config('app.url').'/api/propertyType', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -40,7 +40,7 @@ class HotelPropertyTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/propertyType/store', [
+            $response = $client->request('POST', config('app.url').'/api/propertyType/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -68,7 +68,7 @@ class HotelPropertyTypeController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL').'/propertyType/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/propertyType/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -92,7 +92,7 @@ class HotelPropertyTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', env('API_URL').'/propertyType/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/propertyType/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

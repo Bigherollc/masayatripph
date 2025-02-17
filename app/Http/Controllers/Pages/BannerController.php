@@ -17,7 +17,7 @@ class BannerController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/banner', [
+            $response = $client->request('GET', config('app.url').'/api/banner', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -72,7 +72,7 @@ class BannerController extends Controller
                 $path = Storage::disk('s3')->put('banners', $request->video);
             }
 
-            $response = $client->request('POST', env('API_URL').'/banner/store', [
+            $response = $client->request('POST', config('app.url').'/api/banner/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -124,7 +124,7 @@ class BannerController extends Controller
                 }
             }
 
-            $response = $client->request('POST', env('API_URL').'/banner/store', [
+            $response = $client->request('POST', config('app.url').'/api/banner/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -153,7 +153,7 @@ class BannerController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', env('API_URL').'/banner/set', [
+            $response = $client->request('PUT', config('app.url').'/api/banner/set', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

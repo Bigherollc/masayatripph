@@ -17,7 +17,7 @@ class ActionHistoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/actionHistory/all', [
+            $response = $client->request('GET', config('app.url').'/api/actionHistory/all', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
