@@ -18,7 +18,7 @@ class RoomDiscountRateController extends Controller
 
             $hotelId = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/room/discount/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/room/discount/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -26,7 +26,7 @@ class RoomDiscountRateController extends Controller
             ]);
             $discountRates = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -55,7 +55,7 @@ class RoomDiscountRateController extends Controller
 
             $hotelId = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -83,7 +83,7 @@ class RoomDiscountRateController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('POST', env('API_URL').'/room/discount/store', [
+            $response = $client->request('POST', config('app.url').'/api/room/discount/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -116,7 +116,7 @@ class RoomDiscountRateController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/room/discount/view/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/room/discount/view/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -124,7 +124,7 @@ class RoomDiscountRateController extends Controller
             ]);
             $discountRate = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$discountRate['discountRate']['hotelId'], [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$discountRate['discountRate']['hotelId'], [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -152,7 +152,7 @@ class RoomDiscountRateController extends Controller
             $id = Crypt::decryptString($id);
             $status = $request->input('status') == 'on' ? 1 : 0;
 
-            $response = $client->request('PUT', env('API_URL').'/room/discount/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/room/discount/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -186,7 +186,7 @@ class RoomDiscountRateController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('DELETE', env('API_URL').'/room/discount/delete/'.$id, [
+            $response = $client->request('DELETE', config('app.url').'/api/room/discount/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -211,7 +211,7 @@ class RoomDiscountRateController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', env('API_URL').'/room/discount/activate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/room/discount/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -236,7 +236,7 @@ class RoomDiscountRateController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', env('API_URL').'/room/discount/deactivate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/room/discount/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

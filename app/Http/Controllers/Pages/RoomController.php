@@ -35,7 +35,7 @@ class RoomController extends Controller
             $datesArray[] = $date;
         }
 
-        $response = $client->request('GET', env('API_URL').'/room/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/room/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -73,7 +73,7 @@ class RoomController extends Controller
 
         }
 
-        $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -81,7 +81,7 @@ class RoomController extends Controller
         ]);
         $hotel = json_decode($response->getBody()->getContents(), true);
 
-        $response = $client->request('GET', env('API_URL').'/roomType/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/roomType/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -89,7 +89,7 @@ class RoomController extends Controller
         ]);
         $roomTypes = json_decode($response->getBody()->getContents(), true);
 
-        $response = $client->request('GET', env('API_URL').'/room/discount/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/room/discount/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -97,7 +97,7 @@ class RoomController extends Controller
         ]);
         $discountRates = json_decode($response->getBody()->getContents(), true);
 
-        $response = $client->request('GET', env('API_URL').'/room/discount/active/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/room/discount/active/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -109,7 +109,7 @@ class RoomController extends Controller
         ]);
         $activeDiscountRates = json_decode($response->getBody()->getContents(), true);
 
-        $response = $client->request('GET', env('API_URL').'/actionHistory/room/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/actionHistory/room/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -132,7 +132,7 @@ class RoomController extends Controller
             }
         }
 
-        $response = $client->request('GET', env('API_URL').'/ratePlan/active/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/ratePlan/active/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -239,7 +239,7 @@ class RoomController extends Controller
             $ctr++;
         }
 
-        $response = $client->request('GET', env('API_URL').'/room/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/room/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -252,7 +252,7 @@ class RoomController extends Controller
         ]);
         $roomRates = json_decode($response->getBody()->getContents(), true);
 
-        $response = $client->request('GET', env('API_URL').'/roomType/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/roomType/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -260,7 +260,7 @@ class RoomController extends Controller
         ]);
         $roomTypes = json_decode($response->getBody()->getContents(), true);
 
-        $response = $client->request('GET', env('API_URL').'/ratePlan/active/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/ratePlan/active/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -273,7 +273,7 @@ class RoomController extends Controller
         $ratePlans = json_decode($response->getBody()->getContents(), true);
         $data['ratePlans'] = $ratePlans['ratePlans'];
 
-        $response = $client->request('GET', env('API_URL').'/room/discount/active/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/room/discount/active/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -370,7 +370,7 @@ class RoomController extends Controller
             $y++;
         }
 
-        $response = $client->request('GET', env('API_URL').'/actionHistory/room/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/actionHistory/room/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -458,7 +458,7 @@ class RoomController extends Controller
 
         $hotelId = Crypt::decryptString($id);
 
-        $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -508,7 +508,7 @@ class RoomController extends Controller
                 $ctr++;
             }
 
-            $response = $client->request('POST', env('API_URL').'/room/store', [
+            $response = $client->request('POST', config('app.url').'/api/room/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -560,7 +560,7 @@ class RoomController extends Controller
             }
 
             // dd($startDate, $endDate, $roomTypes, $request->input('ratePlan'));
-            $response = $client->request('POST', env('API_URL').'/room/availability/store', [
+            $response = $client->request('POST', config('app.url').'/api/room/availability/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -595,7 +595,7 @@ class RoomController extends Controller
         $hotelId = Crypt::decryptString($hotelId);
         $roomId = Crypt::decryptString($roomId);
 
-        $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -603,7 +603,7 @@ class RoomController extends Controller
         ]);
         $hotel = json_decode($response->getBody()->getContents(), true);
 
-        $response = $client->request('GET', env('API_URL').'/room/get/'.$roomId, [
+        $response = $client->request('GET', config('app.url').'/api/room/get/'.$roomId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -612,7 +612,7 @@ class RoomController extends Controller
 
         $room = json_decode($response->getBody()->getContents(), true);
 
-        $response = $client->request('GET', env('API_URL').'/roomType/'.$hotelId, [
+        $response = $client->request('GET', config('app.url').'/api/roomType/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -663,7 +663,7 @@ class RoomController extends Controller
                 $x++;
             }
 
-            $response = $client->request('POST', env('API_URL').'/room/update', [
+            $response = $client->request('POST', config('app.url').'/api/room/update', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -719,7 +719,7 @@ class RoomController extends Controller
                 $x++;
             }
 
-            $response = $client->request('POST', env('API_URL').'/room/availability/update', [
+            $response = $client->request('POST', config('app.url').'/api/room/availability/update', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -779,7 +779,7 @@ class RoomController extends Controller
 
             // return $rooms;
 
-            $response = $client->request('POST', env('API_URL').'/room/close/update', [
+            $response = $client->request('POST', config('app.url').'/api/room/close/update', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -811,7 +811,7 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('DELETE', env('API_URL').'/room/delete/'.$id, [
+            $response = $client->request('DELETE', config('app.url').'/api/room/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -836,7 +836,7 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/room/activate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/room/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -861,7 +861,7 @@ class RoomController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/room/deactivate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/room/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -887,7 +887,7 @@ class RoomController extends Controller
 
             $ids = explode(',', $request->input('id'));
             foreach ($ids as $id) {
-                $response = $client->request('PUT', env('API_URL').'/room/deactivate/'.$id, [
+                $response = $client->request('PUT', config('app.url').'/api/room/deactivate/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer '.$token,
@@ -931,7 +931,7 @@ class RoomController extends Controller
                 $ctr++;
             }
 
-            $response = $client->request('POST', env('API_URL').'/room/masayaPoints/store', [
+            $response = $client->request('POST', config('app.url').'/api/room/masayaPoints/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -990,7 +990,7 @@ class RoomController extends Controller
                 $x++;
             }
 
-            $response = $client->request('POST', env('API_URL').'/room/masayaPoints/update', [
+            $response = $client->request('POST', config('app.url').'/api/room/masayaPoints/update', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
