@@ -25,7 +25,6 @@ class ActionHistoryController extends Controller
             ]);
             $actionHistories = json_decode($response->getBody()->getContents(), true);
 
-            // dd($actionHistories);
 
             return view('actionHistory.index', [
                 'pageType' => 'withHeader',
