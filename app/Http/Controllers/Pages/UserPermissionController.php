@@ -15,7 +15,7 @@ class UserPermissionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/userPermission/all', [
+            $response = $client->request('GET', config('app.url').'/api/userPermission/all', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -45,7 +45,7 @@ class UserPermissionController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
 
-            $response = $client->request('POST', env('API_URL').'/userPermission/store', [
+            $response = $client->request('POST', config('app.url').'/api/userPermission/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -105,7 +105,7 @@ class UserPermissionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', env('API_URL').'/userPermission/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/userPermission/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -168,7 +168,7 @@ class UserPermissionController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
 
-            $response = $client->request('DELETE', env('API_URL').'/userPermission/delete/'.$request->id, [
+            $response = $client->request('DELETE', config('app.url').'/api/userPermission/delete/'.$request->id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -192,7 +192,7 @@ class UserPermissionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/userPermission/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/userPermission/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

@@ -16,7 +16,7 @@ class VisaFrequentlyAskedQuestionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/visa/faq', [
+            $response = $client->request('GET', config('app.url').'/api/visa/faq', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -52,7 +52,7 @@ class VisaFrequentlyAskedQuestionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/visa/faq/get/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/visa/faq/get/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -76,7 +76,7 @@ class VisaFrequentlyAskedQuestionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/visa/faq', [
+            $response = $client->request('POST', config('app.url').'/api/visa/faq', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -104,7 +104,7 @@ class VisaFrequentlyAskedQuestionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', env('API_URL').'/visa/faq/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/visa/faq/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -133,7 +133,7 @@ class VisaFrequentlyAskedQuestionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/visa/faq/activate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/visa/faq/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -157,7 +157,7 @@ class VisaFrequentlyAskedQuestionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/visa/faq/deactivate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/visa/faq/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
