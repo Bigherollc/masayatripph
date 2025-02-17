@@ -122,7 +122,7 @@
                                                 </td>
                                                 @endif
                                             </tr><!--end tr-->
-                                            @include('modals.updateBooking') 
+                                            @include('modals.updateBooking')
                                             @include('modals.cancel', [
                                                 'id' => $bookings[$x]['transaction_deal']['transaction']['id'],
                                                 'name' => $bookings[$x]['transaction_deal']['transaction']['transactionNumber'],
@@ -200,16 +200,26 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                        @for ($x=0; $x<count($pastBookings);$x++)
+                                        @for ($x = 0; $x < count($pastBookings ?? []); $x++)
                                             <tr>
-                                                <td>{{ $pastBookings[$x]['transaction_deal']['transaction']['transactionNumber'] }}</td>
-                                                <td>{{ !empty($pastBookings[$x]['transaction_deal']['transaction']['guest_information']) ? $pastBookings[$x]['transaction_deal']['transaction']['guest_information'][0]['firstName'] : '' }} {{ !empty($pastBookings[$x]['transaction_deal']['transaction']['guest_information']) ? $pastBookings[$x]['transaction_deal']['transaction']['guest_information'][0]['lastName'] : '' }}</td>
-                                                <td>{{ $pastBookings[$x]['room']['room_type']['type'] }}</td>
-                                                <td>{{ date('F j, Y', strtotime($pastDates[$x][0])) }} @if(count($pastDates[$x]) > 1) to {{ date('F j, Y', strtotime($pastDates[$x][count($pastDates[$x])-1])) }} @endif</td>
-                                                <td>{{ !empty($pastBookings[$x]['room']['rate_plan']) ? $pastBookings[$x]['room']['rate_plan']['planName'] : '' }}</td>
-                                                <td>{{ $pastBookings[$x]['transaction_deal']['transaction']['transaction_status']['transactionStatus'] }}  </td>
-                                            </tr><!--end tr-->
-                                            @endfor
+                                                <td>{{ optional($pastBookings[$x]['transaction_deal']['transaction'] ?? null)->transactionNumber ?? '' }}</td>
+                                                <td>
+                                                    {{ optional($pastBookings[$x]['transaction_deal']['transaction']['guest_information'][0] ?? null)->firstName ?? '' }}
+                                                    {{ optional($pastBookings[$x]['transaction_deal']['transaction']['guest_information'][0] ?? null)->lastName ?? '' }}
+                                                </td>
+                                                <td>{{ optional($pastBookings[$x]['room']['room_type'] ?? null)->type ?? '' }}</td>
+                                                <td>
+                                                    @if (!empty($pastDates[$x] ?? []))
+                                                        {{ date('F j, Y', strtotime($pastDates[$x][0] ?? '')) }}
+                                                        @if(count($pastDates[$x] ?? []) > 1)
+                                                            to {{ date('F j, Y', strtotime($pastDates[$x][count($pastDates[$x]) - 1] ?? '')) }}
+                                                        @endif
+                                                    @endif
+                                                </td>
+                                                <td>{{ optional($pastBookings[$x]['room']['rate_plan'] ?? null)->planName ?? '' }}</td>
+                                                <td>{{ optional($pastBookings[$x]['transaction_deal']['transaction']['transaction_status'] ?? null)->transactionStatus ?? '' }}</td>
+                                            </tr>
+                                        @endfor
                                         </tbody>
                                     </table>
                                 </div>
