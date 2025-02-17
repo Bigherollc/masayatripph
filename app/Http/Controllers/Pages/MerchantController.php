@@ -16,7 +16,7 @@ class MerchantController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/merchant', [
+            $response = $client->request('GET', config('app.url').'/api/merchant', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -39,7 +39,7 @@ class MerchantController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/merchantType', [
+            $response = $client->request('GET', config('app.url').'/api/merchantType', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -62,7 +62,7 @@ class MerchantController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/merchant/store', [
+            $response = $client->request('POST', config('app.url').'/api/merchant/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -93,7 +93,7 @@ class MerchantController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/merchantType', [
+            $response = $client->request('GET', config('app.url').'/api/merchantType', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -101,7 +101,7 @@ class MerchantController extends Controller
             ]);
             $merchantTypes = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/merchant/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/merchant/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -126,7 +126,7 @@ class MerchantController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', env('API_URL').'/merchant/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/merchant/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -158,7 +158,7 @@ class MerchantController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/merchant/activate/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/merchant/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application',
                     'Authorization' => 'Bearer '.$token,
@@ -182,7 +182,7 @@ class MerchantController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/merchant/deactivate/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/merchant/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application',
                     'Authorization' => 'Bearer '.$token,

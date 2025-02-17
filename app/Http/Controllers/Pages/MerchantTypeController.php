@@ -16,7 +16,7 @@ class MerchantTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/merchantType', [
+            $response = $client->request('GET', config('app.url').'/api/merchantType', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -46,7 +46,7 @@ class MerchantTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/merchantType/store', [
+            $response = $client->request('POST', config('app.url').'/api/merchantType/store', [
                 'headers' => [
                     'Accept' => 'application',
                     'Authorization' => 'Bearer '.$token,
@@ -77,7 +77,7 @@ class MerchantTypeController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/merchantType/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/merchantType/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -101,7 +101,7 @@ class MerchantTypeController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', env('API_URL').'/merchantType/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/merchantType/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application',
                     'Authorization' => 'Bearer '.$token,

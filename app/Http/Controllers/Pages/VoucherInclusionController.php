@@ -16,7 +16,7 @@ class VoucherInclusionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/voucherInclusion', [
+            $response = $client->request('GET', config('app.url').'/api/voucherInclusion', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -40,7 +40,7 @@ class VoucherInclusionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/voucherCategory', [
+            $response = $client->request('GET', config('app.url').'/api/voucherCategory', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -63,7 +63,7 @@ class VoucherInclusionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/voucherInclusion/storeInclusion', [
+            $response = $client->request('POST', config('app.url').'/api/voucherInclusion/storeInclusion', [
                 'headers' => [
                     'Accept' => 'application',
                     'Authorization' => 'Bearer '.$token,
@@ -91,7 +91,7 @@ class VoucherInclusionController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/voucherInclusion/storeInclusion', [
+            $response = $client->request('POST', config('app.url').'/api/voucherInclusion/storeInclusion', [
                 'headers' => [
                     'Accept' => 'application',
                     'Authorization' => 'Bearer '.$token,
@@ -118,7 +118,7 @@ class VoucherInclusionController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/voucherCategory', [
+            $response = $client->request('GET', config('app.url').'/api/voucherCategory', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -126,7 +126,7 @@ class VoucherInclusionController extends Controller
             ]);
             $voucherCategory = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/voucherInclusion/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -151,7 +151,7 @@ class VoucherInclusionController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', env('API_URL').'/voucherInclusion/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/voucherInclusion/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application',
                     'Authorization' => 'Bearer '.$token,
