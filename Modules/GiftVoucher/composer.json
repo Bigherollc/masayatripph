@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/giftvoucher",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\GiftVoucher\\": "app/",
+            "Modules\\GiftVoucher\\Database\\Factories\\": "database/factories/",
+            "Modules\\GiftVoucher\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\GiftVoucher\\Tests\\": "tests/"
+        }
+    }
+}

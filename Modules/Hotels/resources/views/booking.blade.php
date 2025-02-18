@@ -1,6 +1,7 @@
 @extends('hotels::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel Booking Details')
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 @section('customPageCSS')
     <style>
         .bg-profile {
@@ -338,9 +339,9 @@
                                         <p>{{ substr($transaction['paymentReferenceNo'], 0, 2) }}****************{{ substr($transaction['paymentReferenceNo'], 18) }}</p>
                                     </td>
                                 </div>
-                                
+
                                 <div class="col-12">
-                                    
+
 
 
                                     <table class="table table-bordered">
@@ -366,10 +367,10 @@
                                         </tbody>
                                     </table>
 
-                                        
-                                   
+
+
                                 </div>
-                                
+
                             </div>
 
                         </div>

@@ -1,6 +1,7 @@
 @extends('hotels::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel Checkout')
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 @section('customPageCSS')
     <style>
         .breadcrumb .breadcrumb-item+.breadcrumb-item:before {
@@ -67,7 +68,7 @@
                               <div class="col-lg-7 col-md-8 ps-0">
                                   <div class="trend-content position-relative">
                                       <h5 class="mb-0"><a href="grid-leftfilter.html">{{ $hotel['hotelName'] }}</a></h5>
-                                     
+
                                       <div class="rating mb-1">
                                         <span class="fa fa-star @if ($reviews['average'] >= 1) {{ 'checked' }} @endif"></span>
                                         <span class="fa fa-star @if ($reviews['average'] >= 2) {{ 'checked' }} @endif"></span>
@@ -94,7 +95,7 @@
                       <div class="trend-check border-b pb-1">
                           <div class="row">
 
-                            
+
                               <div class="col-lg-6">
                                   <div class="trend-check-item bg-grey rounded p-3 mb-2 text-center">
                                       <p class="mb-0">Check In</p>
@@ -116,14 +117,14 @@
                       </div>
                       <div class="trend-check mt-1">
                           <p class="mb-0">You Selected:</p>
-                          <h6 class="mb-0">{{ $room['room_type']['type'] }}  <span class="float-end fw-normal"> 
-                            {{ $noOfRooms }} {{ \Str::plural('Room', $noOfRooms) }}, 
+                          <h6 class="mb-0">{{ $room['room_type']['type'] }}  <span class="float-end fw-normal">
+                            {{ $noOfRooms }} {{ \Str::plural('Room', $noOfRooms) }},
                             {{ $adults }} {{ \Str::plural('Adult', $adults) }}@if($children > 0), {{ $children }} {{ \Str::plural('Children', $children) }}@endif
                           </span> </h6>
                           {{-- <small><a href="#" class="theme text-decoration-underline">Change your selection</a></small> --}}
                       </div>
 
-                  </div>  
+                  </div>
                   <div class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4">
                         <h4>Your Price Summary</h4>
 
@@ -133,7 +134,7 @@
                             </svg>
                             You can book this using <b class="theme">{{ $masayaPoints }} Masaya
                                 Points</b>.
-                        
+
                         </div>
 
                       <table>
@@ -155,7 +156,7 @@
                           </tfoot>
                       </table>
                   </div>
-                  
+
               </div>
           </div>
       </div>

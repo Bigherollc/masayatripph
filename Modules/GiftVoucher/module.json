@@ -1,0 +1,11 @@
+{
+    "name": "GiftVoucher",
+    "alias": "giftvoucher",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\GiftVoucher\\Providers\\GiftVoucherServiceProvider"
+    ],
+    "files": []
+}

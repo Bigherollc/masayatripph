@@ -7,5 +7,6 @@
     "Tours": true,
     "Bookings": true,
     "Dashboard": true,
-    "Transaction": true
+    "Transaction": true,
+    "GiftVoucher": true
 }
