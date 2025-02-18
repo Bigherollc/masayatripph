@@ -190,50 +190,112 @@
 @section('content')
     {{-- <x-language-prompt /> --}}
 
-    <div class="hero">
-        <div class="hero-video">
-            @if (!empty($banners) && count($banners))
-                @if ($banners[0]['banner'] == 'video')
-                    <video autoplay muted loop id="vid">
-                        <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
-                    </video>
-                @else
-                    <div id="heroCarousel" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
-                        <div class="carousel-inner">
-                            @foreach ($banners as $banner)
-                                <div class="carousel-item " data-bs-interval="5000">
-                                    <div class="hero-carousel"
-                                         style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
+    @if(\Illuminate\Support\Facades\Auth::check())
+        <div class="hero">
+            <div class="hero-video">
+                @if (!empty($banners) && count($banners))
+                    @if ($banners[0]['banner'] == 'video')
+                        <video autoplay muted loop id="vid">
+                            <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
+                        </video>
+                    @else
+                        <div id="heroCarousel" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                @foreach ($banners as $banner)
+                                    <div class="carousel-item " data-bs-interval="5000">
+                                        <div class="hero-carousel"
+                                             style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
+                                        </div>
                                     </div>
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                @else
+                    <video autoplay muted loop id="vid">
+                        <source src="{{ asset('customer/images/tour.mp4') }}" type="video/mp4">
+                    </video>
+
+                @endif
+
+                <div class="hero-gradient"></div>
+                <div style="width: 100%; height: 100%; max-width: unset;align-items: start"
+                     class=" hero-content tw-flex  tw-py-10">
+                    <div class="container">
+                        <div class="fs-1 text-white ">
+                            Hello, {{auth()->user()->title}} {{auth()->user()->firstName}}
+                        </div>
+                        <div class="fs-1 text-white ">
+                            Welcome to {{config('app.name')}}
+                        </div>
+                        <div class="text-white">
+                            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium animi blanditiis culpa
+                            dicta dolore ducimus.
+                        </div>
+                        <div class="text-white">
+                            Lets get going
                         </div>
                     </div>
-                @endif
-            @else
-                <video autoplay muted loop id="vid">
-                    <source src="{{ asset('customer/images/tour.mp4') }}" type="video/mp4">
-                </video>
-
-            @endif
-
-            <div class="hero-gradient"></div>
-            <div style="width: 100%; height: 100%; max-width: unset;align-items: start; justify-content: end"
-                 class=" hero-content tw-flex tw-items-end tw-py-10">
-                <div class="container">
-                    <div class="fs-1 text-white ">
-                        Membership
-                    </div>
-                    <div class="text-white">
-                        Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium animi blanditiis culpa
-                        dicta dolore ducimus.
+                </div>
+            </div>
+            <div class="md:tw-relative container tw-shadow">
+                <div
+                    class="tw-bg-[#F8F9FA] md:tw-absolute tw-flex tw-py-10 tw-pl-4 md:tw-pl-20 md:tw-pr-12 -tw-top-20 -tw-left-20">
+                    <img src="{{asset('assets/images/plans/'.strtolower(trim(auth()->user()->membership_plan[0]->name)).'.png')}}" style="height: 60px">
+                    <div class="tw-ml-4">
+                        <p class="tw-text-2xl">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} Member</p>
+                        <p class="">Your membership number: {{auth()->user()->membership_number}}</p>
                     </div>
                 </div>
             </div>
         </div>
+    @else
+        <div class="hero">
+            <div class="hero-video">
+                @if (!empty($banners) && count($banners))
+                    @if ($banners[0]['banner'] == 'video')
+                        <video autoplay muted loop id="vid">
+                            <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
+                        </video>
+                    @else
+                        <div id="heroCarousel" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                @foreach ($banners as $banner)
+                                    <div class="carousel-item " data-bs-interval="5000">
+                                        <div class="hero-carousel"
+                                             style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                @else
+                    <video autoplay muted loop id="vid">
+                        <source src="{{ asset('customer/images/tour.mp4') }}" type="video/mp4">
+                    </video>
 
-    </div>
-    <div class="container tw-py-12 tw-flex tw-flex-col tw-space-y-4">
+                @endif
+
+                <div class="hero-gradient"></div>
+                <div style="width: 100%; height: 100%; max-width: unset;align-items: start; justify-content: end"
+                     class=" hero-content tw-flex tw-items-end tw-py-10">
+                    <div class="container">
+                        <div class="fs-1 text-white ">
+                            Membership
+                        </div>
+                        <div class="text-white">
+                            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium animi blanditiis culpa
+                            dicta dolore ducimus.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    @endif
+
+    <div class="container {{\Illuminate\Support\Facades\Auth::check() ? 'tw-pt-32' : 'tw-pt-12'}} tw-flex tw-flex-col tw-space-y-4">
         <div class="fs-2 ">
             Experience Exceptional Travel with {{config('app.name')}}
         </div>
@@ -295,4 +357,5 @@
             @endforeach
         </div>
     </div>
+    <div class="tw-pt-32"></div>
 @endsection
