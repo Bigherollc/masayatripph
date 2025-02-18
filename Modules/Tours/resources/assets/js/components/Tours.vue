@@ -202,7 +202,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-12 col-lg-9 p-2" v-if="tours.total == 0">
+                    <div class="col-lg-12 p-2" v-if="tours.total == 0">
                         <div class="w-100 h-100 d-flex justify-content-center mt-5">
                         <div class="d-flex flex-column text-center align-items-center">
                             <div>
@@ -402,14 +402,21 @@ const fetchInclusions = async () => {
 
 const searchTours = async (has_filter = false,page = 1) => {
 
-  loading.value = true;
-  has_filters.value = has_filter;
-  if(page > 1) {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth', // Smooth scrolling
-    });
-  }
+    loading.value = true;
+    tours.value = {
+        data: [],
+        current_page: 1,
+        last_page: 1,
+        next_page_url: null,
+        prev_page_url: null,
+    };
+    has_filters.value = has_filter;
+    if(page > 1) {
+        window.scrollTo({
+        top: 0,
+        behavior: 'smooth', // Smooth scrolling
+        });
+    }
   try {
     const response = await axios.get('/api/tours/search', {
       params: {

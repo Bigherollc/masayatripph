@@ -409,7 +409,7 @@
                 <Button  @click="clearFilters()" label="Clear Filter" icon="pi pi-filter-slash"  variant="text"/>
             </div>
           </div>
-          <div class="col-sm-12 col-lg-9 p-2" v-if="hotels.total == 0">
+          <div class="col-lg-12 p-2" v-if="hotels.total == 0">
             <div class="w-100 h-100 d-flex justify-content-center mt-5">
               <div class="d-flex flex-column text-center align-items-center">
                 <div>
@@ -682,6 +682,13 @@ const getFeaturedHotels = async () => {
 };
 
 const searchHotels = async (has_filter = false, page = 1) => {
+  hotels.value = {
+    data: [],
+    current_page: 1,
+    last_page: 1,
+    next_page_url: null,
+    prev_page_url: null,
+  };
   loading.value = true;
   has_filters.value = has_filter;
   if(page > 1) {
