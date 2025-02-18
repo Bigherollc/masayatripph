@@ -9,7 +9,7 @@
             overflow : hidden;
             text-overflow: ellipsis;
             -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical; 
+            -webkit-box-orient: vertical;
             height: 50px;
         }
         span.fa-star
@@ -38,7 +38,7 @@
 @endsection
 
 @section('content')
-<!-- BreadCrumb Starts -->  
+<!-- BreadCrumb Starts -->
 <section class="breadcrumb-main pb-20 pt-14" style="background-image: url(/customer/images/bg/bg1.jpg);">
     <div class="section-shape section-shape1 top-inherit bottom-0" style="background-image: url(/customer/images/shape8.png);"></div>
     <div class="breadcrumb-outer">
@@ -83,7 +83,7 @@
                                                     <option value="hotel">{{ $masaya->translate('Hotel') }}</option>
                                                     <option value="tours">{{ $masaya->translate('Tours') }}</option>
                                                 </select>
-                                            </div>                            
+                                            </div>
                                         </div>
                                         <div class="form-group me-2">
                                             <input type="text" list="hotels" name="hotelName" id="hotelName" placeholder="{{ $masaya->translate('Search Hotels') }}">
@@ -109,7 +109,7 @@
     </div>
     <div class="white-overlay"></div>
 </section>
-<!-- BreadCrumb Ends --> 
+<!-- BreadCrumb Ends -->
 @if ($hotelId!=null)
 <div class="gallery pb-0 pt-6">
     <div class="container">
@@ -153,7 +153,7 @@
                 </div>
                 @php $ctr++; @endphp
             @endforeach
-        </div> 
+        </div>
     </div>
 </div>
 <section class="about-us pt-6">
@@ -178,7 +178,7 @@
                         <ul class="d-flex justify-content-between">
                             @php $ctr = 0; @endphp
                             @foreach ($rooms['hotel']['hotel_facility'] as $facility)
-                                @if ($ctr <= 2 && $facility['isHighlight'] == 1)   
+                                @if ($ctr <= 2 && $facility['isHighlight'] == 1)
                                     <li>{{ $facility['facility']['facility'] }}</li>
                                     {{-- <li><i class="{{$facility['facility']['icon']}} theme"></i>  {{ $facility['facility']['facility'] }}</li> --}}
                                 @endif
@@ -199,7 +199,7 @@
                                             <h2 class="value mb-0 theme">20,000</h2>
                                             <span class="m-0">{{ $masaya->translate('Monthly Sales') }}</span>
                                         </div>
-                                    </div>    
+                                    </div>
                                 </div>
 
                                 <div class="col-lg-4 col-md-4 col-sm-6 mb-4">
@@ -208,7 +208,7 @@
                                             <h2 class="value mb-0 theme">{{ $hotelRoomCount }}</h2>
                                             <span class="m-0">{{ $masaya->translate('Rooms') }}</span>
                                         </div>
-                                    </div>    
+                                    </div>
                                 </div>
 
                                 <div class="col-lg-4 col-md-4 col-sm-6 mb-4">
@@ -217,10 +217,10 @@
                                             <h2 class="value mb-0 theme">850</h2>
                                             <span class="m-0">{{ $masaya->translate('Happy Customers') }}</span>
                                         </div>
-                                    </div>    
+                                    </div>
                                 </div>
                             </div>
-                        </div> 
+                        </div>
                     </div>
                     <!-- End Counter -->
                 </div>
@@ -258,7 +258,7 @@
                         <option value="2">{{ $masaya->translate('Average rating') }}</option>
                         <option value="3">{{ $masaya->translate('Price: low to high') }}</option>
                         <option value="4">{{ $masaya->translate('Price: high to low') }}</option>
-                    </select> 
+                    </select>
                 </div>
             </div>
         </div>
@@ -349,7 +349,7 @@
                                             $discountPrice = $room['sellingPrice'] - ($room['sellingPrice'] * ($room['discount_rate']['rate']/100));
                                         @endphp
                                         <p>
-                                            
+
                                         </p>
                                         <p class="mb-0"><span class="theme fw-bold fs-5">₱{{ number_format($discountPrice, 2, '.', ',') }} </span><br>
                                             <small><strike>₱{{ number_format($room['sellingPrice'], 2, '.', ',') }}</strike> {{ $room['discount_rate']['rate'] }}% OFF</small>
@@ -364,7 +364,7 @@
                         </div>
                     </div>
                 @endforeach
-            
+
                 </div>
                 @if($count > 9)
                 <div class="col-lg-12">

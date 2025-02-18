@@ -1,6 +1,7 @@
 @extends('hotels::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel Room')
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 @section('customPageCSS')
     <style>
         .bg-profile {
