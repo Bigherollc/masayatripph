@@ -174,12 +174,12 @@
             </div>
             <div class="col-sm-12 col-lg-9 p-2" v-else">
                 <div class="row">
-                    <div class="col-12" v-show="has_filters">
+                    <div class="col-12" v-show="has_filters && !loading">
                         <div class="float-end">
                             <Button  @click="clearFilters()" label="Clear Filter" icon="pi pi-filter-slash"  variant="text"/>
                         </div>
                     </div>
-                    <div class="col-12 py-3" v-if="has_filters && selectedDestination != null && selectedDestination.cities != null">
+                    <div class="col-12 py-3" v-if="!loading && has_filters && selectedDestination != null && selectedDestination.cities != null">
                         <div class="row">
                             <div v-for="(city, key) in selectedDestination.cities" :key="key"  class="col-md-3 ">
                                 <div
