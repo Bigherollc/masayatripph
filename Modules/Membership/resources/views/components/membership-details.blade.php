@@ -50,34 +50,45 @@
                             @endif
                         </div>
                     </div>
-                    <div class="px-6">
-                        @if( !count(auth()->user()->membership_plan))
-                            <a
-                                onclick="return confirmBuyPlan(event, 'buy');"
-                                href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/buy-plan">
-                                <button class="btn btn-primary  w-100" id="btnUpdateProfile">
-                                    Buy
+                    @if( (int)$plan['id'] >(int) auth()->user()->membership_plan[0]->id)
+                        <div class="px-6">
+                            @if( !count(auth()->user()->membership_plan))
+                                <a
+                                    onclick="return confirmBuyPlan(event, 'buy');"
+                                    href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/buy-plan">
+                                    <button class="btn btn-primary  w-100" id="btnUpdateProfile">
+                                        Buy
+                                    </button>
+                                </a>
+                            @elseif(count(auth()->user()->membership_plan) &&(int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
+                                <a
+                                    onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
+                                    href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
+                                    <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
+                                            class="btn btn-primary w-100" id="btnUpdateProfile">
+                                        @if( (int) auth()->user()->membership_plan[0]->id > (int)$plan['id'])
+                                            Downgrade
+                                        @else
+                                            Upgrade
+                                        @endif
+                                    </button>
+                                </a>
+                            @else
+                                <button class="btn btn-secondary  w-100" id="btnUpdateProfile">
+                                    Current
                                 </button>
-                            </a>
-                        @elseif(count(auth()->user()->membership_plan) &&(int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
-                            <a
-                                onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
-                                href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
-                                <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
-                                        class="btn btn-primary w-100" id="btnUpdateProfile">
-                                    @if( (int) auth()->user()->membership_plan[0]->id > (int)$plan['id'])
-                                        Downgrade
-                                    @else
-                                        Upgrade
-                                    @endif
-                                </button>
-                            </a>
-                        @else
-                            <button class="btn btn-secondary  w-100" id="btnUpdateProfile">
-                                Current
-                            </button>
-                        @endif
-                    </div>
+                            @endif
+                        </div>
+                    @elseif( (int)$plan['id'] === (int) auth()->user()->membership_plan[0]->id)
+                      <div class="px-6">
+                          <button class="btn btn-secondary  w-100" id="btnUpdateProfile">
+                              Current
+                          </button>
+                      </div>
+                    @else
+                        <div class="px-6 py-3"></div>
+                    @endif
+
                     <div style="" class="md:tw-mt-10 text-left text-black">
                         @foreach($plan['privileges'] as $feature)
                             <div class="d-flex mb-3">
