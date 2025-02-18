@@ -161,7 +161,7 @@
                 </ul>
             </div><!-- end Hotel -->
 
-            <div id="voucher" class="main-icon-menu-pane {{ Request::is('voucherInclusions/*') || Request::is('voucherCategory/*') || Request::is('merchantType/*') || Request::is('merchant/*') ? 'active mm-active' : '' }}">
+            <div id="voucher" class="main-icon-menu-pane {{ Request::is('voucherInclusions/*')|| Request::is('voucherExclusions/*') || Request::is('voucherCategory/*') || Request::is('merchantType/*') || Request::is('merchant/*') ? 'active mm-active' : '' }}">
                 <div class="title-box">
                     <h6 class="menu-title">Voucher Management</h6>
                 </div>
@@ -184,7 +184,7 @@
                 </ul>
             </div><!-- end Hotel -->
             @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionRead==1)
-            <div id="transactions" class="main-icon-menu-pane {{ Request::is('transaction/*') || Request::is('transactionType/*') ? 'active mm-active' : '' }}" >
+            <div id="transactions" class="main-icon-menu-pane {{ Request::is('transaction/*') || Request::is('diningTransactionDetail/*') || Request::is('transactionType/*') ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">Transactions</h6>
                 </div>
@@ -206,6 +206,7 @@
                             Request::is('generalTermsAndConditions/*') ||
                             Request::is('banners/*') ||
                             Request::is('facilities/*') ||
+                            Request::is('propertyType/*') ||
                             Request::is('amenities/*')   ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">Settings</h6>

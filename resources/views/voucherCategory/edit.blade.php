@@ -198,8 +198,8 @@
 
 @section('customPageJS')
     {{-- Required datatable js --}}
-    <script src={{ asset('iconpicker/js/jquery-2.2.1.min.js') }}></script>
-    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>
-    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>
+{{--    <script src={{ asset('iconpicker/js/jquery-2.2.1.min.js') }}></script>--}}
+{{--    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>--}}
+{{--    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>--}}
 
 @endsection
