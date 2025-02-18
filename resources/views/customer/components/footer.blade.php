@@ -53,7 +53,7 @@
                                 <li><a class="footer-link" href="/terms-and-conditions"><span></span>Terms &amp; Conditions</a></li>
                                 <li>
                                     @if (Auth::user())
-                                        <a class="footer-link text-white" href="/masayaPoints"><span></span>Buy Masaya Point</a>
+                                        <a class="footer-link text-white" href="/membership/my-account#masaya-points"><span></span>Buy Masaya Point</a>
                                     @else
                                         <a class="footer-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><span></span>Buy Masaya Point</a>
                                     @endif
