@@ -185,20 +185,6 @@
       }
    }
 
-   .custom-btn {
-      font-size: 15px;
-      height: 48.5px !important;
-      font-weight: 300;
-      background-color: #fff;
-      border: 1px solid #f1f1f1;
-      border-radius: 10px;
-      padding: 12px 20px;
-      color: #777;
-   }
-
-   .search-btn {
-      position: absolute!important; 
-      left: 24%;
-   }
+   
  </style>
  
