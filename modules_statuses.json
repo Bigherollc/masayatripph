@@ -9,5 +9,6 @@
     "Dashboard": true,
     "Transaction": true,
     "GiftVoucher": true,
-    "Coupon": true
+    "Coupon": true,
+    "Dining": true
 }
