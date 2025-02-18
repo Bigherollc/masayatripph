@@ -40,6 +40,7 @@ import TabList from 'primevue/tablist';
 import Tab from 'primevue/tab';
 import TabPanels from 'primevue/tabpanels';
 import TabPanel from 'primevue/tabpanel';
+import Popover from 'primevue/popover';
 
 
 const app = createApp({});
@@ -104,6 +105,7 @@ app.component('TabList', TabList);
 app.component('Tab', Tab);
 app.component('TabPanels', TabPanels);
 app.component('TabPanel', TabPanel);
+app.component('Popover', Popover);
 
 app.component('Tours', Tours)
 app.component('TourDetails', TourDetails)

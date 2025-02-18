@@ -20,13 +20,13 @@
     "src": "node_modules/primeicons/fonts/primeicons.woff2"
   },
   "resources/assets/js/app.js": {
-    "file": "assets/app-D7w9vfOK.js",
+    "file": "assets/app-D9pdVv5x.js",
     "name": "app",
     "src": "resources/assets/js/app.js",
     "isEntry": true
   },
   "resources/assets/sass/app.scss": {
-    "file": "assets/app-DLXDigdB.css",
+    "file": "assets/app-CnztMJda.css",
     "src": "resources/assets/sass/app.scss",
     "isEntry": true
   }

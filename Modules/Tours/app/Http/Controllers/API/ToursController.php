@@ -105,6 +105,8 @@ class ToursController extends Controller
         try {
 
             $destination = $request->destination;
+            $desired_date = $request->has('desired_date') ? Carbon::parse($request->desired_date) : Carbon::now();
+            $pax = $request->pax;
             $country = $request->country;
             $city = $request->city;
             $inclusions = $request->inclusions;
@@ -113,9 +115,9 @@ class ToursController extends Controller
 
             $query = TravelPackage::with(['voucher','voucher.packageInclusion','voucher.voucherImage'])
                 ->whereIn('tourCategory', ['domestic', 'international'])
-                ->whereHas('voucher', function ($q) use ($request,$country,$city,$inclusions,$destination) {
-                    $q->whereDate('validUntil', '>=', Carbon::now()->format('Y-m-d'))
-                        ->whereDate('validFrom', '<=', Carbon::now()->format('Y-m-d'))
+                ->whereHas('voucher', function ($q) use ($request,$desired_date,$pax,$country,$city,$inclusions,$destination) {
+                    $q->whereDate('validUntil', '>=',$desired_date->format('Y-m-d'))
+                        ->whereDate('validFrom', '<=', $desired_date->format('Y-m-d'))
                         ->where('status', 1)
                         ->where('quantity', '>', 0);
                     $q->when($request->filled('destination'), function ($q) use($destination) {
@@ -124,6 +126,9 @@ class ToursController extends Controller
                                 ->orWhere('city', 'LIKE', '%' . $destination . '%')
                                 ->orWhere('country', 'LIKE', '%' . $destination . '%');
                         });
+                    });
+                    $q->when($request->filled('pax'), function ($q) use($pax) {
+                        $q->where('noOfPax','>=',$pax);
                     });
                     $q->when($request->filled('inclusions') && count($inclusions) > 0, function ($q) use($inclusions) {
                         $q->whereHas('packageInclusion', function ($query) use ($inclusions) {
