@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\Room;
+use App\Models\RoomActionHistory;
+use App\Models\RoomDiscountRate;
 use App\Models\RoomType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Input\Input;
 
 class RoomController extends Controller
@@ -181,6 +185,7 @@ class RoomController extends Controller
         if (count($ratePlans['ratePlans']) == 0) {
             array_push($errors, 'No Rate Plan available under this hotel.');
         }
+
 
         return view('roomDetails.index', [
             'pageType' => 'withHeader',
@@ -480,6 +485,7 @@ class RoomController extends Controller
     public function store(Request $request, $id)
     {
 
+
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
@@ -508,25 +514,104 @@ class RoomController extends Controller
                 $ctr++;
             }
 
-            $response = $client->request('POST', config('app.url').'/api/room/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'startDate' => $startDate,
-                    'endDate' => $endDate,
-                    'enabledDays' => $request->input('enabledDays'),
-                    'roomTypes' => $roomTypes,
-                    'discountRateId' => $request->input('discountRateId'),
-                ],
-            ]);
 
-            $response = json_decode($response->getBody()->getContents(), true);
+//            $response = $client->request('POST', config('app.url').'/api/room/store', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//                'json' => [
+//                    'startDate' => $startDate,
+//                    'endDate' => $endDate,
+//                    'enabledDays' => $request->input('enabledDays'),
+//                    'roomTypes' => $roomTypes,
+//                    'discountRateId' => $request->input('discountRateId'),
+//                ],
+//            ]);
+
+            DB::beginTransaction();
+            $discountRate = null;
+            if ($request->input('discountRateId') > 0) {
+                $discountRate = RoomDiscountRate::find($request->input('discountRateId'));
+            }
+
+            foreach ($roomTypes as $roomType) {
+                for ($currentDate = strtotime($startDate); $currentDate <= strtotime($endDate); $currentDate += (86400)) {
+
+                    $date = date('Y-m-d', $currentDate);
+                    if (in_array(date('D', strtotime($date)), $request->input('enabledDays')) == 1) {
+
+                        $discountRateId = null;
+                        if ($discountRate) {
+                            if (strtotime($date) >= strtotime($discountRate->validFrom) && strtotime($date) <= strtotime($discountRate->validUntil)) {
+                                $discountRateId = $discountRate->id;
+                            }
+                        }
+
+                        $roomDetails = Room::where('roomTypeId', $roomType['roomTypeId'])
+                            ->where('date', $date)
+                            ->where('ratePlanId', $roomType['ratePlanId'])
+                            ->first();
+                        $roomTypeDetails = RoomType::find($roomType['roomTypeId']);
+                        if ($roomDetails) {
+                            $roomDetails->contractPrice = $roomType['contractPrice'];
+                            $roomDetails->markupPercentage = $roomType['markupPercentage'];
+                            $roomDetails->sellingPrice = $roomType['sellingPrice'];
+                            $roomDetails->masayaPoints = $roomType['masayaPoints'];
+                            $roomDetails->currency = $roomType['currency'];
+                            $roomDetails->hotelId = $roomType['hotelId'];
+                            $roomDetails->status = 1;
+                            $roomDetails->discountRateId = $discountRateId;
+                            $roomDetails->save();
+
+                            RoomActionHistory::create([
+                                'hotelId' => $roomTypeDetails->hotelId,
+                                'roomId' => $roomDetails->id,
+                                'userId' => auth()->id(),
+                                'action' => 'Update Room',
+                                'description' => 'Update Rates',
+                            ]);
+                        } else {
+                            $roomAvailability = Room::where('roomTypeId', $roomType['roomTypeId'])
+                                ->where('date', $date)
+                                ->latest()
+                                ->first();
+
+                            $newRoom = Room::create([
+                                'roomTypeId' => $roomType['roomTypeId'],
+                                'ratePlanId' => $roomType['ratePlanId'],
+                                'date' => $date,
+                                'contractPrice' => $roomType['contractPrice'],
+                                'markupPercentage' => $roomType['markupPercentage'],
+                                'sellingPrice' => $roomType['sellingPrice'],
+                                'currency' => $roomType['currency'],
+                                'masayaPoints' => $roomType['masayaPoints'],
+                                'status' => 1,
+                                'hotelId' => $roomType['hotelId'],
+                                'discountRateId' => $discountRateId,
+                                'availability' => $roomAvailability != null ? $roomAvailability->availability : null, // if there is an existing room with the same date and type,
+                                // get their availability and save. Otherwise, keep this null
+                            ]);
+
+                            RoomActionHistory::create([
+                                'hotelId' => $roomTypeDetails->hotelId,
+                                'roomId' => $newRoom->id,
+                                'userId' => auth()->id(),
+                                'action' => 'Add Room',
+                                'description' => 'Add Room Rates',
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            DB::commit();
+
+
             $url = '/hotel/room/'.$id.'?dates='.$request->input('dates').'&ratePlan='.$request->input('ratePlan');
 
             return redirect($url)->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Room Created!'],
                 'pageType' => 'withHeader',
             ]);
 
@@ -560,24 +645,35 @@ class RoomController extends Controller
             }
 
             // dd($startDate, $endDate, $roomTypes, $request->input('ratePlan'));
-            $response = $client->request('POST', config('app.url').'/api/room/availability/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'startDate' => $startDate,
-                    'endDate' => $endDate,
-                    'roomTypes' => $roomTypes,
-                    'ratePlanId' => $request->input('ratePlan'),
-                ],
-            ]);
 
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            foreach ($roomTypes as $roomType) {
+                for ($currentDate = strtotime($startDate); $currentDate <= strtotime($endDate); $currentDate += (86400)) {
+                    $date = date('Y-m-d', $currentDate);
+                    $room = Room::where('roomTypeId', $roomType['roomTypeId'])
+                        ->where('date', $date)
+                        // ->where('sellingPrice', '>', 0)
+                        // ->where('ratePlanId', $request->input('ratePlanId'))
+                        ->update(['availability' => $roomType['availability']]);
+
+
+                    $roomDetails = Room::find($roomType['roomTypeId']);
+                    RoomActionHistory::create([
+                        'hotelId' => $roomDetails->hotelId,
+                        'roomId' => $roomDetails->id,
+                        'userId' => auth()->id(),
+                        'action' => 'Update Room',
+                        'description' => 'Update Room Availability',
+                    ]);
+                }
+            }
+
+
+
             $url = '/hotel/room/'.$id.'?dates='.$request->input('dates').'&ratePlan='.$request->input('ratePlan');
 
             return redirect($url)->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Room Availability Updated!'],
                 'pageType' => 'withHeader',
             ]);
 

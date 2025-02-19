@@ -184,6 +184,7 @@ class RoomController extends Controller
 
     public function storeRoomAvailability(Request $request)
     {
+
         try {
             foreach ($request->input('roomTypes') as $roomType) {
                 for ($currentDate = strtotime($request->input('startDate')); $currentDate <= strtotime($request->input('endDate')); $currentDate += (86400)) {
@@ -193,11 +194,7 @@ class RoomController extends Controller
                             // ->where('sellingPrice', '>', 0)
                             // ->where('ratePlanId', $request->input('ratePlanId'))
                         ->update(['availability' => $roomType['availability']]);
-                    // if ($room != null)
-                    // {
-                    //     $room->availability = $roomType['availability'];
-                    //     $room->save();
-                    // }
+
 
                     $roomDetails = Room::find($roomType['roomTypeId']);
                     RoomActionHistory::create([

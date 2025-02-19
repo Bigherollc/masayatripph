@@ -341,14 +341,7 @@
                                     //     'TRY',
                                     //     'ZAR',
                                     // ];
-                                    $currencies = [
-                                        'USD', // US Dollar
-                                        'PHP', // Philippine Peso
-                                        'CNY', // Chinese Yuan (RMB)
-                                        'JPY', // Japanese Yen
-                                        'IDR', // Indonesian Rupiah
-                                        'KRW', // South Korean Won
-                                    ];
+                                    $currencies = \Modules\Preference\Models\Currency::where('is_active',1)->orderBy('code')->pluck('code')
 
                                 @endphp
                                 <div class="col-2">
