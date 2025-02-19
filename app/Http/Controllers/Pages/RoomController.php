@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\RatePlan;
 use App\Models\Room;
 use App\Models\RoomActionHistory;
 use App\Models\RoomDiscountRate;
@@ -38,19 +39,35 @@ class RoomController extends Controller
             $date = date('Y-m-d', $currentDate);
             $datesArray[] = $date;
         }
+//
+//        $response = $client->request('GET', config('app.url').'/api/room/'.$hotelId, [
+//            'headers' => [
+//                'Accept' => 'application/json',
+//                'Authorization' => 'Bearer '.$token,
+//            ],
+//            'json' => [
+//                'startDate' => $startDate,
+//                'endDate' => $endDate,
+//                'ratePlanId' => $request->input('ratePlan'),
+//            ],
+//        ]);
 
-        $response = $client->request('GET', config('app.url').'/api/room/'.$hotelId, [
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'Bearer '.$token,
-            ],
-            'json' => [
-                'startDate' => $startDate,
-                'endDate' => $endDate,
-                'ratePlanId' => $request->input('ratePlan'),
-            ],
-        ]);
-        $roomRates = json_decode($response->getBody()->getContents(), true);
+        $rooms = Room::with('discountRate')->where('date', '>=', date('Y-m-d', strtotime($startDate)))
+            ->where('date', '<=', date('Y-m-d', strtotime($endDate)))
+            ->where('hotelId', $hotelId);
+
+        if ($request->input('ratePlan') > 0) {
+            $rooms = $rooms->with('ratePlan')->whereHas('ratePlan')->where('ratePlanId', $request->input('ratePlan'));
+        } else {
+            $hotelDefaultRatePlan = RatePlan::whereHas('inclusion')->where('hotelId', $id)->whereDate('validUntil', '>=', date('Y-m-d'))->where('status', 1)->first();
+            if ($hotelDefaultRatePlan != null) {
+                $rooms = $rooms->with('ratePlan')->whereHas('ratePlan')->where('ratePlanId', $hotelDefaultRatePlan->id);
+            }
+        }
+
+        $rooms = $rooms->get();
+
+        $roomRates = ['rooms' => $rooms];
 
         $price = [];
         $availability = [];
@@ -58,6 +75,7 @@ class RoomController extends Controller
         $discount = [];
         $discountedPrice = [];
         $masayaPoints = [];
+
 
         foreach ($roomRates['rooms'] as $roomRate) {
             for ($x = 0; $x < count($datesArray); $x++) {
