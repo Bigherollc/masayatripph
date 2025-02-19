@@ -484,9 +484,9 @@ class RoomController extends Controller
 
     public function store(Request $request, $id)
     {
-//        DB::beginTransaction();
+        DB::beginTransaction();
 
-//        try {
+        try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
@@ -534,7 +534,7 @@ class RoomController extends Controller
                 $discountRate = RoomDiscountRate::find($request->input('discountRateId'));
             }
 
-
+            dd($roomTypes);
 
             foreach ($roomTypes as $roomType) {
                 for ($currentDate = strtotime($startDate); $currentDate <= strtotime($endDate); $currentDate += (86400)) {
@@ -606,7 +606,7 @@ class RoomController extends Controller
                 }
             }
 
-//            DB::commit();
+            DB::commit();
 
 
             $url = '/hotel/room/'.$id.'?dates='.$request->input('dates').'&ratePlan='.$request->input('ratePlan');
@@ -616,10 +616,10 @@ class RoomController extends Controller
                 'pageType' => 'withHeader',
             ]);
 
-//        } catch (ClientException $e) {
-//            DB::rollBack();
-//            throw new \Exception($e->getMessage());
-//        }
+        } catch (ClientException $e) {
+            DB::rollBack();
+            throw new \Exception($e->getMessage());
+        }
     }
 
     public function storeAvailability(Request $request, $id)
