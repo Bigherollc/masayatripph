@@ -534,7 +534,7 @@ class RoomController extends Controller
                 $discountRate = RoomDiscountRate::find($request->input('discountRateId'));
             }
 
-            dd($roomTypes);
+
 
             foreach ($roomTypes as $roomType) {
                 for ($currentDate = strtotime($startDate); $currentDate <= strtotime($endDate); $currentDate += (86400)) {
