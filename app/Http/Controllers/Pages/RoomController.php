@@ -77,6 +77,8 @@ class RoomController extends Controller
 
         }
 
+        dd($price);
+
         $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
             'headers' => [
                 'Accept' => 'application/json',
