@@ -2,9 +2,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "vite build", 
         "dev": "vite",
-        "build:all": "npm-run-all --parallel build:Membership build:PaymentGateways build:Hotels build:MasayaPoints build:Preference build:Tours build:Bookings build:Dashboard build:Transaction",
+        "build:all": "npm-run-all --parallel build:Membership build:PaymentGateways build:Hotels build:MasayaPoints build:Preference build:Tours build:Bookings build:Dashboard build:Transaction build:Dining",
         "build:Membership": "cd Modules/Membership && npm run build",
         "build:PaymentGateways": "cd Modules/PaymentGateways && npm run build",
         "build:Hotels": "cd Modules/Hotels && npm run build",
@@ -13,7 +13,8 @@
         "build:Tours": "cd Modules/Tours && npm run build",
         "build:Bookings": "cd Modules/Bookings && npm run build",
         "build:Dashboard": "cd Modules/Dashboard && npm run build",
-        "build:Transaction": "cd Modules/Transaction && npm run build"
+        "build:Transaction": "cd Modules/Transaction && npm run build",
+        "build:Dining": "cd Modules/Dining && npm run build"
     },
     "devDependencies": {
         "@vitejs/plugin-react": "^4.3.4",

@@ -623,13 +623,13 @@ Route::group(['middleware' => 'auth'], function () {
     | Dining Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('dining')->group(function () {
+    /* Route::prefix('dining')->group(function () {
         Route::get('/', [DiningController::class, 'index']);
         Route::get('/create', [DiningController::class, 'create']);
         Route::post('/store', [DiningController::class, 'store']);
         Route::get('/edit/{id}', [DiningController::class, 'edit']);
         Route::post('/update/{id}', [DiningController::class, 'update']);
-    });
+    }); */
 
     /*
      |--------------------------------------------------------------------------

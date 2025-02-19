@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/dining",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Dining\\": "app/",
+            "Modules\\Dining\\Database\\Factories\\": "database/factories/",
+            "Modules\\Dining\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Dining\\Tests\\": "tests/"
+        }
+    }
+}
