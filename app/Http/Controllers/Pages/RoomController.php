@@ -484,7 +484,7 @@ class RoomController extends Controller
 
     public function store(Request $request, $id)
     {
-
+        DB::beginTransaction();
 
         try {
             $client = new \GuzzleHttp\Client;
@@ -529,11 +529,12 @@ class RoomController extends Controller
 //                ],
 //            ]);
 
-            DB::beginTransaction();
             $discountRate = null;
             if ($request->input('discountRateId') > 0) {
                 $discountRate = RoomDiscountRate::find($request->input('discountRateId'));
             }
+
+            dd($roomTypes);
 
             foreach ($roomTypes as $roomType) {
                 for ($currentDate = strtotime($startDate); $currentDate <= strtotime($endDate); $currentDate += (86400)) {
@@ -616,6 +617,7 @@ class RoomController extends Controller
             ]);
 
         } catch (ClientException $e) {
+            DB::rollBack();
             throw new \Exception($e->getMessage());
         }
     }
