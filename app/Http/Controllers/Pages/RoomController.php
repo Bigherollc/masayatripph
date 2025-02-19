@@ -61,6 +61,7 @@ class RoomController extends Controller
 
         foreach ($roomRates['rooms'] as $roomRate) {
             for ($x = 0; $x < count($datesArray); $x++) {
+                dd($datesArray[$x].' - '.$roomRate['date']);
                 if ($datesArray[$x] == $roomRate['date']) {
                     $price[$roomRate['roomTypeId']][$x] = $roomRate['sellingPrice'];
                     $availability[$roomRate['roomTypeId']][$x] = $roomRate['availability'];
@@ -77,7 +78,7 @@ class RoomController extends Controller
 
         }
 
-        dd($price);
+
 
         $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
             'headers' => [
