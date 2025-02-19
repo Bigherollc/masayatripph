@@ -484,7 +484,7 @@
 
                         </table>
                     </div>
-                    <pre>{{json_encode($roomTypes,JSON_PRETTY_PRINT)}}</pre>
+                    <pre>{{json_encode($price,JSON_PRETTY_PRINT)}}</pre>
 
                     <div class="row text-center mt-4">
                         <input type="hidden" name="dateRange" value="{{ $dateRange }}">
