@@ -26,7 +26,7 @@
   import { ref, computed } from "vue";
   import SearchForm from "./ui/SearchForm";
   import SearchFilter from "./ui/SearchFilter";
-  import Listings from "./ui/Listings";
+  import Listings from "./ui/Listings.vue";
 
   const searchValue = ref("");
   const restaurants = ref([
