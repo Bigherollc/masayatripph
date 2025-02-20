@@ -2,7 +2,14 @@ import { createApp } from "vue";
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
-import Dining from "./components/Dining.vue";
+
+import Dining from "./components/Dining";
+import Restaurant from "./components/Restaurant";
+
+// PrimeVue Components
+import Button from 'primevue/button';
+import InputNumber from 'primevue/inputnumber';
+import AutoComplete from 'primevue/autocomplete';
 
 const app = createApp({});
 
@@ -31,7 +38,12 @@ app.use(PrimeVue, {
         }
    }
   });
-app.use(ToastService);
+
+// Register PrimeVue components globally
+app.component('Button', Button);
+app.component('InputNumber', InputNumber);
+app.component('AutoComplete', AutoComplete);
 
 app.component("dining", Dining);
+app.component("restaurant", Restaurant);
 app.mount("#dining-app");

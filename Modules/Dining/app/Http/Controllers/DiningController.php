@@ -36,7 +36,7 @@ class DiningController extends Controller
      */
     public function show($id)
     {
-        return view('dining::show');
+        return view('dining::restaurant');
     }
 
     /**

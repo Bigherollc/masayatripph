@@ -1,102 +1,100 @@
 <template>
-    <div class="container mx-auto px-4">
-      <!-- Search Bar -->
-      <div class="bg-gray-100 p-4 rounded-lg flex flex-col md:flex-row items-center justify-between">
-        <!-- Location Input -->
-        <input
-          type="text"
-          v-model="searchQuery"
-          placeholder="Enter Location..."
-          class="w-full md:w-1/4 p-3 border rounded-md mr-2"
-        />
-  
-        <!-- Date Selection -->
-        <select v-model="selectedDate" class="w-full md:w-1/4 p-3 border rounded-md mr-2">
-          <option value="">Select Time</option>
-          <option value="MORNING">Morning</option>
-          <option value="AM_SNACKS">AM Snacks</option>
-          <option value="LUNCH">Lunch</option>
-          <option value="PM_SNACKS">PM Snacks</option>
-          <option value="DINNER">Dinner</option>
-        </select>
-  
-        <!-- Cuisine Selection -->
-        <select v-model="selectedCuisine" class="w-full md:w-1/4 p-3 border rounded-md mr-2">
-          <option value="">Select Cuisine</option>
-          <option value="Buffet">Buffet</option>
-          <option value="Asian">Asian</option>
-          <option value="Italian">Italian</option>
-          <option value="Western">Western</option>
-        </select>
-  
-        <!-- Discount Selection -->
-        <select v-model="selectedDiscount" class="w-full md:w-1/4 p-3 border rounded-md mr-2">
-          <option value="">Select Discount</option>
-          <option value="10">10%+</option>
-          <option value="20">20%+</option>
-          <option value="50">50%+</option>
-        </select>
-  
-        <!-- Search Button -->
-        <button 
-          @click="filterRestaurants" 
-          class="bg-pink-500 text-white px-6 py-3 rounded-md flex items-center">
-          🔍 Search
-        </button>
+  <div>
+    <!-- Search Bar Component -->
+    <SearchForm @onSearch="handleSeach" />
+
+    <!-- Restaurant Grid -->
+    <div class="row container mx-auto py-4" style="z-index: 1">
+      <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pt-0 md:px-4 md:pt-3">
+        <SearchFilter />
       </div>
-  
-      <!-- Restaurant Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-        <div v-for="restaurant in filteredRestaurants" :key="restaurant.id" class="bg-white shadow-md rounded-lg overflow-hidden">
-          <img :src="restaurant.image" alt="Restaurant Image" class="w-full h-48 object-cover">
-          <div class="p-4">
-            <p class="text-sm text-pink-600">{{ restaurant.location }}</p>
-            <h3 class="text-lg font-semibold mt-1">{{ restaurant.name }}</h3>
-            <p class="text-sm text-gray-500">Cuisine: {{ restaurant.cuisine }}</p>
-            <p class="text-sm text-gray-500">Discount: {{ restaurant.discount }}%</p>
-          </div>
+
+      <div class="col-sm-12 col-lg-9 p-2">
+        <div class="row">
+          <Listings
+            v-for="restaurant in filteredRestaurants"
+            :key="restaurant.id"
+            :restaurant="restaurant"
+          />
         </div>
       </div>
     </div>
-  </template>
+  </div>
+</template>
   
-  <script>
-  export default {
-    data() {
-      return {
-        searchQuery: "",
-        selectedDate: "",
-        selectedCuisine: "",
-        selectedDiscount: "",
-        restaurants: [
-          { id: 1, name: "Lorem Ipsum Diner", location: "Manila", cuisine: "Buffet", discount: 50, image: "https://via.placeholder.com/300" },
-          { id: 2, name: "Dolor Sit Eatery", location: "Cebu", cuisine: "Asian", discount: 20, image: "https://via.placeholder.com/300" },
-          { id: 3, name: "Consectetur Grill", location: "Davao", cuisine: "Italian", discount: 10, image: "https://via.placeholder.com/300" },
-          { id: 4, name: "Adipiscing BBQ", location: "Quezon City", cuisine: "Western", discount: 30, image: "https://via.placeholder.com/300" },
-        ],
-      };
+<script setup>
+  import { ref, computed } from "vue";
+  import SearchForm from "./ui/SearchForm";
+  import SearchFilter from "./ui/SearchFilter";
+  import Listings from "./ui/Listings";
+
+  const searchValue = ref("");
+  const restaurants = ref([
+    {
+      id: 1,
+      name: "Food Capital @ Grand Copthorne",
+      location: "Singapore",
+      rating: 4.3,
+      reservations: "11.5k",
+      priceCategory: 3,
+      isHot: true,
+      image: "https://via.placeholder.com/300",
+      cuisine: "Buffet",
+      discounts: [
+        { time: "18:00", percentage: "-30" },
+        { time: "18:30", percentage: "-30" },
+        { time: "19:00", percentage: "-40" },
+        { time: "19:30", percentage: "-40" },
+        { time: "20:00", percentage: "-40" },
+      ],
     },
-    computed: {
-      filteredRestaurants() {
-        return this.restaurants.filter((restaurant) => {
-          return (
-            (!this.searchQuery || restaurant.location.toLowerCase().includes(this.searchQuery.toLowerCase())) &&
-            (!this.selectedDate || restaurant.date === this.selectedDate) &&
-            (!this.selectedCuisine || restaurant.cuisine === this.selectedCuisine) &&
-            (!this.selectedDiscount || restaurant.discount >= parseInt(this.selectedDiscount))
-          );
-        });
-      },
+    {
+      id: 2,
+      name: "Dolor Sit Eatery",
+      location: "Cebu",
+      rating: 4.1,
+      reservations: "8.2k",
+      priceCategory: 2,
+      isHot: false,
+      image: "https://via.placeholder.com/300",
+      cuisine: "Asian",
+      discounts: [
+        { time: "18:00", percentage: "-20" },
+        { time: "19:00", percentage: "-30" },
+        { time: "20:00", percentage: "-30" },
+      ],
     },
-    methods: {
-      filterRestaurants() {
-        // Simply triggers computed property reactivity
-      }
-    }
+    {
+      id: 3,
+      name: "Consectetur Grill",
+      location: "Davao",
+      rating: 4.5,
+      reservations: "5.9k",
+      priceCategory: 4,
+      isHot: true,
+      image: "https://via.placeholder.com/300",
+      cuisine: "Italian",
+      discounts: [
+        { time: "17:00", percentage: "-10" },
+        { time: "19:00", percentage: "-20" },
+        { time: "21:00", percentage: "-30" },
+      ],
+    },
+  ]);
+
+  // Computed Property for Filtering Restaurants
+  const filteredRestaurants = computed(() => {
+    return restaurants.value.filter((restaurant) => {
+      return true;
+    });
+  });
+
+  const handleSeach = (query) => {
+    searchValue.value = query;
   };
-  </script>
-  
-  <style scoped>
-  /* Custom styles if needed */
-  </style>
+</script>
+
+<style scoped>
+/* Custom styles if needed */
+</style>
   
