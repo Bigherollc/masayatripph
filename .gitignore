@@ -24,3 +24,11 @@ masaya_db_dump.sql
 /docker
 docker-compose.yml
 Dockerfile
+Modules/Dashboard/node_modules
+Modules/GiftVoucher/node_modules
+Modules/Hotel/node_modules
+Modules/Membership/node_modules
+Modules/PaymentGateways/node_modules
+Modules/Dining/node_modules
+Modules/Preference/node_modules
+Modules/Transaction/node_modules
