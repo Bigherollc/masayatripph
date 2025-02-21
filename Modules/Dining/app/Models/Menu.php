@@ -1,0 +1,56 @@
+<?php
+
+namespace Modules\Dining\Models;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\Preference\Models\Currency;
+
+// use Modules\Dining\Database\Factories\MenuFactory;
+
+class Menu extends Model
+{
+    use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     */
+    protected $table = 'menu';
+    protected $fillable = [
+        'restaurant_id',
+        'currency_id',
+        'created_by',
+        'menu_category_food_id',
+        'name',
+        'image',
+        'price',
+        'capacity',
+        'description',
+    ];
+
+    // protected static function newFactory(): MenuFactory
+    // {
+    //     // return MenuFactory::new();
+    // }
+
+    public function restaurant()
+    {
+        return $this->belongsTo(Restaurant::class, 'restaurant_id', 'id');
+    }
+
+    public function currency()
+    {
+        return $this->belongsTo(Currency::class, 'currency_id', 'id');
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function categoryFood()
+    {
+        return $this->belongsToMany(CategoryFood::class);
+    }
+}
