@@ -12,6 +12,7 @@ class DiningController extends Controller
      */
     public function index()
     {
+        dd("HI");
         return view('dining::index');
     }
 
