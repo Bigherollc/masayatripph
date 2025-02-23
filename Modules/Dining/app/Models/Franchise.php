@@ -16,7 +16,10 @@ class Franchise extends Model
     protected $table = 'franchise';
     protected $fillable = [
         'name',
+        'alias',
         'is_active',
+        'validity_from',
+        'validity_to'
     ];
 
     protected static function newFactory(): FranchiseFactory

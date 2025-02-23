@@ -12,8 +12,7 @@ class DiningController extends Controller
      */
     public function index()
     {
-        dd("HI");
-        return view('dining::index');
+        return view('dining::admin.index', ['pageType' => 'withHeader']);
     }
 
     /**

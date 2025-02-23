@@ -236,8 +236,9 @@
                     <h6 class="menu-title">Franchise</h6>
                 </div>
                 <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Add</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Edit</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ Request::is('dining/franchise/*') ? 'active mm-active' : '' }}" href="/dining/franchise">Manage</a>
+                    </li>
                 </ul>
                 <div class="title-box">
                     <h6 class="menu-title">Dining</h6>

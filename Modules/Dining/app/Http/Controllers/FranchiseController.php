@@ -4,6 +4,8 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\Dining\Http\Requests\FormRequestFranchise;
+use Modules\Dining\Models\Franchise;
 
 class FranchiseController extends Controller
 {
@@ -12,7 +14,20 @@ class FranchiseController extends Controller
      */
     public function index()
     {
-        return view('dining::index');
+        $query = Franchise::query();
+
+        if ($search = request('search')) {
+            $query->where('alias', 'like', "%{$search}%")
+              ->orWhere('name', 'like', "%{$search}%");
+        }
+
+        $franchises = $query->paginate(10);
+
+        return view('dining::admin.franchise.index', [
+            'franchises' => $franchises,
+            'pageType' => 'withHeader',
+            'search' => $search
+        ]);
     }
 
     /**
@@ -26,9 +41,11 @@ class FranchiseController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(FormRequestFranchise $request)
     {
-        //
+        Franchise::create($request->validated());
+
+        return redirect()->route('franchise.index');
     }
 
     /**
@@ -60,6 +77,8 @@ class FranchiseController extends Controller
      */
     public function destroy($id)
     {
-        //
+        Franchise::destroy($id);
+
+        return redirect()->route('franchise.index');
     }
 }
