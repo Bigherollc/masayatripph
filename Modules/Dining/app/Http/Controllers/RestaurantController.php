@@ -4,6 +4,7 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\Dining\Models\Franchise;
 
 class RestaurantController extends Controller
 {
@@ -12,7 +13,19 @@ class RestaurantController extends Controller
      */
     public function index()
     {
-        return view('dining::index');
+
+        $franchises = Franchise::all();
+        $search = null;
+
+        // return view('dining::admin.restaurant.index', [
+        //     'franchises' => $franchises,
+        //     'pageType' => 'withHeader',
+        //     'search' => $search
+        // ]);
+
+        return view('dining::admin.restaurant.demo', [
+            'pageType' => 'withHeader'
+        ]);
     }
 
     /**
@@ -20,7 +33,9 @@ class RestaurantController extends Controller
      */
     public function create()
     {
-        return view('dining::create');
+        return view('dining::admin.restaurant.create.index', [
+            'pageType' => 'withHeader'
+        ]);
     }
 
     /**

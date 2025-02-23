@@ -233,26 +233,19 @@
 
             <div id="dining" class="main-icon-menu-pane {{ Request::is('dining/*') ? 'active mm-active' : '' }}">
                 <div class="title-box">
-                    <h6 class="menu-title">Franchise</h6>
-                </div>
-                <ul class="nav">
-                    <li class="nav-item">
-                        <a class="nav-link {{ Request::is('dining/franchise/*') ? 'active mm-active' : '' }}" href="/dining/franchise">Manage</a>
-                    </li>
-                </ul>
-                <div class="title-box">
                     <h6 class="menu-title">Dining</h6>
                 </div>
                 <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Restaurant</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Menu / Dish</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Food Category</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/franchise/*') ? 'active mm-active' : '' }}" href="/dining/franchise">Franchise</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/menu/*') ? 'active mm-active' : '' }}" href="/dining">Menu / Dish</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/category/*') ? 'active mm-active' : '' }}" href="/dining">Food Category</a></li>
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Vouchers</a></li> --}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('/voucherUserReview/dining') ? 'active mm-active' : '' }}" href="/voucherUserReview/dining">Voucher User Reviews</a></li> --}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Transactions</a></li> --}}
                 </ul>
-                
-            </div><!-- end Dining -->
+            </div>
+            <!-- end Dining -->
             <div id="transportation" class="main-icon-menu-pane {{ Request::is('transportationCategory/*') || Request::is('transportation/*')  ? 'active mm-active' : '' }}">
                 <div class="title-box">
                     <h6 class="menu-title">Transportation</h6>

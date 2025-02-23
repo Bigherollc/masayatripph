@@ -60,8 +60,8 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h5>List of Franchises </h5>
-                            <small>Below are the list of registered franchise </small>
+                            <h5>General Information</h5>
+                            <small>Items with (<span style="color:red">*</span>) are required.</small>
                         </div>
 
                         {{-- Franchise List --}}
@@ -136,11 +136,15 @@
                                                 <td>{{ $franchise->validity_from }}</td>
                                                 <td>{{ $franchise->validity_to }}</td>
                                                 <td>
-                                                    <form action="{{ route('franchise.destroy', $franchise->id) }}" method="POST" style="display:inline;">
+                                                    <form action="{{ route('franchise.destroy', $franchise->id) }}"
+                                                        method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" onclick="return confirm('Are you sure you want to delete this franchise?')" style="cursor: pointer;">
-                                                            <i class="fas fa-trash text-danger font-16" title="Delete"></i>
+                                                        <button type="submit"
+                                                            onclick="return confirm('Are you sure you want to delete this franchise?')"
+                                                            style="cursor: pointer;">
+                                                            <i class="fas fa-trash text-danger font-16"
+                                                                title="Delete"></i>
                                                         </button>
                                                     </form>
                                                 </td>
@@ -148,13 +152,11 @@
                                             @endforeach
                                         </tbody>
                                     </table>
-                                    
+
                                     {{ $franchises->links() }}
-                                    <div class="dataTables_info" id="travelPackagetable_info" role="status"
-                                        aria-live="polite">Showing {{ $franchises->firstItem() }} to {{ $franchises->lastItem() }}
-                                        of {{ $franchises->total() }} entries</div>
-                                    <div class="dataTables_paginate paging_simple_numbers"
-                                        id="travelPackagetable_paginate">
+                                    <div class="dataTables_info" id="travelPackagetable_info" role="status" aria-live="polite">
+                                        Showing {{ $franchises->firstItem() }} to {{ $franchises->lastItem() }} of {{ $franchises->total() }} entries </div>
+                                    <div class="dataTables_paginate paging_simple_numbers" id="travelPackagetable_paginate">
                                         {{ $franchises->links() }}
                                     </div>
                                 </div>

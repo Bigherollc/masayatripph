@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Dining\Http\Controllers\DiningController;
 use Modules\Dining\Http\Controllers\FranchiseController;
+use Modules\Dining\Http\Controllers\RestaurantController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,10 +25,18 @@ Route::prefix('dining')->group(function () {
 
     // Group routes under the 'franchise' prefix within the 'dining' prefix
     Route::prefix('franchise')->group(function () {
-
         // Route to display the list of franchises
         Route::get('/', [FranchiseController::class, 'index'])->name('franchise.index');
         Route::post('/', [FranchiseController::class, 'store'])->name('franchise.store');
         Route::delete('/{id}', [FranchiseController::class, 'destroy'])->name('franchise.destroy');
+    });
+
+    // Group routes under the 'restaurant' prefix within the 'dining' prefix
+    Route::prefix('restaurant')->group(function () {
+        // Route to display the list of restaurants
+        Route::get('/', [RestaurantController::class, 'index'])->name('restaurant.index');
+        Route::get('/create', [RestaurantController::class, 'create'])->name('restaurant.create');
+        // Route::post('/', [RestaurantController::class, 'store'])->name('restaurant.store');
+        // Route::delete('/{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
     });
 });
