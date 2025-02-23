@@ -16,18 +16,25 @@ class Restaurant extends Model
      */
     protected $table = 'restaurant';
     protected $fillable = [
-        'name',
-        'street_address',
         'city',
+        'contact_email',
+        'contact_number',
+        'contact_person',
+        'contract_expiration',
+        'contract_file',
+        'contract_file_path',
+        'country_id',
         'description',
         'email',
+        'franchise_id',
+        'image',
+        'image_path',
         'is_active',
         'is_featured',
-        'longitude',
         'latitude',
-        'contract_expiration',
-        'country_id',
-        'franchise_id',
+        'longitude',
+        'name',
+        'street_address',
     ];
 
     // protected static function newFactory(): RestaurantFactory
