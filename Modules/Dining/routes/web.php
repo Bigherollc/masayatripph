@@ -28,6 +28,8 @@ Route::prefix('dining')->group(function () {
         // Route to display the list of franchises
         Route::get('/', [FranchiseController::class, 'index'])->name('franchise.index');
         Route::post('/', [FranchiseController::class, 'store'])->name('franchise.store');
+        Route::get('{id}/edit', [FranchiseController::class, 'edit'])->name('franchise.edit');
+        Route::put('{id}', [FranchiseController::class, 'update'])->name('franchise.update');
         Route::delete('/{id}', [FranchiseController::class, 'destroy'])->name('franchise.destroy');
     });
 

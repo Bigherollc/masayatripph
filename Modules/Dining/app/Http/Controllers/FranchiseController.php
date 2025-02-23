@@ -61,7 +61,10 @@ class FranchiseController extends Controller
      */
     public function edit($id)
     {
-        return view('dining::edit');
+        return view('dining::admin.franchise.edit', [
+            'franchise' => Franchise::find($id),
+            'pageType' => 'withHeader'
+        ]);
     }
 
     /**
@@ -69,7 +72,9 @@ class FranchiseController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        Franchise::find($id)->update($request->all());
+
+        return redirect()->route('franchise.index');
     }
 
     /**

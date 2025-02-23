@@ -125,6 +125,7 @@
                                                 <th>Alias</th>
                                                 <th>Validity From</th>
                                                 <th>Validity To</th>
+                                                <th>Status</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
@@ -135,6 +136,7 @@
                                                 <td>{{ $franchise->alias }}</td>
                                                 <td>{{ $franchise->validity_from }}</td>
                                                 <td>{{ $franchise->validity_to }}</td>
+                                                <td>{!! $franchise->is_active ? '<span style="color:green;">Active</span>' : '<span style="color:red;">Inactive</span>' !!}</td>
                                                 <td>
                                                     <form action="{{ route('franchise.destroy', $franchise->id) }}"
                                                         method="POST" style="display:inline;">
@@ -145,6 +147,14 @@
                                                             style="cursor: pointer;">
                                                             <i class="fas fa-trash text-danger font-16"
                                                                 title="Delete"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form action="{{ route('franchise.edit', $franchise->id) }}"
+                                                        method="GET" style="display:inline;">
+                                                        @csrf
+                                                        <button type="submit" style="cursor: pointer;">
+                                                            <i class="fas fa-edit text-primary font-16"
+                                                                title="Edit"></i>
                                                         </button>
                                                     </form>
                                                 </td>
