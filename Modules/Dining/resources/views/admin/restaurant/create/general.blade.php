@@ -39,23 +39,32 @@
                     <div class="card-body">
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="franchise" class="form-label required">Franchise</label>
-                                <select name="franchise" class="form-control required-field" id="franchise" required>
+                                <label for="franchise_id" class="form-label required">Franchise</label>
+                                <select name="franchise_id" class="form-control required-field" id="franchise_id" required>
                                     <option value="">Select Franchise</option>
                                     @foreach($franchises as $franchise)
                                         <option value="{{ $franchise->id }}" {{ old('franchise') == $franchise->id ? 'selected' : '' }}>{{ $franchise->name }}</option>
                                     @endforeach
                                 </select>
-                                @error('franchise')
+                                @error('franchise_id')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="contact_person" class="form-label required">Name</label>
-                                <input type="text" name="contact_person" class="form-control required-field" id="contact_person" value="{{ old('contact_person') }}" required>
-                                @error('contact.*.contact_person')
+                                <label for="name" class="form-label required">Name</label>
+                                <input type="text" name="name" class="form-control required-field" id="name" value="{{ old('name') }}" required>
+                                @error('name')
+                                    <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="email" class="form-label">Company Email</label>
+                                <input type="text" name="email" class="form-control required-field" id="email" value="{{ old('email') }}">
+                                @error('email')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
@@ -71,10 +80,10 @@
                         </div>
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="restaurant_image" class="form-label required">Restaurant Image</label>
-                                <input type="file" name="restaurant_image" class="form-control required-field" id="restaurant_image" required onchange="previewImage(event)">
+                                <label for="image" class="form-label required">Restaurant Image</label>
+                                <input type="file" name="image" class="form-control required-field" id="image" required onchange="previewImage(event)">
                                 <img id="image_preview" src="#" alt="Image Preview" style="display:none; margin-top: 10px; max-width: 1200px; height: 800px;">
-                                @error('restaurant_image')
+                                @error('image')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
                                 <script>

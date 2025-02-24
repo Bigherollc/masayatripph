@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Country;
 use Illuminate\Http\Request;
 use Modules\Dining\Models\Franchise;
+use Modules\Dining\Models\Restaurant;
 
 class RestaurantController extends Controller
 {
@@ -14,18 +15,12 @@ class RestaurantController extends Controller
      */
     public function index()
     {
-
-        $franchises = Franchise::all();
-        $search = null;
-
-        // return view('dining::admin.restaurant.index', [
-        //     'franchises' => $franchises,
-        //     'pageType' => 'withHeader',
-        //     'search' => $search
-        // ]);
+        $query = Restaurant::query();
+        $restaurants = $query->paginate(10);
 
         return view('dining::admin.restaurant.demo', [
-            'pageType' => 'withHeader'
+            'pageType' => 'withHeader',
+            'restaurants' => $restaurants
         ]);
     }
 
@@ -49,7 +44,9 @@ class RestaurantController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        Restaurant::create($request->all());
+        
+        return redirect()->route('restaurant.index');
     }
 
     /**
@@ -65,7 +62,7 @@ class RestaurantController extends Controller
      */
     public function edit($id)
     {
-        return view('dining::edit');
+        return view('dining::admin.restaurant.index');
     }
 
     /**

@@ -169,7 +169,7 @@
                     <div class="page-title-box">
                         <div class="float-right">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="javascript:void(0);">Hotel Management</a></li>
+                                <li class="breadcrumb-item"><a href="javascript:void(0);">Restaurant Management</a></li>
                             </ol>
                         </div>
                         <h4 class="page-title current-tab">Create Hotel</h4>
@@ -180,16 +180,10 @@
             <div class="row mb-2">
                 <div class="col-12">
                     <div class="mb-0 float-left">
-                        <a href="/dining/restaurant/" class="btn btn-primary m-1">
+                        <a href="{{ route('restaurant.index') }}" class="btn btn-primary m-1">
                             <i class="fa fa-arrow-left"></i>
                             <span> Back to Restaurants list</span>
                         </a>
-                    </div>
-                    <div class="mb-0 float-right">
-                        <button type="button" id="submit" class="btn btn-success m-1" disabled>
-                            <span> Submit </span>
-                            <i class="fa fa-arrow-right"></i>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -219,78 +213,62 @@
                         </li>
                     </ul>
 
-                    <form autocomplete="off" action="/hotel/store" method="POST" enctype="multipart/form-data"
-                        id="createHotel">
-                        <input type="hidden" name="noOfContacts" id="noOfContacts" value="1">
+                    <form id="restaurantForm" autocomplete="off" action="{{ route('restaurant.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="tab-content" id="pills-tabContent">
                             {{-- RESPONSE MESSAGE STARTS HERE --}}
-                            @if(session('response')!== NULL )
-                            @if(session('response')['message']!="Error")
-                            <div class="alert alert-success mb-5" role="alert">
-                                <i data-feather="info" class="align-self-center menu-icon "></i> {{
-                                session('response')['message'] }}
-                            </div>
-                            @else
-                            <div class="alert alert-danger" role="alert">
-                                <i data-feather="info" class="align-self-center menu-icon "></i> <span
-                                    class="font-weight-bold">Can't submit, please check the following error(s)
-                                    first:</span><br>
-                                <span>Please check each tab for error messages.</span>
-                                <ul>
-                                    @php
-                                    $general = false;
-                                    $demographic = false;
-                                    $contacts = false;
-                                    $contracts = false;
-                                    @endphp
-                                    @foreach (session('response')['errors'] as $error)
-                                    @if(!$general && (strpos($error[0], 'Member Email') > 0 || strpos($error[0],
-                                    'contact') > 0))
-                                    @php $general = true; @endphp
-                                    <li>General Tab</li>
-                                    @elseif(!$demographic && (strpos($error[0], 'address') > 0 || strpos($error[0],
-                                    'city') > 0 || strpos($error[0], 'country') > 0))
-                                    @php $demographic = true; @endphp
-                                    <li>Demographic Tab</li>
-                                    @elseif(!$contracts && (strpos($error[0], 'star rating') > 0 || strpos($error[0],
-                                    'contracts expiration') > 0 || strpos($error[0], 'contracts') > 0))
-                                    @php $contracts = true; @endphp
-                                    <li>Contracts Tab</li>
-                                    @elseif(!$policy && (strpos($error[0], 'days to cancel') > 0 || strpos($error[0],
-                                    'days to cancel') > 0 || strpos($error[0], 'cancellation') > 0 || strpos($error[0],
-                                    'refund') > 0
-                                    || strpos($error[0], 'policy') > 0 || strpos($error[0], 'terms and conditions') >
-                                    0))
-                                    @php $policy = true; @endphp
-                                    <li>Contact Tab</li>
-                                    @endif
-                                    @endforeach
-                                    <li>For security reasons, we would like to ask you to re-upload hotel images and
-                                        contract in general tab and affiliation tab.</li>
-                                </ul>
-                            </div>
-                            @endif
+                            @if(session('response'))
+                                @if(session('response')['message'] != "Error")
+                                    <div class="alert alert-success mb-5" role="alert">
+                                        <i data-feather="info" class="align-self-center menu-icon"></i> {{ session('response')['message'] }}
+                                    </div>
+                                @else
+                                    <div class="alert alert-danger" role="alert">
+                                        <i data-feather="info" class="align-self-center menu-icon"></i> 
+                                        <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
+                                        <span>Please check each tab for error messages.</span>
+                                        <ul>
+                                            @php
+                                                $tabs = ['general' => false, 'demographic' => false, 'contacts' => false, 'contracts' => false];
+                                            @endphp
+                                            @foreach (session('response')['errors'] as $error)
+                                                @if(!$tabs['general'] && (strpos($error[0], 'Member Email') !== false || strpos($error[0], 'contact') !== false))
+                                                    @php $tabs['general'] = true; @endphp
+                                                    <li>General Tab</li>
+                                                @elseif(!$tabs['demographic'] && (strpos($error[0], 'address') !== false || strpos($error[0], 'city') !== false || strpos($error[0], 'country') !== false))
+                                                    @php $tabs['demographic'] = true; @endphp
+                                                    <li>Demographic Tab</li>
+                                                @elseif(!$tabs['contracts'] && (strpos($error[0], 'star rating') !== false || strpos($error[0], 'contracts expiration') !== false || strpos($error[0], 'contracts') !== false))
+                                                    @php $tabs['contracts'] = true; @endphp
+                                                    <li>Contracts Tab</li>
+                                                @elseif(!$tabs['contacts'] && (strpos($error[0], 'days to cancel') !== false || strpos($error[0], 'cancellation') !== false || strpos($error[0], 'refund') !== false || strpos($error[0], 'policy') !== false || strpos($error[0], 'terms and conditions') !== false))
+                                                    @php $tabs['contacts'] = true; @endphp
+                                                    <li>Contact Tab</li>
+                                                @endif
+                                            @endforeach
+                                            <li>For security reasons, we would like to ask you to re-upload hotel images and contract in general tab and affiliation tab.</li>
+                                        </ul>
+                                    </div>
+                                @endif
                             @endif
 
-                            <div class="tab-pane fade active" id="pills-general" role="tabpanel"
-                                aria-labelledby="pills-general-tab">
+                            <div class="tab-pane fade active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
                                 @include('dining::admin.restaurant.create.general')
                             </div>
-                            <div class="tab-pane fade" id="pills-demographic" role="tabpanel"
-                                aria-labelledby="pills-demographic-tab">
+                            <div class="tab-pane fade" id="pills-demographic" role="tabpanel" aria-labelledby="pills-demographic-tab">
                                 @include('dining::admin.restaurant.create.demographic')
                             </div>
-                            <div class="tab-pane fade" id="pills-contract" role="tabpanel"
-                                aria-labelledby="pills-contract-tab">
+                            <div class="tab-pane fade" id="pills-contract" role="tabpanel" aria-labelledby="pills-contract-tab">
                                 @include('dining::admin.restaurant.create.contract')
                             </div>
-                            <div class="tab-pane fade" id="pills-contact" role="tabpanel"
-                                aria-labelledby="pills-contact-tab">
+                            <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
                                 @include('dining::admin.restaurant.create.contact')
                             </div>
-
                         </div>
+
+                        <button type="submit" id="submit" class="btn btn-success m-1">
+                            <span> Submit </span>
+                        </button>
                     </form>
                 </div>
             </div>
@@ -301,9 +279,6 @@
 
 @section('customPageJS')
 {{-- Required datatable js --}}
-
-
-{{-- <script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script> --}}
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 
@@ -339,6 +314,7 @@
         $('.current-tab').html(tabMapping['pills-general-tab']);
     });
 
+    // Tab click event
     $.each(tabMapping, function(tabId, tabText) {
         $('#' + tabId).on('click', function(e) {
             localStorage.setItem('activeTab', $(e.target).attr('data-bs-target'));
@@ -356,5 +332,4 @@
 
 
 <script src={{asset('plugins/dropify/js/dropify.min.js')}}></script>
-<script>
-    @endsection
+@endsection

@@ -38,16 +38,14 @@
                 <div class="card" id="contacts">
                     <div class="card-body">
                         <div class="row mb-3">
-                            <div class="col-12">
+                            <div class="col-6">
                                 <label for="contract_expiration" class="form-label required">Contract Expiration</label>
                                 <input type="date" name="contract_expiration" class="form-control required-field" id="contract_expiration" value="{{ old('contract_expiration') }}" required>
                                 @error('contract_expiration')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-12">
+                            <div class="col-6">
                                 <label for="contract_file" class="form-label required">Contract File</label>
                                 <input type="file" name="contract_file" class="form-control required-field" id="contract_file" required>
                                 @error('contract_file')

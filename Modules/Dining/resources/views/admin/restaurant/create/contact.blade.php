@@ -18,7 +18,7 @@
         color: black;
         padding: 2px 5px;
         border-radius: 3px;
-        
+
     }
 
     .label.bg-red {
@@ -42,7 +42,7 @@
                             <div class="col-12">
                                 <label for="contact_person" class="form-label required">Name</label>
                                 <input type="text" name="contact_person" class="form-control required-field" id="contact_person" value="{{ old('contact_person') }}" required>
-                                @error('contact.*.contact_person')
+                                @error('contact_person')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
@@ -51,16 +51,16 @@
                             <div class="col-12">
                                 <label for="contact_email" class="form-label required">Email</label>
                                 <input type="email" name="contact_email" class="form-control required-field" id="email" value="{{ old('contact_email') }}" required>
-                                @error('contact.*.contact_email')
+                                @error('contact_email')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="contact_email" class="form-label required">Phone #</label>
-                                <input type="text" name="contact_email" class="form-control required-field" id="contact_email" value="{{ old('contact_email') }}" required>
-                                @error('contact.*.contact_email')
+                                <label for="contact_number" class="form-label required">Phone #</label>
+                                <input type="text" name="contact_number" class="form-control required-field" id="contact_number" value="{{ old('contact_number') }}" required>
+                                @error('contact_number')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>

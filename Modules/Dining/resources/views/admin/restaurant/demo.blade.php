@@ -106,12 +106,12 @@
 
                                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelCreate == 1)
                                 <div class="float-right">
-                                    <a href="/dining/restaurant/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Restaurant</a>
+                                    <a href="{{ route('restaurant.create')}}" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Restaurant</a>
                                 </div>
                                 @endif
                                 
                                 <div class="table-responsive dash-social">
-                                    <table id="hotelTable" class="table" style="width: 100%">
+                                    <table id="restaurantTable" class="table" style="width: 100%">
                                         <thead class="thead-light">
                                             <tr>
                                                 <th>ID</th>
@@ -123,107 +123,28 @@
                                                 <th width="15%">Actions</th>
                                             </tr>
                                         </thead>
-
+                                
                                         <tbody>
-                                            {{-- @foreach ($hotels as $hotel)
-                                                @if ($hotel['status'] == 1 && $hotel['contractExpiration'] > date('Y-m-d'))
+                                            @foreach ($restaurants as $restaurant)
                                                 <tr>
-                                                    <td>{{ $hotel['id'] }}</td>
-                                                    <td>@if (!empty($hotel['property_type'])) {{ $hotel['property_type']['propertyType'] }} @endif</td>
-                                                    <td>{{ $hotel['hotelName'] }}</td>
-                                                    <td>{{ $hotel['contactNumber'] }}</td>
-                                                    <td>{{ $hotel['city'] }}</td>
-                                                    <td>
-                                                        @if ($hotel['isFeatured'] == 1)
-                                                            <span style="color: green"> Featured</span>
-                                                        @else
-                                                            <span style="color: red">Not Featured</span>
-                                                        @endif
-                                                    </td>
+                                                    <td>{{ $restaurant->id }}</td>
+                                                    <td>{{ $restaurant->name }}</td>
+                                                    <td>{{ $restaurant->city }}</td>
+                                                    <td>{{ $restaurant->country->name }}</td>
+                                                    <td>{{ $restaurant->email }}</td>
+                                                    <td>{{ $restaurant->franchise->name }}</td>
                                                     <td>
                                                         <div class="btn-group" role="group">
-                                                            <a href="/hotel/ratePlan/{{ Crypt::encryptString($hotel['id']) }}"
-                                                                type="button" class="mr-2"><i class="fa fa-home text-info font-16"></i></a>
-                                                        </div>
-
-                                                        @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelUpdate == 1)
-                                                            <div class="btn-group" role="group">
-                                                                <a href="/hotel/view/{{ Crypt::encryptString($hotel['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
-                                                            </div>
-                                                            @if ($hotel['status'] == '1')
-                                                                <div class="btn-group" role="group">
-                                                                    <a href="#" data-toggle="modal" data-target="#deactivateModal{{ $hotel['id'] }}" type="button" class="mr-2"><i class="fas fa-lock text-warning font-16" title="Deactivate"></i></a>
-                                                                </div>
-                                                            @else
-                                                                <div class="btn-group" role="group">
-                                                                    <a href="#" data-toggle="modal" data-target="#activateModal{{ $hotel['id'] }}" type="button" class="mr-2"><i class="fas fa-lock-open text-success font-16" title="Activate"></i></a>
-                                                                </div>
-                                                            @endif
-                                                            @if ($hotel['isFeatured'] == '1')
-                                                                <div class="btn-group" role="group">
-                                                                    <a href="#" data-toggle="modal" data-target="#removeFeature{{ $hotel['id'] }}" type="button" class="mr-2"><i class="fas fa-times text-danger font-16" title="Remove from Featured"></i></a>
-                                                                </div>
-                                                            @else
-                                                                <div class="btn-group" role="group">
-                                                                    <a href="#" data-toggle="modal" data-target="#addFeature{{ $hotel['id'] }}" type="button" class="mr-2"><i class="fas fa-thumbtack text-default font-16" title="Feature"></i></a>
-                                                                </div>
-                                                            @endif
-                                                        @endif 
-                                                        <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#deleteModal{{ $hotel['id'] }}" type="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete"></i></a>
+                                                            <a href="{{ route('restaurant.edit', $restaurant->id) }}" type="button" class="mr-2">
+                                                                <i class="fas fa-edit text-primary font-16" title="Edit"></i>
+                                                            </a>
+                                                            <a href="#" data-toggle="modal" data-target="#deleteModal{{ $restaurant->id }}" type="button" class="mr-2">
+                                                                <i class="fas fa-trash text-danger font-16" title="Delete"></i>
+                                                            </a>
                                                         </div>
                                                     </td>
                                                 </tr>
-                                                
-                                                @include('modals.activate', [
-                                                    'id' => $hotel['id'],
-                                                    'name' => $hotel['hotelName'],
-                                                    'type' => 'Hotel',
-                                                    'action' =>
-                                                    '/hotel/activate/' . Crypt::encryptString($hotel['id']),
-                                                ])
-
-                                                @include('modals.deactivate', [
-                                                    'id' => $hotel['id'],
-                                                    'name' => $hotel['hotelName'],
-                                                    'type' => 'Hotels',
-                                                    'action' =>
-                                                    '/hotel/deactivate/' . Crypt::encryptString($hotel['id']),
-                                                ])
-
-                                                @include('modals.remove', [
-                                                    'id' => $hotel['id'],
-                                                    'name' => $hotel['hotelName'],
-                                                    'type' => 'Hotel',
-                                                    'action' =>
-                                                    '/hotel/removeFeature/' . Crypt::encryptString($hotel['id']),
-                                                ])
-
-                                                @include('modals.add', [
-                                                    'id' => $hotel['id'],
-                                                    'name' => $hotel['hotelName'],
-                                                    'type' => 'Hotels',
-                                                    'action' =>
-                                                    '/hotel/addFeature/' . Crypt::encryptString($hotel['id']),
-                                                ])
-
-                                                @include('modals.deactivateMany', [
-                                                    'type' => 'Hotels',
-                                                ])
-
-                                                @include('modals.featureHotels', [
-                                                    'type' => 'Hotels',
-                                                ])
-
-                                                @include('modals.delete', [
-                                                    'id' => $hotel['id'],
-                                                    'name' => $hotel['hotelName'],
-                                                    'type' => 'Hotel',
-                                                    'action' =>
-                                                    '/hotel/delete/' . Crypt::encryptString($hotel['id']),
-                                                ])
-                                                @endif
-                                            @endforeach --}}
+                                            @endforeach
                                         </tbody>
                                     </table>
                                 </div>

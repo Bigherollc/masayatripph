@@ -25,6 +25,7 @@ Route::prefix('dining')->group(function () {
 
     // Group routes under the 'franchise' prefix within the 'dining' prefix
     Route::prefix('franchise')->group(function () {
+
         // Route to display the list of franchises
         Route::get('/', [FranchiseController::class, 'index'])->name('franchise.index');
         Route::post('/', [FranchiseController::class, 'store'])->name('franchise.store');
@@ -35,10 +36,12 @@ Route::prefix('dining')->group(function () {
 
     // Group routes under the 'restaurant' prefix within the 'dining' prefix
     Route::prefix('restaurant')->group(function () {
+
         // Route to display the list of restaurants
         Route::get('/', [RestaurantController::class, 'index'])->name('restaurant.index');
         Route::get('/create', [RestaurantController::class, 'create'])->name('restaurant.create');
-        // Route::post('/', [RestaurantController::class, 'store'])->name('restaurant.store');
+        Route::post('/', [RestaurantController::class, 'store'])->name('restaurant.store');
+        Route::put('{id}', [RestaurantController::class, 'edit'])->name('restaurant.edit');
         // Route::delete('/{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
     });
 });
