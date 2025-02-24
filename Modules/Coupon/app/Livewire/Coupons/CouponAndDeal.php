@@ -2,18 +2,20 @@
 
 namespace Modules\Coupon\Livewire\Coupons;
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\Coupon\Models\Coupon;
 use Modules\Coupon\Models\CouponCategory;
+use Modules\Coupon\Models\UserCoupon;
 use Modules\Preference\Models\Currency;
 
 class CouponAndDeal extends Component
 {
     use WithPagination;
 
-
+    protected $paginationTheme = 'bootstrap';
     public $search;
     public $filter_products = [];
     public $filter_categories = [];
@@ -32,12 +34,20 @@ class CouponAndDeal extends Component
         })->toArray();
     }
 
-    public function updatedFilter()
+    public function updatedFilterProducts()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedFilterCategories()
     {
         $this->resetPage();
     }
     public function render()
     {
+
+
+
         $query = Coupon::query()->where('status', 'active');
 
         if (!empty($this->filter_products)) {
@@ -47,15 +57,24 @@ class CouponAndDeal extends Component
         if (!empty($this->filter_categories)) {
             $query->whereIn('category_id', $this->filter_categories);
         }
+        if(Auth::check()){
+            $user_coupons = UserCoupon::where('user_id', Auth::id())->pluck('coupon_id')->toArray();
+            $query->whereNotIn('id', $user_coupons);
+        }
 
         $data = $query->paginate(10);
 
         return view('coupon::livewire.coupon-and-deal', ['data' => $data]);
     }
 
-    public function activate($id)
+    public function claim($id)
     {
-        Currency::where('id', $id)->update(['is_active' => DB::raw('1 - is_active')]);
+       if( Auth::check()){
+           auth()->user()->coupons()->attach($id);
+           session()->flash('success', 'Coupon successfully claimed.');
+       }else{
+
+       }
 
     }
 }

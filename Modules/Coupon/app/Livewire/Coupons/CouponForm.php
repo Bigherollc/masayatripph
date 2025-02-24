@@ -43,7 +43,7 @@ class CouponForm extends Component
             'category' => 'required',
             'status' => 'required|in:active,inactive',
             'button_label' => 'nullable|string|max:255',
-            'button_link' => 'nullable|max:255',
+            'button_link' => 'nullable|url|max:255',
             'description' => 'required|string',
             'products' => 'nullable',
             'image' => 'required_if:image_url,null|max:2048',
