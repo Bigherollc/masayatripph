@@ -162,7 +162,7 @@
                                             @endforeach
                                         </tbody>
                                     </table>
-
+                                     
                                     {{ $franchises->links() }}
                                     <div class="dataTables_info" id="travelPackagetable_info" role="status" aria-live="polite">
                                         Showing {{ $franchises->firstItem() }} to {{ $franchises->lastItem() }} of {{ $franchises->total() }} entries </div>

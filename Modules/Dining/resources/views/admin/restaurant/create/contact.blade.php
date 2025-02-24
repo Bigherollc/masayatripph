@@ -31,7 +31,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5>Property Contact</h5>
+                <h5>Restaurant Contact</h5>
                 <small>Items with (<span style="color:red">*</span>) are required.</small>
             </div>
             <div class="card-body" id="cardContactPerson">

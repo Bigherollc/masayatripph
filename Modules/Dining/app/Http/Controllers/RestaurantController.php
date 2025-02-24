@@ -33,8 +33,11 @@ class RestaurantController extends Controller
      */
     public function create()
     {
+        $franchises = Franchise::get();
+
         return view('dining::admin.restaurant.create.index', [
-            'pageType' => 'withHeader'
+            'pageType' => 'withHeader',
+            'franchises' => $franchises
         ]);
     }
 
