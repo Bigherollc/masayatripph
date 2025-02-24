@@ -39,31 +39,41 @@
                     <div class="card-body">
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="contact_person" class="form-label required">Name</label>
-                                <input type="text" name="contact_person" class="form-control required-field" id="contact_person" value="{{ old('contact_person') }}" required>
-                                @error('contact.*.contact_person')
+                                <label for="contract_expiration" class="form-label required">Contract Expiration</label>
+                                <input type="date" name="contract_expiration" class="form-control required-field" id="contract_expiration" value="{{ old('contract_expiration') }}" required>
+                                @error('contract_expiration')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="contact_email" class="form-label required">Email</label>
-                                <input type="email" name="contact_email" class="form-control required-field" id="email" value="{{ old('contact_email') }}" required>
-                                @error('contact.*.contact_email')
+                                <label for="contract_file" class="form-label required">Contract File</label>
+                                <input type="file" name="contract_file" class="form-control required-field" id="contract_file" required>
+                                @error('contract_file')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
+                                <div id="filePreview" class="mt-2"></div>
                             </div>
                         </div>
-                        <div class="row mb-3">
-                            <div class="col-12">
-                                <label for="contact_email" class="form-label required">Phone #</label>
-                                <input type="text" name="contact_email" class="form-control required-field" id="contact_email" value="{{ old('contact_email') }}" required>
-                                @error('contact.*.contact_email')
-                                    <small style="color:red">{{ $message }}</small>
-                                @enderror
-                            </div>
-                        </div>
+
+                        <script>
+                            document.getElementById('contract_file').addEventListener('change', function(event) {
+                                const file = event.target.files[0];
+                                const filePreview = document.getElementById('filePreview');
+                                filePreview.innerHTML = '';
+
+                                if (file) {
+                                    const reader = new FileReader();
+                                    reader.onload = function(e) {
+                                        const preview = document.createElement('div');
+                                        preview.innerHTML = `<strong>File Preview:</strong> ${file.name}`;
+                                        filePreview.appendChild(preview);
+                                    };
+                                    reader.readAsDataURL(file);
+                                }
+                            });
+                        </script>
                     </div>
                 </div>
             </div>

@@ -3,6 +3,7 @@
 namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Country;
 use Illuminate\Http\Request;
 use Modules\Dining\Models\Franchise;
 
@@ -34,10 +35,12 @@ class RestaurantController extends Controller
     public function create()
     {
         $franchises = Franchise::get();
+        $countries = Country::get();
 
         return view('dining::admin.restaurant.create.index', [
             'pageType' => 'withHeader',
-            'franchises' => $franchises
+            'franchises' => $franchises,
+            'countries' => $countries
         ]);
     }
 

@@ -18,6 +18,7 @@
         color: black;
         padding: 2px 5px;
         border-radius: 3px;
+        
     }
 
     .label.bg-red {
@@ -31,7 +32,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5>Restaurant Contact</h5>
+                <h5>Contact Information</h5>
                 <small>Items with (<span style="color:red">*</span>) are required.</small>
             </div>
             <div class="card-body" id="cardContactPerson">

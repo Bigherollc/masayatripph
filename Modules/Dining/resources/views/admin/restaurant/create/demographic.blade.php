@@ -39,37 +39,70 @@
                     <div class="card-body">
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="contact_person" class="form-label required">Name</label>
-                                <input type="text" name="contact_person" class="form-control required-field" id="contact_person" value="{{ old('contact_person') }}" required>
-                                @error('contact.*.contact_person')
-                                    <small style="color:red">{{ $message }}</small>
+                                <label for="street_address" class="form-label required">Street Address</label>
+                                <input type="text" name="street_address" class="form-control required-field"
+                                    id="street_address" value="{{ old('street_address') }}" required>
+                                @error('street_address')
+                                <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-12">
-                                <label for="contact_email" class="form-label required">Email</label>
-                                <input type="email" name="contact_email" class="form-control required-field" id="email" value="{{ old('contact_email') }}" required>
-                                @error('contact.*.contact_email')
-                                    <small style="color:red">{{ $message }}</small>
+                            <div class="col-6">
+                                <label for="city" class="form-label required">City</label>
+                                <input type="text" name="city" class="form-control required-field" id="city"
+                                    value="{{ old('city') }}" required>
+                                @error('city')
+                                <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+                            <div class="col-6">
+                                <label for="country" class="form-label required">Country</label>
+                                <select name="country_id" class="form-control required-field" id="country" required>
+                                    <option value="">Select Country</option>
+                                    @foreach($countries as $country)
+                                    <option value="{{ $country->id }}" {{ old('country')==$country->name ? 'selected' :
+                                        '' }}>{{ $country->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('country')
+                                <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-12">
-                                <label for="contact_email" class="form-label required">Phone #</label>
-                                <input type="text" name="contact_email" class="form-control required-field" id="contact_email" value="{{ old('contact_email') }}" required>
-                                @error('contact.*.contact_email')
-                                    <small style="color:red">{{ $message }}</small>
+                            <div class="col-6">
+                                <label for="longitude" class="form-label required">Longitude</label>
+                                <input type="text" name="longitude" class="form-control required-field" id="longitude"
+                                    value="{{ old('longitude') }}" required>
+                                @error('longitude')
+                                <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+
+                            <div class="col-6">
+                                <label for="latitude" class="form-label required">Latitude</label>
+                                <input type="text" name="latitude" class="form-control required-field" id="latitude"
+                                    value="{{ old('latitude') }}" required>
+                                @error('latitude')
+                                <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="latitude" class="form-label required">Restaurant Location</label>
+                        <div id="map" style="height: 500px; width: 100%;"></div>
+                        <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', '14.5995') }}" class="required-field">
+                        <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', '120.9842') }}" class="required-field">
+                        @error('latitude') <small style="color:red">{{ $message }}</small> @enderror
+                        @error('longitude') <small style="color:red">{{ $message }}</small> @enderror
                     </div>
                 </div>
             </div>
             <div class="card-footer">
                 <div class="mb-0 float-left">
-                    <a href="#" id="contactBack" class="btn btn-primary m-1"> 
+                    <a href="#" id="contactBack" class="btn btn-primary m-1">
                         <i class="fa fa-arrow-left"></i>
                         <span>Back</span>
                     </a>
@@ -84,3 +117,62 @@
         </div>
     </div>
 </div>
+
+<script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}"></script>
+<script>
+    let map;
+        let marker;
+        var latitude = parseFloat("<?php echo!empty(old('latitude')) ? old('latitude') : '14.5995' ?>")
+        var longitude = parseFloat("<?php echo!empty(old('longitude')) ? old('longitude') : '120.9842' ?>")
+        function initMap() {
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: { lat: latitude, lng: longitude },
+                zoom: 15
+            });
+            marker = new google.maps.Marker({
+                map: map,
+                position: map.getCenter(),
+                draggable: true
+            });
+
+            document.getElementById('city').addEventListener('change', function(e) {
+                e.preventDefault();
+                geocodeCity();
+            });
+
+
+            // document.getElementById('country').addEventListener('change', function(e) {
+            //     e.preventDefault();
+            //     geocodeCity();
+            // });
+
+            google.maps.event.addListener(marker, 'dragend', function(event) {
+                document.getElementById('latitude').value = event.latLng.lat();
+                document.getElementById('longitude').value = event.latLng.lng();
+            });
+        }
+
+        function geocodeCity() {
+            const hotel = document.getElementById('hotelName').value;
+            const city = document.getElementById('city').value;
+            var address = hotel+' '+city;
+            console.log(address)
+            fetch(`/hotel/geocode-city?city=${address}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.lat && data.lng) {
+                        const latLng = { lat: parseFloat(data.lat), lng: parseFloat(data.lng) };
+                        map.setCenter(latLng);
+                        marker.setPosition(latLng);
+
+                        document.getElementById('latitude').value = parseFloat(data.lat);
+                        document.getElementById('longitude').value = parseFloat(data.lng);
+                    } 
+                    // else {
+                    //     alert('Property not found. Please pin your location manually on the map.');
+                    // }
+                });
+        }
+
+        window.onload = initMap;
+</script>
