@@ -6,7 +6,8 @@
                 <div class="mt-2">
                     @foreach($product_list as $product)
                         <div>
-                            <input type="checkbox" wire:model.live.debounce.300ms="filter_products" value="{{ $product['value'] }}">
+                            <input type="checkbox" wire:model.live.debounce.300ms="filter_products"
+                                   value="{{ $product['value'] }}">
                             <label>{{ $product['title'] }}</label>
                         </div>
                     @endforeach
@@ -17,7 +18,8 @@
                     <div class="mt-2">
                         @foreach($category_list as $category)
                             <div>
-                                <input type="checkbox" wire:model.live.debounce.300ms="filter_categories" value="{{ $category['value'] }}">
+                                <input type="checkbox" wire:model.live.debounce.300ms="filter_categories"
+                                       value="{{ $category['value'] }}">
                                 <label>{{ $category['title'] }}</label>
                             </div>
                         @endforeach
@@ -28,20 +30,22 @@
     </div>
 
     <div class="col-md-9 px-4">
-        <div class="col-12 mb-2">
-            @if (session('success'))
+        @if (session('success'))
+            <div class="col-12 mb-2">
+
                 <div class="alert alert-success alert-dismissible fade p-2 show text-success" role="alert" wire:poll.3s>
                     {{ session('success') }}
                 </div>
-            @endif
 
-        </div>
+            </div>
+        @endif
         @if(count($data) > 0)
             <div class="row">
                 @foreach($data as $item)
                     <div class="col-md-4">
                         <div style="overflow: hidden" class="card mb-4">
-                            <img style="height: 13rem; width: 100%; object-fit: cover"  src="{{ asset('storage/'.$item['image']) }}" alt="">
+                            <img style="height: 13rem; width: 100%; object-fit: cover"
+                                 src="{{ asset('storage/'.$item['image']) }}" alt="">
                             <div class="card-body">
                                 <h3 class="custom-font-h2 text-start">{{ $item['name'] }}</h3>
                                 <div class="mt-2">
@@ -51,23 +55,29 @@
                                 </div>
                                 <div class="mt-3">
                                     @if($item['button_label'] && $item['button_link'])
-                                        <a href="{{ $item['button_link'] }}" style="background-color: #f614cd; border-color: #f614cd; text-transform: uppercase" class="btn btn-primary w-100">
+                                        <a href="{{ $item['button_link'] }}"
+                                           style="background-color: #f614cd; border-color: #f614cd; text-transform: uppercase"
+                                           class="btn btn-primary w-100">
                                             {{ $item['button_label'] }}
                                         </a>
                                     @else
-                                      <div>
-                                          @if(Auth::check())
-                                              <button  wire:click="claim({{ $item['id'] }})" style="background-color: #f614cd; border-color: #f614cd" class="btn btn-primary w-100">
-                                                  CLAIM COUPON
-                                              </button>
-                                          @else
-                                              <button  data-bs-toggle="modal"
-                                                       data-bs-target="#loginModal" style="background-color: #f614cd; border-color: #f614cd" class="btn btn-primary w-100">
-                                                  CLAIM COUPON
-                                              </button>
-                                          @endif
+                                        <div>
+                                            @if(Auth::check())
+                                                <button wire:click="claim({{ $item['id'] }})"
+                                                        style="background-color: #f614cd; border-color: #f614cd"
+                                                        class="btn btn-primary w-100">
+                                                    CLAIM COUPON
+                                                </button>
+                                            @else
+                                                <button data-bs-toggle="modal"
+                                                        data-bs-target="#loginModal"
+                                                        style="background-color: #f614cd; border-color: #f614cd"
+                                                        class="btn btn-primary w-100">
+                                                    CLAIM COUPON
+                                                </button>
+                                            @endif
 
-                                      </div>
+                                        </div>
                                     @endif
                                 </div>
                             </div>
