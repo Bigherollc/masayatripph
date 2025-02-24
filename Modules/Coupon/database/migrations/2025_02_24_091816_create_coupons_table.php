@@ -20,7 +20,7 @@ return new class extends Migration
             $table->decimal('min_amount', 10, 2)->nullable();
             $table->decimal('max_amount', 10, 2)->nullable();
             $table->integer('usage_limit')->nullable();
-            $table->string('category');
+            $table->string('category_id');
             $table->enum('status', ['active', 'inactive']);
             $table->string('button_label', 255)->nullable();
             $table->string('button_link', 255)->nullable();
