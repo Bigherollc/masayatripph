@@ -28,6 +28,10 @@
                                     class="align-top ">{{ \Carbon\Carbon::parse($item[$column['field']])->format('M d, Y   h:i A') }}</td>
                             @elseif(isset($column['type']) && $column['type'] === 'icon')
                                 <td><i class="{{$value}}"></i></td>
+                            @elseif(isset($column['type']) && $column['type'] === 'image')
+                                <td>
+                                    <img style="width: 6rem;" src="{{asset('storage/'.$value)}}" alt="">
+                                </td>
                             @elseif(isset($column['type']) && $column['type'] === 'chips')
                                 <td><span class="text-uppercase badge badge-primary">{{$value}}</span></td>
                             @elseif(isset($column['type']) && $column['type'] === 'activate')

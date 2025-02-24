@@ -8,5 +8,6 @@
     "Bookings": true,
     "Dashboard": true,
     "Transaction": true,
-    "GiftVoucher": true
+    "GiftVoucher": true,
+    "Coupon": true
 }
