@@ -19,6 +19,7 @@ class CouponList extends Component
     public $columns = [
         ['field' => 'image', 'title' => 'Image', 'type' => 'image'],
         ['field' => 'name', 'title' => 'Name'],
+        ['field' => 'coupon_code', 'title' => 'Code'],
         ['field' => 'type', 'title' => 'Type'],
         ['field' => 'value', 'title' => 'Value'],
         ['field' => 'status', 'title' => 'Status','type' => 'chips'],

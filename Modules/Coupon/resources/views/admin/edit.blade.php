@@ -14,7 +14,7 @@
                         <div class="page-title-box">
                             <div class="float-right">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="{{route('preference.currencies.index')}}">Coupons</a>
+                                    <li class="breadcrumb-item"><a href="{{route('coupons.index')}}">Coupons</a>
                                     </li>
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">{{$coupon['name']}}</a></li>
                                 </ol>

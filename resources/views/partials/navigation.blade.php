@@ -163,7 +163,7 @@
 
             <div id="coupons" class="main-icon-menu-pane {{
                             Request::is('coupons/*') ||
-                            Request::is('coupon-category/*')
+                            Request::is('coupon/category/*')
                             ? 'active mm-active' : ''}}">
                 <div class="title-box">
                     <h6 class="menu-title">Coupon Management</h6>
@@ -186,7 +186,7 @@
 {{--                    <li class="nav-item"><a class="nav-link {{ Request::is('merchant/*') ? 'active mm-active' : '' }}" href="/merchant">Mechants</a></li>--}}
                     @if (Auth::user()->isSuperAdmin())
                     <li class="nav-item"><a class="nav-link {{ Request::is('coupons/*') ? 'active mm-active' : '' }}" href="/coupons">Coupons</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('coupons-category/*') ? 'active mm-active' : '' }}" href="/coupons-category">Coupon Category</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('coupon/category/*') ? 'active mm-active' : '' }}" href="/coupon/category">Coupon Category</a></li>
                     @endif
                 </ul>
             </div><!-- end Hotel -->

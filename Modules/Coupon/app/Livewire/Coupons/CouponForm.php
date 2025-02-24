@@ -5,6 +5,7 @@ namespace Modules\Coupon\Livewire\Coupons;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Modules\Coupon\Models\Coupon;
+use Modules\Coupon\Models\CouponCategory;
 
 
 class CouponForm extends Component
@@ -57,7 +58,12 @@ class CouponForm extends Component
     {
         $this->product_list = Coupon::$PRODUCTS;
         $this->status_list = Coupon::$STATUS;
-        $this->category_list = COUPON::$CATEGORIES;
+        $this->category_list = CouponCategory::orderBy('name')->get()->map(function ($category) {
+            return [
+                'value' => $category->id,
+                'title' => $category->name,
+            ];
+        })->toArray();
         $this->type_list = COUPON::$TYPES;
 
         if ($coupon) {
@@ -89,6 +95,7 @@ class CouponForm extends Component
             $path = $this->image_url;
         }
 
+
         $couponData = [
             'name' => $this->name,
             'expire_at' => $this->expire_at,
@@ -97,7 +104,7 @@ class CouponForm extends Component
             'min_amount' => $this->min_amount,
             'max_amount' => $this->max_amount,
             'usage_limit' => $this->usage_limit,
-            'category_id' => $this->category,
+            'category_id' => (int) $this->category,
             'status' => $this->status,
             'button_label' => $this->button_label,
             'button_link' => $this->button_link,
