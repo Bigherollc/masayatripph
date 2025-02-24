@@ -115,7 +115,7 @@
                                     </li>
                                 </ul>
                             </li>
-                            <li><a href="/coupons-and-deals">{{ $masaya->translate('Coupons and Deals') }}</a></li>
+                            <li><a href="/coupons-and-deals">{{ $masaya->translate('Coupons') }}</a></li>
                             <li><a href="/community">{{ $masaya->translate('Community') }}</a></li>
                             <li><a href="/membership">{{ $masaya->translate('Membership') }}</a></li>
                             {{--                            <li>--}}
