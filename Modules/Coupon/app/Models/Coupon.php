@@ -4,6 +4,8 @@ namespace Modules\Coupon\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Str;
+
 // use Modules\Coupon\Database\Factories\CouponFactory;
 
 class Coupon extends Model
@@ -60,7 +62,7 @@ class Coupon extends Model
   public static function boot(){
       parent::boot();
       self::creating(function($model){
-         $model->coupon_code = md5(uniqid(rand(), true));
+         $model->coupon_code = Str::random(6);
          $model->status = $model->status ?? 'active';
       });
 

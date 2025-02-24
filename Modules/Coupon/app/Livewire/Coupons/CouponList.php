@@ -45,7 +45,7 @@ class CouponList extends Component
 
     public function destroy($id)
     {
-        Currency::find($id)->delete();
+        Coupon::find($id)->delete();
         session()->flash('success', 'Data deleted successfully.');
     }
 }
