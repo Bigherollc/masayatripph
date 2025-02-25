@@ -41,7 +41,8 @@ Route::prefix('dining')->group(function () {
         Route::get('/', [RestaurantController::class, 'index'])->name('restaurant.index');
         Route::get('/create', [RestaurantController::class, 'create'])->name('restaurant.create');
         Route::post('/', [RestaurantController::class, 'store'])->name('restaurant.store');
-        Route::put('{id}', [RestaurantController::class, 'edit'])->name('restaurant.edit');
+        Route::get('{id}/edit', [RestaurantController::class, 'edit'])->name('restaurant.edit');
+        Route::put('{id}', [RestaurantController::class, 'update'])->name('restaurant.update');
         // Route::delete('/{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
     });
 });

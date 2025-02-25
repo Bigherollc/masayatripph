@@ -16,7 +16,7 @@ class RestaurantController extends Controller
     public function index()
     {
         $query = Restaurant::query();
-        $restaurants = $query->paginate(10);
+        $restaurants = $query->where('is_active', 1)->paginate(10);
 
         return view('dining::admin.restaurant.demo', [
             'pageType' => 'withHeader',
@@ -62,7 +62,16 @@ class RestaurantController extends Controller
      */
     public function edit($id)
     {
-        return view('dining::admin.restaurant.index');
+        $restaurant = Restaurant::find($id);
+        $franchises = Franchise::get();
+        $countries = Country::get();
+
+        return view('dining::admin.restaurant.edit.index', [
+            'pageType' => 'withHeader',
+            'restaurant' => $restaurant,
+            'franchises' => $franchises,
+            'countries' => $countries
+        ]);
     }
 
     /**
