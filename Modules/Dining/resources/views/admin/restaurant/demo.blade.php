@@ -100,7 +100,7 @@
                     <div class="card">
                         <div class="card-header">
                             <h5>Restaurants</h5>
-                            <small>Below are the list of active restaurants.</small>
+                            <small>Below are the list of restaurants.</small>
                         </div>
                         <div class="card-body">
 
@@ -148,11 +148,13 @@
                                                         type="button" class="mr-2">
                                                         <i class="fas fa-edit text-primary font-16" title="Edit"></i>
                                                     </a>
-                                                    <a href="#" data-toggle="modal"
-                                                        data-target="#deleteModal{{ $restaurant->id }}" type="button"
-                                                        class="mr-2">
-                                                        <i class="fas fa-trash text-danger font-16" title="Delete"></i>
-                                                    </a>
+                                                    <form action="{{ route('restaurant.destroy', $restaurant->id) }}" method="POST" style="display:inline;">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" onclick="return confirm('Are you sure you want to delete this restaurant?')" style="cursor: pointer;">
+                                                            <i class="fas fa-trash text-danger font-16" title="Delete"></i>
+                                                        </button>
+                                                    </form>
                                                 </div>
                                             </td>
                                         </tr>

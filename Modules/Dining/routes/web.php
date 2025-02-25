@@ -43,6 +43,6 @@ Route::prefix('dining')->group(function () {
         Route::post('/', [RestaurantController::class, 'store'])->name('restaurant.store');
         Route::get('{id}/edit', [RestaurantController::class, 'edit'])->name('restaurant.edit');
         Route::put('{id}', [RestaurantController::class, 'update'])->name('restaurant.update');
-        // Route::delete('/{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
+        Route::delete('/{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
     });
 });

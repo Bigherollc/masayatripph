@@ -79,7 +79,9 @@ class RestaurantController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        Restaurant::find($id)->update($request->all());
+
+        return redirect()->route('restaurant.index');
     }
 
     /**
@@ -87,6 +89,8 @@ class RestaurantController extends Controller
      */
     public function destroy($id)
     {
-        //
+        Restaurant::destroy($id);
+
+        return redirect()->route('restaurant.index');
     }
 }

@@ -91,20 +91,20 @@
                                 <img id="image_preview"
                                     src="{{ $restaurant->image ? asset('storage/' . $restaurant->image) : '#' }}"
                                     alt="Image Preview"
-                                    style="{{ $restaurant->image ? 'display:block;' : 'display:none;' }} margin-top: 10px; max-width: 1200px; height: 800px;">
+                                    style="{{ $restaurant->image ? 'display:block;' : 'display:none;' }} margin-top: 10px; max-width: 1200px; height: 200px;">
                                 @error('image')
                                 <small style="color:red">{{ $message }}</small>
                                 @enderror
                                 <script>
                                     function previewImage(event) {
-                                                var reader = new FileReader();
-                                                reader.onload = function(){
-                                                    var output = document.getElementById('image_preview');
-                                                    output.src = reader.result;
-                                                    output.style.display = 'block';
-                                                };
-                                                reader.readAsDataURL(event.target.files[0]);
-                                            }
+                                        var reader = new FileReader();
+                                        reader.onload = function(){
+                                            var output = document.getElementById('image_preview');
+                                            output.src = reader.result;
+                                            output.style.display = 'block';
+                                        };
+                                        reader.readAsDataURL(event.target.files[0]);
+                                    }
                                 </script>
                             </div>
                         </div>
