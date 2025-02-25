@@ -193,7 +193,7 @@
                               <button class="nav-link" id="pills-roomType-tab" data-bs-toggle="pill" data-bs-target="#pills-roomType" type="button" role="tab" aria-controls="pills-roomType" aria-selected="false">Room Type</button>
                             </li> --}}
                             <li class="nav-item" role="presentation">
-                              <button class="nav-link" id="pills-rates-tab" data-bs-toggle="pill" data-bs-target="#pills-rates" type="button" role="tab" aria-controls="pills-rates" aria-selected="false">Room Rates</button>
+                              <button class="nav-link active show" id="pills-rates-tab" data-bs-toggle="pill" data-bs-target="#pills-rates" type="button" role="tab" aria-controls="pills-rates" aria-selected="false">Room Rates</button>
                             </li>
                             @if (Auth::user()->isSuperAdmin())
                             <li class="nav-item" role="presentation">
@@ -214,7 +214,7 @@
                                 {{-- <div class="tab-pane fade" id="pills-roomType" role="tabpanel" aria-labelledby="pills-roomType-tab">
                                     @include('roomDetails.roomType')
                                 </div> --}}
-                                <div class="tab-pane fade" id="pills-rates" role="tabpanel" aria-labelledby="pills-rates-tab">
+                                <div class="tab-pane fade show active" id="pills-rates" role="tabpanel" aria-labelledby="pills-rates-tab">
                                     @include('roomDetails.rates')
                                 </div>
                                 <div class="tab-pane fade" id="pills-masaya" role="tabpanel" aria-labelledby="pills-masaya-tab">
@@ -288,7 +288,7 @@
             $('#add, .view-rates').hide()
             $('#update, #cancel, .rates').show()
         })
-        
+
         $('#cancel').on('click', function(){
             $('.rates').attr('disabled', true)
             $('#add, .view-rates').show()
@@ -300,7 +300,7 @@
             $('#editAvailability, .view-availability').hide()
             $('#updateAvailability, #cancelAvailability, .availability').show()
         })
-        
+
         $('#cancelAvailability').on('click', function(){
             $('.availability').attr('disabled', true)
             $('#editAvailability, .view-availability').show()
@@ -312,7 +312,7 @@
             $('#editCloseOut').hide()
             $('#updateCloseOut, #cancelCloseOut').show()
         })
-        
+
         $('#cancelCloseOut').on('click', function(){
             $('.close-out').attr('disabled', true)
             $('#editCloseOut').show()
@@ -324,7 +324,7 @@
             $('#editPoints, .view-points').hide()
             $('#updatePoints, #cancelPoints, .masayaPoints').show()
         })
-        
+
         $('#cancelPoints').on('click', function(){
             $('.masayaPoints').attr('disabled', true)
             $('#editPoints, .view-points').show()
@@ -408,7 +408,7 @@
             $('#pills-roomType-tab, #pills-roomType, #pills-availability-tab, #pills-availability, #pills-close-tab, #pills-close, #pills-discount-tab, #pills-discount, #pills-masaya-tab, #pills-masaya').removeClass('active')
             $('.current-tab').html('Room Rates')
         })
-        
+
         $('#pills-roomType-tab').on('click', function(e){
             localStorage.setItem('activeTab', $(e.target).attr('data-bs-target'));
             var activeTab = localStorage.getItem('activeTab');
@@ -425,7 +425,7 @@
             $('.current-tab').html('Room Availability')
         })
 
-        
+
         $('#pills-close-tab').on('click', function(e){
             localStorage.setItem('activeTab', $(e.target).attr('data-bs-target'));
             var activeTab = localStorage.getItem('activeTab');
@@ -467,7 +467,7 @@
                 else if(temp[1]=='availability'){ text ='Room Availability'; }
                 else if(temp[1]=='close'){ text ='Close Out Dates'; }
                 else if(temp[1]=='masaya'){ text ='Masaya Points'; }
-                
+
                 $('.current-tab').html(text)
             }
             else
@@ -550,7 +550,7 @@
                     {
                         newColumns.push({"title": data.columns[x]})
                     }
-                    
+
                     let newData = [];
                     for(let y=0; y<data.roomTypes.length; y++)
                     {
@@ -613,7 +613,7 @@
 
                     // logs
                     data.roomTypes.forEach(element => {
-                                
+
                         var logStr = '';
                         var id = element['id']
                         if(data.roomActionHistory!=null&&data.roomActionHistory[id]!=null)
@@ -638,13 +638,13 @@
                                 // {
                                 //     logStr += '<small class="content logs" hidden><i>'+ data.roomActionHistory[id][x] +',</i></small>'
                                 // }
-                            // }  
+                            // }
                             // logStr += '<small class="logs"><i><a href="#bulkUpdate" id="collapsibleMore" onclick="clickCollapsible()">See more...</a></i></small>'
                             // logStr += '<small class="logs"><i><a href="#bulkUpdate" id="collapsibleLess" onclick="clickCollapsible()" hidden>See less...</a></i></small>'
                             logStr += `</ul>
                                             </div>
                                         </div>`
-                                        
+
                         $('#bulkRoomType'+id).append(logStr)
                         }
                         // $('#bulk'+id).append(logStr)
@@ -658,7 +658,7 @@
         $('#dates, #ratePlan').on('change', function(){
             // setTimeout(submitFilter, 1000)
             var dates = $('#dates').val()
-            $('#datesTable').val(dates);   
+            $('#datesTable').val(dates);
 
             var ratePlans = document.getElementById('ratePlanTable')
             var ratePlanVal = $('#ratePlan').val()
@@ -670,7 +670,7 @@
             }
             setTimeout(getData(dates), 1000)
         })
-        
+
         // $('.dates').on('change', function(){
         //     var parent = $(this).parents()
         //    $('#'+parent[2]['id']).submit()
@@ -678,7 +678,7 @@
 
         $('#datesTable, #ratePlanTable').on('change', function(){
             var dates = $('#datesTable').val()
-            $('#dates').val(dates);   
+            $('#dates').val(dates);
 
             var ratePlans = document.getElementById('ratePlan')
             var ratePlanVal = $('#ratePlanTable').val()
@@ -708,7 +708,7 @@
             }, function(start, end, label) {
                 console.log("A new date selection was made: " + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD'));
                 var dates = start.format('MM/DD/YYYY')+' - '+end.format('MM/DD/YYYY');
-                $('#dates').val(dates);   
+                $('#dates').val(dates);
                 $('#datesTable').val(dates);
                 getData(dates)
                 // document.getElementById('filterForm').submit()
@@ -722,7 +722,7 @@
             {
                 $('.displayDates').attr('hidden', true)
                 $('#collapsibleMore').attr('hidden', true)
-                
+
                 $('.content').attr('hidden', false)
                 $('#collapsibleLess').attr('hidden', false)
 
@@ -731,7 +731,7 @@
             {
                 $('.displayDates').attr('hidden', false)
                 $('#collapsibleMore').attr('hidden', false)
-                
+
                 $('.content').attr('hidden', true)
                 $('#collapsibleLess').attr('hidden', true)
             }
@@ -740,7 +740,7 @@
         // Masaya Points
         $('#masayaDates, #masayaRatePlan').on('change', function(){
             var dates = $('#masayaDates').val()
-            $('#masayaDatesTable').val(dates);   
+            $('#masayaDatesTable').val(dates);
 
             var ratePlans = document.getElementById('masayaRatePlanTable')
             var ratePlanVal = $('#masayaRatePlan').val()
@@ -755,7 +755,7 @@
 
         $('#masayaDatesTable, #masayaRatePlanTable').on('change', function(){
             var dates = $('#masayaDatesTable').val()
-            $('#masayaDates').val(dates);   
+            $('#masayaDates').val(dates);
 
             var ratePlans = document.getElementById('masayaRatePlan')
             var ratePlanVal = $('#masayaRatePlanTable').val()
@@ -771,7 +771,7 @@
         // Availability
         $('#availabilityDates, #availabilityRatePlan').on('change', function(){
             var dates = $('#availabilityDates').val()
-            $('#availabilityDatesTable').val(dates);   
+            $('#availabilityDatesTable').val(dates);
 
             var ratePlans = document.getElementById('availabilityRatePlanTable')
             var ratePlanVal = $('#availabilityRatePlan').val()
@@ -786,7 +786,7 @@
 
         $('#availabilityDatesTable, #availabilityRatePlanTable').on('change', function(){
             var dates = $('#availabilityDatesTable').val()
-            $('#availabilityDates').val(dates);   
+            $('#availabilityDates').val(dates);
 
             var ratePlans = document.getElementById('availabilityRatePlan')
             var ratePlanVal = $('#availabilityRatePlanTable').val()
@@ -833,7 +833,7 @@
                 $('#checkmark-rates'+element).css('backgroundColor', '#f1f5fa');
                 $('#checkmark-rates'+element).css('color', '696969');
             });
-           
+
         })
 
         $('#weekendsOnly').on('click', function()
@@ -854,7 +854,7 @@
                 $('#checkmark-rates'+element).css('backgroundColor', '#f1f5fa');
                 $('#checkmark-rates'+element).css('color', '696969');
             });
-           
+
         })
 
         $('#random').on('click', function(){

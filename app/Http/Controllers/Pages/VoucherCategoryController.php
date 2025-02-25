@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\VoucherCategory;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +17,7 @@ class VoucherCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/voucherCategory', [
+            $response = $client->request('GET', config('app.url').'/api/voucherCategory', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -48,7 +49,7 @@ class VoucherCategoryController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($request->id);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -56,7 +57,7 @@ class VoucherCategoryController extends Controller
             ]);
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/vouchercategory/hotel/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/vouchercategory/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -81,7 +82,7 @@ class VoucherCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/vouchercategory/store', [
+            $response = $client->request('POST', config('app.url').'/api/vouchercategory/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -110,7 +111,7 @@ class VoucherCategoryController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/vouchercategory/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/vouchercategory/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -132,22 +133,33 @@ class VoucherCategoryController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
+//            $client = new \GuzzleHttp\Client;
+//            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+//            $id = Crypt::decryptString($id);
+//
+//            $response = $client->request('PUT', config('app.url').'/api/voucherCategory/update/'.$id, [
+//                'headers' => [
+//                    'Accept' => 'application',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//                'json' => [
+//                    'category' => $request->input('category'),
+//                    'description' => $request->input('description'),
+//                ],
+//            ]);
+//            $response = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('PUT', env('API_URL').'/voucherCategory/update/'.$id, [
-                'headers' => [
-                    'Accept' => 'application',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'category' => $request->input('category'),
-                    'description' => $request->input('description'),
-                ],
-            ]);
-            dd($response);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            $id = Crypt::decryptString($id);
+            $voucherCategory = VoucherCategory::find($id);
+            if($voucherCategory){
+                $voucherCategory->category = $request->input('voucherName');
+                $voucherCategory->description = $request->input('description');
+                $voucherCategory->save();
+            }
+
+            $response = ['message' => 'Voucher Category Updated!', 'id' => $voucherCategory->id];
+
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
@@ -166,7 +178,7 @@ class VoucherCategoryController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
 
-            $response = $client->request('DELETE', env('API_URL').'/vouchercategory/delete/'.$id, [
+            $response = $client->request('DELETE', config('app.url').'/api/vouchercategory/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -191,7 +203,7 @@ class VoucherCategoryController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
 
-            $response = $client->request('PUT', env('API_URL').'/vouchercategory/deactivate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/vouchercategory/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -216,7 +228,7 @@ class VoucherCategoryController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($request->id);
 
-            $response = $client->request('PUT', env('API_URL').'/vouchercategory/activate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/vouchercategory/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -242,7 +254,7 @@ class VoucherCategoryController extends Controller
 
             $ids = explode(',', $request->input('id'));
             foreach ($ids as $id) {
-                $response = $client->request('PUT', env('API_URL').'/vouchercategory/deactivate/'.$id, [
+                $response = $client->request('PUT', config('app.url').'/api/vouchercategory/deactivate/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer '.$token,

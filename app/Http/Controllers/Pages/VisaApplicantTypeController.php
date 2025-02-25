@@ -15,7 +15,7 @@ class VisaApplicantTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/visa/applicantType', [
+            $response = $client->request('GET', config('app.url').'/api/visa/applicantType', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -51,7 +51,7 @@ class VisaApplicantTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/visa/applicantType/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/visa/applicantType/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -74,7 +74,7 @@ class VisaApplicantTypeController extends Controller
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('POST', env('API_URL').'/visa/applicantType', [
+            $response = $client->request('POST', config('app.url').'/api/visa/applicantType', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -100,7 +100,7 @@ class VisaApplicantTypeController extends Controller
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('PUT', env('API_URL').'/visa/applicantType/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/visa/applicantType/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

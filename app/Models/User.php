@@ -6,7 +6,9 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Coupon\Models\Coupon;
 use Modules\Membership\Models\MembershipPlan;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipUser;
@@ -208,5 +210,9 @@ class User extends Authenticatable
     public function latestMembershipPlan()
     {
         return $this->membership_plan()->latest()->first();
+    }
+    public function coupons()
+    {
+        return $this->belongsToMany(Coupon::class, 'user_coupons', 'user_id', 'coupon_id');
     }
 }

@@ -16,7 +16,7 @@ class VoucherUserReviewController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $type = ucfirst($type);
 
-            $response = $client->request('GET', env('API_URL').'/voucher/type/'.$type, [
+            $response = $client->request('GET', config('app.url').'/api/voucher/type/'.$type, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -24,7 +24,7 @@ class VoucherUserReviewController extends Controller
             ]);
             $vouchers = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/voucherUserReview', [
+            $response = $client->request('GET', config('app.url').'/api/voucherUserReview', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -67,7 +67,7 @@ class VoucherUserReviewController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/voucher', [
+            $response = $client->request('GET', config('app.url').'/api/voucher', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -75,7 +75,7 @@ class VoucherUserReviewController extends Controller
             ]);
             $vouchers = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/users', [
+            $response = $client->request('GET', config('app.url').'/api/users', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -99,7 +99,7 @@ class VoucherUserReviewController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/voucherUserReview', [
+            $response = $client->request('POST', config('app.url').'/api/voucherUserReview', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -159,7 +159,7 @@ class VoucherUserReviewController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/voucherUserReview/approve/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/voucherUserReview/approve/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -183,7 +183,7 @@ class VoucherUserReviewController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/voucherUserReview/unapprove/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/voucherUserReview/unapprove/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

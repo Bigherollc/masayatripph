@@ -19,7 +19,7 @@ class RoomTypeController extends Controller
 
             $hotelId = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/roomType/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/roomType/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -27,7 +27,7 @@ class RoomTypeController extends Controller
             ]);
             $roomTypes = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -67,7 +67,7 @@ class RoomTypeController extends Controller
 
             $hotelId = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -75,7 +75,7 @@ class RoomTypeController extends Controller
             ]);
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/amenity', [
+            $response = $client->request('GET', config('app.url').'/api/amenity', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -132,7 +132,7 @@ class RoomTypeController extends Controller
                 ]);
             }
             // $hotelId = Crypt::decryptString($id);
-            $response = $client->request('POST', env('API_URL').'/roomType/store/'.$id, [
+            $response = $client->request('POST', config('app.url').'/api/roomType/store/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -173,7 +173,7 @@ class RoomTypeController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL').'/roomType/get/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/roomType/get/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -181,7 +181,7 @@ class RoomTypeController extends Controller
             ]);
             $roomType = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$roomType['roomType']['hotelId'], [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$roomType['roomType']['hotelId'], [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -263,7 +263,7 @@ class RoomTypeController extends Controller
             }
 
             $status = $request->input('status') == 'on' ? 1 : 0;
-            $response = $client->request('PUT', env('API_URL').'/roomType/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/roomType/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -287,7 +287,7 @@ class RoomTypeController extends Controller
 
             $response = json_decode($response->getBody()->getContents(), true);
             if ($response['message'] == 'Room Type Updated!') {
-                $response = $client->request('PUT', env('API_URL').'/roomType/image/update', [
+                $response = $client->request('PUT', config('app.url').'/api/roomType/image/update', [
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer '.$token,
@@ -320,7 +320,7 @@ class RoomTypeController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', env('API_URL').'/roomType/delete/'.$id, [
+            $response = $client->request('DELETE', config('app.url').'/api/roomType/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -345,7 +345,7 @@ class RoomTypeController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/roomType/activate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/roomType/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -370,7 +370,7 @@ class RoomTypeController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/roomType/deactivate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/roomType/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -396,7 +396,7 @@ class RoomTypeController extends Controller
 
             $ids = explode(',', $request->input('id'));
             foreach ($ids as $id) {
-                $response = $client->request('PUT', env('API_URL').'/roomType/deactivate/'.$id, [
+                $response = $client->request('PUT', config('app.url').'/api/roomType/deactivate/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer '.$token,

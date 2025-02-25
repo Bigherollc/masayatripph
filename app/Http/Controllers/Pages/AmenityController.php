@@ -16,7 +16,7 @@ class AmenityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/amenity', [
+            $response = $client->request('GET', config('app.url').'/api/amenity', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -51,7 +51,7 @@ class AmenityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/amenity/store', [
+            $response = $client->request('POST', config('app.url').'/api/amenity/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -79,7 +79,7 @@ class AmenityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL').'/amenity/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/amenity/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -105,7 +105,7 @@ class AmenityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/amenity/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/amenity/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -133,7 +133,7 @@ class AmenityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', env('API_URL').'/amenity/delete/'.$id, [
+            $response = $client->request('DELETE', config('app.url').'/api/amenity/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -157,7 +157,7 @@ class AmenityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/amenity/store', [
+            $response = $client->request('POST', config('app.url').'/api/amenity/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

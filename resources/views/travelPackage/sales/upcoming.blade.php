@@ -104,38 +104,53 @@
                                         </thead>
 
                                         <tbody>
-                                            @foreach ($vouchers as $voucher)
-                                                <tr>
-                                                    <td hidden>{{ $voucher['id'] }}</td>
-                                                    <td>{{ $voucher['voucherNo'] }}</td>
-                                                    <td>{{ $voucher['travel_package']['voucher']['voucherName'] }}</td>
-                                                    <td>{{ $voucher['transaction_deal']['transaction']['guest_information'][0]['firstName'] }} {{ $voucher['transaction_deal']['transaction']['guest_information'][0]['lastName'] }}</td>
-                                                    <td>{{ date('F j, Y', strtotime($voucher['travel_package']['voucher']['validUntil'])) }}</td>
-                                                    @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                                        @foreach ($vouchers ?? [] as $voucher)
+                                            <tr>
+                                                <td hidden>{{ $voucher['id'] ?? '' }}</td>
+                                                <td>{{ $voucher['voucherNo'] ?? '' }}</td>
+                                                <td>{{ optional($voucher['travel_package']['voucher'] ?? null)->voucherName ?? '' }}</td>
+                                                <td>
+                                                    {{ optional($voucher['transaction_deal']['transaction']['guest_information'][0] ?? null)->firstName ?? '' }}
+                                                    {{ optional($voucher['transaction_deal']['transaction']['guest_information'][0] ?? null)->lastName ?? '' }}
+                                                </td>
+                                                <td>
+                                                    @if (!empty($voucher['travel_package']['voucher']['validUntil'] ?? ''))
+                                                        {{ date('F j, Y', strtotime($voucher['travel_package']['voucher']['validUntil'])) }}
+                                                    @endif
+                                                </td>
+
+                                                @if (optional(Auth::user()->userType->userPermission ?? null)->isNotEmpty() &&
+                                                    optional(Auth::user()->userType->userPermission[0] ?? null)->transactionUpdate == 1)
                                                     <td>
                                                         <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#completeModal{{$voucher['id']}}" type="button" class="mr-2"><i class="fas fa-check text-primary font-16" title="Mark as Complete"></i></a>
+                                                            <a href="#" data-toggle="modal" data-target="#completeModal{{ $voucher['id'] ?? '' }}" type="button" class="mr-2">
+                                                                <i class="fas fa-check text-primary font-16" title="Mark as Complete"></i>
+                                                            </a>
                                                         </div>
                                                         <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#cancelModal{{$voucher['id']}}" type="button" class="mr-2"><i class="fas fa-times text-danger font-16" title="Cancel"></i></a>
+                                                            <a href="#" data-toggle="modal" data-target="#cancelModal{{ $voucher['id'] ?? '' }}" type="button" class="mr-2">
+                                                                <i class="fas fa-times text-danger font-16" title="Cancel"></i>
+                                                            </a>
                                                         </div>
                                                     </td>
-                                                    @endif
-                                                </tr>
-                                                @include('modals.complete', [
-                                                    'id' => $voucher['id'], 
-                                                    'name' => $voucher['voucherNo'], 
-                                                    'type' => 'Voucher', 
-                                                    'action' => '/travelPackageSales/markAsComplete/'.Crypt::encryptString($voucher['id'])
-                                                ])
+                                                @endif
+                                            </tr>
 
-                                                @include('modals.cancel', [
-                                                    'id' => $voucher['id'], 
-                                                    'name' => $voucher['voucherNo'], 
-                                                    'type' => 'Voucher', 
-                                                    'action' => '/travelPackageSales/cancel/'.Crypt::encryptString($voucher['id'])
-                                                ])
-                                            @endforeach
+                                            @include('modals.complete', [
+                                                'id' => $voucher['id'] ?? '',
+                                                'name' => $voucher['voucherNo'] ?? '',
+                                                'type' => 'Voucher',
+                                                'action' => '/travelPackageSales/markAsComplete/' . Crypt::encryptString($voucher['id'] ?? '')
+                                            ])
+
+                                            @include('modals.cancel', [
+                                                'id' => $voucher['id'] ?? '',
+                                                'name' => $voucher['voucherNo'] ?? '',
+                                                'type' => 'Voucher',
+                                                'action' => '/travelPackageSales/cancel/' . Crypt::encryptString($voucher['id'] ?? '')
+                                            ])
+                                        @endforeach
+
                                         </tbody>
                                     </table>
                                 </div>
@@ -184,7 +199,7 @@
 
         // Copy the text inside the text field
         navigator.clipboard.writeText(copyText.value);
-        
+
         // Alert the copied text
         alert("Link Copied!");
         }

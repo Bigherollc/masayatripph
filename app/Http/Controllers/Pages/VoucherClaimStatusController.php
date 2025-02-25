@@ -14,7 +14,7 @@ class VoucherClaimStatusController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/voucherclaimstatus', [
+            $response = $client->request('GET', config('app.url').'/api/voucherclaimstatus', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -40,7 +40,7 @@ class VoucherClaimStatusController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/voucherclaimstatus/store', [
+            $response = $client->request('POST', config('app.url').'/api/voucherclaimstatus/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -67,7 +67,7 @@ class VoucherClaimStatusController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', env('API_URL').'/voucherclaimstatus/update', [
+            $response = $client->request('PUT', config('app.url').'/api/voucherclaimstatus/update', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

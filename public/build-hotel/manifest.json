@@ -20,23 +20,16 @@
     "src": "node_modules/primeicons/fonts/primeicons.woff2"
   },
   "resources/assets/js/app.js": {
-    "file": "assets/app-D2LubHQN.js",
+    "file": "assets/app-CosMtzs8.js",
     "name": "app",
     "src": "resources/assets/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-Tn2HqY9t.css"
-    ],
-    "assets": [
-      "assets/primeicons-DMOk5skT.eot",
-      "assets/primeicons-C6QP2o4f.woff2",
-      "assets/primeicons-WjwUDZjB.woff",
-      "assets/primeicons-MpK4pl85.ttf",
-      "assets/primeicons-Dr5RGzOO.svg"
+      "assets/app-CDlqVbh0.css"
     ]
   },
   "resources/assets/sass/app.scss": {
-    "file": "assets/app-Dhah2LbD.css",
+    "file": "assets/app-B8sRZbo6.css",
     "src": "resources/assets/sass/app.scss",
     "isEntry": true
   }

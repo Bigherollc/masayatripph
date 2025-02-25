@@ -16,7 +16,7 @@ class TransportationCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/transportation/category', [
+            $response = $client->request('GET', config('app.url').'/api/transportation/category', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -52,7 +52,7 @@ class TransportationCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/transportation/category/get/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/transportation/category/get/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -76,7 +76,7 @@ class TransportationCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/transportation/category', [
+            $response = $client->request('POST', config('app.url').'/api/transportation/category', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -103,7 +103,7 @@ class TransportationCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', env('API_URL').'/transportation/category/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/transportation/category/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -131,7 +131,7 @@ class TransportationCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/transportation/category/activate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/transportation/category/activate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -155,7 +155,7 @@ class TransportationCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/transportation/category/deactivate/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/transportation/category/deactivate/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

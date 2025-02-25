@@ -1,9 +1,9 @@
 <div class="form-group">
     @if(isset($label))
-        <label>{{ $label }}</label>
+        <label>{{ $label }} {!! isset($required) ? '<span class="text-danger">*</span>' : '' !!}</label>
     @endif
     <input
-        class="form-control px-4 py-2 {{ $errors->has($name) ? 'border-danger' : '' }}"
+        class="form-control px-3 py-2 {{ $errors->has($name) ? 'border-danger' : '' }}"
         placeholder="{{ $placeholder ?? '' }}"
         name="{{ $name }}"
         type="text"

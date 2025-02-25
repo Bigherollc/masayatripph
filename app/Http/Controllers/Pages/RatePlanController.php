@@ -17,7 +17,7 @@ class RatePlanController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -25,7 +25,7 @@ class RatePlanController extends Controller
             ]);
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/ratePlan/active/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/ratePlan/active/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -33,7 +33,7 @@ class RatePlanController extends Controller
             ]);
             $ratePlans = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/ratePlan/obsolete/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/ratePlan/obsolete/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -62,7 +62,7 @@ class RatePlanController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -70,7 +70,7 @@ class RatePlanController extends Controller
             ]);
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/amenity', [
+            $response = $client->request('GET', config('app.url').'/api/amenity', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -97,7 +97,7 @@ class RatePlanController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
-            $response = $client->request('POST', env('API_URL').'/ratePlan/'.$hotelId, [
+            $response = $client->request('POST', config('app.url').'/api/ratePlan/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -129,7 +129,7 @@ class RatePlanController extends Controller
             $hotelId = Crypt::decryptString($hotelId);
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/ratePlan/get/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/ratePlan/get/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -137,7 +137,7 @@ class RatePlanController extends Controller
             ]);
             $ratePlan = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -145,7 +145,7 @@ class RatePlanController extends Controller
             ]);
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/amenity', [
+            $response = $client->request('GET', config('app.url').'/api/amenity', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -184,7 +184,7 @@ class RatePlanController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('PUT', env('API_URL').'/ratePlan/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/ratePlan/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -215,7 +215,7 @@ class RatePlanController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('DELETE', env('API_URL').'/ratePlan/delete/'.$id, [
+            $response = $client->request('DELETE', config('app.url').'/api/ratePlan/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

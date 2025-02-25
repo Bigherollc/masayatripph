@@ -279,6 +279,7 @@
                             </table>
 
                         {{-- </div> --}}
+
                         @for($i=0; $i<count($roomTypes);$i++)
                             <div class="row" style="background-color: @if($i%2==0) {{ '#f4eff8' }} @endif; padding: 15px">
                                 <div class="col-2" id="bulkRoomType{{$roomTypes[$i]['id']}}">
@@ -341,14 +342,7 @@
                                     //     'TRY',
                                     //     'ZAR',
                                     // ];
-                                    $currencies = [
-                                        'USD', // US Dollar
-                                        'PHP', // Philippine Peso
-                                        'CNY', // Chinese Yuan (RMB)
-                                        'JPY', // Japanese Yen
-                                        'IDR', // Indonesian Rupiah
-                                        'KRW', // South Korean Won
-                                    ];
+                                    $currencies = \Modules\Preference\Models\Currency::where('is_active',1)->orderBy('code')->pluck('code')
 
                                 @endphp
                                 <div class="col-2">
@@ -446,29 +440,51 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @php $j = 0; @endphp
-                                @foreach ($roomTypes as $roomType)
+                            @foreach ($roomTypes as $roomType)
                                 <tr>
-                                    <td class="data-roomType text-center" scope="row">{{ $roomType['type'] }} <br> <small>({{ $roomType['bedConfiguration'] }})</small><br> @if ($roomType['status'] == 0) <small class="text-danger">Deactivated</small> @endif</td>
-                                    @for ($x=0; $x <= $noOfDays; $x++)
-                                    <td class="text-center">
-                                        <input type="number" name="rate[{{$roomType['id']}}][]" class="form-control input-sm rates" disabled value="{{ !empty($price[$roomType['id']][$x]) ? $price[$roomType['id']][$x] : 0}}" step="0.01" style="display: none">
-                                        <small class="view-rates">@if(!empty($price[$roomType['id']][$x])) {{ $price[$roomType['id']][$x] }} @else {{ 0 }} @endif </span><br>
-                                        @if (!empty($discount[$roomType['id']][$x]))
-                                            @if ($discount[$roomType['id']][$x] > 0)
-                                                <small>{{ $discountedPrice[$roomType['id']][$x] }} ({{ $discount[$roomType['id']][$x] }}% OFF)</small>
-                                            @endif
+                                    <td class="data-roomType text-center" scope="row">
+                                        {{ htmlspecialchars($roomType['type'], ENT_QUOTES, 'UTF-8') }}
+                                        <br>
+                                        <small>({{ htmlspecialchars($roomType['bedConfiguration'], ENT_QUOTES, 'UTF-8') }})</small>
+                                        <br>
+                                        @if ($roomType['status'] == 0)
+                                            <small class="text-danger">Deactivated</small>
                                         @endif
                                     </td>
 
+                                    @for ($x = 0; $x <= $noOfDays; $x++)
+                                        <td class="text-center">
+                                            <input
+                                                type="number"
+                                                name="rate[{{ (int) $roomType['id'] }}][]"
+                                                class="form-control input-sm rates"
+                                                disabled
+                                                value="{{ isset($price[$roomType['id']][$x]) ? (float) $price[$roomType['id']][$x] : 0 }}"
+                                                step="0.01"
+                                                style="display: none"
+                                            >
+                                            <small class="view-rates">
+                                                {{ isset($price[$roomType['id']][$x]) ? (float) $price[$roomType['id']][$x] : 0 }}
+                                            </small>
+                                            <br>
+
+                                            @if (!empty($discount[$roomType['id']][$x]) && $discount[$roomType['id']][$x] > 0)
+                                                <small>
+                                                    {{ isset($discountedPrice[$roomType['id']][$x]) ? (float) $discountedPrice[$roomType['id']][$x] : 0 }}
+                                                    ({{ (int) $discount[$roomType['id']][$x] }}% OFF)
+                                                </small>
+                                            @endif
+                                        </td>
                                     @endfor
-                                    <input type="hidden" name="roomTypeId[]" value="{{ $roomType['id'] }}">
+
+                                    <input type="hidden" name="roomTypeId[]" value="{{ (int) $roomType['id'] }}">
                                 </tr>
-                                {{-- @endfor --}}
-                                @endforeach
+                            @endforeach
                             </tbody>
+
                         </table>
                     </div>
+
 
                     <div class="row text-center mt-4">
                         <input type="hidden" name="dateRange" value="{{ $dateRange }}">

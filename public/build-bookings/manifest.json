@@ -20,16 +20,16 @@
     "src": "node_modules/primeicons/fonts/primeicons.woff2"
   },
   "resources/assets/js/app.js": {
-    "file": "assets/app-Dbar4I7G.js",
+    "file": "assets/app-BwxqZV-z.js",
     "name": "app",
     "src": "resources/assets/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-hUmtwzIV.css"
+      "assets/app-D8ey0455.css"
     ]
   },
   "resources/assets/sass/app.scss": {
-    "file": "assets/app-C4ZpDRhu.css",
+    "file": "assets/app-C11mJ0q1.css",
     "src": "resources/assets/sass/app.scss",
     "isEntry": true
   }

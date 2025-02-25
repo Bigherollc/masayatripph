@@ -2,7 +2,9 @@ import { createApp } from 'vue';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
+import VueClickAway from "vue3-click-away";
 
+import Search from './components/Search';
 import Bookings from './components/Bookings';
 import BookingDetails from './components/BookingDetails';
 
@@ -30,8 +32,9 @@ import Accordion from 'primevue/accordion';
 import AccordionPanel from 'primevue/accordionpanel';
 import AccordionHeader from 'primevue/accordionheader';
 import AccordionContent from 'primevue/accordioncontent';
-
-
+import Divider from 'primevue/divider';
+import Checkbox from 'primevue/checkbox';
+import Dialog from 'primevue/dialog';
 
 const app = createApp({});
 
@@ -62,6 +65,7 @@ app.use(PrimeVue, {
    }
   });
 app.use(ToastService);
+app.use(VueClickAway)
 
 app.directive('tooltip', Tooltip);
 
@@ -86,7 +90,11 @@ app.component('Accordion', Accordion);
 app.component('AccordionPanel', AccordionPanel);
 app.component('AccordionHeader', AccordionHeader);
 app.component('AccordionContent', AccordionContent);
+app.component('Divider', Divider);
+app.component('Checkbox', Checkbox);
+app.component('Dialog', Dialog);
 
+app.component('Search', Search)
 app.component('Bookings', Bookings)
 app.component('BookingDetails', BookingDetails)
 app.mount('#app-bookings')
