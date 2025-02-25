@@ -16,7 +16,7 @@ class RestaurantController extends Controller
     public function index()
     {
         $query = Restaurant::query();
-        $restaurants = $query->where('is_active', 1)->paginate(10);
+        $restaurants = $query->paginate(10);
 
         return view('dining::admin.restaurant.demo', [
             'pageType' => 'withHeader',

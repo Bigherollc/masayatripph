@@ -99,7 +99,7 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h5>Active Restaurants</h5>
+                            <h5>Restaurants</h5>
                             <small>Below are the list of active restaurants.</small>
                         </div>
                         <div class="card-body">
