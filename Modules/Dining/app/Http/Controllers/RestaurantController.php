@@ -7,6 +7,7 @@ use App\Models\Country;
 use Illuminate\Http\Request;
 use Modules\Dining\Models\Franchise;
 use Modules\Dining\Models\Restaurant;
+use Modules\Dining\Models\RestaurantSchedule;
 
 class RestaurantController extends Controller
 {
@@ -44,8 +45,28 @@ class RestaurantController extends Controller
      */
     public function store(Request $request)
     {
-        Restaurant::create($request->all());
-        
+        $data = $request->all();
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('images', 'public');
+        }
+        if ($request->hasFile('contract_file')) {
+            $data['contract_file'] = $request->file('contract_file')->store('contracts', 'public');
+        }
+
+        $restaurant = Restaurant::create($data);
+
+        // Insert schedules
+        if (isset($data['days'])) {
+            foreach ($data['days'] as $day) {
+                $restaurant->schedules()->create([
+                    'days' => $day,
+                    'opening_times' => $data['opening_times'][$day] ?? null,
+                    'closing_times' => $data['closing_times'][$day] ?? null,
+                    'is_24_7' => $request->has('is_24_7') ? true : false,
+                ]);
+            }
+        }
+
         return redirect()->route('restaurant.index');
     }
 
@@ -65,12 +86,14 @@ class RestaurantController extends Controller
         $restaurant = Restaurant::find($id);
         $franchises = Franchise::get();
         $countries = Country::get();
+        $schedule = $restaurant->schedules;
 
         return view('dining::admin.restaurant.edit.index', [
             'pageType' => 'withHeader',
             'restaurant' => $restaurant,
             'franchises' => $franchises,
-            'countries' => $countries
+            'countries' => $countries,
+            'schedule' => $schedule
         ]);
     }
 
@@ -79,7 +102,31 @@ class RestaurantController extends Controller
      */
     public function update(Request $request, $id)
     {
-        Restaurant::find($id)->update($request->all());
+        $data = $request->all();
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('images', 'public');
+        }
+        if ($request->hasFile('contract_file')) {
+            $data['contract_file'] = $request->file('contract_file')->store('contracts', 'public');
+        }
+
+        $restaurant = Restaurant::findOrFail($id);
+        $restaurant->update($data);
+
+        // Delete existing schedules
+        $restaurant->schedules()->delete();
+
+        // Insert new schedules
+        if (isset($data['days'])) {
+            foreach ($data['days'] as $day) {
+                $restaurant->schedules()->create([
+                    'days' => $day,
+                    'opening_times' => $data['opening_times'][$day] ?? null,
+                    'closing_times' => $data['closing_times'][$day] ?? null,
+                    'is_24_7' => $request->has('is_24_7') ? true : false,
+                ]);
+            }
+        }
 
         return redirect()->route('restaurant.index');
     }

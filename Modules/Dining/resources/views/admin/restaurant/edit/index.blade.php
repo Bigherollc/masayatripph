@@ -211,6 +211,11 @@
                                 data-bs-target="#pills-contract" type="button" role="tab" aria-controls="pills-contract"
                                 aria-selected="false">Contract</button>
                         </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pills-schedule-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-schedule" type="button" role="tab" aria-controls="pills-schedule"
+                                aria-selected="false">Schedule</button>
+                        </li>
                     </ul>
 
                     <form id="restaurantForm" autocomplete="off" action="{{ route('restaurant.update', $restaurant->id) }}" method="POST" enctype="multipart/form-data">
@@ -265,6 +270,9 @@
                             <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
                                 @include('dining::admin.restaurant.edit.contact', ['restaurant' => $restaurant])
                             </div>
+                            <div class="tab-pane fade" id="pills-schedule" role="tabpanel" aria-labelledby="pills-schedule-tab">
+                                @include('dining::admin.restaurant.edit.schedule', ['restaurant' => $restaurant])
+                            </div>
                         </div>
 
                         <button type="submit" id="submit" class="btn btn-success m-1">
@@ -306,7 +314,8 @@
         'pills-general-tab': 'General Information',
         'pills-demographic-tab': 'Demographic Information',
         'pills-contact-tab': 'Restaurant Contact',
-        'pills-contract-tab': 'Restaurants Contract'
+        'pills-contract-tab': 'Restaurants Contract',
+        'pills-schedule-tab': 'Schedule Information',
     };
 
     // Set the first tab as active on page load

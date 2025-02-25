@@ -62,4 +62,9 @@ class Restaurant extends Model
     {
         return $this->hasMany(Voucher::class, 'restaurant_id', 'id');
     }
+
+    public function schedules()
+    {
+        return $this->hasMany(RestaurantSchedule::class);
+    }
 }

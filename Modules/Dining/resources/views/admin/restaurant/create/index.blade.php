@@ -202,17 +202,22 @@
                                 aria-controls="pills-demographic" aria-selected="false">Demographic</button>
                         </li>
                         <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pills-contract-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-contract" type="button" role="tab" aria-controls="pills-contract"
+                                aria-selected="false">Contract</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
                             <button class="nav-link" id="pills-contact-tab" data-bs-toggle="pill"
                                 data-bs-target="#pills-contact" type="button" role="tab" aria-controls="pills-contact"
                                 aria-selected="false">Contact</button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-contract-tab" data-bs-toggle="pill"
-                                data-bs-target="#pills-contract" type="button" role="tab" aria-controls="pills-contract"
-                                aria-selected="false">Contract</button>
+                            <button class="nav-link" id="pills-schedule-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-schedule" type="button" role="tab" aria-controls="pills-schedule"
+                                aria-selected="false">Schedule</button>
                         </li>
                     </ul>
-
+                    
                     <form id="restaurantForm" autocomplete="off" action="{{ route('restaurant.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="tab-content" id="pills-tabContent">
@@ -264,6 +269,9 @@
                             <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
                                 @include('dining::admin.restaurant.create.contact')
                             </div>
+                            <div class="tab-pane fade" id="pills-schedule" role="tabpanel" aria-labelledby="pills-schedule-tab">
+                                @include('dining::admin.restaurant.create.schedule')
+                            </div>
                         </div>
 
                         <button type="submit" id="submit" class="btn btn-success m-1">
@@ -304,7 +312,8 @@
         'pills-general-tab': 'General Information',
         'pills-demographic-tab': 'Demographic Information',
         'pills-contact-tab': 'Restaurant Contact',
-        'pills-contract-tab': 'Restaurants Contract'
+        'pills-contract-tab': 'Restaurants Contract',
+        'pills-schedule-tab': 'Schedule Information',
     };
 
     // Set the first tab as active on page load
