@@ -2,7 +2,7 @@
   <div class="container my-4 position-relative" @click="closeHours">
     <div class="row">
       <!-- Left: Image Gallery -->
-      <div class="col-md-7">
+      <div class="col-md-8">
         <div class="main-image mb-3">
           <img :src="restaurant.featuredImage" class="img-fluid rounded shadow" alt="Featured Dish" />
         </div>
@@ -17,39 +17,51 @@
           />
         </div>
 
-        <!-- Recommended Menu Section -->
-        <div class="mt-4 p-3">
-          <h5 class="fw-bold">Recommended Menu</h5>
-          <p class="text-muted small">Promotion cannot be combined with other in-house offers</p>
-          <p v-for="item in restaurant.recommendedMenu" :key="item">
-            {{ item }}
-          </p>
-        </div>
-
         <!-- Restaurant Details Section -->
-        <div class="mt-4 p-3">
+        <div class="mt-4">
           <h5 class="fw-bold">About {{ restaurant.name }}</h5>
           <p class="text-muted">{{ restaurant.description }}</p>
 
-          <h6 class="fw-bold mt-3">Specialties</h6>
-          <ul>
-            <li v-for="specialty in restaurant.specialties" :key="specialty">{{ specialty }}</li>
-          </ul>
+          <!-- Menu Section -->
+          <h5 class="fw-bold mt-3">Menu Options</h5>
+          <div>
+            <p v-for="item in restaurant.menu" :key="item.name" class="d-flex justify-content-between">
+              {{ item.name }}
+              <strong>{{ item.price }}</strong>
+            </p>
+          </div>
 
-          <h6 class="fw-bold mt-3">Services Offered</h6>
+          <!-- Specialty Section -->
+          <h5 class="fw-bold mt-3">Specialties</h5>
+          <div>
+            <p v-for="specialty in restaurant.specialties" :key="specialty">{{ specialty }}</p>
+          </div>
+
+          <!-- Recommended Menu Section -->
+          <h5 class="fw-bold mt-3">Recommended Menu</h5>
+          <div>
+            <p class="text-muted small">Promotion cannot be combined with other in-house offers</p>
+            <p v-for="item in restaurant.recommendedMenu" :key="item">
+              {{ item }}
+            </p>
+          </div>
+
+          <!-- Services Offered Section -->
+          <h5 class="fw-bold mt-3">Services Offered</h5>
           <div class="d-flex flex-wrap gap-2">
             <span v-for="service in restaurant.services" :key="service" class="badge bg-secondary">
               {{ service }}
             </span>
           </div>
 
-          <h6 class="fw-bold mt-3">Dining Experience</h6>
+          <!-- Dining Experience Section -->
+          <h5 class="fw-bold mt-3">Dining Experience</h5>
           <p>{{ restaurant.diningExperience }}</p>
         </div>
       </div>
 
       <!-- Right: Restaurant Info -->
-      <div class="col-md-5">
+      <div class="col-md-4">
         <div class="card shadow-sm p-3">
           <img :src="restaurant.featuredImage" class="card-img-top rounded" alt="Restaurant Image" />
           <div class="card-body">
@@ -59,9 +71,8 @@
 
             <!-- Cuisine Type and Price Range -->
             <p>
-              <span class="badge bg-warning text-dark">{{ restaurant.location }}</span>
-              · <span class="badge bg-light text-dark">{{ restaurant.cuisine }}</span>
-              · 
+              <span class="badge bg-warning text-dark">{{ restaurant.location }}</span> · 
+              <span class="badge bg-light text-dark">{{ restaurant.cuisine }}</span> · 
               <span v-for="i in restaurant.priceCategory" :key="i" class="text-warning">$</span>
               <span v-for="i in 5 - restaurant.priceCategory" :key="'gray' + i" class="text-secondary">$</span>
             </p>
@@ -83,32 +94,6 @@
               </div>
             </div>
 
-            <!-- Guest & Date Selection -->
-            <div class="row g-2 mb-3">
-              <div class="col">
-                <InputNumber
-                  v-model="guests"
-                  inputId="guests"
-                  mode="decimal"
-                  showButtons
-                  :min="1"
-                  :max="18"
-                  fluid
-                />
-              </div>
-              <div class="col">
-                <DatePicker
-                  v-model="selectedDate"
-                  :minDate="minDate"
-                  selectionMode="range"
-                  dateFormat="MM d yy"
-                  :manualInput="false"
-                  class="w-100"
-                  placeholder="Select Dates"
-                />
-              </div>
-            </div>
-
             <!-- Discount Time Slots -->
             <div class="d-flex flex-wrap gap-2">
               <div
@@ -123,33 +108,25 @@
 
             <hr />
 
-            <!-- Menu Section -->
-            <h5 class="fw-bold">Menu Options</h5>
-            <ul class="list-group">
-              <li v-for="item in restaurant.menu" :key="item.name" class="list-group-item d-flex justify-content-between">
-                {{ item.name }}
-                <strong>{{ item.price }}</strong>
-              </li>
-            </ul>
-
-            <hr />
-
             <!-- Reviews & Ratings -->
             <h5 class="fw-bold">Reviews & Ratings</h5>
             <Rating v-model="restaurant.rating" readonly :cancel="false" />
-            <ul class="list-group mt-2">
-              <li v-for="review in restaurant.reviews" :key="review.user" class="list-group-item">
-                <strong>{{ review.user }}</strong>: {{ review.comment }}
-                <Rating v-model="review.rating" readonly :cancel="false" class="ms-2" />
-              </li>
-            </ul>
+            <div class="mt-3">
+              <p v-for="review in restaurant.reviews" :key="review.user" class="d-flex flex-column mt-2">
+                <span class="text-muted small">02/20/2025</span>
+                <span><strong>{{ review.user }}</strong>: {{ review.comment }}</span>
+                <Rating v-model="review.rating" readonly :cancel="false" />
+              </p>
+            </div>
+
+            <Button label="Book a Reservation" icon="pi pi-calendar" class="w-100 mt-3" @click="redirectToReservation" />
           </div>
         </div>
       </div>
     </div>
 
     <!-- Nearby Restaurants Section Moved Below -->
-    <div class="mt-4 px-3">
+    <div class="mt-4">
       <h5 class="fw-bold">Here & Now: Nearby Restaurants</h5>
       <div class="row">
         <div v-for="nearby in nearbyRestaurants" :key="nearby.name" class="col-md-4">
@@ -185,17 +162,12 @@
 <script setup>
   import { ref, onMounted } from "vue";
   import Rating from "primevue/rating";
-  import DatePicker from "primevue/datepicker";
-  import Button from "primevue/button";
-  import InputNumber from "primevue/inputnumber";
-  import Tag from "primevue/tag";
 
-  const guests = ref(2);
-  const selectedDate = ref(new Date().toISOString().slice(0, 10));
   const showHours = ref(false);
   const userLocation = ref({ lat: null, lng: null });
 
   const restaurant = ref({
+    id: 1,
     name: "Crossroads Buffet @ Singapore Marriott Tang Plaza Hotel",
     address: "320 Orchard Road, Singapore",
     location: "Orchard",
@@ -285,6 +257,11 @@
 
   const toggleHours = () => (showHours.value = !showHours.value);
   const closeHours = () => (showHours.value = false);
+
+  const redirectToReservation = () => {
+    const currentPath = window.location.pathname;
+    window.location.href = `${currentPath}/reservation`
+  }
 
   const getLocation = () => {
     navigator.geolocation.getCurrentPosition((position) => {

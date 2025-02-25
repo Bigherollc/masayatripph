@@ -17,4 +17,5 @@ use Modules\Dining\Http\Controllers\DiningController;
 Route::group(['prefix' => 'dining'], function () {
     Route::get('/', [DiningController::class, 'index']);
     Route::get('/{id}', [DiningController::class, 'show']);
+    Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 });

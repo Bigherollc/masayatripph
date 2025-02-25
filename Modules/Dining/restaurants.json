@@ -1,0 +1,344 @@
+[
+    {
+        "id": 1,
+        "name": "Food Haven",
+        "location": "Philippines",
+        "city": "Manila",
+        "rating": 4.5,
+        "reservations": "10k",
+        "priceCategory": 4,
+        "isHot": true,
+        "cuisines": ["Buffet", "Asian"],
+        "discountPercentage": 30,
+        "availableTimes": {
+            "Morning": true,
+            "AM_Snacks": false,
+            "Lunch": true,
+            "PM_Snacks": false,
+            "Dinner": true
+        },
+        "discounts": [
+            { "time": "12:00", "percentage": "-20" },
+            { "time": "12:30", "percentage": "-25" },
+            { "time": "13:00", "percentage": "-30" }
+        ],
+        "menu": [
+            {
+                "name": "Grilled Salmon",
+                "description": "Perfectly grilled salmon with lemon butter sauce.",
+                "price": 550,
+                "servingSize": 2,
+                "image": "https://source.unsplash.com/400x300/?salmon,food"
+            },
+            {
+                "name": "Beef Steak",
+                "description": "Juicy beef steak served with mashed potatoes.",
+                "price": 850,
+                "servingSize": 3,
+                "image": "https://source.unsplash.com/400x300/?steak,food"
+            }
+        ],
+        "featuredImage": "https://source.unsplash.com/600x400/?restaurant,dining",
+        "images": [
+            "https://source.unsplash.com/400x300/?buffet,food",
+            "https://source.unsplash.com/400x300/?dining,table",
+            "https://source.unsplash.com/400x300/?restaurant,interior"
+        ],
+        "description": "Food Haven offers an exquisite dining experience with an international selection of dishes.",
+        "specialties": ["Seafood", "Steak", "Vegetarian Options", "Desserts"],
+        "services": ["Dine-In", "Takeaway", "Delivery", "Outdoor Seating"],
+        "diningExperience": "Enjoy a cozy and elegant atmosphere with a selection of premium wines and live music.",
+        "openingHours": {
+            "Monday": "11:00 AM - 10:00 PM",
+            "Tuesday": "11:00 AM - 10:00 PM",
+            "Wednesday": "11:00 AM - 10:00 PM",
+            "Thursday": "11:00 AM - 10:00 PM",
+            "Friday": "11:00 AM - 11:00 PM",
+            "Saturday": "10:00 AM - 11:00 PM",
+            "Sunday": "10:00 AM - 10:00 PM"
+        },
+        "reviews": [
+            { "user": "John Doe", "comment": "Great food!", "rating": 5 },
+            { "user": "Jane Smith", "comment": "Loved the steak!", "rating": 4 }
+        ],
+        "recommendedMenu": [
+            "Lunch Buffet (Eve & PH, 12pm to 2:30pm)",
+            "Lunch Buffet (Mon - Fri, 12pm to 2:30pm)",
+            "Lunch Buffet (Sat, 12pm to 2:30pm)",
+            "Sunday Brunch (12pm to 2:30pm)"
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Food Haven 2",
+        "location": "Philippines",
+        "city": "Manila",
+        "rating": 3.5,
+        "reservations": "15k",
+        "priceCategory": 3,
+        "isHot": true,
+        "cuisines": ["Buffet", "Asian"],
+        "discountPercentage": 30,
+        "availableTimes": {
+            "Morning": true,
+            "AM_Snacks": false,
+            "Lunch": true,
+            "PM_Snacks": false,
+            "Dinner": true
+        },
+        "discounts": [
+            { "time": "12:00", "percentage": "-20" },
+            { "time": "12:30", "percentage": "-25" },
+            { "time": "13:00", "percentage": "-30" }
+        ],
+        "menu": [
+            {
+                "name": "Grilled Salmon",
+                "description": "Perfectly grilled salmon with lemon butter sauce.",
+                "price": 550,
+                "servingSize": 2,
+                "image": "https://source.unsplash.com/400x300/?salmon,food"
+            },
+            {
+                "name": "Beef Steak",
+                "description": "Juicy beef steak served with mashed potatoes.",
+                "price": 850,
+                "servingSize": 3,
+                "image": "https://source.unsplash.com/400x300/?steak,food"
+            }
+        ],
+        "featuredImage": "https://source.unsplash.com/600x400/?restaurant,dining",
+        "images": [
+            "https://source.unsplash.com/400x300/?buffet,food",
+            "https://source.unsplash.com/400x300/?dining,table",
+            "https://source.unsplash.com/400x300/?restaurant,interior"
+        ],
+        "description": "Food Haven offers an exquisite dining experience with an international selection of dishes.",
+        "specialties": ["Seafood", "Steak", "Vegetarian Options", "Desserts"],
+        "services": ["Dine-In", "Takeaway", "Delivery", "Outdoor Seating"],
+        "diningExperience": "Enjoy a cozy and elegant atmosphere with a selection of premium wines and live music.",
+        "openingHours": {
+            "Monday": "11:00 AM - 10:00 PM",
+            "Tuesday": "11:00 AM - 10:00 PM",
+            "Wednesday": "11:00 AM - 10:00 PM",
+            "Thursday": "11:00 AM - 10:00 PM",
+            "Friday": "11:00 AM - 11:00 PM",
+            "Saturday": "10:00 AM - 11:00 PM",
+            "Sunday": "10:00 AM - 10:00 PM"
+        },
+        "reviews": [
+            { "user": "John Doe", "comment": "Great food!", "rating": 5 },
+            { "user": "Jane Smith", "comment": "Loved the steak!", "rating": 4 }
+        ],
+        "recommendedMenu": [
+            "Lunch Buffet (Eve & PH, 12pm to 2:30pm)",
+            "Lunch Buffet (Mon - Fri, 12pm to 2:30pm)",
+            "Lunch Buffet (Sat, 12pm to 2:30pm)",
+            "Sunday Brunch (12pm to 2:30pm)"
+        ]
+    },
+    {
+        "id": 1,
+        "name": "Food Haven",
+        "location": "Philippines",
+        "city": "Manila",
+        "rating": 4.5,
+        "reservations": "10k",
+        "priceCategory": 4,
+        "isHot": true,
+        "cuisines": ["Buffet", "Asian"],
+        "discountPercentage": 30,
+        "availableTimes": {
+            "Morning": true,
+            "AM_Snacks": false,
+            "Lunch": true,
+            "PM_Snacks": false,
+            "Dinner": true
+        },
+        "discounts": [
+            { "time": "12:00", "percentage": "-20" },
+            { "time": "12:30", "percentage": "-25" },
+            { "time": "13:00", "percentage": "-30" }
+        ],
+        "menu": [
+            {
+                "name": "Grilled Salmon",
+                "description": "Perfectly grilled salmon with lemon butter sauce.",
+                "price": 550,
+                "servingSize": 2,
+                "image": "https://source.unsplash.com/400x300/?salmon,food"
+            },
+            {
+                "name": "Beef Steak",
+                "description": "Juicy beef steak served with mashed potatoes.",
+                "price": 850,
+                "servingSize": 3,
+                "image": "https://source.unsplash.com/400x300/?steak,food"
+            }
+        ],
+        "featuredImage": "https://source.unsplash.com/600x400/?restaurant,dining",
+        "images": [
+            "https://source.unsplash.com/400x300/?buffet,food",
+            "https://source.unsplash.com/400x300/?dining,table",
+            "https://source.unsplash.com/400x300/?restaurant,interior"
+        ],
+        "description": "Food Haven offers an exquisite dining experience with an international selection of dishes.",
+        "specialties": ["Seafood", "Steak", "Vegetarian Options", "Desserts"],
+        "services": ["Dine-In", "Takeaway", "Delivery", "Outdoor Seating"],
+        "diningExperience": "Enjoy a cozy and elegant atmosphere with a selection of premium wines and live music.",
+        "openingHours": {
+            "Monday": "11:00 AM - 10:00 PM",
+            "Tuesday": "11:00 AM - 10:00 PM",
+            "Wednesday": "11:00 AM - 10:00 PM",
+            "Thursday": "11:00 AM - 10:00 PM",
+            "Friday": "11:00 AM - 11:00 PM",
+            "Saturday": "10:00 AM - 11:00 PM",
+            "Sunday": "10:00 AM - 10:00 PM"
+        },
+        "reviews": [
+            { "user": "John Doe", "comment": "Great food!", "rating": 5 },
+            { "user": "Jane Smith", "comment": "Loved the steak!", "rating": 4 }
+        ],
+        "recommendedMenu": [
+            "Lunch Buffet (Eve & PH, 12pm to 2:30pm)",
+            "Lunch Buffet (Mon - Fri, 12pm to 2:30pm)",
+            "Lunch Buffet (Sat, 12pm to 2:30pm)",
+            "Sunday Brunch (12pm to 2:30pm)"
+        ]
+    },
+    {
+        "id": 2,
+        "name": "Buffet King",
+        "location": "Philippines",
+        "city": "Cebu",
+        "rating": 4.2,
+        "reservations": "8k",
+        "priceCategory": 3,
+        "isHot": false,
+        "cuisines": ["Western", "Italian"],
+        "discountPercentage": 40,
+        "availableTimes": {
+            "Morning": false,
+            "AM_Snacks": true,
+            "Lunch": true,
+            "PM_Snacks": true,
+            "Dinner": false
+        },
+        "discounts": [
+            { "time": "12:00", "percentage": "-15" },
+            { "time": "13:00", "percentage": "-20" },
+            { "time": "14:30", "percentage": "-25" }
+        ],
+        "menu": [
+            {
+                "name": "Chicken Alfredo Pasta",
+                "description": "Creamy Alfredo pasta topped with grilled chicken.",
+                "price": 480,
+                "servingSize": 2,
+                "image": "https://source.unsplash.com/400x300/?pasta,food"
+            },
+            {
+                "name": "Caesar Salad",
+                "description": "Fresh romaine lettuce with Caesar dressing.",
+                "price": 250,
+                "servingSize": 1,
+                "image": "https://source.unsplash.com/400x300/?salad,food"
+            }
+        ],
+        "featuredImage": "https://source.unsplash.com/600x400/?buffet,dining",
+        "images": [
+            "https://source.unsplash.com/400x300/?restaurant,food",
+            "https://source.unsplash.com/400x300/?table,dining",
+            "https://source.unsplash.com/400x300/?buffet,table"
+        ],
+        "description": "Buffet King serves a variety of local and international dishes with the best ambiance.",
+        "specialties": ["BBQ", "Pasta", "Grilled Meats"],
+        "services": ["Dine-In", "Takeaway", "Outdoor Seating"],
+        "diningExperience": "Enjoy an elegant dining space with a wide selection of gourmet options.",
+        "openingHours": {
+            "Monday": "10:00 AM - 9:00 PM",
+            "Tuesday": "10:00 AM - 9:00 PM",
+            "Wednesday": "10:00 AM - 9:00 PM",
+            "Thursday": "10:00 AM - 9:00 PM",
+            "Friday": "10:00 AM - 10:00 PM",
+            "Saturday": "10:00 AM - 10:00 PM",
+            "Sunday": "10:00 AM - 9:00 PM"
+        },
+        "reviews": [
+            { "user": "Alice Brown", "comment": "Great ambiance!", "rating": 4 },
+            { "user": "Mike Johnson", "comment": "Loved the buffet options!", "rating": 5 }
+        ],
+        "recommendedMenu": [
+            "Weekend Buffet (12pm to 3:00pm)",
+            "Dinner Special (6pm to 9:00pm)",
+            "Brunch Feast (10am to 12pm)"
+        ]
+    },
+    {
+        "id": 3,
+        "name": "Steakhouse Delight",
+        "location": "Philippines",
+        "city": "Davao",
+        "rating": 4.7,
+        "reservations": "6k",
+        "priceCategory": 4,
+        "isHot": true,
+        "cuisines": ["Steakhouse", "Western"],
+        "discountPercentage": 20,
+        "availableTimes": {
+            "Morning": false,
+            "AM_Snacks": false,
+            "Lunch": true,
+            "PM_Snacks": false,
+            "Dinner": true
+        },
+        "discounts": [
+            { "time": "12:00", "percentage": "-10" },
+            { "time": "19:00", "percentage": "-20" },
+            { "time": "21:00", "percentage": "-30" }
+        ],
+        "menu": [
+            {
+                "name": "Tomahawk Steak",
+                "description": "Premium tomahawk steak grilled to perfection.",
+                "price": 1800,
+                "servingSize": 4,
+                "image": "https://source.unsplash.com/400x300/?steak,grill"
+            },
+            {
+                "name": "Garlic Mashed Potatoes",
+                "description": "Smooth and creamy mashed potatoes with garlic butter.",
+                "price": 300,
+                "servingSize": 2,
+                "image": "https://source.unsplash.com/400x300/?potatoes,food"
+            }
+        ],
+        "featuredImage": "https://source.unsplash.com/600x400/?steakhouse,dining",
+        "images": [
+            "https://source.unsplash.com/400x300/?steak,restaurant",
+            "https://source.unsplash.com/400x300/?grill,meat",
+            "https://source.unsplash.com/400x300/?beef,table"
+        ],
+        "description": "A fine steakhouse offering the best cuts of meat and gourmet sides.",
+        "specialties": ["Steak", "BBQ", "Seafood"],
+        "services": ["Dine-In", "Outdoor Seating"],
+        "diningExperience": "A premium steakhouse with luxurious seating and world-class chefs.",
+        "openingHours": {
+            "Monday": "12:00 PM - 10:00 PM",
+            "Tuesday": "12:00 PM - 10:00 PM",
+            "Wednesday": "12:00 PM - 10:00 PM",
+            "Thursday": "12:00 PM - 10:00 PM",
+            "Friday": "12:00 PM - 11:00 PM",
+            "Saturday": "12:00 PM - 11:00 PM",
+            "Sunday": "12:00 PM - 10:00 PM"
+        },
+        "reviews": [
+            { "user": "Mark Wilson", "comment": "Best steak in town!", "rating": 5 },
+            { "user": "Sarah Lee", "comment": "Perfectly cooked meat!", "rating": 5 }
+        ],
+        "recommendedMenu": [
+            "Tomahawk Steak Special (6pm to 10:00pm)",
+            "Grill Feast (Lunch & Dinner)"
+        ]
+    }
+]

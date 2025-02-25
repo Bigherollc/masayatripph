@@ -32,11 +32,37 @@ class DiningController extends Controller
     }
 
     /**
+     *  Show the list of resources.
+     */
+    public function get()
+    {
+        $filePath = base_path('Modules/Dining/restaurants.json');
+
+        if (!file_exists($filePath)) {
+            return response()->json(["error" => "File not found"], 404);
+        }
+    
+        $json = file_get_contents($filePath);
+        $restaurants = json_decode($json, true);
+
+        return response()->json($restaurants);
+    }
+
+    /**
      * Show the specified resource.
      */
     public function show($id)
     {
         return view('dining::restaurant');
+    }
+    
+    /**
+     * Show the specified resource.
+     */
+    public function reservation($id)
+    {
+
+        return view('dining::reservation');
     }
 
     /**
