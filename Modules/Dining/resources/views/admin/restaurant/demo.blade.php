@@ -123,6 +123,7 @@
                                             <th>Country</th>
                                             <th>Email</th>
                                             <th>Franchise</th>
+                                            <th>Status</th>
                                             <th width="15%">Actions</th>
                                         </tr>
                                     </thead>
@@ -136,6 +137,11 @@
                                             <td>{{ $restaurant->country->name }}</td>
                                             <td>{{ $restaurant->email }}</td>
                                             <td>{{ $restaurant->franchise->name }}</td>
+                                            <td>
+                                                <span style="color: {{ $restaurant->is_active ? 'green' : 'red' }}">
+                                                    {{ $restaurant->is_active ? 'Active' : 'Inactive' }}
+                                                </span>
+                                            </td>
                                             <td>
                                                 <div class="btn-group" role="group">
                                                     <a href="{{ route('restaurant.edit', $restaurant->id) }}"
