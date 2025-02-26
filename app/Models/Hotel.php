@@ -193,6 +193,11 @@ class Hotel extends Model
         });
     }
 
+    public function getFeaturedAttribute()
+    {
+        return (int)$this->isFeatured ? 'Featured' : null;
+    }
+
     public function scopeRoomPrice($query, $minPrice, $maxPrice)
     {
 
