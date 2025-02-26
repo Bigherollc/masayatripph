@@ -42,7 +42,7 @@
                                 </li>
                                 <li><a class="footer-link" href="/listDestination"> <span></span>Destination</a></li>
                                 <li><a class="footer-link" href="/listVisa"><span></span>Visa</a></li>
-                                <li><a class="footer-link" href="/listDining"><span></span>Dining</a></li>
+                                <li><a class="footer-link" href="/dining"><span></span>Dining</a></li>
 
                             </ul>
                         </div>

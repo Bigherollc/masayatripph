@@ -90,7 +90,7 @@
         </li>
         <li>
             <i class="fa-solid fa-utensils"></i>
-            <a href="/listDining">{{ $masaya->translate('Dining') }}</a>
+            <a href="/dining">{{ $masaya->translate('Dining') }}</a>
         </li>
         <li class="flex-column gap-0">
             <div class="d-flex masaya_menu" id="masaya_menu"
