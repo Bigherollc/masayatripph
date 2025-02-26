@@ -98,16 +98,29 @@
                         </div>
                         <div class="card-body">
 
-                            @if (Auth::user()->userType->userPermission->isNotEmpty() &&
-                            Auth::user()->userType->userPermission[0]->hotelCreate == 1)
-                            <div class="float-right">
-                                <a href="{{ route('categoryFood.create')}}" class="btn btn-primary px-4 mt-0 mb-3"><i
-                                        class="mdi mdi-plus-circle-outline mr-2"></i>Add Category</a>
-                            </div>
-                            @endif
-
                             <div class="table-responsive dash-social">
                                 <table id="categoryFoodTable" class="table" style="width: 100%">
+                                    <form action="{{ route('categoryFood.store') }}" method="POST">
+                                        @csrf
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="name">Category Name</label>
+                                                    <input type="text" class="form-control" id="name" name="name"
+                                                        required>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <button type="submit" class="btn btn-primary px-4 mt-0 mb-4">
+                                                <i class="mdi mdi-plus-circle-outline mr-2"></i>
+                                                Add Category
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                    <hr/>
                                     <thead class="thead-light">
                                         <tr>
                                             <th width="15%">ID</th>

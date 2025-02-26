@@ -27,7 +27,9 @@ class CategoryFoodController extends Controller
      */
     public function create()
     {
-        return view('dining::create');
+        return view('dining::admin.categoryFood.index', [
+            'pageType' => 'withHeader'
+        ]);
     }
 
     /**
@@ -35,7 +37,9 @@ class CategoryFoodController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        CategoryFood::create($request->all());
+
+        return redirect()->route('categoryFood.index');
     }
 
     /**
@@ -51,7 +55,10 @@ class CategoryFoodController extends Controller
      */
     public function edit($id)
     {
-        return view('dining::edit');
+        return view('dining::admin.categoryFood.edit', [
+            'category' => CategoryFood::find($id),
+            'pageType' => 'withHeader'
+        ]);
     }
 
     /**
@@ -59,7 +66,9 @@ class CategoryFoodController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        CategoryFood::find($id)->update($request->all());
+
+        return redirect()->route('categoryFood.index');
     }
 
     /**
@@ -67,6 +76,8 @@ class CategoryFoodController extends Controller
      */
     public function destroy($id)
     {
-        //
+        CategoryFood::destroy($id);
+
+        return redirect()->route('categoryFood.index');
     }
 }
