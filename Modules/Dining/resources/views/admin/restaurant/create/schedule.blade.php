@@ -10,7 +10,7 @@
                     <div class="card-body">
                         <div class="row mb-3">
                             <div class="col-12 d-flex align-items-center">
-                                <input type="checkbox" name="is_24_7" id="is_24_7" class="mr-2">
+                                <input type="checkbox" name="is_24_7" id="is_24_7" class="mr-2" checked>
                                 <label for="is_24_7" class="form-label">Open 24/7</label> 
                             </div>
                         </div>
@@ -20,7 +20,7 @@
                         @foreach($daysOfWeek as $day)
                         <div class="row mb-3 day-row">
                             <div class="col-2 d-flex align-items-center">
-                                <input type="checkbox" name="days[]" id="day_{{ strtolower($day) }}" value="{{ $day }}" class="m-2">
+                                <input type="checkbox" name="days[]" id="day_{{ strtolower($day) }}" value="{{ $day }}" class="m-2" disabled>
                                 <label for="day_{{ strtolower($day) }}" class="form-label mb-0">{{ $day }}</label>
                             </div>
                             <div class="col-5">
@@ -49,26 +49,40 @@
 </div>
 
 <script>
+    // Event listener for the "Open 24/7" checkbox
     document.getElementById('is_24_7').addEventListener('change', function() {
         var isChecked = this.checked;
         var dayRows = document.querySelectorAll('.day-row');
+        
+        // Enable or disable all day checkboxes based on the "Open 24/7" checkbox state
         dayRows.forEach(function(row) {
             var checkBox = row.querySelector('input[type="checkbox"]');
-            var timeInputs = row.querySelectorAll('.time-input');
             checkBox.disabled = isChecked;
-            timeInputs.forEach(function(input) {
-                input.disabled = isChecked;
-            });
         });
     });
 
+    // Event listeners for each day checkbox
     document.querySelectorAll('.day-row input[type="checkbox"]').forEach(function(checkbox) {
         checkbox.addEventListener('change', function() {
             var row = this.closest('.day-row');
             var timeInputs = row.querySelectorAll('.time-input');
+            
+            // Enable or disable time inputs based on the day checkbox state
             timeInputs.forEach(function(input) {
                 input.disabled = !checkbox.checked;
             });
         });
+
+        // Initial state check to disable time inputs if the day checkbox is not checked
+        if (!checkbox.checked) {
+            var row = checkbox.closest('.day-row');
+            var timeInputs = row.querySelectorAll('.time-input');
+            timeInputs.forEach(function(input) {
+                input.disabled = true;
+            });
+        }
     });
+
+    // Trigger change event on page load to set initial state
+    document.getElementById('is_24_7').dispatchEvent(new Event('change'));
 </script>
