@@ -12,6 +12,7 @@ export default defineConfig({
     },
     plugins: [
         laravel({
+            hotFile: '../../storage/general-setting.hot',
             publicDirectory: "../../public",
             buildDirectory: "build-general-setting",
             input: [
@@ -35,14 +36,14 @@ export default defineConfig({
             vue: "vue/dist/vue.esm-bundler.js",
         },
     },
-    // server: {
-    //     hot: true,
-    //     host: 'masayatriph.test',
-    //     hotFile: '../../storage/tours-vite.hot',
-    //     watch: {
-    //         usePolling: true,
-    //       }
-    // }
+    server: {
+        hot: true,
+        host: 'localhost',
+        hotFile: '../../storage/general-setting.hot',
+        watch: {
+            usePolling: true,
+          }
+    }
 });
 // Scen all resources for assets file. Return array
 //function getFilePaths(dir) {

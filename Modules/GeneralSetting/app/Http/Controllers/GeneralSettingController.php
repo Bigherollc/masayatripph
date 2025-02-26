@@ -3,6 +3,7 @@
 namespace Modules\GeneralSetting\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\GeneralSetting;
 use Illuminate\Http\Request;
 
 class GeneralSettingController extends Controller
@@ -12,54 +13,52 @@ class GeneralSettingController extends Controller
      */
     public function index()
     {
-        return view('generalsetting::index');
+        $generalSetting = GeneralSetting::first();
+        return view('generalsetting::index', [
+            'pageType' => 'withHeader',
+            'generalSetting' => $generalSetting,
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        return view('generalsetting::create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
-    }
+        $request->validate([
+            'site_name' => 'nullable|string|max:255',
+            'tagline' => 'nullable|string|max:255',
+            'meta_tags' => 'nullable|string',
+            'meta_description' => 'nullable|string',
+            'favicon' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'dark_logo_1' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'dark_logo_2' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'light_logo_1' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'light_logo_2' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        ]);
 
-    /**
-     * Show the specified resource.
-     */
-    public function show($id)
-    {
-        return view('generalsetting::show');
-    }
+        $baseImgPath = 'general-setting/';
+        $setting = GeneralSetting::firstOrNew();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit($id)
-    {
-        return view('generalsetting::edit');
-    }
+        if ($request->hasFile('favicon')) {
+            $setting->favicon = $request->file('favicon')->store($baseImgPath . 'favicon', 'public');
+        }
+        if ($request->hasFile('dark_logo_1')) {
+            $setting->dark_logo_1 = $request->file('dark_logo_1')->store($baseImgPath . 'dark_logo_1', 'public');
+        }
+        if ($request->hasFile('dark_logo_2')) {
+            $setting->dark_logo_2 = $request->file('dark_logo_2')->store($baseImgPath . 'dark_logo_2', 'public');
+        }
+        if ($request->hasFile('light_logo_1')) {
+            $setting->light_logo_1 = $request->file('light_logo_1')->store($baseImgPath . 'light_logo_1', 'public');
+        }
+        if ($request->hasFile('light_logo_2')) {
+            $setting->light_logo_2 = $request->file('light_logo_2')->store($baseImgPath . 'light_logo_2', 'public');
+        }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
+        $setting->site_name = $request->site_name;
+        $setting->tagline = $request->tagline;
+        $setting->meta_tags = $request->meta_tags;
+        $setting->meta_description = $request->meta_description;
+        $setting->save();
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy($id)
-    {
-        //
+        return redirect()->route('general-setting.index')->with('success', 'Settings updated successfully.');
     }
 }
