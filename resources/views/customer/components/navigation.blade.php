@@ -96,7 +96,7 @@
                                 <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ $masaya->translate('Tour') }}</a>
                             </li>
                             {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
-                            <li><a href="/listDining">{{$masaya->translate('Dining') }}</a></li>
+                            <li><a href="/dining">{{$masaya->translate('Dining') }}</a></li>
                             <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                    data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
