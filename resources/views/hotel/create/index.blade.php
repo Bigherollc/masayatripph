@@ -176,7 +176,7 @@
                         </div><!--end page-title-box-->
                     </div><!--end col-->
                 </div>
-                
+
                 <div class="row mb-2">
                     <div class="col-12">
                         <div class="mb-0 float-left">
@@ -191,7 +191,7 @@
                     <div class="col-12">
                         <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
                             <li class="nav-item" role="presentation">
-                              <button class="nav-link" id="pills-general-tab" data-bs-toggle="pill" data-bs-target="#pills-general" type="button" role="tab" aria-controls="pills-general" aria-selected="true">General</button>
+                              <button class="nav-link active show" id="pills-general-tab" data-bs-toggle="pill" data-bs-target="#pills-general" type="button" role="tab" aria-controls="pills-general" aria-selected="true">General</button>
                             </li>
                             <li class="nav-item" role="presentation">
                               <button class="nav-link" id="pills-demographic-tab" data-bs-toggle="pill" data-bs-target="#pills-demographic" type="button" role="tab" aria-controls="pills-demographic" aria-selected="false">Demographic</button>
@@ -209,7 +209,7 @@
                               <button class="nav-link" id="pills-facilities-tab" data-bs-toggle="pill" data-bs-target="#pills-facilities" type="button" role="tab" aria-controls="pills-facilities" aria-selected="false">Facilities</button>
                             </li>
                           </ul>
-                          
+
                             <form autocomplete="off" action="/hotel/store" method="POST" enctype="multipart/form-data" id="createHotel">
                             <input type="hidden" name="noOfContacts" id="noOfContacts" value="1">
                             @csrf
@@ -237,7 +237,7 @@
                                                         @if(!$contact && (strpos($error[0], 'Member Email') > 0 || strpos($error[0], 'contact') > 0))
                                                                 @php $contact = true; @endphp
                                                                 <li>Property Contact Tab</li>
-                                                        @elseif (!$general && (strpos($error[0], 'email') > 0 || strpos($error[0], 'hotel name') > 0 || strpos($error[0], 'contact number') > 0 || 
+                                                        @elseif (!$general && (strpos($error[0], 'email') > 0 || strpos($error[0], 'hotel name') > 0 || strpos($error[0], 'contact number') > 0 ||
                                                                 strpos($error[0], 'description') > 0 || strpos($error[0], 'images') > 0 || strpos($error[0], 'primary') > 0 || strpos($error[0], 'minimumRate') > 0))
                                                                 @php $general = true; @endphp
                                                                 <li>General Tab</li>
@@ -259,7 +259,7 @@
                                                         {{-- {{ $error[0] }} --}}
                                                     @endforeach
                                                     <li>For security reasons, we would like to ask you to re-upload hotel images and contract in general tab and affiliation tab.</li>
-                                                </ul>    
+                                                </ul>
                                             </div>
                                         @endif
                                     @endif
@@ -294,7 +294,7 @@
 @section('customPageJS')
     {{-- Required datatable js --}}
 
-    
+
     {{-- <script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script> --}}
     <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
@@ -325,7 +325,7 @@
             $('.current-tab').html('Affiliation')
         })
 
-        
+
         $('#pills-demographic-tab, #generalNext, #affiliationBack').on('click', function(e){
             localStorage.setItem('activeTab', $(e.target).attr('data-bs-target'));
             var activeTab = localStorage.getItem('activeTab');
@@ -334,7 +334,7 @@
             $('.current-tab').html('Demographic Information')
         })
 
-        
+
         $('#pills-facilities-tab, #policyNext').on('click', function(e){
             localStorage.setItem('activeTab', $(e.target).attr('data-bs-target'));
             var activeTab = localStorage.getItem('activeTab');
@@ -382,7 +382,7 @@
                 else if(temp[1]=='facilities'){ text ='Hotel Facilities'; }
                 else if(temp[1]=='contact'){ text ='Property Contact'; }
                 else if(temp[1]=='policies'){ text ='Legal and Policies'; }
-                
+
                 $('.current-tab').html(text)
             }
             else
@@ -433,11 +433,11 @@
                                 <label for="contactNumber`+ ctr +`" class="form-label required">Contact No.</label>
                                 <input type="text" name="contactNumber`+ ctr +`" class="form-control required-field" id="contactNumber`+ ctr +`" value="{{ old('contactNumber`+ ctr +`') }}" required>
                             </div>
-                            
+
                             <div class="col-6">
                                 <label for="email`+ ctr +`" class="form-label required">Email</label>
                                 <input type="email" name="email`+ ctr +`" class="form-control required-field" id="email`+ ctr +`" value="{{ old('email`+ ctr +`') }}" required>
-                            </div>    
+                            </div>
                         </div>
                         <div class="float-right">
                             <a href="#" class="btn btn-danger px-4 mt-0 mb-3" id="add" onclick="deleteContact(`+ctr+`)"><i class="fa fa-trash mr-2"></i>Delete</a>
@@ -471,7 +471,7 @@ var noOfImages = event.target.files.length;
             <div class="form-input col-md-4">
                 <div class="preview">
                     <img id="imagePreview`+i+`" style="width:50%; height: 50%">
-                </div>    
+                </div>
             </div>
         </td>
     </tr>
