@@ -27,6 +27,8 @@ class Menu extends Model
         'price',
         'capacity',
         'description',
+        'image',
+        'image_path'
     ];
 
     // protected static function newFactory(): MenuFactory
@@ -49,8 +51,8 @@ class Menu extends Model
         return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
-    public function categoryFood()
+    public function menuCategoryFood()
     {
-        return $this->belongsToMany(CategoryFood::class);
+        return $this->belongsTo(MenuCategoryFood::class);
     }
 }

@@ -4,6 +4,13 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\Dining\Models\Menu;
+use Modules\Dining\Models\Franchise;
+use Modules\Dining\Models\Restaurant;
+use Modules\Dining\Models\CategoryFood;
+use Modules\Dining\Models\MenuCategoryFood;
+use Modules\Preference\Models\Currency;
+use Illuminate\Support\Facades\Auth;
 
 class MenuController extends Controller
 {
@@ -12,7 +19,13 @@ class MenuController extends Controller
      */
     public function index()
     {
-        return view('dining::index');
+        $query = Menu::query();
+        $menus = $query->paginate(10);
+
+        return view('dining::admin.menu.index', [
+            'pageType' => 'withHeader',
+            'menus' => $menus
+        ]);
     }
 
     /**
@@ -20,7 +33,18 @@ class MenuController extends Controller
      */
     public function create()
     {
-        return view('dining::create');
+        $franchises = Franchise::get();
+        $restaurants = Restaurant::get();
+        $categories = CategoryFood::get();
+        $currencies = Currency::get();
+
+        return view('dining::admin.menu.create', [
+            'pageType' => 'withHeader',
+            'franchises' => $franchises,
+            'restaurants' => $restaurants,
+            'categories' => $categories,
+            'currencies' => $currencies
+        ]);
     }
 
     /**
@@ -28,7 +52,28 @@ class MenuController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->all();
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('images', 'public');
+        }
+
+        $data['created_by'] = Auth::user()->id;
+        $categoryId = intval($data['category_food_id']);
+
+        $menu = Menu::create($data);
+
+        if (!empty($categoryId)) {
+            $menuCategoryFoodData = [
+                'menu_id' => $menu->id,
+                'category_food_id' => $categoryId
+            ];
+
+           $menuCategoryFood = MenuCategoryFood::create($menuCategoryFoodData);
+           $menu->menu_category_food_id = $menuCategoryFood->id;
+           $menu->save();
+        }
+
+        return redirect()->route('menu.index');
     }
 
     /**
@@ -44,7 +89,20 @@ class MenuController extends Controller
      */
     public function edit($id)
     {
-        return view('dining::edit');
+        $menu = Menu::find($id);
+        $franchises = Franchise::get();
+        $restaurants = Restaurant::get();
+        $categories = CategoryFood::get();
+        $currencies = Currency::get();
+
+        return view('dining::admin.menu.edit', [
+            'pageType'      => 'withHeader',
+            'menu'          => $menu,
+            'franchises'    => $franchises,
+            'restaurants'   => $restaurants,
+            'categories'    => $categories,
+            'currencies'    => $currencies
+        ]);
     }
 
     /**
@@ -52,7 +110,25 @@ class MenuController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        $data = $request->all();
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('images', 'public');
+        }
+
+        $categoryId = intval($data['category_food_id']);
+
+        $menu = Menu::findOrFail($id);
+
+        if (!empty($categoryId) && $categoryId != $menu->menuCategoryFood->category_food_id) {
+            \Log::debug('Category ID: ' . $categoryId);
+           $menuCategoryFood = MenuCategoryFood::findOrFail($menu->menu_category_food_id);
+           $menuCategoryFood->category_food_id = $categoryId;
+           $menuCategoryFood->save();
+        }
+
+        $menu->update($data);
+
+        return redirect()->route('menu.index');
     }
 
     /**
@@ -60,6 +136,8 @@ class MenuController extends Controller
      */
     public function destroy($id)
     {
-        //
+        Menu::destroy($id);
+
+        return redirect()->route('menu.index');
     }
 }

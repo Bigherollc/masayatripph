@@ -1,9 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Dining\Http\Controllers\CategoryFoodController;
 use Modules\Dining\Http\Controllers\DiningController;
 use Modules\Dining\Http\Controllers\FranchiseController;
 use Modules\Dining\Http\Controllers\RestaurantController;
+use Modules\Dining\Http\Controllers\MenuController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,4 +47,29 @@ Route::prefix('dining')->group(function () {
         Route::put('{id}', [RestaurantController::class, 'update'])->name('restaurant.update');
         Route::delete('/{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
     });
+
+    // Group routes under the 'menu' prefix within the 'dining' prefix
+    Route::prefix('menu')->group(function () {
+
+        // Route to display the list of menus
+        Route::get('/', [MenuController::class, 'index'])->name('menu.index');
+        Route::get('/create', [MenuController::class, 'create'])->name('menu.create');
+        Route::post('/', [MenuController::class, 'store'])->name('menu.store');
+        Route::get('{id}/edit', [MenuController::class, 'edit'])->name('menu.edit');
+        Route::put('{id}', [MenuController::class, 'update'])->name('menu.update');
+        Route::delete('/{id}', [MenuController::class, 'destroy'])->name('menu.destroy');
+    });
+
+    // Group routes under the 'categoryFood' prefix within the 'dining' prefix
+    Route::prefix('categoryFood')->group(function () {
+
+        // Route to display the list of menus
+        Route::get('/', [CategoryFoodController::class, 'index'])->name('categoryFood.index');
+        Route::get('/create', [CategoryFoodController::class, 'create'])->name('categoryFood.create');
+        Route::post('/', [CategoryFoodController::class, 'store'])->name('categoryFood.store');
+        Route::get('{id}/edit', [CategoryFoodController::class, 'edit'])->name('categoryFood.edit');
+        Route::put('{id}', [CategoryFoodController::class, 'update'])->name('categoryFood.update');
+        Route::delete('/{id}', [CategoryFoodController::class, 'destroy'])->name('categoryFood.destroy');
+    });
+
 });

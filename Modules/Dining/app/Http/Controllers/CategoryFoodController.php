@@ -4,6 +4,7 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\Dining\Models\CategoryFood;
 
 class CategoryFoodController extends Controller
 {
@@ -12,7 +13,13 @@ class CategoryFoodController extends Controller
      */
     public function index()
     {
-        return view('dining::index');
+        $query = CategoryFood::query();
+        $categories = $query->paginate(10);
+
+        return view('dining::admin.categoryFood.index', [
+            'pageType' => 'withHeader',
+            'categories' => $categories
+        ]);
     }
 
     /**
