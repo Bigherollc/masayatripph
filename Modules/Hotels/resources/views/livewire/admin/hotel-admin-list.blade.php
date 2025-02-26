@@ -48,6 +48,13 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-12">
+                    @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelCreate == 1)
+                        <div class="float-right">
+                            <a href="/hotel/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Hotel</a>
+                        </div>
+                    @endif
+                </div>
+                <div class="col-12">
                     <div class="table-responsive dash-social">
 
                         <table id="hotelTable" class="table tw-bg-white table-striped">
