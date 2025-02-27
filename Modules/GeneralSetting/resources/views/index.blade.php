@@ -35,7 +35,7 @@
                                         <div class="form-group">
                                             <label for="site_name">Site Name</label>
                                             <input type="text" name="site_name" class="form-control"
-                                                value="{{ $generalSetting->site_name ?? '' }}">
+                                                value="{{ $generalSetting->payload['site_name'] ?? '' }}">
                                             @error('site_name')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
@@ -43,7 +43,7 @@
                                         <div class="form-group">
                                             <label for="tagline">Tagline</label>
                                             <input type="text" name="tagline" class="form-control"
-                                                value="{{ $generalSetting->tagline ?? '' }}">
+                                                value="{{ $generalSetting->payload['tagline'] ?? '' }}">
                                             @error('tagline')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
@@ -51,14 +51,14 @@
                                         <div class="form-group">
                                             <label for="meta_tags">Meta Tags</label>
                                             <input type="text" name="meta_tags" class="form-control"
-                                                value="{{ $generalSetting->meta_tags ?? '' }}">
+                                                value="{{ $generalSetting->payload['meta_tags'] ?? '' }}">
                                             @error('meta_tags')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
                                         </div>
                                         <div class="form-group">
                                             <label for="meta_description">Meta Description</label>
-                                            <textarea name="meta_description" class="form-control">{{ $generalSetting->meta_description ?? '' }}</textarea>
+                                            <textarea name="meta_description" class="form-control">{{ $generalSetting->payload['meta_description'] ?? '' }}</textarea>
                                             @error('meta_description')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
@@ -66,8 +66,8 @@
                                         <div class="form-group">
                                             <label for="favicon">Favicon</label>
                                             <input type="file" name="favicon" class="form-control">
-                                            @if ($generalSetting->favicon ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->favicon) }}"
+                                            @if ($generalSetting->payload['favicon'] ?? '')
+                                                <img src="{{ asset('storage/' . $generalSetting->payload['favicon']) }}"
                                                     width="50">
                                             @endif
                                             @error('favicon')
@@ -75,46 +75,46 @@
                                             @enderror
                                         </div>
                                         <div class="form-group">
-                                            <label for="dark_logo_1">Dark Logo 1</label>
-                                            <input type="file" name="dark_logo_1" class="form-control">
-                                            @if ($generalSetting->dark_logo_1 ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->dark_logo_1) }}"
+                                            <label for="header_dark_logo">Header Dark Logo</label>
+                                            <input type="file" name="header_dark_logo" class="form-control">
+                                            @if ($generalSetting->payload['header_dark_logo'] ?? '')
+                                                <img src="{{ asset('storage/' . $generalSetting->payload['header_dark_logo']) }}"
                                                     width="50">
                                             @endif
-                                            @error('dark_logo_1')
+                                            @error('header_dark_logo')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
                                         </div>
                                         <div class="form-group">
-                                            <label for="dark_logo_2">Dark Logo 2</label>
-                                            <input type="file" name="dark_logo_2" class="form-control">
-                                            @if ($generalSetting->dark_logo_2 ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->dark_logo_2) }}"
+                                            <label for="header_light_logo">Header Light Logo</label>
+                                            <input type="file" name="header_light_logo" class="form-control">
+                                            @if ($generalSetting->payload['header_light_logo'] ?? '')
+                                                <img src="{{ asset('storage/' . $generalSetting->payload['header_light_logo']) }}"
                                                     width="50">
                                             @endif
-                                            @error('dark_logo_2')
+                                            @error('header_light_logo')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
                                         </div>
                                         <div class="form-group">
-                                            <label for="light_logo_1">Light Logo 1</label>
-                                            <input type="file" name="light_logo_1" class="form-control">
-                                            @if ($generalSetting->light_logo_1 ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->light_logo_1) }}"
+                                            <label for="footer_dark_logo">Footer Dark Logo</label>
+                                            <input type="file" name="footer_dark_logo" class="form-control">
+                                            @if ($generalSetting->payload['footer_dark_logo'] ?? '')
+                                                <img src="{{ asset('storage/' . $generalSetting->payload['footer_dark_logo']) }}"
                                                     width="50">
                                             @endif
-                                            @error('light_logo_1')
+                                            @error('footer_dark_logo')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
                                         </div>
                                         <div class="form-group">
-                                            <label for="light_logo_2">Light Logo 2</label>
-                                            <input type="file" name="light_logo_2" class="form-control">
-                                            @if ($generalSetting->light_logo_2 ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->light_logo_2) }}"
+                                            <label for="footer_light_logo">Footer Light Logo</label>
+                                            <input type="file" name="footer_light_logo" class="form-control">
+                                            @if ($generalSetting->payload['footer_light_logo'] ?? '')
+                                                <img src="{{ asset('storage/' . $generalSetting->payload['footer_light_logo']) }}"
                                                     width="50">
                                             @endif
-                                            @error('light_logo_2')
+                                            @error('footer_light_logo')
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
                                         </div>

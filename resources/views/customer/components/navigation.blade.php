@@ -81,7 +81,7 @@
                         <a class="navbar-brand" href="/">
                             {{-- <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
                                 style="height: 3.7rem"> --}}
-                            <img src="{{ asset('storage/'.$generalSetting->first()->dark_logo_1) }}" class="img-fluid" alt="image"
+                            <img src="{{ asset('storage/'.$generalSetting->first()->payload['header_light_logo']) }}" class="img-fluid" alt="image"
                                 style="height: 3.7rem">
                         </a>
                     </div>

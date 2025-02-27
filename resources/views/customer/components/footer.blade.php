@@ -17,7 +17,7 @@
                     <div class="footer-about">
                         <a href="/">
                             {{-- <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image"> --}}
-                            <img src="{{ asset('storage/' . $generalSetting->first()->light_logo_1) }}" alt="image">
+                            <img src="{{ asset('storage/' . $generalSetting->first()->payload['footer_light_logo']) }}" alt="image">
                         </a>
                         {{-- <p class="mt-3 mb-5 white pe-3 ">
                             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Odio suspendisse leo neque

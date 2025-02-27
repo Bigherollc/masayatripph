@@ -13,15 +13,8 @@ return new class extends Migration
     {
         Schema::create('general_settings', function (Blueprint $table) {
             $table->id();
-            $table->string('site_name')->nullable();
-            $table->string('tagline')->nullable();
-            $table->text('meta_tags')->nullable();
-            $table->text('meta_description')->nullable();
-            $table->string('favicon')->nullable();
-            $table->string('dark_logo_1')->nullable();
-            $table->string('dark_logo_2')->nullable();
-            $table->string('light_logo_1')->nullable();
-            $table->string('light_logo_2')->nullable();
+            $table->string('category');
+            $table->json('payload');
             $table->timestamps();
         });
     }

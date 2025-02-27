@@ -28,36 +28,42 @@ class GeneralSettingController extends Controller
             'meta_tags' => 'nullable|string',
             'meta_description' => 'nullable|string',
             'favicon' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'dark_logo_1' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'dark_logo_2' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'light_logo_1' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'light_logo_2' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'header_dark_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'header_light_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'footer_dark_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'footer_light_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
         $baseImgPath = 'general-setting/';
-        $setting = GeneralSetting::firstOrNew();
+
+        $siteSetting = GeneralSetting::firstOrNew(['category' => 'site_settings']);
+
+        $payload = $siteSetting->payload ?? [];
 
         if ($request->hasFile('favicon')) {
-            $setting->favicon = $request->file('favicon')->store($baseImgPath . 'favicon', 'public');
+            $payload['favicon'] = $request->file('favicon')->store($baseImgPath . 'favicon', 'public');
         }
-        if ($request->hasFile('dark_logo_1')) {
-            $setting->dark_logo_1 = $request->file('dark_logo_1')->store($baseImgPath . 'dark_logo_1', 'public');
+        if ($request->hasFile('header_dark_logo')) {
+            $payload['header_dark_logo'] = $request->file('header_dark_logo')->store($baseImgPath . 'header_dark_logo', 'public');
         }
-        if ($request->hasFile('dark_logo_2')) {
-            $setting->dark_logo_2 = $request->file('dark_logo_2')->store($baseImgPath . 'dark_logo_2', 'public');
+        if ($request->hasFile('header_light_logo')) {
+            $payload['header_light_logo'] = $request->file('header_light_logo')->store($baseImgPath . 'header_light_logo', 'public');
         }
-        if ($request->hasFile('light_logo_1')) {
-            $setting->light_logo_1 = $request->file('light_logo_1')->store($baseImgPath . 'light_logo_1', 'public');
+        if ($request->hasFile('footer_dark_logo')) {
+            $payload['footer_dark_logo'] = $request->file('footer_dark_logo')->store($baseImgPath . 'footer_dark_logo', 'public');
         }
-        if ($request->hasFile('light_logo_2')) {
-            $setting->light_logo_2 = $request->file('light_logo_2')->store($baseImgPath . 'light_logo_2', 'public');
+        if ($request->hasFile('footer_light_logo')) {
+            $payload['footer_light_logo'] = $request->file('footer_light_logo')->store($baseImgPath . 'footer_light_logo', 'public');
         }
 
-        $setting->site_name = $request->site_name;
-        $setting->tagline = $request->tagline;
-        $setting->meta_tags = $request->meta_tags;
-        $setting->meta_description = $request->meta_description;
-        $setting->save();
+        $payload['site_name'] = $request->site_name;
+        $payload['tagline'] = $request->tagline;
+        $payload['meta_tags'] = $request->meta_tags;
+        $payload['meta_description'] = $request->meta_description;
+
+        $siteSetting->payload = $payload;
+
+        $siteSetting->save();
 
         return redirect()->route('general-setting.index')->with('success', 'Settings updated successfully.');
     }
