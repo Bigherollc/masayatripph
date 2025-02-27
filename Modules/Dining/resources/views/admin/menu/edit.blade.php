@@ -5,13 +5,9 @@
 @section('customPageCSS')
 @trixassets
 <!-- DataTables -->
-<link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
-<link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
-<link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
-
-{{-- Selectize Email Tags Plugin --}}
-<link href={{ asset('plugins/selectize/css/selectize.default.css') }} rel="stylesheet" type="text/css" />
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
+    <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+    <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
 
 <style>
     th {
@@ -199,7 +195,8 @@
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item"><a href="javascript:void(0);">Dining Management</a></li>
 
-                                <li class="breadcrumb-item active">Menu </li>
+                                <li class="breadcrumb-item">Menu </li>
+                                <li class="breadcrumb-item active">Edit </li>
                             </ol>
                         </div>
                         <h4 class="page-title">Edit Menu</h4>
@@ -386,22 +383,17 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        {{-- <div class="card-footer">
-                                            <div class="mb-0 float-right">
-                                                <a href="#" id="contactNext" class="btn btn-success m-1">
-                                                    <span>Next</span>
-                                                    <i class="fa fa-arrow-right"></i>
-                                                </a>
+                                        <div class="card-footer">
+                                            <div class="mb-0 float-left">
+                                                <button ype="submit" id="submit" class="btn btn-success m-1">
+                                                    <span>Submit</span>
+                                                </button>
                                             </div>
-                                        </div> --}}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
-                        <button type="submit" id="submit" class="btn btn-success m-1">
-                            <span> Submit </span>
-                        </button>
                     </form>
                 </div>
             </div>
@@ -412,25 +404,19 @@
 
 @section('customPageJS')
 {{-- Required datatable js --}}
-<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-
 <script src={{ asset('plugins/datatables/jquery.dataTables.min.js') }}></script>
+<script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
 <script src={{ asset('plugins/datatables/dataTables.select.min.js') }}></script>
 
-<script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
+{{-- DataTables Buttons extension --}}
+<script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.bootstrap4.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.print.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.html5.min.js') }}></script>
-<script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.colVis.min.js') }}></script>
 <script src={{ asset('plugins/datatables/jszip.min.js') }}></script>
 
 {{-- Responsive Datatable --}}
+<script src={{ asset('plugins/datatables/dataTables.responsive.min.js') }}></script>
 <script src={{ asset('plugins/datatables/responsive.bootstrap4.min.js') }}></script>
-
-{{-- Selectize Email Tags Plugin --}}
-<script src={{ asset('plugins/selectize/js/standalone/selectize.min.js') }}></script>
-
-<script src={{asset('plugins/dropify/js/dropify.min.js')}}></script>
 @endsection

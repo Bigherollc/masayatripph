@@ -48,10 +48,11 @@
                         <div class="float-right">
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item"><a href="javascript:void(0);">Dining Management</a></li>
-                                <li class="breadcrumb-item active">Category </li>
+                                <li class="breadcrumb-item">Food Category </li>
+                                <li class="breadcrumb-item active">Edit </li>
                             </ol>
                         </div>
-                        <h4 class="page-title">Edit Category </h4>
+                        <h4 class="page-title">Edit Food Category </h4>
                     </div>
                 </div>
             </div>
@@ -66,7 +67,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Page Content -->
             <div class="row">
                 <div class="col-12">
@@ -110,19 +111,21 @@
 </div>
 @endsection
 
-
 @section('customPageJS')
 {{-- Required datatable js --}}
 <script src={{ asset('plugins/datatables/jquery.dataTables.min.js') }}></script>
-<script src={{ asset('plugins/datatables/dataTables.select.min.js') }}></script>
 <script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
+<script src={{ asset('plugins/datatables/dataTables.select.min.js') }}></script>
+
+{{-- DataTables Buttons extension --}}
+<script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.bootstrap4.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.print.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.html5.min.js') }}></script>
-<script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.colVis.min.js') }}></script>
 <script src={{ asset('plugins/datatables/jszip.min.js') }}></script>
 
 {{-- Responsive Datatable --}}
+<script src={{ asset('plugins/datatables/dataTables.responsive.min.js') }}></script>
 <script src={{ asset('plugins/datatables/responsive.bootstrap4.min.js') }}></script>
 @endsection

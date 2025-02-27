@@ -46,7 +46,6 @@ return new class extends Migration
         Schema::table('menu', function (Blueprint $table) {
             $table->foreign('restaurant_id')->references('id')->on('restaurant')->onDelete('cascade');
             $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('menu_category_food_id')->references('id')->on('menu_category_food')->onDelete('cascade');
             $table->foreign('currency_id')->references('id')->on('currencies')->onDelete('cascade');
         });
     }
@@ -66,7 +65,6 @@ return new class extends Migration
             $table->dropForeign(['restaurant_id']);
             $table->dropForeign(['currency_id']);
             $table->dropForeign(['created_by']);
-            $table->dropForeign(['menu_category_food_id']);
         });
 
         Schema::dropIfExists('menu_category_food');

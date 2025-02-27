@@ -1,12 +1,12 @@
 @extends('layout')
 
 @section('title', 'Menu')
+
 @section('customPageCSS')
-
-<link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
-<link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
-<link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
-
+    <!-- DataTables -->
+    <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
+    <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+    <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
 
 <style>
     th {
@@ -32,6 +32,10 @@
     button {
         border: none;
         background-color: transparent;
+    }
+
+    #menuTable_paginate nav > div:nth-child(2) {
+        display: none;
     }
 </style>
 @endsection
@@ -59,24 +63,23 @@
             
             {{-- RESPONSE MESSAGE STARTS HERE --}}
             @if (session('response') !== null)
-            @if (session('response')['message'] != 'Error')
-            <div class="alert alert-success mb-5" role="alert">
-                <i data-feather="info" class="align-self-center menu-icon "></i>
-                {{ session('response')['message'] }}
-            </div>
-            @else
-            <div class="alert alert-danger" role="alert">
-                <i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't
-                    submit, please check the following error(s) first:</span><br>
-                <ul>
-                    @foreach (session('response')['errors'] as $error)
-                    <li> {{ $error[0] }}</li>
-                    @endforeach
-                </ul>
-            </div>
+                @if (session('response')['message'] != 'Error')
+                    <div class="alert alert-success mb-5" role="alert">
+                        <i data-feather="info" class="align-self-center menu-icon "></i>
+                        {{ session('response')['message'] }}
+                    </div>
+                @else
+                    <div class="alert alert-danger" role="alert">
+                        <i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
+                        <ul>
+                            @foreach (session('response')['errors'] as $error)
+                            <li> {{ $error[0] }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             @endif
-            @endif
-
+            {{-- ENDS HERE --}}
 
             <div class="alert alert-success mb-5" role="alert" id="success" hidden>
                 <i data-feather="info" class="align-self-center menu-icon "></i>
@@ -98,12 +101,10 @@
                         </div>
                         <div class="card-body">
 
-                            @if (Auth::user()->userType->userPermission->isNotEmpty() &&
-                            Auth::user()->userType->userPermission[0]->hotelCreate == 1)
-                            <div class="float-right">
-                                <a href="{{ route('menu.create')}}" class="btn btn-primary px-4 mt-0 mb-3"><i
-                                        class="mdi mdi-plus-circle-outline mr-2"></i>Add Menu</a>
-                            </div>
+                            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->diningCreate == 1)
+                                <div class="float-right">
+                                    <a href="{{ route('menu.create')}}" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Menu</a>
+                                </div>
                             @endif
 
                             <div class="table-responsive dash-social">
@@ -119,7 +120,9 @@
                                             <th>Category</th>
                                             <th>Restaurant</th>
                                             {{-- <th>Created by</th> --}}
+                                            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->diningUpdate == 1)
                                             <th width="15%">Actions</th>
+                                            @endif
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -134,7 +137,8 @@
                                             <td>{{ $menu->menuCategoryFood->categoryFood->name }}</td>
                                             <td>{{ $menu->restaurant->name }}</td>
                                             {{-- <td>{{ $menu->created_by }}</td> --}}
-        
+                                            
+                                            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->diningUpdate == 1)
                                             <td>
                                                 <div class="btn-group" role="group">
                                                     <a href="{{ route('menu.edit', $menu->id) }}"
@@ -150,6 +154,7 @@
                                                     </form>
                                                 </div>
                                             </td>
+                                            @endif
                                         </tr>
                                         @empty
                                         <tr>
@@ -161,10 +166,9 @@
                                     </tbody>
                                 </table>
 
-                                {{ $menus->links() }}
-                                <div class="dataTables_info" id="menuTable_info" role="status"
-                                    aria-live="polite">Showing {{ $menus->firstItem() }} to {{ $menus->lastItem() }}
-                                    of {{ $menus->total() }} entries</div>
+                                <div class="dataTables_info  mb-3 ml-3" id="menuTable_info" role="status" aria-live="polite">
+                                    Showing {{ $menus->firstItem() }} to {{ $menus->lastItem() }} of {{ $menus->total() }} entries
+                                </div>
                                 <div class="dataTables_paginate paging_simple_numbers" id="menuTable_paginate">
                                     {{ $menus->links() }}
                                 </div>
@@ -180,23 +184,19 @@
 
 @section('customPageJS')
 {{-- Required datatable js --}}
-
 <script src={{ asset('plugins/datatables/jquery.dataTables.min.js') }}></script>
+<script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
 <script src={{ asset('plugins/datatables/dataTables.select.min.js') }}></script>
 
-<script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
+{{-- DataTables Buttons extension --}}
+<script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.bootstrap4.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.print.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.html5.min.js') }}></script>
-<script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.colVis.min.js') }}></script>
 <script src={{ asset('plugins/datatables/jszip.min.js') }}></script>
 
 {{-- Responsive Datatable --}}
+<script src={{ asset('plugins/datatables/dataTables.responsive.min.js') }}></script>
 <script src={{ asset('plugins/datatables/responsive.bootstrap4.min.js') }}></script>
-
-{{-- Selectize Email Tags Plugin --}}
-<script src={{ asset('plugins/selectize/js/standalone/selectize.min.js') }}></script>
-
-{{-- Datatable Script --}}
 @endsection

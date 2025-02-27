@@ -1,12 +1,12 @@
 @extends('layout')
 
 @section('title', 'Food Category')
+
 @section('customPageCSS')
-
-<link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
-<link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
-<link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
-
+    <!-- DataTables -->
+    <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
+    <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+    <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
 
 <style>
     th {
@@ -32,6 +32,10 @@
     button {
         border: none;
         background-color: transparent;
+    }
+
+    #categoryFoodTable_paginate nav > div:nth-child(2) {
+        display: none;
     }
 </style>
 @endsection
@@ -59,25 +63,25 @@
             
             {{-- RESPONSE MESSAGE STARTS HERE --}}
             @if (session('response') !== null)
-            @if (session('response')['message'] != 'Error')
-            <div class="alert alert-success mb-5" role="alert">
-                <i data-feather="info" class="align-self-center category-icon "></i>
-                {{ session('response')['message'] }}
-            </div>
-            @else
-            <div class="alert alert-danger" role="alert">
-                <i data-feather="info" class="align-self-center category-icon "></i> <span class="font-weight-bold">Can't
-                    submit, please check the following error(s) first:</span><br>
-                <ul>
-                    @foreach (session('response')['errors'] as $error)
-                    <li> {{ $error[0] }}</li>
-                    @endforeach
-                </ul>
-            </div>
+                @if (session('response')['message'] != 'Error')
+                    <div class="alert alert-success mb-5" role="alert">
+                        <i data-feather="info" class="align-self-center category-icon "></i>
+                        {{ session('response')['message'] }}
+                    </div>
+                @else
+                    <div class="alert alert-danger" role="alert">
+                        <i data-feather="info" class="align-self-center category-icon "></i> <span class="font-weight-bold">
+                            Can't submit, please check the following error(s) first:</span><br>
+                        <ul>
+                            @foreach (session('response')['errors'] as $error)
+                            <li> {{ $error[0] }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             @endif
-            @endif
-
-
+            {{-- ENDS HERE --}}
+            
             <div class="alert alert-success mb-5" role="alert" id="success" hidden>
                 <i data-feather="info" class="align-self-center category-icon "></i>
             </div>
@@ -100,25 +104,26 @@
 
                             <div class="table-responsive dash-social">
                                 <table id="categoryFoodTable" class="table" style="width: 100%">
-                                    <form action="{{ route('categoryFood.store') }}" method="POST">
-                                        @csrf
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="name">Category Name</label>
-                                                    <input type="text" class="form-control" id="name" name="name"
-                                                        required>
+                                    @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->diningCreate == 1)
+                                        <form action="{{ route('categoryFood.store') }}" method="POST">
+                                            @csrf
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group">
+                                                        <label for="name">Category Name</label>
+                                                        <input type="text" class="form-control" id="name" name="name"
+                                                            required>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-
-                                        <div>
-                                            <button type="submit" class="btn btn-primary px-4 mt-0 mb-4">
-                                                <i class="mdi mdi-plus-circle-outline mr-2"></i>
-                                                Add Category
-                                            </button>
-                                        </div>
-                                    </form>
+                                            <div>
+                                                <button type="submit" class="btn btn-primary px-4 mt-0 mb-4">
+                                                    <i class="mdi mdi-plus-circle-outline mr-2"></i>
+                                                    Add Category
+                                                </button>
+                                            </div>
+                                        </form>
+                                    @endif
 
                                     <hr/>
                                     <thead class="thead-light">
@@ -126,7 +131,9 @@
                                             <th width="15%">ID</th>
                                             <th>Name</th>
                                             {{-- <th>Created At</th> --}}
+                                            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->diningUpdate == 1)
                                             <th width="15%">Actions</th>
+                                            @endif
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -135,7 +142,8 @@
                                             <td>{{ $category->id }}</td>
                                             <td>{{ $category->name }}</td>
                                             {{-- <td>{{ $category->created_at }}</td> --}}
-        
+                                            
+                                            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->diningUpdate == 1)
                                             <td>
                                                 <div class="btn-group" role="group">
                                                     <a href="{{ route('categoryFood.edit', $category->id) }}"
@@ -151,6 +159,8 @@
                                                     </form>
                                                 </div>
                                             </td>
+                                            @endif
+                                            
                                         </tr>
                                         @empty
                                         <tr>
@@ -162,11 +172,10 @@
                                     </tbody>
                                 </table>
 
-                                {{ $categories->links() }}
-                                <div class="dataTables_info" id="categoryFoodTable_info" role="status"
-                                    aria-live="polite">Showing {{ $categories->firstItem() }} to {{ $categories->lastItem() }}
-                                    of {{ $categories->total() }} entries</div>
-                                <div class="dataTables_paginate paging_simple_numbers" id="categoryFoodTable_paginate">
+                                <div class="dataTables_info mb-3 ml-3" id="categoryFoodTable_info" role="status" aria-live="polite">
+                                    Showing {{ $categories->firstItem() }} to {{ $categories->lastItem() }} of {{ $categories->total() }} entries
+                                </div>
+                                <div class="dataTables_paginate paging_simple" id="categoryFoodTable_paginate">
                                     {{ $categories->links() }}
                                 </div>
                             </div>
@@ -181,23 +190,19 @@
 
 @section('customPageJS')
 {{-- Required datatable js --}}
-
 <script src={{ asset('plugins/datatables/jquery.dataTables.min.js') }}></script>
+<script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
 <script src={{ asset('plugins/datatables/dataTables.select.min.js') }}></script>
 
-<script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
+{{-- DataTables Buttons extension --}}
+<script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.bootstrap4.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.print.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.html5.min.js') }}></script>
-<script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
 <script src={{ asset('plugins/datatables/buttons.colVis.min.js') }}></script>
 <script src={{ asset('plugins/datatables/jszip.min.js') }}></script>
 
 {{-- Responsive Datatable --}}
+<script src={{ asset('plugins/datatables/dataTables.responsive.min.js') }}></script>
 <script src={{ asset('plugins/datatables/responsive.bootstrap4.min.js') }}></script>
-
-{{-- Selectize Email Tags Plugin --}}
-<script src={{ asset('plugins/selectize/js/standalone/selectize.min.js') }}></script>
-
-{{-- Datatable Script --}}
 @endsection
