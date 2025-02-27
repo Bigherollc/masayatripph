@@ -246,13 +246,13 @@
         />
     </div>
  </template>
- 
+
  <script setup>
     import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from "vue"
     import GroupRatesDialog from "../dialogs/GroupRatesDialog"
     import axios from "axios"
     import { debounce, isEmpty } from "lodash"
- 
+
     const mouseOveredDestination = ref({})
     const destination = ref("")
     const dates = ref([])
@@ -268,50 +268,50 @@
     const groupRatesRef = ref(null)
     const loading = ref(false)
     const showDatePicker = ref(false);
- 
+
     const showTypeAhead = ref(false)
     const selectedDestination = ref({})
     const showOccupancy = ref(false)
- 
+
     const startDate = ref(null)
     const endDate = ref(null)
     const occupancyRef = ref(null)
     const hotelsRef = ref(null)
- 
+
     const handleClickShowOccupancy = () => {
        showOccupancy.value = !showOccupancy.value
     }
- 
+
     const handleInputTextFocus = () => {
        showTypeAhead.value = true
     }
- 
+
     const handleTypeAheadBlur = (event) => {
        if (!hotelsRef.value.contains(event.relatedTarget)) {
           showTypeAhead.value = false
        }
     }
- 
+
     const handleDestinationMouseover = (destination) => {
        mouseOveredDestination.value = destination
     }
- 
+
     const handleDestinationMouseleave = () => {
        mouseOveredDestination.value = {}
     }
- 
+
     const handleOccupancyBlur = (event) => {
        if (!occupancyRef.value.contains(event.relatedTarget)) {
           showOccupancy.value = false
        }
     }
- 
+
     const handleDestinationClick = (hotel) => {
        selectedDestination.value = hotel
        showTypeAhead.value = false
        destination.value = hotel.name
     }
- 
+
     const getItemStyles = (isHover) => `
        background-color: ${isHover ? "#F614CD" : "white"};
        flex: 0 0 calc(50% - 4px); /* Each item takes up 50% of the row */
@@ -323,7 +323,7 @@
        cursor: pointer;
        transition: 300ms;
     `
- 
+
     const handleRoomButtonClick = (type) => {
        if (type === "increment") {
           rooms.value += 1
@@ -332,7 +332,7 @@
        }
        occupancyRef.value?.focus()
     }
- 
+
     const handleAdultButtonClick = (type) => {
        if (type === "increment") {
           adults.value += 1
@@ -341,7 +341,7 @@
        }
        occupancyRef.value?.focus()
     }
- 
+
     const handleChildrenButtonClick = (type) => {
        if (type === "increment") {
           childrens.value += 1
@@ -356,29 +356,29 @@
             hideDatePicker()
         }
     }
- 
+
     onMounted(() => {
 
         window.addEventListener('keydown', handleEscapeKey);
 
         let today = new Date();
-        let tomorrow = new Date(today); 
+        let tomorrow = new Date(today);
         tomorrow.setDate(today.getDate() + 1);
-        dates.value = [today, tomorrow]; 
+        dates.value = [today, tomorrow];
         fetchFeaturedHotels()
     })
 
     onBeforeUnmount(() => {
         window.removeEventListener('keydown', handleEscapeKey);
     });
- 
+
     const fetchFeaturedHotels = async () => {
         try {
             const response = await axios.get('/api/hotels/all?featured=1');
             featuredHotels.value = response.data.hotels;
         } catch (error) {
             console.error('Error fetching hotels:', error);
-        } 
+        }
     };
 
     const formatDateString = (date) => {
@@ -388,14 +388,14 @@
         return newDate.toLocaleDateString('en-CA',{ timeZone: 'Asia/Manila', year: 'numeric', month: 'short', day: 'numeric' });
     }
 
- 
+
     const formatDate = (date) => {
        if (!date) return null
        const newDate = new Date(date)
        newDate.setHours(0, 0, 0, 0) // Set time to 00:00:00 (midnight)
        return newDate.toLocaleDateString("en-CA", { timeZone: "Asia/Manila" }) // Format as yyyy-mm-dd
     }
- 
+
     const formattedDateRange = computed(() => {
        if (dates.value.length === 2) {
           return [formatDate(dates.value[0]), formatDate(dates.value[1])]
@@ -416,7 +416,7 @@
     const hideDatePicker = () => {
         showDatePicker.value = false;
     }
- 
+
     const search = () => {
        window.location.href = `/hotels?destination=${encodeURIComponent(
           destination.value
@@ -426,45 +426,45 @@
           adults.value
        }&children=${childrens.value}&rooms=${rooms.value}`
     }
- 
+
     const toggleGroupRates = (event) => {
        groupRatesRef.value.show(event.target.checked)
     }
- 
+
     const updateDateRange = () => {
        dates.value = [startDate.value, endDate.value]
     }
- 
+
     watch(dates, (newDates) => {
        startDate.value = newDates?.[0] || null
        endDate.value = newDates?.[1] || null
     })
- 
+
     watch(showOccupancy, async (newValue) => {
        if (newValue) {
           await nextTick()
           occupancyRef.value?.focus()
        }
     })
- 
+
     watch(
        searchHotels,
        debounce(async (newValue) => {
           if (newValue.length > 2) {
              fetchHotels(newValue)
           }
- 
+
           if (newValue.length === 0) {
              hotels.value = []
           }
        }, 500)
     )
- 
+
     const filteredHotels = computed(() => {
        return !isEmpty(hotels.value) ? hotels.value : defaultHotels.value
     })
  </script>
- 
+
  <style scoped>
     .occupancy-button {
         width: 28px;
@@ -479,6 +479,11 @@
         width: 40px;
         text-align: center;
     }
+    .custom-image {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+    }
+
 
  </style>
- 

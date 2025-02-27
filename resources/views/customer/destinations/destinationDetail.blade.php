@@ -266,7 +266,7 @@
                 </a>
             </div>
             <div class="col-6 col-md-3 col-lg-2 px-2">
-                <a href="/listDining" class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
+                <a href="/dining" class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
                     <img src="{{ asset('images/tour/food.svg') }}" class="tour-icon" alt="Dining">
                     <div class="text-dark one-truncated">
                         Dining

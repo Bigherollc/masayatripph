@@ -28,27 +28,12 @@
         <div class="container">
             <div class="list-results d-flex align-items-center justify-content-between">
                 <div class="list-results-sort">
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
                     <p class="m-0">Showing 1-@if ($travelPackages['count'] > 9)
                             {{ '9' }}
                         @else
                             {{ $travelPackages['count'] }}
-                        @endif of {{ $travelPackages['count'] }} results</p>
-=======
-                    <p class="m-0">{{ $masaya->translate('Showing') }} 1-@if($travelPackages['count'] > 9) {{ "9" }} @else {{ $travelPackages['count'] }} @endif {{ $masaya->translate('of') }} {{ $travelPackages['count'] }} {{ $masaya->translate('results') }}</p>
->>>>>>> dc1fb51e (Language Translation and Currency Change)
-=======
-                    <p class="m-0">{{ $masaya->translate('Showing') }} 1-@if($travelPackages['count'] > 9) {{ "9" }} @else {{ $travelPackages['count'] }} @endif {{ $masaya->translate('of') }} {{ $travelPackages['count'] }} {{ $masaya->translate('results') }}</p>
->>>>>>> 545c03b6 (Language Translation and Currency Change)
-=======
-                    <p class="m-0">{{ $masaya->translate('Showing') }} 1-@if($travelPackages['count'] > 9) {{ "9" }} @else {{ $travelPackages['count'] }} @endif {{ $masaya->translate('of') }} {{ $travelPackages['count'] }} {{ $masaya->translate('results') }}</p>
->>>>>>> 4e4b9268 (Language Translation and Currency Change)
-=======
-                    <p class="m-0">{{ $masaya->translate('Showing') }} 1-@if($travelPackages['count'] > 9) {{ "9" }} @else {{ $travelPackages['count'] }} @endif {{ $masaya->translate('of') }} {{ $travelPackages['count'] }} {{ $masaya->translate('results') }}</p>
->>>>>>> 356aaccf6e043b15d32644579eaad5954b325914
+                        @endif of {{ $travelPackages['count'] }} results
+                    </p>
                 </div>
                 <div class="click-menu d-flex align-items-center justify-content-between">
 

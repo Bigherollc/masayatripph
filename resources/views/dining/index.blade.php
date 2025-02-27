@@ -62,7 +62,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h5>List of Dinings</h5>
-                                <small>Below are the list of dining </small>
+                                <small>Below are the list of dining</small>
                             </div>
                             <div class="card-body">
                                 <!-- Placeholder for success alert -->
