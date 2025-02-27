@@ -42,16 +42,6 @@
           <div class="">{{ restaurant.reservations }} reservations</div>
         </div>
 
-        <!-- <p class="text-muted mb-1">
-          ⭐ {{ restaurant.rating }} · {{ restaurant.reservations }} reservations
-
-          !-- Price Category ($ symbols) --
-          <span class="text-muted">
-            <span v-for="i in restaurant.priceCategory" :key="i" class="text-warning">$</span>
-            <span v-for="i in 5 - restaurant.priceCategory" :key="'gray' + i" class="text-secondary">$</span>
-          </span>
-        </p> -->
-
         <!-- Discount Time Slots -->
         <div class="d-flex flex-wrap">
           <div

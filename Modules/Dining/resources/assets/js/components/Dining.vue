@@ -6,13 +6,13 @@
     <!-- Restaurant Grid -->
     <div class="row container mx-auto py-4" style="z-index: 1">
       <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pt-0 md:px-4 md:pt-3">
-        <SearchFilter :targetDateCounts="targetDateCounts" :cuisineCounts="cuisineCounts" @onFilterChange="handleFilterChange" />
+        <SearchFilter :dateCounts="dateCounts" :cuisineCounts="cuisineCounts" @onFilterChange="handleFilterChange" />
       </div>
 
       <div class="col-sm-12 col-lg-9 p-2">
         <div class="row">
           <Listings
-            v-for="restaurant in filteredRestaurants"
+            v-for="restaurant in restaurants"
             :key="restaurant.id"
             :restaurant="restaurant"
           />
@@ -23,7 +23,7 @@
 </template>
   
 <script setup>
-  import { ref, computed, onMounted } from "vue";
+  import { ref, computed, watchEffect } from "vue";
   import axios from "axios";
   import SearchForm from "./ui/SearchForm.vue";
   import SearchFilter from "./ui/SearchFilter.vue";
@@ -39,31 +39,17 @@
   const searchValue = ref("");
   const restaurants = ref([]);
 
-  // Computed Property for Filtering Restaurants
-  const filteredRestaurants = computed(() => {
-    return restaurants.value.filter((restaurant) => {
-      return (
-        (!selectedFilters.value.selectedDates.length || selectedFilters.value.selectedDates.some(date => restaurant.availableTimes[date])) &&
-        (!selectedFilters.value.selectedCuisines.length || restaurant.cuisines.some(c => selectedFilters.value.selectedCuisines.includes(c))) &&
-        (!selectedFilters.value.selectedDiscount || restaurant.discountPercentage >= selectedFilters.value.selectedDiscount) &&
-        (!selectedFilters.value.selectedCity || restaurant.city === selectedFilters.value.selectedCity.name) &&
-        (!selectedFilters.value.selectedRestaurant || restaurant.name.toLowerCase().includes(selectedFilters.value.selectedRestaurant.toLowerCase()))
-      );
-    });
-  });
-
   // Target Date Count with Label & Value
-  const targetDateCounts = computed(() => {
-    let counts = [];
+  const dateCounts = computed(() => {
+    const counts = {};
     restaurants.value.forEach((restaurant) => {
       Object.keys(restaurant.availableTimes).forEach((key) => {
         if (restaurant.availableTimes[key]) {
-          const index = counts.findIndex(count => count.value === key);
-          counts = index === -1 
-            ? [...counts, { label: key.replace('_', ' '), value: key, count: 1 }] 
-            : counts.map((item, i) => 
-                i === index ? { ...item, count: item.count + 1 } : item
-              );
+          if ( counts[key] ) {
+            counts[key] += 1;
+          } else {
+            counts[key] = 1;
+          }          
         }
       });
     });
@@ -71,15 +57,14 @@
   });
 
   const cuisineCounts = computed(() => {
-    let counts = [];
+    const counts = {};
     restaurants.value.forEach((restaurant) => {
       restaurant.cuisines.forEach((key) => {
-        const index = counts.findIndex(count => count.value === key);
-        counts = index === -1 
-          ? [...counts, { label: key.replace('_', ' '), value: key, count: 1 }] 
-          : counts.map((item, i) => 
-              i === index ? { ...item, count: item.count + 1 } : item
-            );
+        if ( counts[key] ) {
+          counts[key] += 1;
+        } else {
+          counts[key] = 1;
+        }    
       });
     });
     return counts;
@@ -93,17 +78,55 @@
     selectedFilters.value = filters;
   }
 
-  const fetch = async () => {
-    try {
-      const { data } = await axios.get('/api/v1/dining');
+  // Convert filters into query parameters
+  const queryParams = computed(() => {
+    let query = {};
 
+    if (selectedFilters.value.selectedDates.length) {
+      query.selectedDates = selectedFilters.value.selectedDates;
+    }
+
+    if (selectedFilters.value.selectedCuisines.length) {
+      query.selectedCuisines = selectedFilters.value.selectedCuisines;
+    }
+
+    if (selectedFilters.value.selectedDiscount) {
+      query.selectedDiscount = selectedFilters.value.selectedDiscount;
+    }
+
+    if (selectedFilters.value.selectedCity) {
+      query.selectedCity = selectedFilters.value.selectedCity.name;
+    }
+
+    if (selectedFilters.value.selectedRestaurant) {
+      query.selectedRestaurant = selectedFilters.value.selectedRestaurant;
+    }
+
+    return query;
+  });
+
+  // Fetch restaurants based on query parameters
+  watchEffect(async (onInvalidate) => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+
+    // Cancel the previous request if a new one is triggered
+    onInvalidate(() => controller.abort());
+
+    try {
+      const { data } = await axios.get("/api/v1/dining", {
+        params: queryParams.value,
+        signal,
+      });
       restaurants.value = data;
     } catch (error) {
-      console.log( error )
+      if (axios.isCancel(error)) {
+        console.log("Request canceled:", error.message);
+      } else {
+        console.error("API error:", error);
+      }
     }
-  }
-
-  onMounted(fetch);
+  });
 </script>
 
 <style scoped>
