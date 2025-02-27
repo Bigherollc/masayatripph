@@ -138,6 +138,33 @@
                                                 <td>{{ $franchise->validity_to }}</td>
                                                 <td>{!! $franchise->is_active ? '<span style="color:green;">Active</span>' : '<span style="color:red;">Inactive</span>' !!}</td>
                                                 <td>
+                                                    @if($franchise->is_active)
+                                                    <form action="{{ route('franchise.deactivate', $franchise->id) }}" method="POST" style="display:inline;">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" onclick="return confirm('Are you sure you want to deactivate this franchise?')" style="cursor: pointer;">
+                                                            <i class="fas fa-ban text-warning font-16" title="Deactivate"></i>
+                                                        </button>
+                                                    </form>
+                                                    @else
+                                                    <form action="{{ route('franchise.activate', $franchise->id) }}" method="POST" style="display:inline;">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" onclick="return confirm('Are you sure you want to activate this franchise?')" style="cursor: pointer;">
+                                                            <i class="fas fa-check text-success font-16" title="Activate"></i>
+                                                        </button>
+                                                    </form>
+                                                    @endif
+
+                                                    <form action="{{ route('franchise.edit', $franchise->id) }}"
+                                                        method="GET" style="display:inline;">
+                                                        @csrf
+                                                        <button type="submit" style="cursor: pointer;">
+                                                            <i class="fas fa-edit text-primary font-16"
+                                                                title="Edit"></i>
+                                                        </button>
+                                                    </form>
+                                                    
                                                     <form action="{{ route('franchise.destroy', $franchise->id) }}"
                                                         method="POST" style="display:inline;">
                                                         @csrf
@@ -147,14 +174,6 @@
                                                             style="cursor: pointer;">
                                                             <i class="fas fa-trash text-danger font-16"
                                                                 title="Delete"></i>
-                                                        </button>
-                                                    </form>
-                                                    <form action="{{ route('franchise.edit', $franchise->id) }}"
-                                                        method="GET" style="display:inline;">
-                                                        @csrf
-                                                        <button type="submit" style="cursor: pointer;">
-                                                            <i class="fas fa-edit text-primary font-16"
-                                                                title="Edit"></i>
                                                         </button>
                                                     </form>
                                                 </td>

@@ -22,11 +22,31 @@ class Franchise extends Model
         'validity_to'
     ];
 
-    protected static function newFactory(): FranchiseFactory
+    // protected static function newFactory(): FranchiseFactory
+    // {
+    //     return FranchiseFactory::new();
+    // }
+
+    /**
+     *  Custom Methods
+     */
+
+    public function activate()
     {
-        return FranchiseFactory::new();
+        $this->is_active = true;
+        $this->save();
     }
 
+    public function deactivate()
+    {
+        $this->is_active = false;
+        $this->save();
+    }
+
+    /**
+     * Relationships
+     */
+    
     public function restaurants()
     {
         return $this->hasMany(Restaurant::class, 'franchise_id', 'id');

@@ -34,6 +34,8 @@ Route::prefix('dining')->group(function () {
         Route::get('{id}/edit', [FranchiseController::class, 'edit'])->name('franchise.edit');
         Route::put('{id}', [FranchiseController::class, 'update'])->name('franchise.update');
         Route::delete('/{id}', [FranchiseController::class, 'destroy'])->name('franchise.destroy');
+        Route::patch('{id}/activate', [FranchiseController::class, 'activate'])->name('franchise.activate');
+        Route::patch('{id}/deactivate', [FranchiseController::class, 'deactivate'])->name('franchise.deactivate');
     });
 
     // Group routes under the 'restaurant' prefix within the 'dining' prefix

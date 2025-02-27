@@ -18,7 +18,7 @@ class FranchiseController extends Controller
 
         if ($search = request('search')) {
             $query->where('alias', 'like', "%{$search}%")
-              ->orWhere('name', 'like', "%{$search}%");
+                ->orWhere('name', 'like', "%{$search}%");
         }
 
         $franchises = $query->paginate(10);
@@ -85,5 +85,27 @@ class FranchiseController extends Controller
         Franchise::destroy($id);
 
         return redirect()->route('franchise.index');
+    }
+
+    /**
+     * Activate the specified restaurant.
+     */
+    public function activate($id)
+    {
+        $franchise = Franchise::findOrFail($id);
+        $franchise->activate();
+
+        return redirect()->route('franchise.index')->with('success', 'Franchise activated successfully.');
+    }
+
+    /**
+     * Deactivate the specified restaurant.
+     */
+    public function deactivate($id)
+    {
+        $franchise = Franchise::findOrFail($id);
+        $franchise->deactivate();
+
+        return redirect()->route('franchise.index')->with('success', 'Franchise deactivated successfully.');
     }
 }

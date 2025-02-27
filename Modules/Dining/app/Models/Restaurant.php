@@ -38,11 +38,6 @@ class Restaurant extends Model
         'street_address',
     ];
 
-    // protected static function newFactory(): RestaurantFactory
-    // {
-    //     // return RestaurantFactory::new();
-    // }
-
     /**
      *  Custom Methods
      */
