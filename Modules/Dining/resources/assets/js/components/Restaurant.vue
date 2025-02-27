@@ -162,7 +162,6 @@
 <script setup>
   import { ref, onMounted } from "vue";
   import Rating from "primevue/rating";
-
   const showHours = ref(false);
   const userLocation = ref({ lat: null, lng: null });
 
