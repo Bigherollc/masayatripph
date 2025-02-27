@@ -41,11 +41,13 @@ Route::prefix('dining')->group(function () {
 
         // Route to display the list of restaurants
         Route::get('/', [RestaurantController::class, 'index'])->name('restaurant.index');
-        Route::get('/create', [RestaurantController::class, 'create'])->name('restaurant.create');
+        Route::get('create', [RestaurantController::class, 'create'])->name('restaurant.create');
         Route::post('/', [RestaurantController::class, 'store'])->name('restaurant.store');
         Route::get('{id}/edit', [RestaurantController::class, 'edit'])->name('restaurant.edit');
         Route::put('{id}', [RestaurantController::class, 'update'])->name('restaurant.update');
-        Route::delete('/{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
+        Route::delete('{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
+        Route::patch('{id}/activate', [RestaurantController::class, 'activate'])->name('restaurant.activate');
+        Route::patch('{id}/deactivate', [RestaurantController::class, 'deactivate'])->name('restaurant.deactivate');
     });
 
     // Group routes under the 'menu' prefix within the 'dining' prefix
@@ -53,7 +55,7 @@ Route::prefix('dining')->group(function () {
 
         // Route to display the list of menus
         Route::get('/', [MenuController::class, 'index'])->name('menu.index');
-        Route::get('/create', [MenuController::class, 'create'])->name('menu.create');
+        Route::get('create', [MenuController::class, 'create'])->name('menu.create');
         Route::post('/', [MenuController::class, 'store'])->name('menu.store');
         Route::get('{id}/edit', [MenuController::class, 'edit'])->name('menu.edit');
         Route::put('{id}', [MenuController::class, 'update'])->name('menu.update');
@@ -65,7 +67,7 @@ Route::prefix('dining')->group(function () {
 
         // Route to display the list of menus
         Route::get('/', [CategoryFoodController::class, 'index'])->name('categoryFood.index');
-        Route::get('/create', [CategoryFoodController::class, 'create'])->name('categoryFood.create');
+        Route::get('create', [CategoryFoodController::class, 'create'])->name('categoryFood.create');
         Route::post('/', [CategoryFoodController::class, 'store'])->name('categoryFood.store');
         Route::get('{id}/edit', [CategoryFoodController::class, 'edit'])->name('categoryFood.edit');
         Route::put('{id}', [CategoryFoodController::class, 'update'])->name('categoryFood.update');

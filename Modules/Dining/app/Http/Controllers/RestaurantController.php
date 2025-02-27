@@ -140,4 +140,26 @@ class RestaurantController extends Controller
 
         return redirect()->route('restaurant.index');
     }
+
+    /**
+     * Activate the specified restaurant.
+     */
+    public function activate($id)
+    {
+        $restaurant = Restaurant::findOrFail($id);
+        $restaurant->activate();
+
+        return redirect()->route('restaurant.index')->with('success', 'Restaurant activated successfully.');
+    }
+
+    /**
+     * Deactivate the specified restaurant.
+     */
+    public function deactivate($id)
+    {
+        $restaurant = Restaurant::findOrFail($id);
+        $restaurant->deactivate();
+
+        return redirect()->route('restaurant.index')->with('success', 'Restaurant deactivated successfully.');
+    }
 }

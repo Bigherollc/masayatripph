@@ -43,6 +43,26 @@ class Restaurant extends Model
     //     // return RestaurantFactory::new();
     // }
 
+    /**
+     *  Custom Methods
+     */
+
+    public function activate()
+    {
+        $this->is_active = true;
+        $this->save();
+    }
+
+    public function deactivate()
+    {
+        $this->is_active = false;
+        $this->save();
+    }
+
+    /**
+     * Relationships
+     */
+
     public function franchise()
     {
         return $this->belongsTo(Franchise::class, 'franchise_id', 'id');

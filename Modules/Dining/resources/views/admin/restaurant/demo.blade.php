@@ -155,6 +155,22 @@
                                                             <i class="fas fa-trash text-danger font-16" title="Delete"></i>
                                                         </button>
                                                     </form>
+                                                    @if($restaurant->is_active)<form action="{{ route('restaurant.deactivate', $restaurant->id) }}" method="POST" style="display:inline;">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" onclick="return confirm('Are you sure you want to deactivate this restaurant?')" style="cursor: pointer;">
+                                                            <i class="fas fa-ban text-warning font-16" title="Deactivate"></i>
+                                                        </button>
+                                                    </form>
+                                                    @else
+                                                    <form action="{{ route('restaurant.activate', $restaurant->id) }}" method="POST" style="display:inline;">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" onclick="return confirm('Are you sure you want to activate this restaurant?')" style="cursor: pointer;">
+                                                            <i class="fas fa-check text-success font-16" title="Activate"></i>
+                                                        </button>
+                                                    </form>
+                                                    @endif
                                                 </div>
                                             </td>
                                         </tr>
