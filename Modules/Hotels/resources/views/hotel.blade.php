@@ -1,6 +1,7 @@
 @extends('masayapoints::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel')
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 @section('customPageCSS')
     <style>
         .custom-font-h1 {
@@ -615,7 +616,7 @@
 
 @section('customPageJS')
 
-    
+
     {{-- <script>
         const policyDiv = document.getElementById('cancellation-policy');
         const toggleButton = document.getElementById('cancellation-policy-btn');
@@ -645,7 +646,7 @@
         });
     </script> --}}
 
-  
+
     {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 
     {{-- Room and Guests Dropdown --}}

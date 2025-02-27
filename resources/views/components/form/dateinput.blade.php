@@ -1,10 +1,10 @@
 <div class="form-group">
     @if(isset($label))
-        <label>{{ $label }}</label>
+        <label>{{ $label }} {!! isset($required) ? '<span class="text-danger">*</span>' : '' !!}</label>
     @endif
     <input
         type="date"
-        class="form-control px-4 py-2 {{ $errors->has($name) ? 'border-danger' : '' }}"
+        class="form-control px-2 py-2 {{ $errors->has($name) ? 'border-danger' : '' }}"
         placeholder="{{ $placeholder ?? '' }}"
         name="{{ $name }}"
         wire:model="{{ $name }}">

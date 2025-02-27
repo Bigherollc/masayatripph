@@ -189,7 +189,7 @@
                                 </div>
                                 <div class="card-footer">
                                     <div class="btn-toolbar form-group mb-0 float-left">
-                                        <a href="/voucherInclusion" class="btn btn-primary m-1"> <i class="fa fa-arrow-left"></i><span> Back</span></a>
+                                        <a href="/voucherInclusions" class="btn btn-primary m-1"> <i class="fa fa-arrow-left"></i><span> Back</span></a>
                                     </div>
                                     <div class="btn-toolbar form-group mb-0 float-right">
                                         <button type="submit" class="btn btn-success m-1"><span>Submit </span><i class="fa fa-arrow-right"></i></button>
@@ -207,18 +207,18 @@
 
 @section('customPageJS')
     {{-- Required datatable js --}}
-    <script src={{ asset('iconpicker/js/jquery-2.2.1.min.js') }}></script>
-    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>
-    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>
+{{--    <script src={{ asset('iconpicker/js/jquery-2.2.1.min.js') }}></script>--}}
+{{--    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>--}}
+{{--    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>--}}
 
-    <script>
-        $(document).ready(function() {
-            $('.icp-auto').iconpicker()
-        });
+{{--    <script>--}}
+{{--        $(document).ready(function() {--}}
+{{--            $('.icp-auto').iconpicker()--}}
+{{--        });--}}
 
 
-        $('.icp-auto').on('click', function() {
-            $('popover').show()
-        })
-    </script>
+{{--        $('.icp-auto').on('click', function() {--}}
+{{--            $('popover').show()--}}
+{{--        })--}}
+{{--    </script>--}}
 @endsection

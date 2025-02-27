@@ -15,7 +15,7 @@ use App\Models\TransactionStatus;
 
 class HotelsController extends Controller
 {
-    
+
     public function index()
     {
         return view('hotels::index');
@@ -29,21 +29,21 @@ class HotelsController extends Controller
         $id = Crypt::decryptString($id);
 
         $client = new \GuzzleHttp\Client();
-        $response = $client->request('GET', env('API_URL') . '/customer/book/hotel/details/' . $id,[
+        $response = $client->request('GET', config('app.url'). '/api/customer/book/hotel/details/' . $id,[
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer ' . $token,
             ]
         ]);
-        
+
         $transaction = json_decode($response->getBody()->getContents(),true);
 
-        $response = $client->request('GET', env('API_URL') . '/public/room/reviews/' . $transaction['room']['roomTypeId'] ,[
+        $response = $client->request('GET', config('app.url'). '/api/public/room/reviews/' . $transaction['room']['roomTypeId'] ,[
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'No Auth',
             ]
-        ]);   
+        ]);
         $reviews = json_decode($response->getBody()->getContents(),true);
 
         $cleanliness = ($reviews['reviews'][0]['cleanliness'] / 5) * 100;
@@ -91,41 +91,41 @@ class HotelsController extends Controller
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
 
-            
+
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $customerId = Auth::user()->id;
             $id = Crypt::decryptString($id);
 
             $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', env('API_URL') . '/customer/profile/' . $customerId,[
+            $response = $client->request('GET', config('app.url'). '/api/customer/profile/' . $customerId,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
             ]);
-            
+
             $profile = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', env('API_URL') . '/hotels/transaction/' . $id,[
+            $response = $client->request('GET', config('app.url'). '/api/hotels/transaction/' . $id,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ]
             ]);
-            
+
             $transaction = json_decode($response->getBody()->getContents(),true);
 
-            
+
             if($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()){
                 return redirect()->to('/hotels/booking/details/'.Crypt::encryptString($transaction['transaction']['id']));
             }
 
-            $response = $client->request('GET', env('API_URL') . '/public/room/reviews/' . $transaction['roomTypeId'] ,[
+            $response = $client->request('GET', config('app.url'). '/api/public/room/reviews/' . $transaction['roomTypeId'] ,[
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
                 ]
-            ]);   
+            ]);
             $reviews = json_decode($response->getBody()->getContents(),true);
             $noOfReviews = count($reviews['hotelUserReviews']);
 
@@ -147,14 +147,14 @@ class HotelsController extends Controller
                 'payment_gateways' => $payment_gateways
             ]);
 
-        } catch (ClientException $e) { 
-            throw new \Exception($e->getMessage()); 
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
         }
 
         return view('hotels::checkout');
     }
 
-    
+
     public function show($id, Request $request)
     {
         try {
@@ -201,7 +201,7 @@ class HotelsController extends Controller
                 }
 
                 $ctr++;
-                
+
             }
 
             return view('hotels::hotel', [
@@ -273,7 +273,7 @@ class HotelsController extends Controller
                     'noOfRooms' => 1,
                 ]
             ]);
-            
+
             $computation = json_decode($response->getBody()->getContents(),true);
 
             return view('hotels::room', [
@@ -296,5 +296,5 @@ class HotelsController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
-    }   
+    }
 }

@@ -627,14 +627,11 @@ Route::group(['middleware' => 'auth'], function () {
     |--------------------------------------------------------------------------
     */
     // Route::prefix('dining')->group(function () {
-        // Route::get('/', [DiningController::class, 'index']);
-        // Route::get('/create', [DiningController::class, 'create']);
-        // Route::post('/store', [DiningController::class, 'store']);
-        // Route::get('/edit/{id}', [DiningController::class, 'edit']);
-        // Route::post('/update/{id}', [DiningController::class, 'update']);
-
-        // Located at Module/Dining/DiningController
-        // Route::get('/', [ControllersDiningController::class, 'index']);
+    //     Route::get('/', [DiningController::class, 'index']);
+    //     Route::get('/create', [DiningController::class, 'create']);
+    //     Route::post('/store', [DiningController::class, 'store']);
+    //     Route::get('/edit/{id}', [DiningController::class, 'edit']);
+    //     Route::post('/update/{id}', [DiningController::class, 'update']);
     // });
 
     /*

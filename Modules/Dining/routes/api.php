@@ -14,6 +14,8 @@ use Modules\Dining\Http\Controllers\DiningController;
  *
 */
 
-Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('dining', DiningController::class)->names('dining');
+Route::prefix('v1')->group(function () {
+    Route::prefix('dining')->group(function () {
+        Route::get('/', [DiningController::class, 'get']);
+    });
 });

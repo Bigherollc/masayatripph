@@ -40,7 +40,12 @@ class HotelsController extends Controller
 
     public function all(Request $request)
     {
+        $featured = $request->featured;
+
         $hotels = Hotel::query()
+            ->when($request->filled('featured'), function ($query) use($featured) {
+                $query->where('isFeatured',$featured);
+            })
             ->orderBy('hotelName')
             ->get();
 

@@ -4,6 +4,9 @@ namespace Modules\Hotels\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\Coupon\Livewire\Coupons\CouponList;
+use Modules\Hotels\Livewire\Admin\HotelAdminList;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -27,6 +30,12 @@ class HotelsServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+        $this->registerLivewireComponent();
+    }
+
+    public function registerLivewireComponent()
+    {
+        Livewire::component('hotel::hotel-admin-list', HotelAdminList::class);
     }
 
     /**

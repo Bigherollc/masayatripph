@@ -8,7 +8,7 @@
       <!-- Target Date Selection -->
       <div class="py-2">
         <label class="fw-bold">Target Date</label>
-        <div v-for="time in mealTimes" :key="time.value" class="d-flex align-items-center justify-content-between">
+        <div v-for="time in targetDateCounts" :key="time.value" class="d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center">
             <Checkbox v-model="selectedDates" :inputId="time.value" :value="time.value" class="me-2" />
             <label :for="time.value">{{ time.label }}</label>
@@ -22,10 +22,10 @@
       <!-- Cuisine Type -->
       <div class="py-2">
         <label class="fw-bold">Cuisine Type</label>
-        <div v-for="cuisine in cuisineOptions" :key="cuisine.value" class="d-flex align-items-center justify-content-between">
+        <div v-for="cuisine in cuisineCounts" :key="cuisine.value" class="d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center">
             <Checkbox v-model="selectedCuisines" :inputId="cuisine.value" :value="cuisine.value" class="me-2" />
-            <label :for="cuisine.value">{{ cuisine.name }}</label>
+            <label :for="cuisine.value">{{ cuisine.label }}</label>
           </div>
           <span class="text-muted">{{ cuisine.count }}</span>
         </div>
@@ -60,42 +60,32 @@
 </template>
 
 <script setup>
-  import { ref, onMounted } from "vue";
-  import InputText from 'primevue/inputtext';
-  import Divider from 'primevue/divider';
-  import Checkbox from 'primevue/checkbox';
-  import Slider from 'primevue/slider';
+  import { ref, defineProps, defineEmits, onMounted, watch } from "vue";
+  import InputText from "primevue/inputtext";
+  import Divider from "primevue/divider";
+  import Slider from "primevue/slider";
+  import Checkbox from "primevue/checkbox";
+  import AutoComplete from "primevue/autocomplete";
 
-  // Reactive states
-  const selectedDate = ref("");
+  // Props received from parent component
+  const { targetDateCounts, cuisineCounts } = defineProps({
+    targetDateCounts: Array,
+    cuisineCounts: Array,
+  });
+
+  // Declare the `emit` function
+  const emit = defineEmits(["onFilterChange"]);
+
+  // Selected filter values
+  const selectedDates = ref([]);
   const selectedCuisines = ref([]);
   const selectedDiscount = ref(0);
   const selectedCity = ref(null);
+  const selectedRestaurant = ref("");
+
+  // Philippine cities (for auto-complete search)
   const filteredCities = ref([]);
   const philippineCities = ref([]);
-  const selectedRestaurants = ref([]);
-  const restaurantList = ref([
-    { name: "Food Capital" },
-    { name: "Dolor Sit Eatery" },
-    { name: "Consectetur Grill" },
-  ]);
-
-  // Available cuisine types
-  const cuisineOptions = ref([
-    { name: "Buffet", value: "BUFFET", count: 20 },
-    { name: "Asian", value: "ASIAN", count: 18 },
-    { name: "Italian", value: "ITALIAN", count: 12 },
-    { name: "Western", value: "WESTERN", count: 14 },
-  ]);
-
-  // Target meal times
-  const mealTimes = ref([
-    { label: "Morning", value: "MORNING", count: 25 },
-    { label: "AM Snacks", value: "AM_SNACKS", count: 15 },
-    { label: "Lunch", value: "LUNCH", count: 30 },
-    { label: "PM Snacks", value: "PM_SNACKS", count: 10 },
-    { label: "Dinner", value: "DINNER", count: 40 },
-  ]);
 
   // Fetch Philippine cities (mock API)
   const fetchCities = async () => {
@@ -106,22 +96,36 @@
         name: city.name.replace(/^City of\s+/i, "").trim(),
       }));
     } catch (error) {
-        console.error("Error fetching cities:", error);
+      console.error("Error fetching cities:", error);
     }
   };
 
   // Filter city suggestions
   const filterCity = (event) => {
-      setTimeout(() => {
-          filteredCities.value = event.query
-          ? philippineCities.value.filter((city) =>
-              city.name.toLowerCase().startsWith(event.query.toLowerCase())
-              )
-          : [...philippineCities.value];
-      }, 250);
+    setTimeout(() => {
+      filteredCities.value = event.query
+        ? philippineCities.value.filter((city) =>
+            city.name.toLowerCase().startsWith(event.query.toLowerCase())
+          )
+        : [...philippineCities.value];
+    }, 250);
   };
 
-  // Fetch cities on component mount
+  // Emit filter changes whenever a selection is made
+  const onFilterChange = () => {
+    emit("onFilterChange", {
+      selectedDates: selectedDates.value,
+      selectedCuisines: selectedCuisines.value,
+      selectedDiscount: selectedDiscount.value,
+      selectedCity: selectedCity.value,
+      selectedRestaurant: selectedRestaurant.value,
+    });
+  };
+
+  // Watch for changes and trigger `onFilterChange`
+  watch([selectedDates, selectedCuisines, selectedDiscount, selectedCity, selectedRestaurant], onFilterChange, { deep: true });
+
+  // Fetch cities when the component mounts
   onMounted(fetchCities);
 </script>
 

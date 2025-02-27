@@ -82,6 +82,7 @@
             "php artisan module:enable Bookings",
             "php artisan module:enable Dashboard",
             "php artisan module:enable Transaction",
+            "php artisan module:enable Coupon",
             "composer dump-autoload"
         ]
     },

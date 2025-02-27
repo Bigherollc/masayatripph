@@ -391,7 +391,7 @@
         }
     </style>
 
-    @vite('resources/assets/sass/app.scss', 'build-hotel')
+    @vite('resources/assets/sass/app.scss', 'build-bookings')
 
 @endsection
 @section('content')
@@ -434,7 +434,7 @@
         </div>
 
         <div class="container search-container w-100 ">
-            <div class="bg-white p-4 shadow rounded" id="app-hotels">
+            <div class="bg-white p-4 shadow rounded" id="app-bookings">
                 <search/>
             </div>
         </div>
@@ -613,7 +613,7 @@
     {{-- Search Destination --}}
     @include('customer.components.searchScript')
 
-    @vite('resources/assets/js/app.js', 'build-hotel')
+    @vite('resources/assets/js/app.js', 'build-bookings')
 
 
 

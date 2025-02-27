@@ -10,7 +10,6 @@
     <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')">
     @livewireStyles
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <!-- Favicon -->
     <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
@@ -28,6 +27,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('customPageCSS')
 </head>
 

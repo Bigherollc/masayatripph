@@ -52,8 +52,8 @@
             @endif
 
             @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->voucherRead == 1)
-            <a href="#voucher" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Voucher Management">
-                <i data-feather="book" class="align-self-center menu-icon icon-dual"></i>
+            <a href="#coupons" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Coupon Management">
+                <i data-feather="tag" class="align-self-center menu-icon icon-dual"></i>
             </a><!--end voucher-->
             @endif
 
@@ -160,9 +160,12 @@
                 </ul>
             </div><!-- end Hotel -->
 
-            <div id="voucher" class="main-icon-menu-pane {{ Request::is('voucherInclusions/*') || Request::is('voucherCategory/*') || Request::is('merchantType/*') || Request::is('merchant/*') ? 'active mm-active' : '' }}">
+            <div id="coupons" class="main-icon-menu-pane {{
+                            Request::is('coupons/*') ||
+                            Request::is('coupon/category/*')
+                            ? 'active mm-active' : ''}}">
                 <div class="title-box">
-                    <h6 class="menu-title">Voucher Management</h6>
+                    <h6 class="menu-title">Coupon Management</h6>
                 </div>
                 <ul class="nav">
                     {{-- @if (Auth::user()->isSuperAdmin())
@@ -174,16 +177,20 @@
                         <li class="nav-item"><a class="nav-link {{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory/list/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Voucher Categories</a></li>
                         <li class="nav-item"><a class="nav-link {{ Request::is('voucherSales/*') ? 'active mm-active' : '' }}" href="/voucherSales/list/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Voucher Sales</a></li>
                     @endif --}}
-                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory">Voucher Categories</a></li>
+{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory">Voucher Categories</a></li>--}}
 {{--                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherUserReview/*') ? 'active mm-active' : '' }}" href="/voucherUserReview">Voucher User Reviews</a></li>--}}
-                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherInclusions/*') ? 'active mm-active' : '' }}" href="/voucherInclusions">Inclusions</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherExclusions/*') ? 'active mm-active' : '' }}" href="/voucherExclusions">Exclusions</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('merchant/*') ? 'active mm-active' : '' }}" href="/merchant">Mechants</a></li>
+{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherInclusions/*') ? 'active mm-active' : '' }}" href="/voucherInclusions">Inclusions</a></li>--}}
+{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherExclusions/*') ? 'active mm-active' : '' }}" href="/voucherExclusions">Exclusions</a></li>--}}
+{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a></li>--}}
+{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('merchant/*') ? 'active mm-active' : '' }}" href="/merchant">Mechants</a></li>--}}
+                    @if (Auth::user()->isSuperAdmin())
+                    <li class="nav-item"><a class="nav-link {{ Request::is('coupons/*') ? 'active mm-active' : '' }}" href="/coupons">Coupons</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('coupon/category/*') ? 'active mm-active' : '' }}" href="/coupon/category">Coupon Category</a></li>
+                    @endif
                 </ul>
             </div><!-- end Hotel -->
             @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionRead==1)
-            <div id="transactions" class="main-icon-menu-pane {{ Request::is('transaction/*') || Request::is('transactionType/*') ? 'active mm-active' : '' }}" >
+            <div id="transactions" class="main-icon-menu-pane {{ Request::is('transaction/*') || Request::is('diningTransactionDetail/*') || Request::is('transactionType/*') ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">Transactions</h6>
                 </div>
@@ -205,6 +212,7 @@
                             Request::is('generalTermsAndConditions/*') ||
                             Request::is('banners/*') ||
                             Request::is('facilities/*') ||
+                            Request::is('propertyType/*') ||
                             Request::is('amenities/*')   ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">Settings</h6>

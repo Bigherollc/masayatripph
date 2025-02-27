@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'customer.auth' => \App\Http\Middleware\CustomerAuthenticate::class,
             'admin' => \App\Http\Middleware\Admin::class,
+            'customer' => \App\Http\Middleware\CustomerMidleware::class,
+
         ]);
         $middleware->validateCsrfTokens(except: [
             '/payment-gateways/stripe/webhook',
