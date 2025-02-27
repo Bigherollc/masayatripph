@@ -12,7 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('menu', function (Blueprint $table) {
-            $table->dropForeign(['menu_category_food_id']);
+//            $table->dropForeign(['menu_category_food_id']);
+            if(Schema::hasColumn('menu', 'menu_category_food_id')) {
+                $table->dropColumn('menu_category_food_id');
+            }
+
         });
     }
 
@@ -22,7 +26,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('menu', function (Blueprint $table) {
-            $table->foreign('menu_category_food_id')->references('id')->on('menu_category_food')->onDelete('cascade');
+//            $table->foreign('menu_category_food_id')->references('id')->on('menu_category_food')->onDelete('cascade');
+            $table->dropConstrainedForeignId('menu_category_food_id');
         });
     }
 };
