@@ -148,13 +148,6 @@
                                                         type="button" class="mr-2">
                                                         <i class="fas fa-edit text-primary font-16" title="Edit"></i>
                                                     </a>
-                                                    <form action="{{ route('restaurant.destroy', $restaurant->id) }}" method="POST" style="display:inline;">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" onclick="return confirm('Are you sure you want to delete this restaurant?')" style="cursor: pointer;">
-                                                            <i class="fas fa-trash text-danger font-16" title="Delete"></i>
-                                                        </button>
-                                                    </form>
                                                     @if($restaurant->is_active)<form action="{{ route('restaurant.deactivate', $restaurant->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('PATCH')
@@ -171,6 +164,13 @@
                                                         </button>
                                                     </form>
                                                     @endif
+                                                    <form action="{{ route('restaurant.destroy', $restaurant->id) }}" method="POST" style="display:inline;">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" onclick="return confirm('Are you sure you want to delete this restaurant?')" style="cursor: pointer;">
+                                                            <i class="fas fa-trash text-danger font-16" title="Delete"></i>
+                                                        </button>
+                                                    </form>
                                                 </div>
                                             </td>
                                         </tr>
