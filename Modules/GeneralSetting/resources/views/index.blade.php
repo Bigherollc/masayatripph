@@ -24,7 +24,11 @@
                         <div class="card">
                             <div class="card-body">
                                 <div class="container">
-                                    {{ $success ?? '' }}
+                                    @if (session('success'))
+                                        <div class="alert alert-success">
+                                            {{ session('success') }}
+                                        </div>
+                                    @endif
                                     <form action="{{ route('general-setting.store') }}" method="POST"
                                         enctype="multipart/form-data">
                                         @csrf
