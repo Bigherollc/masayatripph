@@ -4,6 +4,7 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class DiningController extends Controller
 {
@@ -34,7 +35,7 @@ class DiningController extends Controller
     /**
      *  Show the list of resources.
      */
-    public function get()
+    public function get(Request $request)
     {
         $filePath = base_path('Modules/Dining/restaurants.json');
 
@@ -45,7 +46,27 @@ class DiningController extends Controller
         $json = file_get_contents($filePath);
         $restaurants = json_decode($json, true);
 
-        return response()->json($restaurants);
+        $filteredRestaurants = collect($restaurants)->filter(function ($restaurant) use ($request) {
+            return (
+                // Check available times
+                (!$request->has('selectedDates') || collect($request->input('selectedDates'))->some(fn($time) => $restaurant['availableTimes'][$time] === true)) &&
+        
+                // Check cuisines
+                (!$request->has('selectedCuisines') || !empty(array_intersect($restaurant['cuisines'], $request->input('selectedCuisines')))) &&
+        
+                // Check minimum discount percentage
+                (!$request->filled('selectedDiscount') || $restaurant['discountPercentage'] >= $request->input('selectedDiscount')) &&
+        
+                // Check city
+                (!$request->filled('selectedCity') || $restaurant['city'] === $request->input('selectedCity')) &&
+        
+                // Check if restaurant name contains search term
+                (!$request->filled('selectedRestaurant') || str_contains(strtolower($restaurant['name']), strtolower($request->input('selectedRestaurant'))))
+            );
+        })->values()->toArray();
+        
+
+        return response()->json($filteredRestaurants);
     }
 
     /**
