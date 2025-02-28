@@ -109,7 +109,7 @@
                 </ul>
             </div><!-- end Dashboards -->
 
-            <div id="users" class="main-icon-menu-pane {{ Request::is('superAdmin/*') || Request::is('hotelAdmin/*') || Request::is('hotelAttendee/*') || Request::is('customers/*') ? 'active mm-active' : '' }}" >
+            <div id="users" class="main-icon-menu-pane {{ Request::is('superAdmin/*') || Request::is('hotelAdmin/*') || Request::is('hotelAttendee/*') || Request::is('customers/*') || Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">User Management</h6>
                 </div>
@@ -120,6 +120,9 @@
                 @endif
                 @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isHotelAdmin()))
                     <li class="nav-item"><a class="nav-link {{ Request::is('hotelAdmin/*') ? 'active mm-active' : '' }}" href="/hotelAdmin/list/2">Hotel Admin Users</a></li>
+                @endif
+                @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isHotelAdmin()))
+                    <li class="nav-item"><a class="nav-link pr-0 {{ Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" href="/diningAdmin/list/4">Dining Admin Users</a></li>
                 @endif
                 @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && Auth::user()->isSuperAdmin())
                 <li class="nav-item"><a class="nav-link {{ Request::is('customers/*') ? 'active mm-active' : '' }}" href="/customers/list/3">Masaya Members</a></li>
