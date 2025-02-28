@@ -1,4 +1,8 @@
 @inject('generalSetting', 'App\Models\GeneralSetting')
+@php
+    $siteSetting = $generalSetting->where('category', 'site_settings')->first();
+@endphp
+
 <style>
     #loom-companion-mv3 {
         display: none !important;
@@ -16,8 +20,12 @@
                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-5 pt-5">
                     <div class="footer-about">
                         <a href="/">
-                            {{-- <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image"> --}}
-                            <img src="{{ asset('storage/' . $generalSetting->first()->payload['footer_light_logo']) }}" alt="image">
+                            @if ($siteSetting && isset($siteSetting->payload['footer_light_logo']))
+                                <img src="{{ asset('storage/' . $siteSetting->payload['footer_light_logo']) }}"
+                                    alt="image">
+                            @else
+                                <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image">
+                            @endif
                         </a>
                         {{-- <p class="mt-3 mb-5 white pe-3 ">
                             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Odio suspendisse leo neque
