@@ -16,4 +16,6 @@ use Modules\GeneralSetting\Http\Controllers\GeneralSettingController;
 
 Route::group([], function () {
     Route::resource('general-setting', GeneralSettingController::class)->names('general-setting');
+    Route::get('email-setting', [GeneralSettingController::class, 'emailSetting'])->name('email-setting');
 });
+

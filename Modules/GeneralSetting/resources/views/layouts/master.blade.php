@@ -1,3 +1,7 @@
+@inject('siteSetting', 'App\Models\GeneralSetting')
+@php
+    $siteSetting = $siteSetting->where('category', 'site_settings')->first();
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
@@ -12,7 +16,11 @@
     <meta name="description" content="{{ $description ?? '' }}">
     <meta name="keywords" content="{{ $keywords ?? '' }}">
     <meta name="author" content="{{ $author ?? '' }}">
-
+    @if ($siteSetting && isset($siteSetting->payload['favicon']))
+        <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . $siteSetting->payload['favicon']) }}">
+    @else
+        <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+    @endif
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />

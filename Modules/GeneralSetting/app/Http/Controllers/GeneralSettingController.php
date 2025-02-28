@@ -67,4 +67,11 @@ class GeneralSettingController extends Controller
 
         return redirect()->route('general-setting.index')->with('success', 'Settings updated successfully.');
     }
+
+    public function emailSetting()
+    {
+        return view('generalsetting::email', [
+            'pageType' => 'withHeader',
+        ]);
+    }
 }

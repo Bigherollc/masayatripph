@@ -1,0 +1,63 @@
+<?php
+
+namespace Modules\GeneralSetting\Livewire;
+
+use App\Models\GeneralSetting;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Livewire\Component;
+
+class EmailSetting extends Component
+{
+    public $mail_host, $mail_port, $mail_username, $mail_password, $mail_encryption, $mail_from_address, $mail_from_name;
+
+    public function mount()
+    {
+        $generalSetting = GeneralSetting::where('category', 'email_setting')->first();
+
+        if ($generalSetting) {
+            $payload = $generalSetting->payload;
+            $this->mail_host = $payload['mail_host'] ?? '';
+            $this->mail_port = $payload['mail_port'] ?? '';
+            $this->mail_username = $payload['mail_username'] ?? '';
+            $this->mail_password = $payload['mail_password'] ?? '';
+            $this->mail_encryption = $payload['mail_encryption'] ?? '';
+            $this->mail_from_address = $payload['mail_from_address'] ?? '';
+            $this->mail_from_name = $payload['mail_from_name'] ?? '';
+        }
+    }
+    public function store()
+    {
+        $this->validate([
+            'mail_host' => 'nullable|string',
+            'mail_port' => 'nullable|string',
+            'mail_username' => 'nullable|string',
+            'mail_password' => 'nullable|string',
+            'mail_encryption' => 'nullable|string',
+            'mail_from_address' => 'nullable|string',
+            'mail_from_name' => 'nullable|string',
+        ]);
+
+        $mailSetting = GeneralSetting::firstOrNew(['category' => 'email_setting']);
+        $payload = $mailSetting->payload ?? [];
+
+        $payload['mail_host'] = $this->mail_host;
+        $payload['mail_port'] = $this->mail_port;
+        $payload['mail_username'] = $this->mail_username;
+        $payload['mail_password'] = Crypt::encryptString($this->mail_password);
+        $payload['mail_encryption'] = $this->mail_encryption;
+        $payload['mail_from_address'] = $this->mail_from_address;
+        $payload['mail_from_name'] = $this->mail_from_name;
+
+        $mailSetting->payload = $payload;
+
+        $mailSetting->save();
+        return redirect()->route('email-setting')->with('success', 'Settings updated successfully.');
+    }
+    public function render()
+    {
+        return view('generalsetting::livewire.email_setting', [
+            'pageType' => 'withHeader',
+        ]);
+    }
+}
