@@ -1,7 +1,7 @@
 @inject('masaya', 'App\Services\MasayaServices')
-
+@inject('siteSetting', 'App\Models\GeneralSetting')
 @php
-    $siteSetting = $generalSetting->where('category', 'site_settings')->first();
+    $siteSetting = $siteSetting->where('category', 'site_settings')->first();
 @endphp
 
 <style>
