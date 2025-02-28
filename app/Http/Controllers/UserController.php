@@ -37,7 +37,7 @@ class UserController extends Controller
             if ($userTypeId == 1) {
                 $users = $users->where('userTypeId', 1)->with('userType.userPermission');
             } elseif ($userTypeId == 2) {
-                $users = $users->where('userTypeId', '!=', UserType::superAdmin())->where('userTypeId', '!=', UserType::customer())->with('hotelUser.hotel');
+                $users = $users->where('userTypeId', '!=', UserType::superAdmin())->where('userTypeId', '!=', UserType::customer())->where('userTypeId', '!=', UserType::diningAdmin())->with('hotelUser.hotel');
                 if (Auth::user()->isHotelAdmin()) {
                     $hotelId = Auth::user()->hotelDetails()->hotelId;
                     $users = $users->where('userTypeId', '!=', UserType::superAdmin())->where('userTypeId', '!=', UserType::customer())->whereHas('hotelUser.hotel', function ($query) use ($hotelId) {
@@ -52,7 +52,25 @@ class UserController extends Controller
                 }
             } elseif ($userTypeId == 3) {
                 $users = $users->where('userTypeId', 3)->with('customer');
-            }
+            } elseif ($userTypeId == 4) {
+                $users = $users->where('userTypeId', UserType::diningAdmin())->with('diningUser.restaurant');
+                if (Auth::user()->isDiningAdmin()) {
+                    $restaurantId = Auth::user()->diningDetails()->restaurantId;
+                    $users = $users->where('userTypeId', UserType::diningAdmin())->whereHas('diningUser.restaurant', function ($query) use ($restaurantId) {
+                        $query->where('id', $restaurantId);
+                    });
+                }
+
+                if ($request->get('restaurantId') != null) {
+                    if ($request->get('restaurantId') == 'All') {
+                        $users = $users;
+                    } elseif ($request->get('restaurantId') > 0) {
+                        $users = $users->whereHas('diningUser', function ($query) use ($request) {
+                            $query->where('restaurantId', $request->get('restaurantId'));
+                        });
+                    }
+                } 
+            } 
 
             $users = $users->get();
 
@@ -148,6 +166,8 @@ class UserController extends Controller
                 $user = $user->with('hotelUser');
             } elseif ($userTypeId == 3) {
                 $user = $user->with('customer');
+            } elseif ($userTypeId == 4) {
+                $user = $user->with('diningUser');
             }
 
             $user = $user->first();

@@ -38,4 +38,11 @@ class UserType extends Model
 
         return $userType->id;
     }
+
+    public static function diningAdmin()
+    {
+        $userType = UserType::where('type', 'Dining Admin')->first();
+
+        return $userType->id;
+    }
 }

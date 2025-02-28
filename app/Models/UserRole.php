@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Dining\Models\Restaurant;
 
 class UserRole extends Model
 {
@@ -30,5 +31,10 @@ class UserRole extends Model
     public function hotel()
     {
         return $this->belongsTo(Hotel::class, 'hotelId', 'id');
+    }
+
+    public function restaurant()
+    {
+        return $this->belongsTo(Restaurant::class, 'hotelId', 'id');
     }
 }
