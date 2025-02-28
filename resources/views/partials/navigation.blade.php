@@ -7,6 +7,13 @@
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
         </a>
+        @elseif (Auth::user()->isDiningAdmin())
+        {{-- <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center"> --}}
+        <a href="#">
+            <span>
+                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+            </span>
+        </a>
         @else
         <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center">
             <span>
@@ -103,6 +110,8 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('dashboard/tours/*') ? 'active mm-active' : '' }}" href="/dashboard/tours">Tour Packages</a></li>
 {{--                    <li class="nav-item"><a class="nav-link" href="#">Restaurants</a></li>--}}
 {{--                    <li class="nav-item"><a class="nav-link" href="#">Transportation</a></li>--}}
+                    @elseif(Auth::user()->isDiningAdmin())
+                    <li class="nav-item"><a class="nav-link" href="#">Restaurant</a></li>
                     @else
                     <li class="nav-item"><a class="nav-link {{ Request::is('dashboard/hotels/*') ? 'active mm-active' : '' }} " href="/dashboard/hotels/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Hotel</a></li>
                     @endif
@@ -131,6 +140,7 @@
                 </ul>
             </div><!-- end Dashboards -->
 
+            @if (!Auth::user()->isDiningAdmin())
             <div id="hotel" class="main-icon-menu-pane {{ Request::is('hotel/*') || Request::is('room/*') || Request::is('myHotel/*') || Request::is('ratePlan/*') || Request::is('hotelUserReview/*') || Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">Hotel Management</h6>
@@ -162,6 +172,7 @@
                     @endif
                 </ul>
             </div><!-- end Hotel -->
+            @endif
 
             <div id="coupons" class="main-icon-menu-pane {{
                             Request::is('coupons/*') ||
