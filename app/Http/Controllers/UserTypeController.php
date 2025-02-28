@@ -91,4 +91,16 @@ class UserTypeController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+    public function getDiningUserType()
+    {
+        try {
+            $diningAdmin = UserType::diningAdmin();
+            $userTypes = UserType::where('id', $diningAdmin)->with('userPermission')->get();
+
+            return response()->json(['userTypes' => $userTypes], 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
 }
