@@ -8,6 +8,7 @@ use App\Http\Controllers\BannerController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\RoomTypeController;
+use App\Models\GeneralSetting;
 use App\Models\Hotel;
 use App\Services\MasayaServices;
 use Illuminate\Http\Request;
@@ -70,6 +71,9 @@ class HomePageController extends Controller
                 'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
             ]);
 
+            // general setting
+            $generalSetting = GeneralSetting::where('category', 'site_settings')->first();
+
             $data = [
                 'countries' => $countryController->getCountries($request),
                 'rooms' => $roomTypeController->fetchTopRooms($request),
@@ -77,6 +81,7 @@ class HomePageController extends Controller
                 'featuredHotels' => $hotelController->getAllFeaturedHotels($request),
                 'listDestinations' => $listDestinations,
                 'destinationCount' => $destinations ?? [],
+                'generalSetting' => $generalSetting?->payload,
             ];
 
             return view('customer.landingPage', $data);
