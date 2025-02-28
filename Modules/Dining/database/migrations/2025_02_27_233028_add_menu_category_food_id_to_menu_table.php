@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('menu', function (Blueprint $table) {
-            $table->unsignedBigInteger('menu_category_food_id')->nullable()->after('created_by');
-        });
+        if (!Schema::hasColumn('menu', 'menu_category_food_id')) {
+            Schema::table('menu', function (Blueprint $table) {
+                $table->unsignedBigInteger('menu_category_food_id')->nullable()->after('created_by');
+            });
+        }
     }
 
     /**
