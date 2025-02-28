@@ -22,10 +22,15 @@ class Franchise extends Model
         'validity_to'
     ];
 
-    // protected static function newFactory(): FranchiseFactory
-    // {
-    //     return FranchiseFactory::new();
-    // }
+    /**
+     * Create a new factory instance for the model.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    protected static function newFactory()
+    {
+        return \Modules\Dining\Database\Factories\FranchiseFactory::new();
+    }
 
     /**
      *  Custom Methods

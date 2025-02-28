@@ -42,31 +42,31 @@
   // Target Date Count with Label & Value
   const dateCounts = computed(() => {
     const counts = {};
-    restaurants.value.forEach((restaurant) => {
-      Object.keys(restaurant.availableTimes).forEach((key) => {
-        if (restaurant.availableTimes[key]) {
-          if ( counts[key] ) {
-            counts[key] += 1;
-          } else {
-            counts[key] = 1;
-          }          
-        }
-      });
-    });
+    // restaurants.value.forEach((restaurant) => {
+    //   Object.keys(restaurant.availableTimes).forEach((key) => {
+    //     if (restaurant.availableTimes[key]) {
+    //       if ( counts[key] ) {
+    //         counts[key] += 1;
+    //       } else {
+    //         counts[key] = 1;
+    //       }          
+    //     }
+    //   });
+    // });
     return counts;
   });
 
   const cuisineCounts = computed(() => {
     const counts = {};
-    restaurants.value.forEach((restaurant) => {
-      restaurant.cuisines.forEach((key) => {
-        if ( counts[key] ) {
-          counts[key] += 1;
-        } else {
-          counts[key] = 1;
-        }    
-      });
-    });
+    // restaurants.value.forEach((restaurant) => {
+    //   restaurant.cuisines.forEach((key) => {
+    //     if ( counts[key] ) {
+    //       counts[key] += 1;
+    //     } else {
+    //       counts[key] = 1;
+    //     }    
+    //   });
+    // });
     return counts;
   });
 

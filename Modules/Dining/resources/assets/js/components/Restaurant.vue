@@ -1,157 +1,124 @@
 <template>
   <div class="container my-4 position-relative" @click="closeHours">
     <div class="row">
-      <!-- Left: Image Gallery -->
+      <!-- Left Side: Restaurant Images & Details -->
       <div class="col-md-8">
-        <div class="main-image mb-3">
-          <img :src="restaurant.featuredImage" class="img-fluid rounded shadow" alt="Featured Dish" />
-        </div>
-        <div class="thumbnail-gallery d-flex gap-2">
-          <img 
-            v-for="(image, index) in restaurant.images" 
-            :key="index" 
-            :src="image" 
-            class="img-thumbnail rounded" 
-            @click="restaurant.featuredImage = image" 
-            alt="Thumbnail" 
-          />
-        </div>
+        <!-- Image Gallery -->
+        <ImageSlider :images="images" />
 
-        <!-- Restaurant Details Section -->
-        <div class="mt-4">
-          <h5 class="fw-bold">About {{ restaurant.name }}</h5>
-          <p class="text-muted">{{ restaurant.description }}</p>
+        <div class="bg-white p-4 mt-3">
+          <!-- About Section -->
+          <h5>About</h5>
+          <p>{{ restaurant.street_address }}, {{ restaurant.city }}, {{ restaurant.country.name }}</p>
 
-          <!-- Menu Section -->
-          <h5 class="fw-bold mt-3">Menu Options</h5>
-          <div>
-            <p v-for="item in restaurant.menu" :key="item.name" class="d-flex justify-content-between">
-              {{ item.name }}
-              <strong>{{ item.price }}</strong>
-            </p>
-          </div>
+          <!-- Google Map -->
+          <iframe
+            :src="`https://www.google.com/maps?q=${restaurant.latitude},${restaurant.longitude}&output=embed`"
+            width="100%" height="300" class="rounded shadow-sm"
+            frameborder="0" allowfullscreen
+          ></iframe>
 
-          <!-- Specialty Section -->
-          <h5 class="fw-bold mt-3">Specialties</h5>
-          <div>
-            <p v-for="specialty in restaurant.specialties" :key="specialty">{{ specialty }}</p>
-          </div>
+          <hr />
 
-          <!-- Recommended Menu Section -->
-          <h5 class="fw-bold mt-3">Recommended Menu</h5>
-          <div>
-            <p class="text-muted small">Promotion cannot be combined with other in-house offers</p>
-            <p v-for="item in restaurant.recommendedMenu" :key="item">
-              {{ item }}
-            </p>
-          </div>
+          <!-- Description -->
+          <h5>Description</h5>
+          <p>{{ restaurant.description }}</p>
 
-          <!-- Services Offered Section -->
-          <h5 class="fw-bold mt-3">Services Offered</h5>
+          <hr />
+
+          <!-- Facilities -->
+          <h5>Facilities</h5>
+          <p>✅ Child Friendly</p>
+          <p>✅ Accepts Credit Cards</p>
+          <p>✅ WiFi</p>
+          <p>✅ Private Dining Area</p>
+
+          <hr />
+
+          <!-- Cuisines -->
+          <h5>Cuisines</h5>
           <div class="d-flex flex-wrap gap-2">
-            <span v-for="service in restaurant.services" :key="service" class="badge bg-secondary">
-              {{ service }}
-            </span>
+            <p>{{ restaurant.cuisines?.join(', ') || 'No cuisines available' }}</p>
           </div>
 
-          <!-- Dining Experience Section -->
-          <h5 class="fw-bold mt-3">Dining Experience</h5>
-          <p>{{ restaurant.diningExperience }}</p>
+          <hr />
+
+          <!-- Cuisines -->
+          <h5>Atmosphere</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <p>Casual Dining, Family Friendly</p>
+          </div>
+
+          <hr />
+
+          <!-- Cuisines -->
+          <h5>Spoken Language</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <p>English</p>
+          </div>
+
+          <hr />
+
+          <!-- Cuisines -->
+          <h5>Payment Options</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <p>Mastercard, Visa</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 mt-3">
+          <!-- Recommended Menu -->
+          <h5>Recommended Menu</h5>
+          <div class="text-muted small">Promotion cannot be combined with other in-house offers</div>
+          <div v-for="item in restaurant.menu" :key="item.id" class="d-flex justify-content-between">
+            <span>{{ item.name }}</span>
+            <strong>₱{{ item.price }}</strong>
+          </div>
         </div>
       </div>
 
-      <!-- Right: Restaurant Info -->
+      <!-- Right Side: Restaurant Info & Booking -->
       <div class="col-md-4">
         <div class="card shadow-sm p-3">
-          <img :src="restaurant.featuredImage" class="card-img-top rounded" alt="Restaurant Image" />
+          <img :src="restaurant.image" class="card-img-top rounded" alt="Restaurant Image" />
+
           <div class="card-body">
-            <!-- Restaurant Name -->
             <h4 class="fw-bold">{{ restaurant.name }}</h4>
-            <p class="text-muted">{{ restaurant.address }}</p>
+            <p class="text-muted">{{ restaurant.street_address }}, {{ restaurant.city }}, {{ restaurant.country.name }}</p>
 
             <!-- Cuisine Type and Price Range -->
             <p>
-              <span class="badge bg-warning text-dark">{{ restaurant.location }}</span> · 
-              <span class="badge bg-light text-dark">{{ restaurant.cuisine }}</span> · 
+              <span class="text-muted small">{{ restaurant.city }}</span> · 
+              <span class="text-muted small">{{ restaurant.cuisines[0] }}</span> · 
               <span v-for="i in restaurant.priceCategory" :key="i" class="text-warning">$</span>
               <span v-for="i in 5 - restaurant.priceCategory" :key="'gray' + i" class="text-secondary">$</span>
             </p>
 
-            <!-- Opening Hours Dropdown -->
+            <!-- Operating Hours Dropdown -->
             <div class="mb-3 position-relative">
               <button class="btn btn-outline-secondary dropdown-toggle" type="button" @click.stop="toggleHours">
-                Opening Hours
+                Operating Hours
               </button>
 
-              <!-- Floating Opening Hours Tooltip -->
-              <div v-if="showHours" class="opening-hours-tooltip shadow-lg p-3 bg-white rounded">
-                <h6 class="text-center mb-2">Opening Hours</h6>
+              <!-- Floating Operating Hours Tooltip -->
+              <div v-if="showHours" class="operating-hours-tooltip shadow-lg p-3 bg-white rounded">
+                <h6 class="text-center mb-2">Operating Hours</h6>
                 <ul class="list-unstyled mb-0">
-                  <li v-for="(hours, day) in restaurant.openingHours" :key="day">
-                    <strong>{{ day }}:</strong> {{ hours }}
+                  <li v-for="schedule in restaurant.schedules" :key="day" class="d-flex justify-content-between">
+                    <strong>{{ schedule.days }}:</strong> {{ schedule.opening_times }} - {{ schedule.closing_times }}
                   </li>
                 </ul>
               </div>
             </div>
 
-            <!-- Discount Time Slots -->
-            <div class="d-flex flex-wrap gap-2">
-              <div
-                v-for="discount in restaurant.discounts"
-                :key="discount.time"
-                class="discount-badge bg-danger text-white p-2 text-center rounded"
-              >
-                <small>{{ discount.time }}</small><br />
-                <strong>{{ discount.percentage }}%</strong>
-              </div>
+            <!-- Discount -->
+            <div class="text-center my-3">
+              <p class="fw-bold">50% OFF</p>
+              <h2 class="fw-bold">₱2500</h2>
             </div>
 
-            <hr />
-
-            <!-- Reviews & Ratings -->
-            <h5 class="fw-bold">Reviews & Ratings</h5>
-            <Rating v-model="restaurant.rating" readonly :cancel="false" />
-            <div class="mt-3">
-              <p v-for="review in restaurant.reviews" :key="review.user" class="d-flex flex-column mt-2">
-                <span class="text-muted small">02/20/2025</span>
-                <span><strong>{{ review.user }}</strong>: {{ review.comment }}</span>
-                <Rating v-model="review.rating" readonly :cancel="false" />
-              </p>
-            </div>
-
-            <Button label="Book a Reservation" icon="pi pi-calendar" class="w-100 mt-3" @click="redirectToReservation" />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Nearby Restaurants Section Moved Below -->
-    <div class="mt-4">
-      <h5 class="fw-bold">Here & Now: Nearby Restaurants</h5>
-      <div class="row">
-        <div v-for="nearby in nearbyRestaurants" :key="nearby.name" class="col-md-4">
-          <div class="card shadow-sm p-3 rounded">
-            <img :src="nearby.image" class="card-img-top rounded" alt="Nearby Restaurant" />
-            <div class="card-body">
-              <h6 class="fw-bold">{{ nearby.name }}</h6>
-              <p class="text-muted small">
-                ⭐ {{ nearby.rating }} · {{ nearby.reservations }} reservations
-                <span v-for="i in nearby.priceCategory" :key="i" class="text-warning">$</span>
-                <span v-for="i in 5 - nearby.priceCategory" :key="'gray' + i" class="text-secondary">$</span>
-              </p>
-
-              <!-- Discount Time Slots -->
-              <div class="d-flex flex-wrap gap-2">
-                <div
-                  v-for="discount in nearby.discounts"
-                  :key="discount.time"
-                  class="discount-badge bg-danger text-white p-2 text-center rounded"
-                >
-                  <small>{{ discount.time }}</small><br />
-                  <strong>{{ discount.percentage }}</strong>
-                </div>
-              </div>
-            </div>
+            <!-- Booking Button -->
+            <Button label="Buy Voucher" icon="pi pi-calendar" class="w-100 mt-3" @click="redirectToVouchers" />
           </div>
         </div>
       </div>
@@ -160,106 +127,48 @@
 </template>
 
 <script setup>
-  import { ref, onMounted } from "vue";
+  import { ref, computed, onMounted } from "vue";
+  import ImageSlider from './ui/ImageSlider.vue';
+  import moment from "moment";
   import Rating from "primevue/rating";
-  const showHours = ref(false);
-  const userLocation = ref({ lat: null, lng: null });
 
-  const restaurant = ref({
-    id: 1,
-    name: "Crossroads Buffet @ Singapore Marriott Tang Plaza Hotel",
-    address: "320 Orchard Road, Singapore",
-    location: "Orchard",
-    cuisine: "Buffet",
-    priceCategory: 4,
-    featuredImage: "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/hs8SPTsNAMaMscn5NsaNR5q78QBYBbrtCgL6FsIi.jpg",
-    images: [
-      "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/x7ouh4PpuoscJHqyeuYmhOanvXw6V9UfaPKrcHyn.jpg",
-      "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/rFC18tz0Q1hacCppSUUXQXlrPGAMrrbyYSJWXEHA.jpg",
-      "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/p1na7UmIow8zvVsvHprBOBGPa2h95iXSaYshtmhS.jpg",
-      "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/sRRJ6AmvFguffdMw00tAAWQRXMKpOiqGu3z47q24.jpg",
-      "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/HujY6TktwNqXKtMLTixt9hQbX0D2OuL7qwaBA5jf.jpg",
-    ],
-    description: "Crossroads Buffet offers an exquisite dining experience with an international selection of dishes.",
-    specialties: ["Seafood", "Steak", "Vegetarian Options", "Desserts"],
-    services: ["Dine-In", "Takeaway", "Delivery", "Outdoor Seating"],
-    diningExperience: "Enjoy a cozy and elegant atmosphere with a selection of premium wines and live music.",  
-    openingHours: {
-      Monday: "11:00 AM - 10:00 PM",
-      Tuesday: "11:00 AM - 10:00 PM",
-      Wednesday: "11:00 AM - 10:00 PM",
-      Thursday: "11:00 AM - 10:00 PM",
-      Friday: "11:00 AM - 11:00 PM",
-      Saturday: "10:00 AM - 11:00 PM",
-      Sunday: "10:00 AM - 10:00 PM",
-    },
-    discounts: [
-      { time: "12:00", percentage: "-20" },
-      { time: "12:30", percentage: "-20" },
-      { time: "13:00", percentage: "-25" },
-    ],
-    menu: [
-      { name: "Grilled Salmon", price: "₱550" },
-      { name: "Beef Steak", price: "₱850" },
-    ],
-    rating: 4.5,
-    reviews: [
-      { user: "John Doe", comment: "Great food!", rating: 5 },
-      { user: "Jane Smith", comment: "Loved the steak!", rating: 4 },
-    ],
-    recommendedMenu: [
-      "Lunch Buffet (Eve & PH, 12pm to 2:30pm)",
-      "Lunch Buffet (Mon - Fri, 12pm to 2:30pm)",
-      "Lunch Buffet (Sat, 12pm to 2:30pm)",
-      "Sunday Brunch (12pm to 2:30pm)"
-    ],
+  const props = defineProps({
+    restaurant: Object,
   });
 
-  const nearbyRestaurants = ref([
-    {
-      name: "Dolor Sit Eatery",
-      image: "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/HujY6TktwNqXKtMLTixt9hQbX0D2OuL7qwaBA5jf.jpg",
-      rating: 4.1,
-      reservations: "8.2k",
-      priceCategory: 3,
-      discounts: [
-        { time: "18:00", percentage: "-20%" },
-        { time: "19:00", percentage: "-30%" },
-        { time: "20:00", percentage: "-30%" }
-      ]
-    },
-    {
-      name: "Lorem Ipsum Diner",
-      image: "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/HujY6TktwNqXKtMLTixt9hQbX0D2OuL7qwaBA5jf.jpg",
-      rating: 4.3,
-      reservations: "6.5k",
-      priceCategory: 4,
-      discounts: [
-        { time: "17:30", percentage: "-15%" },
-        { time: "18:30", percentage: "-25%" },
-        { time: "20:00", percentage: "-35%" }
-      ]
-    },
-    {
-      name: "Consectetur Grill",
-      image: "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/HujY6TktwNqXKtMLTixt9hQbX0D2OuL7qwaBA5jf.jpg",
-      rating: 4.5,
-      reservations: "10.3k",
-      priceCategory: 5,
-      discounts: [
-        { time: "16:00", percentage: "-10%" },
-        { time: "18:00", percentage: "-20%" },
-        { time: "19:30", percentage: "-40%" }
-      ]
-    }
+  const restaurant = computed(() => {
+    if (!props.restaurant) return {};
+
+    return {
+      ...props.restaurant,
+      schedules: props.restaurant.schedules?.map(schedule => ({
+        ...schedule,
+        opening_times: moment(schedule.opening_times, "HH:mm:ss").format("hh:mm A"),
+        closing_times: moment(schedule.closing_times, "HH:mm:ss").format("hh:mm A"),
+      })) || [],
+      cuisines: [...new Set(props.restaurant.menu.flatMap(item => item.categories))],
+       // Temporary fix for the missing colums
+      reviews: [],
+      rating: 0,
+      priceCategory: Math.floor(Math.random() * 5) + 1,
+    };
+  });
+
+  const showHours = ref(false);
+  const userLocation = ref({ lat: null, lng: null });
+  const images = ref([
+    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/x7ouh4PpuoscJHqyeuYmhOanvXw6V9UfaPKrcHyn.jpg",
+    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/rFC18tz0Q1hacCppSUUXQXlrPGAMrrbyYSJWXEHA.jpg",
+    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/p1na7UmIow8zvVsvHprBOBGPa2h95iXSaYshtmhS.jpg",
+    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/sRRJ6AmvFguffdMw00tAAWQRXMKpOiqGu3z47q24.jpg",
+    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/HujY6TktwNqXKtMLTixt9hQbX0D2OuL7qwaBA5jf.jpg",
   ]);
 
   const toggleHours = () => (showHours.value = !showHours.value);
   const closeHours = () => (showHours.value = false);
 
-  const redirectToReservation = () => {
-    const currentPath = window.location.pathname;
-    window.location.href = `${currentPath}/reservation`
+  const redirectToVouchers = () => {
+    window.location.href = `${window.location.pathname}/vouchers`
   }
 
   const getLocation = () => {
@@ -273,8 +182,12 @@
 </script>
 
 <style scoped>
-  /* Tooltip-like floating opening hours */
-  .opening-hours-tooltip {
+  .dropdown-toggle {
+    background-color: #ffdf82 !important;
+  }
+
+  /* Tooltip-like floating operating hours */
+  .operating-hours-tooltip {
     position: absolute;
     top: 110%;
     width: 300px;
@@ -283,23 +196,18 @@
   }
 
   /* Fade animation for the tooltip */
-  .opening-hours-tooltip-enter-active,
-  .opening-hours-tooltip-leave-active {
+  .operating-hours-tooltip-enter-active,
+  .operating-hours-tooltip-leave-active {
     transition: opacity 0.3s ease-in-out;
   }
-  .opening-hours-tooltip-enter,
-  .opening-hours-tooltip-leave-to {
+  
+  .operating-hours-tooltip-enter,
+  .operating-hours-tooltip-leave-to {
     opacity: 0;
   }
 
-  .img-thumbnail {
-    width: 60px;
-    height: 60px;
-    object-fit: cover;
-    cursor: pointer;
-  }
-  
-  .discount-badge {
-    min-width: 55px;
+  .badge {
+    font-size: 14px;
+    padding: 6px 10px;
   }
 </style>

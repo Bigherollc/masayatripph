@@ -15,7 +15,7 @@ class RestaurantSeeder extends Seeder
     public function run(): void
     {
         Restaurant::factory()
-            ->count(10)
+            ->count(100)
             ->create()
             ->each(function ($restaurant) {
                 Menu::factory()->count(rand(3, 10))->create(['restaurant_id' => $restaurant->id]);
