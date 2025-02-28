@@ -427,7 +427,7 @@
 
 @section('content')
     <div id="dining-app">
-        <restaurant></restaurant>
+        <restaurant :restaurant="{{ json_encode($restaurant) }}"></restaurant>
     </div>
 @endsection
 

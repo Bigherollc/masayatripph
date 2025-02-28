@@ -14,7 +14,7 @@ class SeedFakeFranchisesSeeder extends Seeder
     public function run(): void
     {
         Franchise::factory()
-            ->count(50)
+            ->count(5)
             ->create();
     }
 }

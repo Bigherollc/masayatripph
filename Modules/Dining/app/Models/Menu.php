@@ -56,8 +56,8 @@ class Menu extends Model
         return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
-    public function menuCategoryFood()
+    public function categories()
     {
-        return $this->belongsTo(MenuCategoryFood::class);
+        return $this->belongsToMany(CategoryFood::class, 'menu_category_food', 'menu_id', 'category_food_id');
     }
 }

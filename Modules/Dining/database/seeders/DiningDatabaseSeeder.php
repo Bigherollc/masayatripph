@@ -16,16 +16,9 @@ class DiningDatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            SeedFakeFranchisesSeeder::class,
+            SeedFakeCategoryFoodSeeder::class,
             RestaurantSeeder::class,
-            // SeedFakeCategoryFoodSeeder::class,
-            // SeedFakeFranchisesSeeder::class,
-        ]);
-
-        DB::table('franchise')->insert([
-            'name' => fake()->name(),
-            'is_active' => fake()->boolean(),
-            'created_at' => fake()->dateTime(),
-            'updated_at' => null,
         ]);
     }
 }
