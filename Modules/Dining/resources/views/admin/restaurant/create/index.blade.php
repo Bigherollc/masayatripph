@@ -172,7 +172,6 @@
                                 <li class="breadcrumb-item"><a href="javascript:void(0);">Restaurant Management</a></li>
                             </ol>
                         </div>
-                        <h4 class="page-title current-tab">Create Hotel</h4>
                     </div>
                 </div>
             </div>

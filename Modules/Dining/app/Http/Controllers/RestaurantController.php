@@ -99,14 +99,17 @@ class RestaurantController extends Controller
         $restaurant = Restaurant::find($id);
         $franchises = Franchise::get();
         $countries = Country::get();
-        $schedule = $restaurant->schedules;
+        $schedules = $restaurant->schedules;
+
+        $restaurant_images = $restaurant->images;
 
         return view('dining::admin.restaurant.edit.index', [
             'pageType' => 'withHeader',
             'restaurant' => $restaurant,
             'franchises' => $franchises,
             'countries' => $countries,
-            'schedule' => $schedule
+            'schedules' => $schedules,
+            'restaurant_images' => $restaurant_images
         ]);
     }
 
@@ -116,19 +119,35 @@ class RestaurantController extends Controller
     public function update(Request $request, $id)
     {
         $data = $request->all();
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('images', 'public');
-        }
-        if ($request->hasFile('contract_file')) {
-            $data['contract_file'] = $request->file('contract_file')->store('contracts', 'public');
-        }
-
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->update($data);
-
+    
+        // Handle image uploads
+        if ($request->hasFile('images')) {
+            // Delete existing images
+            $restaurant->images()->delete();
+    
+            // Store new images
+            foreach ($request->file('images') as $file) {
+                $restaurantName = str_replace(' ', '_', $data['name']);
+                $restaurantName = strtolower($restaurantName);
+                $timestamp = now()->format('Y-m-d-H-i-s');
+                $uniqueIdentifier = uniqid();
+                $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
+                $path = $file->storeAs('restaurants', $filename, 'public');
+    
+                // Store the image in the database
+                RestaurantImage::create([
+                    'restaurant_id' => $restaurant->id,
+                    'path' => $path,
+                    'file_name' => $filename,
+                ]);
+            }
+        }
+    
         // Delete existing schedules
         $restaurant->schedules()->delete();
-
+    
         // Insert new schedules
         if (isset($data['days'])) {
             foreach ($data['days'] as $day) {
@@ -140,7 +159,7 @@ class RestaurantController extends Controller
                 ]);
             }
         }
-
+    
         return redirect()->route('restaurant.index');
     }
 

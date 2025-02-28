@@ -19,4 +19,9 @@ class RestaurantImage extends Model
     // {
     //     // return RestaurantImageFactory::new();
     // }
+
+    public function restaurant()
+    {
+        return $this->belongsTo(Restaurant::class);
+    }
 }
