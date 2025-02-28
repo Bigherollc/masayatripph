@@ -7,6 +7,7 @@ use App\Models\Country;
 use Illuminate\Http\Request;
 use Modules\Dining\Models\Franchise;
 use Modules\Dining\Models\Restaurant;
+use Modules\Dining\Models\RestaurantImage;
 use Modules\Dining\Models\RestaurantSchedule;
 
 class RestaurantController extends Controller
@@ -46,14 +47,26 @@ class RestaurantController extends Controller
     public function store(Request $request)
     {
         $data = $request->all();
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('images', 'public');
-        }
-        if ($request->hasFile('contract_file')) {
-            $data['contract_file'] = $request->file('contract_file')->store('contracts', 'public');
-        }
-
         $restaurant = Restaurant::create($data);
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $file) {
+                // Store the image in the storage
+                $restaurantName = str_replace(' ', '_', $data['name']);
+                $restaurantName = strtolower($restaurantName);
+                $timestamp = now()->format('Y-m-d-H-i-s');
+                $uniqueIdentifier = uniqid();
+                $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
+                $path = $file->storeAs('restaurants', $filename, 'public');
+
+                // Store the image in the database
+                RestaurantImage::create([
+                    'restaurant_id' => $restaurant->id,
+                    'path' => $path,
+                    'file_name' => $filename,
+                ]);
+            }
+        }
 
         // Insert schedules
         if (isset($data['days'])) {
