@@ -1,0 +1,70 @@
+<?php
+
+namespace Modules\GeneralSetting\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\GeneralSetting;
+use Illuminate\Http\Request;
+
+class GeneralSettingController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $generalSetting = GeneralSetting::first();
+        return view('generalsetting::index', [
+            'pageType' => 'withHeader',
+            'generalSetting' => $generalSetting,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'site_name' => 'nullable|string|max:255',
+            'tagline' => 'nullable|string|max:255',
+            'meta_tags' => 'nullable|string',
+            'meta_description' => 'nullable|string',
+            'favicon' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'header_dark_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'header_light_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'footer_dark_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'footer_light_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        ]);
+
+        $baseImgPath = 'general-setting/';
+
+        $siteSetting = GeneralSetting::firstOrNew(['category' => 'site_settings']);
+
+        $payload = $siteSetting->payload ?? [];
+
+        if ($request->hasFile('favicon')) {
+            $payload['favicon'] = $request->file('favicon')->store($baseImgPath . 'favicon', 'public');
+        }
+        if ($request->hasFile('header_dark_logo')) {
+            $payload['header_dark_logo'] = $request->file('header_dark_logo')->store($baseImgPath . 'header_dark_logo', 'public');
+        }
+        if ($request->hasFile('header_light_logo')) {
+            $payload['header_light_logo'] = $request->file('header_light_logo')->store($baseImgPath . 'header_light_logo', 'public');
+        }
+        if ($request->hasFile('footer_dark_logo')) {
+            $payload['footer_dark_logo'] = $request->file('footer_dark_logo')->store($baseImgPath . 'footer_dark_logo', 'public');
+        }
+        if ($request->hasFile('footer_light_logo')) {
+            $payload['footer_light_logo'] = $request->file('footer_light_logo')->store($baseImgPath . 'footer_light_logo', 'public');
+        }
+
+        $payload['site_name'] = $request->site_name;
+        $payload['tagline'] = $request->tagline;
+        $payload['meta_tags'] = $request->meta_tags;
+        $payload['meta_description'] = $request->meta_description;
+
+        $siteSetting->payload = $payload;
+
+        $siteSetting->save();
+
+        return redirect()->route('general-setting.index')->with('success', 'Settings updated successfully.');
+    }
+}
