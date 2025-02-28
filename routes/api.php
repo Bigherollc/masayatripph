@@ -13,6 +13,8 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPages\DestinationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiningController;
+use App\Http\Controllers\DiningAdminController;
+use App\Http\Controllers\DiningUserController;
 use App\Http\Controllers\EpicPointController;
 use App\Http\Controllers\FacilityCategoryController;
 use App\Http\Controllers\FacilityController;
@@ -293,6 +295,13 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
             Route::post('/update', [HotelAdminController::class, 'updateHotelAdmin']);
         });
 
+        Route::prefix('diningadmin')->group(function () {
+            Route::get('/all', [DiningAdminController::class, 'fetchAllDiningAdmin']);
+            Route::get('/restaurant/{id}', [DiningAdminController::class, 'fetchDiningAdminByResto']);
+            Route::post('/store', [DiningAdminController::class, 'storeDiningAdmin']);
+            Route::post('/update', [DiningAdminController::class, 'updateDiningAdmin']);
+        });
+
         Route::prefix('hotelattendee')->group(function () {
             Route::get('/all', [HotelAttendeeController::class, 'fetchAllHotelAttendee']);
             Route::get('/hotel/{id}', [HotelAttendeeController::class, 'fetchHotelAttendeeByHotel']);
@@ -324,6 +333,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::put('/update', [UserTypeController::class, 'updateUserType']);
         Route::delete('/delete/{id}', [UserTypeController::class, 'deleteUserType']);
         Route::get('/hotel', [UserTypeController::class, 'getHotelUserType']);
+        Route::get('/dining', [UserTypeController::class, 'getDiningUserType']);
     });
 
     /*
@@ -962,9 +972,20 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::get('/', [DiningController::class, 'index']);
         Route::get('/merchants', [MerchantController::class, 'dining']);
         Route::post('/store', [DiningController::class, 'store']);
+        Route::get('/restaurants', [DiningController::class, 'fetchRestaurants']);
         Route::get('/{id}', [DiningController::class, 'show']);
         Route::put('/update/{id}', [DiningController::class, 'update']);
         Route::delete('/delete/{id}', [DiningController::class, 'delete']);
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dining User Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('diningUser')->group(function () {
+        Route::post('/store', [DiningUserController::class, 'storeDiningUser']);
+        Route::put('/update/{id}', [DiningUserController::class, 'updateHotelUser']);
     });
 
     /*
