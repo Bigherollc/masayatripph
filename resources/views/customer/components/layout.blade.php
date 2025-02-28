@@ -1,5 +1,3 @@
-@inject('generalSetting', 'App\Models\GeneralSetting')
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="zxx">
 
@@ -8,27 +6,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    {{-- OG Tags --}}
-    <meta property="og:title" content="{{ $generalSetting->first()->payload['tagline'] ?? 'Masaya Trip' }}">
-    <meta property="og:description"
-        content="{{ $generalSetting->first()->payload['meta_description'] ??
-            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
-    {{-- <meta property="og:image" content="https://example.com/job-image.jpg">
-    <meta property="og:url" content="https://example.com"> --}}
-
-    {{-- <title>@yield('title', 'Masaya Trip')</title> --}}
-    <title>{{ $generalSetting->first()->payload['site_name'] ?? 'Masaya Trip' }}</title>
-    {{-- <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')"> --}}
-    <meta name="description"
-        content="{{ $generalSetting->first()->payload['meta_description'] ??
-            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
-    <meta name="keywords" content="{{ $generalSetting->first()->payload['meta_tags'] }}">
+    <title>@yield('title', 'Masaya Trip')</title>
+    <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')">
     @livewireStyles
 
 
     <!-- Favicon -->
-    {{-- <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}"> --}}
-    <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . $generalSetting->first()->payload['favicon']) }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     <!-- Bootstrap core CSS -->
     <link href="{{ asset('customer/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
     <!--Custom CSS-->
@@ -48,86 +32,87 @@
 </head>
 
 <body>
-    <x-loading />
-    <!-- Preloader -->
-    <div id="preloader">
-        <div id="status"></div>
-    </div>
-    <x-development />
+<x-loading />
+<!-- Preloader -->
+<div id="preloader">
+    <div id="status"></div>
+</div>
+<x-development />
 
-    <!-- Preloader Ends -->
-    @if (!Auth::user())
-        @include('customer.login')
-    @endif
-    @include('customer.language')
-    @include('customer.currency')
-    @include('customer.forgotPassword')
-    @include('customer.components.navigation')
-    @yield('content')
+<!-- Preloader Ends -->
+@if (!Auth::user())
+    @include('customer.login')
+@endif
+@include('customer.language')
+@include('customer.currency')
+@include('customer.forgotPassword')
+@include('customer.components.navigation')
+@yield('content')
 
-    @include('customer.components.footer')
+@include('customer.components.footer')
 
-    @livewireScripts
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
+@livewireScripts
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
 
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-        gtag('js', new Date());
+    function gtag() {
+        dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
 
-        gtag('config', 'G-EM1YPLKZ85');
-    </script>
+    gtag('config', 'G-EM1YPLKZ85');
+</script>
 
-    {{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
-    <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
-    <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
-    <script src="{{ asset('customer/js/particles.js') }}"></script>
-    <script src="{{ asset('customer/js/particlerun.js') }}"></script>
-    @yield('jsPlugin')
-    <script src="{{ asset('customer/js/main.js') }}"></script>
-    <script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
-    <script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+{{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
+<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
+<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+<script src="{{ asset('customer/js/particles.js') }}"></script>
+<script src="{{ asset('customer/js/particlerun.js') }}"></script>
+@yield('jsPlugin')
+<script src="{{ asset('customer/js/main.js') }}"></script>
+<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
+<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
 
-    <script>
-        $('#forgotPassword').on('click', function() {
-            $('#loginModal').modal("hide")
-            $('#forgotPasswordModal').modal("show")
-        })
-        $(document).ready(function() {
-            var response = <?php echo json_encode(session('response')); ?>;
-            if (response !== null) {
-                if (response.message == 'Error') {
-                    $('#loginModal').modal("show")
-                } else if (response.message == 'Registration Error') {
-                    $('#registerModal').modal("show")
-                }
+<script>
+    $('#forgotPassword').on('click', function() {
+        $('#loginModal').modal("hide")
+        $('#forgotPasswordModal').modal("show")
+    })
+    $(document).ready(function() {
+        var response = <?php echo json_encode(session('response')); ?>;
+        if (response !== null) {
+            if (response.message == 'Error') {
+                $('#loginModal').modal("show")
+            } else if (response.message == 'Registration Error') {
+                $('#registerModal').modal("show")
             }
-        })
+        }
+    })
 
-        // Mobile View: Script for showing the navigation
-        $(document).ready(function() {
-            $(".masaya_menu").click(function() {
-                $("#masaya_list").toggleClass('masaya_show');
-            });
-
-            $(".masaya_menu").click(function() {
-                $(".icon-arrow-down").toggleClass('icon_rotate');
-            });
-
-            $("#toggle_nav").click(function() {
-                $("#mobile_nav").toggleClass('active');
-            });
-
-            $(".close_button").click(function() {
-                $("#mobile_nav").toggleClass('active');
-            });
-
+    // Mobile View: Script for showing the navigation
+    $(document).ready(function() {
+        $(".masaya_menu").click(function() {
+            $("#masaya_list").toggleClass('masaya_show');
         });
-    </script>
-    @yield('customPageJS')
+
+        $(".masaya_menu").click(function() {
+            $(".icon-arrow-down").toggleClass('icon_rotate');
+        });
+
+        $("#toggle_nav").click(function() {
+            $("#mobile_nav").toggleClass('active');
+        });
+
+        $(".close_button").click(function() {
+            $("#mobile_nav").toggleClass('active');
+        });
+
+    });
+
+</script>
+@yield('customPageJS')
 
 </body>
 
