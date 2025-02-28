@@ -43,7 +43,7 @@
                     <div class="card-body">
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="name" class="form-label required">Name</label>
+                                <label for="name" class="form-label required">Restaurant Name</label>
                                 <input type="text" name="name" class="form-control required-field" id="name" value="{{ old('name') }}" required>
                                 @error('name')
                                     <small style="color:red">{{ $message }}</small>
@@ -52,16 +52,7 @@
                         </div>
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="email" class="form-label">Company Email</label>
-                                <input type="text" name="email" class="form-control required-field" id="email" value="{{ old('email') }}">
-                                @error('email')
-                                    <small style="color:red">{{ $message }}</small>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-12">
-                                <label for="description" class="form-label required">Description</label>
+                                <label for="description" class="form-label required">About</label>
                                 <textarea name="description" class="form-control required-field" id="description" rows="3" required>{{ old('description') }}</textarea>
                                 @error('contact.*.description')
                                     <small style="color:red">{{ $message }}</small>
