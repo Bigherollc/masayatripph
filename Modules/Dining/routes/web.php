@@ -7,6 +7,7 @@ use Modules\Dining\Http\Controllers\DiningController;
 use Modules\Dining\Http\Controllers\FranchiseController;
 use Modules\Dining\Http\Controllers\RestaurantController;
 use Modules\Dining\Http\Controllers\MenuController;
+use Modules\Dining\Http\Controllers\VoucherController;
 
 /*
 |--------------------------------------------------------------------------
