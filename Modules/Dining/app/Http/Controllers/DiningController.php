@@ -66,6 +66,15 @@ class DiningController extends Controller
     }
 
     /**
+     * Show the specified resource.
+     */
+    public function partner()
+    {
+
+        return view('dining::partner');
+    }
+
+    /**
      * Show the form for editing the specified resource.
      */
     public function edit($id)

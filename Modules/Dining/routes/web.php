@@ -86,6 +86,7 @@ Route::prefix('dining')->group(function () {
 
 Route::group(['prefix' => 'dining'], function () {
     Route::get('/', [DiningController::class, 'index']);
+    Route::get('/partner', [DiningController::class, 'partner']);
     Route::get('/{id}', [DiningController::class, 'show']);
     Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 });

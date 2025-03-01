@@ -166,8 +166,8 @@
   <style scoped>
   .scanner-container {
     display: inline-block;
-    border: 2px solid #007bff;
-    border-radius: 8px;
+    border: 5px dashed #007bff;
+    border-radius: 20px;
     padding: 10px;
     width: 300px;
     height: 300px;
