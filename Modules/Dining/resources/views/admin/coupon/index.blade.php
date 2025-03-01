@@ -14,7 +14,7 @@
                         <div class="float-right">
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item"><a href="javascript:void(0);">Dining Management</a></li>
-                                <li class="breadcrumb-item active">Coupon</li>
+                                <li class="breadcrumb-item active">Voucher</li>
                             </ol>
                         </div>
                         <h4 class="page-title">Voucher</h4>
