@@ -24,7 +24,7 @@
                 <label for="voucherCode" class="form-label">Voucher Code</label>
                 <div class="d-flex">
                   <InputText type="text" class="form-control me-2" id="voucherCode" v-model="voucherCode" placeholder="Enter voucher code" />
-                  <Button class="btn btn-success" @click="claimVoucher">Claim</Button>
+                  <Button class="btn" @click="claimVoucher">Claim</Button>
                 </div>
               </div>
   
@@ -40,6 +40,7 @@
                   </span>
                 </button>
                 <div v-if="qrError" class="text-danger mt-2">{{ qrError }}</div>
+                <div v-if="qrSuccess" class="text-success mt-2">{{ qrSuccess }}</div>
               </div>
   
               <!-- QR Code Scanner -->
@@ -102,15 +103,23 @@
   
   const voucherCode = ref("");
   const qrError = ref("");
+  const qrSuccess = ref("");
   const showScanner = ref(false);
   const claimedVouchers = ref([
     { code: "ABC123", amount: "₱100", discount: 10, date: new Date().toLocaleString() },
-    { code: "XYZ789", amount: "₱200", discount: 20, date: new Date().toLocaleString() },
+    { code: "XYZ789", amount: "₱2000", discount: 20, date: new Date().toLocaleString() },
   ]);
+  
+  const validVouchers = [
+    { code: "ABC123", amount: "₱100", discount: 10 },
+    { code: "XYZ789", amount: "₱2000", discount: 20 },
+    { code: "LMN456", amount: "₱1500", discount: 15 },
+  ];
   
   const toggleScanner = () => {
     showScanner.value = !showScanner.value;
     qrError.value = ""; // Clear the error message when toggling the scanner
+    qrSuccess.value = ""; // Clear the success message when toggling the scanner
     if (showScanner.value) {
       setTimeout(() => {
         if (showScanner.value) {
@@ -123,7 +132,7 @@
   
   const onDecode = (decodedString) => {
     voucherCode.value = decodedString;
-    claimedVouchers.value.push({ code: decodedString, amount: "₱150", discount: 15, date: new Date().toLocaleString() });
+    qrSuccess.value = "QR scan successful";
     showScanner.value = false;
     qrError.value = "";
   };
@@ -139,17 +148,28 @@
   };
   
   const claimVoucher = () => {
-    if (voucherCode.value) {
-      claimedVouchers.value.push({ code: voucherCode.value, amount: "₱150", discount: 15, date: new Date().toLocaleString() });
-      voucherCode.value = "";
+    const voucher = validVouchers.find(v => v.code === voucherCode.value);
+    if (!voucher) {
+      qrError.value = "Voucher is invalid.";
+      qrSuccess.value = "";
+      return;
     }
+    if (claimedVouchers.value.some(v => v.code === voucherCode.value)) {
+      qrError.value = "Voucher has already been claimed.";
+      qrSuccess.value = "";
+      return;
+    }
+    claimedVouchers.value.push({ ...voucher, date: new Date().toLocaleString() });
+    qrSuccess.value = "Voucher successfully claimed.";
+    qrError.value = "";
+    voucherCode.value = "";
   };
   
   const totalVouchers = computed(() => claimedVouchers.value.length);
   const totalAmount = computed(() => {
     return claimedVouchers.value.reduce((total, voucher) => {
-      return total + parseInt(voucher.amount.replace("₱", ""));
-    }, 0);
+     return total + parseFloat(voucher.amount.replace("₱", "").replace(/,/g, ""));
+    }, 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
   });
   
   const formatDate = (dateString) => {
@@ -162,6 +182,7 @@
     return new Date(dateString).toLocaleTimeString(undefined, options);
   };
   </script>
+  
   
   <style scoped>
   .scanner-container {
