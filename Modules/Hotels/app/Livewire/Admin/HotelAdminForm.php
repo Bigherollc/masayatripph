@@ -25,6 +25,7 @@ class HotelAdminForm extends Component
 {
     use WithFileUploads;
 
+    public $id = '';
     public $propertyTypeId = '';
     public $hotelName;
     public $contactNumber;
@@ -92,6 +93,44 @@ class HotelAdminForm extends Component
         $this->userTypes = UserType::all();
         $this->categories = FacilityCategory::all();
         $this->facilities = Facility::with('category')->get();
+
+        if ($hotel) {
+            $this->id = $hotel->id;
+            $this->hotelName = $hotel->hotelName;
+            $this->propertyTypeId = $hotel->propertyTypeId ?? '';
+            $this->contactNumber = $hotel->contactNumber ?? '';
+            $this->email = $hotel->email ?? '';
+            $this->address = $hotel->address ?? '';
+            $this->city = $hotel->city ?? '';
+            $this->country = $hotel->country ?? '';
+            $this->starRating = $hotel->starRating ?? '';
+            $this->contractExpiration = $hotel->contractExpiration ?? '';
+            $this->minimumRate = $hotel->minimumRate ?? '';
+            $this->description = $hotel->description ?? '';
+            $this->primaryImageIndex = $hotel->primaryImageIndex ?? '';
+            $this->hotelFacility = [];
+            $this->isHighlight = $hotel->isHighlight ?? '';
+            $this->latitude = $hotel->latitude ?? '14.5995';
+            $this->longitude = $hotel->longitude ?? '120.9842';
+            $this->checkIn = $hotel->checkIn ?? '';
+            $this->checkOut = $hotel->checkOut ?? '';
+            $this->termsAndConditions = $hotel->termsAndConditions ?? '';
+            $this->daysToCancel = $hotel->daysToCancel ?? '';
+            $this->isWithCancellationFee = $hotel->isWithCancellationFee ?? '';
+            $this->cancellationFee = $hotel->cancellationFee ?? '';
+            $this->isRefundable = $hotel->isRefundable ?? '';
+            $this->refund = $hotel->refund ?? '';
+            $this->policy = $hotel->policy ?? '';
+
+            // Contact People Fields
+            $this->contactPeople = $hotel->contactPeople ?? [];
+            $this->contactPeople_firstName = $hotel->contactPeople_firstName ?? '';
+            $this->contactPeople_lastName = $hotel->contactPeople_lastName ?? '';
+            $this->contactPeople_contactNumber = $hotel->contactPeople_contactNumber ?? '';
+            $this->contactPeople_designation = $hotel->contactPeople_designation ?? '';
+            $this->contactPeople_email = $hotel->contactPeople_email ?? '';
+            $this->contactPeople_userType = $hotel->contactPeople_userType ?? '';
+        }
 
 
     }
