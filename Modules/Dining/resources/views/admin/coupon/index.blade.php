@@ -17,7 +17,7 @@
                                 <li class="breadcrumb-item active">Coupon</li>
                             </ol>
                         </div>
-                        <h4 class="page-title">Coupons</h4>
+                        <h4 class="page-title">Voucher</h4>
                     </div>
                 </div>
             </div>
