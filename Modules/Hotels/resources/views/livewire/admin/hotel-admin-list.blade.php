@@ -29,17 +29,16 @@
                         <button wire:click="resetFilter" style="width: 7rem;" class="btn btn-primary">Clear Filter</button>
                     </div>
                 </div>
-                <div class="col-12">
-                    @if (session('success'))
-                        <div class="alert alert-success alert-dismissible fade show" role="alert" wire:poll.3s>
-                            {{ session('success') }}
-                        </div>
-                    @endif
-                </div>
             </div>
         </div>
     </div>
-
+    <div class="col-12">
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert" wire:poll.3s>
+                {{ session('success') }}
+            </div>
+        @endif
+    </div>
     <div class="card">
         <div class="card-header">
             <h5>{{$status ? 'Active' : 'Inactive'}} Hotels</h5>

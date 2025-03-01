@@ -11,5 +11,6 @@
     "GiftVoucher": true,
     "Coupon": true,
     "GeneralSetting": true,
-    "Dining": true
+    "Dining": true,
+    "Form": true
 }

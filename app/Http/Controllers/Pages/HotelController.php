@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\Hotel;
 use Http;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,333 +39,372 @@ class HotelController extends Controller
 
     public function create()
     {
+        return view('hotel.create.index',[
+            'pageType' => 'withHeader',
+        ]);
 
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/country', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $countries = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $categories = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/facility', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $facilities = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/propertyType', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $propertyTypes = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/userType/hotel', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $userTypes = json_decode($response->getBody()->getContents(), true);
-
-            return view('hotel.create.index', [
-                'pageType' => 'withHeader',
-                'countries' => $countries,
-                'facilities' => $facilities,
-                'propertyTypes' => $propertyTypes,
-                'categories' => $categories['categories'],
-                'userTypes' => $userTypes['userTypes'],
-            ]);
-
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
+//        try {
+//            $client = new \GuzzleHttp\Client;
+//            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+//
+//            $response = $client->request('GET', config('app.url').'/api/country', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $countries = json_decode($response->getBody()->getContents(), true);
+//
+//            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $categories = json_decode($response->getBody()->getContents(), true);
+//
+//            $response = $client->request('GET', config('app.url').'/api/facility', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $facilities = json_decode($response->getBody()->getContents(), true);
+//
+//            $response = $client->request('GET', config('app.url').'/api/propertyType', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $propertyTypes = json_decode($response->getBody()->getContents(), true);
+//
+//            $response = $client->request('GET', config('app.url').'/api/userType/hotel', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $userTypes = json_decode($response->getBody()->getContents(), true);
+//
+//            return view('hotel.create.index', [
+//                'pageType' => 'withHeader',
+//                'countries' => $countries,
+//                'facilities' => $facilities,
+//                'propertyTypes' => $propertyTypes,
+//                'categories' => $categories['categories'],
+//                'userTypes' => $userTypes['userTypes'],
+//            ]);
+//
+//        } catch (ClientException $e) {
+//            throw new \Exception($e->getMessage());
+//        }
     }
 
     public function store(Request $request)
     {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+        $request->validate([
+            'propertyTypeId' => ['required', 'integer', 'exists:hotelPropertyTypes,id'],
+            'hotelName' => ['required', 'string', 'max:255'],
+            'contactNumber' => ['required', 'string', 'max:20'],
+            'email' => ['required', 'email', 'max:255'],
+            'address' => ['required', 'string', 'max:500'],
+            'city' => ['required', 'string', 'max:255'],
+            'country' => ['required', 'string', 'max:255'],
+            'starRating' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'contractExpiration' => ['nullable', 'date'],
+            'contract' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:2048'],
+            'minimumRate' => ['nullable', 'numeric', 'min:0'],
+            'description' => ['nullable', 'string'],
+            'imagePath' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'primaryImageIndex' => ['nullable', 'integer'],
+            'hotelFacility' => ['nullable', 'array'],
+            'isHighlight' => ['nullable', 'boolean'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'checkIn' => ['nullable', 'date_format:H:i'],
+            'checkOut' => ['nullable', 'date_format:H:i'],
+            'contactPeople' => ['nullable', 'array'],
+            'termsAndConditions' => ['nullable', 'string'],
+            'daysToCancel' => ['nullable', 'integer', 'min:0'],
+            'isWithCancellationFee' => ['nullable', 'boolean'],
+            'cancellationFee' => ['nullable', 'numeric', 'min:0'],
+            'isRefundable' => ['nullable', 'boolean'],
+            'refund' => ['nullable', 'numeric', 'min:0'],
+            'policy' => ['nullable', 'string'],
+        ]);
 
-            if ($request->hasFile('contract')) {
-                // Custom validation for file to upload
-                $validator = Validator::make($request->all(), [
-                    'contract.*' => 'max:2048',
-                ]);
-                if ($validator->fails()) {
-                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
-
-                    return redirect()->back()->withInput()->withErrors($response['errors'])->with([
-                        'response' => $response,
-                        'pageType' => 'withHeader',
-                    ]);
-                }
-
-                // $contract = $request->file('contract')->store('hotel_contracts', 'public');
-                $contract = Storage::disk('s3')->put('hotel_contracts', $request->file('contract'));
-            } else {
-                $response = ['errors' => ['Contract is required.'], 'message' => 'Image Error'];
-
-                return redirect()->back()->withInput()->with([
-                    'response' => $response,
-                    'pageType' => 'withHeader',
-                ]);
-            }
-
-            // Hotel Images
-            if ($request->hasFile('image')) {
-                // Custom validation for file to upload
-                $validator = Validator::make($request->all(), [
-                    'image.*' => 'mimes:jpeg,jpg,png|max:2048',
-                ]);
-                if ($validator->fails()) {
-                    $response = ['errors' => $validator->messages(), 'message' => 'Error'];
-
-                    return redirect()->back()->withInput()->withErrors($response['errors'])->with([
-                        'response' => $response,
-                        'pageType' => 'withHeader',
-                    ]);
-                }
-                $images = $request->file('image');
-                $imagePath = [];
-                $ctr = 0;
-                foreach ($images as $image) {
-                    // $imagePath[$ctr] = $image->store('hotel_images', 'public');
-                    $imagePath[$ctr] = Storage::disk('s3')->put('hotel_images', $image);
-                    $ctr++;
-                }
-            } else {
-                $response = ['errors' => ['Hotel Image is required.'], 'message' => 'Image Error'];
-
-                return redirect()->back()->withInput()->with([
-                    'response' => $response,
-                    'pageType' => 'withHeader',
-                ]);
-            }
-
-            $x = 0;
-            $contactPeople = [];
-            while ($x < $request->input('noOfContacts')) {
-                if (! empty($request->input('email'.$x)) && ! empty($request->input('contactNumber'.$x)) && ! empty($request->input('firstName'.$x))) {
-                    $contactPerson = [
-                        'firstName' => $request->input('firstName'.$x),
-                        'lastName' => $request->input('lastName'.$x),
-                        'email' => $request->input('email'.$x),
-                        'contactNumber' => $request->input('contactNumber'.$x),
-                        'designation' => $request->input('designation'.$x),
-                        'userTypeId' => $request->input('userType'.$x),
-                    ];
-
-                    array_push($contactPeople, $contactPerson);
-                    $x++;
-                } else {
-                    $x++;
-                }
-            }
-
-            $response = $client->request('POST', config('app.url').'/api/hotel/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'propertyTypeId' => $request->input('propertyTypeId'),
-                    'hotelName' => $request->input('hotelName'),
-                    'contactNumber' => trim($request->input('hotelContactNumber')),
-                    'email' => $request->input('hotelEmail'),
-                    'address' => $request->input('address'),
-                    'city' => $request->input('city'),
-                    'country' => $request->input('country'),
-                    'starRating' => $request->input('starRating'),
-                    'contractExpiration' => $request->input('contractExpiration'),
-                    'contract' => $contract,
-                    'minimumRate' => $request->input('minimumRate'),
-                    'description' => $request->input('description'),
-                    'imagePath' => $imagePath,
-                    'primaryImageIndex' => $request->input('primaryImage'),
-                    'hotelFacility' => $request->input('hotelFacility'),
-                    'isHighlight' => $request->input('isHighlight'),
-                    'latitude' => $request->input('latitude'),
-                    'longitude' => $request->input('longitude'),
-                    'checkIn' => $request->input('checkIn'),
-                    'checkOut' => $request->input('checkOut'),
-                    'contactPeople' => $contactPeople,
-                    'termsAndConditions' => $request->input('termsandconditions-trixFields')['content'],
-                    'daysToCancel' => $request->input('daysToCancel'),
-                    'isWithCancellationFee' => $request->input('isWithCancellationFee'),
-                    'cancellationFee' => $request->input('cancellationFee'),
-                    'isRefundable' => $request->input('isRefundable'),
-                    'refund' => $request->input('refund'),
-                    'policy' => $request->input('cancellationpolicy-trixFields')['content'],
-                ],
-            ]);
-            $hotel = json_decode($response->getBody()->getContents(), true);
-
-            // if($hotel['message'] == 'Hotel Created!')
-            // {
-
-            //     $response = $client->request('POST', config('app.url').'/api/contactPerson/store',[
-            //         'headers' => [
-            //             'Accept' => 'application/json',
-            //             'Authorization' => 'Bearer ' . $token,
-            //         ],
-            //         'json' => [
-            //             'hotelId' => $hotel['id'],
-            //             'contactPeople'=> $contactPeople
-            //         ]
-            //     ]);
-            //     $contacts = json_decode($response->getBody()->getContents(),true);
-
-            //     $response = $client->request('POST', config('app.url').'/api/termsAndConditions/store',[
-            //         'headers' => [
-            //             'Accept' => 'application/json',
-            //             'Authorization' => 'Bearer ' . $token,
-            //         ],
-            //         'json' => [
-            //             'hotelId' => $hotel['id'],
-            //             'title' => $request->input('title'),
-            //             'termsAndConditions' => $request->input('termsandconditions-trixFields')['content']
-            //         ]
-            //     ]);
-            //     $termsAndConditions = json_decode($response->getBody()->getContents(),true);
-
-            //     $response = $client->request('POST', config('app.url').'/api/cancellationPolicy/store',[
-            //         'headers' => [
-            //             'Accept' => 'application/json',
-            //             'Authorization' => 'Bearer ' . $token,
-            //         ],
-            //         'json' => [
-            //             'hotelId' => $hotel['id'],
-            //             'daysToCancel' => $request->input('daysToCancel'),
-            //             'isWithCancellationFee' => $request->input('isWithCancellationFee'),
-            //             'cancellationFee' => $request->input('cancellationFee'),
-            //             'isRefundable' => $request->input('isRefundable'),
-            //             'refund' => $request->input('refund'),
-            //             'policy' => $request->input('cancellationpolicy-trixFields')['content']
-            //         ]
-            //     ]);
-            //     $cancellationPolicy = json_decode($response->getBody()->getContents(),true);
-            // }
-
-            // return $hotel;
-
-            if ($hotel['message'] == 'Error') {
-                return redirect()->back()->withInput()->withErrors($hotel['errors'])->with([
-                    'response' => $hotel,
-                    'pageType' => 'withHeader',
-                ]);
-            } else {
-                return redirect()->back()->withInput()->with([
-                    'response' => $hotel,
-                    'pageType' => 'withHeader',
-                ]);
-            }
-
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
+        dd($request->validated());
+//        try {
+//            $client = new \GuzzleHttp\Client;
+//            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+//
+//            if ($request->hasFile('contract')) {
+//                // Custom validation for file to upload
+//                $validator = Validator::make($request->all(), [
+//                    'contract.*' => 'max:2048',
+//                ]);
+//                if ($validator->fails()) {
+//                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+//
+//                    return redirect()->back()->withInput()->withErrors($response['errors'])->with([
+//                        'response' => $response,
+//                        'pageType' => 'withHeader',
+//                    ]);
+//                }
+//
+//                // $contract = $request->file('contract')->store('hotel_contracts', 'public');
+//                $contract = Storage::disk('s3')->put('hotel_contracts', $request->file('contract'));
+//            } else {
+//                $response = ['errors' => ['Contract is required.'], 'message' => 'Image Error'];
+//
+//                return redirect()->back()->withInput()->with([
+//                    'response' => $response,
+//                    'pageType' => 'withHeader',
+//                ]);
+//            }
+//
+//            // Hotel Images
+//            if ($request->hasFile('image')) {
+//                // Custom validation for file to upload
+//                $validator = Validator::make($request->all(), [
+//                    'image.*' => 'mimes:jpeg,jpg,png|max:2048',
+//                ]);
+//                if ($validator->fails()) {
+//                    $response = ['errors' => $validator->messages(), 'message' => 'Error'];
+//
+//                    return redirect()->back()->withInput()->withErrors($response['errors'])->with([
+//                        'response' => $response,
+//                        'pageType' => 'withHeader',
+//                    ]);
+//                }
+//                $images = $request->file('image');
+//                $imagePath = [];
+//                $ctr = 0;
+//                foreach ($images as $image) {
+//                    // $imagePath[$ctr] = $image->store('hotel_images', 'public');
+//                    $imagePath[$ctr] = Storage::disk('s3')->put('hotel_images', $image);
+//                    $ctr++;
+//                }
+//            } else {
+//                $response = ['errors' => ['Hotel Image is required.'], 'message' => 'Image Error'];
+//
+//                return redirect()->back()->withInput()->with([
+//                    'response' => $response,
+//                    'pageType' => 'withHeader',
+//                ]);
+//            }
+//
+//            $x = 0;
+//            $contactPeople = [];
+//            while ($x < $request->input('noOfContacts')) {
+//                if (! empty($request->input('email'.$x)) && ! empty($request->input('contactNumber'.$x)) && ! empty($request->input('firstName'.$x))) {
+//                    $contactPerson = [
+//                        'firstName' => $request->input('firstName'.$x),
+//                        'lastName' => $request->input('lastName'.$x),
+//                        'email' => $request->input('email'.$x),
+//                        'contactNumber' => $request->input('contactNumber'.$x),
+//                        'designation' => $request->input('designation'.$x),
+//                        'userTypeId' => $request->input('userType'.$x),
+//                    ];
+//
+//                    array_push($contactPeople, $contactPerson);
+//                    $x++;
+//                } else {
+//                    $x++;
+//                }
+//            }
+//
+//            $response = $client->request('POST', config('app.url').'/api/hotel/store', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//                'json' => [
+//                    'propertyTypeId' => $request->input('propertyTypeId'),
+//                    'hotelName' => $request->input('hotelName'),
+//                    'contactNumber' => trim($request->input('hotelContactNumber')),
+//                    'email' => $request->input('hotelEmail'),
+//                    'address' => $request->input('address'),
+//                    'city' => $request->input('city'),
+//                    'country' => $request->input('country'),
+//                    'starRating' => $request->input('starRating'),
+//                    'contractExpiration' => $request->input('contractExpiration'),
+//                    'contract' => $contract,
+//                    'minimumRate' => $request->input('minimumRate'),
+//                    'description' => $request->input('description'),
+//                    'imagePath' => $imagePath,
+//                    'primaryImageIndex' => $request->input('primaryImage'),
+//                    'hotelFacility' => $request->input('hotelFacility'),
+//                    'isHighlight' => $request->input('isHighlight'),
+//                    'latitude' => $request->input('latitude'),
+//                    'longitude' => $request->input('longitude'),
+//                    'checkIn' => $request->input('checkIn'),
+//                    'checkOut' => $request->input('checkOut'),
+//                    'contactPeople' => $contactPeople,
+//                    'termsAndConditions' => $request->input('termsandconditions-trixFields')['content'],
+//                    'daysToCancel' => $request->input('daysToCancel'),
+//                    'isWithCancellationFee' => $request->input('isWithCancellationFee'),
+//                    'cancellationFee' => $request->input('cancellationFee'),
+//                    'isRefundable' => $request->input('isRefundable'),
+//                    'refund' => $request->input('refund'),
+//                    'policy' => $request->input('cancellationpolicy-trixFields')['content'],
+//                ],
+//            ]);
+//            $hotel = json_decode($response->getBody()->getContents(), true);
+//
+//            // if($hotel['message'] == 'Hotel Created!')
+//            // {
+//
+//            //     $response = $client->request('POST', config('app.url').'/api/contactPerson/store',[
+//            //         'headers' => [
+//            //             'Accept' => 'application/json',
+//            //             'Authorization' => 'Bearer ' . $token,
+//            //         ],
+//            //         'json' => [
+//            //             'hotelId' => $hotel['id'],
+//            //             'contactPeople'=> $contactPeople
+//            //         ]
+//            //     ]);
+//            //     $contacts = json_decode($response->getBody()->getContents(),true);
+//
+//            //     $response = $client->request('POST', config('app.url').'/api/termsAndConditions/store',[
+//            //         'headers' => [
+//            //             'Accept' => 'application/json',
+//            //             'Authorization' => 'Bearer ' . $token,
+//            //         ],
+//            //         'json' => [
+//            //             'hotelId' => $hotel['id'],
+//            //             'title' => $request->input('title'),
+//            //             'termsAndConditions' => $request->input('termsandconditions-trixFields')['content']
+//            //         ]
+//            //     ]);
+//            //     $termsAndConditions = json_decode($response->getBody()->getContents(),true);
+//
+//            //     $response = $client->request('POST', config('app.url').'/api/cancellationPolicy/store',[
+//            //         'headers' => [
+//            //             'Accept' => 'application/json',
+//            //             'Authorization' => 'Bearer ' . $token,
+//            //         ],
+//            //         'json' => [
+//            //             'hotelId' => $hotel['id'],
+//            //             'daysToCancel' => $request->input('daysToCancel'),
+//            //             'isWithCancellationFee' => $request->input('isWithCancellationFee'),
+//            //             'cancellationFee' => $request->input('cancellationFee'),
+//            //             'isRefundable' => $request->input('isRefundable'),
+//            //             'refund' => $request->input('refund'),
+//            //             'policy' => $request->input('cancellationpolicy-trixFields')['content']
+//            //         ]
+//            //     ]);
+//            //     $cancellationPolicy = json_decode($response->getBody()->getContents(),true);
+//            // }
+//
+//            // return $hotel;
+//
+//            if ($hotel['message'] == 'Error') {
+//                return redirect()->back()->withInput()->withErrors($hotel['errors'])->with([
+//                    'response' => $hotel,
+//                    'pageType' => 'withHeader',
+//                ]);
+//            } else {
+//                return redirect()->back()->withInput()->with([
+//                    'response' => $hotel,
+//                    'pageType' => 'withHeader',
+//                ]);
+//            }
+//
+//        } catch (ClientException $e) {
+//            throw new \Exception($e->getMessage());
+//        }
     }
 
     public function show($id)
     {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-
-            $response = $client->request('GET', config('app.url').'/api/hotel/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $hotel = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/country', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $countries = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/facility', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $facilities = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $categories = json_decode($response->getBody()->getContents(), true);
-
-            $ctr = 0;
-            foreach ($facilities['facilities'] as $facility) {
-                for ($x = 0; $x < count($hotel['hotel']['hotel_facility']); $x++) {
-                    if ($facility['id'] == $hotel['hotel']['hotel_facility'][$x]['facilityId']) {
-                        $facilities['facilities'][$ctr]['isChecked'] = 1;
-                        if ($hotel['hotel']['hotel_facility'][$x]['isHighlight'] == 1) {
-                            $facilities['facilities'][$ctr]['isHighlight'] = 1;
-                        }
-                        break;
-                    }
-                }
-
-                $ctr++;
-            }
-
-            $response = $client->request('GET', config('app.url').'/api/propertyType', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $propertyTypes = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/userType/hotel', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $userTypes = json_decode($response->getBody()->getContents(), true);
-
-            return view('hotel.edit.index', [
-                'pageType' => 'withHeader',
-                'hotel' => $hotel['hotel'],
-                'countries' => $countries,
-                'facilities' => $facilities,
-                'propertyTypes' => $propertyTypes,
-                'categories' => $categories['categories'],
-                'userTypes' => $userTypes['userTypes'],
-            ]);
-
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
+        return view('hotel.edit.index',[
+            'pageType' => 'withHeader',
+            'hotel' => Hotel::find(Crypt::decryptString($id)),
+        ]);
+//        try {
+//            $client = new \GuzzleHttp\Client;
+//            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+//            $id = Crypt::decryptString($id);
+//
+//            $response = $client->request('GET', config('app.url').'/api/hotel/'.$id, [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $hotel = json_decode($response->getBody()->getContents(), true);
+//
+//            $response = $client->request('GET', config('app.url').'/api/country', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $countries = json_decode($response->getBody()->getContents(), true);
+//
+//            $response = $client->request('GET', config('app.url').'/api/facility', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $facilities = json_decode($response->getBody()->getContents(), true);
+//
+//            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $categories = json_decode($response->getBody()->getContents(), true);
+//
+//            $ctr = 0;
+//            foreach ($facilities['facilities'] as $facility) {
+//                for ($x = 0; $x < count($hotel['hotel']['hotel_facility']); $x++) {
+//                    if ($facility['id'] == $hotel['hotel']['hotel_facility'][$x]['facilityId']) {
+//                        $facilities['facilities'][$ctr]['isChecked'] = 1;
+//                        if ($hotel['hotel']['hotel_facility'][$x]['isHighlight'] == 1) {
+//                            $facilities['facilities'][$ctr]['isHighlight'] = 1;
+//                        }
+//                        break;
+//                    }
+//                }
+//
+//                $ctr++;
+//            }
+//
+//            $response = $client->request('GET', config('app.url').'/api/propertyType', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $propertyTypes = json_decode($response->getBody()->getContents(), true);
+//
+//            $response = $client->request('GET', config('app.url').'/api/userType/hotel', [
+//                'headers' => [
+//                    'Accept' => 'application/json',
+//                    'Authorization' => 'Bearer '.$token,
+//                ],
+//            ]);
+//            $userTypes = json_decode($response->getBody()->getContents(), true);
+//
+//            return view('hotel.edit.index', [
+//                'pageType' => 'withHeader',
+//                'hotel' => $hotel['hotel'],
+//                'countries' => $countries,
+//                'facilities' => $facilities,
+//                'propertyTypes' => $propertyTypes,
+//                'categories' => $categories['categories'],
+//                'userTypes' => $userTypes['userTypes'],
+//            ]);
+//
+//        } catch (ClientException $e) {
+//            throw new \Exception($e->getMessage());
+//        }
     }
 
     public function update(Request $request, $id)
