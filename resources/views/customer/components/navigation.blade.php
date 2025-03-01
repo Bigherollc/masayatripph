@@ -1,4 +1,8 @@
 @inject('masaya', 'App\Services\MasayaServices')
+@inject('siteSetting', 'App\Models\GeneralSetting')
+@php
+    $siteSetting = $siteSetting->where('category', 'site_settings')->first();
+@endphp
 
 <style>
     .custom-nav-item {
@@ -78,8 +82,13 @@
                     <!-- Brand and toggle get grouped for better mobile display -->
                     <div class="navbar-header d-flex">
                         <a class="navbar-brand" href="/">
-                            <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
-                                 style="height: 3.7rem">
+                            @if ($siteSetting && isset($siteSetting->payload['header_light_logo']))
+                                <img src="{{ asset('storage/' . $siteSetting->payload['header_light_logo']) }}"
+                                    class="img-fluid" alt="image" style="height: 3.7rem">
+                            @else
+                                <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
+                                style="height: 3.7rem">
+                            @endif
                         </a>
                     </div>
                     <!-- Collect the nav links, forms, and other content for toggling -->
@@ -95,8 +104,8 @@
                             <li>
                                 <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ $masaya->translate('Tour') }}</a>
                             </li>
-                            {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
-                            <li><a href="/dining">{{$masaya->translate('Dining') }}</a></li>
+                            {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li> --}}
+                            <li><a href="/dining">{{ $masaya->translate('Dining') }}</a></li>
                             <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                    data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
