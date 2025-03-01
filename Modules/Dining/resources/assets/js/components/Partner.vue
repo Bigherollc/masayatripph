@@ -24,7 +24,7 @@
                 <label for="voucherCode" class="form-label">Voucher Code</label>
                 <div class="d-flex">
                   <InputText type="text" class="form-control me-2" id="voucherCode" v-model="voucherCode" placeholder="Enter voucher code" />
-                  <Button class="btn" @click="claimVoucher">Claim</Button>
+                  <Button class="btn" @click="claimVoucher" :disabled="showScanner">Claim</Button>
                 </div>
               </div>
   
@@ -69,7 +69,7 @@
                   <div class="card text-center shadow-sm stat-card">
                     <div class="card-body">
                       <p class="stat-value">{{ totalAmount }}</p>
-                      <h5 class="stat-label">Total Amount Saved</h5>
+                      <h5 class="stat-label">Total Discount</h5>
                     </div>
                   </div>
                 </div>
@@ -84,8 +84,8 @@
                     <small class="text-muted">Claimed {{ formatDate(voucher.date) }} {{ formatTime(voucher.date) }}</small>
                   </div>
                   <div class="text-end">
-                    <span class="badge bg-primary rounded-pill">{{ voucher.discount }}%</span>
-                    <div class="text-muted">{{ voucher.amount }}</div>
+                    <span class="badge bg-primary rounded-pill">{{ voucher.type === 'fixed' ? 'fixed' : `${voucher.value}%` }}</span>
+                    <div class="text-muted">{{ voucher.discountedAmount }}</div>
                   </div>
                 </li>
               </ul>
@@ -93,96 +93,146 @@
           </div>
         </div>
       </div>
+
     </div>
   </template>
   
   <script setup>
-  import { ref, computed } from "vue";
-  import { QrcodeStream } from "vue3-qrcode-reader";
-  import { InputText, Button } from "primevue";
-  
-  const voucherCode = ref("");
-  const qrError = ref("");
-  const qrSuccess = ref("");
-  const showScanner = ref(false);
-  const claimedVouchers = ref([
-    { code: "ABC123", amount: "₱100", discount: 10, date: new Date().toLocaleString() },
-    { code: "XYZ789", amount: "₱2000", discount: 20, date: new Date().toLocaleString() },
-  ]);
-  
-  const validVouchers = [
-    { code: "ABC123", amount: "₱100", discount: 10 },
-    { code: "XYZ789", amount: "₱2000", discount: 20 },
-    { code: "LMN456", amount: "₱1500", discount: 15 },
-  ];
-  
-  const toggleScanner = () => {
-    showScanner.value = !showScanner.value;
-    qrError.value = ""; // Clear the error message when toggling the scanner
-    qrSuccess.value = ""; // Clear the success message when toggling the scanner
-    if (showScanner.value) {
-      setTimeout(() => {
-        if (showScanner.value) {
-          qrError.value = "Scanning QR took too long.";
-          showScanner.value = false;
-        }
-      }, 30000); // 30 seconds timeout (3 times the current duration)
-    }
-  };
-  
-  const onDecode = (decodedString) => {
-    voucherCode.value = decodedString;
-    qrSuccess.value = "QR scan successful";
-    showScanner.value = false;
-    qrError.value = "";
-  };
-  
-  const onInit = (promise) => {
-    promise.catch((error) => {
-      qrError.value = error.message;
-    });
-  };
-  
-  const onError = (error) => {
+import { ref, computed, onMounted } from "vue";
+import { QrcodeStream } from "vue3-qrcode-reader";
+import { InputText, Button } from "primevue";
+
+const voucherCode = ref("");
+const qrError = ref("");
+const qrSuccess = ref("");
+const showScanner = ref(false);
+const showModal = ref(false);
+const totalBill = ref(0);
+const currentVoucher = ref(null);
+
+const claimedVouchers = ref([
+  { code: "ABC123", value: "₱100", type: "fixed", discountedAmount: "100", date: new Date().toLocaleString() },
+  { code: "XYZ789", value: "20", type: "percentage", discountedAmount: "2000", date: new Date().toLocaleString() },
+]);
+
+const validVouchers = [
+  { code: "ABC123", value: "100", type: "fixed" },
+  { code: "XYZ789", value: "20", type: "percentage" },
+  { code: "ROME12B", value: "15", type: "percentage" },
+  { code: "STAR24A", value: "50", type: "fixed" },
+];
+
+const toggleScanner = () => {
+  showScanner.value = !showScanner.value;
+  qrError.value = ""; // Clear the error message when toggling the scanner
+  qrSuccess.value = ""; // Clear the success message when toggling the scanner
+  if (showScanner.value) {
+    setTimeout(() => {
+      if (showScanner.value) {
+        qrError.value = "QR Scan took too long.";
+        showScanner.value = false;
+      }
+    }, 20000); // 30 seconds timeout (3 times the current duration)
+  }
+};
+
+const onDecode = (decodedString) => {
+  voucherCode.value = decodedString;
+  qrSuccess.value = "QR scan successful";
+  showScanner.value = false;
+  qrError.value = "";
+};
+
+const onInit = (promise) => {
+  promise.catch((error) => {
     qrError.value = error.message;
-  };
-  
-  const claimVoucher = () => {
-    const voucher = validVouchers.find(v => v.code === voucherCode.value);
-    if (!voucher) {
-      qrError.value = "Voucher is invalid.";
-      qrSuccess.value = "";
-      return;
-    }
-    if (claimedVouchers.value.some(v => v.code === voucherCode.value)) {
-      qrError.value = "Voucher has already been claimed.";
-      qrSuccess.value = "";
-      return;
-    }
-    claimedVouchers.value.push({ ...voucher, date: new Date().toLocaleString() });
+  });
+};
+
+const onError = (error) => {
+  qrError.value = error.message;
+};
+
+const claimVoucher = () => {
+  const voucher = validVouchers.find(v => v.code === voucherCode.value);
+  if (!voucher) {
+    qrError.value = "Voucher is invalid.";
+    qrSuccess.value = "";
+    return;
+  }
+  if (claimedVouchers.value.some(v => v.code === voucherCode.value)) {
+    qrError.value = "Voucher has already been claimed.";
+    qrSuccess.value = "";
+    return;
+  }
+  if (voucher.type === "percentage") {
+    currentVoucher.value = voucher;
+    showModal.value = true;
+    const modal = new bootstrap.Modal(document.getElementById('voucherModal'));
+    document.getElementById('voucherCodeValue').textContent = voucher.code;
+    document.getElementById('voucherValuePercentage').textContent = `${voucher.value}%`;
+    modal._element.addEventListener('shown.bs.modal', () => { document.getElementById('totalBill').focus() });
+    modal.show();
+  } else {
+    claimedVouchers.value.push({ ...voucher, discountedAmount: voucher.value, date: new Date().toLocaleString() });
     qrSuccess.value = "Voucher successfully claimed.";
     qrError.value = "";
     voucherCode.value = "";
-  };
-  
-  const totalVouchers = computed(() => claimedVouchers.value.length);
-  const totalAmount = computed(() => {
-    return claimedVouchers.value.reduce((total, voucher) => {
-     return total + parseFloat(voucher.amount.replace("₱", "").replace(/,/g, ""));
-    }, 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+};
+
+const redeemVoucher = () => {
+  if (currentVoucher.value) {
+    const totalBillValue = document.getElementById('totalBill').value;
+    const discountedAmount = (totalBillValue * currentVoucher.value.value / 100);
+    claimedVouchers.value.push({ ...currentVoucher.value, discountedAmount: `${discountedAmount}`, date: new Date().toLocaleString() });
+    qrSuccess.value = "Voucher successfully claimed.";
+    qrError.value = "";
+    voucherCode.value = "";
+    showModal.value = false;
+    totalBill.value = 0;
+    currentVoucher.value = null;
+    const modal = bootstrap.Modal.getInstance(document.getElementById('voucherModal'));
+    modal.hide();
+  }
+};
+
+onMounted(() => {
+  document.getElementById('redeemVoucherButton').addEventListener('click', redeemVoucher);
+  document.getElementById('totalBill').addEventListener('input', () => {
+    const totalBillValue = parseFloat(document.getElementById('totalBill').value);
+    const voucherValue = parseFloat(document.getElementById('voucherValuePercentage').textContent);
+    if (!isNaN(totalBillValue) && !isNaN(voucherValue)) {
+      const discountedAmount = (totalBillValue * (voucherValue / 100));
+      const finalAmount = (totalBillValue - discountedAmount);
+      document.getElementById('finalBill').textContent = `${finalAmount}`;
+      document.getElementById('discountAmount').textContent = `${discountedAmount}`;
+      document.getElementById('bill').textContent = `${totalBillValue}`;
+    } else {
+      document.getElementById('finalBill').textContent = '';
+      document.getElementById('discountAmount').textContent = '';
+      document.getElementById('bill').textContent = '';
+    }
   });
-  
-  const formatDate = (dateString) => {
-    const options = { year: 'numeric', month: 'short', day: 'numeric' };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-  };
-  
-  const formatTime = (dateString) => {
-    const options = { hour: '2-digit', minute: '2-digit' };
-    return new Date(dateString).toLocaleTimeString(undefined, options);
-  };
-  </script>
-  
+});
+
+const totalVouchers = computed(() => claimedVouchers.value.length);
+const totalAmount = computed(() => {
+  return claimedVouchers.value.reduce((total, voucher) => {
+    return total + parseFloat(voucher.discountedAmount.replace(/,/g, ""));
+  }, 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+});
+
+const formatDate = (dateString) => {
+  const options = { year: 'numeric', month: 'short', day: 'numeric' };
+  return new Date(dateString).toLocaleDateString(undefined, options);
+};
+
+const formatTime = (dateString) => {
+  const options = { hour: '2-digit', minute: '2-digit' };
+  return new Date(dateString).toLocaleTimeString(undefined, options);
+};
+</script>
   
   <style scoped>
   .scanner-container {
@@ -207,7 +257,7 @@
     font-size: 0.875rem;
     color: #6c757d;
   }
-  
+
   .list-group-item {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   }
