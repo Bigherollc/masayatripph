@@ -29,21 +29,21 @@
               </div>
   
               <!-- Scan Voucher QR Button and Error Message -->
-              <div class="d-flex align-items-center justify-content-between">
-                <div v-if="!showScanner" class="d-flex align-items-center">
-                  <button class="btn btn-primary me-2" @click="toggleScanner">Scan Voucher QR</button>
-                  <div v-if="qrError" class="text-danger">{{ qrError }}</div>
-                </div>
-                <div v-else class="d-flex align-items-center">
-                  <p class="text-muted mb-0 me-2">Scanning QR...</p>
-                  <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                  </div>
-                </div>
+              <div class="mt-3 d-flex flex-column align-items-center">
+                <button class="btn btn-primary btn-lg" @click="toggleScanner" :disabled="showScanner">
+                  <span v-if="showScanner" class="d-flex align-items-center">
+                    Scanning QR...
+                    <span class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></span>
+                  </span>
+                  <span v-else>
+                    Scan Voucher QR
+                  </span>
+                </button>
+                <div v-if="qrError" class="text-danger mt-2">{{ qrError }}</div>
               </div>
   
               <!-- QR Code Scanner -->
-              <div v-if="showScanner" class="mb-3 text-center">
+              <div v-if="showScanner" class="mt-2 text-center">
                 <div class="scanner-container">
                   <qrcode-stream @decode="onDecode" @init="onInit" @error="onError"></qrcode-stream>
                 </div>
