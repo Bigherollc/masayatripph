@@ -2,11 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Dining\Http\Controllers\CategoryFoodController;
+use Modules\Dining\Http\Controllers\CouponController;
 use Modules\Dining\Http\Controllers\DiningController;
 use Modules\Dining\Http\Controllers\FranchiseController;
 use Modules\Dining\Http\Controllers\RestaurantController;
 use Modules\Dining\Http\Controllers\MenuController;
-use Modules\Dining\Http\Controllers\VoucherController;
 
 /*
 |--------------------------------------------------------------------------
@@ -81,7 +81,7 @@ Route::prefix('dining')->group(function () {
 
     // Route to display the details of a specific voucher option
     Route::prefix('voucher')->group(function () {
-        Route::get('/', [VoucherController::class, 'index'])->name('vouchers.index');
+        Route::get('/', [CouponController::class, 'index'])->name('admin.coupon.index');
     });
 
 });
