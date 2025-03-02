@@ -24,7 +24,10 @@ use Modules\Dining\Http\Controllers\MenuController;
 Route::prefix('dining')->group(function () {
 
     // // Route to display the list of dining options
-    // Route::get('/', [DiningController::class, 'index'])->name('dining.index');
+    Route::get('/', [DiningController::class, 'index'])->name('dining.index');
+    Route::get('/partner', [DiningController::class, 'partner']);
+    Route::get('/{id}', [DiningController::class, 'show']);
+    Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 
     // Group routes under the 'franchise' prefix within the 'dining' prefix
     Route::prefix('franchise')->group(function () {
@@ -82,11 +85,4 @@ Route::prefix('dining')->group(function () {
         Route::get('/', [CouponController::class, 'index'])->name('admin.coupon.index');
     });
 
-});
-
-Route::group(['prefix' => 'dining'], function () {
-    Route::get('/', [DiningController::class, 'index']);
-    Route::get('/partner', [DiningController::class, 'partner']);
-    Route::get('/{id}', [DiningController::class, 'show']);
-    Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 });
