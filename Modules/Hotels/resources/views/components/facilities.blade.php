@@ -35,7 +35,7 @@
                             @if ($facility['categoryId'] == $category['id'])
                                 <div class="col-lg-3 col-md-4">
                                     <label class="container">
-                                        <input type="checkbox" wire:model.live="hotelFacility" name="hotelFacility" id="hotelFacility{{ $facility['id'] }}" value="{{ $facility['id'] }}"  @if(in_array($facility['id'],$hotelFacility))checked @endif>
+                                        <input type="checkbox" wire:model.live="hotelFacility" name="hotelFacility" id="hotelFacility{{ $facility['id'] }}" value="{{ $facility['id'] }}"  >
                                         <span class="checkmark" id="checkmark{{ $facility['id'] }}">{{ $facility['facility'] }}</span>
                                     </label>
                                 </div>
@@ -69,7 +69,7 @@
                     <button  wire:click="back" class="btn btn-primary m-1"> <i class="fa fa-arrow-left"></i><span> Back</span></button>
                 </div>
                 <div class="mb-0 float-right">
-                    <button wire:click="next"  class="btn btn-success m-1"><span>Submit</span><i class="fa fa-arrow-right"></i></button>
+                    <button wire:click="next"  class="btn btn-success m-1"><span>{{$id ? 'Submit' : 'Submit'}}</span><i class="fa fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>

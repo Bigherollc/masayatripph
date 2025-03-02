@@ -36,11 +36,11 @@
                 <small>Items with (<span style="color:red">*</span>) are required.</small>
             </div>
             <div class="card-body" id="cardContactPerson">
-                <div class="float-right">
-                    <a href="#contacts" class="btn btn-primary px-4 mt-0 mb-3" id="add"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Entry</a>
-                </div><br><br><br>
+{{--                <div class="float-right">--}}
+{{--                    <a href="#contacts" class="btn btn-primary px-4 mt-0 mb-3" id="add"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Entry</a>--}}
+{{--                </div><br><br><br>--}}
 
-                <div class="card" id="contacts">
+                <div class="" id="contacts">
                     <div class="card-body">
                         <div class="row mb-3">
                             <div class="col-6">

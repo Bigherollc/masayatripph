@@ -59,18 +59,31 @@
                 </div>
 
 
-
                 <div class="mb-3">
                     <div class="tw-flex tw-flex-col">
                         <div>
                             <label>Featured Image<span class="text-danger">*</span></label>
 
                             <div class="tw-rounded-md d-flex tw-gap-2" id="imageContainer-featured-image">
+                                @if(count($featured_image) < 1)
+                                    @foreach($featured_image_url as $index => $image)
+                                        <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
+                                            <img src="{{ asset('storage/'.$image->imagePath) }}"
+                                                 class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
+                                            >
+                                            <button type="button"
+                                                    class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
+                                                    wire:click="removeImage({{$image->id}})">
+                                                &times;
+                                            </button>
+                                        </div>
+                                    @endforeach
+                                @endif
                                 @foreach($featured_image as $index => $image)
                                     <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
                                         <img src="{{ $image->temporaryUrl() }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
-                                             wire:click="$set('featured_image', [])">
+                                        >
                                         <button type="button"
                                                 class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
                                                 wire:click="removeFeaturedImage">
@@ -82,7 +95,8 @@
                                 @if(count($featured_image) < 1)
                                     <label for="featured_image"
                                            class="tw-border-2 tw-cursor-pointer tw-bg-gray-50 tw-text-gray-300 tw-border-dashed tw-rounded-md tw-w-[8rem] tw-h-[8rem] d-flex justify-content-center align-items-center">
-                                        <input type="file" wire:model="featured_image" id="featured_image" class="d-none"
+                                        <input type="file" wire:model="featured_image" id="featured_image"
+                                               class="d-none"
                                                accept="image/*">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                              stroke-width="1.5"
@@ -108,11 +122,25 @@
                             <label>Additional Images<span class="text-danger">*</span></label>
 
                             <div class="tw-rounded-md d-flex tw-gap-2" id="imageContainer-featured-image">
+
+                                @foreach($additional_images_url as $index => $image)
+                                    <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
+                                        <img src="{{ asset('storage/'.$image->imagePath) }}"
+                                             class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
+                                        >
+                                        <button type="button"
+                                                class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
+                                                wire:click="removeImage({{$image->id}})">
+                                            &times;
+                                        </button>
+                                    </div>
+                                @endforeach
+
                                 @foreach($additional_images as $index => $image)
                                     <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
                                         <img src="{{ $image->temporaryUrl() }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
-                                             wire:click="$set('additional_images', [])">
+                                        >
                                         <button type="button"
                                                 class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
                                                 wire:click="removeAdditionalImages">
@@ -121,17 +149,18 @@
                                     </div>
                                 @endforeach
 
-                                    <label for="additional_images"
-                                           class="tw-border-2 tw-cursor-pointer tw-bg-gray-50 tw-text-gray-300 tw-border-dashed tw-rounded-md tw-w-[8rem] tw-h-[8rem] d-flex justify-content-center align-items-center">
-                                        <input type="file"  wire:model="additional_images" id="additional_images" class="d-none"
-                                               accept="image/*">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                             stroke-width="1.5"
-                                             stroke="currentColor" class="tw-w-12 tw-h-12">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                  d="M12 4.5v15m7.5-7.5h-15"/>
-                                        </svg>
-                                    </label>
+                                <label for="additional_images"
+                                       class="tw-border-2 tw-cursor-pointer tw-bg-gray-50 tw-text-gray-300 tw-border-dashed tw-rounded-md tw-w-[8rem] tw-h-[8rem] d-flex justify-content-center align-items-center">
+                                    <input type="file" wire:model="additional_images" id="additional_images"
+                                           class="d-none"
+                                           accept="image/*">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                         stroke-width="1.5"
+                                         stroke="currentColor" class="tw-w-12 tw-h-12">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M12 4.5v15m7.5-7.5h-15"/>
+                                    </svg>
+                                </label>
 
                             </div>
                         </div>
@@ -154,7 +183,7 @@
     </div>
 </div>
 @section('customPageJS')
-<script>
+    <script>
 
-</script>
+    </script>
 @endsection

@@ -320,9 +320,21 @@ class HotelController extends Controller
 
     public function show($id)
     {
+        $hotel = Hotel::query()
+            ->with([
+                'additional_images',
+                'featured_image',
+                'contactPerson',
+                'hotelFacility:id,hotelId,facilityId',
+                'termsAndConditions',
+                'cancellation',
+            ])
+            ->find(Crypt::decryptString($id));
+
+       // return $hotel;
         return view('hotel.edit.index',[
             'pageType' => 'withHeader',
-            'hotel' => Hotel::find(Crypt::decryptString($id)),
+            'hotel' => $hotel,
         ]);
 //        try {
 //            $client = new \GuzzleHttp\Client;

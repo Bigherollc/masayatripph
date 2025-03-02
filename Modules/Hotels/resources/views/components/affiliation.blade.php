@@ -30,10 +30,9 @@
                         <small style="color: red">Due to the errors encountered. We cannot save your recent upload. Please re-upload hotel contract.</small>
                     @endif
                 </div>
-{{--                <div class="mb-3">--}}
-{{--                    <label for="savedContract">Contract Preview</label>--}}
-{{--                    <iframe src="" frameborder="0" width="100%" height="400px" id="contractPreview"></iframe>--}}
-{{--                </div>--}}
+               @if($contract_url)
+                    <a target="_blank" style="text-decoration: underline" href=" {{asset('storage/'.$contract_url)}}">View Current Contract</a>
+               @endif
             </div>
             <div class="card-footer">
                 <div class="mb-0 float-left">

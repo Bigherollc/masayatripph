@@ -64,8 +64,12 @@ class HotelAdminForm extends Component
 
 // Image Fields
     public $featured_image = [];
+    public $removed_images = [];
+    public $featured_image_url = [];
     public $additional_images = [];
+    public $additional_images_url = [];
     public $contract = [];
+    public $contract_url = [];
 
 
     public $tabs = [
@@ -108,28 +112,41 @@ class HotelAdminForm extends Component
             $this->minimumRate = $hotel->minimumRate ?? '';
             $this->description = $hotel->description ?? '';
             $this->primaryImageIndex = $hotel->primaryImageIndex ?? '';
-            $this->hotelFacility = [];
+            $this->hotelFacility = collect($hotel->hotelFacility)->pluck('facilityId')->map(fn($id) => (string) $id)->toArray();
             $this->isHighlight = $hotel->isHighlight ?? '';
             $this->latitude = $hotel->latitude ?? '14.5995';
             $this->longitude = $hotel->longitude ?? '120.9842';
             $this->checkIn = $hotel->checkIn ?? '';
             $this->checkOut = $hotel->checkOut ?? '';
-            $this->termsAndConditions = $hotel->termsAndConditions ?? '';
-            $this->daysToCancel = $hotel->daysToCancel ?? '';
-            $this->isWithCancellationFee = $hotel->isWithCancellationFee ?? '';
-            $this->cancellationFee = $hotel->cancellationFee ?? '';
-            $this->isRefundable = $hotel->isRefundable ?? '';
-            $this->refund = $hotel->refund ?? '';
-            $this->policy = $hotel->policy ?? '';
+            $this->contract_url = $hotel->contract ?? '';
 
             // Contact People Fields
-            $this->contactPeople = $hotel->contactPeople ?? [];
-            $this->contactPeople_firstName = $hotel->contactPeople_firstName ?? '';
-            $this->contactPeople_lastName = $hotel->contactPeople_lastName ?? '';
-            $this->contactPeople_contactNumber = $hotel->contactPeople_contactNumber ?? '';
-            $this->contactPeople_designation = $hotel->contactPeople_designation ?? '';
-            $this->contactPeople_email = $hotel->contactPeople_email ?? '';
-            $this->contactPeople_userType = $hotel->contactPeople_userType ?? '';
+            if(count( $hotel->termsAndConditions)){
+                $terms =  $hotel->termsAndConditions[0];
+                $this->termsAndConditions = $terms->termsAndConditions ?? '';
+            }
+            if(count( $hotel->cancellation)){
+                $cancellation =  $hotel->cancellation[0];
+                $this->daysToCancel = $cancellation->daysToCancel ?? '';
+                $this->isWithCancellationFee = $cancellation->isWithCancellationFee ?? '';
+                $this->cancellationFee = $cancellation->cancellationFee ?? '';
+                $this->isRefundable = $cancellation->isRefundable ?? '';
+                $this->refund = $cancellation->refund ?? '';
+                $this->policy = $cancellation->policy ?? '';
+            }
+            if(count($hotel->contactPerson)){
+                $contactPerson = $hotel->contactPerson[0];
+                $this->contactPeople_firstName = $contactPerson->firstName?? '';
+                $this->contactPeople_lastName = $contactPerson->lastName ?? '';
+                $this->contactPeople_contactNumber = $contactPerson->contactNumber ?? '';
+                $this->contactPeople_designation = $contactPerson->designation ?? '';
+                $this->contactPeople_email = $contactPerson->email ?? '';
+                $this->contactPeople_userType = 2;
+            }
+            $this->featured_image_url = $hotel->featured_image ?? [];
+            $this->additional_images_url = $hotel->additional_images ?? [];
+
+            $this->higherActiveTab = 5;
         }
 
 
@@ -160,7 +177,9 @@ class HotelAdminForm extends Component
 
         if ($currentPos !== false && isset($tabs[$currentPos + 1])) {
             $this->activeTab = $tabs[$currentPos + 1];
-            $this->higherActiveTab = $currentPos + 1;
+            if(!$this->id){
+                $this->higherActiveTab = $currentPos + 1;
+            }
         }
     }
 
@@ -177,10 +196,10 @@ class HotelAdminForm extends Component
                     'email' => ['required', 'email', 'max:255'],
                     'minimumRate' => ['required', 'numeric', 'min:0'],
                     'description' => ['required', 'string'],
-                    'featured_image' => ['required', 'array', 'min:1', 'max:1'],
+                    'featured_image' => ['array',  'max:1', 'required_if:id,null'],
                     'featured_image.*' => ['image', 'max:2048'],
                     'additional_images.*' => ['image', 'max:2048'],
-                    'additional_images' => ['required', 'array', 'min:1'],
+                    'additional_images' => ['array',  'required_if:id,null'],
                 ]);
                 break;
             }
@@ -198,7 +217,7 @@ class HotelAdminForm extends Component
                 $this->validate([
                     'starRating' => ['required'],
                     'contractExpiration' => ['required'],
-                    'contract' => ['required'],
+                    'contract' => ['required_if:id,null'],
                     'contract.*' => ['required', 'file', 'max:2048'],
                 ]);
                 break;
@@ -265,6 +284,19 @@ class HotelAdminForm extends Component
             'hotelFacility' => $this->hotelFacility,
         ];
 //        dd($data);
+
+        if($this->id){
+            $this->updateData($data);
+            session()->flash('success', 'Hotel successfully updated.!');
+        }else{
+            $this->storeData($data);
+            session()->flash('success', 'Hotel successfully created!');
+        }
+        return redirect()->to('/hotel');
+    }
+
+    public function storeData($data)
+    {
         DB::transaction(function () use ($data) {
             $hotel = Hotel::create($data);
 
@@ -287,10 +319,10 @@ class HotelAdminForm extends Component
             HotelFacility::where('id', $hotel->id)->delete();
             foreach ($this->hotelFacility as $facility_id) {
 
-               HotelFacility::create([
-                   'hotelId' => $hotel->id,
-                   'facilityId' => (int)$facility_id,
-               ]);
+                HotelFacility::create([
+                    'hotelId' => $hotel->id,
+                    'facilityId' => (int)$facility_id,
+                ]);
             }
 
             HotelContactPerson::updateOrCreate(['hotelId' => $hotel->id],[
@@ -326,8 +358,73 @@ class HotelAdminForm extends Component
             ]);
 
         });
-        session()->flash('success', 'Hotel successfully created!');
-        return redirect()->to('/hotel');
+    }
+    public function updateData($data)
+    {
+        DB::transaction(function () use ($data) {
+            $hotel = Hotel::find($this->id);
+            $hotel->update($data);
+
+            HotelImage::whereIn('id', $this->removed_images)->delete();
+
+            foreach ($this->featured_image as $image) {
+                HotelImage::create([
+                    'hotelId' => $hotel->id,
+                    'imagePath' => $image->store('hotel_images', 'public'),
+                    'isPrimary' => 1,
+                ]);
+            }
+
+            foreach ($this->additional_images as $image) {
+                HotelImage::create([
+                    'hotelId' => $hotel->id,
+                    'imagePath' => $image->store('hotel_images', 'public'),
+                    'isPrimary' => 0,
+                ]);
+            }
+
+            HotelFacility::where('id', $hotel->id)->delete();
+            foreach ($this->hotelFacility as $facility_id) {
+
+                HotelFacility::create([
+                    'hotelId' => $hotel->id,
+                    'facilityId' => (int)$facility_id,
+                ]);
+            }
+
+            HotelContactPerson::updateOrCreate(['hotelId' => $hotel->id],[
+                'hotelId' => $hotel->id,
+                'firstName' => $this->contactPeople_firstName,
+                'lastName' => $this->contactPeople_lastName,
+                'email' => $this->contactPeople_email,
+                'contactNumber' =>$this->contactPeople_contactNumber,
+                'designation' => $this->contactPeople_designation,
+            ]);
+
+            CancellationPolicy::updateOrCreate(['hotelId' => $hotel->id],[
+                'hotelId' => $hotel->id,
+                'daysToCancel' => $this->daysToCancel,
+                'isWithCancellationFee' => $this->isWithCancellationFee,
+                'cancellationFee' => $this->cancellationFee ?? 0,
+                'isRefundable' => $this->isRefundable,
+                'refund' => $this->refund ?? 0,
+                'policy' => $this->policy,
+            ]);
+
+            TermsAndConditions::updateOrCreate(['hotelId' => $hotel->id],[
+                'hotelId' => $hotel->id,
+                'title' => $hotel->hotelName,
+                'termsAndConditions' => $this->termsAndConditions,
+                'status' => 1,
+            ]);
+
+            ActionHistory::create([
+                'userId' => auth()->id(),
+                'action' => 'Update Hotel',
+                'description' => 'Added '.$hotel->hotelName.' in Hotels',
+            ]);
+
+        });
     }
 
     public function back()
@@ -376,6 +473,10 @@ class HotelAdminForm extends Component
     {
         unset($this->additional_images[$index]);
         $this->additional_images = array_values($this->images);
+    }
+    public function removeImage($id)
+    {
+        $this->removed_images[] = $id;
     }
 
 }
