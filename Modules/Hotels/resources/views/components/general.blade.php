@@ -81,7 +81,13 @@
                                 @endif
                                 @foreach($featured_image as $index => $image)
                                     <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
-                                        <img src="{{ $image->temporaryUrl() }}"
+                                        @php
+                                            $path = $image->getRealPath();
+
+                                            $relativePath = strstr($path, "livewire-tmp");
+
+                                            @endphp
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($relativePath) }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
@@ -106,7 +112,7 @@
                                         </svg>
                                     </label>
                                 @endif
-
+                                    <div wire:loading wire:target="photo">Uploading...</div>
                             </div>
                         </div>
 
@@ -138,7 +144,13 @@
 
                                 @foreach($additional_images as $index => $image)
                                     <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
-                                        <img src="{{ $image->temporaryUrl() }}"
+                                        @php
+                                            $path = $image->getRealPath();
+
+                                            $relativePath = strstr($path, "livewire-tmp");
+
+                                        @endphp
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($relativePath) }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
@@ -163,6 +175,7 @@
                                 </label>
 
                             </div>
+                            <div wire:loading wire:target="photo">Uploading...</div>
                         </div>
 
                         @error('additional_images')
