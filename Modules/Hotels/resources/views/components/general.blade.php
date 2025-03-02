@@ -112,7 +112,7 @@
                                         </svg>
                                     </label>
                                 @endif
-                                    <div wire:loading wire:target="photo">Uploading...</div>
+                                    <div wire:loading wire:target="featured_image">Uploading...</div>
                             </div>
                         </div>
 
@@ -175,7 +175,7 @@
                                 </label>
 
                             </div>
-                            <div wire:loading wire:target="photo">Uploading...</div>
+                            <div wire:loading wire:target="additional_images">Uploading...</div>
                         </div>
 
                         @error('additional_images')
