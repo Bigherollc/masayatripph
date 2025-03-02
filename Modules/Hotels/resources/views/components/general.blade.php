@@ -155,7 +155,7 @@
                                         >
                                         <button type="button"
                                                 class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
-                                                wire:click="removeAdditionalImages">
+                                                wire:click="removeAdditionalImages({{$index}})">
                                             &times;
                                         </button>
                                     </div>

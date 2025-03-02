@@ -480,7 +480,7 @@ class HotelAdminForm extends Component
     public function removeAdditionalImages($index)
     {
         unset($this->additional_images[$index]);
-        $this->additional_images = array_values($this->images);
+        $this->additional_images = array_values($this->additional_images);
     }
     public function removeImage($id)
     {
