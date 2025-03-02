@@ -19,18 +19,18 @@
                 {{-- <input type="text" name="title" class="form-control mt-2 mb-2" placeholder="Cancellation Policy"> --}}
 
                 {{-- Deadline --}}
-                <label for="deadline" class="mt-2 mb-2 required">Number of days allowed to cancel</label>
+                <label for="deadline" class="mt-2 mb-2 required">Number of days allowed to cancel <span class="text-danger">*</span></label>
                 <input type="number" name="daysToCancel" class="form-control required-field" placeholder="" required value="{{ old('daysToCancel') }}">
                 @error('daysToCancel') <small style="color:red">{{ $message }}</small> @enderror
 
                 {{-- Cancellation Fee --}}
-                <label for="cancellation" class="mt-2 mb-2 required">Cancellation Fee Policy</label><br>
+                <label for="cancellation" class="mt-2 mb-2 required">Cancellation Fee Policy <span class="text-danger">*</span></label><br>
                 <input type="radio" name="isWithCancellationFee" class="cancellation" value="0" required @if (old('isWithCancellationFee') == 0) {{ "checked" }} @endif> Free Cancellation
                 <input type="radio" name="isWithCancellationFee" class="cancellation" value="1" required @if (old('isWithCancellationFee') == 1) {{ "checked" }} @endif> With Cancellation Fee
                 <input type="text" name="cancellationFee" id="cancellationFee" class="form-control mt-2 mb-2" placeholder="Cancellation Fee (in percentage)" max="100" readonly value="{{ !empty(old('cancellationFee')) ? old('cancellationFee') : '0'  }}">
 
                 {{-- Refund policy --}}
-                <label for="refundable" class="mt-2 mb-2 required">Refund Policy</label><br>
+                <label for="refundable" class="mt-2 mb-2 required">Refund Policy <span class="text-danger">*</span></label><br>
                 <input type="radio" name="isRefundable" class="refundable"  value="0" required @if (old('isRefundable') == 0) {{ "checked" }} @endif> Non-Refundable
                 <input type="radio" name="isRefundable" class="refundable"  value="1" required @if (old('isRefundable') == 1) {{ "checked" }} @endif> Refundable
                 <input type="text" name="refund" id="refund" class="form-control mt-2 mb-2" placeholder="Refundable (in percentage)" max="100" readonly value="{{ !empty(old('refund')) ? old('refund') : '0'  }}"><br>
