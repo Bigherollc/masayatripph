@@ -415,13 +415,13 @@
                     <div class="d-flex flex-row justify-content-between mb-1">
                         <small class="text-muted">To Pay:</small>
                         <div>
-                            <span class="fs-5 fw-bold text-decoration-line-through" style="font-style: italic; color: lightcoral;" id="bill"></span><span>  </span>
-                            <span class="fs-5 fw-bold ms-2" id="finalBill"></span>
+                            <span class="fs-5 text-decoration-line-through" style="font-style: italic; color: rgb(143, 137, 137);" id="bill"></span><span>  </span>
+                            <span class="fs-5 fw-bold text-dark ms-2" id="finalBill"></span>
                         </div>
                     </div>
                     <div class="d-flex flex-row justify-content-between mb-1">
                         <small class="text-muted">Discount Amount:</small>
-                        <p class="fs-4 fw-bold" id="discountAmount"></p>
+                        <p class="fs-4 fw-bold" style="color: lightcoral;" id="discountAmount"></p>
                     </div>
 
                     <div class="text-center mt-5">
