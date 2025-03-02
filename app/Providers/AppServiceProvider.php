@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,11 +21,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Http\Request::macro('hasValidSignature', function ($absolute = true) {
-            if ('livewire/upload-file' || 'livewire/preview-file' == request()->path()) {
+        if($this->app->environment('production') || $this->app->environment('staging')) {
+            \URL::forceScheme('https');
+        }
+        Request::macro('hasValidSignature', function ($absolute = true) {
+            $allowedPaths = ['livewire/upload-file', 'livewire/preview-file'];
+
+            if (in_array(request()->path(), $allowedPaths)) {
                 return true;
             }
-            return \Illuminate\Support\Facades\URL::hasValidSignature($this, $absolute);
+
+            return URL::hasValidSignature($this, $absolute);
         });
     }
 }
