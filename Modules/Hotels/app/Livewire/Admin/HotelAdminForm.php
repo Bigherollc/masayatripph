@@ -25,7 +25,7 @@ class HotelAdminForm extends Component
 {
     use WithFileUploads;
 
-    public $id = '';
+    public $id = null;
     public $propertyTypeId = '';
     public $hotelName;
     public $contactNumber;
@@ -189,7 +189,7 @@ class HotelAdminForm extends Component
         switch ($tab) {
             case 'general':
             {
-                $this->validate([
+                $rules = [
                     'propertyTypeId' => ['required', 'integer', 'exists:hotelPropertyTypes,id'],
                     'hotelName' => ['required', 'string', 'max:255'],
                     'contactNumber' => ['required', 'string', 'max:20'],
@@ -200,7 +200,15 @@ class HotelAdminForm extends Component
                     'featured_image.*' => ['image', 'max:2048'],
                     'additional_images.*' => ['image', 'max:2048'],
                     'additional_images' => ['array',  'required_if:id,null'],
-                ]);
+                ];
+
+                $messages = [
+                    'featured_image.required_if' => 'The featured image is required.',
+                    'additional_images.required_if' => 'The featured image is required.',
+                ];
+
+                $this->validate($rules, $messages);
+
                 break;
             }
             case 'demographic':
