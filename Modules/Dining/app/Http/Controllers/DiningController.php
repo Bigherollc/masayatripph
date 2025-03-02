@@ -4,6 +4,8 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Modules\Dining\Models\Restaurant;
 
 class DiningController extends Controller
 {
@@ -34,16 +36,46 @@ class DiningController extends Controller
     /**
      *  Show the list of resources.
      */
-    public function get()
+    public function get(Request $request)
     {
-        $filePath = base_path('Modules/Dining/restaurants.json');
+        $query = Restaurant::query()
+            ->with(['menu.categories', 'schedules', 'country'])
+            ->where('is_active', 1);
 
-        if (!file_exists($filePath)) {
-            return response()->json(["error" => "File not found"], 404);
+        // Filter by available times (Target Date)
+        // if ($request->has('selectedDates')) {
+        //     $selectedDates = $request->input('selectedDates');
+
+        //     $query->whereHas('schedule', function ($q) use ($selectedDates) {
+        //         foreach ($selectedDates as $date) {
+        //             $q->orWhereJsonContains('days', $date);
+        //         }
+        //     });
+        // }
+
+        // Filter by cuisine type
+        // if ($request->has('selectedCuisines')) {
+        //     $selectedCuisines = $request->input('selectedCuisines');
+
+        //     $query->where(function ($q) use ($selectedCuisines) {
+        //         foreach ($selectedCuisines as $cuisine) {
+        //             $q->orWhereJsonContains('cuisine', $cuisine);
+        //         }
+        //     });
+        // }
+
+        // Filter by city
+        if ($request->filled('selectedCity')) {
+            $query->whereRaw('LOWER(city) = ?', [strtolower($request->input('selectedCity'))]);
         }
-    
-        $json = file_get_contents($filePath);
-        $restaurants = json_decode($json, true);
+
+        // Filter by restaurant name
+        if ($request->filled('selectedRestaurant')) {
+            $query->where('name', 'LIKE', '%' . $request->input('selectedRestaurant') . '%');
+        }
+
+        // Execute query and return results
+        $restaurants = $query->get();
 
         return response()->json($restaurants);
     }
@@ -53,7 +85,22 @@ class DiningController extends Controller
      */
     public function show($id)
     {
-        return view('dining::restaurant');
+        $restaurant = Restaurant::findOrFail($id);
+        $restaurant->load(['menu.categories', 'schedules', 'country']);
+
+        $restaurant->menu->transform(function ($menu) {
+            return [
+                'id' => $menu->id,
+                'name' => $menu->name,
+                'price' => $menu->price,
+                'image' => $menu->image,
+                'capacity' => $menu->capacity,
+                'description' => $menu->description,
+                'categories' => $menu->categories->pluck('name')->toArray(),
+            ];
+        });
+
+        return view('dining::restaurant', compact('restaurant'));
     }
     
     /**
