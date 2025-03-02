@@ -87,7 +87,7 @@
                                             $relativePath = strstr($path, "livewire-tmp");
 
                                             @endphp
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($relativePath) }}"
+                                        <img src="{{ asset('storage/'.$relativePath) }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
@@ -150,7 +150,7 @@
                                             $relativePath = strstr($path, "livewire-tmp");
 
                                         @endphp
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($relativePath) }}"
+                                        <img src="{{ asset('storage/'.$relativePath) }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
