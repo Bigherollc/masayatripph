@@ -1,5 +1,5 @@
-@extends('masayapoints::layouts.master')
-@section('title', 'Masaya Trip - Restaurant')
+@extends('dining::layouts.partner-layout')
+@section('title', 'Masaya Trip - Restaurant Dashboard')
 @section('customPageCSS')
     <style>
         .custom-font-h1 {
@@ -39,52 +39,6 @@
             height: 100%;
             background-color: rgba(0, 0, 0, 0.3);
             z-index: 1;
-        }
-
-
-
-        /* Hide the scrollbar by default */
-        .filter_section {
-            max-height: 300px;
-            overflow: hidden; /* Hide the scrollbar */
-        }
-
-        /* Show scrollbar on hover */
-        .filter_section:hover {
-            overflow-y: auto; /* Enable vertical scrolling when hovered */
-        }
-
-        /* Targeting the scrollbar track */
-        .filter_section::-webkit-scrollbar {
-            width: 8px; /* Width of the scrollbar */
-        }
-
-        /* Styling the scrollbar thumb */
-        .filter_section::-webkit-scrollbar-thumb {
-            background-color: rgba(246, 20, 205, 0.55); /* Thumb color */
-            border-radius: 6px; /* Rounded corners */
-        }
-
-        /* Styling the scrollbar track */
-        .filter_section::-webkit-scrollbar-track {
-            background: #f1f1f1; /* Track color */
-            border-radius: 6px; /* Optional: Rounded corners for the track */
-        }
-
-        /* Hover effect for the thumb */
-        .filter_section::-webkit-scrollbar-thumb:hover {
-            background-color: rgba(246, 20, 205, 0.71); /* Change thumb color on hover */
-        }
-
-
-        .search-container {
-            background: rgba(255, 255, 255, 0.8);
-            /* white with 30% opacity */
-            backdrop-filter: blur(5px);
-            /* adjust the blur amount as needed */
-            z-index: 10 !important;
-            border: rgba(255, 255, 255, 0.7) 1px solid;
-
         }
 
         .custom-label {
@@ -320,6 +274,10 @@
             border-radius: 5px;
         }
 
+        .inputText:focus {
+            border-color: #f614cd;
+        }
+
         input[type="range"]::-webkit-slider-runnable-track {
             -webkit-appearance: none;
             height: 5px; /* Matches the height of the slider track */
@@ -428,6 +386,51 @@
 @section('content')
     <div id="dining-app">
         <partner></partner>
+    </div>
+
+    <!-- Voucher Percentage Modal -->
+    <div class="modal fade" id="voucherModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="voucherModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content p-2">
+                <div class="d-flex justify-content-end p-2">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body px-4">
+                    <p class="fs-3 fw-bold text-dark text-left">Claim Voucher</p>
+                    <div class="d-flex flex-row justify-content-between mb-1">
+                        <div>
+                            <small class="text-muted">voucher code</small>
+                            <p class="fs-4 fw-bold text-dark" id="voucherCode"><span id="voucherCodeValue"></span></p>
+                        </div>
+                        <div>
+                            <small class="text-muted">discount</small>
+                            <p class="fs-4 fw-bold" id="voucherValue"><span class="badge bg-primary rounded-pill" id="voucherValuePercentage"></span></p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="form-group mb-2">
+                        <label for="totalBill" class="text-dark mb-1">Total Bill</label>
+                        <input type="text" class="form-control inputText" id="totalBill" placeholder="Enter total bill" />
+                    </div>
+                    <hr>
+                    <div class="d-flex flex-row justify-content-between mb-1">
+                        <small class="text-muted">To Pay:</small>
+                        <div>
+                            <span class="fs-5 fw-bold text-decoration-line-through" style="font-style: italic; color: lightcoral;" id="bill"></span><span>  </span>
+                            <span class="fs-5 fw-bold ms-2" id="finalBill"></span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-row justify-content-between mb-1">
+                        <small class="text-muted">Discount Amount:</small>
+                        <p class="fs-4 fw-bold" id="discountAmount"></p>
+                    </div>
+
+                    <div class="text-center mt-5">
+                        <button type="button" class="nir-btn w-100" id="redeemVoucherButton">Redeem</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 @endsection
 
