@@ -2,7 +2,7 @@
     <div class="container my-4 position-relative">
       <div class="row">
         <!-- Left: Restaurant Info -->
-        <div class="col-md-4">
+        <div class="col-md-3 mb-4">
           <div class="card shadow-sm p-3">
             <img src="https://via.placeholder.com/300" class="card-img-top rounded" alt="Restaurant Image" />
             <div class="card-body">
@@ -16,7 +16,7 @@
         </div>
   
         <!-- Right: Voucher Section -->
-        <div class="col-md-8">
+        <div class="col-md-9">
           <div class="card shadow-sm p-3 mb-4">
             <div class="card-body">
               <!-- Voucher Code Input and Claim Button -->

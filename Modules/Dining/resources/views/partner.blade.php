@@ -42,7 +42,6 @@
         }
 
         .custom-label {
-
             font-weight: 500;
         }
 
