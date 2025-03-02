@@ -268,7 +268,7 @@ class HotelAdminForm extends Component
 
     public function submit()
     {
-        $contract = count($this->contract) > 0 ? $this->contract[0]->store('hotel_contracts') : '';
+        $contract = count($this->contract) > 0 ? $this->contract[0]->store('hotel_contracts','s3') : '';
         $data = [
             'propertyTypeId' => $this->propertyTypeId,
             'hotelName' => $this->hotelName,
@@ -311,7 +311,7 @@ class HotelAdminForm extends Component
             foreach ($this->featured_image as $image) {
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images', 'public'),
+                    'imagePath' => $image->store('hotel_images', 's3'),
                     'isPrimary' => 1,
                 ]);
             }
@@ -319,7 +319,7 @@ class HotelAdminForm extends Component
             foreach ($this->additional_images as $image) {
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images', 'public'),
+                    'imagePath' => $image->store('hotel_images', 's3'),
                     'isPrimary' => 0,
                 ]);
             }
@@ -378,7 +378,7 @@ class HotelAdminForm extends Component
             foreach ($this->featured_image as $image) {
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images', 'public'),
+                    'imagePath' => $image->store('hotel_images', 's3'),
                     'isPrimary' => 1,
                 ]);
             }
@@ -386,7 +386,7 @@ class HotelAdminForm extends Component
             foreach ($this->additional_images as $image) {
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images', 'public'),
+                    'imagePath' => $image->store('hotel_images', 's3'),
                     'isPrimary' => 0,
                 ]);
             }
