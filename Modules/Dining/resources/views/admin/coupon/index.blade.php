@@ -49,7 +49,7 @@
                                                 <th>Name</th>
                                                 <th>Discount %</th>
                                                 <th>Type</th>
-                                                <th>Coupon Value</th>
+                                                <th>Coupon Code</th>
                                                 <th>Status</th>
                                                 <th>Description</th>
                                                 <th>Created By</th>
