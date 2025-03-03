@@ -48,7 +48,7 @@
 
                                     <div class="form-group">
                                         <label for="mail_password">Mail Password</label>
-                                        <input type="password" wire:model.defer="mail_password" class="form-control">
+                                        <input type="text" wire:model.defer="mail_password" class="form-control">
                                         @error('mail_password')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
