@@ -121,8 +121,6 @@
                                             <th>Address</th>
                                             <th>City</th>
                                             <th>Country</th>
-                                            <th>Email</th>
-                                            <th>Franchise</th>
                                             <th>Status</th>
                                             <th width="15%">Actions</th>
                                         </tr>
@@ -135,8 +133,6 @@
                                             <td>{{ $restaurant->street_address }}</td>
                                             <td>{{ $restaurant->city }}</td>
                                             <td>{{ $restaurant->country->name }}</td>
-                                            <td>{{ $restaurant->email }}</td>
-                                            <td>{{ $restaurant->franchise->name }}</td>
                                             <td>
                                                 <span style="color: {{ $restaurant->is_active ? 'green' : 'red' }}">
                                                     {{ $restaurant->is_active ? 'Active' : 'Inactive' }}

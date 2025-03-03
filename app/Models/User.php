@@ -97,6 +97,11 @@ class User extends Authenticatable
         return $this->hasMany(HotelUser::class, 'userId', 'id');
     }
 
+    public function diningUser()
+    {
+        return $this->hasMany(DiningUser::class, 'userId', 'id');
+    }
+
     public function customer()
     {
         return $this->hasMany(Customer::class, 'userId', 'id');
@@ -181,11 +186,30 @@ class User extends Authenticatable
         return false;
     }
 
+    public function isDiningAdmin()
+    {
+        $diningAdmin = UserType::diningAdmin();
+        foreach ($this->userType()->get() as $type) {
+            if ($type->id == $diningAdmin) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function hotelDetails()
     {
         $hotelUser = HotelUser::with('hotel')->where('userId', $this->id)->first();
 
         return $hotelUser ?? [];
+    }
+
+    public function diningDetails()
+    {
+        $diningUser = DiningUser::with('restaurant')->where('userId', $this->id)->first();
+
+        return $diningUser ?? [];
     }
 
     public function masayaPoints()

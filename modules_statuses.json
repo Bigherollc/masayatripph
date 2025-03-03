@@ -10,5 +10,7 @@
     "Transaction": true,
     "GiftVoucher": true,
     "Coupon": true,
-    "Dining": true
+    "GeneralSetting": true,
+    "Dining": true,
+    "Form": true
 }

@@ -79,14 +79,14 @@
                     });
                 </script>
             </div>
-            <div class="card-footer">
+            {{-- <div class="card-footer">
                 <div class="mb-0 float-left">
                     <a href="#" id="contactBack" class="btn btn-primary m-1">
                         <i class="fa fa-arrow-left"></i>
                         <span>Back</span>
                     </a>
                 </div>
-            </div>
+            </div> --}}
         </div>
     </div>
 </div>

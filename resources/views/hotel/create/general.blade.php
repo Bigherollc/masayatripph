@@ -7,7 +7,7 @@
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label for="propertyTypeId" class="form-label required">Property Type </label>
+                    <label for="propertyTypeId" class="form-label required">Property Type <span class="text-danger">*</span></label>
                     <select name="propertyTypeId" id="propertyTypeId" class="form-control required-field" required>
                         @foreach ($propertyTypes['propertyTypes'] as $propertyType)
                         <option value="{{ $propertyType['id'] }}">{{ $propertyType['propertyType'] }}</option>
@@ -16,56 +16,43 @@
                     @error('propertyTypeId') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
                 <div class="mb-3">
-                    <label for="hotelName" class="form-label required">Hotel Name </label>
+                    <label for="hotelName" class="form-label required">Hotel Name <span class="text-danger">*</span></label>
                     <input type="text" name="hotelName" class="form-control required-field" id="hotelName" value="{{ old('hotelName') }}" required>
                     @error('hotelName') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
-                
+
                 <div class="mb-3">
-                    <label for="hotelContactNumber" class="form-label required">Hotel Contact Number </label>
-                    <input type="text" name="hotelContactNumber" class="form-control required-field" id="hotelContactNumber" value="{{ old('hotelContactNumber') }}" required>
+                    <label for="contactNumber" class="form-label required">Hotel Contact Number <span class="text-danger">*</span></label>
+                    <input type="text" name="contactNumber" class="form-control required-field" id="contactNumber" value="{{ old('contactNumber') }}" required>
                     @error('contactNumber') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="mb-3">
-                    <label for="hotelEmail" class="form-label required">Hotel Email</label>
+                    <label for="hotelEmail" class="form-label required">Hotel Email <span class="text-danger">*</span></label>
                     <input type="email" name="hotelEmail" class="form-control required-field" id="hotelEmail" value="{{ old('hotelEmail') }}" required>
                     @error('email') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="mb-3">
-                    <label for="description" class="form-label required">Description</label>
+                    <label for="description" class="form-label required">Description <span class="text-danger">*</span></label>
                     <textarea name="description" id="description" cols="30" rows="10" class="form-control required-field" required>{{old('description')}}</textarea>
                     @error('description') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="mb-3">
-                    <label for="minimumRate" class="form-label required">Minimum Rate</label>
+                    <label for="minimumRate" class="form-label required">Minimum Rate <span class="text-danger">*</span></label>
                     <input type="number" name="minimumRate" class="form-control required-field" id="minimumRate" value="{{ old('minimumRate') }}" required>
                     @error('minimumRate') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
 
-                <div class="mb-3">
-                    <table class="table table-bordered" id="tablePreviews" width="50%">
-                        <tr>
-                            <th width="10%">Primary</th>
-                            <th width="50%">Image</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" id="note">Preview Images will load here</td>
-                        </tr>
-                    </table>
+
+                <div class="mb-3 d-flex">
+                    <x-form.file-picker label="Featured Image" name="featured_image" required/>
                 </div>
-                
-                <div class="mb-3">
-                    <label for="image" class="form-label required">Upload Image (1280px by 720px)</label>
-                    <input type="file" name="image[]" id="image" class="form-control required-field" multiple accept="image/*" onchange="showPreview(event)" required>
-                    @error('image.*') <small style="color:red">{{ $message }}</small><br> @enderror
-                    @error('primaryImageIndex') <small style="color:red">{{ $message }}</small><br> @enderror
-                    @if (session('response')!== NULL && session('response')['message'] == 'Error')
-                        <small style="color: red">Due to the errors encountered. We cannot save your recent upload. Please re-upload hotel images.</small>
-                    @endif
+                <div class="mb-3 d-flex">
+                    <x-form.file-picker label="Additional Images" name="image" :multiple="true" required/>
                 </div>
+
             </div>
             <div class="card-footer">
                 {{-- <div class="mb-0 float-left">
@@ -83,5 +70,30 @@
     document.getElementById('hotelName').addEventListener('change', function(e) {
         e.preventDefault();
         geocodeCity();
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const requiredFields = document.querySelectorAll(".required-field");
+        const nextButton = document.getElementById("generalNext");
+
+        function checkFields() {
+            let allFilled = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    allFilled = false;
+                }
+            });
+
+            nextButton.disabled = !allFilled;
+        }
+
+        requiredFields.forEach(field => {
+            field.addEventListener("input", checkFields);
+        });
+
+
+        checkFields();
     });
 </script>

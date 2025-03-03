@@ -82,4 +82,9 @@ class Restaurant extends Model
     {
         return $this->hasMany(RestaurantSchedule::class);
     }
+
+    public function images()
+    {
+        return $this->hasMany(RestaurantImage::class);
+    }
 }

@@ -1,4 +1,8 @@
 @inject('masaya', 'App\Services\MasayaServices')
+@inject('siteSetting', 'App\Models\GeneralSetting')
+@php
+    $siteSetting = $siteSetting->where('category', 'site_settings')->first();
+@endphp
 
 <style>
     .custom-nav-item {
@@ -78,8 +82,13 @@
                     <!-- Brand and toggle get grouped for better mobile display -->
                     <div class="navbar-header d-flex">
                         <a class="navbar-brand" href="/">
-                            <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
-                                 style="height: 3.7rem">
+                            @if ($siteSetting && isset($siteSetting->payload['header_light_logo']))
+                                <img src="{{ asset('storage/' . $siteSetting->payload['header_light_logo']) }}"
+                                    class="img-fluid" alt="image" style="height: 3.7rem">
+                            @else
+                                <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
+                                style="height: 3.7rem">
+                            @endif
                         </a>
                     </div>
                     <!-- Collect the nav links, forms, and other content for toggling -->
@@ -95,8 +104,8 @@
                             <li>
                                 <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ $masaya->translate('Tour') }}</a>
                             </li>
-                            {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li>--}}
-                            <li><a href="/dining">{{$masaya->translate('Dining') }}</a></li>
+                            {{--                            <li><a href="/listVisa">{{ $masaya->translate('Visa') }}</a></li> --}}
+                            <li><a href="/dining">{{ $masaya->translate('Dining') }}</a></li>
                             <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                    data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
@@ -249,17 +258,17 @@
                                                 {{ Auth::user()->lastName }}
                                             </div>
                                             @if(count(auth()->user()->membership_plan))
-                                            <div class="d-flex">
-                                                <div  class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
-                                                    <div class="tw-px-1">
-                                                        <img style="height: 15px;"
-                                                             src="{{asset('/assets/images/plans/'.strtolower(trim(ucfirst(strtolower(auth()->user()->membership_plan[0]->name)))).'.png')}}">
-                                                    </div>
-                                                    <div style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%);" class="tw-bg-[#f614cd] tw-text-white tw-pl-4 tw-px-2">
-                                                        <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</small>
+                                                <div class="d-flex">
+                                                    <div  class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
+                                                        <div class="tw-px-1">
+                                                            <img style="height: 15px;"
+                                                                 src="{{asset('/assets/images/plans/'.strtolower(trim(ucfirst(strtolower(auth()->user()->membership_plan[0]->name)))).'.png')}}">
+                                                        </div>
+                                                        <div style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%);" class="tw-bg-[#f614cd] tw-text-white tw-pl-4 tw-px-2">
+                                                            <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</small>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
                                             @endif
                                         </div>
                                         {{--                                        <i class="icon-arrow-down" aria-hidden="true"></i></a>--}}

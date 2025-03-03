@@ -1,3 +1,7 @@
+
+<!-- Include Bootstrap Fileinput CSS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-fileinput/5.0.8/css/fileinput.min.css" rel="stylesheet">
+
 <style>
     .label.bg-blue {
         background-color: #007bff;
@@ -37,7 +41,7 @@
             <div class="card-body" id="cardContactPerson">
                 <div class="card" id="contacts">
                     <div class="card-body">
-                        <div class="row mb-3">
+                        {{-- <div class="row mb-3">
                             <div class="col-12">
                                 <label for="franchise_id" class="form-label required">Franchise</label>
                                 <select name="franchise_id" class="form-control required-field" id="franchise_id"
@@ -52,10 +56,10 @@
                                 <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
-                        </div>
+                        </div> --}}
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="name" class="form-label required">Name</label>
+                                <label for="name" class="form-label required">Restaurant Name</label>
                                 <input type="text" name="name" class="form-control required-field" id="name"
                                     value="{{ old('name', $restaurant->name) }}" required>
                                 @error('name')
@@ -63,7 +67,7 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="row mb-3">
+                        {{-- <div class="row mb-3">
                             <div class="col-12">
                                 <label for="email" class="form-label">Company Email</label>
                                 <input type="text" name="email" class="form-control required-field" id="email"
@@ -72,10 +76,10 @@
                                 <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
-                        </div>
+                        </div> --}}
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="description" class="form-label required">Description</label>
+                                <label for="description" class="form-label required">About</label>
                                 <textarea name="description" class="form-control required-field" id="description"
                                     rows="3" required>{{ old('description', $restaurant->description) }}</textarea>
                                 @error('description')
@@ -85,40 +89,105 @@
                         </div>
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="image" class="form-label required">Restaurant Image</label>
-                                <input type="file" name="image" class="form-control required-field" id="image"
-                                    onchange="previewImage(event)">
-                                <img id="image_preview"
-                                    src="{{ $restaurant->image ? asset('storage/' . $restaurant->image) : '#' }}"
-                                    alt="Image Preview"
-                                    style="{{ $restaurant->image ? 'display:block;' : 'display:none;' }} margin-top: 10px; max-width: 1200px; height: 200px;">
-                                @error('image')
-                                <small style="color:red">{{ $message }}</small>
-                                @enderror
-                                <script>
-                                    function previewImage(event) {
-                                        var reader = new FileReader();
-                                        reader.onload = function(){
-                                            var output = document.getElementById('image_preview');
-                                            output.src = reader.result;
-                                            output.style.display = 'block';
-                                        };
-                                        reader.readAsDataURL(event.target.files[0]);
-                                    }
-                                </script>
+                                <label for="images" class="form-label required">Restaurant Images</label>
+                                <div class="file-loading">
+                                    <input id="kv-explorer" name="images[]" type="file" class="file" multiple data-show-upload="false" data-show-caption="true" data-msg-placeholder="Select {files} for upload...">
+                                </div>
+                                <div id="preview-images" class="mt-3 d-flex flex-wrap">
+                                    @foreach($restaurant_images as $image)
+                                        <div class="file-preview-frame krajee-default kv-preview-thumb" style="width: auto; height: 160px;">
+                                            <img src="{{ asset('storage/' . $image->path) }}" class="file-preview-image" style="width: auto; height: 100%;">
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="card-footer">
+            {{-- <div class="card-footer">
                 <div class="mb-0 float-right">
                     <a href="#" id="contactNext" class="btn btn-success m-1">
                         <span>Next</span>
                         <i class="fa fa-arrow-right"></i>
                     </a>
                 </div>
-            </div>
+            </div> --}}
         </div>
     </div>
 </div>
+
+
+<!-- Include jQuery -->
+<script src="{{ URL::asset('assets/js/jquery.min.js') }}"></script>
+<!-- Include Bootstrap Fileinput JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-fileinput/5.0.8/js/fileinput.min.js"></script>
+<!-- Include Bootstrap Fileinput Theme JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-fileinput/5.0.8/themes/fas/theme.min.js"></script>
+
+<!-- Add this CSS for the green overlay effect -->
+<style>
+    #preview-images .green-overlay {
+        position: relative;
+    }
+
+    #preview-images .green-overlay::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 128, 0, 0.5); /* Green with transparency */
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    #preview-images .green-overlay.active::after {
+        opacity: 1;
+    }
+</style>
+
+<script>
+$(document).ready(function() {
+    $("#kv-explorer").fileinput({
+        theme: 'fas',
+        allowedFileExtensions: ['jpg', 'jpeg', 'png', 'gif'],
+        overwriteInitial: false,
+        maxFileSize: 2000,
+        maxFilesNum: 10,
+        browseClass: "btn btn-primary",
+        browseLabel: "Browse Images",
+        browseIcon: "<i class='fa fa-folder-open'></i> ",
+        removeClass: "btn btn-danger",
+        removeLabel: "Remove",
+        previewFileType: 'image',
+        initialPreviewAsData: true,
+        fileActionSettings: {
+            showRemove: false,
+            showUpload: false,
+            showZoom: false,
+        },
+        layoutTemplates: {
+            main2: '{preview} {browse}',
+            preview: '<div class="file-preview {class}">\n' +
+                '    <div class="{dropClass}">\n' +
+                '    <div class="file-preview-thumbnails">\n' +
+                '    </div>\n' +
+                '    <div class="clearfix"></div>' +
+                '    <div class="file-preview-status text-center text-success"></div>\n' +
+                '    <div class="kv-fileinput-error"></div>\n' +
+                '    </div>\n' +
+                '</div>',
+        },
+        previewSettings: {
+            image: { width: "auto", height: "160px" },
+        },
+    });
+
+    // Add click event to toggle green overlay
+    $(document).on('click', '#preview-images .file-preview-image', function() {
+        $(this).toggleClass('green-overlay active');
+    });
+});
+</script>

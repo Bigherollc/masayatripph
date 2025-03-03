@@ -20,4 +20,8 @@ class FacilityCategory extends Model
     {
         return $this->hasMany(Facility::class, 'categoryId', 'id')->select(['id', 'facility', 'categoryId']);
     }
+    public function facilities()
+    {
+        return $this->hasMany(Facility::class, 'categoryId', 'id')->select(['id', 'facility', 'categoryId']);
+    }
 }

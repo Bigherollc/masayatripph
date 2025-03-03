@@ -7,6 +7,13 @@
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
         </a>
+        @elseif (Auth::user()->isDiningAdmin())
+        {{-- <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center"> --}}
+        <a href="#">
+            <span>
+                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+            </span>
+        </a>
         @else
         <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center">
             <span>

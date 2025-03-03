@@ -134,7 +134,7 @@
                                             <td>{{ $menu->currency->symbol . $menu->price}}</td>
                                             <td>{{ $menu->capacity }}</td>
                                             <td>{{ $menu->quantity }}</td>
-                                            <td>{{ $menu->menuCategoryFood->categoryFood->name }}</td>
+                                            <td>{{ $menu->menuCategoryFood->categoryFood->name ?? '-' }}</td>
                                             <td>{{ $menu->restaurant->name }}</td>
                                             {{-- <td>{{ $menu->created_by }}</td> --}}
                                             

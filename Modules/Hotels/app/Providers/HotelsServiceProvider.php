@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Coupon\Livewire\Coupons\CouponList;
+use Modules\Hotels\Livewire\Admin\HotelAdminForm;
 use Modules\Hotels\Livewire\Admin\HotelAdminList;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
@@ -36,6 +37,7 @@ class HotelsServiceProvider extends ServiceProvider
     public function registerLivewireComponent()
     {
         Livewire::component('hotel::hotel-admin-list', HotelAdminList::class);
+        Livewire::component('hotel::hotel-admin-form', HotelAdminForm::class);
     }
 
     /**
