@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'Coupons')
+@section('title', 'Dining Vouchers')
 
 @section('content')
 <div class="page-wrapper">
@@ -47,12 +47,12 @@
                                         <thead>
                                             <tr>
                                                 <th>Name</th>
-                                                <th>Code</th>
+                                                <th>Discount %</th>
                                                 <th>Type</th>
                                                 <th>Coupon Value</th>
                                                 <th>Status</th>
                                                 <th>Description</th>
-                                                {{-- <th>Created By</th> --}}
+                                                <th>Created By</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -66,7 +66,12 @@
                                                     <span class="text-uppercase badge {{ $coupon->status == 'active' ? 'badge-primary' : 'badge-danger' }}">{{ $coupon->status }}</span>
                                                 </td>
                                                 <td>{{ $coupon->description }}</td>
-                                                {{-- <td>{{ $coupon->created_by }}</td> --}}
+                                                <td>
+                                                    @php
+                                                        $user = \App\Models\User::find($coupon->created_by);
+                                                    @endphp
+                                                    {{ $user->firstName . ' ' . $user->lastName }}
+                                                </td>
                                             </tr>
                                             @endforeach
                                         </tbody>
