@@ -25,7 +25,7 @@ Route::prefix('dining')->group(function () {
 
     // // Route to display the list of dining options
     Route::get('/', [DiningController::class, 'index']);
-    Route::get('/{id}', [DiningController::class, 'show']);
+    Route::get('/{id}/restaurant', [DiningController::class, 'show']);
     Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 
     // Group routes under the 'franchise' prefix within the 'dining' prefix
