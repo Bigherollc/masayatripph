@@ -25,4 +25,3 @@ masaya_db_dump.sql
 docker-compose.yml
 Dockerfile
 /Modules/*/node_modules
-/public/plugins

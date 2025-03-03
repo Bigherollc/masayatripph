@@ -64,6 +64,7 @@ class CouponForm extends Component
                 'title' => $category->name,
             ];
         })->toArray();
+        // dd(CouponCategory::orderBy('name')->get());
         $this->type_list = COUPON::$TYPES;
 
         if ($coupon) {
@@ -86,15 +87,16 @@ class CouponForm extends Component
         }
     }
 
-    public function create(){
+    public function create()
+    {
 
         $this->validate();
-        if($this->image){
+
+        if ($this->image) {
             $path = $this->image->store('uploads/coupons', 'public');
-        }else{
+        } else {
             $path = $this->image_url;
         }
-
 
         $couponData = [
             'name' => $this->name,
@@ -111,16 +113,16 @@ class CouponForm extends Component
             'description' => $this->description,
             'products' => $this->products,
             'image' => $path,
+            'is_dining' => $this->products == 'dining' ? true : false,
         ];
 
-        if($this->id){
+        if ($this->id) {
             $this->coupon->update($couponData);
             session()->flash('success', 'Coupon updated successfully.');
-        }else{
+        } else {
             Coupon::create($couponData);
             session()->flash('success', 'Coupon created successfully.');
         }
-
 
         return redirect()->to('/coupons');
     }
