@@ -6,10 +6,11 @@
         <div class="card shadow-sm p-2">
           <div class="card-body">
             <!-- Restaurant Name -->
-            <h4 class="fw-bold">Jerome's Grill</h4>
-            <p class="text-muted">123 Main St, City</p>
-            <p class="text-muted">This is a dummy restaurant description.</p>
-            <p class="text-muted">Logged in user:<span class="fw-bold text-dark"> John Doe</span></p>
+            <h4 class="fw-bold">{{ data.restaurant.name }}</h4>
+            <p class="text-muted">{{ address }}</p>
+            <p class="text-muted">{{ data.restaurant.description }}</p>
+            <hr class="m-0">
+            <p class="text-muted mt-1">Logged in user: <span class="fw-bold text-dark"> {{ data.name }}</span></p>
             <a href='/me/logout'>Logout</a>
           </div>
         </div>
@@ -39,8 +40,11 @@
                   Scan Voucher QR
                 </span>
               </button>
-              <div v-if="qrError" class="text-danger mt-2">{{ qrError }}</div>
-              <div v-if="qrSuccess" class="text-success mt-2">{{ qrSuccess }}</div>
+              <div class="notification-container mt-2 d-flex align-items-center justify-content-center">
+                <div v-if="qrError" class="text-danger">{{ qrError }}</div>
+                <div v-if="qrSuccess" class="text-success">{{ qrSuccess }}</div>
+
+              </div>
             </div>
 
             <!-- QR Code Scanner -->
@@ -83,8 +87,11 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { QrcodeStream } from "vue3-qrcode-reader";
-import { InputText, Button } from "primevue";
 import moment from "moment";
+
+const props = defineProps({
+  data: Object
+});
 
 const voucherCode = ref("");
 const qrError = ref("");
@@ -92,7 +99,6 @@ const qrSuccess = ref("");
 const showScanner = ref(false);
 const currentVoucher = ref(null);
 const claimedVouchers = ref([]);
-
 const validVouchers = [
   { code: "ABC123", value: "100", type: "fixed", expiry_date: "2025-12-31" },
   { code: "XYZ789", value: "20", type: "percentage", expiry_date: "2025-12-31" },
@@ -100,10 +106,16 @@ const validVouchers = [
   { code: "STAR24A", value: "50", type: "fixed", expiry_date: "2025-12-31" },
 ];
 
+const address = props.data.restaurant.street_address && props.data.restaurant.city 
+  ? `${props.data.restaurant.street_address}, ${props.data.restaurant.city}` 
+  : '(not set)';
+
 const toggleScanner = () => {
   showScanner.value = !showScanner.value;
   qrError.value = ""; // Clear the error message when toggling the scanner
   qrSuccess.value = ""; // Clear the success message when toggling the scanner
+  currentVoucher.value = null; // Clear the voucher preview when toggling the scanner
+  voucherCode.value = ""; // Clear the voucher code input when toggling the scanner
   if (showScanner.value) {
     setTimeout(() => {
       if (showScanner.value) {
@@ -119,6 +131,7 @@ const onDecode = (decodedString) => {
   qrSuccess.value = "QR scan successful";
   showScanner.value = false;
   qrError.value = "";
+  applyVoucherCode(); // Automatically apply the voucher code
 };
 
 const onInit = (promise) => {
@@ -132,6 +145,7 @@ const onError = (error) => {
 };
 
 const applyVoucherCode = () => {
+  console.log('data', props.data);
   const voucher = validVouchers.find(v => v.code === voucherCode.value);
   if (!voucher) {
     qrError.value = "Voucher is invalid.";
@@ -158,14 +172,8 @@ const redeemVoucher = () => {
   }
 };
 
-const formatDate = (dateString) => {
-    return moment(dateString).format('MMM DD, YYYY');
-  };
+const formatDate = (dateString) => moment(dateString).format('MMM DD, YYYY');
 
-const signOut = () => {
-  // Implement sign out logic here
-  console.log("User signed out");
-};
 </script>
 
 <style scoped>
@@ -178,7 +186,7 @@ const signOut = () => {
   height: 275px;
 }
 
-.custom-width {
-  width: 300px; /* Set your desired width here */
+.notification-container {
+  height: 1rem;
 }
 </style>

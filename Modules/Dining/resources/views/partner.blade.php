@@ -384,52 +384,7 @@
 
 @section('content')
     <div id="dining-app">
-        <partner></partner>
-    </div>
-
-    <!-- Voucher Percentage Modal -->
-    <div class="modal fade" id="voucherModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="voucherModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content p-2">
-                <div class="d-flex justify-content-end p-2">
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body px-4">
-                    <p class="fs-3 fw-bold text-dark text-left">Claim Voucher</p>
-                    <div class="d-flex flex-row justify-content-between mb-1">
-                        <div>
-                            <small class="text-muted">voucher code</small>
-                            <p class="fs-4 fw-bold text-dark" id="voucherCode"><span id="voucherCodeValue"></span></p>
-                        </div>
-                        <div>
-                            <small class="text-muted">discount</small>
-                            <p class="fs-4 fw-bold" id="voucherValue"><span class="badge bg-primary rounded-pill" id="voucherValuePercentage"></span></p>
-                        </div>
-                    </div>
-                    <hr>
-                    <div class="form-group mb-2">
-                        <label for="totalBill" class="text-dark mb-1">Total Bill</label>
-                        <input type="text" class="form-control inputText" id="totalBill" placeholder="Enter total bill" />
-                    </div>
-                    <hr>
-                    <div class="d-flex flex-row justify-content-between mb-1">
-                        <small class="text-muted">To Pay:</small>
-                        <div>
-                            <span class="fs-5 text-decoration-line-through" style="font-style: italic; color: rgb(143, 137, 137);" id="bill"></span><span>  </span>
-                            <span class="fs-5 fw-bold text-dark ms-2" id="finalBill"></span>
-                        </div>
-                    </div>
-                    <div class="d-flex flex-row justify-content-between mb-1">
-                        <small class="text-muted">Discount Amount:</small>
-                        <p class="fs-4 fw-bold" style="color: lightcoral;" id="discountAmount"></p>
-                    </div>
-
-                    <div class="text-center mt-5">
-                        <button type="button" class="nir-btn w-100" id="redeemVoucherButton">Redeem</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <partner :data="{{ json_encode($data) }}" ></partner>
     </div>
 @endsection
 
