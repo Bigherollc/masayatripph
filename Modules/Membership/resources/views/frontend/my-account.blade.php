@@ -393,7 +393,7 @@
                     <div class="tab-pane" id="dining-vouchers" role="tabpanel" aria-labelledby="dining-vouchers">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
 
-                            <x-membership::user-dining-vouchers :data="auth()->user()->coupons"/>
+                            <x-membership::user-dining-vouchers />
                         </div>
                     </div>
                 </div>
