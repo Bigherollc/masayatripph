@@ -127,7 +127,7 @@
                         <div>
                             <label>Additional Images<span class="text-danger">*</span></label>
 
-                            <div class="tw-rounded-md d-flex tw-gap-2" id="imageContainer-featured-image">
+                            <div class="tw-rounded-md d-flex flex-wrap tw-gap-2" id="imageContainer-featured-image">
 
                                 @foreach($additional_images_url as $index => $image)
                                     <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
@@ -163,7 +163,7 @@
 
                                 <label for="additional_images"
                                        class="tw-border-2 tw-cursor-pointer tw-bg-gray-50 tw-text-gray-300 tw-border-dashed tw-rounded-md tw-w-[8rem] tw-h-[8rem] d-flex justify-content-center align-items-center">
-                                    <input type="file" wire:model="additional_images" id="additional_images"
+                                    <input type="file" wire:model="additional_images" multiple id="additional_images"
                                            class="d-none"
                                            accept="image/*">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
