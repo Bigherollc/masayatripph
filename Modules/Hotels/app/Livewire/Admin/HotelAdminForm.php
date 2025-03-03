@@ -40,8 +40,8 @@ class HotelAdminForm extends Component
     public $primaryImageIndex;
     public $hotelFacility = [];
     public $isHighlight;
-    public $latitude = '14.5995';
-    public $longitude = '120.9842';
+    public $latitude = 14.5995;
+    public $longitude = 120.9842;
     public $checkIn;
     public $checkOut;
     public $contactPeople;
