@@ -4,6 +4,7 @@ namespace Modules\GeneralSetting\Livewire;
 
 use App\Models\GeneralSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
 use Livewire\Component;
 
@@ -44,7 +45,8 @@ class EmailSetting extends Component
         $payload['mail_host'] = $this->mail_host;
         $payload['mail_port'] = $this->mail_port;
         $payload['mail_username'] = $this->mail_username;
-        $payload['mail_password'] = Crypt::encryptString($this->mail_password);
+        // $payload['mail_password'] = Crypt::encryptString($this->mail_password);
+        $payload['mail_password'] = $this->mail_password;
         $payload['mail_encryption'] = $this->mail_encryption;
         $payload['mail_from_address'] = $this->mail_from_address;
         $payload['mail_from_name'] = $this->mail_from_name;
@@ -52,8 +54,12 @@ class EmailSetting extends Component
         $mailSetting->payload = $payload;
 
         $mailSetting->save();
+
+        app()->getProvider(\Modules\GeneralSetting\Providers\GeneralSettingServiceProvider::class)->updateEmailSetting();
+        // dd(config('mail.mailers.smtp'));
         return redirect()->route('email-setting')->with('success', 'Settings updated successfully.');
     }
+
     public function render()
     {
         return view('generalsetting::livewire.email_setting', [
