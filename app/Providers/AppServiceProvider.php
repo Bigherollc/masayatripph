@@ -2,9 +2,8 @@
 
 namespace App\Providers;
 
-use App\Models\GeneralSetting;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Crypt;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,7 +21,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if($this->app->environment('production') || $this->app->environment('staging')) {
+            \URL::forceScheme('https');
+        }
+        Request::macro('hasValidSignature', function ($absolute = true) {
+            $allowedPaths = ['livewire/upload-file', 'livewire/preview-file'];
+
+            if (in_array(request()->path(), $allowedPaths)) {
+                return true;
+            }
+
+            return URL::hasValidSignature($this, $absolute);
+        });
     }
 
     public function overideDefaultMailConfig()

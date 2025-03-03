@@ -29,6 +29,7 @@ class Coupon extends Model
         'products',
         'image',
         'image_url',
+        'created_by',
     ];
 
     protected $casts = [

@@ -7,19 +7,19 @@
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label for="address" class="form-label required">Address</label>
+                    <label for="address" class="form-label required">Address <span class="text-danger">*</span></label>
                     <textarea name="address" class="form-control required-field" id="address" cols="30" rows="3" required>{{ old('address') }}</textarea>
                     @error('address') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="mb-3">
-                    <label for="city" class="form-label required">City</label>
+                    <label for="city" class="form-label required">City <span class="text-danger">*</span></label>
                     <input type="text" name="city" class="form-control required-field" id="city" value="{{ old('city') }}" required>
                     @error('city') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="mb-3">
-                    <label for="country" class="form-label required">Country</label>
+                    <label for="country" class="form-label required">Country <span class="text-danger">*</span></label>
                     {{-- <input type="text" name="country" class="form-control" id="country" value="{{ old('country') }}" required> --}}
                     <select name="country" id="country" class="form-control required-field" required>
                         @foreach ($countries['countries'] as $country)
@@ -96,7 +96,7 @@
 
                         document.getElementById('latitude').value = parseFloat(data.lat);
                         document.getElementById('longitude').value = parseFloat(data.lng);
-                    } 
+                    }
                     // else {
                     //     alert('Property not found. Please pin your location manually on the map.');
                     // }

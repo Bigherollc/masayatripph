@@ -69,7 +69,7 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="row mb-3">
+                        {{-- <div class="row mb-3">
                             <div class="col-6">
                                 <label for="longitude" class="form-label required">Longitude</label>
                                 <input type="text" name="longitude" class="form-control required-field" id="longitude"
@@ -87,19 +87,19 @@
                                 <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
-                        </div>
+                        </div> --}}
                     </div>
-                    <div class="mb-3">
+                    {{-- <div class="mb-3">
                         <label for="latitude" class="form-label required">Restaurant Location</label>
                         <div id="map" style="height: 500px; width: 100%;"></div>
                         <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', $restaurant->latitude) }}" class="required-field">
                         <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', $restaurant->longitude) }}" class="required-field">
                         @error('latitude') <small style="color:red">{{ $message }}</small> @enderror
                         @error('longitude') <small style="color:red">{{ $message }}</small> @enderror
-                    </div>
+                    </div> --}}
                 </div>
             </div>
-            <div class="card-footer">
+            {{-- <div class="card-footer">
                 <div class="mb-0 float-left">
                     <a href="#" id="contactBack" class="btn btn-primary m-1">
                         <i class="fa fa-arrow-left"></i>
@@ -112,7 +112,7 @@
                         <i class="fa fa-arrow-right"></i>
                     </a>
                 </div>
-            </div>
+            </div> --}}
         </div>
     </div>
 </div>

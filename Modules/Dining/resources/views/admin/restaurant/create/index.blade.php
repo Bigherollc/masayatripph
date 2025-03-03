@@ -172,7 +172,6 @@
                                 <li class="breadcrumb-item"><a href="javascript:void(0);">Restaurant Management</a></li>
                             </ol>
                         </div>
-                        <h4 class="page-title current-tab">Create Hotel</h4>
                     </div>
                 </div>
             </div>
@@ -201,7 +200,7 @@
                                 data-bs-target="#pills-demographic" type="button" role="tab"
                                 aria-controls="pills-demographic" aria-selected="false">Demographic</button>
                         </li>
-                        <li class="nav-item" role="presentation">
+                        {{-- <li class="nav-item" role="presentation">
                             <button class="nav-link" id="pills-contract-tab" data-bs-toggle="pill"
                                 data-bs-target="#pills-contract" type="button" role="tab" aria-controls="pills-contract"
                                 aria-selected="false">Contract</button>
@@ -210,7 +209,7 @@
                             <button class="nav-link" id="pills-contact-tab" data-bs-toggle="pill"
                                 data-bs-target="#pills-contact" type="button" role="tab" aria-controls="pills-contact"
                                 aria-selected="false">Contact</button>
-                        </li>
+                        </li> --}}
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="pills-schedule-tab" data-bs-toggle="pill"
                                 data-bs-target="#pills-schedule" type="button" role="tab" aria-controls="pills-schedule"
@@ -263,12 +262,12 @@
                             <div class="tab-pane fade" id="pills-demographic" role="tabpanel" aria-labelledby="pills-demographic-tab">
                                 @include('dining::admin.restaurant.create.demographic')
                             </div>
-                            <div class="tab-pane fade" id="pills-contract" role="tabpanel" aria-labelledby="pills-contract-tab">
+                            {{-- <div class="tab-pane fade" id="pills-contract" role="tabpanel" aria-labelledby="pills-contract-tab">
                                 @include('dining::admin.restaurant.create.contract')
                             </div>
                             <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
                                 @include('dining::admin.restaurant.create.contact')
-                            </div>
+                            </div> --}}
                             <div class="tab-pane fade" id="pills-schedule" role="tabpanel" aria-labelledby="pills-schedule-tab">
                                 @include('dining::admin.restaurant.create.schedule')
                             </div>
@@ -311,8 +310,8 @@
     const tabMapping = {
         'pills-general-tab': 'General Information',
         'pills-demographic-tab': 'Demographic Information',
-        'pills-contact-tab': 'Restaurant Contact',
-        'pills-contract-tab': 'Restaurants Contract',
+        // 'pills-contact-tab': 'Restaurant Contact',
+        // 'pills-contract-tab': 'Restaurants Contract',
         'pills-schedule-tab': 'Schedule Information',
     };
 

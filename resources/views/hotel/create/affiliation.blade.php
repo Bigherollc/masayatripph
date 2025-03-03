@@ -7,7 +7,7 @@
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label for="starRating" class="form-label required">Star Rating</label>
+                    <label for="starRating" class="form-label required">Star Rating <span class="text-danger">*</span></label>
                     <select name="starRating" id="starRating" class="form-control required-field" required>
                         @for ($i = 1; $i <= 5; $i++)
                             <option value="{{$i}}"@if($i == old('starRating')) {{ "selected" }} @endif>{{ $i }}</option>
@@ -17,23 +17,23 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="contractExpiration" class="form-label required">Contract Expiration</label>
+                    <label for="contractExpiration" class="form-label required">Contract Expiration <span class="text-danger">*</span></label>
                     <input type="date" name="contractExpiration" class="form-control required-field" id="contractExpiration" value="{{ old('contractExpiration') }}" required>
                     @error('contractExpiration') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="mb-3">
-                    <label for="contract" class="form-label required">Contract</label>
+                    <label for="contract" class="form-label required">Contract <span class="text-danger">*</span></label>
                     <input type="file" name="contract" class="form-control required-field" id="contract" value="{{ old('contract') }}" required onchange="showContractPreview(event)">
                     @error('contract') <small style="color:red">{{ $message }}</small><br> @enderror
                     @if (session('response')!== NULL && session('response')['message'] == 'Error')
                         <small style="color: red">Due to the errors encountered. We cannot save your recent upload. Please re-upload hotel contract.</small>
                     @endif
                 </div>
-                <div class="mb-3">
-                    <label for="savedContract">Contract Preview</label>
-                    <iframe src="" frameborder="0" width="100%" height="400px" id="contractPreview"></iframe>
-                </div>
+{{--                <div class="mb-3">--}}
+{{--                    <label for="savedContract">Contract Preview</label>--}}
+{{--                    <iframe src="" frameborder="0" width="100%" height="400px" id="contractPreview"></iframe>--}}
+{{--                </div>--}}
             </div>
             <div class="card-footer">
                 <div class="mb-0 float-left">
