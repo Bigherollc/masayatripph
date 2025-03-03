@@ -366,12 +366,19 @@
         })
 
         $('.check-rates').on('click', function(){
-            for(var x=0; x<roomTypeCount; x++)
+            for(let x=0; x<roomTypeCount; x++)
             {
                 var check = document.getElementById('checkRates'+x).checked
                 $('.input-rates'+x).attr('disabled', !check)
+                $('#sellingPrice'+x).on('change',function (){
+                    let price = parseFloat(this.value) || 0;
+                    let pointValue = 1.35;
+                    let masayaPoints = (price / pointValue).toFixed();
+                    $('#masayaPoints'+x).val(masayaPoints);
+                })
             }
         })
+
 
         $('.check-points').on('click', function(){
             for(var x=0; x<roomTypeCount; x++)
