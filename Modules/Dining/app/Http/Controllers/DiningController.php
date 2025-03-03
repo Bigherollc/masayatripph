@@ -4,10 +4,8 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Modules\Dining\Models\Restaurant;
 use Illuminate\Support\Facades\Auth;
-use PhpParser\Node\Stmt\If_;
 
 class DiningController extends Controller
 {
@@ -125,7 +123,7 @@ class DiningController extends Controller
             if (!$user->isDiningAdmin()) abort(403);
 
             $restaurant = $user->diningDetails()->restaurant;
-            
+
             $data = [
                 'id' => $user->id,
                 'name' => $user->firstName . ' ' . $user->lastName,
