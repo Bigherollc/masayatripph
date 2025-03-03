@@ -168,7 +168,7 @@
   const closeHours = () => (showHours.value = false);
 
   const redirectToVouchers = () => {
-    window.location.href = `${window.location.pathname}/vouchers`
+    window.location.href = `/coupons-and-deals`
   }
 
   const getLocation = () => {

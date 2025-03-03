@@ -1,8 +1,7 @@
 /.phpunit.cache
 /node_modules
 /public/build
-/public/hot
-/public/build-hotel
+build-*/
 /public/storage
 /storage/*.key
 /vendor
