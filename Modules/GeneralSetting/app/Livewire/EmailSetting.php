@@ -7,9 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
 use Livewire\Component;
+use Modules\GeneralSetting\Http\Traits\MiscTrait;
 
 class EmailSetting extends Component
 {
+    use MiscTrait;
     public $mail_host, $mail_port, $mail_username, $mail_password, $mail_encryption, $mail_from_address, $mail_from_name;
 
     public function mount()
@@ -21,7 +23,9 @@ class EmailSetting extends Component
             $this->mail_host = $payload['mail_host'] ?? '';
             $this->mail_port = $payload['mail_port'] ?? '';
             $this->mail_username = $payload['mail_username'] ?? '';
-            $this->mail_password = $payload['mail_password'] ?? '';
+            $this->mail_password = isset($payload['mail_password'])
+                ? $this->maskString(Crypt::decryptString($payload['mail_password']))
+                : '';
             $this->mail_encryption = $payload['mail_encryption'] ?? '';
             $this->mail_from_address = $payload['mail_from_address'] ?? '';
             $this->mail_from_name = $payload['mail_from_name'] ?? '';
