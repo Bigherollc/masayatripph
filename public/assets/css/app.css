@@ -12,6 +12,16 @@ Author: Mannatthemes
 Email: mannat.themes@gmail.com
 File: Leftbar
 */
+
+:root {
+  --base-clr: #11121a;
+  --line-clr: #42434a;
+  --hover-clr: #222533;
+  --text-clr: #e6e6ef;
+  --accent-clr: #5e63ff;
+  --secondary-text-clr: #b0b3c1;
+}
+
 .left-sidenav {
   max-width: 270px;
   background-color: #ffffff;
@@ -562,7 +572,6 @@ File: Topbar
   border: none;
   color: #7081b9 !important;
   width: 60px;
-  background-color: transparent;
   cursor: pointer;
 }
 
@@ -673,9 +682,6 @@ File: Topbar
   }
   .topbar .topbar-left .logo-lg {
     display: none !important;
-  }
-  .topbar .navbar-custom {
-    margin-left: 70px;
   }
   .topbar .app-search .form-control,
   .topbar .app-search .form-control:focus {
@@ -1115,9 +1121,9 @@ File: Horizontal-nav
   [data-layout="horizontal-tab"] .page-wrapper {
     width: 100%;
   }
-  [data-layout="horizontal-tab"] .enlarge-menu.enlarge-menu-all .topbar .navbar-custom {
+  /* [data-layout="horizontal-tab"] .enlarge-menu.enlarge-menu-all .topbar .navbar-custom {
     margin-left: 60px !important;
-  }
+  } */
 }
 
 @media (min-width: 992px) {
@@ -2551,17 +2557,22 @@ File: leftbar-tab Css
   }
 }
 
-@media (max-width: 1024px) {
-  .leftbar-tab-menu {
-    position: fixed;
-    top: 70px;
-    overflow-y: auto;
-    z-index: 5;
-    bottom: 0;
+@media (max-width: 800px) {
+  .navbar-custom {
+    margin-left: 0px !important;
+  }
+}
+
+@media only screen and (min-width: 800px) and (max-width: 1024px) {
+  .navbar-custom.side-close {
+    margin-left: 70px !important;
   }
   .navbar-custom {
-    margin-left: 70px;
+    margin-left: 270px !important;
   }
+}
+
+@media (max-width: 800px ) {
   .navbar-custom .responsive-logo {
     display: -webkit-box;
     display: -ms-flexbox;
@@ -11089,3 +11100,218 @@ input:-webkit-autofill:focus {
   font-family: "Poppins", sans-serif;
 }
 /*# sourceMappingURL=app.css.map */
+
+/** new side bar */
+
+#sidebar {
+  box-sizing: border-box;
+  height: 100vh;
+  width: 270px;
+  padding: 6px;
+  background-color: #506ee4;
+  position: fixed;
+  top: 0;
+  align-self: start;
+  transition: 300ms ease-in-out;
+  overflow: hidden;
+  text-wrap: nowrap;
+}
+
+#sidebar.side-close {
+  padding: 5px;
+  width: 70px;
+}
+
+#sidebar ul {
+  list-style: none;
+  padding-inline-start: 0px;
+}
+
+#sidebar > ul > li:first-child {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0px;
+  .logo {
+    font-weight: 600;
+  }
+}
+
+#sidebar ul li.active {
+  background-color: #4462db;
+}
+
+#sidebar ul li.active a {
+  svg {
+    fill: var(--accent-clr);
+  }
+}
+
+#sidebar a,
+#sidebar .dropdown-btn,
+#sidebar .logo {
+  border-radius: 0.5em;
+  padding: 0.65em;
+  text-decoration: none;
+  color: var(--text-clr);
+  display: flex;
+  align-items: center;
+  gap: 1.7em;
+  justify-content: space-between;
+}
+
+.dropdown-btn {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+#sidebar svg {
+  flex-shrink: 0;
+  fill: var(--text-clr);
+}
+
+#sidebar a span,
+#sidebar .dropdown-btn span {
+  flex-grow: 1;
+}
+
+#sidebar a:not(.logo):hover,
+#sidebar .dropdown-btn:hover {
+  background-color: #4462db;
+}
+
+#sidebar .sub-menu {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: 300ms ease-in-out;
+  > div {
+    overflow: hidden;
+  }
+}
+
+#sidebar .sub-menu.show { 
+  grid-template-rows: 1fr;
+}
+
+.dropdown-btn svg {
+  transition: 200ms ease;
+}
+
+.rotate svg:last-child {
+  rotate: 180deg;
+}
+
+#sidebar .sub-menu a {
+  padding-left: 2em;
+}
+
+#toggle-btn {
+  margin-left: auto;
+  padding: 1em;
+  border: none;
+  border-radius: 0.5em;
+  background-color: #506ee4;
+  cursor: pointer;
+  svg {
+    transition: rotate 150ms ease;
+  }
+}
+
+@media (max-width: 800px) {
+  .leftbar-tab-menu .main-icon-menu {
+    width: 70px;
+    background-color: #fff;
+    height: 70px;
+  }
+  .topbar .navbar-custom {
+    margin-left: 0px;
+  }
+  #sidebar {
+    height: 60px;
+    width: 100% !important;
+    border-right: none;
+    padding: 0;
+    position: fixed;
+    top: unset;
+    bottom: 0;
+    > ul {
+      padding: 0;
+      display: grid;
+      grid-auto-columns: 60px;
+      grid-auto-flow: column;
+      align-items: center;
+      overflow-x: scroll;
+    }
+    ul li {
+      height: 100%;
+    }
+    ul a,
+    ul .dropdown-btn {
+      width: 60px;
+      height: 60px;
+      padding: 0;
+      border-radius: 0;
+      justify-content: center;
+    }
+    ul li span,
+    ul li:first-child,
+    .dropdown-btn svg:last-child {
+      display: none;
+    }
+    ul li .sub-menu.show {
+      position: fixed;
+      bottom: 60px;
+      left: 0;
+      box-sizing: border-box;
+      height: 60px;
+      width: 100%;
+      background-color: var(--hover-clr);
+      border-top: 1px solid var(--line-clr);
+      display: flex;
+      justify-content: center;
+      > div {
+        overflow-x: auto;
+      }
+      li {
+        display: inline-flex;
+      }
+      a {
+        box-sizing: border-box;
+        padding: 1em;
+        width: auto;
+        justify-content: center;
+      }
+    }
+  }
+}
+
+#sidebar.side-close .logo{
+  width: 0px;
+  padding-left: 0px;
+  padding-right: 0px;
+  visibility: hidden;
+}
+
+#sidebar button.dropdown-btn {
+  gap: 2px !important
+ }
+
+ .navbar-custom {
+  -webkit-transition: all 0.3s ease-out;  
+  transition: all 0.3s ease-out;
+}
+
+#sidebar .sub-menu a {
+  padding-left: 64px;
+}
+
+#sidebar {
+  overflow-y: scroll;
+}
+
+#sidebar::-webkit-scrollbar {
+  display: none; /* Hide the scrollbar in webkit browsers */
+}
