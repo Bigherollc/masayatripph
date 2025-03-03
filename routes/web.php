@@ -634,6 +634,14 @@ Route::group(['middleware' => 'auth'], function () {
     //     Route::post('/update/{id}', [DiningController::class, 'update']);
     // });
 
+    Route::prefix('diningAdmin')->group(function () {
+        Route::get('/list/{userTypeId}', [UserController::class, 'index']);
+        Route::get('/view/{userTypeId}/{id}', [UserController::class, 'show']);
+        Route::post('/update/{userTypeId}/{id}', [UserController::class, 'update']);
+        Route::get('/create/{userTypeId}', [UserController::class, 'create']);
+        Route::post('/store/{userTypeId}', [UserController::class, 'store']);
+    });
+
     /*
      |--------------------------------------------------------------------------
      | Dining Transaction Details Routes

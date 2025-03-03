@@ -7,6 +7,13 @@
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
         </a>
+        @elseif (Auth::user()->isDiningAdmin())
+        {{-- <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center"> --}}
+        <a href="#">
+            <span>
+                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+            </span>
+        </a>
         @else
         <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center">
             <span>
@@ -103,13 +110,15 @@
                     <li class="nav-item"><a class="nav-link {{ Request::is('dashboard/tours/*') ? 'active mm-active' : '' }}" href="/dashboard/tours">Tour Packages</a></li>
 {{--                    <li class="nav-item"><a class="nav-link" href="#">Restaurants</a></li>--}}
 {{--                    <li class="nav-item"><a class="nav-link" href="#">Transportation</a></li>--}}
+                    @elseif(Auth::user()->isDiningAdmin())
+                    <li class="nav-item"><a class="nav-link" href="#">Restaurant</a></li>
                     @else
                     <li class="nav-item"><a class="nav-link {{ Request::is('dashboard/hotels/*') ? 'active mm-active' : '' }} " href="/dashboard/hotels/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Hotel</a></li>
                     @endif
                 </ul>
             </div><!-- end Dashboards -->
 
-            <div id="users" class="main-icon-menu-pane {{ Request::is('superAdmin/*') || Request::is('hotelAdmin/*') || Request::is('hotelAttendee/*') || Request::is('customers/*') ? 'active mm-active' : '' }}" >
+            <div id="users" class="main-icon-menu-pane {{ Request::is('superAdmin/*') || Request::is('hotelAdmin/*') || Request::is('hotelAttendee/*') || Request::is('customers/*') || Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">User Management</h6>
                 </div>
@@ -121,6 +130,9 @@
                 @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isHotelAdmin()))
                     <li class="nav-item"><a class="nav-link {{ Request::is('hotelAdmin/*') ? 'active mm-active' : '' }}" href="/hotelAdmin/list/2">Hotel Admin Users</a></li>
                 @endif
+                @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isHotelAdmin()))
+                    <li class="nav-item"><a class="nav-link pr-0 {{ Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" href="/diningAdmin/list/4">Dining Admin Users</a></li>
+                @endif
                 @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && Auth::user()->isSuperAdmin())
                 <li class="nav-item"><a class="nav-link {{ Request::is('customers/*') ? 'active mm-active' : '' }}" href="/customers/list/3">Masaya Members</a></li>
                 @endif
@@ -128,6 +140,7 @@
                 </ul>
             </div><!-- end Dashboards -->
 
+            @if (!Auth::user()->isDiningAdmin())
             <div id="hotel" class="main-icon-menu-pane {{ Request::is('hotel/*') || Request::is('room/*') || Request::is('myHotel/*') || Request::is('ratePlan/*') || Request::is('hotelUserReview/*') || Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" >
                 <div class="title-box">
                     <h6 class="menu-title">Hotel Management</h6>
@@ -159,6 +172,7 @@
                     @endif
                 </ul>
             </div><!-- end Hotel -->
+            @endif
 
             <div id="coupons" class="main-icon-menu-pane {{
                             Request::is('coupons/*') ||
@@ -245,10 +259,11 @@
                     <h6 class="menu-title">Dining</h6>
                 </div>
                 <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/franchise/*') ? 'active mm-active' : '' }}" href="/dining/franchise">Franchise</a></li>
+                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/franchise/*') ? 'active mm-active' : '' }}" href="/dining/franchise">Franchise</a></li> --}}
                     <li class="nav-item"><a class="nav-link {{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/menu/*') ? 'active mm-active' : '' }}" href="/dining/menu">Menu / Dish</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/categoryFood/*') ? 'active mm-active' : '' }}" href="/dining/categoryFood">Food Category</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/voucher/*') ? 'active mm-active' : '' }}" href="/dining/voucher">Vouchers</a></li>
+                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/menu/*') ? 'active mm-active' : '' }}" href="/dining/menu">Menu / Dish</a></li> --}}
+                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/categoryFood/*') ? 'active mm-active' : '' }}" href="/dining/categoryFood">Food Category</a></li> --}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Vouchers</a></li> --}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('/voucherUserReview/dining') ? 'active mm-active' : '' }}" href="/voucherUserReview/dining">Voucher User Reviews</a></li> --}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Transactions</a></li> --}}

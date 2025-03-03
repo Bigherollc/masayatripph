@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'Restaurant - Create')
+@section('title', 'Restaurant - Edit')
 
 @section('customPageCSS')
 @trixassets
@@ -160,7 +160,9 @@
 
 @endsection
 
+
 @section('content')
+
 <div class="page-wrapper">
     <div class="page-content-tab">
         <div class="container-fluid">
@@ -172,7 +174,6 @@
                                 <li class="breadcrumb-item"><a href="javascript:void(0);">Restaurant Management</a></li>
                             </ol>
                         </div>
-                        <h4 class="page-title current-tab">Create Hotel</h4>
                     </div>
                 </div>
             </div>
@@ -201,7 +202,7 @@
                                 data-bs-target="#pills-demographic" type="button" role="tab"
                                 aria-controls="pills-demographic" aria-selected="false">Demographic</button>
                         </li>
-                        <li class="nav-item" role="presentation">
+                        {{-- <li class="nav-item" role="presentation">
                             <button class="nav-link" id="pills-contact-tab" data-bs-toggle="pill"
                                 data-bs-target="#pills-contact" type="button" role="tab" aria-controls="pills-contact"
                                 aria-selected="false">Contact</button>
@@ -210,7 +211,7 @@
                             <button class="nav-link" id="pills-contract-tab" data-bs-toggle="pill"
                                 data-bs-target="#pills-contract" type="button" role="tab" aria-controls="pills-contract"
                                 aria-selected="false">Contract</button>
-                        </li>
+                        </li> --}}
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="pills-schedule-tab" data-bs-toggle="pill"
                                 data-bs-target="#pills-schedule" type="button" role="tab" aria-controls="pills-schedule"
@@ -264,12 +265,12 @@
                             <div class="tab-pane fade" id="pills-demographic" role="tabpanel" aria-labelledby="pills-demographic-tab">
                                 @include('dining::admin.restaurant.edit.demographic', ['restaurant' => $restaurant])
                             </div>
-                            <div class="tab-pane fade" id="pills-contract" role="tabpanel" aria-labelledby="pills-contract-tab">
+                            {{-- <div class="tab-pane fade" id="pills-contract" role="tabpanel" aria-labelledby="pills-contract-tab">
                                 @include('dining::admin.restaurant.edit.contract', ['restaurant' => $restaurant])
                             </div>
                             <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
                                 @include('dining::admin.restaurant.edit.contact', ['restaurant' => $restaurant])
-                            </div>
+                            </div> --}}
                             <div class="tab-pane fade" id="pills-schedule" role="tabpanel" aria-labelledby="pills-schedule-tab">
                                 @include('dining::admin.restaurant.edit.schedule', ['restaurant' => $restaurant])
                             </div>
@@ -288,33 +289,13 @@
 @endsection
 
 @section('customPageJS')
-{{-- Required datatable js --}}
-<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-
-<script src={{ asset('plugins/datatables/jquery.dataTables.min.js') }}></script>
-<script src={{ asset('plugins/datatables/dataTables.select.min.js') }}></script>
-
-<script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
-<script src={{ asset('plugins/datatables/buttons.bootstrap4.min.js') }}></script>
-<script src={{ asset('plugins/datatables/buttons.print.min.js') }}></script>
-<script src={{ asset('plugins/datatables/buttons.html5.min.js') }}></script>
-<script src={{ asset('plugins/datatables/dataTables.buttons.min.js') }}></script>
-<script src={{ asset('plugins/datatables/buttons.colVis.min.js') }}></script>
-<script src={{ asset('plugins/datatables/jszip.min.js') }}></script>
-
-{{-- Responsive Datatable --}}
-<script src={{ asset('plugins/datatables/responsive.bootstrap4.min.js') }}></script>
-
-{{-- Selectize Email Tags Plugin --}}
-<script src={{ asset('plugins/selectize/js/standalone/selectize.min.js') }}></script>
 
 <script>
     const tabMapping = {
         'pills-general-tab': 'General Information',
         'pills-demographic-tab': 'Demographic Information',
-        'pills-contact-tab': 'Restaurant Contact',
-        'pills-contract-tab': 'Restaurants Contract',
+        // 'pills-contact-tab': 'Restaurant Contact',
+        // 'pills-contract-tab': 'Restaurants Contract',
         'pills-schedule-tab': 'Schedule Information',
     };
 
@@ -341,6 +322,4 @@
     });
 </script>
 
-
-<script src={{asset('plugins/dropify/js/dropify.min.js')}}></script>
 @endsection
