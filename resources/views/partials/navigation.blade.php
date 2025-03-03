@@ -251,6 +251,7 @@
 {{--                    <li class="nav-item"><a class="nav-link {{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
                     <li class="nav-item"><a class="nav-link {{ Request::is('email-setting/*') ? 'active mm-active' : '' }}" href="/email-setting">Email Settings</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('mail-chimp-setting/*') ? 'active mm-active' : '' }}" href="/mail-chimp-setting">Mail Chimp Settings</a></li>
                     @endif
                 </ul>
             </div><!-- end Dashboards -->

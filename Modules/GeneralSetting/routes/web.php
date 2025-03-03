@@ -17,5 +17,6 @@ use Modules\GeneralSetting\Http\Controllers\GeneralSettingController;
 Route::group([], function () {
     Route::resource('general-setting', GeneralSettingController::class)->names('general-setting');
     Route::get('email-setting', [GeneralSettingController::class, 'emailSetting'])->name('email-setting');
+    Route::get('mail-chimp-setting', [GeneralSettingController::class, 'mailChimpSetting'])->name('mail-chimp-setting');
 });
 

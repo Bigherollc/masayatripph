@@ -10,6 +10,7 @@ use Livewire\Component;
 
 class MailChimpSetting extends Component
 {
+    public $mail_chimp_api_key, $mail_chimp_list_id;
     public function mount()
     {
         $generalSetting = GeneralSetting::where('category', 'email_setting')->first();
@@ -22,12 +23,17 @@ class MailChimpSetting extends Component
     }
 
     public function store() {
+        $this->validate([
+            'mail_chimp_api_key' => 'required|string',
+            'mail_chimp_list_id' => 'required|string',
+        ]);
 
+        return redirect()->route('mail-chimp-setting')->with('success', 'Settings updated successfully.');
     }
 
     public function render()
     {
-        return view('generalsetting::livewire.email_setting', [
+        return view('generalsetting::livewire.mail_chimp', [
             'pageType' => 'withHeader',
         ]);
     }
