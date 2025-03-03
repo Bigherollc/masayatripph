@@ -74,4 +74,11 @@ class GeneralSettingController extends Controller
             'pageType' => 'withHeader',
         ]);
     }
+
+    public function mailChimpSetting()
+    {
+        return view('generalsetting:mail_chimp', [
+            'pageType' => 'withHeader',
+        ]);
+    }
 }

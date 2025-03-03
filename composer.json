@@ -21,6 +21,7 @@
         "nwidart/laravel-modules": "^11.1",
         "outhebox/blade-flags": "^1.5",
         "simplesoftwareio/simple-qrcode": "^4.2",
+        "spatie/laravel-newsletter": "^5.2",
         "stichoza/google-translate-php": "^5.2",
         "symfony/http-client": "^7.2",
         "symfony/mailgun-mailer": "^7.2",
