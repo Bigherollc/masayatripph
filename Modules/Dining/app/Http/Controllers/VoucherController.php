@@ -13,7 +13,7 @@ class VoucherController extends Controller
      */
     public function index()
     {
-        $query = Voucher::query();
+        $query = Voucher::query()->where('is_dining', true);
         $vouchers = $query->paginate(10);
 
         return view('dining::admin.voucher.index', [
