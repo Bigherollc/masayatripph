@@ -63,14 +63,14 @@
                                                 <td>{{ $coupon->type }}</td>
                                                 <td>{{ $coupon->coupon_code }}</td>
                                                 <td>
-                                                    <span class="text-uppercase badge {{ $coupon->status == 'active' ? 'badge-primary' : 'badge-danger' }}">{{ $coupon->status }}</span>
+                                                    <span class="text-uppercase badge 
+                                                        {{ $coupon->status == 'active' ? 'badge-primary' : 'badge-danger' }}">
+                                                        {{ $coupon->status }}
+                                                    </span>
                                                 </td>
                                                 <td>{{ $coupon->description }}</td>
                                                 <td>
-                                                    @php
-                                                        $user = \App\Models\User::find($coupon->created_by);
-                                                    @endphp
-                                                    {{ $user->firstName . ' ' . $user->lastName }}
+                                                    {{ $coupon->createdBy->firstName }}
                                                 </td>
                                             </tr>
                                             @endforeach
