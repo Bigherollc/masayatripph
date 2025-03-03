@@ -30,7 +30,6 @@ class Coupon extends Model
         'image',
         'image_url',
         'created_by',
-        'is_dining_voucher',
         'price',
     ];
 
@@ -71,8 +70,4 @@ class Coupon extends Model
 
   }
 
-  public function isDiningVoucher()
-  {
-    return $this->is_dining_voucher;
-  }
 }

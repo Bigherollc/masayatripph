@@ -67,7 +67,11 @@
               </div>
               <div>
                 <small class="text-muted">Discount</small>
-                <p class="fs-4 fw-bold"><span class="badge bg-primary rounded-pill">{{ currentVoucher.type === 'fixed' ? `₱${currentVoucher.value}` : `${currentVoucher.value}%` }}</span></p>
+                <p class="fs-4 fw-bold">
+                  <span class="badge bg-primary rounded-pill">
+                    {{ currentVoucher.type === 'fixed' ? `${currentVoucher.currency}${currentVoucher.value}` : `${currentVoucher.value}%` }}
+                  </span>
+                </p>
               </div>
             </div>
             <hr>
@@ -85,7 +89,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref } from "vue";
 import { QrcodeStream } from "vue3-qrcode-reader";
 import moment from "moment";
 
@@ -100,10 +104,12 @@ const showScanner = ref(false);
 const currentVoucher = ref(null);
 const claimedVouchers = ref([]);
 const validVouchers = [
-  { code: "ABC123", value: "100", type: "fixed", expiry_date: "2025-12-31" },
-  { code: "XYZ789", value: "20", type: "percentage", expiry_date: "2025-12-31" },
-  { code: "ROME12B", value: "15", type: "percentage", expiry_date: "2025-12-31" },
-  { code: "STAR24A", value: "50", type: "fixed", expiry_date: "2025-12-31" },
+  { code: "ABC123", value: "100", currency: "$", type: "fixed", expiry_date: "2025-06-31" },
+  { code: "XYZ789", value: "20", currency: null, type: "percentage", expiry_date: "2025-12-31" },
+  { code: "ROME12B", value: "15", currency: null, type: "percentage", expiry_date: "2025-12-31" },
+  { code: "STAR24A", value: "50", type: "$", expiry_date: "2025-12-31" },
+  { code: "VIKek24sDx", value: "3000", currency: "₱", type: "fixed", expiry_date: "2025-06-15" },
+  { code: "BIS72sfYx", value: "50", currency: null, type: "percentage", expiry_date: "2025-08-21" },
 ];
 
 const address = props.data.restaurant.street_address && props.data.restaurant.city 
@@ -145,8 +151,7 @@ const onError = (error) => {
 };
 
 const applyVoucherCode = () => {
-  console.log('data', props.data);
-  const voucher = validVouchers.find(v => v.code === voucherCode.value);
+  const voucher = validVouchers.find(v => v.code === voucherCode.value.trim());
   if (!voucher) {
     qrError.value = "Voucher is invalid.";
     qrSuccess.value = "";
