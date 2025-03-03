@@ -62,11 +62,11 @@ class GeneralSettingServiceProvider extends ServiceProvider
             Config::set('mail.from.name', $mailSettings->payload['mail_from_name'] ?? env('MAIL_FROM_NAME'));
 
             // **Reset the mailer so Laravel uses the updated config**
-            app()->forgetInstance('mail.manager');
-            app()->forgetInstance(\Illuminate\Mail\Mailer::class);
-            app()->bind('mail.manager', function ($app) {
-                return new \Illuminate\Mail\MailManager($app);
-            });
+            // app()->forgetInstance('mail.manager');
+            // app()->forgetInstance(\Illuminate\Mail\Mailer::class);
+            // app()->bind('mail.manager', function ($app) {
+            //     return new \Illuminate\Mail\MailManager($app);
+            // });
         }
     }
 
