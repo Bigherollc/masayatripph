@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Modules\GeneralSetting\Http\Controllers\GeneralSettingController;
 
+use Illuminate\Support\Facades\Mail;
+use App\Mail\TestMail;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -17,5 +19,12 @@ use Modules\GeneralSetting\Http\Controllers\GeneralSettingController;
 Route::group([], function () {
     Route::resource('general-setting', GeneralSettingController::class)->names('general-setting');
     Route::get('email-setting', [GeneralSettingController::class, 'emailSetting'])->name('email-setting');
+    // Route::get('email-setting', [GeneralSettingController::class, 'emailSetting'])->name('email-setting');
+    Route::get('send-test-email', function () {
+        Mail::to('reydanjohnbelen@gmail.com')->send(new TestMail());
+        return "Test email sent successfully!";
+    })->name('send-test-email');
 });
+
+
 
