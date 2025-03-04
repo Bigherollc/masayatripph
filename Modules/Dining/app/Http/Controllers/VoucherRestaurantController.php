@@ -4,6 +4,8 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\Dining\Http\Requests\VoucherRestaurantRequest;
+use Modules\Dining\Models\Restaurant;
 
 class VoucherRestaurantController extends Controller
 {
@@ -12,11 +14,13 @@ class VoucherRestaurantController extends Controller
      */
     public function index()
     {
-        $vouchers = '';
+        $vouchers = [];
+        $restaurants = Restaurant::get();
 
         return view('dining::admin.vouchers.index', [
             'pageType' => 'withHeader',
-            'vouchers' => $vouchers
+            'vouchers' => $vouchers,
+            'restaurants' => $restaurants
         ]);
     }
 
@@ -31,9 +35,11 @@ class VoucherRestaurantController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(VoucherRestaurantRequest $request)
     {
-        //
+        $data = $request->validated();
+
+        dd($data);
     }
 
     /**

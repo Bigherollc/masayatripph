@@ -37,7 +37,7 @@
                             <small>Items with (<span style="color:red">*</span>) are required.</small>
                         </div>
 
-                        {{-- Franchise List --}}
+                        {{-- Voucher List --}}
                         <div class="card-body tw-my-5">
                             <!-- Placeholder for success alert -->
                             <div class="float-right">
@@ -45,21 +45,19 @@
 
                             <div class="table-responsive dash-social">
                                 <div id="travelPackagetable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
-                                    <form action="{{ route('franchise.store') }}" method="POST">
+                                    <form action="{{ route('restaurant.vouchers.store') }}" method="POST">
                                         @csrf
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="name">Franchise Name</label>
-                                                    <input type="text" class="form-control" id="name" name="name"
-                                                        required>
+                                                    <label for="name">Voucher Name</label>
+                                                    <input type="text" class="form-control" id="name" name="name" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="alias">Alias</label>
-                                                    <input type="text" class="form-control" id="alias" name="alias"
-                                                        required>
+                                                    <label for="unique">Unique</label>
+                                                    <input type="text" class="form-control" id="unique" name="unique" required>
                                                 </div>
                                             </div>
                                         </div>
@@ -67,15 +65,62 @@
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label for="validity_from">Validity From</label>
-                                                    <input type="date" class="form-control" id="validity_from"
-                                                        name="validity_from" required>
+                                                    <input type="date" class="form-control" id="validity_from" name="validity_from" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label for="validity_to">Validity To</label>
-                                                    <input type="date" class="form-control" id="validity_to"
-                                                        name="validity_to" required>
+                                                    <input type="date" class="form-control" id="validity_to" name="validity_to" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="masaya_points">Masaya Points</label>
+                                                    <input type="number" class="form-control" id="masaya_points" name="masaya_points" required>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="quantity">Quantity</label>
+                                                    <input type="number" class="form-control" id="quantity" name="quantity" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="max_amount">Max Amount</label>
+                                                    <input type="number" step="1" class="form-control" id="max_amount" name="max_amount">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="min_amount">Min Amount</label>
+                                                    <input type="number" step="1" class="form-control" id="min_amount" name="min_amount">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="restaurant_id">Restaurant</label>
+                                                    <select class="form-control" id="restaurant_id" name="restaurant_id">
+                                                        @foreach($restaurants as $restaurant)
+                                                            <option value="{{ $restaurant->id }}">{{ $restaurant->name }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="status">Status</label>
+                                                    <select class="form-control" id="status" name="status">
+                                                        <option value="1">Active</option>
+                                                        <option value="0">Inactive</option>
+                                                    </select>
                                                 </div>
                                             </div>
                                         </div>
@@ -91,13 +136,18 @@
                                         </label>
                                     </div>
 
-                                    {{-- <table id="franchiseTable" class="table table-striped table-bordered">
+                                    <table id="voucherTable" class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
                                                 <th>Name</th>
-                                                <th>Alias</th>
+                                                <th>Unique</th>
                                                 <th>Validity From</th>
                                                 <th>Validity To</th>
+                                                <th>Masaya Points</th>
+                                                <th>Quantity</th>
+                                                <th>Max Amount</th>
+                                                <th>Min Amount</th>
+                                                <th>Restaurant</th>
                                                 <th>Status</th>
                                                 <th>Actions</th>
                                             </tr>
@@ -106,29 +156,34 @@
                                             @foreach($vouchers as $voucher)
                                             <tr>
                                                 <td>{{ $voucher->name }}</td>
-                                                <td>{{ $voucher->alias }}</td>
+                                                <td>{{ $voucher->unique }}</td>
                                                 <td>{{ $voucher->validity_from }}</td>
                                                 <td>{{ $voucher->validity_to }}</td>
-                                                <td>{!! $voucher->is_active ? '<span style="color:green;">Active</span>' : '<span style="color:red;">Inactive</span>' !!}</td>
+                                                <td>{{ $voucher->masaya_points }}</td>
+                                                <td>{{ $voucher->quantity }}</td>
+                                                <td>{{ $voucher->max_amount }}</td>
+                                                <td>{{ $voucher->min_amount }}</td>
+                                                <td>{{ $voucher->restaurant->name }}</td>
+                                                <td>{!! $voucher->status ? '<span style="color:green;">Active</span>' : '<span style="color:red;">Inactive</span>' !!}</td>
                                                 <td>
-                                                    @if($voucher->is_active)
+                                                    @if($voucher->status)
                                                     <form action="{{ route('voucher.deactivate', $voucher->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('PATCH')
-                                                        <button type="submit" onclick="return confirm('Are you sure you want to deactivate this franchise?')" style="cursor: pointer;">
+                                                        <button type="submit" onclick="return confirm('Are you sure you want to deactivate this voucher?')" style="cursor: pointer;">
                                                             <i class="fas fa-ban text-warning font-16" title="Deactivate"></i>
                                                         </button>
                                                     </form>
                                                     @else
-                                                    <form action="{{ route('voucher.activate', $franchise->id) }}" method="POST" style="display:inline;">
+                                                    <form action="{{ route('voucher.activate', $voucher->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('PATCH')
-                                                        <button type="submit" onclick="return confirm('Are you sure you want to activate this franchise?')" style="cursor: pointer;">
+                                                        <button type="submit" onclick="return confirm('Are you sure you want to activate this voucher?')" style="cursor: pointer;">
                                                             <i class="fas fa-check text-success font-16" title="Activate"></i>
                                                         </button>
                                                     </form>
                                                     @endif
-
+                            
                                                     <form action="{{ route('voucher.edit', $voucher->id) }}"
                                                         method="GET" style="display:inline;">
                                                         @csrf
@@ -143,7 +198,7 @@
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit"
-                                                            onclick="return confirm('Are you sure you want to delete this franchise?')"
+                                                            onclick="return confirm('Are you sure you want to delete this voucher?')"
                                                             style="cursor: pointer;">
                                                             <i class="fas fa-trash text-danger font-16"
                                                                 title="Delete"></i>
@@ -154,11 +209,12 @@
                                             @endforeach
                                         </tbody>
                                     </table>
-                                    {{ $voucher->links() }}
+
+                                    {{-- {{ $vouchers->links() }}
                                     <div class="dataTables_info" id="travelPackagetable_info" role="status" aria-live="polite">
-                                        Showing {{ $voucher->firstItem() }} to {{ $voucher->lastItem() }} of {{ $voucher->total() }} entries </div>
+                                        Showing {{ $vouchers->firstItem() }} to {{ $vouchers->lastItem() }} of {{ $vouchers->total() }} entries </div>
                                     <div class="dataTables_paginate paging_simple_numbers" id="travelPackagetable_paginate">
-                                        {{ $voucher->links() }}
+                                        {{ $vouchers->links() }}
                                     </div> --}}
                                 </div>
                             </div>

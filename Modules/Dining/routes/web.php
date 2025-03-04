@@ -85,6 +85,7 @@ Route::prefix('dining')->group(function () {
 
     Route::prefix('vouchers')->group(function () {
         Route::get('/', [VoucherRestaurantController::class, 'index'])->name('restaurant.vouchers.index');
+        Route::post('/', [VoucherRestaurantController::class, 'store'])->name('restaurant.vouchers.store');
     });
 });
 
