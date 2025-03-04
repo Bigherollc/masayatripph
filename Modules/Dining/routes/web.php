@@ -7,6 +7,7 @@ use Modules\Dining\Http\Controllers\DiningController;
 use Modules\Dining\Http\Controllers\FranchiseController;
 use Modules\Dining\Http\Controllers\RestaurantController;
 use Modules\Dining\Http\Controllers\MenuController;
+use Modules\Dining\Http\Controllers\VoucherRestaurantController;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,10 +79,13 @@ Route::prefix('dining')->group(function () {
     });
 
     // Route to display the details of a specific voucher option
-    Route::prefix('voucher')->group(function () {
-        Route::get('/', [CouponController::class, 'index'])->name('admin.coupon.index');
-    });
+    // Route::prefix('voucher')->group(function () {
+    //     Route::get('/', [CouponController::class, 'index'])->name('admin.coupon.index');
+    // });
 
+    Route::prefix('vouchers')->group(function () {
+        Route::get('/', [VoucherRestaurantController::class, 'index'])->name('restaurant.vouchers.index');
+    });
 });
 
 Route::group(['prefix' => 'dining'], function () {
