@@ -209,38 +209,3 @@
 
     init();
 })(jQuery);
-
-const toggleButton = document.getElementById("toggle-btn");
-const sidebar = document.getElementById("sidebar");
-const topnav = document.getElementById("topnav");
-
-function toggleSidebar() {
-    sidebar.classList.toggle("side-close");
-    topnav.classList.toggle("side-close");
-    toggleButton.classList.toggle("rotate");
-
-    closeAllSubMenus();
-}
-
-function toggleSubMenu(button) {
-    if (!button.nextElementSibling.classList.contains("show")) {
-        closeAllSubMenus();
-    }
-
-    button.nextElementSibling.classList.toggle("show");
-    button.classList.toggle("rotate");
-
-    if (sidebar.classList.contains("side-close")) {
-        sidebar.classList.toggle("side-close");
-        topnav.classList.toggle("side-close");
-        toggleButton.classList.toggle("rotate");
-        $("body").toggleClass("enlarge-menu");
-    }
-}
-
-function closeAllSubMenus() {
-    Array.from(sidebar.getElementsByClassName("show")).forEach((ul) => {
-        ul.classList.remove("show");
-        ul.previousElementSibling.classList.remove("rotate");
-    });
-}

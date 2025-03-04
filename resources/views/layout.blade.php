@@ -21,6 +21,7 @@
         <link href="{{ URL::asset('assets/css/metisMenu.min.css')}}" rel="stylesheet" type="text/css" />
         <link href="{{ URL::asset('assets/css/app.min.css')}}" rel="stylesheet" type="text/css" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/css/navigation.css', 'resources/js/navigation.js'])
         {{-- Additional Page Specific CSS --}}
         @yield('customPageCSS')
 
