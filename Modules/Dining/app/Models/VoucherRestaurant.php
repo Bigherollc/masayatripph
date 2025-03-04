@@ -13,6 +13,7 @@ class VoucherRestaurant extends Model
     /**
      * The attributes that are mass assignable.
      */
+    protected $table = 'voucher_restaurant';
     protected $fillable = [
         'name',
         'unique',
