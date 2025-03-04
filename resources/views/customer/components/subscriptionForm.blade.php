@@ -84,6 +84,22 @@
             </div>
         </div>
         <div></div>
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div id="sib-container" class="sib-container--large sib-container--vertical"
             style="text-align:center; background-color:rgba(255,255,255,1); max-width:540px; border-radius:10px; border-width:1px; border-color:#fafafa; border-style:solid; direction:ltr">
             <form id="sib-form" method="POST"
@@ -1054,6 +1070,17 @@
             selectedLists: '{quantity} lists selected'
         }
     };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("sib-form");
+
+        if (form) {
+            form.addEventListener("submit", function (event) {
+                event.preventDefault(); // Prevent any external script from overriding
+                this.submit(); // Manually submit using Laravel route
+            });
+        }
+    });
 
     var AUTOHIDE = Boolean(0);
 </script>

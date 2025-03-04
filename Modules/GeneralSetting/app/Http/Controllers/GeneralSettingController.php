@@ -86,24 +86,36 @@ class GeneralSettingController extends Controller
     public function subscribeOrUpdateNewsletter(Request $request)
     {
         try {
-            dd($request->all());
-            Newsletter::subscribeOrUpdate('reydanjohnbelen@gmail.com', [
-                'FNAME' => 'Reydan John',
-                'LNAME' => 'Belen',
-                'PHONE' => '09123456789',
+            $request->validate([
+                'FIRSTNAME' => 'required',
+                'LASTNAME' => 'required',
+                'ADDRESS' => 'required',
+                'EMAIL' => 'required',
+                'SMS__COUNTRY_CODE' => 'required',
+                'SMS' => 'required',
+            ]);
+
+            $phone = $request->get('SMS__COUNTRY_CODE') . $request->get('SMS');
+            $city = explode(',', $request->get('ADDRESS'))[0];
+            $country = explode(',', $request->get('ADDRESS'))[1];
+
+            Newsletter::subscribeOrUpdate($request->get('EMAIL'), [
+                'FNAME' => $request->get('FIRSTNAME'),
+                'LNAME' => $request->get('LASTNAME'),
+                'PHONE' => $phone,
                 'ADDRESS' => [
                     'addr1' => '-',
                     'addr2' => '',
-                    'city' => 'New York',
+                    'city' => $city,
                     'state' => '-',
                     'zip' => '-',
-                    'country' => 'US'
+                    'country' => $country
                 ],
             ]);
 
-            return redirect()->route('customer.landingPage')->with('newsletter-subs-success', 'Settings updated successfully.');
+            return redirect()->route('home')->with('newsletter-subs-success', 'Settings updated successfully.');
         } catch (\Throwable $th) {
-            return redirect()->route('customer.landingPage')->with('newsletter-subs-error', 'Settings updated successfully.');
+            return redirect()->route('home')->with('newsletter-subs-error', 'Settings updated successfully.');
         }
 
     }
