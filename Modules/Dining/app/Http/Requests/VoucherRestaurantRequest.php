@@ -22,6 +22,15 @@ class VoucherRestaurantRequest extends FormRequest
             'min_amount' => 'nullable|numeric|min:0',
             'restaurant_id' => 'required|exists:restaurant,id',
             'status' => 'nullable|boolean',
+            'discount_type' => 'required|string|in:percentage,fixed',
+            'discount_value' => 'nullable|numeric|min:0',
+            'selling_price' => 'nullable|numeric|min:0',
+            'usage_limit_coupon' => 'nullable|integer|min:0',
+            'usage_limit_person' => 'nullable|integer|min:0',
+            'description' => 'nullable|string',
+            'button_label' => 'nullable|string|max:255',
+            'image_path' => 'nullable|string|max:255',
+            'image_name' => 'nullable|string|max:255',
         ];
     }
 
