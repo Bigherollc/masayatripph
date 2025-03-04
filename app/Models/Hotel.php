@@ -110,6 +110,7 @@ class Hotel extends Model
         return $this->hasMany(HotelContactPerson::class, 'hotelId', 'id');
     }
 
+
     public function discountRate()
     {
         return $this->hasMany(RoomDiscountRate::class, 'hotelId', 'id');
@@ -137,12 +138,12 @@ class Hotel extends Model
 
     public function cancellation()
     {
-        return $this->hasMany(CancellationPolicy::class, 'hotelId', 'id');
+        return $this->hasMany(CancellationPolicy::class, 'hotelId', 'id')->orderBy('created_at', 'desc');
     }
 
     public function termsAndConditions()
     {
-        return $this->hasMany(TermsAndConditions::class, 'hotelId', 'id');
+        return $this->hasMany(TermsAndConditions::class, 'hotelId', 'id')->orderBy('created_at', 'desc');
     }
 
     public function hotelUserReview()
@@ -162,7 +163,20 @@ class Hotel extends Model
 
     public function hotel_images()
     {
-        return $this->hasMany(HotelImage::class, 'hotelId', 'id')->select(['imagePath']);
+        return $this->hasMany(HotelImage::class, 'hotelId', 'id')->select(['hotelId','imagePath','isPrimary']);
+    }
+    public function featured_image()
+    {
+        return $this->hasMany(HotelImage::class, 'hotelId', 'id')
+            ->where('isPrimary',1)
+            ->select(['id','hotelId','imagePath','isPrimary']);
+    }
+
+    public function additional_images()
+    {
+        return $this->hasMany(HotelImage::class, 'hotelId', 'id')
+            ->where('isPrimary',0)
+            ->select(['id','hotelId','imagePath','isPrimary']);
     }
 
     public function image_thumbnail()

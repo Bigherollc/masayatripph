@@ -20,7 +20,7 @@
                                     <li class="breadcrumb-item active"><a href="javascript:void(0);">Edit</a></li>
                                 </ol>
                             </div>
-                            <h4 class="page-title current-tab">Update Hotel</h4>
+                            <h4 class="page-title current-tab">Update Hotel - {{ $hotel['hotelName']}}</h4>
                         </div><!--end page-title-box-->
                     </div><!--end col-->
                 </div>
