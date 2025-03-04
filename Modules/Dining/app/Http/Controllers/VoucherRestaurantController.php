@@ -43,6 +43,8 @@ class VoucherRestaurantController extends Controller
         $data = $request->validated();
 
         VoucherRestaurant::create($data);
+
+        return redirect()->route('dining.vouchers.index');
     }
 
     /**
