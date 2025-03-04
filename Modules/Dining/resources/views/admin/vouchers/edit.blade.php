@@ -50,7 +50,18 @@
                                 <li class="breadcrumb-item active">Voucher</li>
                             </ol>
                         </div>
-                        <h4 class="page-title">Voucher</h4>
+                        <h4 class="page-title">Edit Voucher </h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-2">
+                <div class="col-12">
+                    <div class="mb-0 float-left">
+                        <a href="{{ route('restaurant.vouchers.index') }}" class="btn btn-primary m-1">
+                            <i class="fa fa-arrow-left"></i>
+                            <span> Back to Vouchers list</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -84,29 +95,9 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="unique">Unique</label>
+                                                    <label for="unique">Voucher Code</label>
                                                     <input type="text" class="form-control" id="unique" name="unique"
                                                         value="{{ $voucher->unique }}" required>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="validity_from">Validity From</label>
-                                                    <input type="date" class="form-control" id="validity_from"
-                                                        name="validity_from"
-                                                        value="{{ date('Y-m-d', strtotime($voucher->validity_from)) }}"
-                                                        required>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="validity_to">Validity To</label>
-                                                    <input type="date" class="form-control" id="validity_to"
-                                                        name="validity_to"
-                                                        value="{{ date('Y-m-d', strtotime($voucher->validity_to)) }}"
-                                                        required>
                                                 </div>
                                             </div>
                                         </div>
@@ -119,27 +110,22 @@
                                                         required>
                                                 </div>
                                             </div>
-                                            <div class="col-md-6">
+                                            <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="quantity">Quantity</label>
-                                                    <input type="number" class="form-control" id="quantity"
-                                                        name="quantity" value="{{ $voucher->quantity }}" required>
+                                                    <label for="validity_from">Validity From</label>
+                                                    <input type="date" class="form-control" id="validity_from"
+                                                        name="validity_from"
+                                                        value="{{ date('Y-m-d', strtotime($voucher->validity_from)) }}"
+                                                        required>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6">
+                                            <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="max_amount">Max Amount</label>
-                                                    <input type="number" step="0.01" class="form-control" id="max_amount"
-                                                        name="max_amount" value="{{ $voucher->max_amount }}">
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="min_amount">Min Amount</label>
-                                                    <input type="number" step="0.01" class="form-control" id="min_amount"
-                                                        name="min_amount" value="{{ $voucher->min_amount }}">
+                                                    <label for="validity_to">Validity To</label>
+                                                    <input type="date" class="form-control" id="validity_to"
+                                                        name="validity_to"
+                                                        value="{{ date('Y-m-d', strtotime($voucher->validity_to)) }}"
+                                                        required>
                                                 </div>
                                             </div>
                                         </div>
@@ -156,6 +142,8 @@
                                                     </select>
                                                 </div>
                                             </div>
+                                        </div>
+                                        <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label for="status">Status</label>
@@ -163,6 +151,41 @@
                                                         <option value="1" {{ $voucher->status == 1 ? 'selected' : '' }}>Active</option>
                                                         <option value="0" {{ $voucher->status == 0 ? 'selected' : '' }}>Inactive</option>
                                                     </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="discount_type">Discount Type</label>
+                                                    <select class="form-control" id="discount_type" name="discount_type">
+                                                        <option value="percentage" {{ $voucher->discount_type == 'percentage' ? 'selected' : '' }}>Percentage</option>
+                                                        <option value="fixed" {{ $voucher->discount_type == 'fixed' ? 'selected' : '' }}>Fixed</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="discount_value">Discount Value</label>
+                                                    <input type="number" class="form-control" id="discount_value" name="discount_value" value="{{ $voucher->discount_value }}" required>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="selling_price">Selling Price</label>
+                                                    <input type="number" class="form-control" id="selling_price" name="selling_price" value="{{ $voucher->selling_price }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="usage_limit_coupon">Usage Limit per Coupon</label>
+                                                    <input type="number" class="form-control" id="usage_limit_coupon" name="usage_limit_coupon" value="{{ $voucher->usage_limit_coupon }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="usage_limit_person">Usage Limit per Person</label>
+                                                    <input type="number" class="form-control" id="usage_limit_person" name="usage_limit_person" value="{{ $voucher->usage_limit_person }}" required>
                                                 </div>
                                             </div>
                                         </div>

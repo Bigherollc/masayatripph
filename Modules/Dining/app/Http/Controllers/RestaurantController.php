@@ -31,24 +31,31 @@ class RestaurantController extends Controller
      */
     public function get(Request $request)
     {
-        $query = Restaurant::isActive()
-            ->with(['vouchers']);
+        $query = Restaurant::isActive()->with(['vouchers', 'country:id,name']);
 
-        // Filter by city
         if ($request->filled('selectedCity')) {
             $query->whereRaw('LOWER(city) = ?', [strtolower($request->input('selectedCity'))]);
         }
 
-        // Filter by restaurant name
         if ($request->filled('selectedRestaurant')) {
             $query->where('name', 'LIKE', '%' . $request->input('selectedRestaurant') . '%');
         }
 
-        // Execute query and return results
-        $restaurants = $query->get();
+        $restaurants = $query->get(['id', 'name', 'street_address', 'city', 'image', 'country_id']);
+
+        // Transform vouchers for each restaurant
+        $restaurants->each(function ($restaurant) {
+            $restaurant->setRelation('vouchers', $restaurant->vouchers->map(function ($voucher) {
+                return [
+                    "discount_type" => $voucher->discount_type,
+                    "discount_value" => $voucher->discount_value,
+                ];
+            }));
+        });
 
         return response()->json($restaurants);
     }
+
 
     /**
      * Show the form for creating a new resource.
