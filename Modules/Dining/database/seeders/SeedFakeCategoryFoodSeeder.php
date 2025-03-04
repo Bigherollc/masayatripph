@@ -13,7 +13,7 @@ class SeedFakeCategoryFoodSeeder extends Seeder
     public function run(): void
     {
         CategoryFood::factory()
-            ->count(20)
+            ->count(10)
             ->create();
     }
 }

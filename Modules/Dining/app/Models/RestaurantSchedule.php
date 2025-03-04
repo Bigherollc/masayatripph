@@ -22,10 +22,15 @@ class RestaurantSchedule extends Model
         'is_24_7'
     ];
 
-    // protected static function newFactory(): RestaurantScheduleFactory
-    // {
-    //     // return RestaurantScheduleFactory::new();
-    // }
+    /**
+     * Create a new factory instance for the model.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    protected static function newFactory()
+    {
+        return \Modules\Dining\Database\Factories\RestaurantScheduleFactory::new();
+    }
 
     public function restaurant()
     {
