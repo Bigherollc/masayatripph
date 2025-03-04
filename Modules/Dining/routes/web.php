@@ -86,6 +86,10 @@ Route::prefix('dining')->group(function () {
     Route::prefix('vouchers')->group(function () {
         Route::get('/', [VoucherRestaurantController::class, 'index'])->name('restaurant.vouchers.index');
         Route::post('/', [VoucherRestaurantController::class, 'store'])->name('restaurant.vouchers.store');
+        Route::put('{id}/deactivate', [VoucherRestaurantController::class, 'deactivate'])->name('restaurant.vouchers.deactivate');
+        Route::put('{id}/activate', [VoucherRestaurantController::class, 'activate'])->name('restaurant.vouchers.activate');
+        Route::get('{id}/edit', [VoucherRestaurantController::class, 'edit'])->name('restaurant.vouchers.edit');
+        Route::delete('{id}', [VoucherRestaurantController::class, 'destroy'])->name('restaurant.vouchers.destroy');
     });
 });
 

@@ -25,6 +25,7 @@ class VoucherRestaurant extends Model
         'min_amount',
         'restaurant_id',
         'status',
+        'created_by'
     ];
 
     public function restaurant()

@@ -3,6 +3,7 @@
 namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Auth;
 use Illuminate\Http\Request;
 use Modules\Dining\Http\Requests\VoucherRestaurantRequest;
 use Modules\Dining\Models\Restaurant;
@@ -17,7 +18,6 @@ class VoucherRestaurantController extends Controller
     {
         $data = VoucherRestaurant::query();
         $vouchers = $data->paginate(10);
-
         $restaurants = Restaurant::get();
 
         return view('dining::admin.vouchers.index', [
@@ -42,9 +42,12 @@ class VoucherRestaurantController extends Controller
     {
         $data = $request->validated();
 
-        VoucherRestaurant::create($data);
+        $voucher = new VoucherRestaurant();
+        $voucher->fill($data);
+        $voucher->created_by = Auth::id();
+        $voucher->save();
 
-        return redirect()->route('dining.vouchers.index');
+        return redirect()->route('restaurant.vouchers.index');
     }
 
     /**
@@ -60,6 +63,8 @@ class VoucherRestaurantController extends Controller
      */
     public function edit($id)
     {
+
+
         return view('dining::edit');
     }
 
@@ -76,6 +81,27 @@ class VoucherRestaurantController extends Controller
      */
     public function destroy($id)
     {
-        //
+        $voucher = VoucherRestaurant::find($id);
+        $voucher->delete();
+
+        return redirect()->route('restaurant.vouchers.index');
+    }
+
+    public function activate($id)
+    {
+        $voucher = VoucherRestaurant::find($id);
+        $voucher->status = 1;
+        $voucher->save();
+
+        return redirect()->route('restaurant.vouchers.index');
+    }
+
+    public function deactivate($id)
+    {
+        $voucher = VoucherRestaurant::find($id);
+        $voucher->status = 0;
+        $voucher->save();
+
+        return redirect()->route('restaurant.vouchers.index');
     }
 }

@@ -167,7 +167,7 @@
                                                 <td>{!! $voucher->status ? '<span style="color:green;">Active</span>' : '<span style="color:red;">Inactive</span>' !!}</td>
                                                 <td>
                                                     @if($voucher->status)
-                                                    <form action="{{ route('voucher.deactivate', $voucher->id) }}" method="POST" style="display:inline;">
+                                                    <form action="{{ route('restaurant.vouchers.deactivate', $voucher->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('PATCH')
                                                         <button type="submit" onclick="return confirm('Are you sure you want to deactivate this voucher?')" style="cursor: pointer;">
@@ -175,7 +175,7 @@
                                                         </button>
                                                     </form>
                                                     @else
-                                                    <form action="{{ route('voucher.activate', $voucher->id) }}" method="POST" style="display:inline;">
+                                                    <form action="{{ route('restaurant.vouchers.activate', $voucher->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('PATCH')
                                                         <button type="submit" onclick="return confirm('Are you sure you want to activate this voucher?')" style="cursor: pointer;">
@@ -184,7 +184,7 @@
                                                     </form>
                                                     @endif
                             
-                                                    <form action="{{ route('voucher.edit', $voucher->id) }}"
+                                                    <form action="{{ route('restaurant.vouchers.edit', $voucher->id) }}"
                                                         method="GET" style="display:inline;">
                                                         @csrf
                                                         <button type="submit" style="cursor: pointer;">
@@ -193,7 +193,7 @@
                                                         </button>
                                                     </form>
                                                     
-                                                    <form action="{{ route('voucher.destroy', $voucher->id) }}"
+                                                    <form action="{{ route('restaurant.vouchers.destroy', $voucher->id) }}"
                                                         method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('DELETE')
