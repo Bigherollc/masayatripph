@@ -13,6 +13,7 @@ use Modules\GeneralSetting\Livewire\MailChimpSetting;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Spatie\Newsletter\Facades\Newsletter;
 
 class GeneralSettingServiceProvider extends ServiceProvider
 {
@@ -35,6 +36,7 @@ class GeneralSettingServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
         $this->registerLivewireComponent();
         $this->updateEmailSetting();
+        $this->updateMailChimpSetting();
     }
 
     public function registerLivewireComponent()
@@ -68,6 +70,31 @@ class GeneralSettingServiceProvider extends ServiceProvider
             // app()->forgetInstance(\Illuminate\Mail\Mailer::class);
             // app()->bind('mail.manager', function ($app) {
             //     return new \Illuminate\Mail\MailManager($app);
+            // });
+        }
+    }
+
+    public function updateMailChimpSetting() {
+        $mailchimpSettings = GeneralSetting::where('category', 'mailchimp_setting')->first();
+
+        if ($mailchimpSettings) {
+            Config::set(
+                'newsletter.apiKey',
+                isset($mailchimpSettings->payload['mail_chimp_api_key'])
+                ? Crypt::decryptString($mailchimpSettings->payload['mail_chimp_api_key'])
+                : env('MAILCHIMP_API_KEY')
+            );
+            Config::set(
+                'newsletter.driver_arguments.api_key',
+                isset($mailchimpSettings->payload['mail_chimp_api_key'])
+                ? Crypt::decryptString($mailchimpSettings->payload['mail_chimp_api_key'])
+                : env('NEWSLETTER_API_KEY')
+            );
+            Config::set('newsletter.lists.subscribers.id', $mailchimpSettings->payload['mail_chimp_list_id'] ?? env('NEWSLETTER_LIST_ID'));
+
+            // Rebind Newsletter config
+            // app()->forgetInstance('newsletter');
+            // app()->bind('newsletter', function ($app) {
             // });
         }
     }

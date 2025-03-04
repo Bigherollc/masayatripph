@@ -5,6 +5,7 @@ namespace Modules\GeneralSetting\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\GeneralSetting;
 use Illuminate\Http\Request;
+use Spatie\Newsletter\Facades\Newsletter;
 
 class GeneralSettingController extends Controller
 {
@@ -77,8 +78,33 @@ class GeneralSettingController extends Controller
 
     public function mailChimpSetting()
     {
-        return view('generalsetting:mail_chimp', [
+        return view('generalsetting::mail_chimp', [
             'pageType' => 'withHeader',
         ]);
+    }
+
+    public function subscribeOrUpdateNewsletter(Request $request)
+    {
+        try {
+            dd($request->all());
+            Newsletter::subscribeOrUpdate('reydanjohnbelen@gmail.com', [
+                'FNAME' => 'Reydan John',
+                'LNAME' => 'Belen',
+                'PHONE' => '09123456789',
+                'ADDRESS' => [
+                    'addr1' => '-',
+                    'addr2' => '',
+                    'city' => 'New York',
+                    'state' => '-',
+                    'zip' => '-',
+                    'country' => 'US'
+                ],
+            ]);
+
+            return redirect()->route('customer.landingPage')->with('newsletter-subs-success', 'Settings updated successfully.');
+        } catch (\Throwable $th) {
+            return redirect()->route('customer.landingPage')->with('newsletter-subs-error', 'Settings updated successfully.');
+        }
+
     }
 }
