@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'Coupons')
+@section('title', 'Dining Vouchers')
 
 @section('content')
 <div class="page-wrapper">
@@ -47,12 +47,12 @@
                                         <thead>
                                             <tr>
                                                 <th>Name</th>
-                                                <th>Code</th>
+                                                <th>Discount %</th>
                                                 <th>Type</th>
-                                                <th>Coupon Value</th>
+                                                <th>Coupon Code</th>
                                                 <th>Status</th>
                                                 <th>Description</th>
-                                                {{-- <th>Created By</th> --}}
+                                                <th>Created By</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -63,10 +63,15 @@
                                                 <td>{{ $coupon->type }}</td>
                                                 <td>{{ $coupon->coupon_code }}</td>
                                                 <td>
-                                                    <span class="text-uppercase badge {{ $coupon->status == 'active' ? 'badge-primary' : 'badge-danger' }}">{{ $coupon->status }}</span>
+                                                    <span class="text-uppercase badge 
+                                                        {{ $coupon->status == 'active' ? 'badge-primary' : 'badge-danger' }}">
+                                                        {{ $coupon->status }}
+                                                    </span>
                                                 </td>
                                                 <td>{{ $coupon->description }}</td>
-                                                {{-- <td>{{ $coupon->created_by }}</td> --}}
+                                                <td>
+                                                    {{ $coupon->createdBy->firstName }}
+                                                </td>
                                             </tr>
                                             @endforeach
                                         </tbody>

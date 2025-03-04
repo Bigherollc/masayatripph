@@ -55,8 +55,8 @@ Route::prefix('dining')->group(function () {
 
         // Group to display restaurant and restaurant vouchers on client side
         Route::prefix('')->group(function () {
-            Route::get('/{id}', [RestaurantController::class, 'restaurant.show']);
-            Route::get('/{id}/vouchers', [VoucherController::class, 'restaurant.vouchers']);
+            Route::get('/{id}', [RestaurantController::class, 'show'])->name('restaurant.show');
+            Route::get('/{id}/vouchers', [VoucherController::class, 'get'])->name('voucher.get');
         });
     });
 
@@ -88,5 +88,4 @@ Route::prefix('dining')->group(function () {
     Route::prefix('voucher')->group(function () {
         Route::get('/', [CouponController::class, 'index'])->name('admin.coupon.index');
     });
-
 });

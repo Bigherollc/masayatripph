@@ -13,13 +13,19 @@ class VoucherController extends Controller
      */
     public function index()
     {
-        $query = Voucher::query();
+        $query = Voucher::query()->where('is_dining', true);
         $vouchers = $query->paginate(10);
 
         return view('dining::admin.voucher.index', [
             'pageType' => 'withHeader',
             'vouchers' => $vouchers
         ]);
+    }
+
+    public function get($id) {
+        $vouchers = Voucher::where('restaurant_id', $id)->get();
+
+        return view('dining::client.vouchers', ['vouchers' => $vouchers]);
     }
 
     /**
@@ -43,9 +49,7 @@ class VoucherController extends Controller
      */
     public function show($id)
     {
-        $vouchers = Voucher::where('restaurant_id', $id)->get();
-
-        return view('dining::client.vouchers', ['vouchers' => $vouchers]);
+        return view('dining::show');
     }
 
     /**

@@ -239,4 +239,9 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Coupon::class, 'user_coupons', 'user_id', 'coupon_id');
     }
+
+    public function createdCoupons()
+    {
+        return $this->hasMany(Coupon::class, 'created_by', 'id');
+    }
 }
