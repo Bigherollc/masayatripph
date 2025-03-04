@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\Dining\Http\Requests\VoucherRestaurantRequest;
 use Modules\Dining\Models\Restaurant;
+use Modules\Dining\Models\VoucherRestaurant;
 
 class VoucherRestaurantController extends Controller
 {
@@ -14,7 +15,9 @@ class VoucherRestaurantController extends Controller
      */
     public function index()
     {
-        $vouchers = [];
+        $data = VoucherRestaurant::query();
+        $vouchers = $data->paginate(10);
+
         $restaurants = Restaurant::get();
 
         return view('dining::admin.vouchers.index', [
@@ -39,7 +42,7 @@ class VoucherRestaurantController extends Controller
     {
         $data = $request->validated();
 
-        dd($data);
+        VoucherRestaurant::create($data);
     }
 
     /**
