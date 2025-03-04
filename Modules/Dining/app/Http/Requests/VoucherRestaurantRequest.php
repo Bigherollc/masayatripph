@@ -20,7 +20,7 @@ class VoucherRestaurantRequest extends FormRequest
             'quantity' => 'nullable|integer|min:1',
             'max_amount' => 'nullable|numeric|min:0',
             'min_amount' => 'nullable|numeric|min:0',
-            'restaurant_id' => 'required|exists:restaurants,id',
+            'restaurant_id' => 'required|exists:restaurant,id',
             'status' => 'nullable|boolean',
         ];
     }
