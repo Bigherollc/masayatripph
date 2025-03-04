@@ -154,8 +154,9 @@ class User extends Authenticatable
     {
         $superAdmin = UserType::superAdmin();
         $customer = UserType::customer();
+        $diningAdmin = UserType::diningAdmin();
         foreach ($this->userType()->get() as $type) {
-            if ($type->id == $customer || $type->id == $superAdmin) {
+            if ($type->id == $customer || $type->id == $superAdmin || $type->id == $diningAdmin) {
                 return false;
             }
         }

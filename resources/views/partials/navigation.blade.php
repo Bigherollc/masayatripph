@@ -8,8 +8,7 @@
             </span>
         </a>
         @elseif (Auth::user()->isDiningAdmin())
-        {{-- <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center"> --}}
-        <a href="#">
+        <a href="javascript:void(0)">
             <span>
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
@@ -28,6 +27,12 @@
                     <span class="logo">
                         @if (Auth::user()->isSuperAdmin())
                         <a href="/dashboard" class="logo logo-metrica d-block text-center">
+                            <span>
+                                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                            </span>
+                        </a>
+                        @elseif (Auth::user()->isDiningAdmin())
+                        <a href="javascript:void(0)" class="logo logo-metrica d-block text-center">
                             <span>
                                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
                             </span>
@@ -63,7 +68,7 @@
                             <li><a class="{{ Request::is('dashboard/tours/*') ? 'active mm-active show' : '' }}" href="/dashboard/tours">Tour Packages</a></li>
         {{--                    <li><a class="" href="#">Restaurants</a></li>--}}
         {{--                    <li><a class="" href="#">Transportation</a></li>--}}
-                            @else
+                            @elseif (Auth::user()->isHotelAdmin())
                             <li><a class="{{ Request::is('dashboard/hotels/*') ? 'active mm-active show' : '' }} " href="/dashboard/hotels/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Hotel</a></li>
                             @endif
                         </div>
