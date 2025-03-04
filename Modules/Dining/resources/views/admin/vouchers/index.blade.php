@@ -55,6 +55,7 @@
                     </div>
                 </div>
             </div>
+
             <!-- Page Content -->
             <div class="row">
                 <div class="col-12">
@@ -240,7 +241,7 @@
                                                 <td><b>{{ \Carbon\Carbon::parse($voucher->validity_from)->format('d M Y') }} </b> to <b> {{ \Carbon\Carbon::parse($voucher->validity_to)->format('d M Y') }} </b></td>
                                                 <td>{{ $voucher->masaya_points }}</td>
                                                 <td>{{ $voucher->restaurant->name }}</td>
-                                                <td>{{ $voucher->discount_type }} - {{ $voucher->discount_value }}</td>
+                                                <td>{{ ucfirst($voucher->discount_type) }} ~ {{ $voucher->discount_value }}</td>
                                                 <td>{{ $voucher->usage_limit_coupon }}</td>
                                                 <td>{{ $voucher->usage_limit_person }}</td>
                                                 <td>{{ $voucher->selling_price }}</td>

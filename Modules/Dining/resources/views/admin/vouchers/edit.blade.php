@@ -54,6 +54,17 @@
                     </div>
                 </div>
             </div>
+
+            <div class="row mb-2">
+                <div class="col-12">
+                    <div class="mb-0 float-left">
+                        <a href="{{ route('restaurant.vouchers.index') }}" class="btn btn-primary m-1">
+                            <i class="fa fa-arrow-left"></i>
+                            <span> Back to Vouchers list</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
             <!-- Page Content -->
             <div class="row">
                 <div class="col-12">
