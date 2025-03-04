@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('description')->nullable()->after('name');
             $table->string('image_path')->nullable()->after('description');
             $table->string('image_name')->nullable()->after('image_path');
+            $table->string('button_label')->nullable()->after('restaurant_id');
         });
     }
 
