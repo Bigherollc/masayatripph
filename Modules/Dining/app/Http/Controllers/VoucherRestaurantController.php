@@ -63,7 +63,6 @@ class VoucherRestaurantController extends Controller
      */
     public function edit($id)
     {
-
         $restaurants = Restaurant::get();
         $voucher = VoucherRestaurant::find($id);
 
