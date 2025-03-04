@@ -89,6 +89,7 @@ Route::prefix('dining')->group(function () {
         Route::patch('{id}/deactivate', [VoucherRestaurantController::class, 'deactivate'])->name('restaurant.vouchers.deactivate');
         Route::patch('{id}/activate', [VoucherRestaurantController::class, 'activate'])->name('restaurant.vouchers.activate');
         Route::get('{id}/edit', [VoucherRestaurantController::class, 'edit'])->name('restaurant.vouchers.edit');
+        Route::put('{id}', [VoucherRestaurantController::class, 'update'])->name('restaurant.vouchers.update');
         Route::delete('{id}', [VoucherRestaurantController::class, 'destroy'])->name('restaurant.vouchers.destroy');
     });
 });

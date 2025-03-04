@@ -261,7 +261,7 @@
                 <ul class="nav">
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/franchise/*') ? 'active mm-active' : '' }}" href="/dining/franchise">Franchise</a></li> --}}
                     <li class="nav-item"><a class="nav-link {{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="/dining/vouchers">Dining Vouchers</a></li>
+                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="/dining/vouchers">Vouchers</a></li>
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/voucher/*') ? 'active mm-active' : '' }}" href="/dining/voucher">Vouchers</a></li> --}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/menu/*') ? 'active mm-active' : '' }}" href="/dining/menu">Menu / Dish</a></li> --}}
                     {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/categoryFood/*') ? 'active mm-active' : '' }}" href="/dining/categoryFood">Food Category</a></li> --}}

@@ -64,8 +64,14 @@ class VoucherRestaurantController extends Controller
     public function edit($id)
     {
 
+        $restaurants = Restaurant::get();
+        $voucher = VoucherRestaurant::find($id);
 
-        return view('dining::edit');
+        return view('dining::admin.vouchers.edit', [
+            'voucher' => $voucher,
+            'restaurants' => $restaurants,
+            'pageType' => 'withHeader'
+        ]);
     }
 
     /**
