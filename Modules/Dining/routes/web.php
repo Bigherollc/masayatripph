@@ -26,8 +26,6 @@ Route::prefix('dining')->group(function () {
 
     // // Route to display the list of dining options
     Route::get('/', [DiningController::class, 'index']);
-    Route::get('/{id}/restaurant', [DiningController::class, 'show']);
-    Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 
     // Group routes under the 'franchise' prefix within the 'dining' prefix
     Route::prefix('franchise')->group(function () {
@@ -54,6 +52,12 @@ Route::prefix('dining')->group(function () {
         Route::delete('{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
         Route::patch('{id}/activate', [RestaurantController::class, 'activate'])->name('restaurant.activate');
         Route::patch('{id}/deactivate', [RestaurantController::class, 'deactivate'])->name('restaurant.deactivate');
+
+        // Group to display restaurant and restaurant vouchers on client side
+        Route::prefix('')->group(function () {
+            Route::get('/{id}', [RestaurantController::class, 'restaurant.show']);
+            Route::get('/{id}/vouchers', [VoucherController::class, 'restaurant.vouchers']);
+        });
     });
 
     // Group routes under the 'menu' prefix within the 'dining' prefix

@@ -14,7 +14,7 @@ class DiningController extends Controller
      */
     public function index()
     {
-        return view('dining::index');
+        return view('dining::client.index');
     }
 
     /**
@@ -85,31 +85,31 @@ class DiningController extends Controller
      */
     public function show($id)
     {
-        $restaurant = Restaurant::findOrFail($id);
-        $restaurant->load(['menu.categories', 'schedules', 'country']);
+        // $restaurant = Restaurant::findOrFail($id);
+        // $restaurant->load(['menu.categories', 'schedules', 'country']);
 
-        $restaurant->menu->transform(function ($menu) {
-            return [
-                'id' => $menu->id,
-                'name' => $menu->name,
-                'price' => $menu->price,
-                'image' => $menu->image,
-                'capacity' => $menu->capacity,
-                'description' => $menu->description,
-                'categories' => $menu->categories->pluck('name')->toArray(),
-            ];
-        });
+        // $restaurant->menu->transform(function ($menu) {
+        //     return [
+        //         'id' => $menu->id,
+        //         'name' => $menu->name,
+        //         'price' => $menu->price,
+        //         'image' => $menu->image,
+        //         'capacity' => $menu->capacity,
+        //         'description' => $menu->description,
+        //         'categories' => $menu->categories->pluck('name')->toArray(),
+        //     ];
+        // });
 
-        return view('dining::restaurant', compact('restaurant'));
+        // return view('dining::client.restaurant', compact('restaurant'));
     }
     
     /**
      * Show the specified resource.
      */
-    public function reservation($id)
+    public function vouchers()
     {
 
-        return view('dining::reservation');
+        return view('dining::client.vouchers');
     }
 
     /**

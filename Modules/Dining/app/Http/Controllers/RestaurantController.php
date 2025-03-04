@@ -88,7 +88,22 @@ class RestaurantController extends Controller
      */
     public function show($id)
     {
-        return view('dining::show');
+        $restaurant = Restaurant::findOrFail($id);
+        $restaurant->load(['menu.categories', 'schedules', 'country']);
+
+        $restaurant->menu->transform(function ($menu) {
+            return [
+                'id' => $menu->id,
+                'name' => $menu->name,
+                'price' => $menu->price,
+                'image' => $menu->image,
+                'capacity' => $menu->capacity,
+                'description' => $menu->description,
+                'categories' => $menu->categories->pluck('name')->toArray(),
+            ];
+        });
+
+        return view('dining::client.restaurant', compact('restaurant'));
     }
 
     /**

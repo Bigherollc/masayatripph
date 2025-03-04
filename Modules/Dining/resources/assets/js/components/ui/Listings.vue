@@ -3,7 +3,7 @@
     <div class="trend-item rounded border overflow-hidden box-shadow position-relative">
       <!-- Restaurant Image -->
       <a
-        :href="`/dining/${restaurant?.id}/restaurant`"
+        :href="`/dining/restaurant/${restaurant?.id}`"
       >
         <div class="trend-image position-relative">
           <div
@@ -18,7 +18,7 @@
         <!-- Restaurant Name -->
         <div class=" d-flex flex-column">
           <small class="theme text-truncate">{{ restaurant?.city }}, {{ restaurant?.country?.name }} </small>
-          <a class="text-truncate w-100 fs-5" style="font-weight:550;" :href="`/dining/${restaurant?.id}/restaurant`">
+          <a class="text-truncate w-100 fs-5" style="font-weight:550;" :href="`/dining/restaurant/${restaurant?.id}`">
             {{ restaurant?.name  }}
           </a>
         </div>

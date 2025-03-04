@@ -85,6 +85,7 @@
 
   const props = defineProps({
     user: Object,
+    vouchers: Array,
   });
   const isLoggedIn = computed(() => props.user && Object.keys(props.user).length > 0);
 

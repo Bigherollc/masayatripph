@@ -43,7 +43,9 @@ class VoucherController extends Controller
      */
     public function show($id)
     {
-        return view('dining::show');
+        $vouchers = Voucher::where('restaurant_id', $id)->get();
+
+        return view('dining::client.vouchers', ['vouchers' => $vouchers]);
     }
 
     /**

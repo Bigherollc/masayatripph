@@ -427,7 +427,7 @@
 
 @section('content')
     <div id="dining-app">
-        <reservation :user="{{ auth()->user() }}"></reservation>
+        <vouchers :user="{{ auth()->user() }}" :vouchers="{{ $vouchers }}"></vouchers>
     </div>
 @endsection
 

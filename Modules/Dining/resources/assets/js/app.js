@@ -5,7 +5,7 @@ import { definePreset } from '@primevue/themes';
 
 import Dining from "./components/Dining";
 import Restaurant from "./components/Restaurant";
-import Reservation from "./components/Reservation";
+import Vouchers from "./components/Vouchers";
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -51,5 +51,5 @@ app.component('Checkbox', Checkbox);
 
 app.component("dining", Dining);
 app.component("restaurant", Restaurant);
-app.component("reservation", Reservation);
+app.component("vouchers", Vouchers);
 app.mount("#dining-app");
