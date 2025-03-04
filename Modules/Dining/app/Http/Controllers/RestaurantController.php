@@ -27,6 +27,30 @@ class RestaurantController extends Controller
     }
 
     /**
+     *  Show the list of resources.
+     */
+    public function get(Request $request)
+    {
+        $query = Restaurant::isActive()
+            ->with(['vouchers']);
+
+        // Filter by city
+        if ($request->filled('selectedCity')) {
+            $query->whereRaw('LOWER(city) = ?', [strtolower($request->input('selectedCity'))]);
+        }
+
+        // Filter by restaurant name
+        if ($request->filled('selectedRestaurant')) {
+            $query->where('name', 'LIKE', '%' . $request->input('selectedRestaurant') . '%');
+        }
+
+        // Execute query and return results
+        $restaurants = $query->get();
+
+        return response()->json($restaurants);
+    }
+
+    /**
      * Show the form for creating a new resource.
      */
     public function create()
@@ -89,19 +113,7 @@ class RestaurantController extends Controller
     public function show($id)
     {
         $restaurant = Restaurant::findOrFail($id);
-        $restaurant->load(['menu.categories', 'schedules', 'country']);
-
-        $restaurant->menu->transform(function ($menu) {
-            return [
-                'id' => $menu->id,
-                'name' => $menu->name,
-                'price' => $menu->price,
-                'image' => $menu->image,
-                'capacity' => $menu->capacity,
-                'description' => $menu->description,
-                'categories' => $menu->categories->pluck('name')->toArray(),
-            ];
-        });
+        $restaurant->load(['schedules', 'vouchers']);
 
         return view('dining::client.restaurant', compact('restaurant'));
     }

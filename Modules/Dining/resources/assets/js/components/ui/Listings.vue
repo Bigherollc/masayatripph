@@ -1,5 +1,5 @@
 <template>
-  <div class="col-md-4 col-xl-4 p-1">
+  <div class="col-md-3 px-0">
     <div class="trend-item rounded border overflow-hidden box-shadow position-relative">
       <!-- Restaurant Image -->
       <a

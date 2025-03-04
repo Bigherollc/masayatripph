@@ -7,6 +7,33 @@
 <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
 <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
 
+<style>
+    th {
+        vertical-align: middle !important;
+    }
+
+    .dt-button {
+        color: #fff;
+        background-color: #506ee4;
+        border-color: #506ee4;
+        font-weight: 400;
+        text-align: center;
+        vertical-align: middle;
+        display: inline-block;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.845rem;
+        border-radius: 0.25rem;
+        border: 1px solid transparent;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    button {
+        border: none;
+        background-color: transparent;
+    }
+</style>
+
 @endsection
 
 @section('content')
@@ -166,44 +193,46 @@
                                                 <td>{{ $voucher->restaurant->name }}</td>
                                                 <td>{!! $voucher->status ? '<span style="color:green;">Active</span>' : '<span style="color:red;">Inactive</span>' !!}</td>
                                                 <td>
-                                                    @if($voucher->status)
-                                                    <form action="{{ route('voucher.deactivate', $voucher->id) }}" method="POST" style="display:inline;">
-                                                        @csrf
-                                                        @method('PATCH')
-                                                        <button type="submit" onclick="return confirm('Are you sure you want to deactivate this voucher?')" style="cursor: pointer;">
-                                                            <i class="fas fa-ban text-warning font-16" title="Deactivate"></i>
-                                                        </button>
-                                                    </form>
-                                                    @else
-                                                    <form action="{{ route('voucher.activate', $voucher->id) }}" method="POST" style="display:inline;">
-                                                        @csrf
-                                                        @method('PATCH')
-                                                        <button type="submit" onclick="return confirm('Are you sure you want to activate this voucher?')" style="cursor: pointer;">
-                                                            <i class="fas fa-check text-success font-16" title="Activate"></i>
-                                                        </button>
-                                                    </form>
-                                                    @endif
-                            
-                                                    <form action="{{ route('voucher.edit', $voucher->id) }}"
-                                                        method="GET" style="display:inline;">
-                                                        @csrf
-                                                        <button type="submit" style="cursor: pointer;">
-                                                            <i class="fas fa-edit text-primary font-16"
-                                                                title="Edit"></i>
-                                                        </button>
-                                                    </form>
-                                                    
-                                                    <form action="{{ route('voucher.destroy', $voucher->id) }}"
-                                                        method="POST" style="display:inline;">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit"
-                                                            onclick="return confirm('Are you sure you want to delete this voucher?')"
-                                                            style="cursor: pointer;">
-                                                            <i class="fas fa-trash text-danger font-16"
-                                                                title="Delete"></i>
-                                                        </button>
-                                                    </form>
+                                                    <div class="btn-group" role="group">
+                                                        @if($voucher->status)
+                                                        <form action="{{ route('restaurant.vouchers.deactivate', $voucher->id) }}" method="POST">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <button type="submit" onclick="return confirm('Are you sure you want to deactivate this voucher?')" style="cursor: pointer;">
+                                                                <i class="fas fa-ban text-warning " title="Deactivate"></i>
+                                                            </button>
+                                                        </form>
+                                                        @else
+                                                        <form action="{{ route('restaurant.vouchers.activate', $voucher->id) }}" method="POST">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <button type="submit" onclick="return confirm('Are you sure you want to activate this voucher?')" style="cursor: pointer;">
+                                                                <i class="fas fa-check text-success " title="Activate"></i>
+                                                            </button>
+                                                        </form>
+                                                        @endif
+                                
+                                                        <form action="{{ route('restaurant.vouchers.edit', $voucher->id) }}"
+                                                            method="GET" style="display:inline;">
+                                                            @csrf
+                                                            <button type="submit" style="cursor: pointer;">
+                                                                <i class="fas fa-edit text-primary"
+                                                                    title="Edit"></i>
+                                                            </button>
+                                                        </form>
+                                                        
+                                                        <form action="{{ route('restaurant.vouchers.destroy', $voucher->id) }}"
+                                                            method="POST" style="display:inline;">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit"
+                                                                onclick="return confirm('Are you sure you want to delete this voucher?')"
+                                                                style="cursor: pointer;">
+                                                                <i class="fas fa-trash text-danger "
+                                                                    title="Delete"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
                                                 </td>
                                             </tr>
                                             @endforeach

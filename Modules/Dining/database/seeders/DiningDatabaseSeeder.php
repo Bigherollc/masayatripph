@@ -16,8 +16,8 @@ class DiningDatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            SeedFakeFranchisesSeeder::class,
-            SeedFakeCategoryFoodSeeder::class,
+            // SeedFakeFranchisesSeeder::class,
+            // SeedFakeCategoryFoodSeeder::class,
             RestaurantSeeder::class,
         ]);
     }

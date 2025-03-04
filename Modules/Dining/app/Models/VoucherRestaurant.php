@@ -13,6 +13,7 @@ class VoucherRestaurant extends Model
     /**
      * The attributes that are mass assignable.
      */
+    protected $table = 'voucher_restaurant';
     protected $fillable = [
         'name',
         'unique',
@@ -24,10 +25,26 @@ class VoucherRestaurant extends Model
         'min_amount',
         'restaurant_id',
         'status',
+        'created_by'
     ];
+
+    /**
+     * Create a new factory instance for the model.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    protected static function newFactory()
+    {
+        return \Modules\Dining\Database\Factories\VoucherRestaurantFactory::new();
+    }
 
     public function restaurant()
     {
         return $this->belongsTo(Restaurant::class);
+    }
+
+    public function scopeIsActive($query)
+    {
+        return $query->where('status', 1);
     }
 }

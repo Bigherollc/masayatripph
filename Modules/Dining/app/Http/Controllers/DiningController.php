@@ -34,53 +34,6 @@ class DiningController extends Controller
     }
 
     /**
-     *  Show the list of resources.
-     */
-    public function get(Request $request)
-    {
-        $query = Restaurant::query()
-            ->with(['menu.categories', 'schedules', 'country'])
-            ->where('is_active', 1);
-
-        // Filter by available times (Target Date)
-        // if ($request->has('selectedDates')) {
-        //     $selectedDates = $request->input('selectedDates');
-
-        //     $query->whereHas('schedule', function ($q) use ($selectedDates) {
-        //         foreach ($selectedDates as $date) {
-        //             $q->orWhereJsonContains('days', $date);
-        //         }
-        //     });
-        // }
-
-        // Filter by cuisine type
-        // if ($request->has('selectedCuisines')) {
-        //     $selectedCuisines = $request->input('selectedCuisines');
-
-        //     $query->where(function ($q) use ($selectedCuisines) {
-        //         foreach ($selectedCuisines as $cuisine) {
-        //             $q->orWhereJsonContains('cuisine', $cuisine);
-        //         }
-        //     });
-        // }
-
-        // Filter by city
-        if ($request->filled('selectedCity')) {
-            $query->whereRaw('LOWER(city) = ?', [strtolower($request->input('selectedCity'))]);
-        }
-
-        // Filter by restaurant name
-        if ($request->filled('selectedRestaurant')) {
-            $query->where('name', 'LIKE', '%' . $request->input('selectedRestaurant') . '%');
-        }
-
-        // Execute query and return results
-        $restaurants = $query->get();
-
-        return response()->json($restaurants);
-    }
-
-    /**
      * Show the specified resource.
      */
     public function show($id)
