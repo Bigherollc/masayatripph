@@ -350,6 +350,10 @@
                    var sellingPrice = contractPrice
                 }
                 $('#sellingPrice'+x).val(sellingPrice)
+
+                let pointValue = 1.35;
+                let masayaPoints = (sellingPrice / pointValue).toFixed();
+                $('#masayaPoints'+x).val(masayaPoints);
             }
         })
 
