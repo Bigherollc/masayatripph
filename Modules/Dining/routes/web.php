@@ -98,7 +98,10 @@ Route::prefix('dining')->group(function () {
         Route::put('{id}', [VoucherRestaurantController::class, 'update'])->name('restaurant.vouchers.update');
         Route::delete('{id}', [VoucherRestaurantController::class, 'destroy'])->name('restaurant.vouchers.destroy');
     });
+});
 
+Route::group(['prefix' => 'dining'], function () {
+    Route::get('/', [DiningController::class, 'index']);
     Route::get('/{id}', [DiningController::class, 'show']);
     Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 });
