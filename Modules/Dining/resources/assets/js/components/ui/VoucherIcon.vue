@@ -8,8 +8,6 @@
   const { voucher } = defineProps({
     voucher: Object,
   });
-
-  console.log(voucher)
 </script>
   
 <style scoped>
