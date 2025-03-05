@@ -102,7 +102,7 @@
                             <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
                             <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
                             @endif
-        
+
                             @if (!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin())
                             <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
                             <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
@@ -114,7 +114,7 @@
                             @endif
                         </div>
                     </ul>
-                </li>   
+                </li>
                 @endif
 
                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->travelRead == 1)
@@ -227,7 +227,7 @@
                             </div><!--end sidebarElements-->
                         </li>
                         <li class="nav-item"><a class="{{ Request::is('travelPackage/voucherUserReview') ? 'active mm-active' : '' }}" href="/voucherUserReview/tours">Voucher User Reviews</a></li>
-                    
+
                         </div>
                     </ul>
                 </li>
@@ -257,7 +257,7 @@
                     </ul>
                 </li>
                 @endif
-            
+
                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationRead == 1)
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
@@ -355,7 +355,7 @@
                     <ul class="sub-menu {{
                         Request::is('transaction/room*') ||
                         Request::is('transaction/travelPackage/*') ||
-                        Request::is('transaction/transportation/*') || 
+                        Request::is('transaction/transportation/*') ||
                         Request::is('diningTransactionDetail/*') ||
                         Request::is('visaTransactionDetail/*') ?
                         'show' :
@@ -459,6 +459,8 @@
                             <li><a class="{{ Request::is('preference/languages/*') ? 'active mm-active' : '' }}" href="/preference/languages">Language Settings</a></li>
                             {{--  <li><a class="{{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
                             {{-- <li><a class="{{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
+                            <li><a class="{{ Request::is('general-setting/*') ? 'active mm-active' : '' }}" href="/general-setting">General Settings</a></li>
+                            <li><a class="{{ Request::is('email-setting/*') ? 'active mm-active' : '' }}" href="/email-setting">Email Settings</a></li>
                             @endif
                         </div>
                     </ul>

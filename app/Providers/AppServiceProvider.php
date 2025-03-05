@@ -34,4 +34,9 @@ class AppServiceProvider extends ServiceProvider
             return URL::hasValidSignature($this, $absolute);
         });
     }
+
+    public function overideDefaultMailConfig()
+    {
+        //
+    }
 }
