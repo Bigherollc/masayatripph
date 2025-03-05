@@ -293,12 +293,12 @@
                                         </tbody>
                                     </table>
 
-                                    {{-- {{ $vouchers->links() }}
+                                    {{ $vouchers->links() }}
                                     <div class="dataTables_info" id="travelPackagetable_info" role="status" aria-live="polite">
                                         Showing {{ $vouchers->firstItem() }} to {{ $vouchers->lastItem() }} of {{ $vouchers->total() }} entries </div>
                                     <div class="dataTables_paginate paging_simple_numbers" id="travelPackagetable_paginate">
                                         {{ $vouchers->links() }}
-                                    </div> --}}
+                                    </div>
                                 </div>
                             </div>
                         </div>
