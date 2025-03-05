@@ -1,5 +1,5 @@
 <template>
-  <div class="col-md-3 px-0">
+  <div class="col-md-3 p-1">
     <div class="trend-item rounded border overflow-hidden box-shadow position-relative">
       <!-- Restaurant Image -->
       <a
@@ -17,7 +17,7 @@
       <div class="trend-content p-3 position-relative">
         <!-- Restaurant Name -->
         <div class=" d-flex flex-column">
-          <small class="theme text-truncate">{{ restaurant?.city }}, {{ restaurant?.country?.name }} </small>
+          <small class="theme text-truncate">{{ restaurant?.street_address }}, {{ restaurant?.city }} </small>
           <a class="text-truncate w-100 fs-5" style="font-weight:550;" :href="`/dining/restaurant/${restaurant?.id}`">
             {{ restaurant?.name  }}
           </a>
@@ -43,15 +43,8 @@
         </div>
 
         <!-- Discount Time Slots -->
-        <div class="d-flex flex-wrap">
-          <div
-            v-for="discount in restaurant?.discounts"
-            :key="discount.time"
-            class="badge bg-danger text-white p-2 m-1"
-          >
-            <small>{{ discount.time }}</small><br />
-            <strong>{{ discount.percentage }}%</strong>
-          </div>
+        <div class="d-flex flex-wrap gap-2">
+          <VoucherIcon v-for="(voucher, key) in restaurant.vouchers" :key="key" :voucher="voucher" />
         </div>
       </div>
     </div>
@@ -59,6 +52,8 @@
 </template>
 
 <script setup>
+  import VoucherIcon from './VoucherIcon.vue';
+
   defineProps({
     restaurant: Object,
   });

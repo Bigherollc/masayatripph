@@ -5,7 +5,6 @@ import { definePreset } from '@primevue/themes';
 
 import Dining from "./components/Dining";
 import Restaurant from "./components/Restaurant";
-import Vouchers from "./components/Vouchers";
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -13,6 +12,8 @@ import InputNumber from 'primevue/inputnumber';
 import AutoComplete from 'primevue/autocomplete';
 import ToastService from "primevue/toastservice";
 import Checkbox from 'primevue/checkbox';
+
+import 'primeicons/primeicons.css';
 
 const app = createApp({});
 
@@ -51,5 +52,4 @@ app.component('Checkbox', Checkbox);
 
 app.component("dining", Dining);
 app.component("restaurant", Restaurant);
-app.component("vouchers", Vouchers);
 app.mount("#dining-app");

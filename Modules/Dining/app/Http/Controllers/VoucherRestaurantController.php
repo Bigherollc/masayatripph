@@ -27,12 +27,6 @@ class VoucherRestaurantController extends Controller
         ]);
     }
 
-    public function get($id) {
-        $vouchers = VoucherRestaurant::where('restaurant_id', $id)->isActive()->get();
-
-        return view('dining::client.vouchers', ['vouchers' => $vouchers]);
-    }
-
     /**
      * Show the form for creating a new resource.
      */

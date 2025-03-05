@@ -4,12 +4,22 @@
       <!-- Left Side: Restaurant Images & Details -->
       <div class="col-md-8">
         <!-- Image Gallery -->
-        <ImageSlider :images="images" />
+        <ImageSlider :images="restaurant.images.length > 0 ? restaurant.images : [restaurant.image]" />
 
         <div class="bg-white p-4 mt-3">
           <!-- About Section -->
           <h5>About</h5>
-          <p>{{ restaurant.street_address }}, {{ restaurant.city }}, {{ restaurant.country.name }}</p>
+          <hr />
+
+          <!-- Description -->
+          <h5>Description</h5>
+          <p>{{ restaurant.description }}</p>
+          <p class="pt-2">
+            {{ restaurant.street_address }}, {{ restaurant.city }}, {{ restaurant.country.name }}
+            <span class="copy-address" @click="copyToClipboard">
+              <i class="pi pi-copy"></i> Copy Address
+            </span>
+          </p>
 
           <!-- Google Map -->
           <iframe
@@ -20,9 +30,11 @@
 
           <hr />
 
-          <!-- Description -->
-          <h5>Description</h5>
-          <p>{{ restaurant.description }}</p>
+          <!-- Operating Hours Dropdown -->
+          <h5>Operating Hours</h5>
+          <div v-for="(schedule, key) in restaurant.schedules" :key="key" class="d-flex justify-content-between">
+            <strong>{{ schedule.days }}:</strong> {{ schedule.opening_times }} - {{ schedule.closing_times }}
+          </div>
 
           <hr />
 
@@ -66,15 +78,15 @@
           </div>
         </div>
 
-        <div class="bg-white p-4 mt-3">
-          <!-- Recommended Menu -->
+        <!-- <div class="bg-white p-4 mt-3">
+          !-- Recommended Menu --
           <h5>Recommended Menu</h5>
           <div class="text-muted small">Promotion cannot be combined with other in-house offers</div>
-          <div v-for="item in restaurant.menu" :key="item.id" class="d-flex justify-content-between">
+          <div v-for="item in restaurant.menus" :key="item.id" class="d-flex justify-content-between">
             <span>{{ item.name }}</span>
             <strong>₱{{ item.price }}</strong>
           </div>
-        </div>
+        </div> -->
       </div>
 
       <!-- Right Side: Restaurant Info & Booking -->
@@ -87,38 +99,61 @@
             <p class="text-muted">{{ restaurant.street_address }}, {{ restaurant.city }}, {{ restaurant.country.name }}</p>
 
             <!-- Cuisine Type and Price Range -->
-            <p>
-              <span class="text-muted small">{{ restaurant.city }}</span> · 
-              <span class="text-muted small">{{ restaurant.cuisines[0] }}</span> · 
-              <span v-for="i in restaurant.priceCategory" :key="i" class="text-warning">$</span>
-              <span v-for="i in 5 - restaurant.priceCategory" :key="'gray' + i" class="text-secondary">$</span>
-            </p>
+            <div class="d-flex justify-content-between">
+              <span>
+                <span v-if="restaurant.city" class="text-muted small">{{ restaurant.city }} · </span>
+                <span v-if="restaurant.cuisines[0]" class="text-muted small">{{ restaurant.cuisines[0] }} · </span>
+                <span v-for="i in restaurant.priceCategory" :key="i" class="text-warning">$</span>
+                <span v-for="i in 5 - restaurant.priceCategory" :key="'gray' + i" class="text-secondary">$</span>
+              </span>
 
-            <!-- Operating Hours Dropdown -->
-            <div class="mb-3 position-relative">
-              <button class="btn btn-outline-secondary dropdown-toggle" type="button" @click.stop="toggleHours">
-                Operating Hours
-              </button>
-
-              <!-- Floating Operating Hours Tooltip -->
-              <div v-if="showHours" class="operating-hours-tooltip shadow-lg p-3 bg-white rounded">
-                <h6 class="text-center mb-2">Operating Hours</h6>
-                <ul class="list-unstyled mb-0">
-                  <li v-for="schedule in restaurant.schedules" :key="day" class="d-flex justify-content-between">
-                    <strong>{{ schedule.days }}:</strong> {{ schedule.opening_times }} - {{ schedule.closing_times }}
-                  </li>
-                </ul>
-              </div>
+              <!-- <span><Rating v-model="restaurant.rating" :cancel="false" /></span> -->
             </div>
 
             <!-- Discount -->
-            <div class="text-center my-3">
-              <p class="fw-bold">50% OFF</p>
-              <h2 class="fw-bold">₱2500</h2>
+            <div class="my-3">
+              <!-- Voucher Selection -->
+              <div class="voucher-list">
+                <label class="fw-bold">Select a Voucher:</label>
+                <div
+                  v-for="(voucher, key) in restaurant.vouchers" 
+                  :key="key" 
+                  class="voucher-item"
+                  :class="{ 'selected': selectedVouchers.includes(voucher) }"
+                  @click="toggleVoucher(voucher)"
+                >
+                  <span>{{ voucher.name }}</span> 
+                  <span class="discount">
+                    <strong>{{ voucher.discount_type === 'percentage' ? `${voucher.discount_value}% OFF` : `₱${voucher.discount_value} OFF` }}</strong> 
+                    ({{ formatPrice(voucher.selling_price) }})
+                  </span>
+                </div>
+              </div>
+
+              
+              <h2 class="fw-bold text-center mt-3">{{ formatPrice(totalSellingPrice) }}</h2>
             </div>
 
             <!-- Booking Button -->
-            <Button label="Buy Voucher" icon="pi pi-calendar" class="w-100 mt-3" @click="redirectToVouchers" />
+            <Button 
+              v-if="isLoggedIn" 
+              @click="console.log('clicked')"
+              style="background-color: #f614cd; border-color: #f614cd; text-transform: uppercase"
+              class="btn btn-primary w-100"
+              :disabled="totalSellingPrice === 0"
+            >
+              Buy Voucher
+            </Button>
+            <Button 
+              v-else 
+              data-bs-toggle="modal"
+              data-bs-target="#loginModal"
+              style="background-color: #f614cd; border-color: #f614cd"
+              class="btn btn-primary w-100"
+              :disabled="totalSellingPrice === 0"
+            >
+              Buy Voucher
+            </Button>
           </div>
         </div>
       </div>
@@ -133,8 +168,11 @@
   import Rating from "primevue/rating";
 
   const props = defineProps({
+    user: Object,
     restaurant: Object,
   });
+
+  const isLoggedIn = computed(() => props.user && Object.keys(props.user).length > 0);
 
   const restaurant = computed(() => {
     if (!props.restaurant) return {};
@@ -154,22 +192,37 @@
     };
   });
 
-  const showHours = ref(false);
+  const selectedVouchers = ref([]);
   const userLocation = ref({ lat: null, lng: null });
-  const images = ref([
-    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/x7ouh4PpuoscJHqyeuYmhOanvXw6V9UfaPKrcHyn.jpg",
-    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/rFC18tz0Q1hacCppSUUXQXlrPGAMrrbyYSJWXEHA.jpg",
-    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/p1na7UmIow8zvVsvHprBOBGPa2h95iXSaYshtmhS.jpg",
-    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/sRRJ6AmvFguffdMw00tAAWQRXMKpOiqGu3z47q24.jpg",
-    "https://masaya-staging.s3.ap-southeast-1.amazonaws.com/hotel_images/HujY6TktwNqXKtMLTixt9hQbX0D2OuL7qwaBA5jf.jpg",
-  ]);
 
-  const toggleHours = () => (showHours.value = !showHours.value);
-  const closeHours = () => (showHours.value = false);
+  const toggleVoucher = (voucher) => {
+    const index = selectedVouchers.value.findIndex(v => v.id === voucher.id);
+    
+    if (index !== -1) {
+      selectedVouchers.value.splice(index, 1);
+    } else {
+      selectedVouchers.value.push(voucher);
+    }
+  };
 
-  const redirectToVouchers = () => {
-    window.location.href = `${window.location.pathname}/vouchers`;
-  }
+  // Compute total selling price dynamically
+  const totalSellingPrice = computed(() => {
+    return selectedVouchers.value.reduce((sum, voucher) => sum + voucher.selling_price, 0);
+  });
+
+  // Function to format price to PHP currency (₱)
+  const formatPrice = (value) => {
+    return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(value);
+  };
+
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(`${restaurant.value.street_address}, ${restaurant.value.city}, ${restaurant.value.country.name}`);
+      alert("Address copied to clipboard!");
+    } catch (err) {
+      console.error("Failed to copy address:", err);
+    }
+  };
 
   const getLocation = () => {
     navigator.geolocation.getCurrentPosition((position) => {
@@ -182,28 +235,54 @@
 </script>
 
 <style scoped>
-  .dropdown-toggle {
-    background-color: #ffdf82 !important;
+  .voucher-list {
+    margin-top: 10px;
+    text-align: left;
   }
 
-  /* Tooltip-like floating operating hours */
-  .operating-hours-tooltip {
-    position: absolute;
-    top: 110%;
-    width: 300px;
-    z-index: 1050;
-    border: 1px solid #ddd;
+  .voucher-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px;
+    border: 2px solid #ccc;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 5px;
+    background-color: #f9f9f9;
   }
 
-  /* Fade animation for the tooltip */
-  .operating-hours-tooltip-enter-active,
-  .operating-hours-tooltip-leave-active {
-    transition: opacity 0.3s ease-in-out;
+  .voucher-item.selected {
+    background-color: #fce4ec; /* Light pink background */
+    border-color: #e91e63; /* Pink border */
   }
-  
-  .operating-hours-tooltip-enter,
-  .operating-hours-tooltip-leave-to {
-    opacity: 0;
+
+  .discount {
+    font-weight: bold;
+    color: #e91e63; /* Pink color for discount */
+  }
+
+  .price {
+    font-weight: normal;
+    color: #666;
+  }
+
+  .copy-address {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: #333;
+  }
+
+  .copy-address:hover {
+    color: #007bff;
+  }
+
+  .copy-address i {
+    margin-right: 8px;
+    font-size: 18px;
   }
 
   .badge {

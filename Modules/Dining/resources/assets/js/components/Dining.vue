@@ -4,7 +4,7 @@
     <SearchForm @onSearch="handleSeach" />
 
     <!-- Restaurant Grid -->
-    <div class="row container mx-auto px-2 py-4 gap-3" style="z-index: 1">
+    <div class="row container mx-auto px-0 py-4" style="z-index: 1">
       <Listings
         v-for="restaurant in restaurants"
         :key="restaurant.id"
