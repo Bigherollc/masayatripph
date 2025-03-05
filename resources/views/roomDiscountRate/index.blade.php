@@ -72,7 +72,7 @@
                             @foreach(session('response')['errors'] as $error)
                                 <li> {{ $error[0] }}</li>
                             @endforeach
-                        </ul>    
+                        </ul>
                     </div>
                     @endif
                 @endif
@@ -85,7 +85,7 @@
                                 <small>Below are the list of discount rate plans in {{ $hotel['hotelName'] }}.</small>
                             </div>
                             <div class="card-body">
-                
+
                                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelCreate == 1)
                                 <div class="float-right">
                                     <a href="/hotel/discount/create/{{ Crypt::encryptString($hotel['id'])}}" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Discount Rate Plan</a>
@@ -107,7 +107,7 @@
                                                 @endif
                                             </tr>
                                         </thead>
-                
+
                                         <tbody>
                                             @foreach ($discountRates['discountRates'] as $discount)
                                                 <tr>
@@ -116,7 +116,7 @@
                                                     <td>{{ $discount['rate'] }} %</td>
                                                     <td>{{ date('F j, Y', strtotime($discount['validFrom'])) }}</td>
                                                     <td>{{ date('F j, Y', strtotime($discount['validUntil'])) }}</td>
-                
+
                                                     <td>
                                                         @if ($discount['status'] == 1)
                                                             <span style="color: green">Active</span>
@@ -141,7 +141,7 @@
                                                                 </div>
                                                             @endif
                                                         @endif
-                                                        
+
                                                         @if (Auth::user()->userType->userPermission[0]->hotelDelete == 1)
                                                         <div class="btn-group" role="group">
                                                             <a href="#" data-toggle="modal" data-target="#deleteModal{{ $discount['id'] }}" ype="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete"></i></a>
@@ -156,18 +156,18 @@
                                                     'type' => 'Discount Rate Plan',
                                                     'action' => '/hotel/discount/activate/' . Crypt::encryptString($discount['id']),
                                                 ])
-                
+
                                                 @include('modals.deactivate', [
                                                     'id' => $discount['id'],
                                                     'name' => $discount['discountName'],
                                                     'type' => 'Discount Rate Plan',
                                                     'action' => '/hotel/discount/deactivate/' . Crypt::encryptString($discount['id']),
                                                 ])
-                
+
                                                 @include('modals.deactivateMany', [
                                                     'type' => 'Discount Rate Plan',
                                                 ])
-                
+
                                                 @include('modals.delete', [
                                                     'id' => $discount['id'],
                                                     'name' => $discount['discountName'],
@@ -217,7 +217,7 @@
             var table = $('#hotelTable').DataTable({
                 dom: 'Bfrtip',
                 buttons: ['csv', 'excel', 'pdf']
-                    
+
             });
         });
     </script>

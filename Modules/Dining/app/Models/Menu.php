@@ -31,10 +31,15 @@ class Menu extends Model
         'image_path'
     ];
 
-    // protected static function newFactory(): MenuFactory
-    // {
-    //     // return MenuFactory::new();
-    // }
+    /**
+     * Create a new factory instance for the model.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    protected static function newFactory()
+    {
+        return \Modules\Dining\Database\Factories\MenuFactory::new();
+    }
 
     public function restaurant()
     {
@@ -51,8 +56,8 @@ class Menu extends Model
         return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
-    public function menuCategoryFood()
+    public function categories()
     {
-        return $this->belongsTo(MenuCategoryFood::class);
+        return $this->belongsToMany(CategoryFood::class, 'menu_category_food', 'menu_id', 'category_food_id');
     }
 }

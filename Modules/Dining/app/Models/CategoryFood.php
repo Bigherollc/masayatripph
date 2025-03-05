@@ -18,13 +18,18 @@ class CategoryFood extends Model
         'name'
     ];
 
-    protected static function newFactory(): CategoryFoodFactory
+    /**
+     * Create a new factory instance for the model.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    protected static function newFactory()
     {
-        return CategoryFoodFactory::new();
+        return \Modules\Dining\Database\Factories\CategoryFoodFactory::new();
     }
 
-    public function menu()
+    public function menus()
     {
-        return $this->belongsToMany(Menu::class);
+        return $this->belongsToMany(Menu::class, 'menu_category_food', 'category_food_id', 'menu_id');
     }
 }

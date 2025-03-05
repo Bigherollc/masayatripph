@@ -8,8 +8,7 @@
             </span>
         </a>
         @elseif (Auth::user()->isDiningAdmin())
-        {{-- <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center"> --}}
-        <a href="#">
+        <a href="javascript:void(0)">
             <span>
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
@@ -22,421 +21,466 @@
         </a>
         @endif
 
-        <nav class="nav">
-
-            <a href="#dashboard" class="nav-link " data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Dashboard">
-                <i data-feather="monitor" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end dashboard-->
-
-            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelRead == 1)
-            <a href="#hotel" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Hotel Management">
-                <i data-feather="layers" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end hotels-->
-            @endif
-
-            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->travelRead == 1)
-            <a href="#travel" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Tours">
-                <i data-feather="map" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end tours-->
-            @endif
-
-            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->diningRead == 1)
-            <a href="#dining" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Dining">
-                <i data-feather="gift" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end dining-->
-            @endif
-
-            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationRead == 1)
-            <a href="#transportation" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Transportation">
-                <i data-feather="truck" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end transportation-->
-            @endif
-
-            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->visaRead == 1)
-            <a href="#visa" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Visa">
-                <i data-feather="globe" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end visa-->
-            @endif
-
-            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->voucherRead == 1)
-            <a href="#coupons" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Coupon Management">
-                <i data-feather="tag" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end voucher-->
-            @endif
-
-            @if(Auth::user()->userType &&  Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionRead == 1)
-            <a href="#transactions" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Transactions">
-                <i data-feather="activity" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end transaction-->
-            @endif
-
-            @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)
-            <a href="#users" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Admin">
-                <i data-feather="users" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end users-->
-            @endif
-
-            @if (Auth::user()->isSuperAdmin())
-            <a href="#membership" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Membership">
-                <i data-feather="credit-card" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end voucher-->
-            @endif
-            @include('masayapoints::partials.navigation-menu')
-            @if (Auth::user()->isSuperAdmin())
-            <a href="#settings" class="nav-link" data-toggle="tooltip-custom" data-placement="right"  data-trigger="hover" title="" data-original-title="Settings">
-                <i data-feather="settings" class="align-self-center menu-icon icon-dual"></i>
-            </a><!--end voucher-->
-            @endif
-        </nav><!--end nav-->
-    </div><!--end main-icon-menu-->
-
-    <div class="main-menu-inner">
-        <!-- LOGO -->
-        <div class="topbar-left" style="padding-top:20px">
-            <a href="#" class="logo">
-                <span> <h6 class="menu-title">{{ Auth::user()->firstName }} {{ Auth::user()->lastName }}</h6>
-                </span>
-            </a>
-        </div>
-        <!--end logo-->
-        <div class="menu-body slimscroll">
-            <div id="dashboard" class="main-icon-menu-pane {{ Request::is('dashboard/*') ? 'active mm-active' : '' }}">
-                <div class="title-box">
-                    <h6 class="menu-title">Dashboard {{  Session::get('dashboardView') }}</h6>
-                </div>
-                <ul class="nav">
-                    @if (Auth::user()->isSuperAdmin())
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dashboard/hotels/*') ? 'active mm-active' : '' }} " href="/dashboard/hotels">Hotels</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dashboard/tours/*') ? 'active mm-active' : '' }}" href="/dashboard/tours">Tour Packages</a></li>
-{{--                    <li class="nav-item"><a class="nav-link" href="#">Restaurants</a></li>--}}
-{{--                    <li class="nav-item"><a class="nav-link" href="#">Transportation</a></li>--}}
-                    @elseif(Auth::user()->isDiningAdmin())
-                    <li class="nav-item"><a class="nav-link" href="#">Restaurant</a></li>
-                    @else
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dashboard/hotels/*') ? 'active mm-active' : '' }} " href="/dashboard/hotels/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Hotel</a></li>
-                    @endif
-                </ul>
-            </div><!-- end Dashboards -->
-
-            <div id="users" class="main-icon-menu-pane {{ Request::is('superAdmin/*') || Request::is('hotelAdmin/*') || Request::is('hotelAttendee/*') || Request::is('customers/*') || Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" >
-                <div class="title-box">
-                    <h6 class="menu-title">User Management</h6>
-                </div>
-
-                <ul class="nav">
-                @if (Auth::user()->isSuperAdmin())
-                <li class="nav-item"><a class="nav-link {{ Request::is('superAdmin/*') ? 'active mm-active' : '' }}" href="/superAdmin/list/1">Super Admin Users</a></li>
-                @endif
-                @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isHotelAdmin()))
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotelAdmin/*') ? 'active mm-active' : '' }}" href="/hotelAdmin/list/2">Hotel Admin Users</a></li>
-                @endif
-                @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isHotelAdmin()))
-                    <li class="nav-item"><a class="nav-link pr-0 {{ Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" href="/diningAdmin/list/4">Dining Admin Users</a></li>
-                @endif
-                @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && Auth::user()->isSuperAdmin())
-                <li class="nav-item"><a class="nav-link {{ Request::is('customers/*') ? 'active mm-active' : '' }}" href="/customers/list/3">Masaya Members</a></li>
-                @endif
-
-                </ul>
-            </div><!-- end Dashboards -->
-
-            @if (!Auth::user()->isDiningAdmin())
-            <div id="hotel" class="main-icon-menu-pane {{ Request::is('hotel/*') || Request::is('room/*') || Request::is('myHotel/*') || Request::is('ratePlan/*') || Request::is('hotelUserReview/*') || Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" >
-                <div class="title-box">
-                    <h6 class="menu-title">Hotel Management</h6>
-                </div>
-                <ul class="nav">
-                    @if (Auth::user()->isSuperAdmin())
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/*') && !Request::is('hotel/ratePlan/*')  && !Request::is('hotel/room/*') && !Request::is('hotel/discount/*')  && !Request::is('hotel/roomType/*') && !Request::is('hotel/bookings/*') && !Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel">Hotel Management</a></li>
-                        @if (!(!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin()))
-                        <li class="nav-item"><a class="nav-link {{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">Hotel User Reviews</a></li>
+        <nav id="sidebar">
+            <ul>
+                <li>
+                    <span class="logo">
+                        @if (Auth::user()->isSuperAdmin())
+                        <a href="/dashboard" class="logo logo-metrica d-block text-center">
+                            <span>
+                                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                            </span>
+                        </a>
+                        @elseif (Auth::user()->isDiningAdmin())
+                        <a href="javascript:void(0)" class="logo logo-metrica d-block text-center">
+                            <span>
+                                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                            </span>
+                        </a>
+                        @else
+                        <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center">
+                            <span>
+                                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                            </span>
+                        </a>
                         @endif
-                    @else
-                    <li class="nav-item"><a class="nav-link {{ Request::is('myHotel/*') ||  Request::is('hotel/view/*') ? 'active mm-active' : '' }}" href="/myHotel">Hotel Management</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Rate Plans</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Room Types</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Room Rates</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Discount Rate Plans</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
-                    @endif
+                    </span>
+                    <button onclick="toggleSidebar()" class="button-menu-mobile" id="toggle-btn">
+                      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <path d="m313-480 155 156q11 11 11.5 27.5T468-268q-11 11-28 11t-28-11L228-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 27.5-11.5T468-692q11 11 11 28t-11 28L313-480Zm264 0 155 156q11 11 11.5 27.5T732-268q-11 11-28 11t-28-11L492-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 27.5-11.5T732-692q11 11 11 28t-11 28L577-480Z" />
+                      </svg>
+                    </button>
+                </li>
+                <li class="">
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#dashboard">
+                            <i data-feather="monitor" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('dashboard/hotels') || Request::is('dashboard/hotels/*') || Request::is('dashboard/tours/*') ? 'show' : ''}}">
+                        <div>
+                            @if (Auth::user()->isSuperAdmin())
+                            <li><a class="{{ Request::is('dashboard/hotels/*') ? 'active mm-active show' : '' }} " href="/dashboard/hotels">Hotels</a></li>
+                            <li><a class="{{ Request::is('dashboard/tours/*') ? 'active mm-active show' : '' }}" href="/dashboard/tours">Tour Packages</a></li>
+        {{--                    <li><a class="" href="#">Restaurants</a></li>--}}
+        {{--                    <li><a class="" href="#">Transportation</a></li>--}}
+                            @elseif (Auth::user()->isHotelAdmin())
+                            <li><a class="{{ Request::is('dashboard/hotels/*') ? 'active mm-active show' : '' }} " href="/dashboard/hotels/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Hotel</a></li>
+                            @endif
+                        </div>
+                    </ul>
+                </li>
 
-                    @if (!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin())
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{Crypt::encryptString($hotel['id'])}}">Room Rates</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{Crypt::encryptString($hotel['id'])}}">Discount Rate Plans</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotelUserReview/hotel/*') ? 'active mm-active' : '' }}" href="/hotelUserReview/hotel/{{Crypt::encryptString($hotel['id'])}}">User Reviews</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString($hotel['id'])}}">Bookings</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel/contract/{{Crypt::encryptString($hotel['id'])}}">Contract</a></li>
-                    @endif
-                </ul>
-            </div><!-- end Hotel -->
-            @endif
+                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelRead == 1)
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#hotel">
+                            <i data-feather="layers" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Hotel Management</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('hotel') || Request::is('hotel/*') ? 'show' : ''}}">
+                        <div>
+                            @if (Auth::user()->isSuperAdmin())
+                            <li><a class="{{ Request::is('hotel/*') && !Request::is('hotel/ratePlan/*')  && !Request::is('hotel/room/*') && !Request::is('hotel/discount/*')  && !Request::is('hotel/roomType/*') && !Request::is('hotel/bookings/*') && !Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel">Hotel Management</a></li>
+                            @if (!(!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin()))
+                            <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">Hotel User Reviews</a></li>
+                            @endif
+                            @else
+                            <li><a class="{{ Request::is('myHotel/*') ||  Request::is('hotel/view/*') ? 'active mm-active' : '' }}" href="/myHotel">Hotel Management</a></li>
+                            <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Rate Plans</a></li>
+                            <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Room Types</a></li>
+                            <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Room Rates</a></li>
+                            <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Discount Rate Plans</a></li>
+                            <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
+                            <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
+                            @endif
 
-            <div id="coupons" class="main-icon-menu-pane {{
-                            Request::is('coupons/*') ||
-                            Request::is('coupon/category/*')
-                            ? 'active mm-active' : ''}}">
-                <div class="title-box">
-                    <h6 class="menu-title">Coupon Management</h6>
-                </div>
-                <ul class="nav">
-                    {{-- @if (Auth::user()->isSuperAdmin())
-                        <li class="nav-item"><a class="nav-link {{ Request::is('voucher/list/*') || Request::is('voucher/view/*')   ? 'active mm-active' : '' }}" href="/voucher">Vouchers</a></li>
-                        <li class="nav-item"><a class="nav-link {{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory">Voucher Categories</a></li>
-                        <li class="nav-item"><a class="nav-link {{ Request::is('voucherSales/*') ? 'active mm-active' : '' }}" href="/voucherSales">Voucher Sales</a></li>
-                    @else
-                        <li class="nav-item"><a class="nav-link {{ Request::is('voucher/list/*') || Request::is('voucher/view/*')   ? 'active mm-active' : '' }}" href="/voucher/list/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Vouchers</a></li>
-                        <li class="nav-item"><a class="nav-link {{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory/list/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Voucher Categories</a></li>
-                        <li class="nav-item"><a class="nav-link {{ Request::is('voucherSales/*') ? 'active mm-active' : '' }}" href="/voucherSales/list/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Voucher Sales</a></li>
-                    @endif --}}
-{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory">Voucher Categories</a></li>--}}
-{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherUserReview/*') ? 'active mm-active' : '' }}" href="/voucherUserReview">Voucher User Reviews</a></li>--}}
-{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherInclusions/*') ? 'active mm-active' : '' }}" href="/voucherInclusions">Inclusions</a></li>--}}
-{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherExclusions/*') ? 'active mm-active' : '' }}" href="/voucherExclusions">Exclusions</a></li>--}}
-{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a></li>--}}
-{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('merchant/*') ? 'active mm-active' : '' }}" href="/merchant">Mechants</a></li>--}}
-                    @if (Auth::user()->isSuperAdmin())
-                    <li class="nav-item"><a class="nav-link {{ Request::is('coupons/*') ? 'active mm-active' : '' }}" href="/coupons">Coupons</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('coupon/category/*') ? 'active mm-active' : '' }}" href="/coupon/category">Coupon Category</a></li>
-                    @endif
-                </ul>
-            </div><!-- end Hotel -->
-            @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionRead==1)
-            <div id="transactions" class="main-icon-menu-pane {{ Request::is('transaction/*') || Request::is('diningTransactionDetail/*') || Request::is('transactionType/*') ? 'active mm-active' : '' }}" >
-                <div class="title-box">
-                    <h6 class="menu-title">Transactions</h6>
-                </div>
-                <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('transaction/room*') ? 'active mm-active' : '' }}" href="/transaction/room">Hotel</a></li>
-                    @if (Auth::user()->isSuperAdmin())
-                    <li class="nav-item"><a class="nav-link {{ Request::is('transaction/travelPackage/*') ? 'active mm-active' : '' }}" href="/transaction/travelPackage">Tour</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Dining</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('transaction/transportation/*') ? 'active mm-active' : '' }}" href="/transaction/transportation">Transportation</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Visa</a></li>
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('transactionType/*') ? 'active mm-active' : '' }}" href="/transactionType">Transaction Type</a></li> --}}
-                    @endif
-                </ul>
-            </div>
-            @endif
-            <div id="settings" class="main-icon-menu-pane {{
-                            Request::is('preference/*') ||
-                            Request::is('voucherClaimStatus/*') ||
-                            Request::is('generalTermsAndConditions/*') ||
-                            Request::is('banners/*') ||
-                            Request::is('facilities/*') ||
-                            Request::is('propertyType/*') ||
-                            Request::is('amenities/*')   ? 'active mm-active' : '' }}" >
-                <div class="title-box">
-                    <h6 class="menu-title">Settings</h6>
-                </div>
-                <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('banners/*') ? 'active mm-active' : '' }}" href="/banners">Banners</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('facilities/*') ? 'active mm-active' : '' }}" href="/facilities">Facilities</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('amenities/*') ? 'active mm-active' : '' }}" href="/amenities">Amenities</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('propertyType/*') ? 'active mm-active' : '' }}" href="/propertyType">Property Types</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('voucherClaimStatus/*') ? 'active mm-active' : '' }}" href="/voucherClaimStatus">Voucher Claim Status</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userType">User Types</a></li>
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/permission">Permissions</a></li> --}}
-                    <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userPermission">User Permissions</a></li>
-                    @if(Auth::user()->isSuperAdmin())
-                    <li class="nav-item"><a class="nav-link {{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">Payment Gateways</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">Currency List</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('preference/languages/*') ? 'active mm-active' : '' }}" href="/preference/languages">Language Settings</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('general-setting/*') ? 'active mm-active' : '' }}" href="/general-setting">General Settings</a></li>
-{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
-                    <li class="nav-item"><a class="nav-link {{ Request::is('email-setting/*') ? 'active mm-active' : '' }}" href="/email-setting">Email Settings</a></li>
-                    @endif
-                </ul>
-            </div><!-- end Dashboards -->
+                            @if (!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin())
+                            <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
+                            <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
+                            <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{Crypt::encryptString($hotel['id'])}}">Room Rates</a></li>
+                            <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{Crypt::encryptString($hotel['id'])}}">Discount Rate Plans</a></li>
+                            <li><a class="{{ Request::is('hotelUserReview/hotel/*') ? 'active mm-active' : '' }}" href="/hotelUserReview/hotel/{{Crypt::encryptString($hotel['id'])}}">User Reviews</a></li>
+                            <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString($hotel['id'])}}">Bookings</a></li>
+                            <li><a class="{{ Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel/contract/{{Crypt::encryptString($hotel['id'])}}">Contract</a></li>
+                            @endif
+                        </div>
+                    </ul>
+                </li>
+                @endif
 
-            <div id="dining" class="main-icon-menu-pane {{ Request::is('dining/*') ? 'active mm-active' : '' }}">
-                <div class="title-box">
-                    <h6 class="menu-title">Dining</h6>
-                </div>
-                <ul class="nav">
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/franchise/*') ? 'active mm-active' : '' }}" href="/dining/franchise">Franchise</a></li> --}}
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('dining/voucher/*') ? 'active mm-active' : '' }}" href="/dining/voucher">Vouchers</a></li>
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/menu/*') ? 'active mm-active' : '' }}" href="/dining/menu">Menu / Dish</a></li> --}}
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/categoryFood/*') ? 'active mm-active' : '' }}" href="/dining/categoryFood">Food Category</a></li> --}}
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Vouchers</a></li> --}}
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('/voucherUserReview/dining') ? 'active mm-active' : '' }}" href="/voucherUserReview/dining">Voucher User Reviews</a></li> --}}
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Transactions</a></li> --}}
-                </ul>
-            </div>
-            <!-- end Dining -->
-            <div id="transportation" class="main-icon-menu-pane {{ Request::is('transportationCategory/*') || Request::is('transportation/*')  ? 'active mm-active' : '' }}">
-                <div class="title-box">
-                    <h6 class="menu-title">Transportation</h6>
-                </div>
-                <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('transportationCategory/*') ? 'active mm-active' : '' }}" href="/transportationCategory">Transportation Category</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('transportation/*') ? 'active mm-active' : '' }}" href="/transportation">Vouchers</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('/voucherUserReview/transportation') ? 'active mm-active' : '' }}" href="/voucherUserReview/transportation">Voucher User Reviews</a></li>
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('transportationTransactionDetail/*') ? 'active mm-active' : '' }}" href="/transportationTransactionDetail">Transactions</a></li> --}}
-                </ul>
-            </div>
-            <div id="membership" class="main-icon-menu-pane {{ Request::is('admin/membership/*')  ? 'active mm-active' : '' }}">
-                <div class="title-box">
-                    <h6 class="menu-title">Membership</h6>
-                </div>
-                <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/plan') || Request::is('admin/membership/plan/*') ? 'active mm-active' : '' }}" href="/admin/membership/plan">Membership Plans</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/privileges') || Request::is('admin/membership/privileges/*') ? 'active mm-active' : '' }}" href="/admin/membership/privileges">Membership Privileges </a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/users') || Request::is('admin/membership/users/*') ? 'active mm-active' : '' }}" href="/admin/membership/users">Membership Users</a></li>
-{{--                    <li class="nav-item"><a class="nav-link {{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>--}}
-                </ul>
-            </div><!-- end Dining -->
-            @include('masayapoints::partials.navigation-list')
-            <div id="visa" class="main-icon-menu-pane {{ Request::is('visaType/*') || Request::is('visaApplicantType/*') || Request::is('visaFAQ/*') ? 'active mm-active' : '' }}">
-                <div class="title-box">
-                    <h6 class="menu-title">Visa</h6>
-                </div>
-                <ul class="nav">
-                    <li class="nav-item"><a class="nav-link {{ Request::is('visaType/*') ? 'active mm-active' : '' }}" href="/visaType">Visa Type</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('visaApplicantType/*') ? 'active mm-active' : '' }}" href="/visaApplicantType">Applicant Type</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('visaFAQ/*') ? 'active mm-active' : '' }}" href="/visaFAQ">FAQ</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('visa/*') ? 'active mm-active' : '' }}" href="/visa">Vouchers</a></li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('/voucherUserReview/visa') ? 'active mm-active' : '' }}" href="/voucherUserReview/visa">Voucher User Reviews</a></li>
-                    {{-- <li class="nav-item"><a class="nav-link {{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Transactions</a></li> --}}
-                </ul>
-            </div><!-- end Dining -->
-            <div id="travel" class="main-icon-menu-pane {{ Request::is('travelPackage/*') || Request::is('travelPackageSales/*') ? 'active mm-active' : '' }}" >
-                <div class="title-box">
-                    <h6 class="menu-title">Tours</h6>
-                </div>
-                <ul class="nav">
-                    {{-- All --}}
-                    <li class="nav-item"><a class="nav-link {{ Request::is('travelPackage/') ? 'active mm-active' : '' }}" href="/travelPackage">All</a></li>
-                    {{-- Domestic --}}
-                    <li class="nav-item">
-                        <a class="nav-link {{ Request::is('travelPackage/domestic/*') ? 'active mm-active' : '' }}" href="#domesticElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticElements">Domestic</a>
-                        <div class="collapse {{ Request::is('travelPackage/domestic/*') ? 'show' : '' }}" id="domesticElements" style="">
-                            <ul class="nav flex-column" style="text-indent: 20px;">
-                                <li class="nav-item">
-                                    <a class="nav-link {{ Request::is('travelPackage/domestic/full/*') ? 'active mm-active' : '' }}" href="#domesticFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticFullElements">Full</a>
-                                        <div class="collapse {{ Request::is('travelPackage/domestic/full/*') ? 'show' : '' }}" id="domesticFullElements" style="">
-                                            <ul class="nav flex-column" style="text-indent: 50px; list-style-type:none !important">
-                                                <li class="nav-item">
-                                                    <a class="nav-link {{ Request::is('travelPackage/domestic/full/git*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/full/git">GIT</a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a class="nav-link {{ Request::is('travelPackage/domestic/full/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/full/fit">FIT</a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                </li><!--end nav-item-->
-                                <li class="nav-item sub-nav">
-                                    <a class="nav-link" href="#domesticLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticLandElements">Land</a>
-                                        <div class="collapse {{ Request::is('travelPackage/domestic/land/*') ? 'show' : '' }}" id="domesticLandElements" style="">
-                                            <ul class="nav flex-column" style="text-indent: 50px; list-style-type:none !important">
-                                                <li class="nav-item">
-                                                    <a class="nav-link {{ Request::is('travelPackage/domestic/land/git*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/land/git">GIT</a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a class="nav-link {{ Request::is('travelPackage/domestic/land/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/land/fit">FIT</a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                </li><!--end nav-item-->
-                                <li class="nav-item sub-nav">
-                                    <a class="nav-link {{ Request::is('travelPackage/domestic/tours/ind*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/tours/ind">Tours</a>
-                                </li><!--end nav-item-->
-                            </ul><!--end nav-->
-                        </div><!--end sidebarElements-->
-                    </li>
+                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->travelRead == 1)
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#travel">
+                            <i data-feather="map" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Tours</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('travelPackage/') || Request::is('travelPackage/*') || Request::is('travelPackage') ? 'show' : ''}}">
+                        <div>
+                            <li ><a class="{{ Request::is('travelPackage/') ? 'active mm-active ' : '' }}" href="/travelPackage">All</a></li>
+                        {{-- Domestic --}}
+                        <li>
+                            <a class="{{ Request::is('travelPackage/domestic/*') ? 'active mm-active' : '' }}" href="#domesticElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticElements">Domestic</a>
+                            <div class="collapse {{ Request::is('travelPackage/domestic/*') ? 'show' : '' }}" id="domesticElements" style="">
+                                <ul class="flex-column" style="text-indent: 20px;">
+                                    <li>
+                                        <a class="{{ Request::is('travelPackage/domestic/full/*') ? 'active mm-active' : '' }}" href="#domesticFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticFullElements">Full</a>
+                                            <div class="collapse {{ Request::is('travelPackage/domestic/full/*') ? 'show' : '' }}" id="domesticFullElements" style="">
+                                                <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
+                                                    <li>
+                                                        <a class="{{ Request::is('travelPackage/domestic/full/git*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/full/git">GIT</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="{{ Request::is('travelPackage/domestic/full/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/full/fit">FIT</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                    </li><!--end nav-item-->
+                                    <li class="nav-item sub-nav">
+                                        <a class="nav-link" href="#domesticLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticLandElements">Land</a>
+                                            <div class="collapse {{ Request::is('travelPackage/domestic/land/*') ? 'show' : '' }}" id="domesticLandElements" style="">
+                                                <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('travelPackage/domestic/land/git*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/land/git">GIT</a>
+                                                    </li>
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('travelPackage/domestic/land/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/land/fit">FIT</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                    </li><!--end nav-item-->
+                                    <li class="nav-item sub-nav">
+                                        <a class="{{ Request::is('travelPackage/domestic/tours/ind*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/tours/ind">Tours</a>
+                                    </li><!--end nav-item-->
+                                </ul><!--end nav-->
+                            </div><!--end sidebarElements-->
+                        </li>
 
-                    {{-- International --}}
-                    <li class="nav-item">
-                        <a class="nav-link {{ Request::is('travelPackage/international/*') ? 'active mm-active' : '' }}" href="#internationalElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalElements">International</a>
-                        <div class="collapse {{ Request::is('travelPackage/international/*') ? 'show' : '' }}" id="internationalElements" style="">
-                            <ul class="nav flex-column" style="text-indent: 20px;">
-                                <li class="nav-item">
-                                    <a class="nav-link {{ Request::is('travelPackage/international/full/*') ? 'active mm-active' : '' }}" href="#internationalFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalFullElements">Full</a>
-                                        <div class="collapse {{ Request::is('travelPackage/international/full/*') ? 'show' : '' }}" id="internationalFullElements" style="">
-                                            <ul class="nav flex-column" style="text-indent: 50px; list-style-type:none !important">
-                                                <li class="nav-item">
-                                                    <a class="nav-link {{ Request::is('travelPackage/international/full/git*') ? 'active mm-active' : '' }}" href="/travelPackage/international/full/git">GIT</a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a class="nav-link {{ Request::is('travelPackage/international/full/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/international/full/fit">FIT</a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                </li><!--end nav-item-->
-                                <li class="nav-item sub-nav">
-                                    <a class="nav-link {{ Request::is('travelPackage/international/land/*') ? 'active mm-active' : '' }}" href="#internationalLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalLandElements">Land</a>
-                                        <div class="collapse {{ Request::is('travelPackage/international/land/*') ? 'show' : '' }}" id="internationalLandElements" style="">
-                                            <ul class="nav flex-column" style="text-indent: 50px; list-style-type:none !important">
-                                                <li class="nav-item">
-                                                    <a class="nav-link {{ Request::is('travelPackage/international/land/git*') ? 'active mm-active' : '' }}" href="/travelPackage/international/land/git">GIT</a>
-                                                </li>
-                                                <li class="nav-item">
-                                                    <a class="nav-link {{ Request::is('travelPackage/international/land/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/international/land/fit">FIT</a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                </li><!--end nav-item-->
-                                <li class="nav-item sub-nav">
-                                    <a class="nav-link {{ Request::is('travelPackage/international/tours/ind*') ? 'active mm-active' : '' }}" href="/travelPackage/international/tours/ind">Tours</a>
-                                </li><!--end nav-item-->
-                            </ul><!--end nav-->
-                        </div><!--end sidebarElements-->
-                    </li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('travelPackage/customized/tours/ind*') ? 'active mm-active' : '' }}" href="/travelPackage/customized/tours/ind" >Customized</a></li>
+                        {{-- International --}}
+                        <li class="nav-item">
+                            <a class="{{ Request::is('travelPackage/international/*') ? 'active mm-active' : '' }}" href="#internationalElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalElements">International</a>
+                            <div class="collapse {{ Request::is('travelPackage/international/*') ? 'show' : '' }}" id="internationalElements" style="">
+                                <ul class="flex-column" style="text-indent: 20px;">
+                                    <li class="nav-item">
+                                        <a class="{{ Request::is('travelPackage/international/full/*') ? 'active mm-active' : '' }}" href="#internationalFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalFullElements">Full</a>
+                                            <div class="collapse {{ Request::is('travelPackage/international/full/*') ? 'show' : '' }}" id="internationalFullElements" style="">
+                                                <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('travelPackage/international/full/git*') ? 'active mm-active' : '' }}" href="/travelPackage/international/full/git">GIT</a>
+                                                    </li>
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('travelPackage/international/full/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/international/full/fit">FIT</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                    </li><!--end nav-item-->
+                                    <li class="nav-item sub-nav">
+                                        <a class="{{ Request::is('travelPackage/international/land/*') ? 'active mm-active' : '' }}" href="#internationalLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalLandElements">Land</a>
+                                            <div class="collapse {{ Request::is('travelPackage/international/land/*') ? 'show' : '' }}" id="internationalLandElements" style="">
+                                                <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('travelPackage/international/land/git*') ? 'active mm-active' : '' }}" href="/travelPackage/international/land/git">GIT</a>
+                                                    </li>
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('travelPackage/international/land/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/international/land/fit">FIT</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                    </li><!--end nav-item-->
+                                    <li class="nav-item sub-nav">
+                                        <a class="{{ Request::is('travelPackage/international/tours/ind*') ? 'active mm-active' : '' }}" href="/travelPackage/international/tours/ind">Tours</a>
+                                    </li><!--end nav-item-->
+                                </ul><!--end nav-->
+                            </div><!--end sidebarElements-->
+                        </li>
+                        <li class="nav-item"><a class="{{ Request::is('travelPackage/customized/tours/ind*') ? 'active mm-active' : '' }}" href="/travelPackage/customized/tours/ind" >Customized</a></li>
 
 
-                    {{-- Sales --}}
-                    <li class="nav-item">
-                        <a class="nav-link {{ Request::is('travelPackageSales/*') ? 'active mm-active' : '' }}" href="#travelPackageSales" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="travelPackageSales">Tour Voucher Sales</a>
-                        <div class="collapse {{ Request::is('travelPackageSales/*') ? 'show' : '' }}" id="travelPackageSales" style="">
-                            <ul class="nav flex-column" style="text-indent: 20px;">
-                                <li class="nav-item">
-                                    <a class="nav-link {{ Request::is('travelPackageSales/upcoming/*') ? 'active mm-active' : '' }}" href="/travelPackageSales/upcoming">Upcoming</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link {{ Request::is('travelPackageSales/completed/*') ? 'active mm-active' : '' }}" href="/travelPackageSales/completed">Completed</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link {{ Request::is('travelPackageSales/cancelled/*') ? 'active mm-active' : '' }}" href="/travelPackageSales/cancelled">Cancelled</a>
-                                </li>
-                            </ul><!--end nav-->
-                        </div><!--end sidebarElements-->
-                    </li>
-                    <li class="nav-item"><a class="nav-link {{ Request::is('travelPackage/voucherUserReview') ? 'active mm-active' : '' }}" href="/voucherUserReview/tours">Voucher User Reviews</a></li>
-                </ul>
-            </div>
+                        {{-- Sales --}}
+                        <li class="nav-item">
+                            <a class="{{ Request::is('travelPackageSales/*') ? 'active mm-active' : '' }}" href="#travelPackageSales" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="travelPackageSales">Tour Voucher Sales</a>
+                            <div class="collapse {{ Request::is('travelPackageSales/*') ? 'show' : '' }}" id="travelPackageSales" style="">
+                                <ul class="flex-column" style="text-indent: 20px;">
+                                    <li class="nav-item">
+                                        <a class="{{ Request::is('travelPackageSales/upcoming/*') ? 'active mm-active' : '' }}" href="/travelPackageSales/upcoming">Upcoming</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="{{ Request::is('travelPackageSales/completed/*') ? 'active mm-active' : '' }}" href="/travelPackageSales/completed">Completed</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="{{ Request::is('travelPackageSales/cancelled/*') ? 'active mm-active' : '' }}" href="/travelPackageSales/cancelled">Cancelled</a>
+                                    </li>
+                                </ul><!--end nav-->
+                            </div><!--end sidebarElements-->
+                        </li>
+                        <li class="nav-item"><a class="{{ Request::is('travelPackage/voucherUserReview') ? 'active mm-active' : '' }}" href="/voucherUserReview/tours">Voucher User Reviews</a></li>
 
+                        </div>
+                    </ul>
+                </li>
+                @endif
 
-        </div><!--end menu-body-->
-    </div><!-- end main-menu-inner-->
+                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->diningRead == 1)
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#dining">
+                            <i data-feather="gift" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Dining</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('dining') || Request::is('dining/*') ? 'show' : ''}}">
+                      <div>
+                        <li><a class="{{ Request::is('dining/franchise/*') ? 'active mm-active' : '' }}" href="/dining/franchise">Franchise</a></li>
+                        <li><a class="{{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
+                        <li><a class="{{ Request::is('dining/menu/*') ? 'active mm-active' : '' }}" href="/dining/menu">Menu / Dish</a></li>
+                        <li><a class="{{ Request::is('dining/categoryFood/*') ? 'active mm-active' : '' }}" href="/dining/categoryFood">Food Category</a></li>
+                        {{-- <li><a class="{{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Vouchers</a></li> --}}
+                        {{-- <li><a class="{{ Request::is('/voucherUserReview/dining') ? 'active mm-active' : '' }}" href="/voucherUserReview/dining">Voucher User Reviews</a></li> --}}
+                        {{-- <li><a class="{{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Transactions</a></li> --}}
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationRead == 1)
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#transportation">
+                            <i data-feather="truck" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Transportation</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('transportation') || Request::is('transportation/*') ? 'show' : ''}}">
+                      <div>
+                        <li><a class="{{ Request::is('transportationCategory/*') ? 'active mm-active show' : '' }}" href="/transportationCategory">Transportation Category</a></li>
+                        <li><a class="{{ Request::is('transportation/*') ? 'active mm-active show' : '' }}" href="/transportation">Vouchers</a></li>
+                        <li><a class="{{ Request::is('/voucherUserReview/transportation') ? 'active mm-active show' : '' }}" href="/voucherUserReview/transportation">Voucher User Reviews</a></li>
+                        {{-- <li><a class="{{ Request::is('transportationTransactionDetail/*') ? 'active mm-active' : '' }}" href="/transportationTransactionDetail">Transactions</a></li> --}}
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->visaRead == 1)
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#visa">
+                            <i data-feather="globe" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Visa</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{Request::is('visaType/*') || Request::is('visaApplicantType/*') || Request::is('visaFAQ/*') || Request::is('visa/*') || Request::is('/voucherUserReview/visa') ? 'show' : ''}}">
+                      <div>
+                        <li><a class="{{ Request::is('visaType/*') ? 'active mm-active' : '' }}" href="/visaType">Visa Type</a></li>
+                        <li><a class="{{ Request::is('visaApplicantType/*') ? 'active mm-active' : '' }}" href="/visaApplicantType">Applicant Type</a></li>
+                        <li><a class="{{ Request::is('visaFAQ/*') ? 'active mm-active' : '' }}" href="/visaFAQ">FAQ</a></li>
+                        <li><a class="{{ Request::is('visa/*') ? 'active mm-active' : '' }}" href="/visa">Vouchers</a></li>
+                        <li><a class="{{ Request::is('/voucherUserReview/visa') ? 'active mm-active' : '' }}" href="/voucherUserReview/visa">Voucher User Reviews</a></li>
+                        {{-- <li><a class="{{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Transactions</a></li> --}}
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->voucherRead == 1)
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#coupons">
+                            <i data-feather="tag" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Coupon Management</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('coupons') || Request::is('coupon/*') ? 'show' : ''}}">
+                      <div>
+                        {{-- @if (Auth::user()->isSuperAdmin())
+                            <li><a class="{{ Request::is('voucher/list/*') || Request::is('voucher/view/*')   ? 'active mm-active' : '' }}" href="/voucher">Vouchers</a></li>
+                            <li><a class="{{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory">Voucher Categories</a></li>
+                            <li><a class="{{ Request::is('voucherSales/*') ? 'active mm-active' : '' }}" href="/voucherSales">Voucher Sales</a></li>
+                        @else
+                            <li><a class="{{ Request::is('voucher/list/*') || Request::is('voucher/view/*')   ? 'active mm-active' : '' }}" href="/voucher/list/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Vouchers</a></li>
+                            <li><a class="{{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory/list/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Voucher Categories</a></li>
+                            <li><a class="{{ Request::is('voucherSales/*') ? 'active mm-active' : '' }}" href="/voucherSales/list/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Voucher Sales</a></li>
+                        @endif --}}
+    {{--                    <li><a class="{{ Request::is('voucherCategory/*') ? 'active mm-active' : '' }}" href="/voucherCategory">Voucher Categories</a></li>--}}
+    {{--                    <li><a class="{{ Request::is('voucherUserReview/*') ? 'active mm-active' : '' }}" href="/voucherUserReview">Voucher User Reviews</a></li>--}}
+    {{--                    <li><a class="{{ Request::is('voucherInclusions/*') ? 'active mm-active' : '' }}" href="/voucherInclusions">Inclusions</a></li>--}}
+    {{--                    <li><a class="{{ Request::is('voucherExclusions/*') ? 'active mm-active' : '' }}" href="/voucherExclusions">Exclusions</a></li>--}}
+    {{--                    <li><a class="{{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a></li>--}}
+    {{--                    <li><a class="{{ Request::is('merchant/*') ? 'active mm-active' : '' }}" href="/merchant">Mechants</a></li>--}}
+                            @if (Auth::user()->isSuperAdmin())
+                            <li><a class="{{ Request::is('coupons/*') ? 'active mm-active' : '' }}" href="/coupons">Coupons</a></li>
+                            <li><a class="{{ Request::is('coupon/category/*') ? 'active mm-active' : '' }}" href="/coupon/category">Coupon Category</a></li>
+                            @endif
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionRead == 1)
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#transactions">
+                            <i data-feather="activity" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Transactions</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{
+                        Request::is('transaction/room*') ||
+                        Request::is('transaction/travelPackage/*') ||
+                        Request::is('transaction/transportation/*') ||
+                        Request::is('diningTransactionDetail/*') ||
+                        Request::is('visaTransactionDetail/*') ?
+                        'show' :
+                        ''
+                    }}">
+                      <div>
+                        <li><a class="{{ Request::is('transaction/room*') ? 'active mm-active' : '' }}" href="/transaction/room">Hotel</a></li>
+                        @if (Auth::user()->isSuperAdmin())
+                        <li><a class="{{ Request::is('transaction/travelPackage/*') ? 'active mm-active' : '' }}" href="/transaction/travelPackage">Tour</a></li>
+                        <li><a class="{{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Dining</a></li>
+                        <li><a class="{{ Request::is('transaction/transportation/*') ? 'active mm-active' : '' }}" href="/transaction/transportation">Transportation</a></li>
+                        <li><a class="{{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Visa</a></li>
+                        {{-- <li><a class="{{ Request::is('transactionType/*') ? 'active mm-active' : '' }}" href="/transactionType">Transaction Type</a></li> --}}
+                        @endif
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#users">
+                            <i data-feather="users" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Admin</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('superAdmin/*') || Request::is('hotelAdmin/*') || Request::is('customers/*') ? 'active' : ''}}">
+                      <div>
+                        @if (Auth::user()->isSuperAdmin())
+                        <li><a class="{{ Request::is('superAdmin/*') ? 'active mm-active' : '' }}" href="/superAdmin/list/1">Super Admin Users</a></li>
+                        @endif
+                        @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isHotelAdmin()))
+                            <li><a class="{{ Request::is('hotelAdmin/*') ? 'active mm-active' : '' }}" href="/hotelAdmin/list/2">Hotel Admin Users</a></li>
+                        @endif
+                        @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isDiningAdmin()))
+                            <li><a class="{{ Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" href="/diningAdmin/list/4">Dining Admin Users</a></li>
+                        @endif
+                        @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && Auth::user()->isSuperAdmin())
+                        <li><a class="{{ Request::is('customers/*') ? 'active mm-active' : '' }}" href="/customers/list/3">Masaya Members</a></li>
+                        @endif
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if (Auth::user()->isSuperAdmin())
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#membership">
+                            <i data-feather="credit-card" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Membership</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu">
+                      <div>
+                        <li><a class="{{ Request::is('admin/membership/plan') || Request::is('admin/membership/plan/*') ? 'active mm-active' : '' }}" href="/admin/membership/plan">Membership Plans</a></li>
+                        <li><a class="{{ Request::is('admin/membership/privileges') || Request::is('admin/membership/privileges/*') ? 'active mm-active' : '' }}" href="/admin/membership/privileges">Membership Privileges </a></li>
+                        <li><a class="{{ Request::is('admin/membership/users') || Request::is('admin/membership/users/*') ? 'active mm-active' : '' }}" href="/admin/membership/users">Membership Users</a></li>
+    {{--                    <li><a class="{{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>--}}
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @include('masayapoints::partials.navigation-menu')
+
+                @if (Auth::user()->isSuperAdmin())
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#settings">
+                            <i data-feather="settings" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Settings</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu">
+                        <div>
+                            <li><a class="{{ Request::is('banners/*') ? 'active mm-active' : '' }}" href="/banners">Banners</a></li>
+                            <li><a class="{{ Request::is('facilities/*') ? 'active mm-active' : '' }}" href="/facilities">Facilities</a></li>
+                            <li><a class="{{ Request::is('amenities/*') ? 'active mm-active' : '' }}" href="/amenities">Amenities</a></li>
+                            <li><a class="{{ Request::is('propertyType/*') ? 'active mm-active' : '' }}" href="/propertyType">Property Types</a></li>
+                            <li><a class="{{ Request::is('voucherClaimStatus/*') ? 'active mm-active' : '' }}" href="/voucherClaimStatus">Voucher Claim Status</a></li>
+                            <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userType">User Types</a></li>
+                            {{-- <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/permission">Permissions</a></li> --}}
+                            <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userPermission">User Permissions</a></li>
+                            @if(Auth::user()->isSuperAdmin())
+                            <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
+                            <li><a class="{{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
+                            <li><a class="{{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
+                            <li><a class="{{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">Payment Gateways</a></li>
+                            <li><a class="{{ Request::is('preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">Currency List</a></li>
+                            <li><a class="{{ Request::is('preference/languages/*') ? 'active mm-active' : '' }}" href="/preference/languages">Language Settings</a></li>
+                            {{--  <li><a class="{{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
+                            {{-- <li><a class="{{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
+                            @endif
+                        </div>
+                    </ul>
+                </li>
+                @endif
+            </ul>
+        </nav>
+
+    </div>
 </div>
 <!-- end leftbar-tab-menu-->
 
 <!-- Top Bar Start -->
 <div class="topbar">
     <!-- Navbar -->
-    <nav class="navbar-custom d-flex justify-content-between">
-
+    <nav id="topnav" class="navbar-custom d-flex justify-content-between">
+        {{-- <li class="d-flex justify-content-center align-items-center">
+            <button class="button-menu-mobile nav-link" onClick="toggleSubMenu(this)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu align-self-center"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+        </li> --}}
         <ul class="list-unstyled topbar-nav mb-0 d-flex">
-            <li>
-                <a href="/dashboard">
-                    <span class="responsive-logo">
-                        <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm align-self-center" height="34">
-                    </span>
-                </a>
-            </li>
-            <li class="d-flex justify-content-center align-items-center">
-                <button class="button-menu-mobile nav-link">
-                    <i data-feather="menu" class="align-self-center"></i>
-                </button>
-            </li>
             <li class="hide-phone app-search">
                 <form role="search" class="">
                     <input type="text" id="AllCompo" placeholder="Search..." class="form-control">

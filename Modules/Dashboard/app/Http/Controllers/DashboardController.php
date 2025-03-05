@@ -12,7 +12,8 @@ class DashboardController extends Controller
      */
     public function index()
     {
-        return view('dashboard::index');
+        return redirect('dashboard/hotels');
+//        return view('dashboard::index');
     }
 
     /**
