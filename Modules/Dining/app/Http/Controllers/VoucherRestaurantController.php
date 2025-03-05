@@ -78,7 +78,12 @@ class VoucherRestaurantController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        $data = $request->all();
+        $voucher = VoucherRestaurant::find($id);
+        $voucher->fill($data);
+        $voucher->save();
+
+        return redirect()->route('restaurant.vouchers.index');
     }
 
     /**
