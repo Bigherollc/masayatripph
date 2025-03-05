@@ -86,21 +86,6 @@
             </div>
         </div>
         <div></div>
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
 
         <div id="sib-container" class="sib-container--large sib-container--vertical"
             style="text-align:center; background-color:rgba(255,255,255,1); max-width:540px; border-radius:10px; border-width:1px; border-color:#fafafa; border-style:solid; direction:ltr">
@@ -1128,14 +1113,23 @@
                 })
                 .then(response => {
                     console.log(response.data);
-                    loader.style.display = "none";
-                    messageSuccess.style.display = "block";
+
+                    if(response.data.success) {
+                        loader.style.display = "none";
+                        messageSuccess.style.display = "block";
+                        messageError.style.display = "none";
+                    } else {
+                        loader.style.display = "none";
+                        messageSuccess.style.display = "none";
+                        messageError.style.display = "block";
+                    }
+
                     form.reset(); // Clear the input field
                 })
                 .catch(error => {
+
                     console.log(error);
-                    loader.style.display = "none";
-                    messageError.style.display = "block";
+
                 });
             });
         }
