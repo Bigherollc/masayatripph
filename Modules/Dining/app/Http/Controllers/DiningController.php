@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Modules\Dining\Models\Restaurant;
+use Illuminate\Support\Facades\Auth;
 
 class DiningController extends Controller
+
 {
     /**
      * Display a listing of the resource.
