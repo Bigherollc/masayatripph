@@ -87,21 +87,21 @@ class GeneralSettingController extends Controller
     {
         try {
             $request->validate([
-                'FIRSTNAME' => 'required',
-                'LASTNAME' => 'required',
-                'ADDRESS' => 'required',
-                'EMAIL' => 'required',
-                'SMS__COUNTRY_CODE' => 'required',
-                'SMS' => 'required',
+                'fname' => 'required|string',
+                'lname' => 'required|string',
+                'address' => 'required|string',
+                'email' => 'required|email',
+                'country_code' => 'required',
+                'phone' => 'required',
             ]);
 
-            $phone = $request->get('SMS__COUNTRY_CODE') . $request->get('SMS');
-            $city = explode(',', $request->get('ADDRESS'))[0];
-            $country = explode(',', $request->get('ADDRESS'))[1];
+            $phone = $request->get('country_code') . $request->get('phone');
+            $city = explode(',', $request->get('address'))[0];
+            $country = explode(',', $request->get('address'))[1];
 
-            Newsletter::subscribeOrUpdate($request->get('EMAIL'), [
-                'FNAME' => $request->get('FIRSTNAME'),
-                'LNAME' => $request->get('LASTNAME'),
+            Newsletter::subscribeOrUpdate($request->get('email'), [
+                'FNAME' => $request->get('fname'),
+                'LNAME' => $request->get('lname'),
                 'PHONE' => $phone,
                 'ADDRESS' => [
                     'addr1' => '-',
@@ -112,10 +112,18 @@ class GeneralSettingController extends Controller
                     'country' => $country
                 ],
             ]);
-
-            return redirect()->route('home')->with('newsletter-subs-success', 'Settings updated successfully.');
+            return response()->json([
+                'success' => true,
+                'message' => 'Your are now subscribe in our newsletter.'
+            ]);
+            // return redirect()->route('home')->with('newsletter-subs-success', 'Settings updated successfully.');
         } catch (\Throwable $th) {
-            return redirect()->route('home')->with('newsletter-subs-error', 'Settings updated successfully.');
+            // return redirect()->route('home')->with('newsletter-subs-error', 'Settings updated successfully.');
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong, Please try again.',
+                'error' => $th,
+            ]);
         }
 
     }

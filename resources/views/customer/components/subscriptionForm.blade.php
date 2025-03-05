@@ -56,17 +56,19 @@
 <!--  END - We recommend to place the above code in head tag of your website html -->
 
 <!-- START - We recommend to place the below code where you want the form in your website html  -->
-<div class="sib-form" style="text-align: center;
+<div class="sib-form"
+    style="text-align: center;
          background-color: transparent;                                 ">
     <div id="sib-form-container" class="sib-form-container">
-        <div id="error-message" class="sib-form-message-panel" style="font-size:16px; text-align:left;  color:#661d1d; background-color:#ffeded; border-radius:3px; border-color:#ff4949;max-width:540px;">
+        <div id="error-message" class="sib-form-message-panel"
+            style="font-size:16px; text-align:left;  color:#661d1d; background-color:#ffeded; border-radius:3px; border-color:#ff4949;max-width:540px;">
             <div class="sib-form-message-panel__text sib-form-message-panel__text--center">
                 <svg viewBox="0 0 512 512" class="sib-icon sib-notification__icon">
                     <path
                         d="M256 40c118.621 0 216 96.075 216 216 0 119.291-96.61 216-216 216-119.244 0-216-96.562-216-216 0-119.203 96.602-216 216-216m0-32C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm-11.49 120h22.979c6.823 0 12.274 5.682 11.99 12.5l-7 168c-.268 6.428-5.556 11.5-11.99 11.5h-8.979c-6.433 0-11.722-5.073-11.99-11.5l-7-168c-.283-6.818 5.167-12.5 11.99-12.5zM256 340c-15.464 0-28 12.536-28 28s12.536 28 28 28 28-12.536 28-28-12.536-28-28-28z" />
                 </svg>
                 <span class="sib-form-message-panel__inner-text">
-                    Your subscription could not be saved. Please try again.
+                    Something went wrong, Please try again.
                 </span>
             </div>
         </div>
@@ -79,12 +81,12 @@
                         d="M256 8C119.033 8 8 119.033 8 256s111.033 248 248 248 248-111.033 248-248S392.967 8 256 8zm0 464c-118.664 0-216-96.055-216-216 0-118.663 96.055-216 216-216 118.664 0 216 96.055 216 216 0 118.663-96.055 216-216 216zm141.63-274.961L217.15 376.071c-4.705 4.667-12.303 4.637-16.97-.068l-85.878-86.572c-4.667-4.705-4.637-12.303.068-16.97l8.52-8.451c4.705-4.667 12.303-4.637 16.97.068l68.976 69.533 163.441-162.13c4.705-4.667 12.303-4.637 16.97.068l8.451 8.52c4.668 4.705 4.637 12.303-.068 16.97z" />
                 </svg>
                 <span class="sib-form-message-panel__inner-text">
-                    Your subscription has been successful.
+                    Your are now subscribe in our newsletter.
                 </span>
             </div>
         </div>
         <div></div>
-        @if(session('success'))
+        @if (session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
             </div>
@@ -102,18 +104,18 @@
 
         <div id="sib-container" class="sib-container--large sib-container--vertical"
             style="text-align:center; background-color:rgba(255,255,255,1); max-width:540px; border-radius:10px; border-width:1px; border-color:#fafafa; border-style:solid; direction:ltr">
-            <form id="sib-form" method="POST"
-                {{-- action="https://55806899.sibforms.com/serve/MUIFAEFOTk7WgMPeris-qA8-_PuKbiFjRkFB4VAGCIbvgXAwBwsMc4o_UXugQYMGqjIW3V_VAqnodd9KvWYB80GqYBOCOoTZeXXj7r_OlA1Q0C0L1KE4DOGNC56ZrQNwpmwhSkVx32NIhXFsvKYKGJU1ZWLSgdCL3S9WoReYi2nuMlR1e6x0HcLdW9Jm62U4Lt7WRbpkka_xL0PC" --}}
-                action="{{ route('newsletter-subscribe') }}"
+            <form id="sib-form" method="POST" {{-- action="https://55806899.sibforms.com/serve/MUIFAEFOTk7WgMPeris-qA8-_PuKbiFjRkFB4VAGCIbvgXAwBwsMc4o_UXugQYMGqjIW3V_VAqnodd9KvWYB80GqYBOCOoTZeXXj7r_OlA1Q0C0L1KE4DOGNC56ZrQNwpmwhSkVx32NIhXFsvKYKGJU1ZWLSgdCL3S9WoReYi2nuMlR1e6x0HcLdW9Jm62U4Lt7WRbpkka_xL0PC" --}} action="{{ route('newsletter-subscribe') }}"
                 enctype="multipart/form-data">
                 @csrf
                 <div style="padding: 4px 0; ">
-                    <div class="sib-form-block" style="font-size:20px; text-align:center; font-weight:600;  color:#050505; background-color:transparent; text-align:center">
+                    <div class="sib-form-block"
+                        style="font-size:20px; text-align:center; font-weight:600;  color:#050505; background-color:transparent; text-align:center">
                         <p><strong>Subscribe to our newsletter</strong></p>
                     </div>
                 </div>
                 <div style="padding: 4px 0; margin-top: -10px; margin-bottom: 10px; ">
-                    <div class="sib-form-block" style="font-size:14px; text-align:center;  color:#919191; background-color:transparent; text-align:center">
+                    <div class="sib-form-block"
+                        style="font-size:14px; text-align:center;  color:#919191; background-color:transparent; text-align:center">
                         <div class="sib-text-form-block">
                             <p>Fill out the form below to subscribe to our news</p>
                         </div>
@@ -127,8 +129,9 @@
                                     <div class="form__label-row ">
 
                                         <div class="entry__field">
-                                            <input class="input " maxlength="200" type="text" id="FIRSTNAME" name="FIRSTNAME" autocomplete="off" placeholder="First Name" data-required="true"
-                                                required />
+                                            <input class="input " maxlength="200" type="text" id="FIRSTNAME"
+                                                name="FIRSTNAME" autocomplete="off" placeholder="First Name"
+                                                data-required="true" required />
                                         </div>
                                     </div>
 
@@ -147,8 +150,9 @@
                                     <div class="form__label-row ">
 
                                         <div class="entry__field">
-                                            <input class="input " maxlength="200" type="text" id="LASTNAME" name="LASTNAME" autocomplete="off" placeholder="Last Name" data-required="true"
-                                                required />
+                                            <input class="input " maxlength="200" type="text" id="LASTNAME"
+                                                name="LASTNAME" autocomplete="off" placeholder="Last Name"
+                                                data-required="true" required />
                                         </div>
                                     </div>
 
@@ -166,7 +170,8 @@
                                     <div class="form__label-row ">
 
                                         <div class="entry__field">
-                                            <input class="input " maxlength="200" type="text" id="ADDRESS" name="ADDRESS" autocomplete="off" placeholder="Address (City, Country)"
+                                            <input class="input " maxlength="200" type="text" id="ADDRESS"
+                                                name="ADDRESS" autocomplete="off" placeholder="Address (City, Country)"
                                                 data-required="true" required />
                                         </div>
                                     </div>
@@ -174,7 +179,8 @@
                                     <label class="entry__error entry__error--primary"
                                         style="font-size:16px; text-align:left;  color:#661d1d; background-color:#ffeded; border-radius:3px; border-color:#ff4949;">
                                     </label>
-                                    <label class="entry__specification" style="margin-top: -5px; font-size:12px; text-align:left;  color:#bbbcbd; text-align:left">
+                                    <label class="entry__specification"
+                                        style="margin-top: -5px; font-size:12px; text-align:left;  color:#bbbcbd; text-align:left">
                                         eg: Manila, Philippines
                                     </label>
                                 </div>
@@ -188,7 +194,8 @@
                                     <div class="form__label-row ">
 
                                         <div class="entry__field">
-                                            <input class="input " type="text" id="EMAIL" name="EMAIL" autocomplete="off" placeholder="Email" data-required="true" required />
+                                            <input class="input " type="text" id="EMAIL" name="EMAIL"
+                                                autocomplete="off" placeholder="Email" data-required="true" required />
                                         </div>
                                     </div>
 
@@ -206,10 +213,15 @@
                                     <div class="form__label-row ">
 
                                         <div class="sib-sms-input-wrapper" style="direction:ltr">
-                                            <div class="sib-sms-input" data-placeholder="SMS" data-required="1" data-country-code="PH" data-whatsapp-country-code="PH" data-value=""
+                                            <div class="sib-sms-input" data-placeholder="SMS" data-required="1"
+                                                data-country-code="PH" data-whatsapp-country-code="PH" data-value=""
                                                 data-whatsappvalue="" data-attributename="SMS">
                                                 <div class="entry__field">
-                                                    <select class="input" name="SMS__COUNTRY_CODE" data-required="true">
+                                                    <select class="input" id="SMS__COUNTRY_CODE" name="SMS__COUNTRY_CODE"
+                                                        data-required="true">
+                                                        <option value="+63" selected>
+                                                            +63 PH
+                                                        </option>
                                                         <option value="+93">
                                                             +93 AF
                                                         </option>
@@ -744,9 +756,6 @@
                                                         <option value="+51">
                                                             +51 PE
                                                         </option>
-                                                        <option value="+63">
-                                                            +63 PH
-                                                        </option>
                                                         <option value="+64">
                                                             +64 PN
                                                         </option>
@@ -975,8 +984,9 @@
                                                     </select>
                                                 </div>
                                                 <div class="entry__field" style="width: 100%">
-                                                    <input type="tel" type="text" class="input" id="SMS" name="SMS" autocomplete="off" placeholder="SMS" data-required="true"
-                                                        required />
+                                                    <input id="SMS" type="text" class="input"
+                                                        name="SMS" autocomplete="off"
+                                                        placeholder="SMS" data-required="true" required />
                                                 </div>
                                             </div>
                                             {{-- <div class="sib-sms-tooltip">
@@ -1005,11 +1015,16 @@
                                     <div class="form__label-row ">
                                         <div class="entry__choice" style="">
                                             <label>
-                                                <input type="checkbox" class="input_replaced" value="1" id="OPT_IN" name="OPT_IN" required />
-                                                <span class="checkbox checkbox_tick_positive" style="margin-left:"></span><span
+                                                <input type="checkbox" class="input_replaced" value="1"
+                                                    id="OPT_IN" name="OPT_IN" required />
+                                                <span class="checkbox checkbox_tick_positive"
+                                                    style="margin-left:"></span><span
                                                     style="font-size:12px; text-align:left;  color:#000000; background-color:transparent;">
-                                                    <p>I've read and agree with the <a href="/terms-and-conditions" class="theme text-decoration-none"><strong>Terms and Conditions</strong></a> and <a href="/privacy-policy"
-                                                            class="theme text-decoration-none"><strong>Privacy Policy</strong></a>
+                                                    <p>I've read and agree with the <a href="/terms-and-conditions"
+                                                            class="theme text-decoration-none"><strong>Terms and
+                                                                Conditions</strong></a> and <a href="/privacy-policy"
+                                                            class="theme text-decoration-none"><strong>Privacy
+                                                                Policy</strong></a>
                                                     </p>
                                                 </span> </label>
                                         </div>
@@ -1025,13 +1040,18 @@
                         <div style="padding: 4px 0;">
                             <div class="sib-form-block" style="text-align: right">
                                 <button class="sib-form-block__button sib-form-block__button-with-loader"
-                                    style="font-size:16px; text-align:right; font-weight:700;  color:#FFFFFF; background-color:#f614cd; border-radius:3px; border-width:0px;" form="sib-form"
-                                    type="submit">
-                                    <svg class="icon clickable__icon progress-indicator__icon sib-hide-loader-icon" viewBox="0 0 512 512">
-                                        <path
-                                            d="M460.116 373.846l-20.823-12.022c-5.541-3.199-7.54-10.159-4.663-15.874 30.137-59.886 28.343-131.652-5.386-189.946-33.641-58.394-94.896-95.833-161.827-99.676C261.028 55.961 256 50.751 256 44.352V20.309c0-6.904 5.808-12.337 12.703-11.982 83.556 4.306 160.163 50.864 202.11 123.677 42.063 72.696 44.079 162.316 6.031 236.832-3.14 6.148-10.75 8.461-16.728 5.01z" />
-                                    </svg>
-                                    SUBSCRIBE
+                                    style="font-size:16px; text-align:right; font-weight:700;  color:#FFFFFF; background-color:#f614cd; border-radius:3px; border-width:0px;"
+                                    form="sib-form" type="submit">
+                                    <div class="container">
+                                        <div class="row">
+                                            <div class="align-middle">
+                                                <div id="subs-loading" class="spinner-border me-2" role="status">
+
+                                                </div>
+                                                SUBSCRIBE
+                                            </div>
+                                        </div>
+                                    </div>
                                 </button>
                             </div>
                         </div>
@@ -1052,14 +1072,18 @@
 <!-- END - We recommend to place the above code where you want the form in your website html  -->
 
 <!-- START - We recommend to place the below code in footer or bottom of your website html  -->
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
 <script>
     window.REQUIRED_CODE_ERROR_MESSAGE = 'Please choose a country code';
     window.LOCALE = 'en';
-    window.EMAIL_INVALID_MESSAGE = window.SMS_INVALID_MESSAGE = "The information provided is invalid. Please review the field format and try again.";
+    window.EMAIL_INVALID_MESSAGE = window.SMS_INVALID_MESSAGE =
+        "The information provided is invalid. Please review the field format and try again.";
 
     window.REQUIRED_ERROR_MESSAGE = "This field cannot be left blank. ";
 
-    window.GENERIC_INVALID_MESSAGE = "The information provided is invalid. Please review the field format and try again.";
+    window.GENERIC_INVALID_MESSAGE =
+        "The information provided is invalid. Please review the field format and try again.";
 
 
 
@@ -1071,13 +1095,48 @@
         }
     };
 
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function() {
         const form = document.getElementById("sib-form");
+        const messageSuccess = document.getElementById("success-message");
+        const messageError = document.getElementById("error-message");
+        let loader = document.getElementById("subs-loading");
+
+        loader.style.display = "none";
+        messageSuccess.style.display = "none";
+        messageError.style.display = "none";
 
         if (form) {
+
             form.addEventListener("submit", function (event) {
-                event.preventDefault(); // Prevent any external script from overriding
-                this.submit(); // Manually submit using Laravel route
+                event.preventDefault(); // Prevent page reload
+
+                let phone = document.querySelector("[name='SMS']")?.value;
+                let country_code = document.querySelector("[name='SMS__COUNTRY_CODE']")?.value;
+                let fname = document.getElementById("FIRSTNAME")?.value;
+                let lname = document.getElementById("LASTNAME")?.value;
+                let address = document.getElementById("ADDRESS")?.value;
+                let email = document.getElementById("EMAIL")?.value;
+
+                loader.style.display = "inline-block";
+                axios.post("{{ url('/newsletter-subscribe') }}", {
+                    fname: fname,
+                    lname: lname,
+                    email: email,
+                    address: address,
+                    phone: phone,
+                    country_code: country_code,
+                })
+                .then(response => {
+                    console.log(response.data);
+                    loader.style.display = "none";
+                    messageSuccess.style.display = "block";
+                    form.reset(); // Clear the input field
+                })
+                .catch(error => {
+                    console.log(error);
+                    loader.style.display = "none";
+                    messageError.style.display = "block";
+                });
             });
         }
     });
