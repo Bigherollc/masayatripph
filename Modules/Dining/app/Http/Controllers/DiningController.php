@@ -42,41 +42,41 @@ class DiningController extends Controller
         }
     }
 
-    public function getUserVoucher(Request $request)
+    public function getUserVoucher($code)
     {
-        $voucherCode = $request->input('voucher_code');
-    
-        if (empty($voucherCode)) return response()->json([ 'status' => 'error', 'message' => 'Voucher code cannot be empty']);
-        
-        $userVoucher = UserVoucher::where('unique_identifier', $voucherCode)->first();
-    
-        if (!$userVoucher) return response()->json([ 'status' => 'error', 'message' => 'Voucher not found']);
-        
+        if (empty($code)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Voucher code cannot be empty'
+            ]);
+        }
+
+        $userVoucher = UserVoucher::where('unique_identifier', $code)->first();
+
+        if (!$userVoucher) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Voucher not found'
+            ]);
+        }
+
+        if ($userVoucher->is_redeem) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Voucher already redeemed'
+            ]);
+        }
+
         $voucherRestaurantDetails = $userVoucher->voucherRestaurantDetails();
-    
+
         return response()->json([
             'status' => 'success',
             'voucher' => $voucherRestaurantDetails
         ]);
     }
 
-    public function redeemUserVoucher(Request $request)
+    public function redeemUserVoucher(UserVoucher $userVoucher)
     {
-        $userVoucherId = $request->input('user_voucher_id');
-
-        if (empty($userVoucherId)) return response()->json([ 
-                'status' => 'error',
-                'message' => 'User voucher ID cannot be empty'
-            ]);
-        
-        $userVoucher = UserVoucher::find($userVoucherId);
-
-        if (!$userVoucher) return response()->json([
-                'status' => 'error',
-                'message' => 'Voucher not found'
-            ]);
-
-
         if ($userVoucher->is_redeem) {
             return response()->json([
                 'status' => 'error',
@@ -92,6 +92,5 @@ class DiningController extends Controller
             'message' => 'Voucher successfully redeemed'
         ]);
     }
-
 
 }

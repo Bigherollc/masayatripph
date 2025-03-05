@@ -27,7 +27,7 @@ class UserVoucher extends Model
      */
     protected static function newFactory()
     {
-        // return \Modules\Dining\Database\Factories\VoucherRestaurantFactory::new();
+        return \Modules\Dining\Database\Factories\UserVoucherFactory::new();   
     }
 
     public function voucherRestaurant()
