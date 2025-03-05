@@ -37,12 +37,13 @@
                 </div>
                 <div class="mb-3">
                     <label for="latitude" class="form-label required">Pin Hotel Location</label>
-                    <div id="map" style="height: 500px; width: 100%;"></div>
-                    <input wire:model.live="latitude" type="hidden" name="latitude" id="latitude"
+                    <input wire:model="latitude" type="hidden" name="latitude" id="latitude"
                            value="{{ !empty(old('latitude')) ? old('latitude') : '14.5995' }}" class="required-field">
-                    <input wire:model.live="longitude" type="hidden" name="longitude" id="longitude"
+                    <input wire:model="longitude" type="hidden"  name="longitude" id="longitude"
                            value="{{ !empty(old('longitude')) ? old('longitude') : '120.9842' }}"
                            class="required-field">
+                    <div wire:ignore id="demographicMap" style="height: 500px; width: 100%;"></div>
+
                     @error('latitude') <small style="color:red">{{ $message }}</small> @enderror
                 </div>
             </div>
@@ -59,68 +60,48 @@
         </div>
     </div>
 </div>
-@section('customPageJS')
-    <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}"></script>
-    <script>
-        let map;
-        let marker;
-        let latitude = parseFloat(@this.latitude
-        )
-        ;
-        let longitude = parseFloat(@this.longitude
-        )
-        ;
 
-        function initMap() {
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: {lat: latitude, lng: longitude},
-                zoom: 15
-            });
-            marker = new google.maps.Marker({
-                map: map,
-                position: map.getCenter(),
-                draggable: true
-            });
+<script>
+    (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+        key: "AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI",
+        v: "weekly",
+    });
+</script>
+<script>
+    let map;
+    let marker;
+    document.addEventListener("DOMContentLoaded", function () {
+        initMap();
 
-            document.getElementById('city').addEventListener('change', function (e) {
-                e.preventDefault();
-                geocodeCity();
-            });
+        Livewire.hook('message.processed', (message, component) => {
+            initMap();
+        });
+    });
 
+    async function initMap() {
 
-            document.getElementById('country').addEventListener('change', function(e) {
-                e.preventDefault();
-                geocodeCity();
-            });
+        const { Map } = await google.maps.importLibrary("maps");
 
-            google.maps.event.addListener(marker, 'dragend', function (event) {
-                document.getElementById('latitude').value = event.latLng.lat();
-                document.getElementById('longitude').value = event.latLng.lng();
-            });
-        }
+        let lat = parseFloat(document.getElementById("latitude").value) || 14.5995;
+        let lng = parseFloat(document.getElementById("longitude").value) || 120.9842;
 
-        function geocodeCity() {
-            const hotel = document.getElementById('hotelName').value;
-            const city = document.getElementById('city').value;
-            var address = hotel + ' ' + city;
-            console.log(address)
-            fetch(`/hotel/geocode-city?city=${address}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.lat && data.lng) {
-                        const latLng = {lat: parseFloat(data.lat), lng: parseFloat(data.lng)};
-                        map.setCenter(latLng);
-                        marker.setPosition(latLng);
+        map = new Map(document.getElementById("demographicMap"), {
+            center: { lat: lat, lng:  lng },
+            zoom: 8,
+        });
 
-                        document.getElementById('latitude').value = parseFloat(data.lat);
-                        document.getElementById('longitude').value = parseFloat(data.lng);
-                    }
-                    // else {
-                    //     alert('Property not found. Please pin your location manually on the map.');
-                    // }
-                });
-        }
+        marker = new google.maps.Marker({
+            map: map,
+            position: map.getCenter(),
+            draggable: true
+        });
 
-        window.onload = initMap;
-    </script>
-@endsection
+        google.maps.event.addListener(marker, 'dragend', function(event) {
+            document.getElementById('latitude').value = event.latLng.lat();
+            document.getElementById('longitude').value = event.latLng.lng();
+        });
+    }
+
+    initMap();
+
+</script>

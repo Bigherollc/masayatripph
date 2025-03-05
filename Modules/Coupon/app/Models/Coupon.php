@@ -68,4 +68,5 @@ class Coupon extends Model
       });
 
   }
+
 }

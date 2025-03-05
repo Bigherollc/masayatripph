@@ -8,7 +8,7 @@
       <!-- Target Date Selection -->
       <div class="py-2">
         <label class="fw-bold">Target Date</label>
-        <div v-for="time in targetDateCounts" :key="time.value" class="d-flex align-items-center justify-content-between">
+        <div v-for="time in dateOptions" :key="time.value" class="d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center">
             <Checkbox v-model="selectedDates" :inputId="time.value" :value="time.value" class="me-2" />
             <label :for="time.value">{{ time.label }}</label>
@@ -22,7 +22,7 @@
       <!-- Cuisine Type -->
       <div class="py-2">
         <label class="fw-bold">Cuisine Type</label>
-        <div v-for="cuisine in cuisineCounts" :key="cuisine.value" class="d-flex align-items-center justify-content-between">
+        <div v-for="cuisine in cuisineOptions" :key="cuisine.value" class="d-flex align-items-center justify-content-between">
           <div class="d-flex align-items-center">
             <Checkbox v-model="selectedCuisines" :inputId="cuisine.value" :value="cuisine.value" class="me-2" />
             <label :for="cuisine.value">{{ cuisine.label }}</label>
@@ -60,7 +60,7 @@
 </template>
 
 <script setup>
-  import { ref, defineProps, defineEmits, onMounted, watch } from "vue";
+  import { ref, defineProps, defineEmits, onMounted, watch, watchEffect } from "vue";
   import InputText from "primevue/inputtext";
   import Divider from "primevue/divider";
   import Slider from "primevue/slider";
@@ -68,9 +68,9 @@
   import AutoComplete from "primevue/autocomplete";
 
   // Props received from parent component
-  const { targetDateCounts, cuisineCounts } = defineProps({
-    targetDateCounts: Array,
-    cuisineCounts: Array,
+  const { dateCounts, cuisineCounts } = defineProps({
+    dateCounts: Object,
+    cuisineCounts: Object,
   });
 
   // Declare the `emit` function
@@ -86,6 +86,33 @@
   // Philippine cities (for auto-complete search)
   const filteredCities = ref([]);
   const philippineCities = ref([]);
+
+  // Available cuisine types
+  const cuisineOptions = ref([
+    { label: "Buffet", value: "Buffet", count: 0 },
+    { label: "Asian", value: "Asian", count: 0 },
+    { label: "Italian", value: "Italian", count: 0 },
+    { label: "Western", value: "Western", count: 0 },
+  ]);
+
+  // Target meal times
+  const dateOptions = ref([
+    { label: "Morning", value: "Morning", count: 0 },
+    { label: "AM Snacks", value: "AM_Snacks", count: 0 },
+    { label: "Lunch", value: "Lunch", count: 0 },
+    { label: "PM Snacks", value: "PM_Snacks", count: 0 },
+    { label: "Dinner", value: "Dinner", count: 0 },
+  ]);
+
+  // Watch for changes in cuisineCounts, dateOptions and update the count in cuisineOptions, dateOptions
+  watchEffect(() => {
+    cuisineOptions.value.forEach((option) => {
+      option.count = cuisineCounts[option.value] ?? 0;
+    });
+    dateOptions.value.forEach((option) => {
+      option.count = dateCounts[option.value] ?? 0;
+    });
+  });
 
   // Fetch Philippine cities (mock API)
   const fetchCities = async () => {

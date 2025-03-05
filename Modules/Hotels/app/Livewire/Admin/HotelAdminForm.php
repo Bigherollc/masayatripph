@@ -40,8 +40,8 @@ class HotelAdminForm extends Component
     public $primaryImageIndex;
     public $hotelFacility = [];
     public $isHighlight;
-    public $latitude = '14.5995';
-    public $longitude = '120.9842';
+    public $latitude = 14.5995;
+    public $longitude = 120.9842;
     public $checkIn;
     public $checkOut;
     public $contactPeople;
@@ -312,7 +312,7 @@ class HotelAdminForm extends Component
             foreach ($this->featured_image as $image) {
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images', 's3'),
+                    'imagePath' => $image->store('hotel_images'),
                     'isPrimary' => 1,
                 ]);
             }
@@ -320,7 +320,7 @@ class HotelAdminForm extends Component
             foreach ($this->additional_images as $image) {
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images', 's3'),
+                    'imagePath' => $image->store('hotel_images'),
                     'isPrimary' => 0,
                 ]);
             }
@@ -379,7 +379,7 @@ class HotelAdminForm extends Component
             foreach ($this->featured_image as $image) {
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images', 's3'),
+                    'imagePath' => $image->store('hotel_images'),
                     'isPrimary' => 1,
                 ]);
             }
@@ -387,7 +387,7 @@ class HotelAdminForm extends Component
             foreach ($this->additional_images as $image) {
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images', 's3'),
+                    'imagePath' => $image->store('hotel_images'),
                     'isPrimary' => 0,
                 ]);
             }
@@ -480,7 +480,19 @@ class HotelAdminForm extends Component
 
     public function removeFeaturedImage()
     {
+
         $this->featured_image = [];
+    }
+    public function removeExistingFeaturedImages($id)
+    {
+        $this->removed_images[] = $id;
+        $this->featured_image_url = $this->featured_image_url->reject(fn($item) => $item->id == $id)->values();
+
+    }
+    public function removeExistingAdditionalImages($id)
+    {
+        $this->additional_images_url = $this->additional_images_url->reject(fn($item) => $item->id == $id)->values();
+        $this->removed_images[] = $id;
     }
 
     public function removeAdditionalImages($index)

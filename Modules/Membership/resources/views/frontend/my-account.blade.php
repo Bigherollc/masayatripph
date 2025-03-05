@@ -340,6 +340,7 @@
                 ['link'=> '/membership/my-account#bookings', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
                 ['link'=> '/membership/my-account#membership', 'label' => 'Membership', 'icon' => 'fa fa-credit-card'],
                 ['link'=> '/membership/my-account#coupons', 'label' => 'Coupons', 'icon' => 'fa fa-tag'],
+                ['link'=> '/membership/my-account#coupons', 'label' => 'Dining Vouchers', 'icon' => 'fa fa-gift'],
             ]
         @endphp
         <div class="row tw-pt-4">
@@ -387,6 +388,12 @@
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
 
                             <x-membership::user-coupons :data="auth()->user()->coupons"/>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="dining-vouchers" role="tabpanel" aria-labelledby="dining-vouchers">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+
+                            <x-membership::user-dining-vouchers />
                         </div>
                     </div>
                 </div>
