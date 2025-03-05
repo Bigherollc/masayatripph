@@ -16,4 +16,26 @@ class DiningController extends Controller
     {
         return view('dining::client.index');
     }
+    /**
+     * Show the specified resource.
+     */
+    public function partner()
+    {
+        $user = Auth::user();
+
+        if (!empty($user)) {
+            if (!$user->isDiningAdmin()) abort(403);
+
+            $restaurant = $user->diningDetails()->restaurant;
+
+            $data = [
+                'id' => $user->id,
+                'name' => $user->firstName . ' ' . $user->lastName,
+                'designation' => $user->diningDetails()->designation,
+                'restaurant' => $restaurant,
+            ];
+
+            return view('dining::partner', compact('data'));
+        }
+    }
 }

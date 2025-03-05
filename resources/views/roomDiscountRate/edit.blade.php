@@ -35,7 +35,7 @@
             border: 1px solid #dddddd;
             border-radius: 5px;
             box-sizing: border-box;
-          
+
         }
         .description-box textarea {
             width: 100%;
@@ -102,7 +102,7 @@
                             @foreach(session('response')['errors'] as $error)
                                 <li> {{ $error[0] }}</li>
                             @endforeach
-                        </ul>    
+                        </ul>
                     </div>
                     @endif
                 @endif
@@ -155,8 +155,8 @@
                                                 <label class="form-check-label" for="isEnabled">Enabled?</label>
                                             </div>
                                         </div>
-                                    </div><!--end form row-->   
-                                </div><!--end card-body--> 
+                                    </div><!--end form row-->
+                                </div><!--end card-body-->
                                 <div class="card-footer">
                                     <div class="btn-toolbar form-group mb-0 float-left">
                                         <a href="{{ route('hotel.discount', ['hotelId' => Crypt::encryptString($discountRate['hotelId'])]) }}" class="btn btn-primary m-1"> <i class="fa fa-arrow-left"></i><span> Back</span></a>
@@ -165,10 +165,10 @@
                                         <button type="submit" class="btn btn-success m-1"><span>Submit </span><i class="fa fa-arrow-right"></i></button>
                                     </div>
                                 </div>
-                            </div><!--end card-->                                  
+                            </div><!--end card-->
                         </form><!--end form-->
-                    </div> <!--end col-->                               
-                </div><!--end row--> 
+                    </div> <!--end col-->
+                </div><!--end row-->
             </div>
         </div>
     </div>

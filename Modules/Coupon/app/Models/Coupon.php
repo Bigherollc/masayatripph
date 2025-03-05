@@ -70,9 +70,4 @@ class Coupon extends Model
             $model->status = $model->status ?? 'active';
         });
     }
-
-    public function createdBy()
-    {
-        return $this->belongsTo(User::class, 'created_by', 'id');
-    }
 }

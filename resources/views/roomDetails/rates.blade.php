@@ -366,11 +366,11 @@
                                 @endif
                                 <div class="col-2">
                                     <label for="sellingPrice{{$i}}">Selling Price</label>
-                                    <input type="number" name="sellingPrice{{$i}}" id="sellingPrice{{$i}}" class="form-control price input-rates{{$i}}" min="{{ $hotel['minimumRate'] }}" step="0.01" disabled required>
+                                    <input type="number" name="sellingPrice{{$i}}" id="sellingPrice{{$i}}" class="sellingPrice form-control price input-rates{{$i}}" min="{{ $hotel['minimumRate'] }}" step="0.01" disabled required>
                                 </div>
                                 <div class="col-2">
                                     <label for="masayaPoints{{$i}}">Masaya Points</label>
-                                    <input type="number" name="masayaPoints{{$i}}" id="masayaPoints{{$i}}" class="form-control input-rates{{$i}}" disabled required>
+                                    <input type="number" name="masayaPoints{{$i}}" id="masayaPoints{{$i}}" class="masayaPoints form-control " disabled required>
                                 </div>
                                 <input type="hidden" name="roomTypeId{{$i}}" id="roomTypeId{{$i}}" value="{{ $roomTypes[$i]['id'] }}">
                             </div>

@@ -24,9 +24,10 @@ use Modules\Dining\Http\Controllers\VoucherRestaurantController;
 // Group routes under the 'dining' prefix
 Route::prefix('dining')->group(function () {
 
-    // // Route to display the list of dining options
+    // Route to display the list of dining options
     Route::get('/', [DiningController::class, 'index']);
-
+    Route::get('/partner', [DiningController::class, 'partner'])->middleware('auth');
+    
     // Group routes under the 'franchise' prefix within the 'dining' prefix
     Route::prefix('franchise')->group(function () {
 
@@ -97,4 +98,7 @@ Route::prefix('dining')->group(function () {
         Route::put('{id}', [VoucherRestaurantController::class, 'update'])->name('restaurant.vouchers.update');
         Route::delete('{id}', [VoucherRestaurantController::class, 'destroy'])->name('restaurant.vouchers.destroy');
     });
+
+    Route::get('/{id}', [DiningController::class, 'show']);
+    Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 });

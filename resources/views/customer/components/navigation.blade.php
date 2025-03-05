@@ -84,10 +84,10 @@
                         <a class="navbar-brand" href="/">
                             @if ($siteSetting && isset($siteSetting->payload['header_light_logo']))
                                 <img src="{{ asset('storage/' . $siteSetting->payload['header_light_logo']) }}"
-                                    class="img-fluid" alt="image" style="height: 3.7rem">
+                                     class="img-fluid" alt="image" style="height: 3.7rem">
                             @else
                                 <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
-                                style="height: 3.7rem">
+                                     style="height: 3.7rem">
                             @endif
                         </a>
                     </div>
@@ -248,7 +248,29 @@
                     </div> --}}
                     <div class="register-login d-flex align-items-center">
                         @if (Auth::user())
-                            <ul class="nav navbar-nav" id="responsive-menu">
+                            @if (Auth::user()->isSuperAdmin() || Auth::user()->isDiningAdmin() || Auth::user()->isHotelAdmin())
+                                <ul class="nav navbar-nav" id="responsive-menu">
+                                    <li class="submenu dropdown">
+                                        <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
+                                           data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                                            <div class="d-flex flex-column">
+                                                <div>
+                                                    {{ Auth::user()->firstName }},
+                                                    {{ Auth::user()->lastName }}
+                                                </div>
+                                            </div>
+                                            {{--                                        <i class="icon-arrow-down" aria-hidden="true"></i></a>--}}
+                                            <ul class="dropdown-menu text-center p-3">
+                                                <li>
+                                                    <a href="/dashboard">{{ $masaya->translate('Admin Dashboard') }}</a>
+                                                    <a href="/me/logout">{{ $masaya->translate('Sign out') }}</a>
+                                                </li>
+                                            </ul>
+                                        </a>
+                                    </li>
+                                </ul>
+                            @else
+                                <ul class="nav navbar-nav" id="responsive-menu">
                                 <li class="submenu dropdown">
                                     <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                        data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
@@ -259,13 +281,17 @@
                                             </div>
                                             @if(count(auth()->user()->membership_plan))
                                                 <div class="d-flex">
-                                                    <div  class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
+                                                    <div
+                                                        class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
                                                         <div class="tw-px-1">
                                                             <img style="height: 15px;"
                                                                  src="{{asset('/assets/images/plans/'.strtolower(trim(ucfirst(strtolower(auth()->user()->membership_plan[0]->name)))).'.png')}}">
                                                         </div>
-                                                        <div style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%);" class="tw-bg-[#f614cd] tw-text-white tw-pl-4 tw-px-2">
-                                                            <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</small>
+                                                        <div
+                                                            style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%);"
+                                                            class="tw-bg-[#f614cd] tw-text-white tw-pl-4 tw-px-2">
+                                                            <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}}
+                                                                member</small>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -274,18 +300,19 @@
                                         {{--                                        <i class="icon-arrow-down" aria-hidden="true"></i></a>--}}
                                         <ul style="margin-top: 10px" class="dropdown-menu profile text-center">
                                             <li>
-                                                <div style="width: 450px;" class="tw-bg-[#F8F9FA] p-4 d-flex flex-column">
+                                                <div style="width: 450px;"
+                                                     class="tw-bg-[#F8F9FA] p-4 d-flex flex-column">
                                                     <div>
                                                         <p class="tw-text-2xl fs-4 tw-text-slate-900">
-                                                            {{auth()->user()->lastName}}, {{auth()->user()->firstName}}</p>
+                                                            {{auth()->user()->lastName}}
+                                                            , {{auth()->user()->firstName}}</p>
                                                         <div class="d-flex align-items-center fs-6 gx-2">
                                                             @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
                                                                 {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
                                                                 <span class="me-1">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>
                                                                 |
                                                             @endif
-                                                            <span
-                                                                class="ms-1">{{auth()->user()->membership_number}}</span>
+                                                            <span class="ms-1">{{auth()->user()->membership_number}}</span>
                                                         </div>
 
                                                     </div>
@@ -311,7 +338,8 @@
                                                             </div>
                                                         </div>
                                                         <div class="col">
-                                                            <a style="text-decoration: underline !important;" href="/membership/my-account"
+                                                            <a style="text-decoration: underline !important;"
+                                                               href="/membership/my-account"
                                                                class="tw-text-pink-400 tw-underline">Account
                                                                 overview </a>
                                                         </div>
@@ -323,26 +351,30 @@
                                                     <div class="my-2 row p-0">
                                                         <div class="col-6">
 
-                                                            <a style="text-decoration: underline !important;" href="/membership/my-account#masaya-points"
+                                                            <a style="text-decoration: underline !important;"
+                                                               href="/membership/my-account#masaya-points"
                                                                class="tw-text-pink-400">Masaya Points</a>
 
                                                         </div>
                                                         <div class="col-6">
 
-                                                            <a style="text-decoration: underline !important;" href="#" class="tw-text-pink-400 ">Epic
+                                                            <a style="text-decoration: underline !important;" href="#"
+                                                               class="tw-text-pink-400 ">Epic
                                                                 Points</a>
 
                                                         </div>
                                                         <div class="col-12">
 
-                                                            <a style="text-decoration: underline !important;" href="/membership/my-account#bookings"
+                                                            <a style="text-decoration: underline !important;"
+                                                               href="/membership/my-account#bookings"
                                                                class="tw-text-pink-400 tw-underline">Latest
                                                                 transactions</a>
 
                                                         </div>
                                                         <div class="col-12 mt-3">
 
-                                                            <a style="text-decoration: underline !important;" href="/me/logout" class="tw-text-pink-400 tw-underline">Sign
+                                                            <a style="text-decoration: underline !important;"
+                                                               href="/me/logout" class="tw-text-pink-400 tw-underline">Sign
                                                                 out</a>
 
                                                         </div>
@@ -364,8 +396,10 @@
                                             {{--                                            <a href="/me/logout">{{ $masaya->translate('Logout') }}</a>--}}
                                             {{--                                        </li>--}}
                                         </ul>
+                                    </a>
                                 </li>
                             </ul>
+                            @endif
                         @else
                             {{-- <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
                                 class="nir-btn white me-3">

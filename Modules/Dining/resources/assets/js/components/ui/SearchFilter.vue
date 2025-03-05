@@ -39,6 +39,33 @@
   const filteredCities = ref([]);
   const philippineCities = ref([]);
 
+  // Available cuisine types
+  const cuisineOptions = ref([
+    { label: "Buffet", value: "Buffet", count: 0 },
+    { label: "Asian", value: "Asian", count: 0 },
+    { label: "Italian", value: "Italian", count: 0 },
+    { label: "Western", value: "Western", count: 0 },
+  ]);
+
+  // Target meal times
+  const dateOptions = ref([
+    { label: "Morning", value: "Morning", count: 0 },
+    { label: "AM Snacks", value: "AM_Snacks", count: 0 },
+    { label: "Lunch", value: "Lunch", count: 0 },
+    { label: "PM Snacks", value: "PM_Snacks", count: 0 },
+    { label: "Dinner", value: "Dinner", count: 0 },
+  ]);
+
+  // Watch for changes in cuisineCounts, dateOptions and update the count in cuisineOptions, dateOptions
+  watchEffect(() => {
+    cuisineOptions.value.forEach((option) => {
+      option.count = cuisineCounts[option.value] ?? 0;
+    });
+    dateOptions.value.forEach((option) => {
+      option.count = dateCounts[option.value] ?? 0;
+    });
+  });
+
   // Fetch Philippine cities (mock API)
   const fetchCities = async () => {
     try {
