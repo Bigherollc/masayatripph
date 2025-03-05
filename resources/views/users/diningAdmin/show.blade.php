@@ -52,7 +52,7 @@
                         <div class="page-title-box">
                             <div class="float-right">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="/diningAdmin">Users</a></li>
+                                    <li class="breadcrumb-item"><a href="/diningAdmin/list/4">Users</a></li>
                                     <li class="breadcrumb-item"><a href="active">Edit Dining Admin User</a></li>
                                 </ol>
                             </div>

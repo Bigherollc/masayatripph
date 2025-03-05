@@ -35,8 +35,23 @@ class VoucherRestaurant extends Model
         'image_name',
     ];
 
+    /**
+     * Create a new factory instance for the model.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    protected static function newFactory()
+    {
+        return \Modules\Dining\Database\Factories\VoucherRestaurantFactory::new();
+    }
+
     public function restaurant()
     {
         return $this->belongsTo(Restaurant::class);
+    }
+
+    public function scopeIsActive($query)
+    {
+        return $query->where('status', 1);
     }
 }
