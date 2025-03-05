@@ -43,7 +43,6 @@
               <div class="notification-container mt-2 d-flex align-items-center justify-content-center">
                 <div v-if="qrError" class="text-danger">{{ qrError }}</div>
                 <div v-if="qrSuccess" class="text-success">{{ qrSuccess }}</div>
-
               </div>
             </div>
 
@@ -90,6 +89,7 @@
 
 <script setup>
 import { ref } from "vue";
+import axios from "axios";
 import { QrcodeStream } from "vue3-qrcode-reader";
 import moment from "moment";
 
@@ -102,16 +102,6 @@ const qrError = ref("");
 const qrSuccess = ref("");
 const showScanner = ref(false);
 const currentVoucher = ref(null);
-const claimedVouchers = ref([]);
-const validVouchers = [
-  { code: "ABC123", value: "100", currency: "$", type: "fixed", expiry_date: "2025-06-31" },
-  { code: "XYZ789", value: "20", currency: null, type: "percentage", expiry_date: "2025-12-31" },
-  { code: "ROME12B", value: "15", currency: null, type: "percentage", expiry_date: "2025-12-31" },
-  { code: "STAR24A", value: "50", type: "$", expiry_date: "2025-12-31" },
-  { code: "VIKek24sDx", value: "3000", currency: "₱", type: "fixed", expiry_date: "2025-06-15" },
-  { code: "BIS72sfYx", value: "50", currency: null, type: "percentage", expiry_date: "2025-08-21" },
-];
-
 const address = props.data.restaurant.street_address && props.data.restaurant.city 
   ? `${props.data.restaurant.street_address}, ${props.data.restaurant.city}` 
   : '(not set)';
@@ -133,7 +123,7 @@ const toggleScanner = () => {
 };
 
 const onDecode = (decodedString) => {
-  voucherCode.value = decodedString;
+  voucherCode.value = decodedString.trim();
   qrSuccess.value = "QR scan successful";
   showScanner.value = false;
   qrError.value = "";
@@ -150,30 +140,57 @@ const onError = (error) => {
   qrError.value = error.message;
 };
 
-const applyVoucherCode = () => {
-  const voucher = validVouchers.find(v => v.code === voucherCode.value.trim());
-  if (!voucher) {
-    qrError.value = "Voucher is invalid.";
+const applyVoucherCode = async () => {
+  console.log('Applying voucher code...');
+  try {
+    const response = await axios.get(`/api/v1/dining/partner/voucher/${voucherCode.value}`);
+    const data = response.data;
+    console.log('response', data);
+
+    if (data.status === 'error') {
+      qrError.value = data.message;
+      qrSuccess.value = "";
+      return;
+    }
+
+    const voucher = data.voucher;
+    console.log('voucher', voucher);
+    currentVoucher.value = {
+      id: voucher.user_voucher.id,
+      code: voucher.user_voucher.unique_identifier,
+      type: voucher.voucher_restaurant.discount_type,
+      value: voucher.voucher_restaurant.discount_value,
+      currency: "₱",
+      expiry_date: voucher.voucher_restaurant.expiry_date
+    };
+    qrSuccess.value = `Code ${voucher.user_voucher.unique_identifier} applied successfully.`;
+    qrError.value = "";
+  } catch (error) {
+    qrError.value = error.response.data.message || "An error occurred while applying the voucher code.";
     qrSuccess.value = "";
-    return;
   }
-  if (claimedVouchers.value.some(v => v.code === voucherCode.value)) {
-    qrError.value = "Voucher has already been redeemed.";
-    qrSuccess.value = "";
-    return;
-  }
-  currentVoucher.value = voucher;
-  qrSuccess.value = `Code ${voucher.code} applied successfully.`;
-  qrError.value = "";
 };
 
-const redeemVoucher = () => {
-  if (currentVoucher.value) {
-    claimedVouchers.value.push({ ...currentVoucher.value, date: new Date().toLocaleString() });
+const redeemVoucher = async () => {
+  if (!currentVoucher.value) return;
+
+  try {
+    const response = await axios.post(`/api/v1/dining/partner/voucher/${currentVoucher.value.id}`);
+    const data = response.data;
+
+    if (data.status === 'error') {
+      qrError.value = data.message;
+      qrSuccess.value = "";
+      return;
+    }
+
     qrSuccess.value = "Voucher successfully redeemed.";
     qrError.value = "";
-    voucherCode.value = "";
     currentVoucher.value = null;
+    voucherCode.value = "";
+  } catch (error) {
+    qrError.value = error.response.data.message || "An error occurred while redeeming the voucher.";
+    qrSuccess.value = "";
   }
 };
 
