@@ -27,22 +27,16 @@ class UserType extends Model
 
     public static function superAdmin()
     {
-        $userType = UserType::where('type', 'Masaya Admin')->first();
-
-        return $userType->id;
+        return optional(UserType::where('type', 'Masaya Admin')->first())->id;
     }
 
     public static function customer()
     {
-        $userType = UserType::where('type', 'Customer')->first();
-
-        return $userType->id;
+        return optional(UserType::where('type', 'Customer')->first())->id;
     }
 
     public static function diningAdmin()
     {
-        $userType = UserType::where('type', 'Dining Admin')->first();
-
-        return $userType->id;
+        return optional(UserType::where('type', 'Dining Admin')->first())->id;
     }
 }
