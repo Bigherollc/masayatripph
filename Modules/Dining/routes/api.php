@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Dining\Http\Controllers\DiningController;
+use Modules\Dining\Http\Controllers\RestaurantController;
 
 /*
  *--------------------------------------------------------------------------
@@ -16,6 +16,6 @@ use Modules\Dining\Http\Controllers\DiningController;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('dining')->group(function () {
-        Route::get('/', [DiningController::class, 'get']);
+        Route::get('/restaurants', [RestaurantController::class, 'get'])->name('restaurant.get');
     });
 });
