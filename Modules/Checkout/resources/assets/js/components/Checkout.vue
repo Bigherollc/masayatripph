@@ -217,7 +217,7 @@ const accounting = (amount) => {
                        <p>{{accounting(parseFloat(amount).toFixed(2))}}</p>
                    </div>
                    <div class="flex justify-content-between">
-                       <p>Discount</p>
+                       <p>Discount {{coupon?.type === 'percentage' ? '('+parseFloat(coupon?.value).toFixed()+'%)' : ''}}</p>
                        <p>{{accounting(parseFloat(discount).toFixed(2))}}</p>
                    </div>
                    <hr>
