@@ -12,6 +12,7 @@ const props = defineProps({
     user: { default: {}, required: true, type: Object },
     currency: { default: 'PHP', required: true, type: String },
     amount: { default: 0, required: true, type: String },
+    masayaAmount: { default: 0, required: true, type: String },
     coupons: { default: [], required: true, type: Array },
 });
 
@@ -254,7 +255,7 @@ const accounting = (amount) => {
         <div v-show="paymentOption === 'masaya_point'">
             <Card class="mt-4">
                 <template #content>
-                    <Button class="w-full" label="Pay 2,000 Masaya Points" />
+                    <Button class="w-full" :label="`Pay ${masayaAmount} Masaya Points`" />
                 </template>
             </Card>
         </div>
