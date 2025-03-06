@@ -43,7 +43,16 @@ class CheckoutController extends Controller
      */
     public function paymentSuccess($id,$type)
     {
-        return ['success'=>true,'id'=>$id,'type'=>$type];
+        if($type == 'hotel'){
+
+        }
+        if($type == 'tour'){
+
+        }
+        if($type == 'dining'){
+
+        }
+
     }
 
     /**
