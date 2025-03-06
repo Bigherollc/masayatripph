@@ -3,6 +3,8 @@
 namespace Modules\Checkout\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Transaction;
+use App\Models\TransactionStatus;
 use Illuminate\Http\Request;
 use Modules\Checkout\Services\AirwallexService;
 
@@ -41,18 +43,19 @@ class CheckoutController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function paymentSuccess($id,$type)
+    public function paymentSuccess($id)
     {
-        if($type == 'hotel'){
+        $transaction = Transaction::find($id);
+        $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+        $transaction->transactionStatusId = $status->id;
+        $transaction->save();
 
-        }
-        if($type == 'tour'){
+        return $this->success();
 
-        }
-        if($type == 'dining'){
+    }
 
-        }
-
+    public function success(){
+        return view('checkout::payment-success');
     }
 
     /**
