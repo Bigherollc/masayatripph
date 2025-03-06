@@ -15,5 +15,5 @@ use Modules\Checkout\Http\Controllers\CheckoutController;
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('checkout', CheckoutController::class)->names('checkout');
+    Route::post('checkout/create-intent', [CheckoutController::class,'createIntent'])->name('checkout.create-intent');
 });
