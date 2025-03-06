@@ -3,16 +3,23 @@ import { ref, onMounted, watch, nextTick } from 'vue';
 import axios from 'axios';
 import { init, createElement } from '@airwallex/components-sdk';
 
+
 // Props
 const props = defineProps({
     merchantOrderId: { required: true, type: String },
+    productType: { required: true, type: String },
     orderId: { required: true, type: String },
     user: { default: {}, required: true, type: Object },
     currency: { default: 'PHP', required: true, type: String },
     amount: { default: 0, required: true, type: String },
+    coupons: { default: [], required: true, type: Array },
 });
 
-// Payment option state
+
+const coupon = ref(null);
+const discount = ref(0);
+const intentData = ref(null);
+
 const paymentOption = ref('masaya_point');
 
 // Payment options list
@@ -41,20 +48,59 @@ const onError = (event) => {
 const makePaymentIntent = async () => {
     try {
         const response = await axios.post('/api/v1/checkout/create-intent', {
-            amount: parseFloat(props.amount.toString()),
+            amount: parseFloat(props.amount.toString()) - parseFloat(discount.value),
             currency: props.currency,
             orderId: props.orderId,
             merchantOrderId: props.merchantOrderId,
+            returnUrl: '/airwallex/checkout/'+props.orderId+'/'+props.productType,
         });
 
-        const intent = response.data;
-        console.log('Payment Intent Created:', intent);
+        intentData.value = response.data;
 
-        // Load the Airwallex drop-in component
+
         await loadDropInElement({
-            intent_id: intent.id,
-            client_secret: intent.client_secret,
-            currency: intent.base_currency,
+            intent_id: intentData.value.id,
+            client_secret: intentData.value.client_secret,
+            currency: intentData.value.base_currency,
+        });
+
+    } catch (error) {
+        console.error('Error creating payment intent:', error.response?.data || error.message);
+    }
+};
+const updatePaymentIntent = async () => {
+    try {
+        const updateResponse = await axios.put('/api/v1/checkout/update-intent/'+intentData.value.id, {
+            id: intentData.value.id,
+            amount: parseFloat(props.amount.toString()) - parseFloat(discount.value),
+            orderId: props.orderId,
+            merchantOrderId: props.merchantOrderId,
+            returnUrl: '/airwallex/checkout/'+props.orderId+'/'+props.productType,
+        });
+
+        intentData.value = updateResponse.data;
+        console.log(intentData.value)
+
+        await loadDropInElement({
+            intent_id: intentData.value.id,
+            client_secret: intentData.value.client_secret,
+            currency: intentData.value.base_currency,
+        });
+
+    } catch (error) {
+        console.error('Error creating payment intent:', error.response?.data || error.message);
+    }
+};
+const getPaymentIntent = async () => {
+    try {
+        const getIntent = await axios.get('/api/v1/checkout/get-intent/'+intentData.value.id);
+
+        intentData.value = getIntent.data;
+
+        await loadDropInElement({
+            intent_id: intentData.value.id,
+            client_secret: intentData.value.client_secret,
+            currency: intentData.value.base_currency,
         });
 
     } catch (error) {
@@ -62,7 +108,9 @@ const makePaymentIntent = async () => {
     }
 };
 
-// Function to initialize Airwallex Drop-in
+
+
+
 const loadDropInElement = async (data) => {
     try {
         await init({
@@ -79,8 +127,8 @@ const loadDropInElement = async (data) => {
             }
         });
 
-        await nextTick(); // Wait for Vue to render the #drop-in div
-        const element = await dropInInstance?.mount('drop-in'); // Ensure correct ID
+        await nextTick();
+        const element = await dropInInstance?.mount('drop-in');
 
         console.log(element)
 
@@ -97,16 +145,35 @@ const loadDropInElement = async (data) => {
     }
 };
 
-
-// Load intent on mount (only if Secure Payment is the default)
-onMounted(async () => {
-    await makePaymentIntent()
+watch(coupon,  (val) => {
+    if (val) {
+        if (val.type === 'percentage') {
+            discount.value = (parseFloat(val.value) / 100) * parseFloat(props.amount);
+        } else if (val.type === 'fixed') {
+            discount.value = parseFloat(val.value);
+        }
+        updatePaymentIntent()
+    } else {
+        discount.value = 0;
+    }
 });
+
+
+onMounted(async () => {
+   await makePaymentIntent()
+});
+const accounting = (amount) => {
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: props.currency ?? 'USD'
+    }).format(amount);
+}
+
+
 </script>
 
 <template>
     <div>
-        <!-- Payment Options Card -->
         <Card>
             <template #title>
                 <p>Payment Options</p>
@@ -120,7 +187,46 @@ onMounted(async () => {
                 </template>
             </template>
         </Card>
+        <Card class="mt-4">
+            <template #title>
+                <p>Apply Coupon</p>
+            </template>
+            <template #content>
+                <Select placeholder="Select coupon" :options="coupons" v-model="coupon" class="w-full z-5"  option-label="name">
+                    <template #option="slotProps">
+                        <div class="flex items-center">
+                            <img style="width: 150px; height: 80px; object-fit: cover" :src="`/storage/${slotProps.option.image}`">
+                            <div class="ml-2">
+                                <p>{{ slotProps.option.name }}</p>
+                                <p style="font-size: 11pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">
+                                    {{ slotProps.option.description }}
+                                </p>
+                            </div>
 
+                        </div>
+                    </template>
+                </Select>
+            </template>
+        </Card>
+        <Card class="mt-4">
+            <template #content>
+               <div>
+                   <div class="flex justify-content-between">
+                       <p>Total</p>
+                       <p>{{accounting(parseFloat(amount).toFixed(2))}}</p>
+                   </div>
+                   <div class="flex justify-content-between">
+                       <p>Discount</p>
+                       <p>{{accounting(parseFloat(discount).toFixed(2))}}</p>
+                   </div>
+                   <hr>
+                   <div class="flex justify-content-between">
+                       <p class="font-bold text-lg" >Grand Total</p>
+                       <p class="font-bold text-lg">{{accounting(parseFloat(amount).toFixed(2) - parseFloat(discount).toFixed(2))}}</p>
+                   </div>
+               </div>
+            </template>
+        </Card>
         <!-- Secure Payment Section -->
         <div v-show="paymentOption === 'secure_payment'">
             <Card class="mt-4">
@@ -132,10 +238,10 @@ onMounted(async () => {
                 </template>
                 <template #footer>
                     <div class="space-y-4 pt-5">
-                        <div class="d-flex">
-                            <Checkbox class="mr-3" />
-                            I agree to receive updates and promotions about Masaya and its affiliates via various channels, including WhatsApp. Opt out anytime. Read more in the Privacy Policy.
-                        </div>
+<!--                        <div class="d-flex">-->
+<!--                            <Checkbox class="mr-3" />-->
+<!--                            I agree to receive updates and promotions about Masaya and its affiliates via various channels, including WhatsApp. Opt out anytime. Read more in the Privacy Policy.-->
+<!--                        </div>-->
                         <div class="mt-4">
                             <p>By proceeding with this booking, I agree to Masaya’s <a href="" class="tw-text-primary-500">Terms of Use</a> and <a href="" class="tw-text-primary-500">Privacy Policy</a>.</p>
                         </div>

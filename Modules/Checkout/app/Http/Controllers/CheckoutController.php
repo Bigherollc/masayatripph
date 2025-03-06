@@ -21,16 +21,29 @@ class CheckoutController extends Controller
             $request['amount'],
             $request['currency'],
             $request['merchantOrderId'],
-            $request['orderId']
+            $request['orderId'],
+            $request['returnUrl'],
         );
+    }
+    public function updateIntent(Request $request,$id,AirwallexService $airwallexService)
+    {
+        return $airwallexService->updatePaymentIntent(
+            $id,
+            $request['amount'],
+            $request['orderId'],
+        );
+    }
+     public function getIntent($id,AirwallexService $airwallexService)
+    {
+        return $airwallexService->retrievePaymentIntent($id);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function paymentSuccess($id,$type)
     {
-        return view('checkout::create');
+        return ['success'=>true,'id'=>$id,'type'=>$type];
     }
 
     /**
