@@ -92,11 +92,11 @@
         ],
         "build": [
             "npm run build:all",
+            "composer dump-autoload",
             "composer enable-all-modules",
             "php artisan optimize:clear",
             "php artisan optimize",
-            "php artisan migrate",
-            "composer dump-autoload"
+            "php artisan migrate"
         ]
     },
     "extra": {
