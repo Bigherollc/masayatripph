@@ -95,7 +95,8 @@
             "composer enable-all-modules",
             "php artisan optimize:clear",
             "php artisan optimize",
-            "php artisan migrate"
+            "php artisan migrate",
+            "composer dump-autoload"
         ]
     },
     "extra": {
