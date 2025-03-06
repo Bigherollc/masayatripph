@@ -16,10 +16,15 @@ class UserVoucherFactory extends Factory
         return [
             'voucher_restaurant_id' => VoucherRestaurant::inRandomOrder()->first()->id ?? 1,
             'unique_identifier' => $this->faker->regexify('[A-Za-z0-9]{12}'),
-            'user_id' => User::inRandomOrder()->first()->id ?? 1,
+            'user_id' => $this->getCustomerUserId(),
             'is_redeem' => false,
             'created_at' => now(),
             'updated_at' => now(),
         ];
+    }
+
+    private function getCustomerUserId()
+    {
+        return User::all()->filter->isCustomer()->random()->id ?? 1;
     }
 }

@@ -18,6 +18,7 @@ class UserVoucher extends Model
         'unique_identifier',
         'user_id',
         'is_redeem',
+        'processed_by',
     ];
 
     /**
