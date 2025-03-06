@@ -33,7 +33,7 @@
 
             <!-- Scan Voucher QR Button and Error Message -->
             <div class="mt-3 d-flex flex-column align-items-center">
-              <button class="btn btn-primary btn-lg" @click="toggleScanner" :disabled="showScanner">
+              <button class="btn btn-primary btn-lg" @click="toggleScanner" :disabled="showScanner || applyVoucherIsLoading || redeemVoucherIsLoading">
                 <span v-if="showScanner" class="d-flex align-items-center">
                   Scanning QR...
                   <span class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></span>
@@ -42,7 +42,7 @@
                   Scan Voucher QR
                 </span>
               </button>
-              <div class="notification-container mt-2 d-flex align-items-center justify-content-center">
+              <div class="notification-container mt-2 d-flex align-items-center justify-content-center text-center">
                 <div v-if="qrError" class="text-danger">{{ qrError }}</div>
                 <div v-if="qrSuccess" class="text-success">{{ qrSuccess }}</div>
               </div>
@@ -129,11 +129,15 @@ const toggleScanner = () => {
 };
 
 const onDecode = (decodedString) => {
-  voucherCode.value = decodedString.trim();
-  qrSuccess.value = "QR scan successful";
-  showScanner.value = false;
-  qrError.value = "";
-  applyVoucherCode(); // Automatically apply the voucher code
+  if (decodedString.trim()) {
+    voucherCode.value = decodedString.trim();
+    showScanner.value = false;
+    qrError.value = "";
+    applyVoucherCode(); // Automatically apply the voucher code
+  } else {
+    qrError.value = "QR scan failed. Please try again.";
+    qrSuccess.value = "";
+  }
 };
 
 const onInit = (promise) => {
