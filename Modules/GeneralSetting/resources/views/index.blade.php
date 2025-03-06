@@ -2,10 +2,6 @@
 
 @section('title', 'General Setting')
 
-@section('customPageCSS')
-    {{-- {{ module_vite('build-general-setting', 'resources/assets/sass/app.scss') }} --}}
-@endsection
-
 @section('content')
     <div class="page-wrapper">
         <!-- Page Content-->
@@ -128,9 +124,4 @@
             </div>
         </div>
     </div>
-@endsection
-
-@section('customPageJS')
-    {{-- <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    {{-- {{ module_vite('build-general-setting', 'resources/assets/js/app.js') }} --}}
 @endsection

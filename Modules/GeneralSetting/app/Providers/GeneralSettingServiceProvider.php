@@ -2,8 +2,13 @@
 
 namespace Modules\GeneralSetting\Providers;
 
+use App\Models\GeneralSetting;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\GeneralSetting\Livewire\EmailSetting;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -27,6 +32,42 @@ class GeneralSettingServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+        $this->registerLivewireComponent();
+        $this->updateEmailSetting();
+    }
+
+    public function registerLivewireComponent()
+    {
+        Livewire::component('generalsetting::email-setting', EmailSetting::class);
+
+    }
+
+    public function updateEmailSetting()
+    {
+        $mailSettings = GeneralSetting::where('category', 'email_setting')->first();
+        if ($mailSettings) {
+            Config::set('mail.default', 'smtp');
+            Config::set('mail.mailers.smtp.host', $mailSettings->payload['mail_host'] ?? env('MAIL_HOST'));
+            Config::set('mail.mailers.smtp.port', $mailSettings->payload['mail_port'] ?? env('MAIL_PORT'));
+            Config::set('mail.mailers.smtp.username', $mailSettings->payload['mail_username'] ?? env('MAIL_USERNAME'));
+            Config::set(
+                'mail.mailers.smtp.password',
+                isset($mailSettings->payload['mail_password'])
+                ? Crypt::decryptString($mailSettings->payload['mail_password'])
+                : env('MAIL_PASSWORD')
+            );
+            // Config::set('mail.mailers.smtp.password', $mailSettings->payload['mail_password'] ?? env('MAIL_USERNAME'));
+            Config::set('mail.mailers.smtp.encryption', $mailSettings->payload['mail_encryption'] ?? env('MAIL_ENCRYPTION'));
+            Config::set('mail.from.address', $mailSettings->payload['mail_from_address'] ?? env('MAIL_FROM_ADDRESS'));
+            Config::set('mail.from.name', $mailSettings->payload['mail_from_name'] ?? env('MAIL_FROM_NAME'));
+
+            // **Reset the mailer so Laravel uses the updated config**
+            // app()->forgetInstance('mail.manager');
+            // app()->forgetInstance(\Illuminate\Mail\Mailer::class);
+            // app()->bind('mail.manager', function ($app) {
+            //     return new \Illuminate\Mail\MailManager($app);
+            // });
+        }
     }
 
     /**
@@ -62,7 +103,7 @@ class GeneralSettingServiceProvider extends ServiceProvider
      */
     public function registerTranslations(): void
     {
-        $langPath = resource_path('lang/modules/'.$this->nameLower);
+        $langPath = resource_path('lang/modules/' . $this->nameLower);
 
         if (is_dir($langPath)) {
             $this->loadTranslationsFrom($langPath, $this->nameLower);
@@ -102,10 +143,10 @@ class GeneralSettingServiceProvider extends ServiceProvider
      */
     public function registerViews(): void
     {
-        $viewPath = resource_path('views/modules/'.$this->nameLower);
+        $viewPath = resource_path('views/modules/' . $this->nameLower);
         $sourcePath = module_path($this->name, 'resources/views');
 
-        $this->publishes([$sourcePath => $viewPath], ['views', $this->nameLower.'-module-views']);
+        $this->publishes([$sourcePath => $viewPath], ['views', $this->nameLower . '-module-views']);
 
         $this->loadViewsFrom(array_merge($this->getPublishableViewPaths(), [$sourcePath]), $this->nameLower);
 
@@ -125,8 +166,8 @@ class GeneralSettingServiceProvider extends ServiceProvider
     {
         $paths = [];
         foreach (config('view.paths') as $path) {
-            if (is_dir($path.'/modules/'.$this->nameLower)) {
-                $paths[] = $path.'/modules/'.$this->nameLower;
+            if (is_dir($path . '/modules/' . $this->nameLower)) {
+                $paths[] = $path . '/modules/' . $this->nameLower;
             }
         }
 

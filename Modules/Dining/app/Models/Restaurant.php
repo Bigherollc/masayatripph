@@ -3,10 +3,9 @@
 namespace Modules\Dining\Models;
 
 use App\Models\Country;
-use App\Models\Voucher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-// use Modules\Dining\Database\Factories\RestaurantFactory;
+use Modules\Dining\Models\VoucherRestaurant;
 
 class Restaurant extends Model
 {
@@ -80,12 +79,12 @@ class Restaurant extends Model
 
     public function menu()
     {
-        return $this->hasMany(Menu::class, 'restaurant_id', 'id');
+        return $this->hasMany(Menu::class);
     }
 
     public function vouchers()
     {
-        return $this->hasMany(Voucher::class, 'restaurant_id', 'id');
+        return $this->hasMany(VoucherRestaurant::class);
     }
 
     public function schedules()
@@ -96,5 +95,10 @@ class Restaurant extends Model
     public function images()
     {
         return $this->hasMany(RestaurantImage::class);
+    }
+
+    public function scopeIsActive($query)
+    {
+        return $query->where('is_active', 1);
     }
 }

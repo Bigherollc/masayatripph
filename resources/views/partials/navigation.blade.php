@@ -8,8 +8,7 @@
             </span>
         </a>
         @elseif (Auth::user()->isDiningAdmin())
-        {{-- <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center"> --}}
-        <a href="#">
+        <a href="javascript:void(0)">
             <span>
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
@@ -28,6 +27,12 @@
                     <span class="logo">
                         @if (Auth::user()->isSuperAdmin())
                         <a href="/dashboard" class="logo logo-metrica d-block text-center">
+                            <span>
+                                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                            </span>
+                        </a>
+                        @elseif (Auth::user()->isDiningAdmin())
+                        <a href="javascript:void(0)" class="logo logo-metrica d-block text-center">
                             <span>
                                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
                             </span>
@@ -63,7 +68,7 @@
                             <li><a class="{{ Request::is('dashboard/tours/*') ? 'active mm-active show' : '' }}" href="/dashboard/tours">Tour Packages</a></li>
         {{--                    <li><a class="" href="#">Restaurants</a></li>--}}
         {{--                    <li><a class="" href="#">Transportation</a></li>--}}
-                            @else
+                            @elseif (Auth::user()->isHotelAdmin())
                             <li><a class="{{ Request::is('dashboard/hotels/*') ? 'active mm-active show' : '' }} " href="/dashboard/hotels/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Hotel</a></li>
                             @endif
                         </div>
@@ -97,7 +102,7 @@
                             <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
                             <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
                             @endif
-        
+
                             @if (!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin())
                             <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
                             <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
@@ -109,7 +114,7 @@
                             @endif
                         </div>
                     </ul>
-                </li>   
+                </li>
                 @endif
 
                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->travelRead == 1)
@@ -222,7 +227,7 @@
                             </div><!--end sidebarElements-->
                         </li>
                         <li class="nav-item"><a class="{{ Request::is('travelPackage/voucherUserReview') ? 'active mm-active' : '' }}" href="/voucherUserReview/tours">Voucher User Reviews</a></li>
-                    
+
                         </div>
                     </ul>
                 </li>
@@ -241,18 +246,13 @@
                     </button>
                     <ul class="sub-menu {{ Request::is('dining') || Request::is('dining/*') ? 'show' : ''}}">
                       <div>
-                        <li><a class="{{ Request::is('dining/franchise/*') ? 'active mm-active' : '' }}" href="/dining/franchise">Franchise</a></li>
                         <li><a class="{{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
-                        <li><a class="{{ Request::is('dining/menu/*') ? 'active mm-active' : '' }}" href="/dining/menu">Menu / Dish</a></li>
-                        <li><a class="{{ Request::is('dining/categoryFood/*') ? 'active mm-active' : '' }}" href="/dining/categoryFood">Food Category</a></li>
-                        {{-- <li><a class="{{ Request::is('dining/*') ? 'active mm-active' : '' }}" href="/dining">Vouchers</a></li> --}}
-                        {{-- <li><a class="{{ Request::is('/voucherUserReview/dining') ? 'active mm-active' : '' }}" href="/voucherUserReview/dining">Voucher User Reviews</a></li> --}}
-                        {{-- <li><a class="{{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Transactions</a></li> --}}
+                        <li><a class="{{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="/dining/vouchers">Vouchers</a></li>
                       </div>
                     </ul>
                 </li>
                 @endif
-            
+
                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationRead == 1)
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
@@ -350,7 +350,7 @@
                     <ul class="sub-menu {{
                         Request::is('transaction/room*') ||
                         Request::is('transaction/travelPackage/*') ||
-                        Request::is('transaction/transportation/*') || 
+                        Request::is('transaction/transportation/*') ||
                         Request::is('diningTransactionDetail/*') ||
                         Request::is('visaTransactionDetail/*') ?
                         'show' :
@@ -388,6 +388,9 @@
                         @endif
                         @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isHotelAdmin()))
                             <li><a class="{{ Request::is('hotelAdmin/*') ? 'active mm-active' : '' }}" href="/hotelAdmin/list/2">Hotel Admin Users</a></li>
+                        @endif
+                        @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isDiningAdmin()))
+                            <li><a class="{{ Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" href="/diningAdmin/list/4">Dining Admin Users</a></li>
                         @endif
                         @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && Auth::user()->isSuperAdmin())
                         <li><a class="{{ Request::is('customers/*') ? 'active mm-active' : '' }}" href="/customers/list/3">Masaya Members</a></li>
@@ -451,6 +454,8 @@
                             <li><a class="{{ Request::is('preference/languages/*') ? 'active mm-active' : '' }}" href="/preference/languages">Language Settings</a></li>
                             {{--  <li><a class="{{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
                             {{-- <li><a class="{{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
+                            <li><a class="{{ Request::is('general-setting/*') ? 'active mm-active' : '' }}" href="/general-setting">General Settings</a></li>
+                            <li><a class="{{ Request::is('email-setting/*') ? 'active mm-active' : '' }}" href="/email-setting">Email Settings</a></li>
                             @endif
                         </div>
                     </ul>

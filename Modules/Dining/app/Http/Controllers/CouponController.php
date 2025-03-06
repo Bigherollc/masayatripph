@@ -15,7 +15,7 @@ class CouponController extends Controller
     {
        
         $query = Coupon::query();
-        
+        $query = $query->where('is_dining', true);
         $coupons = $query->orderBy('created_at', 'desc')->paginate(10);
 
         return view('dining::admin.coupon.index', [

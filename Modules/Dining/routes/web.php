@@ -7,6 +7,7 @@ use Modules\Dining\Http\Controllers\DiningController;
 use Modules\Dining\Http\Controllers\FranchiseController;
 use Modules\Dining\Http\Controllers\RestaurantController;
 use Modules\Dining\Http\Controllers\MenuController;
+use Modules\Dining\Http\Controllers\VoucherRestaurantController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,7 +24,7 @@ use Modules\Dining\Http\Controllers\MenuController;
 // Group routes under the 'dining' prefix
 Route::prefix('dining')->group(function () {
 
-    // // Route to display the list of dining options
+    // Route to display the list of dining options
     Route::get('/', [DiningController::class, 'index']);
     Route::get('/partner', [DiningController::class, 'partner'])->middleware('auth');
     
@@ -52,6 +53,11 @@ Route::prefix('dining')->group(function () {
         Route::delete('{id}', [RestaurantController::class, 'destroy'])->name('restaurant.destroy');
         Route::patch('{id}/activate', [RestaurantController::class, 'activate'])->name('restaurant.activate');
         Route::patch('{id}/deactivate', [RestaurantController::class, 'deactivate'])->name('restaurant.deactivate');
+
+        // Group to display restaurant and restaurant vouchers on client side
+        Route::prefix('')->group(function () {
+            Route::get('/{id}', [RestaurantController::class, 'show'])->name('restaurant.show');
+        });
     });
 
     // Group routes under the 'menu' prefix within the 'dining' prefix
@@ -79,10 +85,23 @@ Route::prefix('dining')->group(function () {
     });
 
     // Route to display the details of a specific voucher option
-    Route::prefix('voucher')->group(function () {
-        Route::get('/', [CouponController::class, 'index'])->name('admin.coupon.index');
-    });
+    // Route::prefix('voucher')->group(function () {
+    //     Route::get('/', [CouponController::class, 'index'])->name('admin.coupon.index');
+    // });
 
+    Route::prefix('vouchers')->group(function () {
+        Route::get('/', [VoucherRestaurantController::class, 'index'])->name('restaurant.vouchers.index');
+        Route::post('/', [VoucherRestaurantController::class, 'store'])->name('restaurant.vouchers.store');
+        Route::patch('{id}/deactivate', [VoucherRestaurantController::class, 'deactivate'])->name('restaurant.vouchers.deactivate');
+        Route::patch('{id}/activate', [VoucherRestaurantController::class, 'activate'])->name('restaurant.vouchers.activate');
+        Route::get('{id}/edit', [VoucherRestaurantController::class, 'edit'])->name('restaurant.vouchers.edit');
+        Route::put('{id}', [VoucherRestaurantController::class, 'update'])->name('restaurant.vouchers.update');
+        Route::delete('{id}', [VoucherRestaurantController::class, 'destroy'])->name('restaurant.vouchers.destroy');
+    });
+});
+
+Route::group(['prefix' => 'dining'], function () {
+    Route::get('/', [DiningController::class, 'index']);
     Route::get('/{id}', [DiningController::class, 'show']);
     Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 });

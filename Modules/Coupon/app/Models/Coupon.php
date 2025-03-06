@@ -2,6 +2,7 @@
 
 namespace Modules\Coupon\Models;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Str;
@@ -30,6 +31,7 @@ class Coupon extends Model
         'image',
         'image_url',
         'created_by',
+        'is_dining',
     ];
 
     protected $casts = [
@@ -37,36 +39,40 @@ class Coupon extends Model
     ];
 
     public static $PRODUCTS = [
-      ['value' => 'hotel', 'title' => 'Hotel'],
-      ['value' => 'tour', 'title' => 'Tour'],
-      ['value' => 'dining', 'title' => 'Dining'],
+        ['value' => 'hotel', 'title' => 'Hotel'],
+        ['value' => 'tour', 'title' => 'Tour'],
+        ['value' => 'dining', 'title' => 'Dining'],
     ];
 
     public static $STATUS = [
-      ['value' => 'active', 'title' => 'Active'],
-      ['value' => 'inactive', 'title' => 'Inactive'],
+        ['value' => 'active', 'title' => 'Active'],
+        ['value' => 'inactive', 'title' => 'Inactive'],
     ];
     public static $TYPES = [
-      ['value' => 'fixed', 'title' => 'Fixed'],
-      ['value' => 'percentage', 'title' => 'Percentage'],
+        ['value' => 'fixed', 'title' => 'Fixed'],
+        ['value' => 'percentage', 'title' => 'Percentage'],
     ];
 
     public static $CATEGORIES = [
-      ['value' => 'coupons', 'title' => 'Coupons'],
-      ['value' => 'limited_time_offers', 'title' => 'Limited Time Offers'],
-      ['value' => 'special_campaigns', 'title' => 'Special Campaigns'],
-      ['value' => 'coupons', 'title' => 'Coupons'],
-      ['value' => 'masaya_points', 'title' => 'Masaya Points'],
-      ['value' => 'epic_points', 'title' => 'Epic Points'],
+        ['value' => 'coupons', 'title' => 'Coupons'],
+        ['value' => 'limited_time_offers', 'title' => 'Limited Time Offers'],
+        ['value' => 'special_campaigns', 'title' => 'Special Campaigns'],
+        ['value' => 'coupons', 'title' => 'Coupons'],
+        ['value' => 'masaya_points', 'title' => 'Masaya Points'],
+        ['value' => 'epic_points', 'title' => 'Epic Points'],
     ];
 
-  public static function boot(){
-      parent::boot();
-      self::creating(function($model){
-         $model->coupon_code = Str::random(6);
-         $model->status = $model->status ?? 'active';
-      });
+    public static function boot()
+    {
+        parent::boot();
+        self::creating(function ($model) {
+            $model->coupon_code = Str::random(6);
+            $model->status = $model->status ?? 'active';
+        });
+    }
 
-  }
-
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
 }
