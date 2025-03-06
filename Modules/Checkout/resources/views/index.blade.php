@@ -211,7 +211,7 @@
                     <div class="col-md-7"></div>
                     <div class="col-md-5">
                         <checkout
-                            :amount="{{ 504321 }}"
+                            :amount="{{ 2000 }}"
                             :currency="{{ json_encode('PHP') }}"
                             :order-id="{{ json_encode(now()) }}"
                             :merchant-order-id="{{ json_encode(now()) }}"

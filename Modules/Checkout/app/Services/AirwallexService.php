@@ -64,6 +64,7 @@ class AirwallexService
                     'currency' => $currency,
                     'merchant_order_id' => $merchantOrderId,
                     'request_id' => $requestId,
+                    'return_url' => url(config('airwallex.return_url')),
                 ],
             ]);
 

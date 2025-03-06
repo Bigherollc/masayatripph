@@ -80,12 +80,14 @@ const loadDropInElement = async (data) => {
         });
 
         await nextTick(); // Wait for Vue to render the #drop-in div
-        const element = dropInInstance?.mount('#drop-in'); // Ensure correct ID
+        const element = await dropInInstance?.mount('drop-in'); // Ensure correct ID
+
+        console.log(element)
 
         if (element) {
-            element.on('ready', onReady);
-            element.on('success', onSuccess);
-            element.on('error', onError);
+            element.addEventListener('ready', onReady);
+            element.addEventListener('success', onSuccess);
+            element.addEventListener('error', onError);
         } else {
             console.error('DropIn mount failed: Element is null');
         }
@@ -95,18 +97,10 @@ const loadDropInElement = async (data) => {
     }
 };
 
-// Watch for paymentOption changes and initialize Secure Payment when selected
-watch(paymentOption, async (newOption) => {
-    if (newOption === 'secure_payment') {
-        await makePaymentIntent();
-    }
-});
 
 // Load intent on mount (only if Secure Payment is the default)
 onMounted(async () => {
-    if (paymentOption.value === 'secure_payment') {
-        await makePaymentIntent();
-    }
+    await makePaymentIntent()
 });
 </script>
 
