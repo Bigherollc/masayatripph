@@ -92,6 +92,7 @@
         ],
         "build": [
             "npm run build:all",
+            "npm run build",
             "composer dump-autoload",
             "composer enable-all-modules",
             "php artisan optimize:clear",
