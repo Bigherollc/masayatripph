@@ -158,7 +158,6 @@ class HotelsController extends Controller
     public function show($id, Request $request)
     {
         try {
-
             $id = Crypt::decryptString($id);
             $client = new \GuzzleHttp\Client();
             $response = $client->request('GET', config('app.url') . '/api/hotels/details/' . $id ,[
