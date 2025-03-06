@@ -217,6 +217,7 @@
                             :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                             :merchant-order-id="{{ json_encode(now()) }}"
                             :product-type="{{ json_encode('hotel') }}"
+                            :product-id="{{ json_encode('3') }}"
                             :coupons="{{ json_encode(\Modules\Coupon\Models\Coupon::all()) }}"
                         />
                     </div>

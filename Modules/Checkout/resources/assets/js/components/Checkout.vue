@@ -8,6 +8,7 @@ import { init, createElement } from '@airwallex/components-sdk';
 const props = defineProps({
     merchantOrderId: { required: true, type: String },
     productType: { required: true, type: String },
+    productId: { required: true, type: String },
     orderId: { required: true, type: String },
     user: { default: {}, required: true, type: Object },
     currency: { default: 'PHP', required: true, type: String },
@@ -53,7 +54,7 @@ const makePaymentIntent = async () => {
             currency: props.currency,
             orderId: props.orderId,
             merchantOrderId: props.merchantOrderId,
-            returnUrl: '/airwallex/checkout/'+props.orderId+'/'+props.productType,
+            returnUrl: '/airwallex/checkout/'+props.productId+'/'+props.productType,
         });
 
         intentData.value = response.data;
