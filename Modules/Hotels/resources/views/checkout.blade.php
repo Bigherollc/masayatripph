@@ -26,7 +26,7 @@
 @endsection
 @section('content')
 
-<section class="trending pt-4 pb-0 bg-lgrey">
+<section class="trending pt-4 pb-0 bg-grey">
   <div class="container">
       <nav aria-label="breadcrumb" class="d-block mt-4">
         <ul class="breadcrumb">

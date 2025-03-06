@@ -690,7 +690,7 @@
                                             </div>
                                         @endif
                                     @endfor
-                                    {{-- 
+                                    {{--
                                 <div class="d-flex align-items-center gap-2">
                                     <img src="{{ asset('images/hotelsvg/tv.svg') }}" style="height: 1.2rem" alt="tv">
                                     <small>Flat-screen TVd</small>
@@ -959,7 +959,7 @@
     </script> --}}
 
 
-    <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}"></script>
     <script>
         let map;
         let marker;
