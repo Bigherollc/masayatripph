@@ -1,6 +1,6 @@
 <?php
 return [
 
-  'return_url' => '/airwallex/payment/success',
+  'return_url' => '/airwallex/checkout',
 
 ];
