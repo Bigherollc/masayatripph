@@ -89,6 +89,13 @@
             "php artisan module:enable Form",
             "php artisan module:enable Checkout",
             "composer dump-autoload"
+        ],
+        "build": [
+            "npm run build:all",
+            "composer enable-all-modules",
+            "php artisan optimize:clear",
+            "php artisan optimize",
+            "php artisan migrate"
         ]
     },
     "extra": {
