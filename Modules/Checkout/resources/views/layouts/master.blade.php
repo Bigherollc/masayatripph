@@ -1,29 +1,114 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zxx">
 
 <head>
-    <meta charset="utf-8">
+
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title>Checkout Module - {{ config('app.name', 'Laravel') }}</title>
+    <title>@yield('title', 'Dining')</title>
+    <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')">
 
-    <meta name="description" content="{{ $description ?? '' }}">
-    <meta name="keywords" content="{{ $keywords ?? '' }}">
-    <meta name="author" content="{{ $author ?? '' }}">
+    <!-- Favicon -->
+    <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+    <!-- Bootstrap core CSS -->
+    <link href="{{ asset('customer/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
+    <!--Custom CSS-->
+    <link href="{{ asset('customer/css/style.css') }}" rel="stylesheet" type="text/css">
+    <!--Plugin CSS-->
+    <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <!--Font Awesome-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css">
+    <!-- Latest version of Font Awesome-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    {{-- Vite CSS --}}
-    {{-- {{ module_vite('build-checkout', 'resources/assets/sass/app.scss', storage_path('vite.hot')) }} --}}
+    <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
+    @yield('customPageCSS')
 </head>
 
 <body>
-    @yield('content')
+<x-loading />
+<!-- Preloader -->
+<div id="preloader">
+    <div id="status"></div>
+</div>
+<x-development />
 
-    {{-- Vite JS --}}
-    {{-- {{ module_vite('build-checkout', 'resources/assets/js/app.js', storage_path('vite.hot')) }} --}}
+<!-- Preloader Ends -->
+@if (!Auth::user())
+    @include('customer.login')
+@endif
+@include('customer.language')
+@include('customer.currency')
+@include('customer.forgotPassword')
+@include('customer.components.navigation')
+@yield('content')
+
+@include('customer.components.footer')
+
+@livewireScripts
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+        dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+
+    gtag('config', 'G-EM1YPLKZ85');
+</script>
+
+{{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
+<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
+<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+<script src="{{ asset('customer/js/particles.js') }}"></script>
+<script src="{{ asset('customer/js/particlerun.js') }}"></script>
+<script src="{{ asset('customer/js/plugin.js') }}"></script>
+<script src="{{ asset('customer/js/main.js') }}"></script>
+<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
+<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+
+<script>
+    $('#forgotPassword').on('click', function() {
+        $('#loginModal').modal("hide")
+        $('#forgotPasswordModal').modal("show")
+    })
+    $(document).ready(function() {
+        var response = <?php echo json_encode(session('response')); ?>;
+        if (response !== null) {
+            if (response.message == 'Error') {
+                $('#loginModal').modal("show")
+            } else if (response.message == 'Registration Error') {
+                $('#registerModal').modal("show")
+            }
+        }
+    })
+
+    // Mobile View: Script for showing the navigation
+    $(document).ready(function() {
+        $(".masaya_menu").click(function() {
+            $("#masaya_list").toggleClass('masaya_show');
+        });
+
+        $(".masaya_menu").click(function() {
+            $(".icon-arrow-down").toggleClass('icon_rotate');
+        });
+
+        $("#toggle_nav").click(function() {
+            $("#mobile_nav").toggleClass('active');
+        });
+
+        $(".close_button").click(function() {
+            $("#mobile_nav").toggleClass('active');
+        });
+
+    });
+</script>
+@yield('customPageJS')
+
 </body>
+</html>

@@ -84,6 +84,7 @@
             "php artisan module:enable Transaction",
             "php artisan module:enable Coupon",
             "php artisan module:enable Form",
+            "php artisan module:enable Checkout",
             "composer dump-autoload"
         ]
     },

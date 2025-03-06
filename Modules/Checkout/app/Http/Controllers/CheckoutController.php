@@ -4,6 +4,7 @@ namespace Modules\Checkout\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\Checkout\Services\AirwallexService;
 
 class CheckoutController extends Controller
 {
@@ -13,6 +14,15 @@ class CheckoutController extends Controller
     public function index()
     {
         return view('checkout::index');
+    }
+    public function createIntent(Request $request,AirwallexService $airwallexService)
+    {
+        return $airwallexService->createPaymentIntent(
+            $request['amount'],
+            $request['currency'],
+            $request['merchantOrderId'],
+            $request['orderId']
+        );
     }
 
     /**
