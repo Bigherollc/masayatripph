@@ -1109,6 +1109,5 @@ Route::group(['middleware' => 'auth'], function () {
     });
 });
 
-Route::get(config('airwallex.return_url').'/{id}/{type}', [\Modules\Checkout\Http\Controllers\CheckoutController::class,'paymentSuccess'])->name('checkout.success');
 
 require __DIR__ . '/auth.php';
