@@ -114,17 +114,17 @@ const address = props.data.restaurant.street_address && props.data.restaurant.ci
 
 const toggleScanner = () => {
   showScanner.value = !showScanner.value;
-  qrError.value = ""; // Clear the error message when toggling the scanner
-  qrSuccess.value = ""; // Clear the success message when toggling the scanner
-  currentVoucher.value = null; // Clear the voucher preview when toggling the scanner
-  voucherCode.value = ""; // Clear the voucher code input when toggling the scanner
+  qrError.value = "";
+  qrSuccess.value = "";
+  currentVoucher.value = null;
+  voucherCode.value = "";
   if (showScanner.value) {
     setTimeout(() => {
       if (showScanner.value) {
         qrError.value = "QR Scan took too long.";
         showScanner.value = false;
       }
-    }, 20000); // 30 seconds timeout (3 times the current duration)
+    }, 20000);
   }
 };
 
@@ -133,7 +133,7 @@ const onDecode = (decodedString) => {
     voucherCode.value = decodedString.trim();
     showScanner.value = false;
     qrError.value = "";
-    applyVoucherCode(); // Automatically apply the voucher code
+    applyVoucherCode();
   } else {
     qrError.value = "QR scan failed. Please try again.";
     qrSuccess.value = "";
@@ -153,7 +153,7 @@ const onError = (error) => {
 const applyVoucherCode = async () => {
   if (!voucherCode.value) {
     qrError.value = "Please enter a valid voucher code.";
-    currentVoucher.value = null; // Clear the voucher preview section
+    currentVoucher.value = null;
     return;
   }
 
@@ -165,7 +165,7 @@ const applyVoucherCode = async () => {
     if (data.status === 'error') {
       qrError.value = data.message;
       qrSuccess.value = "";
-      currentVoucher.value = null; // Clear the voucher preview section
+      currentVoucher.value = null;
       return;
     }
 
@@ -183,7 +183,7 @@ const applyVoucherCode = async () => {
   } catch (error) {
     qrError.value = error.response.data.message || "An error occurred while applying the voucher code.";
     qrSuccess.value = "";
-    currentVoucher.value = null; // Clear the voucher preview section
+    currentVoucher.value = null;
   } finally {
     applyVoucherIsLoading.value = false;
   }
