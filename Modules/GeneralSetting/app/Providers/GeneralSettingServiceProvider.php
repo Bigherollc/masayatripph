@@ -6,12 +6,15 @@ use App\Models\GeneralSetting;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\GeneralSetting\Livewire\EmailSetting;
+use Modules\GeneralSetting\Livewire\MailChimpSetting;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Spatie\Newsletter\Facades\Newsletter;
 
 class GeneralSettingServiceProvider extends ServiceProvider
 {
@@ -34,39 +37,72 @@ class GeneralSettingServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
         $this->registerLivewireComponent();
         $this->updateEmailSetting();
+        $this->updateMailChimpSetting();
     }
 
     public function registerLivewireComponent()
     {
         Livewire::component('generalsetting::email-setting', EmailSetting::class);
+        Livewire::component('generalsetting::mail-chimp-setting', MailChimpSetting::class);
 
     }
 
     public function updateEmailSetting()
     {
-        $mailSettings = GeneralSetting::where('category', 'email_setting')->first();
-        if ($mailSettings) {
-            Config::set('mail.default', 'smtp');
-            Config::set('mail.mailers.smtp.host', $mailSettings->payload['mail_host'] ?? env('MAIL_HOST'));
-            Config::set('mail.mailers.smtp.port', $mailSettings->payload['mail_port'] ?? env('MAIL_PORT'));
-            Config::set('mail.mailers.smtp.username', $mailSettings->payload['mail_username'] ?? env('MAIL_USERNAME'));
-            Config::set(
-                'mail.mailers.smtp.password',
-                isset($mailSettings->payload['mail_password'])
-                ? Crypt::decryptString($mailSettings->payload['mail_password'])
-                : env('MAIL_PASSWORD')
-            );
-            // Config::set('mail.mailers.smtp.password', $mailSettings->payload['mail_password'] ?? env('MAIL_USERNAME'));
-            Config::set('mail.mailers.smtp.encryption', $mailSettings->payload['mail_encryption'] ?? env('MAIL_ENCRYPTION'));
-            Config::set('mail.from.address', $mailSettings->payload['mail_from_address'] ?? env('MAIL_FROM_ADDRESS'));
-            Config::set('mail.from.name', $mailSettings->payload['mail_from_name'] ?? env('MAIL_FROM_NAME'));
+        if (Schema::hasTable('general_settings')) {
+            $mailSettings = GeneralSetting::where('category', 'email_setting')->first();
+            if ($mailSettings) {
+                Config::set('mail.default', 'smtp');
+                Config::set('mail.mailers.smtp.host', $mailSettings->payload['mail_host'] ?? env('MAIL_HOST'));
+                Config::set('mail.mailers.smtp.port', $mailSettings->payload['mail_port'] ?? env('MAIL_PORT'));
+                Config::set('mail.mailers.smtp.username', $mailSettings->payload['mail_username'] ?? env('MAIL_USERNAME'));
+                Config::set(
+                    'mail.mailers.smtp.password',
+                    isset($mailSettings->payload['mail_password'])
+                    ? Crypt::decryptString($mailSettings->payload['mail_password'])
+                    : env('MAIL_PASSWORD')
+                );
+                // Config::set('mail.mailers.smtp.password', $mailSettings->payload['mail_password'] ?? env('MAIL_USERNAME'));
+                Config::set('mail.mailers.smtp.encryption', $mailSettings->payload['mail_encryption'] ?? env('MAIL_ENCRYPTION'));
+                Config::set('mail.from.address', $mailSettings->payload['mail_from_address'] ?? env('MAIL_FROM_ADDRESS'));
+                Config::set('mail.from.name', $mailSettings->payload['mail_from_name'] ?? env('MAIL_FROM_NAME'));
 
-            // **Reset the mailer so Laravel uses the updated config**
-            // app()->forgetInstance('mail.manager');
-            // app()->forgetInstance(\Illuminate\Mail\Mailer::class);
-            // app()->bind('mail.manager', function ($app) {
-            //     return new \Illuminate\Mail\MailManager($app);
-            // });
+                // **Reset the mailer so Laravel uses the updated config**
+                // app()->forgetInstance('mail.manager');
+                // app()->forgetInstance(\Illuminate\Mail\Mailer::class);
+                // app()->bind('mail.manager', function ($app) {
+                //     return new \Illuminate\Mail\MailManager($app);
+                // });
+            }
+        }
+    }
+
+    public function updateMailChimpSetting()
+    {
+        if (Schema::hasTable('general_settings')) {
+
+            $mailchimpSettings = GeneralSetting::where('category', 'mailchimp_setting')->first();
+
+            if ($mailchimpSettings) {
+                Config::set(
+                    'newsletter.apiKey',
+                    isset($mailchimpSettings->payload['mail_chimp_api_key'])
+                    ? Crypt::decryptString($mailchimpSettings->payload['mail_chimp_api_key'])
+                    : env('MAILCHIMP_API_KEY')
+                );
+                Config::set(
+                    'newsletter.driver_arguments.api_key',
+                    isset($mailchimpSettings->payload['mail_chimp_api_key'])
+                    ? Crypt::decryptString($mailchimpSettings->payload['mail_chimp_api_key'])
+                    : env('NEWSLETTER_API_KEY')
+                );
+                Config::set('newsletter.lists.subscribers.id', $mailchimpSettings->payload['mail_chimp_list_id'] ?? env('NEWSLETTER_LIST_ID'));
+
+                // Rebind Newsletter config
+                // app()->forgetInstance('newsletter');
+                // app()->bind('newsletter', function ($app) {
+                // });
+            }
         }
     }
 

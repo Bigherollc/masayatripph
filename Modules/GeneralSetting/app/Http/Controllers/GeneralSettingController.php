@@ -5,6 +5,7 @@ namespace Modules\GeneralSetting\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\GeneralSetting;
 use Illuminate\Http\Request;
+use Spatie\Newsletter\Facades\Newsletter;
 
 class GeneralSettingController extends Controller
 {
@@ -73,5 +74,57 @@ class GeneralSettingController extends Controller
         return view('generalsetting::email', [
             'pageType' => 'withHeader',
         ]);
+    }
+
+    public function mailChimpSetting()
+    {
+        return view('generalsetting::mail_chimp', [
+            'pageType' => 'withHeader',
+        ]);
+    }
+
+    public function subscribeOrUpdateNewsletter(Request $request)
+    {
+        try {
+            $request->validate([
+                'fname' => 'required|string',
+                'lname' => 'required|string',
+                'address' => 'required|string',
+                'email' => 'required|email',
+                'country_code' => 'required',
+                'phone' => 'required',
+            ]);
+
+            $phone = $request->get('country_code') . $request->get('phone');
+            $city = explode(',', $request->get('address'))[0];
+            $country = explode(',', $request->get('address'))[1];
+
+            Newsletter::subscribeOrUpdate($request->get('email'), [
+                'FNAME' => $request->get('fname'),
+                'LNAME' => $request->get('lname'),
+                'PHONE' => $phone,
+                'ADDRESS' => [
+                    'addr1' => '-',
+                    'addr2' => '',
+                    'city' => $city,
+                    'state' => '-',
+                    'zip' => '-',
+                    'country' => $country
+                ],
+            ]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Your are now subscribe in our newsletter.'
+            ]);
+            // return redirect()->route('home')->with('newsletter-subs-success', 'Settings updated successfully.');
+        } catch (\Throwable $th) {
+            // return redirect()->route('home')->with('newsletter-subs-error', 'Settings updated successfully.');
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong, Please try again.',
+                'error' => $th,
+            ]);
+        }
+
     }
 }
