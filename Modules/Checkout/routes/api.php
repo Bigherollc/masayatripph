@@ -18,4 +18,6 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     Route::post('checkout/create-intent', [CheckoutController::class,'createIntent'])->name('checkout.create-intent');
     Route::get('checkout/get-intent/{id}', [CheckoutController::class,'getIntent'])->name('checkout.get-intent');
     Route::put('checkout/update-intent/{id}', [CheckoutController::class,'updateIntent'])->name('checkout.update-intent');
+    Route::get('/user/coupons', [\Modules\Coupon\Http\Controllers\CouponController::class,'userCoupon'])->name('user.coupons');
+    Route::get('/intent/transaction/{tran_id}/{intent_id}', [CheckoutController::class,'attachIntentId'])->name('user.coupons');
 });

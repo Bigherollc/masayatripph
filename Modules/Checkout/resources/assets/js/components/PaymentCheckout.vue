@@ -1,33 +1,34 @@
 <script setup>
-import { ref, onMounted, watch, nextTick } from 'vue';
+import {ref, onMounted, watch, nextTick} from 'vue';
 import axios from 'axios';
-import { init, createElement } from '@airwallex/components-sdk';
+import {init, createElement} from '@airwallex/components-sdk';
 
 
 // Props
 const props = defineProps({
-    merchantOrderId: { required: true, type: String },
-    transactionId: { required: true, type: String },
-    orderId: { required: true, type: String },
-    user: { default: {}, required: true, type: Object },
-    currency: { default: 'PHP', required: true, type: String },
-    amount: { default: 0, required: true, type: String },
-    masayaAmount: { default: 0, required: true, type: String },
-    coupons: { default: [], required: true, type: Array },
+    merchantOrderId: {required: true, type: String},
+    transactionId: {required: true, type: String},
+    orderId: {required: true, type: String},
+    user: {default: {}, required: true, type: Object},
+    currency: {default: 'PHP', required: true, type: String},
+    amount: {default: 0, required: true, type: String},
+    masayaAmount: {default: 0, required: true, type: String},
+    userCoupons: {default: {}, required: true, type: Object},
 });
 
 
-const coupon = ref(null);
+const coupon = ref({id: 0});
 const discount = ref(0);
 const intentData = ref(null);
+const coupons = ref([]);
 
 const paymentOption = ref('masaya_point');
 
 // Payment options list
 const paymentOptions = [
-    { label: 'Masaya Point', value: 'masaya_point' },
-    { label: 'Epic Point', value: 'epic_point' },
-    { label: 'Secure Payment', value: 'secure_payment' }
+    {label: 'Masaya Point', value: 'masaya_point'},
+    {label: 'Epic Point', value: 'epic_point'},
+    {label: 'Secure Payment', value: 'secure_payment'}
 ];
 
 // Event handlers for Airwallex Drop-in
@@ -53,10 +54,13 @@ const makePaymentIntent = async () => {
             currency: props.currency,
             orderId: props.orderId,
             merchantOrderId: props.merchantOrderId,
-            returnUrl: '/airwallex/checkout/'+props.transactionId,
+            returnUrl: '/airwallex/checkout/'
+                + props.transactionId
+
         });
 
         intentData.value = response.data;
+        attachIntentIdToTransaction(props.transactionId,intentData.value.id)
 
 
         await loadDropInElement({
@@ -69,18 +73,24 @@ const makePaymentIntent = async () => {
         console.error('Error creating payment intent:', error.response?.data || error.message);
     }
 };
-const updatePaymentIntent = async () => {
+const updatePaymentIntent = async (val) => {
     try {
-        const updateResponse = await axios.put('/api/v1/checkout/update-intent/'+intentData.value.id, {
+        const updateResponse = await axios.put('/api/v1/checkout/update-intent/' + intentData.value.id, {
             id: intentData.value.id,
             amount: parseFloat(props.amount.toString()) - parseFloat(discount.value),
             orderId: props.orderId,
+            metadata: {
+              coupon: coupon.value.id
+            },
             merchantOrderId: props.merchantOrderId,
-            returnUrl: '/airwallex/checkout/'+props.orderId+'/'+props.productType,
-        });
+            returnUrl: '/airwallex/checkout/' + props.transactionId
+
+         });
+
 
         intentData.value = updateResponse.data;
-        console.log(intentData.value)
+
+        attachIntentIdToTransaction(props.transactionId,intentData.value.id)
 
         await loadDropInElement({
             intent_id: intentData.value.id,
@@ -92,24 +102,23 @@ const updatePaymentIntent = async () => {
         console.error('Error creating payment intent:', error.response?.data || error.message);
     }
 };
-const getPaymentIntent = async () => {
+const getUserCoupons = async () => {
     try {
-        const getIntent = await axios.get('/api/v1/checkout/get-intent/'+intentData.value.id);
-
-        intentData.value = getIntent.data;
-
-        await loadDropInElement({
-            intent_id: intentData.value.id,
-            client_secret: intentData.value.client_secret,
-            currency: intentData.value.base_currency,
-        });
+        const response = await axios.get('/api/v1/user/coupons');
+        coupons.value = response.data
 
     } catch (error) {
         console.error('Error creating payment intent:', error.response?.data || error.message);
     }
 };
+const attachIntentIdToTransaction = async (trans_id,intent_id) => {
+    try {
+        await axios.get('/api/v1/intent/transaction/'+trans_id+'/'+intent_id);
 
-
+    } catch (error) {
+        console.error('Error creating payment intent:', error.response?.data || error.message);
+    }
+};
 
 
 const loadDropInElement = async (data) => {
@@ -124,7 +133,7 @@ const loadDropInElement = async (data) => {
             client_secret: data.client_secret,
             currency: data.currency,
             theme: {
-                palette: { primary: '#f614cd' }
+                palette: {primary: '#f614cd'}
             }
         });
 
@@ -146,14 +155,14 @@ const loadDropInElement = async (data) => {
     }
 };
 
-watch(coupon,  (val) => {
+watch(coupon, async (val) => {
     if (val) {
         if (val.type === 'percentage') {
             discount.value = (parseFloat(val.value) / 100) * parseFloat(props.amount);
         } else if (val.type === 'fixed') {
             discount.value = parseFloat(val.value);
         }
-        updatePaymentIntent()
+      await  updatePaymentIntent(val)
     } else {
         discount.value = 0;
     }
@@ -161,7 +170,8 @@ watch(coupon,  (val) => {
 
 
 onMounted(async () => {
-   await makePaymentIntent()
+    await makePaymentIntent()
+    await getUserCoupons();
 });
 const accounting = (amount) => {
     return new Intl.NumberFormat('en-US', {
@@ -176,13 +186,14 @@ const accounting = (amount) => {
 <template>
     <div>
         <Card>
+
             <template #title>
                 <p>Payment Options</p>
             </template>
             <template #content>
                 <template v-for="option in paymentOptions" :key="option.value">
                     <div class="flex items-center gap-2 py-2">
-                        <RadioButton v-model="paymentOption" name="option" :value="option.value" />
+                        <RadioButton v-model="paymentOption" name="option" :value="option.value"/>
                         <label>{{ option.label }}</label>
                     </div>
                 </template>
@@ -193,10 +204,12 @@ const accounting = (amount) => {
                 <p>Apply Coupon</p>
             </template>
             <template #content>
-                <Select placeholder="Select coupon" :options="coupons" v-model="coupon" class="w-full z-5"  option-label="name">
+                <Select placeholder="Select coupon" :options="coupons" v-model="coupon" class="w-full z-5"
+                        option-label="name">
                     <template #option="slotProps">
                         <div class="flex items-center">
-                            <img style="width: 150px; height: 80px; object-fit: cover" :src="`/storage/${slotProps.option.image}`">
+                            <img style="width: 150px; height: 80px; object-fit: cover"
+                                 :src="`/storage/${slotProps.option.image}`">
                             <div class="ml-2">
                                 <p>{{ slotProps.option.name }}</p>
                                 <p style="font-size: 11pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">
@@ -211,21 +224,23 @@ const accounting = (amount) => {
         </Card>
         <Card class="mt-4">
             <template #content>
-               <div>
-                   <div class="flex justify-content-between">
-                       <p>Total</p>
-                       <p>{{accounting(parseFloat(amount).toFixed(2))}}</p>
-                   </div>
-                   <div class="flex justify-content-between">
-                       <p>Discount {{coupon?.type === 'percentage' ? '('+parseFloat(coupon?.value).toFixed()+'%)' : ''}}</p>
-                       <p>{{accounting(parseFloat(discount).toFixed(2))}}</p>
-                   </div>
-                   <hr>
-                   <div class="flex justify-content-between">
-                       <p class="font-bold text-lg" >Grand Total</p>
-                       <p class="font-bold text-lg">{{accounting(parseFloat(amount).toFixed(2) - parseFloat(discount).toFixed(2))}}</p>
-                   </div>
-               </div>
+                <div>
+                    <div class="flex justify-content-between">
+                        <p>Total</p>
+                        <p>{{ accounting(parseFloat(amount).toFixed(2)) }}</p>
+                    </div>
+                    <div class="flex justify-content-between">
+                        <p>Discount
+                            {{ coupon?.type === 'percentage' ? '(' + parseFloat(coupon?.value).toFixed() + '%)' : '' }}</p>
+                        <p>{{ accounting(parseFloat(discount).toFixed(2)) }}</p>
+                    </div>
+                    <hr>
+                    <div class="flex justify-content-between">
+                        <p class="font-bold text-lg">Grand Total</p>
+                        <p class="font-bold text-lg">
+                            {{ accounting(parseFloat(amount).toFixed(2) - parseFloat(discount).toFixed(2)) }}</p>
+                    </div>
+                </div>
             </template>
         </Card>
         <!-- Secure Payment Section -->
@@ -239,12 +254,14 @@ const accounting = (amount) => {
                 </template>
                 <template #footer>
                     <div class="space-y-4 pt-5">
-<!--                        <div class="d-flex">-->
-<!--                            <Checkbox class="mr-3" />-->
-<!--                            I agree to receive updates and promotions about Masaya and its affiliates via various channels, including WhatsApp. Opt out anytime. Read more in the Privacy Policy.-->
-<!--                        </div>-->
+                        <!--                        <div class="d-flex">-->
+                        <!--                            <Checkbox class="mr-3" />-->
+                        <!--                            I agree to receive updates and promotions about Masaya and its affiliates via various channels, including WhatsApp. Opt out anytime. Read more in the Privacy Policy.-->
+                        <!--                        </div>-->
                         <div class="mt-4">
-                            <p>By proceeding with this booking, I agree to Masaya’s <a href="" class="tw-text-primary-500">Terms of Use</a> and <a href="" class="tw-text-primary-500">Privacy Policy</a>.</p>
+                            <p>By proceeding with this booking, I agree to Masaya’s <a href=""
+                                                                                       class="tw-text-primary-500">Terms
+                                of Use</a> and <a href="" class="tw-text-primary-500">Privacy Policy</a>.</p>
                         </div>
                     </div>
                 </template>
@@ -255,7 +272,7 @@ const accounting = (amount) => {
         <div v-show="paymentOption === 'masaya_point'">
             <Card class="mt-4">
                 <template #content>
-                    <Button class="w-full" :label="`Pay ${masayaAmount} Masaya Points`" />
+                    <Button class="w-full" :label="`Pay ${masayaAmount} Masaya Points`"/>
                 </template>
             </Card>
         </div>

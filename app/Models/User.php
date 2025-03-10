@@ -238,6 +238,7 @@ class User extends Authenticatable
     }
     public function coupons()
     {
-        return $this->belongsToMany(Coupon::class, 'user_coupons', 'user_id', 'coupon_id');
+        return $this->belongsToMany(Coupon::class, 'user_coupons', 'user_id', 'coupon_id')
+            ->where('isRedeemed',false);
     }
 }

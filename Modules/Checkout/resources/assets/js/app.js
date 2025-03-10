@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
 
-import Checkout from "./components/Checkout";
+import PaymentCheckout from "./components/PaymentCheckout.vue";
 import CheckoutButton from "./components/CheckoutButton";
 
 // PrimeVue Components
@@ -94,5 +94,5 @@ app.component('Card', Card);
 app.component('Select', Select);
 
 app.component("checkout-button", CheckoutButton);
-app.component("checkout", Checkout);
+app.component("payment-checkout", PaymentCheckout);
 app.mount("#checkout-app");

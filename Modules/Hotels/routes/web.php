@@ -21,6 +21,9 @@ Route::group(['prefix' => 'hotels'], function () {
 
     Route::middleware(['auth'])->group(function () {
         Route::get('/checkout/{id}', [HotelsController::class, 'checkout']);
+        Route::get('/checkout/{id}/customer-information', [HotelsController::class, 'customerInformation']);
+        Route::get('/checkout/{id}/payment-information', [HotelsController::class, 'paymentInformation']);
+        Route::get('/checkout/{id}/cooking-confirmed', [HotelsController::class, 'bookingConfirmed']);
         Route::get('/booking/details/{id}', [HotelsController::class, 'booking']);
         Route::get('/booking/confirmation/{id}', [HotelsController::class, 'confirmation']);
     });

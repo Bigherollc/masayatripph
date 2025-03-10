@@ -1,7 +1,7 @@
 @extends('masayapoints::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel')
-@vite(['resources/css/app.css', 'resources/js/app.js'])
+{{--@vite(['resources/css/app.css', 'resources/js/app.js'])--}}
 @section('customPageCSS')
     <style>
         .custom-font-h1 {
