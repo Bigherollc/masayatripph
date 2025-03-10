@@ -5,6 +5,7 @@
 
     <!-- Restaurant Grid -->
     <div class="row container mx-auto px-0 py-4" style="z-index: 1">
+      <h5>Popular</h5>
       <div class="col-sm-12" v-if="loading">
         <div class="w-100 h-100 d-flex justify-content-center mt-5">
           <div class="d-flex flex-column text-center align-items-center">

@@ -53,7 +53,6 @@ class EmailSetting extends Component
         if (isset($payload['mail_password']) && !str_contains($this->mail_password, "***")) {
             $payload['mail_password'] = Crypt::encryptString($this->mail_password);
         }
-
         // $payload['mail_password'] = $this->mail_password;
         $payload['mail_encryption'] = $this->mail_encryption;
         $payload['mail_from_address'] = $this->mail_from_address;

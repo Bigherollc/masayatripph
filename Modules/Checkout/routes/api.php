@@ -15,5 +15,7 @@ use Modules\Checkout\Http\Controllers\CheckoutController;
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('checkout', CheckoutController::class)->names('checkout');
+    Route::post('checkout/create-intent', [CheckoutController::class,'createIntent'])->name('checkout.create-intent');
+    Route::get('checkout/get-intent/{id}', [CheckoutController::class,'getIntent'])->name('checkout.get-intent');
+    Route::put('checkout/update-intent/{id}', [CheckoutController::class,'updateIntent'])->name('checkout.update-intent');
 });

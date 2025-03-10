@@ -16,4 +16,7 @@ use Modules\Checkout\Http\Controllers\CheckoutController;
 
 Route::group([], function () {
     Route::resource('checkout', CheckoutController::class)->names('checkout');
+    Route::get('/airwallex/transaction/complete', [CheckoutController::class,'success'])->name('airwallex.transaction.complete');
+    Route::get(config('airwallex.return_url').'/{id}', [CheckoutController::class,'paymentSuccess'])->name('checkout.success');
+
 });

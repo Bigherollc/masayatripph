@@ -54,4 +54,10 @@ class VoucherRestaurant extends Model
     {
         return $query->where('status', 1);
     }
+
+    public function userVouchers()
+    {
+        return $this->hasMany(UserVoucher::class);
+    }
+
 }

@@ -1,17 +1,42 @@
-import { createApp } from 'vue';
+import { createApp } from "vue";
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
 
+import Checkout from "./components/Checkout";
+import CheckoutButton from "./components/CheckoutButton";
 
-import EpicVerify from './components/EpicVerify.vue';
-import EpicSendOtp from './components/EpicSendOtp.vue';
-import {ToastService} from "primevue";
-
-
+// PrimeVue Components
+import Button from 'primevue/button';
+import Tooltip from 'primevue/tooltip';
+import DatePicker from 'primevue/datepicker';
+import InputText from 'primevue/inputtext';
+import InputNumber from 'primevue/inputnumber';
+import Toast from 'primevue/toast';
+import ToastService from 'primevue/toastservice';
+import Stepper from 'primevue/stepper';
+import StepList from 'primevue/steplist';
+import StepPanels from 'primevue/steppanels';
+import StepItem from 'primevue/stepitem';
+import Step from 'primevue/step';
+import StepPanel from 'primevue/steppanel';
+import Divider from 'primevue/divider';
+import Accordion from 'primevue/accordion';
+import AccordionPanel from 'primevue/accordionpanel';
+import AccordionHeader from 'primevue/accordionheader';
+import AccordionContent from 'primevue/accordioncontent';
+import SelectButton from 'primevue/selectbutton';
+import Message from 'primevue/message';
+import Checkbox from 'primevue/checkbox';
+import Textarea from 'primevue/textarea';
+import Slider from 'primevue/slider';
+import AutoComplete from 'primevue/autocomplete';
+import Dialog from 'primevue/dialog';
+import RadioButton from 'primevue/radiobutton';
+import Card from 'primevue/card';
+import Select from 'primevue/select';
 
 const app = createApp({});
-
 
 app.use(PrimeVue, {
     ripple: true,
@@ -34,20 +59,40 @@ app.use(PrimeVue, {
             }
         }),
         options: {
-            darkModeSelector: 'none',
+            darkModeSelector: false || 'none',
         }
     }
 });
 app.use(ToastService);
 
-app.directive('tooltip', Tooltip);
-
 // Register PrimeVue components globally
+app.component('Toast', Toast);
+app.component('Button', Button);
+app.component('DatePicker', DatePicker);
+app.component('InputText', InputText);
+app.component('InputNumber', InputNumber);
+app.component('Stepper', Stepper);
+app.component('StepList', StepList);
+app.component('StepPanel', StepPanel);
+app.component('StepPanels', StepPanels);
+app.component('Step', Step);
+app.component('StepItem', StepItem);
+app.component('Divider', Divider);
+app.component('Accordion', Accordion);
+app.component('AccordionPanel', AccordionPanel);
+app.component('AccordionHeader', AccordionHeader);
+app.component('AccordionContent', AccordionContent);
+app.component('SelectButton', SelectButton);
+app.component('Message', Message);
+app.component('Checkbox', Checkbox);
+app.component('Textarea', Textarea);
+app.component('Slider', Slider);
+app.component('AutoComplete', AutoComplete);
+app.component('Dialog', Dialog);
+app.component('RadioButton', RadioButton);
+app.component('Card', Card);
+app.component('Select', Select);
 
-
-app.component('EpicVerify', EpicVerify);
-app.component('EpicSendOtp', EpicSendOtp);
-
-
-
-app.mount('#app-checkout')
+app.component("checkout-button", CheckoutButton);
+app.component("checkout", Checkout);
+app.mount("#checkout-app");

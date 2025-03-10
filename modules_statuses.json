@@ -12,5 +12,7 @@
     "Coupon": true,
     "GeneralSetting": true,
     "Dining": true,
-    "Form": true
+    "Form": true,
+    "Checkout": true,
+    "CheckoutController": true
 }

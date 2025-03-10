@@ -4,6 +4,13 @@ namespace Modules\Checkout\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\Checkout\Livewire\Checkout;
+use Modules\Coupon\Livewire\Coupons\CouponAndDeal;
+use Modules\Coupon\Livewire\Coupons\CouponCategoryForm;
+use Modules\Coupon\Livewire\Coupons\CouponCategoryList;
+use Modules\Coupon\Livewire\Coupons\CouponForm;
+use Modules\Coupon\Livewire\Coupons\CouponList;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -27,6 +34,13 @@ class CheckoutServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+        $this->registerLivewireComponent();
+    }
+
+    public function registerLivewireComponent()
+    {
+        Livewire::component('checkout::checkout', Checkout::class);
+
     }
 
     /**

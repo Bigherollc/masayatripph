@@ -1,4 +1,4 @@
-@extends('customer.components.layout')
+@extends('masayapoints::layouts.master')
 @section('title', 'Masaya Trip - Membership')
 @section('customPageCSS')
     <style>
@@ -201,32 +201,31 @@
 
 
     </style>
-    @vite('resources/assets/sass/app.scss', 'build-checkout')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
     <div class="container py-8">
-{{--        <div class="row">--}}
-{{--            <div class="col-md-7">--}}
-{{--                w--}}
-{{--            </div>--}}
-{{--            <div class="col-md-5">--}}
-{{--                <div class="card">--}}
-{{--                    <div class="card-body">--}}
-{{--                        <div>--}}
-{{--                            <h3 class="custom-font-h2">Booking Details</h3>--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
-{{--                </div>--}}
-{{--            </div>--}}
-{{--        </div>--}}
-        <div id="app-checkout">
-            ss
-            <epic-send-otp/>
-            <epic-verify/>
+        <div id="checkout-app">
+            <div class="">
+                <div class="row">
+                    <div class="col-md-7"></div>
+                    <div class="col-md-5">
+                        <checkout
+                            :amount="{{ 1000 }}"
+                            :masaya-amount="{{ 1750 }}"
+                            :currency="{{ json_encode('PHP') }}"
+                            :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
+                            :merchant-order-id="{{ json_encode(now()) }}"
+                            :transaction-id="{{ json_encode('3') }}"
+                            :coupons="{{ json_encode(\Modules\Coupon\Models\Coupon::all()) }}"
+                        />
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-
 @endsection
 @section('customPageJS')
-    @vite('resources/assets/js/app.js', 'build-checkout')
+    @vite(['resources/assets/js/app.js'], 'build-checkout')
 @endsection

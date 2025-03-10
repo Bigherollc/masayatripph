@@ -1109,4 +1109,5 @@ Route::group(['middleware' => 'auth'], function () {
     });
 });
 
+
 require __DIR__ . '/auth.php';

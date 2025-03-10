@@ -3,7 +3,10 @@
 namespace Modules\Checkout\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Transaction;
+use App\Models\TransactionStatus;
 use Illuminate\Http\Request;
+use Modules\Checkout\Services\AirwallexService;
 
 class CheckoutController extends Controller
 {
@@ -14,13 +17,45 @@ class CheckoutController extends Controller
     {
         return view('checkout::index');
     }
+    public function createIntent(Request $request,AirwallexService $airwallexService)
+    {
+        return $airwallexService->createPaymentIntent(
+            $request['amount'],
+            $request['currency'],
+            $request['merchantOrderId'],
+            $request['orderId'],
+            $request['returnUrl'],
+        );
+    }
+    public function updateIntent(Request $request,$id,AirwallexService $airwallexService)
+    {
+        return $airwallexService->updatePaymentIntent(
+            $id,
+            $request['amount'],
+            $request['orderId'],
+        );
+    }
+     public function getIntent($id,AirwallexService $airwallexService)
+    {
+        return $airwallexService->retrievePaymentIntent($id);
+    }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function paymentSuccess($id)
     {
-        return view('checkout::create');
+        $transaction = Transaction::find($id);
+        $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+        $transaction->transactionStatusId = $status->id;
+        $transaction->save();
+
+        return $this->success();
+
+    }
+
+    public function success(){
+        return view('checkout::payment-success');
     }
 
     /**
