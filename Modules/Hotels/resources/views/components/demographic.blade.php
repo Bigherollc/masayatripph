@@ -7,8 +7,10 @@
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label for="address" class="form-label required">Address <span class="text-danger">*</span></label>
-                    <input wire:model.live="address" name="address" id="autocomplete" id="address" type="text" placeholder="Enter address" class="form-control mb-3">
+                    <label for="address" class="form-label required">Address<span class="text-danger">*</span></label>
+                    <input wire:input="changeAddress($event.target.value)" name="address" id="address" type="text"
+                        placeholder="Enter address" class="form-control mb-3"
+                        value="{{ $address }}">
                     @error('address')
                         <small style="color:red">{{ $message }}</small>
                     @enderror
@@ -17,8 +19,8 @@
 
                 <div class="mb-3" hidden>
                     <label for="city" class="form-label required">City <span class="text-danger">*</span></label>
-                    <input wire:model.live="city" type="text" id="city" name="city" class="form-control required-field"
-                        id="city" value="{{ old('city') }}" required>
+                    <input wire:input="changeCity($event.target.value)" type="text" id="city" name="city"
+                        class="form-control required-field" id="city" value="{{ $city }}" required>
                     @error('city')
                         <small style="color:red">{{ $message }}</small>
                     @enderror
@@ -26,7 +28,12 @@
 
                 <div class="mb-3" hidden>
                     <label for="country" class="form-label required">Country <span class="text-danger">*</span></label>
-                    <select wire:model.live="country" name="country" id="country" class="form-control required-field"
+                    <input wire:input="changeCountry($event.target.value)" type="text" id="country" name="country"
+                        class="form-control required-field" id="country" value="{{ $country }}" required>
+                    @error('country')
+                        <small style="color:red">{{ $message }}</small>
+                    @enderror
+                    {{-- <select wire:input="changeCountry($event.target.value)" name="country" id="country" class="form-control required-field"
                         required>
                         <option style="display: none" value="">Select country</option>
                         @foreach ($countries as $country)
@@ -34,16 +41,14 @@
                                 @if ($country['name'] == old('country')) {{ 'selected' }} @endif>{{ $country['name'] }}
                             </option>
                         @endforeach
-                        @error('country')
-                            <small style="color:red">{{ $message }}</small>
-                        @enderror
-                    </select>
+
+                    </select> --}}
                 </div>
                 <div class="mb-3">
                     <label for="latitude" class="form-label required">Pin Hotel Location</label>
-                    <input wire:model="latitude" type="hidden" name="latitude" id="latitude"
+                    <input wire:input="changeLat($event.target.value)" type="hidden" name="latitude" id="latitude"
                         value="{{ !empty(old('latitude')) ? old('latitude') : '14.5995' }}" class="required-field">
-                    <input wire:model="longitude" type="hidden" name="longitude" id="longitude"
+                    <input wire:input="changeLong($event.target.value)" type="hidden" name="longitude" id="longitude"
                         value="{{ !empty(old('longitude')) ? old('longitude') : '120.9842' }}" class="required-field">
                     <div wire:ignore id="demographicMap" style="height: 500px; width: 100%;"></div>
 
@@ -65,7 +70,6 @@
         </div>
     </div>
 </div>
-
 <script>
     (g => {
         var h, a, k, p = "The Google Maps JavaScript API",
@@ -97,8 +101,11 @@
     });
 </script>
 <script>
+
+
     let map;
     let marker;
+
     document.addEventListener("DOMContentLoaded", function() {
         initMap();
 
@@ -137,31 +144,9 @@
         initAutocomplete();
     }
 
-
-    // async function initMap() {
-    //     let defaultLocation = {
-    //         lat: 14.5995,
-    //         lng: 120.9842
-    //     }; // Default: Manila, Philippines
-
-    //     map = new google.maps.Map(document.getElementById("map"), {
-    //         center: defaultLocation,
-    //         zoom: 14,
-    //     });
-
-    //     marker = new google.maps.Marker({
-    //         position: defaultLocation,
-    //         map: map,
-    //         draggable: false,
-    //     });
-
-    //     // Initialize Autocomplete
-    //     initAutocomplete();
-    // }
-
     function initAutocomplete() {
-        let input = document.getElementById('autocomplete');
-        let autocomplete = new google.maps.places.Autocomplete(input);
+        let inputAddress = document.getElementById('address');
+        let autocomplete = new google.maps.places.Autocomplete(inputAddress);
 
         autocomplete.addListener('place_changed', function() {
             let place = autocomplete.getPlace();
@@ -172,14 +157,27 @@
             let lat = place.geometry.location.lat();
             let lng = place.geometry.location.lng();
 
-            let fullAddress = place.formatted_address;
+            inputAddress.value = place.name;
+            inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
+            // window.Livewire.dispatch('test',  place.formatted_address );
+
+            let latInput = document.getElementById("latitude");
+            let lngInput = document.getElementById("longitude");
+
+            latInput.value = lat;
+            lngInput.value = lng;
+
+            latInput.dispatchEvent(new Event('input', { bubbles: true }));
+            lngInput.dispatchEvent(new Event('input', { bubbles: true }));
 
             place.address_components.forEach((component) => {
                 if (component.types.includes("locality")) {
                     document.getElementById("city").value = component.long_name; // City
+                    document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
                 }
                 if (component.types.includes("country")) {
                     document.getElementById("country").value = component.long_name; // Country
+                    document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
                 }
             })
 
@@ -194,5 +192,4 @@
         marker.setPosition(location);
     }
 
-    initMap();
 </script>

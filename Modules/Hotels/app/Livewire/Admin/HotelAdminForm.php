@@ -519,5 +519,22 @@ class HotelAdminForm extends Component
 
     }
 
+    public function changeAddress($event) {
+        $this->address = $event;
+    }
+    public function changeCity($event) {
+        $this->city = $event;
+    }
+
+    public function changeCountry($event) {
+        $this->country = $event;
+    }
+    public function changeLat($event) {
+        $this->latitude = $event;
+    }
+
+    public function changeLong($event) {
+        $this->longitude = $event;
+    }
 
 }
