@@ -26,6 +26,11 @@ class Transaction extends Model
         'accumulatedMasayaPoints',
         'reasonForCancellation',
         'hasReview',
+        'additional_request',
+    ];
+
+    protected $casts = [
+        'additional_request'=> 'array'
     ];
 
     public function user()

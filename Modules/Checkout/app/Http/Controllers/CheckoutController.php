@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Modules\Checkout\Services\AirwallexService;
+use Modules\Coupon\Models\UserCoupon;
 
 class CheckoutController extends Controller
 {
@@ -43,12 +45,31 @@ class CheckoutController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function paymentSuccess($id)
+    public function paymentSuccess($id,$currency,$amount,$couponId = null)
     {
         $transaction = Transaction::find($id);
         $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
         $transaction->transactionStatusId = $status->id;
+        $transaction->paymentMethod = 'airwallex';
+        $transaction->currency = $currency;
+        $transaction->amountPaid = (double)json_decode($amount);
         $transaction->save();
+
+        if($couponId){
+            $coupon = UserCoupon::where('couponId', $couponId)
+                ->where('user_id', Auth::id())
+                ->first();
+
+            $coupon->update([
+                'isRedeemed' => true
+            ]);
+        }
+
+        return $this->success();
+
+    }
+    public function payWithMasayaPoint($id)
+    {
 
         return $this->success();
 

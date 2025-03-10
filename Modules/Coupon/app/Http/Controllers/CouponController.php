@@ -18,6 +18,10 @@ class CouponController extends Controller
         ];
         return view('coupon::admin.index',$data);
     }
+    public function userCoupon()
+    {
+       return auth()->user()->coupons;
+    }
 
     /**
      * Show the form for creating a new resource.
