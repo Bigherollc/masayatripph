@@ -140,7 +140,7 @@ const loadDropInElement = async (data) => {
         await nextTick();
         const element = await dropInInstance?.mount('drop-in');
 
-        console.log(element)
+
 
         if (element) {
             element.addEventListener('ready', onReady);
@@ -170,8 +170,8 @@ watch(coupon, async (val) => {
 
 
 onMounted(async () => {
-    await makePaymentIntent()
-    await getUserCoupons();
+    console.log('Payment checkout mounted')
+
 });
 const accounting = (amount) => {
     return new Intl.NumberFormat('en-US', {
