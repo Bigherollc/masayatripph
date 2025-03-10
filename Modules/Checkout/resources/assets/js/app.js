@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
 
-import Checkout from "./components/Checkout";
+import PaymentCheckout from "./components/PaymentCheckout.vue";
 import CheckoutButton from "./components/CheckoutButton";
 
 // PrimeVue Components
@@ -34,6 +34,7 @@ import AutoComplete from 'primevue/autocomplete';
 import Dialog from 'primevue/dialog';
 import RadioButton from 'primevue/radiobutton';
 import Card from 'primevue/card';
+import Select from 'primevue/select';
 
 const app = createApp({});
 
@@ -90,7 +91,8 @@ app.component('AutoComplete', AutoComplete);
 app.component('Dialog', Dialog);
 app.component('RadioButton', RadioButton);
 app.component('Card', Card);
+app.component('Select', Select);
 
 app.component("checkout-button", CheckoutButton);
-app.component("checkout", Checkout);
+app.component("payment-checkout", PaymentCheckout);
 app.mount("#checkout-app");

@@ -58,7 +58,7 @@ class HotelsController extends Controller
     {
         $query = TransactionHotelDetail::query()
             ->with(['hotel','transactionDeal','room.roomType.roomImage']);
-     
+
         $upcoming =  $query->whereHas('transactionDeal.transaction', function ($q) {
             $q->where('userId', auth()->user()->id)
                 ->where('transactionStatusId', TransactionStatus::paid());
@@ -73,7 +73,7 @@ class HotelsController extends Controller
             $q->where('userId', auth()->user()->id)
                 ->where('transactionStatusId', TransactionStatus::cancelled());
         })->get();
-        
+
         return response()->json([
             'upcoming' => BookingResource::collection($upcoming),
             'completed' => BookingResource::collection($completed),
@@ -83,7 +83,7 @@ class HotelsController extends Controller
 
     public function search(Request $request)
     {
-        
+
         $startDate = null;
         $endDate = null;
         $destination = isset($request->destination->name) ? $request->destination->name : $request->destination;
@@ -93,7 +93,7 @@ class HotelsController extends Controller
         $adults = $request->adults ?? 2;
         $childrens = $request->childrens ?? 0;
         $rooms = $request->rooms ?? 1;
-        
+
         session()->forget('startDate');
         session()->forget('endDate');
 
@@ -108,7 +108,7 @@ class HotelsController extends Controller
         } else {
             $startDate = Carbon::now();
             $endDate =Carbon::now()->addDay();
-            
+
         }
 
         session(['startDate' => $startDate->format('Y-m-d'), 'endDate' => $endDate->format('Y-m-d')]);
@@ -151,7 +151,7 @@ class HotelsController extends Controller
         $facilities = FacilityCategory::with(['facility'])->get();
 
         return response()->json([
-            'message' => 'success', 
+            'message' => 'success',
             'hotels' => [
                 'data' => HotelResource::collection($hotels),
                 'current_page' => $hotels->currentPage(),
@@ -160,8 +160,8 @@ class HotelsController extends Controller
                 'last_page' => $hotels->lastPage(),
                 'next_page_url' => $hotels->nextPageUrl(),
                 'prev_page_url' => $hotels->previousPageUrl(),
-            ], 
-            'propertyTypes' => PropertyResource::collection($propertyTypes), 
+            ],
+            'propertyTypes' => PropertyResource::collection($propertyTypes),
             'facilities' => FacilityResource::collection($facilities)
         ], 200);
 
@@ -181,9 +181,9 @@ class HotelsController extends Controller
             'childrens' => $request->childrens,
             'rooms' => $request->rooms
         ];
-    
+
         Notification::route('mail', env('BOOKING_EMAIL'))->notify(new GroupRatesNotification($details));
-    
+
         return response()->json(['message' => 'Your email has been successfully sent to the admins. We will get back to you shortly.'],200);
     }
 
@@ -332,8 +332,8 @@ class HotelsController extends Controller
         catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
-    }   
-    
+    }
+
     public function book(Request $request)
     {
         try {
@@ -404,8 +404,8 @@ class HotelsController extends Controller
                 'message' => 'Successfully Booked!',
                 'checkout_url' => url('/hotels/checkout/'.Crypt::encryptString($transaction->id))
             ],200);
-            
-        } catch (\Exception $e) { 
+
+        } catch (\Exception $e) {
             DB::rollBack();
             return response()->json([
                 'status' => 'error',
@@ -423,7 +423,7 @@ class HotelsController extends Controller
                 $query->with(['roomImage', 'hotel']);
             }
         ])->with('guestInformation')->find($request->transaction_id);
-        
+
 
         if($transaction){
 
@@ -461,13 +461,13 @@ class HotelsController extends Controller
                     $bookingService->paid($transaction, $payment_reference_no,'Masaya Points',$masaya_points_payment,'MP');
 
                     return response()->json([
-                        'status' => 'success', 
+                        'status' => 'success',
                         'message' => 'Successfully Booked!'
                     ],200);
 
                 } else {
                     return response()->json([
-                        'status' => 'error', 
+                        'status' => 'error',
                         'message' => 'Not enough Masaya Points!'
                     ],500);
                 }
@@ -487,10 +487,10 @@ class HotelsController extends Controller
                             'currency' => session('currency') ?? 'PHP',
                             'product_data' => [
                                 'name' => $hotel->hotelName,
-                                'description' => 'From ' . date('D M d Y', strtotime($transaction_hotel->checkIn)) . ', ' . 
-                                                 date('g:i A', strtotime($hotel->checkIn)) . 
-                                                 ' to ' . date('D M d Y', strtotime($transaction_hotel->checkOut)) . ', ' . 
-                                                 date('g:i A', strtotime($hotel->checkOut)) . 
+                                'description' => 'From ' . date('D M d Y', strtotime($transaction_hotel->checkIn)) . ', ' .
+                                                 date('g:i A', strtotime($hotel->checkIn)) .
+                                                 ' to ' . date('D M d Y', strtotime($transaction_hotel->checkOut)) . ', ' .
+                                                 date('g:i A', strtotime($hotel->checkOut)) .
                                                  ' (' . $transaction_hotel->count . ' '.$room_type->type. ' ' . Str::plural('Room', $transaction_hotel->count) . ', ' .
                                                  $transaction_hotel->adults . ' ' . Str::plural('Adult', $transaction_hotel->adults). ', ' .
                                                  $transaction_hotel->children . ' ' . Str::plural('Children', $transaction_hotel->children) . ')',
@@ -515,12 +515,12 @@ class HotelsController extends Controller
                 $session_id = $paymentGatewayService->striperCheckoutSession($sessionData);
 
                 return response()->json([
-                    'status' => 'success', 
+                    'status' => 'success',
                     'session_id' => $session_id
                 ],200);
             }
         }
-            
+
     }
 
     public function transaction($id){
@@ -554,14 +554,14 @@ class HotelsController extends Controller
             $contactNumber = strtok($contactNumber, "/");
             $hotel['contactNumber'] = $contactNumber;
 
-            return response()->json(['message' => 'success', 
+            return response()->json(['message' => 'success',
                 'transaction' => $transaction,
-                'masayaPoints' => $masayaPoints, 
+                'masayaPoints' => $masayaPoints,
                 'nights' => $nights,
                 'adults' => $adults,
                 'children' => $children,
                 'noOfRooms' => $noOfRooms,
-                'hotel' => $hotel, 
+                'hotel' => $hotel,
                 'room' => $room,
                 'roomIds' => $roomIds,
                 'roomTypeId' => $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['room']['roomTypeId']
@@ -581,5 +581,28 @@ class HotelsController extends Controller
             ->when($request->filled('perPage'), fn($query) => $query->paginate($request->perPage), fn($query) => $query->paginate(15));
 
         return HotelResource::collection($hotels);
+    }
+
+    public function saveCustomerInformation(Request $request) {
+
+        $transaction_id = $request['transaction_id'];
+
+        GuestInformation::where('transactionId',$transaction_id)->delete();
+        foreach ($request['room_guests'] as $key => $rooms) {
+            foreach ($rooms as  $guest) {
+                GuestInformation::create([
+                    'transactionId' => $transaction_id,
+                    'fullName' => $guest['full_name'],
+                    'email' => $guest['email'],
+                    'type' =>  $guest['type']
+                ]);
+            }
+        }
+
+        $transaction  = Transaction::find($transaction_id);
+        $transaction->update([
+            'additional_request' => $request['special_request_option'],
+            'specialRequest' => $request['special_request'],
+        ]);
     }
 }

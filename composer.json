@@ -11,6 +11,7 @@
         "asantibanez/livewire-charts": "^4.1",
         "aws/aws-sdk-php": "^3.336",
         "doctrine/dbal": "^4.2",
+        "drewm/mailchimp-api": "^2.5",
         "guzzlehttp/guzzle": "^7.9",
         "laravel/framework": "^11.31",
         "laravel/sanctum": "^4.0",
@@ -21,6 +22,7 @@
         "nwidart/laravel-modules": "^11.1",
         "outhebox/blade-flags": "^1.5",
         "simplesoftwareio/simple-qrcode": "^4.2",
+        "spatie/laravel-newsletter": "^5.2",
         "stichoza/google-translate-php": "^5.2",
         "symfony/http-client": "^7.2",
         "symfony/mailgun-mailer": "^7.2",
@@ -87,6 +89,15 @@
             "php artisan module:enable Form",
             "php artisan module:enable Checkout",
             "composer dump-autoload"
+        ],
+        "build": [
+            "npm run build:all",
+            "npm run build",
+            "composer dump-autoload",
+            "composer enable-all-modules",
+            "php artisan optimize:clear",
+            "php artisan optimize",
+            "php artisan migrate"
         ]
     },
     "extra": {

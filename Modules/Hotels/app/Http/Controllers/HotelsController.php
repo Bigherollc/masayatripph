@@ -84,6 +84,8 @@ class HotelsController extends Controller
     public function checkout($id, Request $request)
     {
 
+       // return $this->customerInformation($id);
+
         try
         {
             if(Auth::check() && !Auth::user()->isCustomer())
@@ -117,6 +119,7 @@ class HotelsController extends Controller
 
 
             if($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()){
+
                 return redirect()->to('/hotels/booking/details/'.Crypt::encryptString($transaction['transaction']['id']));
             }
 
@@ -144,7 +147,8 @@ class HotelsController extends Controller
                 'room' => $transaction['room'],
                 'reviews' => $reviews,
                 'noOfReviews' => $noOfReviews,
-                'payment_gateways' => $payment_gateways
+                'payment_gateways' => $payment_gateways,
+                'coupons' => $request->user()->coupons
             ]);
 
         } catch (ClientException $e) {
@@ -295,5 +299,85 @@ class HotelsController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    public function customerInformation($id)
+    {
+        try
+        {
+            if(Auth::check() && !Auth::user()->isCustomer())
+            {
+                return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
+            }
+
+
+            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $customerId = Auth::user()->id;
+            $id = Crypt::decryptString($id);
+
+            $client = new \GuzzleHttp\Client();
+            $response = $client->request('GET', config('app.url'). '/api/customer/profile/' . $customerId,[
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer ' . $token,
+                ]
+            ]);
+
+            $profile = json_decode($response->getBody()->getContents(),true);
+
+            $response = $client->request('GET', config('app.url'). '/api/hotels/transaction/' . $id,[
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer ' . $token,
+                ]
+            ]);
+
+            $transaction = json_decode($response->getBody()->getContents(),true);
+
+
+            if($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()){
+                return redirect()->to('/hotels/booking/details/'.Crypt::encryptString($transaction['transaction']['id']));
+            }
+
+            $response = $client->request('GET', config('app.url'). '/api/public/room/reviews/' . $transaction['roomTypeId'] ,[
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'No Auth',
+                ]
+            ]);
+            $reviews = json_decode($response->getBody()->getContents(),true);
+            $noOfReviews = count($reviews['hotelUserReviews']);
+
+
+            $payment_gateways = PaymentGateway::select('gateway','active')->get();
+
+            return view('hotels::checkout.customer-information', [
+                'profile' => $profile['profile'],
+                'transaction' => $transaction['transaction'],
+                'masayaPoints' => $transaction['masayaPoints'],
+                'nights' => $transaction['nights'],
+                'adults' => $transaction['adults'],
+                'children' => $transaction['children'],
+                'noOfRooms' => $transaction['noOfRooms'],
+                'hotel' => $transaction['hotel'],
+                'room' => $transaction['room'],
+                'reviews' => $reviews,
+                'noOfReviews' => $noOfReviews,
+                'payment_gateways' => $payment_gateways
+            ]);
+
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
+        }
+
+        return view('hotels::checkout.customer-information');
+    }
+    public function paymentInformation()
+    {
+
+    }
+    public function bookingConfirmed()
+    {
+
     }
 }

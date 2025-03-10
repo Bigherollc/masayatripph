@@ -25,13 +25,15 @@
               <label for="voucherCode" class="form-label fw-bold">Voucher Code</label>
               <div class="d-flex justify-content-center">
                 <InputText type="text" class="form-control w-75 me-2" id="voucherCode" v-model="voucherCode" placeholder="Enter voucher code" />
-                <Button class="btn" @click="applyVoucherCode" :disabled="showScanner">APPLY CODE</Button>
+                <Button class="btn" @click="applyVoucherCode" :disabled="showScanner || applyVoucherIsLoading">
+                  <span>APPLY CODE</span>
+                </Button>
               </div>
             </div>
 
             <!-- Scan Voucher QR Button and Error Message -->
             <div class="mt-3 d-flex flex-column align-items-center">
-              <button class="btn btn-primary btn-lg" @click="toggleScanner" :disabled="showScanner">
+              <button class="btn btn-primary btn-lg" @click="toggleScanner" :disabled="showScanner || applyVoucherIsLoading || redeemVoucherIsLoading">
                 <span v-if="showScanner" class="d-flex align-items-center">
                   Scanning QR...
                   <span class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></span>
@@ -40,10 +42,9 @@
                   Scan Voucher QR
                 </span>
               </button>
-              <div class="notification-container mt-2 d-flex align-items-center justify-content-center">
+              <div class="notification-container mt-2 d-flex align-items-center justify-content-center text-center">
                 <div v-if="qrError" class="text-danger">{{ qrError }}</div>
                 <div v-if="qrSuccess" class="text-success">{{ qrSuccess }}</div>
-
               </div>
             </div>
 
@@ -79,7 +80,9 @@
               <small class="text-muted">Expiry Date: {{ formatDate(currentVoucher.expiry_date) }}</small>
             </div>
             <div class="text-center mt-3">
-              <button class="btn btn-success btn-lg" @click="redeemVoucher">REDEEM</button>
+              <button class="btn btn-success btn-lg" @click="redeemVoucher" :disabled="redeemVoucherIsLoading">
+                <span>REDEEM</span>
+              </button>
             </div>
           </div>
         </div>
@@ -90,6 +93,7 @@
 
 <script setup>
 import { ref } from "vue";
+import axios from "axios";
 import { QrcodeStream } from "vue3-qrcode-reader";
 import moment from "moment";
 
@@ -101,43 +105,39 @@ const voucherCode = ref("");
 const qrError = ref("");
 const qrSuccess = ref("");
 const showScanner = ref(false);
+const applyVoucherIsLoading = ref(false);
+const redeemVoucherIsLoading = ref(false);
 const currentVoucher = ref(null);
-const claimedVouchers = ref([]);
-const validVouchers = [
-  { code: "ABC123", value: "100", currency: "$", type: "fixed", expiry_date: "2025-06-31" },
-  { code: "XYZ789", value: "20", currency: null, type: "percentage", expiry_date: "2025-12-31" },
-  { code: "ROME12B", value: "15", currency: null, type: "percentage", expiry_date: "2025-12-31" },
-  { code: "STAR24A", value: "50", type: "$", expiry_date: "2025-12-31" },
-  { code: "VIKek24sDx", value: "3000", currency: "₱", type: "fixed", expiry_date: "2025-06-15" },
-  { code: "BIS72sfYx", value: "50", currency: null, type: "percentage", expiry_date: "2025-08-21" },
-];
-
 const address = props.data.restaurant.street_address && props.data.restaurant.city 
   ? `${props.data.restaurant.street_address}, ${props.data.restaurant.city}` 
   : '(not set)';
 
 const toggleScanner = () => {
   showScanner.value = !showScanner.value;
-  qrError.value = ""; // Clear the error message when toggling the scanner
-  qrSuccess.value = ""; // Clear the success message when toggling the scanner
-  currentVoucher.value = null; // Clear the voucher preview when toggling the scanner
-  voucherCode.value = ""; // Clear the voucher code input when toggling the scanner
+  qrError.value = "";
+  qrSuccess.value = "";
+  currentVoucher.value = null;
+  voucherCode.value = "";
   if (showScanner.value) {
     setTimeout(() => {
       if (showScanner.value) {
         qrError.value = "QR Scan took too long.";
         showScanner.value = false;
       }
-    }, 20000); // 30 seconds timeout (3 times the current duration)
+    }, 20000);
   }
 };
 
 const onDecode = (decodedString) => {
-  voucherCode.value = decodedString;
-  qrSuccess.value = "QR scan successful";
-  showScanner.value = false;
-  qrError.value = "";
-  applyVoucherCode(); // Automatically apply the voucher code
+  if (decodedString.trim()) {
+    voucherCode.value = decodedString.trim();
+    showScanner.value = false;
+    qrError.value = "";
+    applyVoucherCode();
+  } else {
+    qrError.value = "QR scan failed. Please try again.";
+    qrSuccess.value = "";
+  }
 };
 
 const onInit = (promise) => {
@@ -150,30 +150,68 @@ const onError = (error) => {
   qrError.value = error.message;
 };
 
-const applyVoucherCode = () => {
-  const voucher = validVouchers.find(v => v.code === voucherCode.value.trim());
-  if (!voucher) {
-    qrError.value = "Voucher is invalid.";
-    qrSuccess.value = "";
+const applyVoucherCode = async () => {
+  if (!voucherCode.value) {
+    qrError.value = "Please enter a valid voucher code.";
+    currentVoucher.value = null;
     return;
   }
-  if (claimedVouchers.value.some(v => v.code === voucherCode.value)) {
-    qrError.value = "Voucher has already been redeemed.";
+
+  applyVoucherIsLoading.value = true;
+  try {
+    const response = await axios.get(`/api/v1/dining/partner/voucher/${voucherCode.value}`);
+    const data = response.data;
+
+    if (data.status === 'error') {
+      qrError.value = data.message;
+      qrSuccess.value = "";
+      currentVoucher.value = null;
+      return;
+    }
+
+    const voucher = data.voucher;
+    currentVoucher.value = {
+      id: voucher.id,
+      code: voucher.unique_identifier,
+      type: voucher.voucher_restaurant.discount_type,
+      value: voucher.voucher_restaurant.discount_value,
+      currency: "₱",
+      expiry_date: voucher.voucher_restaurant.validity_to
+    };
+    qrSuccess.value = `Code ${voucher.unique_identifier} applied successfully.`;
+    qrError.value = "";
+  } catch (error) {
+    qrError.value = error.response.data.message || "An error occurred while applying the voucher code.";
     qrSuccess.value = "";
-    return;
+    currentVoucher.value = null;
+  } finally {
+    applyVoucherIsLoading.value = false;
   }
-  currentVoucher.value = voucher;
-  qrSuccess.value = `Code ${voucher.code} applied successfully.`;
-  qrError.value = "";
 };
 
-const redeemVoucher = () => {
-  if (currentVoucher.value) {
-    claimedVouchers.value.push({ ...currentVoucher.value, date: new Date().toLocaleString() });
+const redeemVoucher = async () => {
+  if (!currentVoucher.value) return;
+
+  redeemVoucherIsLoading.value = true;
+  try {
+    const response = await axios.post(`/api/v1/dining/partner/voucher/${currentVoucher.value.id}`);
+    const data = response.data;
+
+    if (data.status === 'error') {
+      qrError.value = data.message;
+      qrSuccess.value = "";
+      return;
+    }
+
     qrSuccess.value = "Voucher successfully redeemed.";
     qrError.value = "";
-    voucherCode.value = "";
     currentVoucher.value = null;
+    voucherCode.value = "";
+  } catch (error) {
+    qrError.value = error.response.data.message || "An error occurred while redeeming the voucher.";
+    qrSuccess.value = "";
+  } finally {
+    redeemVoucherIsLoading.value = false;
   }
 };
 

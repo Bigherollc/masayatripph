@@ -201,6 +201,7 @@
 
 
     </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
@@ -211,10 +212,13 @@
                     <div class="col-md-7"></div>
                     <div class="col-md-5">
                         <checkout
-                            :amount="{{ 2000 }}"
+                            :amount="{{ 1000 }}"
+                            :masaya-amount="{{ 1750 }}"
                             :currency="{{ json_encode('PHP') }}"
-                            :order-id="{{ json_encode(now()) }}"
+                            :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                             :merchant-order-id="{{ json_encode(now()) }}"
+                            :transaction-id="{{ json_encode('3') }}"
+                            :coupons="{{ json_encode(\Modules\Coupon\Models\Coupon::all()) }}"
                         />
                     </div>
                 </div>

@@ -1,0 +1,11 @@
+{
+    "name": "CheckoutController",
+    "alias": "checkoutcontroller",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\CheckoutController\\Providers\\CheckoutControllerServiceProvider"
+    ],
+    "files": []
+}
