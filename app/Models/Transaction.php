@@ -27,6 +27,7 @@ class Transaction extends Model
         'reasonForCancellation',
         'hasReview',
         'additional_request',
+        'intentId',
     ];
 
     protected $casts = [

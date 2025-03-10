@@ -56,11 +56,11 @@ const makePaymentIntent = async () => {
             merchantOrderId: props.merchantOrderId,
             returnUrl: '/airwallex/checkout/'
                 + props.transactionId
-                + '/' + props.currency
-                + '/' + JSON.stringify(parseFloat(props.amount.toString()) - parseFloat(discount.value))
+
         });
 
         intentData.value = response.data;
+        attachIntentIdToTransaction(props.transactionId,intentData.value.id)
 
 
         await loadDropInElement({
@@ -79,15 +79,18 @@ const updatePaymentIntent = async (val) => {
             id: intentData.value.id,
             amount: parseFloat(props.amount.toString()) - parseFloat(discount.value),
             orderId: props.orderId,
+            metadata: {
+              coupon: coupon.value.id
+            },
             merchantOrderId: props.merchantOrderId,
-            returnUrl: '/airwallex/checkout/'
-                + props.transactionId
-                + '/' + props.currency
-                + '/' + JSON.stringify(parseFloat(props.amount.toString()) - parseFloat(discount.value))
+            returnUrl: '/airwallex/checkout/' + props.transactionId
+
          });
 
 
         intentData.value = updateResponse.data;
+
+        attachIntentIdToTransaction(props.transactionId,intentData.value.id)
 
         await loadDropInElement({
             intent_id: intentData.value.id,
@@ -108,10 +111,9 @@ const getUserCoupons = async () => {
         console.error('Error creating payment intent:', error.response?.data || error.message);
     }
 };
-const masayaCheckout = async () => {
+const attachIntentIdToTransaction = async (trans_id,intent_id) => {
     try {
-        const getIntent = await axios.get('/api/v1/checkout/');
-
+        await axios.get('/api/v1/intent/transaction/'+trans_id+'/'+intent_id);
 
     } catch (error) {
         console.error('Error creating payment intent:', error.response?.data || error.message);

@@ -34,7 +34,7 @@ class CheckoutController extends Controller
         return $airwallexService->updatePaymentIntent(
             $id,
             $request['amount'],
-            $request['orderId'],
+            $request['metadata'],
         );
     }
      public function getIntent($id,AirwallexService $airwallexService)
@@ -45,27 +45,36 @@ class CheckoutController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function paymentSuccess($id,$currency,$amount,$couponId = null)
+    public function paymentSuccess($id,AirwallexService $airwallexService)
     {
-        $transaction = Transaction::find($id);
-        $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
-        $transaction->transactionStatusId = $status->id;
-        $transaction->paymentMethod = 'airwallex';
-        $transaction->currency = $currency;
-        $transaction->amountPaid = (double)json_decode($amount);
-        $transaction->save();
+        try {
+            $transaction = Transaction::find($id);
 
-        if($couponId){
-            $coupon = UserCoupon::where('couponId', $couponId)
-                ->where('user_id', Auth::id())
-                ->first();
+            $intent = $airwallexService->retrievePaymentIntent($transaction->intentId);
 
-            $coupon->update([
-                'isRedeemed' => true
-            ]);
+            $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+            $transaction->transactionStatusId = $status->id;
+            $transaction->paymentMethod = $intent['latest_payment_attempt']['payment_method']['type'];
+            $transaction->currency = $intent['currency'];
+            $transaction->amountPaid = $intent['amount'];
+            $transaction->save();
+
+
+            if(isset($intent['metadata'])){
+                $coupon = UserCoupon::where('coupon_id', $intent['metadata']['coupon'])
+                    ->where('user_id', Auth::id())
+                    ->first();
+
+                $coupon->update([
+                    'isRedeemed' => true
+                ]);
+            }
+
+            return $this->success();
+        }catch (\Exception $exception){
+            throw $exception;
         }
 
-        return $this->success();
 
     }
     public function payWithMasayaPoint($id)
@@ -117,5 +126,13 @@ class CheckoutController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function attachIntentId($tran_id,$intent_id)
+    {
+        $transaction = Transaction::find($tran_id);
+        $transaction->update([
+           'intentId' => $intent_id
+        ]);
     }
 }

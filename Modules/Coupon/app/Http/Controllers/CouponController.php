@@ -82,4 +82,5 @@ class CouponController extends Controller
     {
         return view('coupon::index');
     }
+
 }
