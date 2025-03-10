@@ -54,8 +54,10 @@ const makePaymentIntent = async () => {
             currency: props.currency,
             orderId: props.orderId,
             merchantOrderId: props.merchantOrderId,
-            returnUrl: '/airwallex/checkout/'+ props.transactionId
-
+            returnUrl: '/airwallex/checkout/'
+                + props.transactionId
+                + '/' + props.currency
+                + '/' + JSON.stringify(parseFloat(props.amount.toString()) - parseFloat(discount.value))
         });
 
         intentData.value = response.data;
@@ -77,6 +79,11 @@ const updatePaymentIntent = async (val) => {
             id: intentData.value.id,
             amount: parseFloat(props.amount.toString()) - parseFloat(discount.value),
             orderId: props.orderId,
+            merchantOrderId: props.merchantOrderId,
+            returnUrl: '/airwallex/checkout/'
+                + props.transactionId
+                + '/' + props.currency
+                + '/' + JSON.stringify(parseFloat(props.amount.toString()) - parseFloat(discount.value))
          });
 
 
@@ -163,8 +170,6 @@ watch(coupon, async (val) => {
 onMounted(async () => {
     await makePaymentIntent()
     await getUserCoupons();
-
-
 });
 const accounting = (amount) => {
     return new Intl.NumberFormat('en-US', {
