@@ -588,21 +588,34 @@ class HotelsController extends Controller
         $transaction_id = $request['transaction_id'];
 
         GuestInformation::where('transactionId',$transaction_id)->delete();
-        foreach ($request['room_guests'] as $key => $rooms) {
-            foreach ($rooms as  $guest) {
+        foreach ($request['room_guests'] as $rooms) {
+            if (!is_array($rooms) && !is_object($rooms)) {
+                continue;
+            }
+
+            // Convert object to an array if needed
+            $rooms = is_object($rooms) ? [$rooms] : $rooms;
+
+            foreach ($rooms as $guest) {
+                // Ensure $guest is an array or object before accessing keys
+                if (!is_array($guest) && !is_object($guest)) {
+                    continue;
+                }
+
                 GuestInformation::create([
                     'transactionId' => $transaction_id,
-                    'fullName' => $guest['full_name'],
-                    'email' => $guest['email'],
-                    'type' =>  $guest['type']
+                    'fullName' => $guest->full_name ?? $guest['full_name'] ?? null,
+                    'email' => $guest->email ?? $guest['email'] ?? null,
+                    'type' => 'adult'
                 ]);
             }
         }
 
+
         $transaction  = Transaction::find($transaction_id);
         $transaction->update([
-            'additional_request' => $request['special_request_option'],
-            'specialRequest' => $request['special_request'],
+            'additional_request' => $request['special_request_option'] ?? null,
+            'specialRequest' => $request['special_request'] ?? null,
         ]);
     }
 }

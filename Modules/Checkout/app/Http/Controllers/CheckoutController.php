@@ -29,6 +29,24 @@ class CheckoutController extends Controller
             $request['returnUrl'],
         );
     }
+
+    public function payWithMasaya($id, Request $request)
+    {
+        try {
+            $transaction = Transaction::find($id);
+
+            $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+            $transaction->transactionStatusId = $status->id;
+            $transaction->transactionNumber = $this->generateTransactionNo();
+            $transaction->paymentMethod = 'Masaya Points';
+            $transaction->amountPaid = $request['amount'];
+            $transaction->save();
+
+            return $this->success();
+        }catch (\Exception $exception){
+            throw $exception;
+        }
+    }
     public function updateIntent(Request $request,$id,AirwallexService $airwallexService)
     {
         return $airwallexService->updatePaymentIntent(
