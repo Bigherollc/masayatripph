@@ -70,7 +70,7 @@
                       </Card>
                   </div>
                   <div class="flex justify-content-end flex-wrap mt-3">
-                      <Button label="Next" icon="pi pi-arrow-right" iconPos="right" @click="nextStep(2)" />
+                      <Button label="Next" icon="pi pi-arrow-right" iconPos="right" @click="saveCustomerInformation" />
                   </div>
 
               </StepPanel>
@@ -103,6 +103,10 @@ const props = defineProps({
         required: true,
     },
     translations: {
+        type: String,
+        required: true,
+    },
+    transactionId: {
         type: String,
         required: true,
     },
@@ -161,6 +165,14 @@ const fetchTransactionDetails = async () => {
     }
 };
 
+const saveCustomerInformation = async () => {
+    nextStep(2)
+    await axios.post('/api/hotels/customer-information', {
+        transaction_id: props.transactionId,
+        room_guests: guestInfo.value,
+    });
+
+}
 const fetchPaymentGateways = async () => {
     try {
         const response = await axios.get('/api/payment-gateways');
