@@ -1,25 +1,78 @@
-@extends('tours::layouts.master')
+@extends('hotels::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
-@section('title', 'Masaya Trip - Tours')
+@section('title', 'Masaya Trip - Tour Checkout')
+{{--@vite(['resources/css/app.css', 'resources/js/app.js'])--}}
 @section('customPageCSS')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-{{ module_vite('build-tours', 'resources/assets/sass/app.scss') }}
+    <style>
+        .breadcrumb .breadcrumb-item+.breadcrumb-item:before {
+            content: '|';
+            color: #6c757d;
+        }
+        .cover-image-main {
+            height: 10rem;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+        }
+
+        .cover-image {
+            height: 100%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+        }
+    </style>
+    {{ module_vite('build-tours', 'resources/assets/sass/app.scss') }}
+    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
+
 @endsection
 @section('content')
-<section class="trending pt-4 pb-0 bg-lgrey" id="app-tours">
     @php
         $translations = [
             'checkout' => $masaya->translateVue('Checkout'),
             'non_cancelation' => $masaya->translateVue('Non-cancelation'),
             'non_cancelation_policy'  =>  $masaya->translateVue('Vouchers are non-cancellable and non-refundable. Please ensure that all details are correct before completing your purchase.'),
         ];
+        $trans =  json_decode($transaction)
     @endphp
-    <tour-checkout :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') ?? 'PHP' }}'" />
-</section>
+    <section class="trending pt-4 pb-0 bg-grey">
+        <div class="container" id="app-tours">
+            <div class="row">
 
-@include('masayapoints::partials.insufficient')
+                <div class="col-lg-7 mb-4" >
+                    <tour-checkout :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') ?? 'PHP' }}'" >
+                        <template #payment-option>
+                            <div id="checkout-app">
+                                <payment-checkout
+                                    :amount="{{ json_encode($trans->total_price) }}"
+                                    :masaya-amount="{{json_encode($trans->total_price * $trans->total_voucher) }}"
+                                    :currency="{{ session('currency') ?? 'PHP' }}"
+                                    :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
+                                    :merchant-order-id="{{ json_encode(now()) }}"
+                                    :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
+                                />
+                            </div>
+                        </template>
+                    </tour-checkout>
+                </div>
+
+                <div class="col-lg-5 mb-4 ps-ld-4">
+
+                    <tour-checkout-detail :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') ?? 'PHP' }}'" />
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @include('masayapoints::partials.insufficient')
 
 @endsection
+
+
 @section('customPageJS')
-{{ module_vite('build-tours', 'resources/assets/js/app.js') }}
+    {{ module_vite('build-tours', 'resources/assets/js/app.js') }}
+    @vite(['resources/assets/js/app.js'], 'build-checkout')
+
 @endsection
+

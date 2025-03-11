@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Modules\Checkout\Services\AirwallexService;
+use Modules\Coupon\Models\UserCoupon;
 
 class CheckoutController extends Controller
 {
@@ -32,7 +34,7 @@ class CheckoutController extends Controller
         return $airwallexService->updatePaymentIntent(
             $id,
             $request['amount'],
-            $request['orderId'],
+            $request['metadata'],
         );
     }
      public function getIntent($id,AirwallexService $airwallexService)
@@ -43,12 +45,55 @@ class CheckoutController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function paymentSuccess($id)
+    public function paymentSuccess($id,AirwallexService $airwallexService)
     {
-        $transaction = Transaction::find($id);
-        $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
-        $transaction->transactionStatusId = $status->id;
-        $transaction->save();
+        try {
+            $transaction = Transaction::find($id);
+
+            $intent = $airwallexService->retrievePaymentIntent($transaction->intentId);
+
+            $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+            $transaction->transactionStatusId = $status->id;
+            $transaction->transactionNumber = $this->generateTransactionNo();
+            $transaction->paymentMethod = $intent['latest_payment_attempt']['payment_method']['type'];
+            $transaction->currency = $intent['currency'];
+            $transaction->amountPaid = $intent['amount'];
+            $transaction->save();
+
+
+            if(isset($intent['metadata'])){
+                $coupon = UserCoupon::where('coupon_id', $intent['metadata']['coupon'])
+                    ->where('user_id', Auth::id())
+                    ->first();
+
+                $coupon->update([
+                    'isRedeemed' => true
+                ]);
+            }
+
+            return $this->success();
+        }catch (\Exception $exception){
+            throw $exception;
+        }
+
+
+    }
+    public function generateTransactionNo()
+    {
+        try {
+            $paid = TransactionStatus::paid();
+            $currentYear = date('Y');
+            $count = Transaction::where('transactionNumber', '!=', null)->count();
+            $transactionNo = 'MASAYA-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+
+            // return $transactionNo;
+            return $transactionNo;
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+    public function payWithMasayaPoint($id)
+    {
 
         return $this->success();
 
@@ -96,5 +141,13 @@ class CheckoutController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function attachIntentId($tran_id,$intent_id)
+    {
+        $transaction = Transaction::find($tran_id);
+        $transaction->update([
+           'intentId' => $intent_id
+        ]);
     }
 }
