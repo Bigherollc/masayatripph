@@ -1,185 +1,238 @@
 <template>
-  <div class="checkout-container my-4">
-    <Toast />
-    <Stepper v-model:value="activeStep">
+  <Toast />
+  <div>
+    <Stepper v-model:value="activeStep" class="my-4">
       <StepList>
         <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="1">
-          <div class="step-item" v-bind="a11yAttrs.root">
-            <button @click="activateCallback" v-bind="a11yAttrs.header">
-              <span :class="getStepClass(value, activeStep)">
-                <i class="pi pi-user" />
-              </span>
-              <p>Customer Information</p>
-            </button>
-          </div>
-        </Step>
-        <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="2">
-          <div class="step-item" v-bind="a11yAttrs.root">
-            <button @click="activateCallback" v-bind="a11yAttrs.header">
-              <span :class="getStepClass(value, activeStep)">
-                <i class="pi pi-money-bill" />
-              </span>
-              <p>Payment</p>
-            </button>
-          </div>
-        </Step>
-        <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="3">
-          <div class="step-item" v-bind="a11yAttrs.root">
-            <button @click="activateCallback" v-bind="a11yAttrs.header">
-              <span :class="getStepClass(value, activeStep)">
-                <i class="pi pi-check-circle" />
-              </span>
-              <p>Confirmation</p>
-            </button>
+          <div class="flex flex-row flex-auto gap-2 pl-2" v-bind="a11yAttrs.root">
+              <Divider />
+              <button class="bg-transparent border-0 inline-flex flex-col gap-2" @click="activateCallback" v-bind="a11yAttrs.header">
+                <span
+                  :class="[
+                      'rounded-circle border-2 p-2 w-12 h-12 inline-flex items-center justify-center',
+                      { 'bg-primary text-primary-contrast border-primary': value <= activeStep, 'border-surface-200 dark:border-surface-700': value > activeStep }
+                  ]"
+                >
+                  <i class="pi pi-money-bill" />
+                </span>
+              </button>
+              <Divider />
           </div>
         </Step>
       </StepList>
-
       <StepPanels>
-        <!-- Step 1: Customer Information -->
-        <StepPanel :value="1">
-          <div class="step-content">
-            <h2>Who's the lead guest?</h2>
-            <div class="form-group">
-              <label for="firstName">First Name *</label>
-              <InputText id="firstName" v-model="customer.firstName" class="w-100" />
-            </div>
-            <div class="form-group">
-              <label for="lastName">Last Name *</label>
-              <InputText id="lastName" v-model="customer.lastName" class="w-100" />
-            </div>
-            <div class="form-group">
-              <label for="email">Email *</label>
-              <InputText id="email" v-model="customer.email" class="w-100" />
-            </div>
-            <div class="form-group">
-              <label for="phone">Phone Number (optional)</label>
-              <InputText id="phone" v-model="customer.phone" class="w-100" />
-            </div>
-            <div class="form-group">
-              <label>Country/Region of Residence *</label>
-              <Dropdown v-model="customer.country" :options="countries" class="w-100" />
-            </div>
-
-            <Button label="Next" icon="pi pi-arrow-right" class="mt-3" @click="nextStep(2)" />
-          </div>
-        </StepPanel>
-
-        <!-- Step 2: Payment Options -->
-        <StepPanel :value="2">
-          <div class="step-content">
-            <h2>Choose Your Payment Option</h2>
-
-            <div class="payment-options">
-              <div v-for="option in paymentOptions" :key="option.value" class="payment-card" :class="{ active: paymentMethod === option.value }" @click="selectPaymentMethod(option.value)">
-                <div class="card-content">
-                  <RadioButton v-model="paymentMethod" :inputId="option.value" :value="option.value" />
-                  <label :for="option.value">{{ option.label }}</label>
-                </div>
-              </div>
-            </div>
-
-            <Button label="Back" severity="secondary" icon="pi pi-arrow-left" class="mt-3" @click="activeStep = 1" />
-            <Button label="Next" icon="pi pi-arrow-right" class="mt-3" @click="nextStep(3)" />
-          </div>
-        </StepPanel>
-
-        <!-- Step 3: Confirmation -->
-        <StepPanel :value="3">
-          <div class="step-content">
-            <h2>Review & Confirm</h2>
-
-            <div class="voucher-summary">
-              <h3>Selected Voucher</h3>
-              <p><strong>{{ selectedVoucher.name }}</strong></p>
-              <p>Discount: {{ selectedVoucher.discount }}</p>
-              <p>Final Price: <strong>{{ formatPrice(selectedVoucher.price) }}</strong></p>
-            </div>
-
-            <div class="terms">
-              <Checkbox v-model="agree" binary />
-              <label> I agree to the <a href="/terms-and-conditions" target="_blank">Terms and Conditions</a></label>
-            </div>
-
-            <Button label="Back" severity="secondary" icon="pi pi-arrow-left" class="mt-3" @click="activeStep = 2" />
-            <Button label="Confirm Booking" icon="pi pi-check" class="mt-3" :disabled="!agree" @click="confirmBooking" />
+        <StepPanel v-slot="{ activateCallback }" :value="1" class="bg-transparent">
+          <div class="mt-4">
+            <slot name="payment-option"></slot>
           </div>
         </StepPanel>
       </StepPanels>
     </Stepper>
   </div>
 </template>
-
 <script setup>
-import { ref } from "vue";
-import { useToast } from "primevue/usetoast";
-import Stepper from "primevue/stepper";
-import StepList from "primevue/steplist";
-import StepPanels from "primevue/steppanels";
-import Step from "primevue/step";
-import StepPanel from "primevue/steppanel";
-import InputText from "primevue/inputtext";
-import Dropdown from "primevue/dropdown";
-import RadioButton from "primevue/radiobutton";
-import Checkbox from "primevue/checkbox";
-import Button from "primevue/button";
+  import { ref, reactive, onMounted, defineProps } from 'vue';
+  import { useToast } from 'primevue/usetoast';
+  import { loadStripe } from '@stripe/stripe-js';
+  import axios from 'axios';
 
-const toast = useToast();
-const activeStep = ref(1);
-const agree = ref(false);
+  const toast = useToast();
+  const props = defineProps({
+    transaction: {
+        type: Boolean,
+        required: true,
+    },
+    authenticated: {
+        type: Boolean,
+        required: true,
+    },
+    translations: {
+        type: String,
+        required: true,
+    },
+    currency: {
+        type: Object,
+        required: true,
+    }
+  });
 
-const customer = ref({
-  firstName: "",
-  lastName: "",
-  email: "",
-  phone: "",
-  country: "United States",
-});
+  // const transaction = ref(null);
+  const masaya_points = ref({
+    total_points: 0,
+    available_points: 0,
+    used_points: 0,
+  });
+  const activeStep = ref(1);
+  const payment_mode_options = ref([]);
+  const payment_mode = ref(null);
+  const special_request = ref(null);
+  const agree = ref(false);
+  const guestInfo = ref([]);
+  const validationErrors = reactive({});
+  const processing = ref(false);
+  let stripePromise = null;
 
-const countries = ref(["United States", "Philippines", "Canada", "United Kingdom"]);
 
-const paymentMethod = ref(null);
-const paymentOptions = ref([
-  { label: "Pay on 10 March 2025", value: "pay_later" },
-  { label: "Pay Now", value: "pay_now" },
-]);
+  onMounted(() => {
+    fetchMasayaPoints();
+    // fetchTransactionDetails();
+    fetchPaymentGateways();
+  });
 
-const selectedVoucher = ref({
-  name: "50% OFF - The Mini Suites at Eton Tower Makati",
-  discount: "₱500 OFF",
-  price: 2500,
-});
+  const fetchMasayaPoints = async () => {
+    try {
+        const response = await axios.get('/api/masaya-points');
+        masaya_points.value = response.data;
+    } catch (error) {
+        console.error('Error fetching transaction details:', error);
+    }
+  };
 
-const nextStep = (step) => {
-  if (step === 2 && !customer.value.firstName) {
-    toast.add({ severity: "error", summary: "Error", detail: "Please enter your first name", life: 3000 });
-    return;
+  const fetchPaymentGateways = async () => {
+    try {
+      const response = await axios.get('/api/payment-gateways');
+      response.data.payment_gateways.forEach(payment_gateway => {
+        if(payment_gateway.gateway == 'stripe' && payment_gateway.active){
+          stripePromise = loadStripe(payment_gateway.key);
+        }
+
+        payment_mode_options.value.push({
+          label: payment_gateway.label,
+          icon: payment_gateway.logo,
+          value: payment_gateway.gateway,
+          active: payment_gateway.active
+        });
+      });
+
+      payment_mode_options.value.push({
+        label: 'Masaya Points',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z"></path>
+                </svg>`,
+        value: 'masaya_points',
+        active: true
+      });
+    } catch (error) {
+        console.error('Error fetching transaction details:', error);
+    }
+  };
+
+  // const processBooking = async () => {
+  //   try {
+
+  //       if(agree.value == false){
+  //           toast.add({ severity: 'error', summary: 'Error', detail: 'Please agree to the Terms and Conditions!', life: 3000 });
+  //           return;
+  //       }
+
+  //       processing.value = true;
+
+  //       const response = await axios.post('/api/tours/process-booking', {
+  //           transaction_id: props.id,
+  //           guest_info:  guestInfo.value,
+  //           payment_mode : payment_mode.value,
+  //           special_request: special_request.value
+  //       });
+
+  //       if(payment_mode.value == 'masaya_points'){
+
+  //           toast.add({ severity: 'success', summary: 'Success', detail: 'Book Successfully!', life: 3000 });
+  //           window.location.href = '/membership/my-account#bookings';
+
+  //       } else if(payment_mode.value == 'stripe'){
+
+  //           const sessionId = response.data.session_id;
+
+  //           // Redirect to Stripe Checkout
+  //           const stripe = await stripePromise;
+  //           const result = await stripe.redirectToCheckout({ sessionId });
+
+  //           if (result.error) {
+  //               console.error(result.error.message);
+  //           }
+  //       }
+
+  //   } catch (error) {
+  //       console.error('Error during checkout:', error.message);
+  //   } finally {
+  //       processing.value = false;
+  //   }
+  // };
+
+  const nextStep = (step) => {
+    if(step ==2){
+        let isValid = true;
+        guestInfo.value.forEach((guest, guestIndex) => {
+            validateField(guestIndex, "full_name");
+            validateField(guestIndex, "email");
+            if (isObject(validationErrors[guestIndex]) && Object.keys(validationErrors[guestIndex]).length !== 0) {
+                isValid = false;
+            }
+        });
+
+        if (isValid) {
+            console.log("Form submitted successfully!", guestInfo.value);
+        } else {
+            console.log("Validation errors detected!", validationErrors);
+            return;
+        }
+    }
+
+    if(step == 3 && payment_mode.value == null){
+        toast.add({ severity: 'error', summary: 'Error', detail: 'Please select payment method!', life: 3000 });
+        return;
+    }
+
+    activeStep.value = step;
+  };
+
+  const selectPaymentMode = (value) => {
+    payment_mode.value = value;
+  };
+
+
+  const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+  function validateField(guestIndex, field) {
+    const guest = guestInfo.value[guestIndex];
+    if (field === "full_name") {
+        if (!guest.full_name || guest.full_name.trim() === "") {
+            setValidationError(guestIndex, field, "Full Name is required.");
+        } else {
+            clearValidationError(guestIndex, field);
+        }
+    } else if (field === "email") {
+        if (!guest.email || !isValidEmail(guest.email)) {
+            setValidationError(guestIndex, field, "A valid email is required.");
+        } else {
+            clearValidationError(guestIndex, field);
+        }
+    }
   }
-  activeStep.value = step;
-};
 
-const selectPaymentMethod = (method) => {
-  paymentMethod.value = method;
-};
+  function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  }
 
-const confirmBooking = () => {
-  toast.add({ severity: "success", summary: "Booking Confirmed!", detail: "Your voucher has been booked.", life: 3000 });
-};
+  function setValidationError(guestIndex, field, message) {
+    if (!validationErrors[guestIndex]) validationErrors[guestIndex] = {};
+    validationErrors[guestIndex][field] = message;
+  }
 
-const formatPrice = (value) => {
-  return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(value);
-};
+  function clearValidationError(guestIndex, field) {
+    if (
+        validationErrors &&
+        validationErrors[guestIndex] &&
+        validationErrors[guestIndex][field]
+    ) {
+        delete validationErrors[guestIndex][field];
+    }
+  }
 
-const getStepClass = (value, activeStep) => {
-  return [
-    "rounded-circle border-2 p-2 w-12 h-12 inline-flex items-center justify-center",
-    { "bg-primary text-primary-contrast border-primary": value <= activeStep, "border-surface-200 dark:border-surface-700": value > activeStep },
-  ];
-};
+  function getValidationError(guestIndex, field) {
+    return (
+        validationErrors[guestIndex]?.[field] || null
+    );
+  }
 </script>
-
-<style scoped>
-/* Add your styles */
-.payment-card { cursor: pointer; padding: 10px; border: 1px solid #ddd; }
-.payment-card.active { border-color: #007bff; }
-</style>

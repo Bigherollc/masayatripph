@@ -2,10 +2,11 @@
 
 namespace Modules\Dining\Database\Seeders;
 
-use App\Models\User;
+// use App\Models\User;
 use Illuminate\Database\Seeder;
 use Modules\Dining\Models\Restaurant;
 // use Modules\Dining\Models\Menu;
+use Modules\Dining\Models\RestaurantImage;
 use Modules\Dining\Models\RestaurantSchedule;
 use Modules\Dining\Models\VoucherRestaurant;
 
@@ -25,7 +26,12 @@ class RestaurantSeeder extends Seeder
                 //     'restaurant_id' => $restaurant->id
                 // ]);
 
-                // // Generate Restaurant Schedules (7 for each day)
+                // Generate Restaurant Schedules (7 for each day)
+                RestaurantImage::factory()->count(5)->create([
+                    'restaurant_id' => $restaurant->id
+                ]);
+                
+                // Generate Restaurant Schedules (7 for each day)
                 RestaurantSchedule::factory()->count(7)->create([
                     'restaurant_id' => $restaurant->id
                 ]);

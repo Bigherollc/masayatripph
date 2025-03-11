@@ -136,6 +136,8 @@ class VoucherRestaurantController extends Controller
                 'userId' => auth()->user()->id,
                 'transactionStatusId' => $addToCart,
                 'addedToCart' => date('Y-m-d'),
+                'totalPrice' => $voucher->selling_price,
+                'unitPrice' => $voucher->selling_price,
             ]);
             
             UserVoucher::create([

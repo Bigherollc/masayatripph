@@ -27,7 +27,7 @@ class DiningController extends Controller
         return view('dining::client.index');
     }
 
-    public function checkout($transactionId, Request $request)
+    public function checkout($transactionId)
     {
         try
         {
@@ -36,30 +36,25 @@ class DiningController extends Controller
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
             
-            $id = Crypt::decryptString($transactionId);
-            $transaction = Transaction::with(['userVouchers.voucherRestaurant.restaurant', 'user.masayaPoints'])->find($id);
+            $transaction = Transaction::with(['userVouchers.voucherRestaurant.restaurant.images', 'user.masayaPoints'])->find(Crypt::decryptString($transactionId));
             $user_voucher = $transaction->userVouchers->first();
             $voucher_restaurant = $user_voucher->voucherRestaurant->first();
             $restaurant = $user_voucher->voucherRestaurant->restaurant->first();
             $masaya_points = $transaction->user->masayaPoints->first();
             $profile = $transaction->user->profile->first();
 
-            if ($transaction->transactionStatusId == TransactionStatus::paid())
-            {
-                return redirect()->to('/dining/checkout/details/'.Crypt::encryptString($transactionId));
-            }
-
             $payment_gateways = PaymentGateway::select('gateway','active')->get();
 
-            return view('dining::client.checkout', [
-                'transaction' => $transaction,
-                'user_voucher' => $user_voucher,
-                'voucher_restaurant' => $voucher_restaurant,
-                'restaurant' => $restaurant,
-                'payment_gateways' => $payment_gateways,
-                'profile' => $profile,
-                'masaya_points' => $masaya_points,
-            ]);
+            return view('dining::client.checkout', compact(
+                'transactionId',
+                'transaction',
+                'user_voucher',
+                'voucher_restaurant',
+                'restaurant',
+                'masaya_points',
+                'profile',
+                'payment_gateways',
+            ));
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
