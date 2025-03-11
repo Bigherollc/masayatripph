@@ -24,9 +24,9 @@
                                     @csrf
 
                                     <div class="form-group">
-                                        <label for="mail_chimp_api_key">Brevo API Key</label>
-                                        <input type="text" wire:model.defer="mail_chimp_api_key" class="form-control">
-                                        @error('mail_chimp_api_key')
+                                        <label for="brevo_api_key">Brevo API Key</label>
+                                        <input type="text" wire:model.defer="brevo_api_key" class="form-control">
+                                        @error('brevo_api_key')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>

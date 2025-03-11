@@ -31,7 +31,7 @@ class BrevoSetting extends Component
 
         $brevoSetting = GeneralSetting::firstOrNew(['category' => 'brevo_setting']);
 
-        if (isset($payload['brevo_api_key']) && !str_contains($this->brevo_api_key, "***")) {
+        if (!str_contains($this->brevo_api_key, "***")) {
             $payload['brevo_api_key'] = Crypt::encryptString($this->brevo_api_key);
         }
 
