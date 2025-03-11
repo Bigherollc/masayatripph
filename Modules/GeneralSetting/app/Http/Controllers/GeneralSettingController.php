@@ -83,6 +83,13 @@ class GeneralSettingController extends Controller
         ]);
     }
 
+    public function brevoSetting()
+    {
+        return view('generalsetting::brevo', [
+            'pageType'=> 'withHeader',
+        ]);
+    }
+
     public function subscribeOrUpdateNewsletter(Request $request)
     {
         try {
