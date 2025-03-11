@@ -1,8 +1,15 @@
 <script setup>
 import {ref, onMounted, watch, nextTick} from 'vue';
+import { useConfirm } from "primevue/useconfirm";
+import { useToast } from "primevue/usetoast";
+
+
 import axios from 'axios';
 import {init, createElement} from '@airwallex/components-sdk';
 
+const confirm = useConfirm();
+const toast = useToast();
+const loading = ref(false);
 
 // Props
 const props = defineProps({
@@ -121,6 +128,55 @@ const attachIntentIdToTransaction = async (trans_id,intent_id) => {
 };
 
 
+const payWithMasaya =  () =>{
+   loading.value = true;
+    confirm.require({
+        message: 'Are you sure you want to pay this using masaya points?',
+        header: 'Confirmation',
+        icon: 'pi pi-exclamation-triangle',
+        rejectProps: {
+            label: 'No',
+            severity: 'secondary',
+            outlined: true
+        },
+        acceptProps: {
+            label: 'Yes'
+        },
+        accept: () => {
+            axios.post(`/api/v1/pay/${props.transactionId}/masaya-point`, {
+                amount: props.masayaAmount
+            }).then(res => {
+                toast.add({
+                    severity: 'success',
+                    summary: 'Confirmed',
+                    detail: 'You have been confirmed',
+                    life: 3000
+                });
+                setTimeout(function (){
+                    window.location.href = '/tours';
+                },3000)
+
+            }).catch(err => {
+                toast.add({
+                    severity: 'error',
+                    summary: 'Oops',
+                    detail: 'Something went wrong. Please check if you have enough points.',
+                    life: 3000
+                });
+            }).finally(()=>{
+                loading.value = false
+            });
+
+
+        },
+        reject: () => {
+            loading.value = false
+        }
+
+    });
+
+}
+
 const loadDropInElement = async (data) => {
     try {
         await init({
@@ -184,6 +240,8 @@ const accounting = (amount) => {
 </script>
 
 <template>
+    <Toast />
+    <ConfirmDialog></ConfirmDialog>
     <div>
         <Card>
 
@@ -272,7 +330,7 @@ const accounting = (amount) => {
         <div v-show="paymentOption === 'masaya_point'">
             <Card class="mt-4">
                 <template #content>
-                    <Button class="w-full" :label="`Pay ${masayaAmount} Masaya Points`"/>
+                    <Button :disabled="loading" class="w-full" :label="`Pay ${masayaAmount} Masaya Points`" @click="payWithMasaya"/>
                 </template>
             </Card>
         </div>
