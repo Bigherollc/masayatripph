@@ -53,7 +53,7 @@
                                         :currency="{{ session('currency') ?? 'PHP' }}"
                                         :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                                         :merchant-order-id="{{ json_encode(now()) }}"
-                                        :transaction-id="{{ json_encode($transactionId) }}"
+                                        :transaction-id="{{ json_encode($trans->id) }}"
                                     />
                                 </div>
                             </template>

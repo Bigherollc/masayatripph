@@ -46,7 +46,6 @@ class DiningController extends Controller
             $payment_gateways = PaymentGateway::select('gateway','active')->get();
 
             return view('dining::client.checkout', compact(
-                'transactionId',
                 'transaction',
                 'user_voucher',
                 'voucher_restaurant',

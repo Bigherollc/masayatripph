@@ -129,7 +129,14 @@ class VoucherRestaurantController extends Controller
     {
         try {
             DB::beginTransaction();
+
             $voucher = VoucherRestaurant::find($request->voucherId);
+            if(!$voucher){
+                return response()->json([
+                    'status' => 'error', 
+                    'message' => 'Voucher not found!'
+                ],404);
+            }
 
             $addToCart = TransactionStatus::cart();
             $transaction = Transaction::create([
@@ -138,6 +145,12 @@ class VoucherRestaurantController extends Controller
                 'addedToCart' => date('Y-m-d'),
                 'totalPrice' => $voucher->selling_price,
                 'unitPrice' => $voucher->selling_price,
+            ]);
+
+            $transactionTypeId = TransactionType::diningTransactionType();
+            TransactionDeal::create([
+                'transactionId' => $transaction->id,
+                'transactionTypeId' => $transactionTypeId,
             ]);
             
             UserVoucher::create([
