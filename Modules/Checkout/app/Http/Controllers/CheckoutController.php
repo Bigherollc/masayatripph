@@ -53,6 +53,7 @@ class CheckoutController extends Controller
             $id,
             $request['amount'],
             $request['metadata'],
+            $request['returnUrl'],
         );
     }
      public function getIntent($id,AirwallexService $airwallexService)
