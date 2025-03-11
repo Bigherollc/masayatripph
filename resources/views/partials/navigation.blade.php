@@ -435,27 +435,25 @@
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
-                    <ul class="sub-menu">
-                        <div>
+                    <ul class="sub-menu" style="max-height: 400px; overflow-y: auto;">
+                        <div style="max-height: 400px; overflow-y: auto;">
                             <li><a class="{{ Request::is('banners/*') ? 'active mm-active' : '' }}" href="/banners">Banners</a></li>
                             <li><a class="{{ Request::is('facilities/*') ? 'active mm-active' : '' }}" href="/facilities">Facilities</a></li>
                             <li><a class="{{ Request::is('amenities/*') ? 'active mm-active' : '' }}" href="/amenities">Amenities</a></li>
                             <li><a class="{{ Request::is('propertyType/*') ? 'active mm-active' : '' }}" href="/propertyType">Property Types</a></li>
                             <li><a class="{{ Request::is('voucherClaimStatus/*') ? 'active mm-active' : '' }}" href="/voucherClaimStatus">Voucher Claim Status</a></li>
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userType">User Types</a></li>
-                            {{-- <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/permission">Permissions</a></li> --}}
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userPermission">User Permissions</a></li>
                             @if(Auth::user()->isSuperAdmin())
-                            <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
-                            <li><a class="{{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
-                            <li><a class="{{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
-                            <li><a class="{{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">Payment Gateways</a></li>
-                            <li><a class="{{ Request::is('preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">Currency List</a></li>
-                            <li><a class="{{ Request::is('preference/languages/*') ? 'active mm-active' : '' }}" href="/preference/languages">Language Settings</a></li>
-                            {{--  <li><a class="{{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
-                            {{-- <li><a class="{{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
-                            <li><a class="{{ Request::is('general-setting/*') ? 'active mm-active' : '' }}" href="/general-setting">General Settings</a></li>
-                            <li><a class="{{ Request::is('email-setting/*') ? 'active mm-active' : '' }}" href="/email-setting">Email Settings</a></li>
+                                <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
+                                <li><a class="{{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
+                                <li><a class="{{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
+                                <li><a class="{{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">Payment Gateways</a></li>
+                                <li><a class="{{ Request::is('preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">Currency List</a></li>
+                                <li><a class="{{ Request::is('preference/languages/*') ? 'active mm-active' : '' }}" href="/preference/languages">Language Settings</a></li>
+                                <li><a class="{{ Request::is('general-setting/*') ? 'active mm-active' : '' }}" href="/general-setting">General Settings</a></li>
+                                <li><a class="{{ Request::is('file-storage/*') ? 'active mm-active' : '' }}" href="/file-storage">File Storage</a></li>
+                                <li><a class="{{ Request::is('email-setting/*') ? 'active mm-active' : '' }}" href="/email-setting">Email Settings</a></li>
                             @endif
                         </div>
                     </ul>

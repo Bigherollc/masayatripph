@@ -1,0 +1,11 @@
+{
+    "name": "FileStorage",
+    "alias": "filestorage",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\FileStorage\\Providers\\FileStorageServiceProvider"
+    ],
+    "files": []
+}

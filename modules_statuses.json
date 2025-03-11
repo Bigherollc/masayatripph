@@ -14,5 +14,6 @@
     "Dining": true,
     "Form": true,
     "Checkout": true,
-    "CheckoutController": true
+    "CheckoutController": true,
+    "FileStorage": true
 }
