@@ -169,6 +169,9 @@ const payWithMasaya =  () =>{
 
 
         },
+        reject: () => {
+            loading.value = false
+        }
 
     });
 
