@@ -177,7 +177,7 @@ class GeneralSettingController extends Controller
                     'attributes' => [
                         'FIRSTNAME' => $request->get('fname'),
                         'LASTNAME' => $request->get('lname'),
-                        'PHONE' => $phone,
+                        'SMS' => $phone,
                         'ADDRESS' => [
                             'city' => $city,
                             'country' => $country
