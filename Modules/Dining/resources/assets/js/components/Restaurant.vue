@@ -133,10 +133,11 @@
               v-if="isLoggedIn" 
               style="background-color: #f614cd; border-color: #f614cd; text-transform: uppercase"
               class="btn btn-primary w-100"
-              :disabled="!selectedVoucher"
-              @click="checkout()"
+              :loading="loading"
+              :disabled="!selectedVoucher || loading"
+              @click="buyVoucher()"
             >
-              Checkout
+              Buy Voucher
             </Button>
             <Button 
               v-else 
@@ -146,7 +147,7 @@
               class="btn btn-primary w-100"
               :disabled="!selectedVoucher"
             >
-              Checkout
+              Buy Voucher
             </Button>
           </div>
         </div>
@@ -161,7 +162,9 @@
   import moment from "moment";
   import Rating from "primevue/rating";
   import axios from "axios";
+  import { useToast } from 'primevue/usetoast';
 
+  const toast = useToast();
   const props = defineProps({
     user: Object,
     restaurant: Object,
@@ -169,6 +172,7 @@
 
   const selectedVoucher = ref(null);
   const userLocation = ref({ lat: null, lng: null });
+  const loading = ref(false);
 
   const isLoggedIn = computed(() => props.user && Object.keys(props.user).length > 0);
 
@@ -190,23 +194,16 @@
     };
   });
 
-  const checkout = async () => {
-    // window.location.href = `/checkout`
-
-    const parameters = {
-      amount: totalSellingPrice.value,
-      currency: 'PHP',
-      merchantOrderId: restaurant.value.id,
-      orderId: '',
-      returnUr: window.location.pathname,
-    }
-
+  const buyVoucher = async () => {
+    loading.value = true;
     try {
-      const response = await axios.post(`/api/v1/checkout/create-intent`, parameters);
-      console.log(response)
+      const { data } = await axios.post(`/api/v1/dining/voucher/buy`, { voucherId: selectedVoucher.value.id });      
+      window.location.href = data.checkout_url;
     } catch (error) {
-      console.log(error)
+      const { response: { data } } = error;
+      toast.add({ severity: 'error', summary: 'Error', detail: data.message, life: 3000 });
     }
+    loading.value = false;
   }
 
   // Function to format price to PHP currency (₱)
