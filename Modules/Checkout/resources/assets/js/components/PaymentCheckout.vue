@@ -170,8 +170,8 @@ watch(coupon, async (val) => {
 
 
 onMounted(async () => {
-    console.log('Payment checkout mounted')
-
+    await makePaymentIntent()
+    await getUserCoupons();
 });
 const accounting = (amount) => {
     return new Intl.NumberFormat('en-US', {

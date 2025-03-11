@@ -54,6 +54,7 @@ class CheckoutController extends Controller
 
             $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
             $transaction->transactionStatusId = $status->id;
+            $transaction->transactionNumber = $this->generateTransactionNo();
             $transaction->paymentMethod = $intent['latest_payment_attempt']['payment_method']['type'];
             $transaction->currency = $intent['currency'];
             $transaction->amountPaid = $intent['amount'];
@@ -76,6 +77,20 @@ class CheckoutController extends Controller
         }
 
 
+    }
+    public function generateTransactionNo()
+    {
+        try {
+            $paid = TransactionStatus::paid();
+            $currentYear = date('Y');
+            $count = Transaction::where('transactionNumber', '!=', null)->count();
+            $transactionNo = 'MASAYA-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+
+            // return $transactionNo;
+            return $transactionNo;
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
     public function payWithMasayaPoint($id)
     {
