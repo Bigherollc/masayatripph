@@ -40,4 +40,9 @@ class TransactionType extends Model
 
         return $transactionType->id;
     }
+
+    public static function diningTransactionType()
+    {
+        return optional(TransactionType::where('transactionType', 'Dining')->first())->id;
+    }
 }

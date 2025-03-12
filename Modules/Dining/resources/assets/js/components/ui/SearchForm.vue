@@ -7,7 +7,13 @@
         <div class="search-container p-3 shadow rounded">
           <div class="row px-0 px-md-2 g-2 g-md-5 customSearch">
             <div class="col-md-9 col-sm-12">
-              <InputText v-model="location" placeholder="Where To?" class="w-100" />
+              <InputText
+                id="autocomplete"
+                type="text"
+                class="form-control w-100"
+                v-model="location.name"
+                placeholder="Where To?"
+              />
             </div>
 
             <div class="col-md-3 col-sm-12">
@@ -30,23 +36,55 @@
 </template>
   
 <script setup>
-  import { onBeforeMount, onMounted, ref } from "vue";
+  import { onBeforeMount, onMounted, ref, nextTick } from "vue";
   import InputText from 'primevue/inputtext';
   import axios from 'axios';
 
-  const location = ref("");
-  const philippineCities = ref([]);
-  const filteredCities = ref([]);
-
-  onBeforeMount(() => {
-    getLocation();
-  });
-
   const emit = defineEmits(['onSearch']);
+  const location = ref({
+    name: "",
+    lat: null,
+    long: null,
+    city: "",
+  });  
 
   const handleSearch = () => {
-    emit('onSearch', location.value);
+    const { name, ...filteredValues } = location.value;
+    emit('onSearch', filteredValues);
   }
+
+  // Initialize Google Places Autocomplete
+  const initAutocomplete = () => {
+    nextTick(() => {
+      const input = document.getElementById("autocomplete");
+      if (!input) return;
+
+      const autocomplete = new google.maps.places.Autocomplete(input, {
+        componentRestrictions: { country: "PH" },
+      });
+
+      autocomplete.addListener("place_changed", () => {
+        const place = autocomplete.getPlace();
+        if (!place.geometry) return;
+
+        let city = "";
+        place.address_components.forEach((component) => {
+          if (component.types.includes("locality")) {
+            city = component.long_name;
+          } else if (component.types.includes("administrative_area_level_1") && !city) {
+            city = component.long_name;
+          }
+        });
+
+        location.value = {
+          name: place.formatted_address,
+          lat: place.geometry.location.lat(),
+          lng: place.geometry.location.lng(),
+          city,
+        };
+      });
+    });
+  };
 
   const getLocation = () => {
     if (navigator.geolocation) {
@@ -68,12 +106,23 @@
   // Reverse Geocode to Get Human-Readable Address
   const reverseGeocode = async (latitude, longitude) => {
     try {
-      const response = await axios.get(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
-      );
+      const response = await axios.get(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+
       const { data } = response;
-      if (data.display_name) {
-        location.value = data.display_name;
+
+      if (data.address) {
+        // Extract city from address response
+        let city = data.address.city || data.address.town || data.address.village || "";
+
+        // Update location object
+        location.value = {
+          name: data.display_name,
+          lat: latitude,
+          lng: longitude,
+          city,
+        };
+
+        handleSearch();
       }
     } catch (error) {
       console.error("Failed to get address.");
@@ -97,34 +146,12 @@
     }
   };
 
-  const fetchCities = async () => {
-    try {
-      const response = await axios.get('https://psgc.cloud/api/cities');
-      if (Array.isArray(response.data)) {
-        // Remove "City of" prefix and store city names
-        philippineCities.value = response.data.map((city) =>({
-          name: city.name.replace(/^City of\s+/i, "").trim()
-        }));
-      }
-    } catch (error) {
-      console.error('Error fetching cities:', error);
-    }
-  }
+  onBeforeMount(() => {
+    getLocation();
+  });
 
-  // Filter Cities for AutoComplete
-  const filterCity = (event) => {
-    setTimeout(() => {
-      if (!event.query.trim().length) {
-        filteredCities.value = [...philippineCities.value];
-      } else {
-        filteredCities.value = philippineCities.value.filter((city) =>
-          city.name.toLowerCase().startsWith(event.query.toLowerCase())
-        );
-      }
-    }, 250);
-  };
-
-  // Fetch cities when the component is mounted
-  onMounted(fetchCities);
+  onMounted(() => {
+    initAutocomplete();
+  });
 </script>
   
