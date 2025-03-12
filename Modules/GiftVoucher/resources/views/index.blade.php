@@ -282,8 +282,19 @@
     <div class="container pb-8">
         <div class="row py-8">
             <div class="col text-center">
-                <h3>Why Choose {{config('app.name')}} Gift Voucher?</h3>
-                <p>- Because it’s fun and easy. For you and for them. -</p>
+                <h2 class="mcp-placeholder"
+                    style="
+                        margin-top: 24px;
+                        margin-bottom: 20px;
+                        font-size: 24px;
+                        line-height: 28px;
+                        font-weight: 700;
+                    "
+                >
+                    Why Choose {{config('app.name')}} Gift Voucher?</h2>
+                <div class="gvov2-usp-header__content">
+                    <p class="mcp-placeholder">- Because it’s fun and easy. For you and for them. -</p>
+                </div>
             </div>
         </div>
         @php

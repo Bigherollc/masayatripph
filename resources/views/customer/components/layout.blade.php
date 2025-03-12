@@ -36,6 +36,8 @@
     <link href="{{ asset('customer/css/style.css') }}" rel="stylesheet" type="text/css">
     <!--Plugin CSS-->
     <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
+    <!--Gift Voucher Custom CSS-->
+    <link href="{{ asset('customer/css/app-gift-voucher.css') }}" rel="stylesheet" type="text/css">
 
     <!--Font Awesome-->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
