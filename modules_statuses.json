@@ -13,5 +13,7 @@
     "GeneralSetting": true,
     "Dining": true,
     "Form": true,
-    "Checkout": true
+    "Checkout": true,
+    "CheckoutController": true,
+    "StorageSetting": true
 }

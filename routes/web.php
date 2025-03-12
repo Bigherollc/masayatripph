@@ -1109,8 +1109,5 @@ Route::group(['middleware' => 'auth'], function () {
     });
 });
 
-Route::get(config('airwallex.return_url'),function (){
-   return 'Success';
-});
 
 require __DIR__ . '/auth.php';

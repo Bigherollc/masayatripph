@@ -3,10 +3,18 @@
 namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Modules\Dining\Models\Restaurant;
+use Modules\Dining\Models\UserVoucher;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
+use App\Services\MasayaServices;
+use Modules\PaymentGateways\Models\PaymentGateway;
+use App\Models\TransactionStatus;
 
 class DiningController extends Controller
 
@@ -18,6 +26,39 @@ class DiningController extends Controller
     {
         return view('dining::client.index');
     }
+
+    public function checkout($transactionId)
+    {
+        try
+        {
+            if (Auth::check() && !Auth::user()->isCustomer())
+            {
+                return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
+            }
+            
+            $transaction = Transaction::with(['userVouchers.voucherRestaurant.restaurant.images', 'user.masayaPoints'])->find(Crypt::decryptString($transactionId));
+            $user_voucher = $transaction->userVouchers->first();
+            $voucher_restaurant = $user_voucher->voucherRestaurant->first();
+            $restaurant = $user_voucher->voucherRestaurant->restaurant->first();
+            $masaya_points = $transaction->user->masayaPoints->first();
+            $profile = $transaction->user->profile->first();
+
+            $payment_gateways = PaymentGateway::select('gateway','active')->get();
+
+            return view('dining::client.checkout', compact(
+                'transaction',
+                'user_voucher',
+                'voucher_restaurant',
+                'restaurant',
+                'masaya_points',
+                'profile',
+                'payment_gateways',
+            ));
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
+        }
+    }
+
     /**
      * Show the specified resource.
      */
@@ -40,4 +81,59 @@ class DiningController extends Controller
             return view('dining::partner', compact('data'));
         }
     }
+
+    public function getUserVoucher($code)
+    {
+        if (empty($code)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Voucher code cannot be empty'
+            ]);
+        }
+
+        $userVoucher = UserVoucher::where('unique_identifier', $code)->first();
+
+        if (!$userVoucher) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Voucher not found'
+            ]);
+        }
+
+        if ($userVoucher->is_redeem) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Voucher already redeemed'
+            ]);
+        }
+
+        $voucherRestaurantDetails = $userVoucher->voucherRestaurantDetails();
+
+        return response()->json([
+            'status' => 'success',
+            'voucher' => $voucherRestaurantDetails
+        ]);
+    }
+
+    public function redeemUserVoucher(UserVoucher $userVoucher)
+    {
+        if ($userVoucher->is_redeem) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Voucher already redeemed'
+            ]);
+        }
+
+        $user = Auth::user();
+        if ($user->isDiningAdmin()) $userVoucher->processed_by = $user->id;
+
+        $userVoucher->is_redeem = true;
+        $userVoucher->save();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Voucher successfully redeemed'
+        ]);
+    }
+
 }

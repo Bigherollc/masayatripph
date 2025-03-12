@@ -46,7 +46,7 @@ class AirwallexService
     /**
      * Create Payment Intent using the Airwallex API
      */
-    public function createPaymentIntent($amount, $currency, $merchantOrderId, $requestId)
+    public function createPaymentIntent($amount, $currency, $merchantOrderId, $requestId,$returnUrl)
     {
         $token = $this->authenticate();
         if (!$token) {
@@ -63,8 +63,61 @@ class AirwallexService
                     'amount' => $amount,
                     'currency' => $currency,
                     'merchant_order_id' => $merchantOrderId,
-                    'request_id' => $requestId,
-                    'return_url' => url(config('airwallex.return_url')),
+                    'request_id' => now()->timestamp,
+                    'return_url' => url($returnUrl),
+                ],
+            ]);
+
+            return json_decode($response->getBody()->getContents(), true);
+        } catch (RequestException $e) {
+            return [
+                'error' => true,
+                'message' => $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage(),
+            ];
+        }
+    }
+    public function updatePaymentIntent($id,$amount, $metadata,$returnUrl = null)
+    {
+        $token = $this->authenticate();
+        if (!$token) {
+            return ['error' => true, 'message' => 'Authentication failed'];
+        }
+
+        try {
+            $response = $this->client->post($this->apiUrl . '/pa/payment_intents/'.$id.'/update', [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type' => 'application/json',
+                ],
+                'json' => [
+                    'id' => $id,
+                    'amount' => $amount,
+                    'metadata' => $metadata,
+                    'request_id' => now()->timestamp,
+                    'return_url' => url($returnUrl),
+                ],
+            ]);
+
+            return json_decode($response->getBody()->getContents(), true);
+        } catch (RequestException $e) {
+            return [
+                'error' => true,
+                'message' => $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage(),
+            ];
+        }
+    }
+    public function retrievePaymentIntent($id)
+    {
+        $token = $this->authenticate();
+        if (!$token) {
+            return ['error' => true, 'message' => 'Authentication failed'];
+        }
+
+        try {
+            $response = $this->client->get($this->apiUrl . '/pa/payment_intents/'.$id, [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type' => 'application/json',
                 ],
             ]);
 

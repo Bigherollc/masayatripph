@@ -9,7 +9,7 @@ export default defineConfig({
     },
     plugins: [
         laravel({
-            hotFile: '../../storage/checkout-vite.hot',
+            hotFile: '../../storage-setting/checkout-vite.hot',
             publicDirectory: '../../public',
             buildDirectory: 'build-checkout',
             input: [
@@ -36,7 +36,7 @@ export default defineConfig({
     server: {
         hot: true,
         host: 'masayatriph.test',
-        hotFile: '../../storage/checkout-vite.hot',
+        hotFile: '../../storage-setting/checkout-vite.hot',
         watch: {
             usePolling: true,
         }

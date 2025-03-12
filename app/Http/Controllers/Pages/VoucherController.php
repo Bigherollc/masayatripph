@@ -59,7 +59,7 @@ class VoucherController extends Controller
                 $imagePath = [];
                 $ctr = 0;
                 foreach ($images as $image) {
-                    $imagePath[$ctr] = $image->store('voucher_images', 'public'); // Store the image in the storage/app/public directory
+                    $imagePath[$ctr] = $image->store('voucher_images', 'public'); // Store the image in the storage-setting/app/public directory
                     $ctr++;
                 }
             } else {
@@ -238,7 +238,7 @@ class VoucherController extends Controller
                 $imagePath = [];
                 $ctr = 0;
                 foreach ($images as $image) {
-                    $imagePath[$ctr] = $image->store('voucher_images', 'public'); // Store the image in the storage/app/public directory
+                    $imagePath[$ctr] = $image->store('voucher_images', 'public'); // Store the image in the storage-setting/app/public directory
                     $ctr++;
                 }
                 $newImageUpload = true; // new images have been uploaded
