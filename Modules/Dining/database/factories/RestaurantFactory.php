@@ -25,7 +25,7 @@ class RestaurantFactory extends Factory
 
         // List of major cities in the Philippines
         $philippineCities = [
-            'Manila', 'Quezon City', 'Cebu', 'Davao', 'Makati', 'Taguig', 
+            'Manila', 'Quezon City', 'Cebu City', 'Davao', 'Makati', 'Taguig', 
             'Pasig', 'Pasay', 'Bacolod', 'Iloilo', 'Baguio', 'Cagayan de Oro'
         ];
 
@@ -55,7 +55,6 @@ class RestaurantFactory extends Factory
             'is_active' => true,
             'latitude' => $latitude,
             'longitude' => $longitude,
-            'franchise_id' => rand(1, 3),
             'created_at' => now(),
             'updated_at' => now(),
             'franchise_id' => Franchise::inRandomOrder()->first()?->id ?? 1,

@@ -2,7 +2,7 @@
   <div class="image-slider bg-white">
     <!-- Main Image -->
     <div class="main-image-container">
-      <img :src="selectedImage" class="main-image" alt="Restaurant Image" />
+      <img :src="selectedImage.path" class="main-image" alt="Restaurant Image" />
     </div>
 
     <!-- Thumbnails Positioned on the Right -->
@@ -10,7 +10,7 @@
       <img
         v-for="(image, index) in images"
         :key="index"
-        :src="image"
+        :src="image.path"
         :class="{ 'selected': selectedImage === image }"
         @click="selectedImage = image"
         alt="Thumbnail"

@@ -5,10 +5,13 @@ namespace Modules\Checkout\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
+use App\Models\TransactionType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Modules\Checkout\Services\AirwallexService;
 use Modules\Coupon\Models\UserCoupon;
+use Modules\Dining\Emails\VoucherMail;
 
 class CheckoutController extends Controller
 {
@@ -67,7 +70,7 @@ class CheckoutController extends Controller
     public function paymentSuccess($id,AirwallexService $airwallexService)
     {
         try {
-            $transaction = Transaction::find($id);
+            $transaction = Transaction::with('transactionDeal.transactionType')->find($id);
 
             $intent = $airwallexService->retrievePaymentIntent($transaction->intentId);
 
@@ -80,7 +83,7 @@ class CheckoutController extends Controller
             $transaction->save();
 
 
-            if(isset($intent['metadata'])){
+            if(isset($intent['metadata'])) {
                 $coupon = UserCoupon::where('coupon_id', $intent['metadata']['coupon'])
                     ->where('user_id', Auth::id())
                     ->first();
@@ -88,6 +91,10 @@ class CheckoutController extends Controller
                 $coupon->update([
                     'isRedeemed' => true
                 ]);
+            }
+
+            if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
             }
 
             return $this->success();
@@ -123,7 +130,7 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage-setting.
      */
     public function store(Request $request)
     {
@@ -147,7 +154,7 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified resource in storage-setting.
      */
     public function update(Request $request, $id)
     {
@@ -155,7 +162,7 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage-setting.
      */
     public function destroy($id)
     {

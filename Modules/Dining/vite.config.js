@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import vue from '@vitejs/plugin-vue'; 
+import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
     build: {
@@ -9,7 +9,7 @@ export default defineConfig({
     },
     plugins: [
         laravel({
-            hotFile: '../../storage/dining-vite.hot', 
+            hotFile: '../../storage-setting/dining-vite.hot',
             publicDirectory: '../../public',
             buildDirectory: 'build-dining',
             input: [
@@ -18,7 +18,7 @@ export default defineConfig({
             ],
             refresh: true,
         }),
-        vue({ 
+        vue({
             template: {
                 transformAssetUrls: {
                     base: null,
@@ -27,7 +27,7 @@ export default defineConfig({
             },
         })
     ],
-    resolve: { 
+    resolve: {
         extensions: ['.js', '.vue', '.json'],  // This is important for automatic .vue resolution
         alias: {
             vue: 'vue/dist/vue.esm-bundler.js',
@@ -36,7 +36,7 @@ export default defineConfig({
     server: {
         hot: true,
         host: 'masayatriph.test',
-        hotFile: '../../storage/dining-vite.hot', 
+        hotFile: '../../storage-setting/dining-vite.hot',
         watch: {
             usePolling: true,
           }

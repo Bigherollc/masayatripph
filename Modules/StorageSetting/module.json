@@ -1,0 +1,11 @@
+{
+    "name": "StorageSetting",
+    "alias": "storagesetting",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StorageSetting\\Providers\\StorageSettingServiceProvider"
+    ],
+    "files": []
+}

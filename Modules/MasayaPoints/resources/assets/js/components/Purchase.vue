@@ -220,7 +220,7 @@ const makePaymentIntent = async () => {
 };
 
 const updatePaymentIntent = async () => {
-    try {
+    try {php
         const updateResponse = await axios.put('/api/v1/checkout/update-intent/' + intentData.value.id, {
             id: intentData.value.id,
             amount: extractFloat(form.value.point_price?.price ?? 0),
