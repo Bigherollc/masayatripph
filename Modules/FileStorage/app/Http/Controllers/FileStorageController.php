@@ -3,7 +3,9 @@
 namespace Modules\FileStorage\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+
 use Illuminate\Http\Request;
+use Modules\FileStorage\Models\FileStorageSetting;
 
 class FileStorageController extends Controller
 {
@@ -29,7 +31,18 @@ class FileStorageController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $request->all();
+
+        $fileSettings = FileStorageSetting::find(1);
+
+        if($fileSettings) {
+            $fileSettings->storage = $data['storage'];
+            $fileSettings->save();
+        } else {
+            FileStorageSetting::create($data);
+        }
+
+        return redirect()->route('file-storage.index')->with('success', 'File storage settings updated successfully.');
     }
 
     /**
