@@ -156,7 +156,7 @@
 
             let lat = place.geometry.location.lat();
             let lng = place.geometry.location.lng();
-
+            console.log(place);
             inputAddress.value = place.name;
             inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
             // window.Livewire.dispatch('test',  place.formatted_address );
@@ -180,9 +180,11 @@
                     document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
                 }
             })
-
+            google.maps.event.trigger(inputAddress, 'blur');
+            setTimeout(() => autocomplete.close(), 100);
             // Update map with new location
             updateMap(lat, lng);
+
         });
     }
 
