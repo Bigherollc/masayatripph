@@ -20,15 +20,16 @@
                             <h6>Select active file storage</h6>
                             <small>Set where all files will be uploaded to</small>
                         </div>
+                        @if (session('success'))
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                {{ session('success') }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        @endif
                         <form action="{{ route('file-storage.store') }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             <div class="card-body">
                                 <div class="container">
-                                    @if (session('success'))
-                                        <div class="alert alert-success">
-                                            {{ session('success') }}
-                                        </div>
-                                    @endif
                                     <div class="form-check">
                                         <input class="form-check-input" type="radio" name="storage" id="local" value="local" checked>
                                         <label class="form-check-label" for="local">
