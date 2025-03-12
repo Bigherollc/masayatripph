@@ -2,6 +2,10 @@
 @section('title', 'Masaya Trip - Membership')
 @section('customPageCSS')
     <style>
+
+        *{
+            font-family: 'Godwit', sans-serif !important;
+        }
         .hero {
             position: relative;
             height: auto;
@@ -280,7 +284,7 @@
 
     </div>
     <div class="container pb-8">
-        <div class="row py-8">
+        <div class="row pt-8">
             <div class="col text-center">
                 <h2 class="mcp-placeholder"
                     style="
@@ -316,39 +320,36 @@
                 ]
             ]
         @endphp
-        <div class="row pt-8">
+        <div class="row gvov2-usp__container">
             @foreach($details as $detail)
-                <div class="col-md-4">
-                    <div>
+                <div class="col-md-4 mb-4">
+                    <div class="gvov2-usp-item mcp-placeholder">
                         <img src="{{$detail['image']}}">
-                    </div>
-                    <div class="mt-4">
-                        <h4>{{$detail['title']}}</h4>
+                        <h4 class="fw-bold">{{$detail['title']}}</h4>
                         <p>{{$detail['description']}}</p>
                     </div>
                 </div>
             @endforeach
-
         </div>
 
-        <div class="row my-8 py-8">
+        <div class="row my-3 py-3">
             <div class="col text-center ">
                 <div class="tw-mx-auto position-relative">
                     <img style="object-fit: cover; width: 100%; height: 400px;" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
                          alt="epic rewards banner" class="reward-banner">
                     <div style="background-color: rgba(0,0,0,.1)" class="position-absolute text-white top-0 right-0 left-0 w-100  h-100 d-flex justify-content-center align-items-center">
                         <div>
-                            <h3 class="text-white">{{config('app.name')}} Gift Voucher for Business</h3>
-                            <p>Reward your customers and employees with a simple yet meaningful gift they’ll love.</p>
+                            <h3 class="text-white fw-medium fs-2">{{config('app.name')}} Gift Voucher for Business</h3>
+                            <p class="text-white fw-medium fs-5">Reward your customers and employees with a simple yet meaningful gift they’ll love.</p>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
-        <div class="row py-8">
+
+        <div class="row py-5">
             <div class="col-12 text-center ">
-                <h3 > Using {{config('app.name')}} Gift Voucher</h3>
+                <h3 class="fw-bold"> Using {{config('app.name')}} Gift Voucher</h3>
             </div>
             @php
                 $links = [
@@ -361,7 +362,7 @@
                     ['title' => 'Voucher Is Limited For','description' => 'One-time usage only'],
                 ];
             @endphp
-            <div class="col-12 ">
+            <div class="col-12">
                 <div class="d-flex justify-content-center">
                     <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
                         @foreach($links as $index => $link)
@@ -449,19 +450,59 @@
                             </div>
                         </div>
                     </div>
+
                     <div class="tab-pane" id="how-to-use" role="tabpanel" aria-labelledby="how-to-use">
-                        <div class="p-5 tw-rounded">
-                            <div style="max-width: 800px" class="px-8 mx-auto">
-                                @foreach([1,2,3,4,5,6] as $step)
-                                    <div class="d-flex justify-content-between mb-6">
-                                        <img src="https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397591305-8986f63abf91418491f723940bb9229e.png?tr=q-75,w-386" style="width:200px">
-                                        <div class="w-2xl">
-                                            <h4>{{$step}}. Choose Product</h4>
-                                            <p>Log in/register on {{ config('app.name') }} site or App and choose a product.</p>
+                        @php
+                            $steps = [
+                                [
+                                'number' => 1,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397591305-8986f63abf91418491f723940bb9229e.png?tr=q-75,w-386',
+                                'title' => 'Choose Product',
+                                'description' => 'Log in/register on Traveloka site or App and choose a product.'
+                                ],
+                                [
+                                'number' => 2,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397594597-17eb2c9749b0b357315016a8849adef7.png?tr=q-75,w-386',
+                                'title' => 'Complete Details',
+                                'description' => 'Fill in the booking form, review and make sure your details are correct.'
+                                ],
+                                [
+                                'number' => 3,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397597664-a84b7710110945abbe687dce81c0c7ed.png?tr=q-75,w-386',
+                                'title' => 'Proceed to Payment',
+                                'description' => 'Continue to payment page and choose the payment method you prefer..'
+                                ],      
+                                [
+                                'number' => 4,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397600898-813db6b7f7e22faa5a5ad354f28c8e09.png?tr=q-75,w-386',
+                                'title' => 'Enter Gift Voucher Code',
+                                'description' => 'After selecting payment method, enter and apply the gift voucher code on “Coupon” section.'
+                                ],
+                                [
+                                'number' => 5,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397604776-ce246a5731eda7d189615b62122a2543.png?tr=q-75,w-386',
+                                'title' => 'Complete Payment',
+                                'description' => 'Click/tap Pay to complete your transaction.'
+                                ]
+                            ]
+                        @endphp
+                        <div>
+                            @foreach($steps as $step)
+                                <div class="featureStep">
+                                    <div class="row flex">
+                                        <div class="col-5">
+                                            <img src="{{$step['image']}}" class="img-fluid" style="width:100%">
+                                        </div>
+
+                                        <div class="col-6">
+                                            <div class="featureStep-content align-left" style="margin-left: 88px;" data-step="{{$step['number']}}">
+                                                <h3 class="fw-bold mt-0">{{$step['title']}}</h3>
+                                                <p class="fw-medium">{{$step['description']}}</p>
+                                            </div>
                                         </div>
                                     </div>
-                                @endforeach
-                            </div>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
                 </div>
