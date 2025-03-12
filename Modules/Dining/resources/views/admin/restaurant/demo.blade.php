@@ -37,6 +37,10 @@
         border: none;
         background-color: transparent;
     }
+
+    #restaurantTable_paginate nav > div:nth-child(2) {
+        display: none;
+    }
 </style>
 
 @endsection
@@ -180,10 +184,9 @@
                                     </tbody>
                                 </table>
 
-                                {{ $restaurants->links() }}
-                                <div class="dataTables_info" id="restaurantTable_info" role="status"
-                                    aria-live="polite">Showing {{ $restaurants->firstItem() }} to {{ $restaurants->lastItem() }}
-                                    of {{ $restaurants->total() }} entries</div>
+                                <div class="dataTables_info  mb-3 ml-3" id="restaurantTable_info" role="status" aria-live="polite">
+                                    Showing {{ $restaurants->firstItem() }} to {{ $restaurants->lastItem() }} of {{ $restaurants->total() }} entries
+                                </div>
                                 <div class="dataTables_paginate paging_simple_numbers" id="restaurantTable_paginate">
                                     {{ $restaurants->links() }}
                                 </div>
