@@ -156,7 +156,7 @@
 
             let lat = place.geometry.location.lat();
             let lng = place.geometry.location.lng();
-            console.log(place);
+
             inputAddress.value = place.name;
             inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
             // window.Livewire.dispatch('test',  place.formatted_address );
