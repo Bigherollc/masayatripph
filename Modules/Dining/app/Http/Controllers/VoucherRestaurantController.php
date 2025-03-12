@@ -14,16 +14,18 @@ class VoucherRestaurantController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $perPage = $request->get('perPage', 10);
         $data = VoucherRestaurant::query();
-        $vouchers = $data->paginate(10);
+        $vouchers = $data->paginate($perPage);
         $restaurants = Restaurant::get();
 
         return view('dining::admin.vouchers.index', [
             'pageType' => 'withHeader',
             'vouchers' => $vouchers,
-            'restaurants' => $restaurants
+            'restaurants' => $restaurants,
+            'perPage' => $perPage,
         ]);
     }
 
