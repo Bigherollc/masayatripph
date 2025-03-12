@@ -3,9 +3,6 @@
 @section('customPageCSS')
     <style>
 
-        *{
-            font-family: 'Godwit', sans-serif !important;
-        }
         .hero {
             position: relative;
             height: auto;
@@ -189,6 +186,7 @@
             margin-bottom: unset;
         }
         .nav-tabs > li.nav-item button {
+            color: #f693e4 !important;
             border-radius: 10px;
             padding: 15px;
             margin: 0;
@@ -285,19 +283,10 @@
     </div>
     <div class="container pb-8">
         <div class="row pt-8">
-            <div class="col text-center">
-                <h2 class="mcp-placeholder"
-                    style="
-                        margin-top: 24px;
-                        margin-bottom: 20px;
-                        font-size: 24px;
-                        line-height: 28px;
-                        font-weight: 700;
-                    "
-                >
-                    Why Choose {{config('app.name')}} Gift Voucher?</h2>
+            <div class="col gvov2-usp-header">
+                <h2>Why Choose {{config('app.name')}} Gift Voucher?</h2>
                 <div class="gvov2-usp-header__content">
-                    <p class="mcp-placeholder">- Because it’s fun and easy. For you and for them. -</p>
+                    <p>- Because it’s fun and easy. For you and for them. -</p>
                 </div>
             </div>
         </div>
@@ -323,33 +312,33 @@
         <div class="row gvov2-usp__container">
             @foreach($details as $detail)
                 <div class="col-md-4 mb-4">
-                    <div class="gvov2-usp-item mcp-placeholder">
+                    <div class="gvov2-usp-item">
                         <img src="{{$detail['image']}}">
-                        <h4 class="fw-bold">{{$detail['title']}}</h4>
+                        <h4>{{$detail['title']}}</h4>
                         <p>{{$detail['description']}}</p>
                     </div>
                 </div>
             @endforeach
         </div>
 
-        <div class="row my-3 py-3">
+        <div class="row gvov2-teaser">
             <div class="col text-center ">
                 <div class="tw-mx-auto position-relative">
                     <img style="object-fit: cover; width: 100%; height: 400px;" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
                          alt="epic rewards banner" class="reward-banner">
-                    <div style="background-color: rgba(0,0,0,.1)" class="position-absolute text-white top-0 right-0 left-0 w-100  h-100 d-flex justify-content-center align-items-center">
-                        <div>
-                            <h3 class="text-white fw-medium fs-2">{{config('app.name')}} Gift Voucher for Business</h3>
-                            <p class="text-white fw-medium fs-5">Reward your customers and employees with a simple yet meaningful gift they’ll love.</p>
+                    <div style="background-image: linear-gradient(rgba(104, 113, 118, 0.6), rgba(104, 113, 118, 0.6))" class="position-absolute text-white top-0 right-0 left-0 w-100  h-100 d-flex justify-content-center align-items-center">
+                        <div class="gvov2-teaser__content">
+                            <h2 class="gvov2-teaser__title">{{config('app.name')}} Gift Voucher for Business</h2>
+                            <p>Reward your customers and employees with a simple yet meaningful gift they’ll love.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row py-5">
-            <div class="col-12 text-center ">
-                <h3 class="fw-bold"> Using {{config('app.name')}} Gift Voucher</h3>
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="tvlkgvo-contentUse-title"> Using {{config('app.name')}} Gift Voucher</h2>
             </div>
             @php
                 $links = [
@@ -363,12 +352,12 @@
                 ];
             @endphp
             <div class="col-12">
-                <div class="d-flex justify-content-center">
-                    <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
+                <div class="row d-flex justify-content-center">
+                    <ul class="nav nav-tabs d-flex flex-row justify-content-center" id="myTab" role="tablist">
                         @foreach($links as $index => $link)
-                            <li class="nav-item me-4" role="presentation">
-                                <button class="nav-link fst-normal {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" aria-selected="true">
-                                    {{$link['label']}}
+                            <li class="nav-item col-4" role="presentation">
+                                <button class="nav-link {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" style="text-transform: none; font-family: 'Godwit', sans-serif !important; font-weight: 700; font-stretch: normal;" aria-selected="true">
+                                    <span class="fs-6">{{$link['label']}}</span>
                                 </button>
                             </li>
                         @endforeach
@@ -376,7 +365,7 @@
                 </div>
                 <div class="tab-content " id="myTabContent">
                     <div class="tab-pane show active" id="important-information" role="tabpanel" aria-labelledby="important-information">
-                        <div class=" p-5 tw-rounded">
+                        <div class="p-3 tw-rounded">
                             <div class="row">
                                 @foreach($vouchers as $voucher)
                                     <div class="col-md-4 tw-px-4">
@@ -401,50 +390,49 @@
                                 @endforeach
                             </div>
                             <div class="row py-8 tw-px-8">
-                                <div class="col ">
-                                    <ul>
-                                        <li class="mb-1 inline-block"><i class="fa fa-check  pe-4"></i> {{ config('app.name') }} Gift Voucher ("Voucher") is an electronic voucher in the form of a unique electronic code with a certain nominal value issued by {{ config('app.name') }}.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Vouchers are issued in local currency and can be used for transactions on the {{ config('app.name') }} platform within the specified territory.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Valid for booking Flight, Hotel, Flight + Hotel, and Xperience products.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} reserves the right to change the products eligible for Voucher redemption.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Users must be logged in to redeem the Voucher.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Voucher code must be entered during the order process to apply the discount.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Each Voucher code can be used only once and requires a transaction value higher than its nominal value.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> If the transaction value is lower than the Voucher's nominal value, the remaining balance is non-refundable.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Multiple Voucher codes can be used in one booking or separate bookings.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Vouchers can be combined with other promotions.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Vouchers cannot be used for add-ons (e.g., insurance, extra baggage), reschedule fees, installment fees, or other extra charges.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Valid for all available payment methods.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Each Voucher is valid from its issuance date until its expiration date, with a maximum validity of one year.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Expired Vouchers cannot be extended or renewed.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Used Vouchers are non-refundable and non-reschedulable, except for involuntary cases (e.g., airline flight cancellations).</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Vouchers cannot be exchanged for cash.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Users earn {{ config('app.name') }} Points based on the discounted price unless combined with other promos.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} reserves the right to modify the terms and conditions of the Voucher.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} is not liable for any claims, losses, or damages due to user negligence or misconduct.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Unauthorized selling/buying of Vouchers outside {{ config('app.name') }} or authorized partners is considered user negligence.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} has the right to reject or cancel bookings using the Voucher at its sole discretion.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Reasons for rejection or cancellation may include but are not limited to:
+                                <div class="col">
+                                    <ol class="simple-text">
+                                        <li class="mb-1 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} Gift Voucher ("Voucher") is an electronic voucher in the form of a unique electronic code with a certain nominal value issued by {{ config('app.name') }}.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Vouchers are issued in local currency and can be used for transactions on the {{ config('app.name') }} platform within the specified territory.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Valid for booking Flight, Hotel, Flight + Hotel, and Xperience products.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} reserves the right to change the products eligible for Voucher redemption.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Users must be logged in to redeem the Voucher.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Voucher code must be entered during the order process to apply the discount.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Each Voucher code can be used only once and requires a transaction value higher than its nominal value.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> If the transaction value is lower than the Voucher's nominal value, the remaining balance is non-refundable.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Multiple Voucher codes can be used in one booking or separate bookings.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Vouchers can be combined with other promotions.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Vouchers cannot be used for add-ons (e.g., insurance, extra baggage), reschedule fees, installment fees, or other extra charges.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Valid for all available payment methods.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Each Voucher is valid from its issuance date until its expiration date, with a maximum validity of one year.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Expired Vouchers cannot be extended or renewed.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Used Vouchers are non-refundable and non-reschedulable, except for involuntary cases (e.g., airline flight cancellations).</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Vouchers cannot be exchanged for cash.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Users earn {{ config('app.name') }} Points based on the discounted price unless combined with other promos.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} reserves the right to modify the terms and conditions of the Voucher.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} is not liable for any claims, losses, or damages due to user negligence or misconduct.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Unauthorized selling/buying of Vouchers outside {{ config('app.name') }} or authorized partners is considered user negligence.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} has the right to reject or cancel bookings using the Voucher at its sole discretion.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Reasons for rejection or cancellation may include but are not limited to:
                                             <div class="px-8">
-                                                <ul>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Violation of terms and conditions.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Trade/economic sanctions, embargoes, or regulatory prohibitions.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Fraud, theft, or suspicion of criminal activity.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Suspicious ordering or unavailability of services.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Providing inaccurate or misleading information.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Credit card transaction issues.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Inappropriate behavior, threats, or communication issues.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> History of violating {{ config('app.name') }} terms.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Being on government or international watch lists.</li>
-                                                </ul>
+                                                <ol class="row">
+                                                    <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Violation of terms and conditions.</li>
+                                                    <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Trade/economic sanctions, embargoes, or regulatory prohibitions.</li>
+                                                    <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Fraud, theft, or suspicion of criminal activity.</li>
+                                                    <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Suspicious ordering or unavailability of services.</li>
+                                                    <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Providing inaccurate or misleading information.</li>
+                                                    <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Credit card transaction issues.</li>
+                                                    <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Inappropriate behavior, threats, or communication issues.</li>
+                                                    <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> History of violating {{ config('app.name') }} terms.</li>
+                                                    <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Being on government or international watch lists.</li>
+                                                </ol>
                                             </div>
                                         </li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Users removed from {{ config('app.name') }} platform ("Removed Users") may not use the platform under another name or account.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} may cancel or reject reservations in case of a "Real Mistake," such as an incorrect price listing.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Refunds will be provided without additional charges in the event of a Real Mistake.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> More details can be found at <a href="https://www.{{ config('app.name') }}.com/en-id/help/gift-voucher">{{ config('app.name') }} Gift Voucher Help Page</a>.</li>
-                                    </ul>
-
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Users removed from {{ config('app.name') }} platform ("Removed Users") may not use the platform under another name or account.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} may cancel or reject reservations in case of a "Real Mistake," such as an incorrect price listing.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> Refunds will be provided without additional charges in the event of a Real Mistake.</li>
+                                        <li class="tw-mb-2 inline-block simple-text-p"><i class="fa fa-check pe-4"></i> More details can be found at <a style="color: #f693e4" href="https://www.{{ config('app.name') }}.com/en-id/help/gift-voucher">{{ config('app.name') }} Gift Voucher Help Page</a>.</li>
+                                    </ol>
 
                                 </div>
                             </div>
