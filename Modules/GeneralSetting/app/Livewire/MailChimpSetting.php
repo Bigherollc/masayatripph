@@ -35,7 +35,7 @@ class MailChimpSetting extends Component
         $newsletter = GeneralSetting::firstOrNew(['category' => 'mailchimp_setting']);
         $payload = $newsletter->payload ?? [];
 
-        if (isset($payload['mail_chimp_api_key']) && !str_contains($this->mail_chimp_api_key, "***")) {
+        if (!str_contains($this->mail_chimp_api_key, "***")) {
             $payload['mail_chimp_api_key'] = Crypt::encryptString($this->mail_chimp_api_key);
         }
 

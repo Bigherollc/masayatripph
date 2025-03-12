@@ -4,7 +4,6 @@ namespace Modules\Dining\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-// use Modules\Dining\Database\Factories\RestaurantImageFactory;
 
 class RestaurantImage extends Model
 {
@@ -15,10 +14,15 @@ class RestaurantImage extends Model
      */
     protected $fillable = ['restaurant_id', 'path', 'file_name'];
 
-    // protected static function newFactory(): RestaurantImageFactory
-    // {
-    //     // return RestaurantImageFactory::new();
-    // }
+    /**
+     * Create a new factory instance for the model.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    protected static function newFactory()
+    {
+        return \Modules\Dining\Database\Factories\RestaurantImageFactory::new();
+    }
 
     public function restaurant()
     {

@@ -408,22 +408,23 @@
                     </div>
                 </div>
                 {{-- Map --}}
-                <div class="col-lg-4">
-                    <div class="d-flex flex-column justify-content-center gap-1 text-dark">
-                        <div class="custom-font-h2 theme mb-2">{{ $masaya->translate('Explore the area ') }}</div>
-                        <div class="custom-font-h6">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                <div class="single-map mb-4">
+                    <div class="border border-dark map rounded overflow-hidden">
+                        <div id="map" style="height: 200px; width: 100%;"></div>
+                        <div class="custom-font-h3 text-dark p-3">
+                            {{-- <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                            </svg>
+                            </svg> --}}
                             {{ $hotel['address'] }} {{ $hotel['city'] }}, {{ $hotel['country'] }}
-                        </div>
-                    </div>
-                    <div class="single-map mb-4">
 
-                        <div class="map rounded overflow-hidden">
-                            <div id="map" style="height: 400px; width: 100%;"></div>
+                            <div>
+                                <a id="map-link" href="https://www.google.com/maps?q={{$hotel['latitude']}},{{$hotel['longitude']}}" target="_blank" class="text-primary">
+                                    View in Maps
+                                </a>
+                            </div>
                         </div>
+
                     </div>
 
                 </div>

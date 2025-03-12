@@ -2,6 +2,7 @@
 
 namespace Modules\Dining\Models;
 
+use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -19,6 +20,7 @@ class UserVoucher extends Model
         'user_id',
         'is_redeem',
         'processed_by',
+        'transaction_id',
     ];
 
     /**
@@ -41,5 +43,10 @@ class UserVoucher extends Model
         $voucherDetails = UserVoucher::with('voucherRestaurant')->where('id', $this->id)->first();
         
         return $voucherDetails ?? [];
+    }
+
+    public function transaction()
+    {
+        return $this->belongsTo(Transaction::class,'transaction_id','id');
     }
 }

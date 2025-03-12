@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Dining\Models\UserVoucher;
 
 class Transaction extends Model
 {
@@ -52,5 +53,10 @@ class Transaction extends Model
     public function guestInformation()
     {
         return $this->hasMany(GuestInformation::class, 'transactionId', 'id');
+    }
+
+    public function userVouchers()
+    {
+        return $this->hasMany(UserVoucher::class,'transaction_id', 'id');
     }
 }

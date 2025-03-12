@@ -33,15 +33,18 @@ class RestaurantController extends Controller
     {
         $query = Restaurant::isActive()->with(['vouchers', 'country:id,name']);
 
-        if ($request->filled('selectedCity')) {
-            $query->whereRaw('LOWER(city) = ?', [strtolower($request->input('selectedCity'))]);
+        if ($request->filled('city')) {
+            $city = strtolower($request->get('city'));
+            $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
+
+            $query->whereRaw("LOWER(city) LIKE ?", [$city])
+              ->orWhereRaw("LOWER(city) LIKE ?", [$cityStripped])
+              ->orWhereRaw("LOWER(city) LIKE ?", ["%{$city} city%"])
+              ->orWhereRaw("LOWER(city) LIKE ?", ["%city of {$city}%"]);
         }
 
-        if ($request->filled('selectedRestaurant')) {
-            $query->where('name', 'LIKE', '%' . $request->input('selectedRestaurant') . '%');
-        }
-
-        $restaurants = $query->get(['id', 'name', 'street_address', 'city', 'image', 'country_id']);
+        $perPage = $request->get('limit', 12);
+        $restaurants = $query->paginate($perPage, ['id', 'name', 'street_address', 'city', 'image', 'country_id']);
 
         // Transform vouchers for each restaurant
         $restaurants->each(function ($restaurant) {
