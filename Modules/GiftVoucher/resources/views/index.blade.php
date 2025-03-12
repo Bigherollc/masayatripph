@@ -446,7 +446,7 @@
                                 'number' => 1,
                                 'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397591305-8986f63abf91418491f723940bb9229e.png?tr=q-75,w-386',
                                 'title' => 'Choose Product',
-                                'description' => 'Log in/register on Traveloka site or App and choose a product.'
+                                'description' => 'Log in/register on Masaya Trip Inc. site or App and choose a product.'
                                 ],
                                 [
                                 'number' => 2,
