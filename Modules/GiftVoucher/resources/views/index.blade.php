@@ -295,7 +295,7 @@
                 [
                    'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2020/02/10/1581324655800-53efa78d8ef57ba4b140fbc4551be472.svg?tr=q-75',
                    'title' => 'A Practical Gift',
-                   'description' => 'Give your loved ones extra discounts for various products like Flight, Hotel, Flight + Hotel, and Xperience (exclude movies).'
+                   'description' => 'Give your loved ones extra discounts for various products like Tours, Hotel, Tours + Hotel, and Dining experience.'
                 ],
                  [
                    'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2020/02/10/1581334282482-9c31ef4fc7cd12ae24b71f0802f502b0.svg?tr=q-75',
