@@ -6,7 +6,7 @@
             <div class="row">
                 <div class="col-sm-12">
                     <div class="page-title-box">
-                        <h4 class="page-title">Email Setting</h4>
+                        <h4 class="page-title">Footer Setting</h4>
                     </div>
                 </div>
             </div>
@@ -22,58 +22,68 @@
                                 @endif
                                 <form wire:submit.prevent="store">
                                     @csrf
+                                    <div class="h5 pb-2">Contact Info</div>
                                     <div class="form-group">
-                                        <label for="mail_host">Mail Host</label>
-                                        <input type="text" wire:model.defer="mail_host" class="form-control">
-                                        @error('mail_host')
+                                        <label for="contact_phone">Phone Number</label>
+                                        <input type="text" wire:model.defer="contact_phone" class="form-control">
+                                        @error('contact_phone')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="mail_port">Mail Port</label>
-                                        <input type="text" wire:model.defer="mail_port" class="form-control">
-                                        @error('mail_port')
+                                        <label for="contact_location">Location</label>
+                                        <input type="text" wire:model.defer="contact_location" class="form-control">
+                                        @error('contact_location')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="mail_username">Mail Username</label>
-                                        <input type="text" wire:model.defer="mail_username" class="form-control">
-                                        @error('mail_username')
+                                        <label for="contact_email">Email</label>
+                                        <input type="email" wire:model.defer="contact_email" class="form-control">
+                                        @error('contact_email')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="mail_password">Mail Password</label>
-                                        <input type="text" wire:model.defer="mail_password" class="form-control">
-                                        @error('mail_password')
+                                        <label for="contact_website">Website</label>
+                                        <input type="text" wire:model.defer="contact_website" class="form-control">
+                                        @error('contact_website')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="h5 pb-2">Social Media Links</div>
+                                    <div class="form-group">
+                                        <label for="social_facebook">Facebook</label>
+                                        <input type="text" wire:model.defer="social_facebook" class="form-control">
+                                        @error('social_facebook')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="mail_encryption">Mail Encryption</label>
-                                        <input type="text" wire:model.defer="mail_encryption" class="form-control">
-                                        @error('mail_encryption')
+                                        <label for="social_instagram">Instagram</label>
+                                        <input type="text" wire:model.defer="social_instagram" class="form-control">
+                                        @error('social_instagram')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="mail_from_address">Mail From Address</label>
-                                        <input type="email" wire:model.defer="mail_from_address" class="form-control">
-                                        @error('mail_from_address')
+                                        <label for="social_linkedin">LinkedIn</label>
+                                        <input type="text" wire:model.defer="social_linkedin" class="form-control">
+                                        @error('social_linkedin')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
+                                    <div class="h5 pb-2">Credits</div>
                                     <div class="form-group">
-                                        <label for="mail_from_name">Mail From Name</label>
-                                        <input type="text" wire:model.defer="mail_from_name" class="form-control">
-                                        @error('mail_from_name')
+                                        <label for="credits_webpage">Webpage Credits</label>
+                                        <input type="text" wire:model.defer="credits_webpage" class="form-control">
+                                        @error('credits_webpage')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>

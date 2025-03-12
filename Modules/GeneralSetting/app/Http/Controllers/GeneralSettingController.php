@@ -125,6 +125,12 @@ class GeneralSettingController extends Controller
                 'error' => $th,
             ]);
         }
+    }
 
+    public function footerSetting()
+    {
+        return view('generalsetting::footer_setting', [
+            'pageType' => 'withHeader',
+        ]);
     }
 }

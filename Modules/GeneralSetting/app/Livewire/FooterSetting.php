@@ -12,7 +12,7 @@ use Modules\GeneralSetting\Http\Traits\MiscTrait;
 class FooterSetting extends Component
 {
     use MiscTrait;
-    public $mail_host, $mail_port, $mail_username, $mail_password, $mail_encryption, $mail_from_address, $mail_from_name;
+    public $contact_phone, $contact_location, $contact_email, $contact_website, $social_facebook, $social_instagram, $social_linkedin, $credits_webpage;
 
     public function mount()
     {
@@ -20,52 +20,47 @@ class FooterSetting extends Component
 
         if ($generalSetting) {
             $payload = $generalSetting->payload;
-            $this->mail_host = $payload['mail_host'] ?? '';
-            $this->mail_port = $payload['mail_port'] ?? '';
-            $this->mail_username = $payload['mail_username'] ?? '';
-            $this->mail_password = isset($payload['mail_password'])
-                ? $this->maskString(Crypt::decryptString($payload['mail_password']))
-                : '';
-            $this->mail_encryption = $payload['mail_encryption'] ?? '';
-            $this->mail_from_address = $payload['mail_from_address'] ?? '';
-            $this->mail_from_name = $payload['mail_from_name'] ?? '';
+            $this->contact_phone = $payload['contact_phone'] ?? '';
+            $this->contact_location = $payload['contact_location'] ?? '';
+            $this->contact_email = $payload['contact_email'] ?? '';
+            $this->contact_website = $payload['contact_website'] ?? '';
+            $this->social_facebook = $payload['social_facebook'] ?? '';
+            $this->social_instagram = $payload['social_instagram'] ?? '';
+            $this->social_linkedin = $payload['social_linkedin'] ?? '';
+            $this->credits_webpage = $payload['credits_webpage'] ?? '';
         }
     }
     public function store()
     {
         $this->validate([
-            'mail_host' => 'required|string',
-            'mail_port' => 'required|string',
-            'mail_username' => 'required|string',
-            'mail_password' => 'required|string',
-            'mail_encryption' => 'nullable|string',
-            'mail_from_address' => 'required|string',
-            'mail_from_name' => 'required|string',
+            'contact_phone' => 'required|string',
+            'contact_location' => 'required|string',
+            'contact_email' => 'required|string',
+            'contact_website' => 'required|string',
+            'social_facebook' => 'nullable|string',
+            'social_instagram' => 'required|string',
+            'social_linkedin' => 'required|string',
+            'credits_webpage' => 'required|string',
         ]);
 
         $mailSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
         $payload = $mailSetting->payload ?? [];
 
-        $payload['mail_host'] = $this->mail_host;
-        $payload['mail_port'] = $this->mail_port;
-        $payload['mail_username'] = $this->mail_username;
-
-        if (isset($payload['mail_password']) && !str_contains($this->mail_password, "***")) {
-            $payload['mail_password'] = Crypt::encryptString($this->mail_password);
-        }
-
-        // $payload['mail_password'] = $this->mail_password;
-        $payload['mail_encryption'] = $this->mail_encryption;
-        $payload['mail_from_address'] = $this->mail_from_address;
-        $payload['mail_from_name'] = $this->mail_from_name;
+        $payload['contact_phone'] = $this->contact_phone;
+        $payload['contact_location'] = $this->contact_location;
+        $payload['contact_email'] = $this->contact_email;
+        $payload['contact_website'] = $this->contact_website;
+        $payload['social_facebook'] = $this->social_facebook;
+        $payload['social_instagram'] = $this->social_instagram;
+        $payload['social_linkedin'] = $this->social_linkedin;
+        $payload['credits_webpage'] = $this->social_linkedin;
 
         $mailSetting->payload = $payload;
 
         $mailSetting->save();
 
-        app()->getProvider(\Modules\GeneralSetting\Providers\GeneralSettingServiceProvider::class)->updateEmailSetting();
         // dd(config('mail.mailers.smtp'));
-        return redirect()->route('email-setting')->with('success', 'Settings updated successfully.');
+        return redirect()->route('footer-setting')->with('success', 'Settings updated successfully.');
     }
 
     public function render()
