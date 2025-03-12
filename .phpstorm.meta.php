@@ -1005,7 +1005,7 @@ namespace PHPSTORM_META {
             'filesystems.disks.s3.endpoint' => 'NULL',
             'filesystems.disks.s3.use_path_style_endpoint' => 'boolean',
             'filesystems.disks.s3.throw' => 'boolean',
-            'filesystems.links./home/kyn/www/masayatripph/public/storage' => 'string',
+            'filesystems.links./home/kyn/www/masayatripph/public/storage-setting' => 'string',
             'laravel-trix.storage_disk' => 'string',
             'laravel-trix.store_attachment_action' => 'string',
             'laravel-trix.destroy_attachment_action' => 'string',
@@ -2653,14 +2653,14 @@ namespace PHPSTORM_META {
             'debugbar.enabled' => 'NULL',
             'debugbar.hide_empty_tabs' => 'boolean',
             'debugbar.except' => 'string',
-            'debugbar.storage.enabled' => 'boolean',
-            'debugbar.storage.open' => 'NULL',
-            'debugbar.storage.driver' => 'string',
-            'debugbar.storage.path' => 'string',
-            'debugbar.storage.connection' => 'NULL',
-            'debugbar.storage.provider' => 'string',
-            'debugbar.storage.hostname' => 'string',
-            'debugbar.storage.port' => 'integer',
+            'debugbar.storage-setting.enabled' => 'boolean',
+            'debugbar.storage-setting.open' => 'NULL',
+            'debugbar.storage-setting.driver' => 'string',
+            'debugbar.storage-setting.path' => 'string',
+            'debugbar.storage-setting.connection' => 'NULL',
+            'debugbar.storage-setting.provider' => 'string',
+            'debugbar.storage-setting.hostname' => 'string',
+            'debugbar.storage-setting.port' => 'integer',
             'debugbar.editor' => 'string',
             'debugbar.remote_sites_path' => 'NULL',
             'debugbar.local_sites_path' => 'NULL',
@@ -2992,7 +2992,7 @@ namespace PHPSTORM_META {
             'filesystems.disks.s3.endpoint' => 'NULL',
             'filesystems.disks.s3.use_path_style_endpoint' => 'boolean',
             'filesystems.disks.s3.throw' => 'boolean',
-            'filesystems.links./home/kyn/www/masayatripph/public/storage' => 'string',
+            'filesystems.links./home/kyn/www/masayatripph/public/storage-setting' => 'string',
             'laravel-trix.storage_disk' => 'string',
             'laravel-trix.store_attachment_action' => 'string',
             'laravel-trix.destroy_attachment_action' => 'string',
@@ -4640,14 +4640,14 @@ namespace PHPSTORM_META {
             'debugbar.enabled' => 'NULL',
             'debugbar.hide_empty_tabs' => 'boolean',
             'debugbar.except' => 'string',
-            'debugbar.storage.enabled' => 'boolean',
-            'debugbar.storage.open' => 'NULL',
-            'debugbar.storage.driver' => 'string',
-            'debugbar.storage.path' => 'string',
-            'debugbar.storage.connection' => 'NULL',
-            'debugbar.storage.provider' => 'string',
-            'debugbar.storage.hostname' => 'string',
-            'debugbar.storage.port' => 'integer',
+            'debugbar.storage-setting.enabled' => 'boolean',
+            'debugbar.storage-setting.open' => 'NULL',
+            'debugbar.storage-setting.driver' => 'string',
+            'debugbar.storage-setting.path' => 'string',
+            'debugbar.storage-setting.connection' => 'NULL',
+            'debugbar.storage-setting.provider' => 'string',
+            'debugbar.storage-setting.hostname' => 'string',
+            'debugbar.storage-setting.port' => 'integer',
             'debugbar.editor' => 'string',
             'debugbar.remote_sites_path' => 'NULL',
             'debugbar.local_sites_path' => 'NULL',
@@ -4979,7 +4979,7 @@ namespace PHPSTORM_META {
             'filesystems.disks.s3.endpoint' => 'NULL',
             'filesystems.disks.s3.use_path_style_endpoint' => 'boolean',
             'filesystems.disks.s3.throw' => 'boolean',
-            'filesystems.links./home/kyn/www/masayatripph/public/storage' => 'string',
+            'filesystems.links./home/kyn/www/masayatripph/public/storage-setting' => 'string',
             'laravel-trix.storage_disk' => 'string',
             'laravel-trix.store_attachment_action' => 'string',
             'laravel-trix.destroy_attachment_action' => 'string',
@@ -6627,14 +6627,14 @@ namespace PHPSTORM_META {
             'debugbar.enabled' => 'NULL',
             'debugbar.hide_empty_tabs' => 'boolean',
             'debugbar.except' => 'string',
-            'debugbar.storage.enabled' => 'boolean',
-            'debugbar.storage.open' => 'NULL',
-            'debugbar.storage.driver' => 'string',
-            'debugbar.storage.path' => 'string',
-            'debugbar.storage.connection' => 'NULL',
-            'debugbar.storage.provider' => 'string',
-            'debugbar.storage.hostname' => 'string',
-            'debugbar.storage.port' => 'integer',
+            'debugbar.storage-setting.enabled' => 'boolean',
+            'debugbar.storage-setting.open' => 'NULL',
+            'debugbar.storage-setting.driver' => 'string',
+            'debugbar.storage-setting.path' => 'string',
+            'debugbar.storage-setting.connection' => 'NULL',
+            'debugbar.storage-setting.provider' => 'string',
+            'debugbar.storage-setting.hostname' => 'string',
+            'debugbar.storage-setting.port' => 'integer',
             'debugbar.editor' => 'string',
             'debugbar.remote_sites_path' => 'NULL',
             'debugbar.local_sites_path' => 'NULL',
@@ -6789,7 +6789,7 @@ namespace PHPSTORM_META {
     override(\optional(0), type(0));
 
             registerArgumentsSet('auth', );
-        registerArgumentsSet('configs', 
+        registerArgumentsSet('configs',
 'app.name','app.env','app.debug','app.url','app.frontend_url',
 'app.asset_url','app.timezone','app.locale','app.fallback_locale','app.faker_locale',
 'app.cipher','app.key','app.previous_keys','app.maintenance.driver','app.maintenance.store',
@@ -6832,7 +6832,7 @@ namespace PHPSTORM_META {
 'filesystems.default','filesystems.disks.local.driver','filesystems.disks.local.root','filesystems.disks.local.serve','filesystems.disks.local.throw',
 'filesystems.disks.public.driver','filesystems.disks.public.root','filesystems.disks.public.url','filesystems.disks.public.visibility','filesystems.disks.public.throw',
 'filesystems.disks.s3.driver','filesystems.disks.s3.key','filesystems.disks.s3.secret','filesystems.disks.s3.region','filesystems.disks.s3.bucket',
-'filesystems.disks.s3.url','filesystems.disks.s3.endpoint','filesystems.disks.s3.use_path_style_endpoint','filesystems.disks.s3.throw','filesystems.links./home/kyn/www/masayatripph/public/storage',
+'filesystems.disks.s3.url','filesystems.disks.s3.endpoint','filesystems.disks.s3.use_path_style_endpoint','filesystems.disks.s3.throw','filesystems.links./home/kyn/www/masayatripph/public/storage-setting',
 'laravel-trix.storage_disk','laravel-trix.store_attachment_action','laravel-trix.destroy_attachment_action','livewire.class_namespace','livewire.view_path',
 'livewire.layout','livewire.lazy_placeholder','livewire.temporary_file_upload.disk','livewire.temporary_file_upload.rules','livewire.temporary_file_upload.directory',
 'livewire.temporary_file_upload.middleware','livewire.temporary_file_upload.preview_mimes','livewire.temporary_file_upload.max_upload_time','livewire.temporary_file_upload.cleanup','livewire.render_on_redirect',
@@ -7162,8 +7162,8 @@ namespace PHPSTORM_META {
 'broadcasting.connections.ably.key','broadcasting.connections.log.driver','broadcasting.connections.null.driver','view.paths','view.compiled',
 'concurrency.default','hashing.driver','hashing.bcrypt.rounds','hashing.bcrypt.verify','hashing.argon.memory',
 'hashing.argon.threads','hashing.argon.time','hashing.argon.verify','hashing.rehash_on_login','debugbar.enabled',
-'debugbar.hide_empty_tabs','debugbar.except','debugbar.storage.enabled','debugbar.storage.open','debugbar.storage.driver',
-'debugbar.storage.path','debugbar.storage.connection','debugbar.storage.provider','debugbar.storage.hostname','debugbar.storage.port',
+'debugbar.hide_empty_tabs','debugbar.except','debugbar.storage-setting.enabled','debugbar.storage-setting.open','debugbar.storage-setting.driver',
+'debugbar.storage-setting.path','debugbar.storage-setting.connection','debugbar.storage-setting.provider','debugbar.storage-setting.hostname','debugbar.storage-setting.port',
 'debugbar.editor','debugbar.remote_sites_path','debugbar.local_sites_path','debugbar.include_vendors','debugbar.capture_ajax',
 'debugbar.add_ajax_timing','debugbar.ajax_handler_auto_show','debugbar.ajax_handler_enable_tab','debugbar.error_handler','debugbar.clockwork',
 'debugbar.collectors.phpinfo','debugbar.collectors.messages','debugbar.collectors.time','debugbar.collectors.memory','debugbar.collectors.exceptions',
@@ -7188,7 +7188,7 @@ namespace PHPSTORM_META {
 'ide-helper.force_fqn','ide-helper.use_generics_annotations','ide-helper.additional_relation_types','ide-helper.additional_relation_return_types','ide-helper.enforce_nullable_relationships',
 'ide-helper.post_migrate','ide-helper.macroable_traits','tinker.commands','tinker.alias','tinker.dont_alias',);
         registerArgumentsSet('middleware', );
-        registerArgumentsSet('routes', 
+        registerArgumentsSet('routes',
 'debugbar.openhandler','debugbar.clockwork','debugbar.assets.css','debugbar.assets.js','debugbar.cache.delete',
 'debugbar.queries.explain','sanctum.csrf-cookie','livewire.update','generated::PW8gkszT2AQ36f2Q','generated::VxcxgAtHEXDv9PBm',
 'livewire.upload-file','livewire.preview-file','laravel-trix.store','laravel-trix.destroy','generated::74Lqx0eABnmtWdKU',
@@ -7388,8 +7388,8 @@ namespace PHPSTORM_META {
 'preference.preference.destroy','preference.languages.index','preference.languages.create','preference.languages.store','preference.languages.show',
 'preference.languages.edit','preference.languages.update','preference.languages.destroy','preference.currencies.index','preference.currencies.create',
 'preference.currencies.store','preference.currencies.show','preference.currencies.edit','preference.currencies.update','preference.currencies.destroy',
-'generated::y7eoO29ck9Mx7O7n','generated::am8UumZRnrTobMH9','storage.local',);
-        registerArgumentsSet('views', 
+'generated::y7eoO29ck9Mx7O7n','generated::am8UumZRnrTobMH9','storage-setting.local',);
+        registerArgumentsSet('views',
 'actionHistory.index','actionHistory.room','actionHistory.transaction','auth.confirm-password','auth.customer-reset-password',
 'auth.customer-set-password','auth.forgot-password','auth.login','auth.otp','auth.register',
 'auth.reset-password','auth.set-password','auth.verify-email','bookings.index','bookings::details',
@@ -7507,7 +7507,7 @@ namespace PHPSTORM_META {
 'money::components.money','notifications::email','pagination::bootstrap-4','pagination::bootstrap-5','pagination::default',
 'pagination::semantic-ui','pagination::simple-bootstrap-4','pagination::simple-bootstrap-5','pagination::simple-default','pagination::simple-tailwind',
 'pagination::tailwind',);
-        registerArgumentsSet('translations', 
+        registerArgumentsSet('translations',
 'auth.failed','auth.password','auth.throttle','pagination.previous','pagination.next',
 'passwords.reset','passwords.sent','passwords.throttled','passwords.token','passwords.user',
 'validation.accepted','validation.accepted_if','validation.active_url','validation.after','validation.after_or_equal',
@@ -7543,7 +7543,7 @@ namespace PHPSTORM_META {
 'messages.user_types','messages.user_permissions','messages.action_history','messages.room_action_history','messages.transaction_action_history',
 'messages.payment_gateways','messages.preferences','messages.transportation','messages.visa','messages.currency_list',
 'messages.language_setting','messages.currency',);
-        registerArgumentsSet('env', 
+        registerArgumentsSet('env',
 'APP_NAME','APP_ENV','APP_KEY','APP_DEBUG','APP_TIMEZONE',
 'APP_URL','ENABLE_OTP','APP_LOCALE','APP_FALLBACK_LOCALE','APP_FAKER_LOCALE',
 'APP_MAINTENANCE_DRIVER','PHP_CLI_SERVER_WORKERS','BCRYPT_ROUNDS','LOG_CHANNEL','LOG_STACK',
@@ -7555,7 +7555,7 @@ namespace PHPSTORM_META {
 'MAIL_PORT','MAIL_USERNAME','MAIL_PASSWORD','MAIL_ENCRYPTION','MAIL_FROM_ADDRESS',
 'MAIL_FROM_NAME','AWS_ACCESS_KEY_ID','AWS_SECRET_ACCESS_KEY','AWS_DEFAULT_REGION','AWS_BUCKET',
 'AWS_USE_PATH_STYLE_ENDPOINT','VITE_APP_NAME',);
-        
+
                 expectedArguments(\Illuminate\Support\Facades\Gate::has(), 0, argumentsSet('auth'));
     expectedArguments(\Illuminate\Support\Facades\Gate::allows(), 0, argumentsSet('auth'));
     expectedArguments(\Illuminate\Support\Facades\Gate::denies(), 0, argumentsSet('auth'));
@@ -7619,5 +7619,5 @@ namespace PHPSTORM_META {
                 expectedArguments(\Illuminate\Contracts\Translation\Translator::get(), 0, argumentsSet('translations'));
                 expectedArguments(\env(), 0, argumentsSet('env'));
                 expectedArguments(\Illuminate\Support\Env::get(), 0, argumentsSet('env'));
-            
+
 }

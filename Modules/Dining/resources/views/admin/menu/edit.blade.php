@@ -228,7 +228,7 @@
                                     </div>
                                 @else
                                     <div class="alert alert-danger" role="alert">
-                                        <i data-feather="info" class="align-self-center menu-icon"></i> 
+                                        <i data-feather="info" class="align-self-center menu-icon"></i>
                                         <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
                                         <span>Please check each tab for error messages.</span>
                                         <ul>
@@ -329,7 +329,7 @@
                                                                 <small style="color:red">{{ $message }}</small>
                                                             @enderror
                                                         </div>
-                                                        
+
                                                         <div class="col-6">
                                                             <label for="quantity" class="form-label required">Quantity</label>
                                                             <input type="number" name="quantity" class="form-control required-field" id="quantity" value="{{ old('quantity', $menu->quantity) }}" required min="1">
@@ -353,14 +353,14 @@
                                                             @enderror
                                                         </div>
                                                     </div>
-                                                    
+
                                                     <div class="row mb-3">
                                                         <div class="col-12">
                                                             <label for="image" class="form-label required">Menu Image</label>
                                                             <input type="file" name="image" class="form-control required-field" id="image"
                                                                 onchange="previewImage(event)">
                                                             <img id="image_preview"
-                                                                src="{{ $menu->image ? asset('storage/' . $menu->image) : '#' }}"
+                                                                src="{{ $menu->image ? asset('storage-setting/' . $menu->image) : '#' }}"
                                                                 alt="Image Preview"
                                                                 style="{{ $menu->image ? 'display:block;' : 'display:none;' }} margin-top: 10px; max-width: 1200px; height: 200px;">
                                                             @error('image')

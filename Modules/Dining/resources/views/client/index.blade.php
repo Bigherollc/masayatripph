@@ -423,6 +423,7 @@
         }
     </style>
     @vite(['resources/assets/sass/app.scss'], 'build-dining')
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&libraries=places"></script>
 @endsection
 
 @section('content')

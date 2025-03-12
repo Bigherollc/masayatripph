@@ -14,7 +14,8 @@ class VoucherRestaurantFactory extends Factory
     public function definition()
     {
         return [
-            'status' => $this->faker->boolean,
+            'restaurant_id' => Restaurant::factory(),
+            'status' => true,
             'created_by' => User::inRandomOrder()->first()->id ?? 1,
             'unique' => $this->faker->uuid,
             'masaya_points' => $this->faker->numberBetween(10, 500),
@@ -24,7 +25,6 @@ class VoucherRestaurantFactory extends Factory
             'name' => $this->faker->word . ' Voucher',
             'max_amount' => $this->faker->randomFloat(2, 100, 5000),
             'min_amount' => $this->faker->randomFloat(2, 50, 1000),
-            'restaurant_id' => Restaurant::factory(),
             'created_at' => now(),
             'updated_at' => now(),
             'discount_type' => $this->faker->randomElement(['percentage', 'fixed']),

@@ -16751,13 +16751,13 @@
         history = JSON.parse(unparsedHistory);
       } catch (e) {
         if (e instanceof SyntaxError) {
-          console.log('Local storage ' + STORAGE_KEY + ' was not valid JSON', e);
+          console.log('Local storage-setting ' + STORAGE_KEY + ' was not valid JSON', e);
           return {};
         }
         throw e;
       }
       if (!isRecordOfUrlArray(history)) {
-        console.log('Local storage ' + STORAGE_KEY + ' was not valid format', history);
+        console.log('Local storage-setting ' + STORAGE_KEY + ' was not valid format', history);
         return {};
       }
       return history;

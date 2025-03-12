@@ -96,7 +96,7 @@
                                 <div id="preview-images" class="mt-3 d-flex flex-wrap">
                                     @foreach($restaurant_images as $image)
                                         <div class="file-preview-frame krajee-default kv-preview-thumb" style="width: auto; height: 160px;">
-                                            <img src="{{ asset('storage/' . $image->path) }}" class="file-preview-image" style="width: auto; height: 100%;">
+                                            <img src="{{ asset('storage-setting/' . $image->path) }}" class="file-preview-image" style="width: auto; height: 100%;">
                                         </div>
                                     @endforeach
                                 </div>

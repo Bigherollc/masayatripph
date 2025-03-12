@@ -365,7 +365,7 @@
                     </div>
                     <div class="tab-pane" id="masaya-points" role="tabpanel" aria-labelledby="masaya-points">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded" id="app-masaya-points">
-                            <purchase :user="{{ json_encode(auth()->user()) }}"/>
+                            <purchase :user="{{ json_encode(auth()->user()) }}" :currency="{{session('currency') ?? 'PHP'}}"/>
                         </div>
                     </div>
 

@@ -49,7 +49,7 @@ class FacilitySeeder extends Seeder
             ['categoryId' => $standardRoomAmenities->id, 'facility' => 'Bathroom basic Amenities'],
 
             // Basic Hotel Facilities
-            ['categoryId' => $basicHotelFacilities->id, 'facility' => 'Reception/Front Desk: 24-hour service, concierge, luggage storage.'],
+            ['categoryId' => $basicHotelFacilities->id, 'facility' => 'Reception/Front Desk: 24-hour service, concierge, luggage storage-setting.'],
             ['categoryId' => $basicHotelFacilities->id, 'facility' => 'Lobby'],
             ['categoryId' => $basicHotelFacilities->id, 'facility' => 'Elevators: In multi-story buildings.'],
             ['categoryId' => $basicHotelFacilities->id, 'facility' => 'Free Wi-Fi'],
@@ -157,7 +157,7 @@ class FacilitySeeder extends Seeder
             ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Infirmary'],
             ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Laundromat'],
             ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Postal service'],
-            ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Luggage storage'],
+            ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Luggage storage-setting'],
             ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Laundry service'],
             ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Dry cleaning'],
             ['categoryId' => $servicesAndConvenience->id, 'facility' => 'Concierge'],

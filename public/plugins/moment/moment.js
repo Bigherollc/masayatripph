@@ -1806,7 +1806,7 @@
         meridiemParse: defaultLocaleMeridiemParse
     };
 
-    // internal storage for locale config files
+    // internal storage-setting for locale config files
     var locales = {};
     var localeFamilies = {};
     var globalLocale;

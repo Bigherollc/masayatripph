@@ -105,7 +105,7 @@
     function hideContainer() {
         // Hide the container
         document.getElementById("languageContainer").style.display = 'none';
-        // Save state in session storage
+        // Save state in session storage-setting
         sessionStorage.setItem('languageConfirmed', 'true');
     }
 </script>

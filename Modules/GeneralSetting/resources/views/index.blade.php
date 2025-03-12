@@ -63,7 +63,7 @@
                                             <label for="favicon">Favicon</label>
                                             <input type="file" name="favicon" class="form-control">
                                             @if ($generalSetting->payload['favicon'] ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->payload['favicon']) }}"
+                                                <img src="{{ asset('storage-setting/' . $generalSetting->payload['favicon']) }}"
                                                     width="50">
                                             @endif
                                             @error('favicon')
@@ -74,7 +74,7 @@
                                             <label for="header_dark_logo">Header Dark Logo</label>
                                             <input type="file" name="header_dark_logo" class="form-control">
                                             @if ($generalSetting->payload['header_dark_logo'] ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->payload['header_dark_logo']) }}"
+                                                <img src="{{ asset('storage-setting/' . $generalSetting->payload['header_dark_logo']) }}"
                                                     width="50">
                                             @endif
                                             @error('header_dark_logo')
@@ -85,7 +85,7 @@
                                             <label for="header_light_logo">Header Light Logo</label>
                                             <input type="file" name="header_light_logo" class="form-control">
                                             @if ($generalSetting->payload['header_light_logo'] ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->payload['header_light_logo']) }}"
+                                                <img src="{{ asset('storage-setting/' . $generalSetting->payload['header_light_logo']) }}"
                                                     width="50">
                                             @endif
                                             @error('header_light_logo')
@@ -96,7 +96,7 @@
                                             <label for="footer_dark_logo">Footer Dark Logo</label>
                                             <input type="file" name="footer_dark_logo" class="form-control">
                                             @if ($generalSetting->payload['footer_dark_logo'] ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->payload['footer_dark_logo']) }}"
+                                                <img src="{{ asset('storage-setting/' . $generalSetting->payload['footer_dark_logo']) }}"
                                                     width="50">
                                             @endif
                                             @error('footer_dark_logo')
@@ -107,7 +107,7 @@
                                             <label for="footer_light_logo">Footer Light Logo</label>
                                             <input type="file" name="footer_light_logo" class="form-control">
                                             @if ($generalSetting->payload['footer_light_logo'] ?? '')
-                                                <img src="{{ asset('storage/' . $generalSetting->payload['footer_light_logo']) }}"
+                                                <img src="{{ asset('storage-setting/' . $generalSetting->payload['footer_light_logo']) }}"
                                                     width="50">
                                             @endif
                                             @error('footer_light_logo')

@@ -12,7 +12,7 @@ export default defineConfig({
     },
     plugins: [
         laravel({
-            hotFile: '../../storage/general-setting.hot',
+            hotFile: '../../storage-setting/general-setting.hot',
             publicDirectory: "../../public",
             buildDirectory: "build-general-setting",
             input: [
@@ -39,7 +39,7 @@ export default defineConfig({
     server: {
         hot: true,
         host: 'localhost',
-        hotFile: '../../storage/general-setting.hot',
+        hotFile: '../../storage-setting/general-setting.hot',
         watch: {
             usePolling: true,
           }

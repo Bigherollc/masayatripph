@@ -1516,7 +1516,7 @@ typeof navigator === "object" && (function (global, factory) {
 
         if (!is$1.object(object)) {
           return;
-        } // Get current storage
+        } // Get current storage-setting
 
 
         var storage = this.get(); // Default to empty object
@@ -1526,7 +1526,7 @@ typeof navigator === "object" && (function (global, factory) {
         } // Update the working copy of the values
 
 
-        extend(storage, object); // Update storage
+        extend(storage, object); // Update storage-setting
 
         window.localStorage.setItem(this.key, JSON.stringify(storage));
       }
@@ -2153,7 +2153,7 @@ typeof navigator === "object" && (function (global, factory) {
 
       target.innerText = controls.formatTime(time, inverted);
     },
-    // Update volume UI and storage
+    // Update volume UI and storage-setting
     updateVolume: function updateVolume() {
       if (!this.supported.ui) {
         return;
@@ -3707,7 +3707,7 @@ typeof navigator === "object" && (function (global, factory) {
       // container: null, // defaults to the player element
 
     },
-    // Local storage
+    // Local storage-setting
     storage: {
       enabled: true,
       key: 'plyr'
@@ -5016,7 +5016,7 @@ typeof navigator === "object" && (function (global, factory) {
 
 
         on.call(player, player.media, 'volumechange', function () {
-          // Save to storage
+          // Save to storage-setting
           player.storage.set({
             volume: player.volume,
             muted: player.muted
@@ -5025,7 +5025,7 @@ typeof navigator === "object" && (function (global, factory) {
 
         on.call(player, player.media, 'ratechange', function () {
           // Update UI
-          controls.updateSetting.call(player, 'speed'); // Save to storage
+          controls.updateSetting.call(player, 'speed'); // Save to storage-setting
 
 
           player.storage.set({
@@ -8246,7 +8246,7 @@ typeof navigator === "object" && (function (global, factory) {
 
       this.eventListeners = []; // Create listeners
 
-      this.listeners = new Listeners(this); // Setup local storage for user settings
+      this.listeners = new Listeners(this); // Setup local storage-setting for user settings
 
       this.storage = new Storage(this); // Store reference
 
@@ -8785,7 +8785,7 @@ typeof navigator === "object" && (function (global, factory) {
       }
       /**
        * Set the player volume
-       * @param {Number} value - must be between 0 and 1. Defaults to the value from local storage and config.volume if not set in storage
+       * @param {Number} value - must be between 0 and 1. Defaults to the value from local storage-setting and config.volume if not set in storage-setting
        */
 
     }, {
@@ -8797,7 +8797,7 @@ typeof navigator === "object" && (function (global, factory) {
 
         if (is$1.string(volume)) {
           volume = Number(volume);
-        } // Load volume from storage if no value specified
+        } // Load volume from storage-setting if no value specified
 
 
         if (!is$1.number(volume)) {
@@ -8838,7 +8838,7 @@ typeof navigator === "object" && (function (global, factory) {
     }, {
       key: "muted",
       set: function set(mute) {
-        var toggle = mute; // Load muted state from storage
+        var toggle = mute; // Load muted state from storage-setting
 
         if (!is$1.boolean(toggle)) {
           toggle = this.storage.get('muted');
@@ -8984,7 +8984,7 @@ typeof navigator === "object" && (function (global, factory) {
         if (!options.includes(quality)) {
           var value = closest$1(options, quality);
           this.debug.warn("Unsupported quality option: ".concat(quality, ", using ").concat(value, " instead"));
-          quality = value; // Don't update storage if quality is not supported
+          quality = value; // Don't update storage-setting if quality is not supported
 
           updateStorage = false;
         } // Update config
@@ -8992,7 +8992,7 @@ typeof navigator === "object" && (function (global, factory) {
 
         config.selected = quality; // Set quality
 
-        this.media.quality = quality; // Save to storage
+        this.media.quality = quality; // Save to storage-setting
 
         if (updateStorage) {
           this.storage.set({

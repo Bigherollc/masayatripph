@@ -35,6 +35,9 @@ import Dialog from 'primevue/dialog';
 import RadioButton from 'primevue/radiobutton';
 import Card from 'primevue/card';
 import Select from 'primevue/select';
+import ConfirmDialog from 'primevue/confirmdialog';
+import ConfirmationService from 'primevue/confirmationservice';
+
 
 const app = createApp({});
 
@@ -64,6 +67,7 @@ app.use(PrimeVue, {
     }
 });
 app.use(ToastService);
+app.use(ConfirmationService);
 
 // Register PrimeVue components globally
 app.component('Toast', Toast);
@@ -92,6 +96,7 @@ app.component('Dialog', Dialog);
 app.component('RadioButton', RadioButton);
 app.component('Card', Card);
 app.component('Select', Select);
+app.component('ConfirmDialog', ConfirmDialog);
 
 app.component("checkout-button", CheckoutButton);
 app.component("payment-checkout", PaymentCheckout);

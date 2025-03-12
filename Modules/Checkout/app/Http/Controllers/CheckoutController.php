@@ -5,10 +5,13 @@ namespace Modules\Checkout\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
+use App\Models\TransactionType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Modules\Checkout\Services\AirwallexService;
 use Modules\Coupon\Models\UserCoupon;
+use Modules\Dining\Emails\VoucherMail;
 
 class CheckoutController extends Controller
 {
@@ -29,12 +32,31 @@ class CheckoutController extends Controller
             $request['returnUrl'],
         );
     }
+
+    public function payWithMasaya($id, Request $request)
+    {
+        try {
+            $transaction = Transaction::find($id);
+
+            $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+            $transaction->transactionStatusId = $status->id;
+            $transaction->transactionNumber = $this->generateTransactionNo();
+            $transaction->paymentMethod = 'Masaya Points';
+            $transaction->amountPaid = $request['amount'];
+            $transaction->save();
+
+            return $this->success();
+        }catch (\Exception $exception){
+            throw $exception;
+        }
+    }
     public function updateIntent(Request $request,$id,AirwallexService $airwallexService)
     {
         return $airwallexService->updatePaymentIntent(
             $id,
             $request['amount'],
             $request['metadata'],
+            $request['returnUrl'],
         );
     }
      public function getIntent($id,AirwallexService $airwallexService)
@@ -48,19 +70,20 @@ class CheckoutController extends Controller
     public function paymentSuccess($id,AirwallexService $airwallexService)
     {
         try {
-            $transaction = Transaction::find($id);
+            $transaction = Transaction::with('transactionDeal.transactionType')->find($id);
 
             $intent = $airwallexService->retrievePaymentIntent($transaction->intentId);
 
             $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
             $transaction->transactionStatusId = $status->id;
+            $transaction->transactionNumber = $this->generateTransactionNo();
             $transaction->paymentMethod = $intent['latest_payment_attempt']['payment_method']['type'];
             $transaction->currency = $intent['currency'];
             $transaction->amountPaid = $intent['amount'];
             $transaction->save();
 
 
-            if(isset($intent['metadata'])){
+            if(isset($intent['metadata'])) {
                 $coupon = UserCoupon::where('coupon_id', $intent['metadata']['coupon'])
                     ->where('user_id', Auth::id())
                     ->first();
@@ -70,12 +93,30 @@ class CheckoutController extends Controller
                 ]);
             }
 
+            if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+            }
+
             return $this->success();
         }catch (\Exception $exception){
             throw $exception;
         }
 
 
+    }
+    public function generateTransactionNo()
+    {
+        try {
+            $paid = TransactionStatus::paid();
+            $currentYear = date('Y');
+            $count = Transaction::where('transactionNumber', '!=', null)->count();
+            $transactionNo = 'MASAYA-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+
+            // return $transactionNo;
+            return $transactionNo;
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
     public function payWithMasayaPoint($id)
     {
@@ -89,7 +130,7 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage-setting.
      */
     public function store(Request $request)
     {
@@ -113,7 +154,7 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified resource in storage-setting.
      */
     public function update(Request $request, $id)
     {
@@ -121,7 +162,7 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage-setting.
      */
     public function destroy($id)
     {

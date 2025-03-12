@@ -50,7 +50,7 @@ class EmailSetting extends Component
         $payload['mail_port'] = $this->mail_port;
         $payload['mail_username'] = $this->mail_username;
 
-        if (isset($payload['mail_password']) && !str_contains($this->mail_password, "***")) {
+        if (!str_contains($this->mail_password, "***")) {
             $payload['mail_password'] = Crypt::encryptString($this->mail_password);
         }
         // $payload['mail_password'] = $this->mail_password;
@@ -63,7 +63,7 @@ class EmailSetting extends Component
         $mailSetting->save();
 
         app()->getProvider(\Modules\GeneralSetting\Providers\GeneralSettingServiceProvider::class)->updateEmailSetting();
-        // dd(config('mail.mailers.smtp'));
+        // dd(vars: config('mail.mailers.smtp'));
         return redirect()->route('email-setting')->with('success', 'Settings updated successfully.');
     }
 

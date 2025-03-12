@@ -54,7 +54,7 @@
                         <div id="filePreview" class="mt-2">
                             @if($restaurant->contract_file)
                             <strong>Current File:</strong> <a
-                                href="{{ asset('storage/' . $restaurant->contract_file) }}" target="_blank">{{
+                                href="{{ asset('storage-setting/' . $restaurant->contract_file) }}" target="_blank">{{
                                 $restaurant->contract_file }}</a>
                             @endif
                         </div>

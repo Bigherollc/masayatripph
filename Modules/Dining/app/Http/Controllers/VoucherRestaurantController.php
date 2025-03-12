@@ -8,6 +8,16 @@ use Illuminate\Http\Request;
 use Modules\Dining\Http\Requests\VoucherRestaurantRequest;
 use Modules\Dining\Models\Restaurant;
 use Modules\Dining\Models\VoucherRestaurant;
+use Modules\Dining\Models\UserVoucher;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use App\Models\Transaction;
+use App\Models\TransactionType;
+use App\Models\TransactionActionHistory;
+use App\Models\TransactionDeal;
+use App\Models\TransactionStatus;
+use App\Models\TransactionHotelDetail;
 
 class VoucherRestaurantController extends Controller
 {
@@ -36,7 +46,7 @@ class VoucherRestaurantController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage-setting.
      */
     public function store(VoucherRestaurantRequest $request)
     {
@@ -74,7 +84,7 @@ class VoucherRestaurantController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified resource in storage-setting.
      */
     public function update(Request $request, $id)
     {
@@ -87,7 +97,7 @@ class VoucherRestaurantController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage-setting.
      */
     public function destroy($id)
     {
@@ -113,5 +123,62 @@ class VoucherRestaurantController extends Controller
         $voucher->save();
 
         return redirect()->route('restaurant.vouchers.index');
+    }
+
+    public function buy(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $voucher = VoucherRestaurant::find($request->voucherId);
+            if(!$voucher){
+                return response()->json([
+                    'status' => 'error', 
+                    'message' => 'Voucher not found!'
+                ],404);
+            }
+
+            $addToCart = TransactionStatus::cart();
+            $transaction = Transaction::create([
+                'userId' => auth()->user()->id,
+                'transactionStatusId' => $addToCart,
+                'addedToCart' => date('Y-m-d'),
+                'totalPrice' => $voucher->selling_price,
+                'unitPrice' => $voucher->selling_price,
+            ]);
+
+            $transactionTypeId = TransactionType::diningTransactionType();
+            TransactionDeal::create([
+                'transactionId' => $transaction->id,
+                'transactionTypeId' => $transactionTypeId,
+            ]);
+            
+            UserVoucher::create([
+                'user_id'=> auth()->user()->id,
+                'voucher_restaurant_id' => $voucher->id,
+                'unique_identifier' => Str::uuid()->toString(),
+                'transaction_id' => $transaction->id,
+            ]);
+
+            TransactionActionHistory::create([
+                'transactionId' => $transaction->id,
+                'userId' => auth()->user()->id,
+                'action' => 'Added to Cart',
+                'description' => 'Voucher has been added to cart'
+            ]);
+
+            DB::commit();
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Successfully Booked!',
+                'checkout_url' => url('/dining/checkout/' . Crypt::encryptString($transaction->id))
+            ],200);            
+        } catch (\Exception $e) { 
+            DB::rollBack();
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ],500);
+        }
     }
 }
