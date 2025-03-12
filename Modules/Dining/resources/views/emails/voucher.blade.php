@@ -17,7 +17,7 @@
                 : "{$transaction->userVouchers->first()->voucherRestaurant->discount_value}%"
             }} off
         </strong> 
-        voucher for <strong>{{ $transaction->userVouchers->first()->voucher_restaurant_id }}</strong>.
+        voucher for <strong>{{ $transaction->userVouchers->first()->voucherRestaurant->restaurant->name }}</strong>.
     </p>
 
     <p>Please present the QR code below at the restaurant.</p>
