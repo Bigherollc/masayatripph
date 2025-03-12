@@ -23,4 +23,4 @@ masaya_db_dump.sql
 /docker
 docker-compose.yml
 Dockerfile
-
+public/hot
