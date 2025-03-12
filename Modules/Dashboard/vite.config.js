@@ -9,7 +9,7 @@ export default defineConfig({
     },
     plugins: [
         laravel({
-            hotFile: '../../storage/dashboards-vite.hot',
+            hotFile: '../../storage-setting/dashboards-vite.hot',
             publicDirectory: '../../public',
             buildDirectory: 'build-dashboards',
             input: [
@@ -36,7 +36,7 @@ export default defineConfig({
     server: {
         hot: true,
         host: 'masayatriph.test',
-        hotFile: '../../storage/dashboards-vite.hot',
+        hotFile: '../../storage-setting/dashboards-vite.hot',
         watch: {
             usePolling: true,
         }

@@ -19,7 +19,7 @@
             <div class="col-md-3">
                 <div style="overflow: hidden" class="card mb-4">
                     <img style="height: 10rem; width: 100%; object-fit: cover"
-                         src="{{ asset('storage/'.$voucher['image']) }}" alt="">
+                         src="{{ asset('storage-setting/'.$voucher['image']) }}" alt="">
                     <div class="card-body">
                         <div class="custom-font-h1 font-bold text-start"><strong>{{ $voucher['name'] }}</strong></div>
                         <div class="mt-2">

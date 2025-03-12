@@ -42,7 +42,7 @@
     @endif
     <div class="upload-box" id="upload-box"
          onclick="document.getElementById('fileInput').click();"
-         style="background-image: url('{{ isset($path) && !empty($path) ? asset('storage/'.$path) : ($image ? $image->temporaryUrl() : '') }}');">
+         style="background-image: url('{{ isset($path) && !empty($path) ? asset('storage-setting/'.$path) : ($image ? $image->temporaryUrl() : '') }}');">
         @if (!$image && empty($path))
             <div id="upload-label">
                 <i class="fas fa-plus"></i>

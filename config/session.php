@@ -10,8 +10,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | This option determines the default session driver that is utilized for
-    | incoming requests. Laravel supports a variety of storage options to
-    | persist session data. Database storage is a great default choice.
+    | incoming requests. Laravel supports a variety of storage-setting options to
+    | persist session data. Database storage-setting is a great default choice.
     |
     | Supported: "file", "cookie", "database", "apc",
     |            "memcached", "redis", "dynamodb", "array"
@@ -55,7 +55,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | When utilizing the "file" session driver, the session files are placed
-    | on disk. The default storage location is defined here; however, you
+    | on disk. The default storage-setting location is defined here; however, you
     | are free to provide another location where they should be stored.
     |
     */
@@ -108,8 +108,8 @@ return [
     | Session Sweeping Lottery
     |--------------------------------------------------------------------------
     |
-    | Some session drivers must manually sweep their storage location to get
-    | rid of old sessions from storage. Here are the chances that it will
+    | Some session drivers must manually sweep their storage-setting location to get
+    | rid of old sessions from storage-setting. Here are the chances that it will
     | happen on a given request. By default, the odds are 2 out of 100.
     |
     */

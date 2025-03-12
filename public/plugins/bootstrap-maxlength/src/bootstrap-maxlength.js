@@ -1,7 +1,7 @@
 /* ==========================================================
  * bootstrap-maxlength.js v1.8.0
- * 
- * Copyright (c) 2013-2019 Maurizio Napoleoni; 
+ *
+ * Copyright (c) 2013-2019 Maurizio Napoleoni;
  *
  * Licensed under the terms of the MIT license.
  * See: https://github.com/mimo84/bootstrap-maxlength/blob/master/LICENSE
@@ -47,7 +47,7 @@
           validate: false, // if the browser doesn't support the maxlength attribute, attempt to type more than the indicated chars, will be prevented.
           utf8: false, // counts using bytesize rather than length. eg: '£' is counted as 2 characters.
           appendToParent: false, // append the indicator to the input field's parent instead of body
-          twoCharLinebreak: true, // count linebreak as 2 characters to match IE/Chrome textarea validation. As well as DB storage.
+          twoCharLinebreak: true, // count linebreak as 2 characters to match IE/Chrome textarea validation. As well as DB storage-setting.
           customMaxAttribute: null, // null = use maxlength attribute and browser functionality, string = use specified attribute instead.
           allowOverMax: false // Form submit validation is handled on your own.  when maxlength has been exceeded 'overmax' class added to element
         };

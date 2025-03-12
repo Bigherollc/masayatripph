@@ -31,7 +31,7 @@ class CouponCategoryController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage-setting.
      */
     public function store(Request $request)
     {
@@ -59,7 +59,7 @@ class CouponCategoryController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified resource in storage-setting.
      */
     public function update(Request $request, $id)
     {
@@ -67,7 +67,7 @@ class CouponCategoryController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage-setting.
      */
     public function destroy($id)
     {

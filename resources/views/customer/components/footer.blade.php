@@ -20,7 +20,7 @@
                     <div class="footer-about">
                         <a href="/">
                             @if ($siteSetting && isset($siteSetting->payload['footer_light_logo']))
-                                <img src="{{ asset('storage/' . $siteSetting->payload['footer_light_logo']) }}"
+                                <img src="{{ asset('storage-setting/' . $siteSetting->payload['footer_light_logo']) }}"
                                     alt="image">
                             @else
                                 <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image">

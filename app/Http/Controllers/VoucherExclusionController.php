@@ -62,7 +62,7 @@ class VoucherExclusionController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage-setting.
      *
      * @return \Illuminate\Http\Response
      */
@@ -107,7 +107,7 @@ class VoucherExclusionController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified resource in storage-setting.
      *
      * @param  int  $id
      * @return \Illuminate\Http\Response
@@ -135,7 +135,7 @@ class VoucherExclusionController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage-setting.
      *
      * @param  int  $id
      * @return \Illuminate\Http\Response
