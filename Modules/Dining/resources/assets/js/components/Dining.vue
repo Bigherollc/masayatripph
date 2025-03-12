@@ -105,15 +105,13 @@
     onInvalidate(() => controller.abort());
 
     try {
-      if (filters.value.city) {
-        loading.value = true;
-        const { data } = await axios.get("/api/v1/dining/restaurants", {
-          params: filters.value,
-          signal,
-        });
-        restaurants.value = data;
-        loading.value = false;
-      }
+      loading.value = true;
+      const { data } = await axios.get("/api/v1/dining/restaurants", {
+        params: filters.value,
+        signal,
+      });
+      restaurants.value = data;
+      loading.value = false;
     } catch (error) {
       if (axios.isCancel(error)) {
         console.log("Request canceled:", error.message);
