@@ -487,7 +487,7 @@ class HotelsController extends Controller
                 $room_type =  $transaction_hotel->room->roomType;
                 $hotel =  $room_type->hotel;
                 $roomImages = array_map(function ($item) {
-                    return Storage::url($item['imagePath']);
+                    return getImageResource($item['imagePath']);
                 }, $room_type->roomImage->toArray());
 
                 $sessionData = [

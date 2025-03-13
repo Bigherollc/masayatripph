@@ -210,8 +210,8 @@ class Hotel extends Model
 
     public function getImageAttribute()
     {
-        $image = $this->hotel_images()->first();
-        return $image ? \Storage::url($image->imagePath) : null;
+        $image = $this->featured_image()->first();
+        return $image ? getImageResource($image->imagePath) : null;
     }
 
 

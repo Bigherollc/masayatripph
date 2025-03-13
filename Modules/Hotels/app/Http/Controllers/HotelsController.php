@@ -193,7 +193,7 @@ class HotelsController extends Controller
             {
                 $hotel['rooms'][$ctr]['userRating'] = 0;
                 $hotel['rooms'][$ctr]['encrypted_id'] =  Crypt::encryptString($room['id']);
-                $hotel['rooms'][$ctr]['image'] = Storage::url($room['room_type']['room_image'][0]['imagePath']);
+                $hotel['rooms'][$ctr]['image'] = getImageResource($room['room_type']['room_image'][0]['imagePath']);
                 $hotel['rooms'][$ctr]['converted_price'] = $masayaService->convert($room['price'])->format();
                 foreach($reviews['roomReviews'] as $roomReview)
                 {
