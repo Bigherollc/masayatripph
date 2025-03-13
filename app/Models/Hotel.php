@@ -84,8 +84,14 @@ class Hotel extends Model
 
     public function getRoomPriceAttribute()
     {
+        $startDate = request()->get('startDate', now()->format('Y-m-d'));
+        $endDate = request()->get('endDate', now()->addDays(1)->format('Y-m-d'));
+
         $room = $this->room()
-            ->select(['sellingPrice'])
+            ->whereBetween('date', [$startDate, $endDate])
+            ->where('status', 1)
+            ->where('sellingPrice', '>', 0)
+            ->orderBy('sellingPrice', 'ASC')
             ->first();
 
         return $room ? $room->sellingPrice : 0;
@@ -93,12 +99,28 @@ class Hotel extends Model
 
     public function getRoomPointAttribute()
     {
+        $startDate = request()->get('startDate', now()->format('Y-m-d'));
+        $endDate = request()->get('endDate', now()->addDays(1)->format('Y-m-d'));
+
         $room = $this->room()
-            ->select(['masayaPoints'])
+            ->whereBetween('date', [$startDate, $endDate])
+            ->where('status', 1)
+            ->where('sellingPrice', '>', 0)
+            ->orderBy('sellingPrice', 'ASC')
             ->first();
 
-        return $room ? $room->masayaPoints : 0;
+        if (!$room) {
+            return 0;
+        }
+
+        $contractPrice = $room->contractPrice ?? 0;
+        $markupPercentage = $room->markupPercentage ?? 0;
+        $markupValue = ($markupPercentage / 100) * $contractPrice;
+        $points = ($contractPrice + $markupValue) / 1.2;
+
+        return round($points);
     }
+
 
     public function roomType()
     {

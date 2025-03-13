@@ -114,38 +114,47 @@ class HotelsController extends Controller
         session(['startDate' => $startDate->format('Y-m-d'), 'endDate' => $endDate->format('Y-m-d')]);
 
         $hotels = Hotel::query()
-            ->when($request->filled('destination'), function ($query) use($destination) {
-                $query->where(function ($query)  use($destination) {
-                    $query->orWhere('hotelName', 'LIKE', '%' . $destination . '%')
-                        ->orWhere('city', 'LIKE', '%' . $destination . '%')
-                        ->orWhere('country', 'LIKE', '%' . $destination . '%');
+            // Filter by destination (hotel name, city, or country)
+            ->when($request->filled('destination'), function ($query) use ($destination) {
+                $query->where('hotelName', 'LIKE', '%' . $destination . '%')
+                    ->orWhere('city', 'LIKE', '%' . $destination . '%')
+                    ->orWhere('country', 'LIKE', '%' . $destination . '%');
+            })
+
+            // Filter rooms by date availability and min requirements
+            ->whereHas('room', function ($query) use ($request, $rooms) {
+                $query->where('status', 1)
+                ->whereBetween('date', $request->dates)
+                ->where('availability', '>=', $rooms)
+                ->where('sellingPrice', '>', 0)
+                ->where('masayaPoints', '>', 0)
+                ->whereHas('ratePlan', function ($subQuery) {
+                    $subQuery->where('status', 1);
                 });
             })
-            ->whereHas('room', function ($q) use ($startDate, $endDate, $rooms) {
-                $q->where('status', 1)
-                    ->where('date', '>=', $startDate)
-                    ->where('date', '<=', $endDate)
-                    ->where('availability', '>=', $rooms)
-                    ->where('sellingPrice', '>', 0)
-                    ->where('masayaPoints', '>', 0)
-                    ->whereHas('ratePlan', function ($subQuery) {
-                        $subQuery->where('status', 1);
-                    });
+
+            // Filter by room type (max adults & children allowed)
+            ->whereHas('roomType', function ($q) use ($adults, $childrens) {
+                $q->where('adultMax', '>=', $adults)
+                ->where('childMax', '>=', $childrens);
             })
-            ->whereHas('roomType', function ($q) use($adults,$childrens) {
-                $q->where('adultMax','>=', $adults)
-                    ->where('childMax', '>=', $childrens);
-            })
-            ->when($request->filled('facilities'), function ($query) use($facilities) {
-                $query->whereHas('hotelFacility', function ($q) use($facilities) {
+
+            // Filter by hotel facilities (optional)
+            ->when($request->filled('facilities'), function ($query) use ($facilities) {
+                $query->whereHas('hotelFacility', function ($q) use ($facilities) {
                     $q->whereIn('facilityId', $facilities);
                 });
             })
+
+            // Ensure rooms have rate plans
             ->whereHas('room.ratePlan')
-            ->propertyType($propertyType)
-            ->rating($ratings)
-            ->roomPrice($request->minPrice, $request->maxPrice)
+
+            // Additional Filters
+            ->propertyType($propertyType)  // Custom scope for property type filtering
+            ->rating($ratings)             // Custom scope for rating filtering
+            ->roomPrice($request->minPrice, $request->maxPrice)  // Custom scope for price filtering
             ->paginate(12);
+
 
         $propertyTypes = HotelPropertyType::withCount('hotel')->get();
         $facilities = FacilityCategory::with(['facility'])->get();
