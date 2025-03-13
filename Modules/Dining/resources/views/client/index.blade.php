@@ -21,8 +21,9 @@
 
         .headerBg {
             position: relative;
-            background-image: url({{ asset('images/header/header1.png') }});
-            background-repeat: no-repeat;
+            /* background-image: url({{ asset('images/header/header1.png') }}); */
+            background-color: white
+            /* background-repeat: no-repeat; */
             background-position: center;
             background-size: cover;
             min-height: 20rem;
@@ -37,7 +38,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.3);
+            /* background-color: rgba(0, 0, 0, 0.3); */
             z-index: 1;
         }
 
