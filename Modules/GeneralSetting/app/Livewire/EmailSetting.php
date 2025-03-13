@@ -2,10 +2,12 @@
 
 namespace Modules\GeneralSetting\Livewire;
 
+use App\Mail\TestMail;
 use App\Models\GeneralSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Component;
 use Modules\GeneralSetting\Http\Traits\MiscTrait;
 
@@ -13,7 +15,7 @@ class EmailSetting extends Component
 {
     use MiscTrait;
     public $mail_host, $mail_port, $mail_username, $mail_password, $mail_encryption, $mail_from_address, $mail_from_name;
-
+    public $email_to, $email_subject, $email_content;
     public function mount()
     {
         $generalSetting = GeneralSetting::where('category', 'email_setting')->first();
@@ -35,7 +37,7 @@ class EmailSetting extends Component
     {
         $this->validate([
             'mail_host' => 'required|string',
-            'mail_port' => 'required|string',
+            'mail_port' => 'required|numeric',
             'mail_username' => 'required|string',
             'mail_password' => 'required|string',
             'mail_encryption' => 'nullable|string',
@@ -64,7 +66,25 @@ class EmailSetting extends Component
 
         app()->getProvider(\Modules\GeneralSetting\Providers\GeneralSettingServiceProvider::class)->updateEmailSetting();
         // dd(vars: config('mail.mailers.smtp'));
-        return redirect()->route('email-setting')->with('success', 'Settings updated successfully.');
+        session()->flash('success', "Setting updated successfully.");
+    }
+
+    public function sendTestEmail()
+    {
+        try {
+            $this->validate([
+                'email_to' => 'required|email',
+                'email_subject' => 'required|string',
+                'email_content' => 'required|string',
+            ]);
+            Mail::to($this->email_to)->send(new TestMail($this->email_content, $this->email_subject));
+            session()->flash('success-email', "You successfully sent an test email.");
+        } catch (\Exception $e) {
+            //throw $th;
+            session()->flash('error-email', "Something went wrong." . $e->getMessage());
+        }
+
+
     }
 
     public function render()

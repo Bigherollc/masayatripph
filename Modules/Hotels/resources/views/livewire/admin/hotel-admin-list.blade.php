@@ -113,11 +113,17 @@
                                                     </div>
                                                     @if ($item['status'] == 1)
                                                         <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#deactivateModal{{ $item['id'] }}" type="button" class="mr-2"><i class="fas fa-lock text-warning font-16" title="Deactivate"></i></a>
+                                                            <form action="/hotel/deactivate/{{ Crypt::encryptString($item['id']) }}" method="GET" class="mr-2">
+                                                                @csrf
+                                                                <button type="submit" class="btn btn-link p-0"><i class="fas fa-ban text-warning font-16" title="Deactivate"></i></button>
+                                                            </form>
                                                         </div>
                                                     @else
                                                         <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#activateModal{{ $item['id'] }}" type="button" class="mr-2"><i class="fas fa-lock-open text-success font-16" title="Activate"></i></a>
+                                                            <form action="/hotel/activate/{{ Crypt::encryptString($item['id']) }}" method="GET" class="mr-2">
+                                                                @csrf
+                                                                <button type="submit" class="btn btn-link p-0"><i class="fas fa-check text-success font-16" title="Activate"></i></button>
+                                                            </form>
                                                         </div>
                                                     @endif
                                                     @if ($item['isFeatured'] == '1')
@@ -133,13 +139,13 @@
 
                                             </td>
                                         </tr>
-                                        @include('modals.activate', [
-                                                    'id' => $item['id'],
-                                                    'name' => $item['hotelName'],
-                                                    'type' => 'Hotel',
-                                                    'action' =>
-                                                    '/hotel/activate/' . Crypt::encryptString($item['id']),
-                                                ])
+                                        {{-- @include('modals.activate', [
+                                            'id' => $item['id'],
+                                            'name' => $item['hotelName'],
+                                            'type' => 'Hotel',
+                                            'action' =>
+                                            '/hotel/activate/' . Crypt::encryptString($item['id']),
+                                        ])
 
                                         @include('modals.deactivate', [
                                             'id' => $item['id'],
@@ -147,7 +153,7 @@
                                             'type' => 'Hotels',
                                             'action' =>
                                             '/hotel/deactivate/' . Crypt::encryptString($item['id']),
-                                        ])
+                                        ]) --}}
 
                                         @include('modals.remove', [
                                             'id' => $item['id'],
