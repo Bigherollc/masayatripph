@@ -518,12 +518,14 @@ class HotelAdminForm extends Component
     }
     public function removeExistingAdditionalImages($id)
     {
+
         $this->additional_images_url = $this->additional_images_url->reject(fn($item) => $item->id == $id)->values();
         $this->removed_images[] = $id;
     }
 
     public function removeAdditionalImages($index)
     {
+
         unset($this->additional_images[$index]);
         $this->additional_images = array_values($this->additional_images);
     }

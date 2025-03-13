@@ -71,11 +71,12 @@
                                             <img style="object-fit: cover" src="{{ \App\Services\StorageService::getTemporaryUrl($image->imagePath)  }}"
                                                  class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                             >
-                                            <button type="button"
-                                                    class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
-                                                    wire:click="removeExistingFeaturedImages({{$image->id}}">
-                                                &times;
-                                            </button>
+{{--                                            <button type="button"--}}
+{{--                                                    wire:key="new2-{{$image->id}}-{{now()}}"--}}
+{{--                                                    class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"--}}
+{{--                                                    wire:click="removeExistingFeaturedImages({{$image->id}}">--}}
+{{--                                                &times;--}}
+{{--                                            </button>--}}
                                         </div>
                                     @endforeach
                                 @endif
@@ -91,6 +92,7 @@
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
+                                                wire:key="new1-{{$index}}-{{now()}}"
                                                 class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
                                                 wire:click="removeFeaturedImage">
                                             &times;
@@ -135,6 +137,7 @@
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
+                                                wire:key="{{$image->id}}-{{now()}}"
                                                 class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
                                                 wire:click="removeExistingAdditionalImages({{$image->id}})">
                                             &times;
@@ -154,6 +157,7 @@
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
+                                                wire:key="new-{{$index}}-{{now()}}"
                                                 class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
                                                 wire:click="removeAdditionalImages({{$index}})">
                                             &times;
