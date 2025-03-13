@@ -5,12 +5,12 @@
 <style>
 .headerBg {
     position: relative;
-    background-image: url({{ asset('images/header/header2.png') }});
+    /* background-image: url({{ asset('images/header/header2.png') }}); */
+    background-color: white;
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
     min-height: 20rem;
-    /* min-height: 20rem; */
 }
 
 .headerBg::before {
