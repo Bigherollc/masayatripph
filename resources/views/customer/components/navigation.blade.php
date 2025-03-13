@@ -83,7 +83,7 @@
                     <div class="navbar-header d-flex">
                         <a class="navbar-brand" href="/">
                             @if ($siteSetting && isset($siteSetting->payload['header_light_logo']))
-                                <img src="{{ asset('storage/' . $siteSetting->payload['header_light_logo']) }}"
+                                <img src="{{ asset('storage-setting/' . $siteSetting->payload['header_light_logo']) }}"
                                      class="img-fluid" alt="image" style="height: 3.7rem">
                             @else
                                 <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
@@ -282,14 +282,15 @@
                                             @if(count(auth()->user()->membership_plan))
                                                 <div class="d-flex">
                                                     <div
+                                                        style="display: flex; border: 1px solid #f614cd; border-radius: 4px"
                                                         class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
-                                                        <div class="tw-px-1">
+                                                        <div style="padding-left: 5px; padding-right: 5px" class="tw-px-1">
                                                             <img style="height: 15px;"
                                                                  src="{{asset('/assets/images/plans/'.strtolower(trim(ucfirst(strtolower(auth()->user()->membership_plan[0]->name)))).'.png')}}">
                                                         </div>
                                                         <div
-                                                            style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%);"
-                                                            class="tw-bg-[#f614cd] tw-text-white tw-pl-4 tw-px-2">
+                                                            style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%); background-color: #f614cd; color: white; padding-left: 15px; padding-right: 10px"
+                                                            class="tw-bg-[] tw-text-white tw-pl-4 tw-px-2">
                                                             <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}}
                                                                 member</small>
                                                         </div>

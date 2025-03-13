@@ -115,32 +115,27 @@
               <!-- Voucher Selection -->
               <div class="voucher-list">
                 <label class="fw-bold">Select a Voucher:</label>
-                <div
-                  v-for="(voucher, key) in restaurant.vouchers" 
-                  :key="key" 
-                  class="voucher-item"
-                  :class="{ 'selected': selectedVouchers.includes(voucher) }"
-                  @click="toggleVoucher(voucher)"
-                >
-                  <span>{{ voucher.name }}</span> 
-                  <span class="discount">
-                    <strong>{{ voucher.discount_type === 'percentage' ? `${voucher.discount_value}% OFF` : `₱${voucher.discount_value} OFF` }}</strong> 
+                <select v-model="selectedVoucher" class="form-select">
+                  <option :value="null" disabled>Select a voucher</option>
+                  <option v-for="(voucher, key) in restaurant.vouchers" :key="key" :value="voucher">
+                    {{ voucher.name }} - 
+                    {{ voucher.discount_type === 'percentage' ? `${voucher.discount_value}% OFF` : `₱${voucher.discount_value} OFF` }}
                     ({{ formatPrice(voucher.selling_price) }})
-                  </span>
-                </div>
+                  </option>
+                </select>
               </div>
-
               
-              <h2 class="fw-bold text-center mt-3">{{ formatPrice(totalSellingPrice) }}</h2>
+              <h2 class="fw-bold text-center mt-3">{{ formatPrice(selectedVoucher ? selectedVoucher.selling_price : 0) }}</h2>
             </div>
 
             <!-- Booking Button -->
             <Button 
               v-if="isLoggedIn" 
-              @click="console.log('clicked')"
               style="background-color: #f614cd; border-color: #f614cd; text-transform: uppercase"
               class="btn btn-primary w-100"
-              :disabled="totalSellingPrice === 0"
+              :loading="loading"
+              :disabled="!selectedVoucher || loading"
+              @click="buyVoucher()"
             >
               Buy Voucher
             </Button>
@@ -150,7 +145,7 @@
               data-bs-target="#loginModal"
               style="background-color: #f614cd; border-color: #f614cd"
               class="btn btn-primary w-100"
-              :disabled="totalSellingPrice === 0"
+              :disabled="!selectedVoucher"
             >
               Buy Voucher
             </Button>
@@ -166,11 +161,18 @@
   import ImageSlider from './ui/ImageSlider.vue';
   import moment from "moment";
   import Rating from "primevue/rating";
+  import axios from "axios";
+  import { useToast } from 'primevue/usetoast';
 
+  const toast = useToast();
   const props = defineProps({
     user: Object,
     restaurant: Object,
   });
+
+  const selectedVoucher = ref(null);
+  const userLocation = ref({ lat: null, lng: null });
+  const loading = ref(false);
 
   const isLoggedIn = computed(() => props.user && Object.keys(props.user).length > 0);
 
@@ -192,23 +194,17 @@
     };
   });
 
-  const selectedVouchers = ref([]);
-  const userLocation = ref({ lat: null, lng: null });
-
-  const toggleVoucher = (voucher) => {
-    const index = selectedVouchers.value.findIndex(v => v.id === voucher.id);
-    
-    if (index !== -1) {
-      selectedVouchers.value.splice(index, 1);
-    } else {
-      selectedVouchers.value.push(voucher);
+  const buyVoucher = async () => {
+    loading.value = true;
+    try {
+      const { data } = await axios.post(`/api/v1/dining/voucher/buy`, { voucherId: selectedVoucher.value.id });      
+      window.location.href = data.checkout_url;
+    } catch (error) {
+      const { response: { data } } = error;
+      toast.add({ severity: 'error', summary: 'Error', detail: data.message, life: 3000 });
     }
-  };
-
-  // Compute total selling price dynamically
-  const totalSellingPrice = computed(() => {
-    return selectedVouchers.value.reduce((sum, voucher) => sum + voucher.selling_price, 0);
-  });
+    loading.value = false;
+  }
 
   // Function to format price to PHP currency (₱)
   const formatPrice = (value) => {
@@ -235,37 +231,16 @@
 </script>
 
 <style scoped>
-  .voucher-list {
-    margin-top: 10px;
-    text-align: left;
-  }
-
-  .voucher-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 15px;
+  .form-select {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 8px;
     border: 2px solid #ccc;
-    border-radius: 25px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-bottom: 5px;
-    background-color: #f9f9f9;
   }
 
-  .voucher-item.selected {
-    background-color: #fce4ec; /* Light pink background */
-    border-color: #e91e63; /* Pink border */
-  }
-
-  .discount {
-    font-weight: bold;
-    color: #e91e63; /* Pink color for discount */
-  }
-
-  .price {
-    font-weight: normal;
-    color: #666;
+  .form-select:focus {
+    border-color: #e91e63; /* Highlight on focus */
+    outline: none;
   }
 
   .copy-address {

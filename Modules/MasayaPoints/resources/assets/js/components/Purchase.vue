@@ -27,7 +27,7 @@
                                     </template>
                                     <template #option="slotProps">
                                         <div class="flex items-center">
-                                            {{ slotProps.option.points  }} points for {{  slotProps.option.price }}  
+                                            {{ slotProps.option.points  }} points for {{  slotProps.option.price }}
                                             <span v-if="slotProps.option.extra_points_granted_percentage > 0" class="text-success ml-2">
                                                     ( + {{ slotProps.option?.additional_points }} Extra Points )
                                             </span>
@@ -43,10 +43,10 @@
                                     </div>
                                 </div>
                                 <div v-show="form.point_price != null" class="float-end">
-                                    <Button label="Buy Points"  iconPos="right" @click="activateCallback(2)" />
+                                    <Button label="Buy Points"  iconPos="right" @click="buyPoints" />
                                 </div>
                             </template>
-                        </Card>         
+                        </Card>
                     </div>
                     <div class="col-md-4">
                         <Card>
@@ -89,7 +89,7 @@
                                     </template>
                                     <template #option="slotProps">
                                         <div class="flex items-center">
-                                            {{ slotProps.option.points  }} points for {{  slotProps.option.price }}  
+                                            {{ slotProps.option.points  }} points for {{  slotProps.option.price }}
                                             <span v-if="slotProps.option.extra_points_granted_percentage > 0" class="text-success ml-2">
                                                     ( + {{ slotProps.option?.additional_points }} Extra Points )
                                             </span>
@@ -105,113 +105,18 @@
                                     </div>
                                 </div>
 
-                                <div class="row mt-5">
-                                    <h4>Payment Information</h4>
-                                    <div class="col-md-6 mt-2">
-                                        <label for="cardholder_name">Cardholder Name</label>
-                                        <InputText v-model="form.cardholder_name" id="cardholder_name" :class="{ 'p-invalid': errors.cardholder_name }"/>
-                                        <small
-                                            v-if="errors.cardholder_name"
-                                            class="text-danger"
-                                            >{{ errors.cardholder_name }}</small
-                                        >
-                                    </div>
-                                    <div class="col-md-6  mt-2">
-                                        <label for="card_number">Card Number</label>
-                                        <InputText v-model="form.card_number" id="card_number" v-cardformat:formatCardNumber :class="{ 'p-invalid': errors.card_number }"/>
-                                        <small
-                                            v-if="errors.card_number"
-                                            class="text-danger"
-                                            >{{ errors.card_number }}</small
-                                        >
-                                    </div>
-                                    <div class="col-md-6  mt-2">
-                                        <label for="expiry_date">Expiry Date (MM/YY)</label>
-                                        <InputText v-model="form.expiry_date" id="expiry_date" v-cardformat:formatCardExpiry :class="{ 'p-invalid': errors.expiry_date }"/>
-                                        <small
-                                            v-if="errors.expiry_date"
-                                            class="text-danger"
-                                            >{{ errors.expiry_date }}</small
-                                        >
-                                    </div>
-                                    <div class="col-md-6  mt-2">
-                                        <label for="cvv">CVV</label>
-                                        <InputText v-model="form.cvv" id="cvv" v-cardformat:formatCardCVC :class="{ 'p-invalid': errors.cvv }"/>
-                                        <small
-                                            v-if="errors.cvv"
-                                            class="text-danger"
-                                            >{{ errors.cvv }}</small
-                                        >
-                                    </div>
-                                    <div class="col-md-12  mt-2">
-                                        <label for="address">Address</label>
-                                        <InputText v-model="form.address" id="address" :class="{ 'p-invalid': errors.address }"/>
-                                        <small
-                                            v-if="errors.address"
-                                            class="text-danger"
-                                            >{{ errors.address }}</small
-                                        >
-                                    </div>
-                                </div>
                             </template>
-                        </Card>         
+                        </Card>
                     </div>
                     <div class="col-md-4">
                         <Card>
                             <template #title>
                                 <div>
-                                    <h4>Purchase Information</h4>
+                                    <h4>Payment Information</h4>
                                 </div>
                             </template>
                             <template #content>
-
-                                <div>
-                                    <div class="trend-check  my-1">
-                                        <div class="d-flex justify-content-between py-2">
-                                            <h6 class="mb-0">Number of Points</h6>
-                                            <div>
-                                                {{ form.point_price != null ? form.point_price?.points : 0 }}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="trend-check  my-1" v-if="form.point_price?.additional_points > 0">
-                                        <div class="d-flex justify-content-between py-2">
-                                            <h6 class="mb-0">Extra Points Granted</h6>
-                                            <div>
-                                                {{ form.point_price != null ? form.point_price?.additional_points : 0 }}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="trend-check  my-1">
-                                        <div class="d-flex justify-content-between py-2">
-                                            <h6  class="mb-0">Cost of Points</h6>
-                                            <div>
-                                                {{ form.point_price != null ? form.point_price.price : 0 }}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="trend-check border-t  my-1">
-                                        <div class="d-flex justify-content-between py-2">
-                                            <h6  class="mb-0">Total Charge</h6>
-                                            <div>
-                                                {{ form.point_price != null ? form.point_price.price : 0 }}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="d-flex align-items-center my-5">
-                                        <Checkbox v-model="agree"  binary/>
-                                        <label class="ml-2"> I have read the <a class="theme fw-bold" href="/terms-and-conditions" target="_blank">Terms and Conditions.</a> Transactions are non-refundable.</label>
-                                    </div>
-
-                                    <div class="w-100">
-                                        <Button label="Pay Now" class="w-100" :loading="processing" :disabled="processing" @click="processPurchase" />
-                                    </div>
-
-                                </div>
+                                <div id="drop-in"></div>
                             </template>
                         </Card>
                     </div>
@@ -235,14 +140,19 @@
     }
 </style>
 <script setup>
-import { ref, reactive, defineProps, onMounted } from 'vue';
+import {ref, reactive, defineProps, onMounted, nextTick} from 'vue';
 import { useToast } from 'primevue/usetoast';
 import axios from 'axios';
+import {init, createElement} from '@airwallex/components-sdk';
 
 const toast = useToast();
 const props = defineProps({
     user: {
         type: Object,
+        required: true,
+    },
+    currency: {
+        type: String,
         required: true,
     },
 });
@@ -266,19 +176,135 @@ const processing = ref(false);
 const agree = ref(false);
 
 const errors = ref({});
+const intentData = ref(null);
+
+const onReady = (event) => {
+    console.log('Drop-in ready:', event.detail);
+};
+
+const onSuccess = (event) => {
+    console.log('Payment successful:', event.detail);
+    alert('Payment Successful!');
+};
+
+const onError = (event) => {
+    console.error('Payment error:', event.detail);
+    alert(`Error: ${event.detail.message || 'Something went wrong'}`);
+};
+const makePaymentIntent = async () => {
+    try {
+        const response = await axios.post('/api/v1/checkout/create-intent', {
+            amount: 1000,
+            currency: props.currency ?? 'PHP',
+            orderId: Date.now(),
+            merchantOrderId: Date.now(),
+            metadata: {
+                masaya_points: form.value.point_price?.points
+            },
+            returnUrl: 'masaya-points/purchase'
+
+        });
+
+        intentData.value = response.data;
+        console.log('intent', intentData.value)
+
+        await loadDropInElement({
+            intent_id: intentData.value.id,
+            client_secret: intentData.value.client_secret,
+            currency: intentData.value.base_currency,
+        });
+
+    } catch (error) {
+        console.error('Error creating payment intent:', error.response?.data || error.message);
+    }
+};
+
+const updatePaymentIntent = async () => {
+    try {php
+        const updateResponse = await axios.put('/api/v1/checkout/update-intent/' + intentData.value.id, {
+            id: intentData.value.id,
+            amount: extractFloat(form.value.point_price?.price ?? 0),
+            currency: props.currency ?? 'PHP',
+            orderId: Date.now(),
+            merchantOrderId: Date.now(),
+            metadata: {
+                masaya_points: form.value.point_price?.points
+            },
+            returnUrl: '/masaya-points/purchase/'+intentData.value.id
+        });
+
+        intentData.value = updateResponse.data;
+
+        console.log('intent', intentData.value)
+
+        await loadDropInElement({
+            intent_id: intentData.value.id,
+            client_secret: intentData.value.client_secret,
+            currency: intentData.value.base_currency,
+        });
+
+    } catch (error) {
+        console.error('Error creating payment intent:', error.response?.data || error.message);
+    }
+};
+
+const loadDropInElement = async (data) => {
+    try {
+        await init({
+            env: 'demo',
+            enabledElements: ['payments'],
+        });
+
+        const dropInInstance = await createElement('dropIn', {
+            intent_id: data.intent_id,
+            client_secret: data.client_secret,
+            currency: data.currency,
+            theme: {
+                palette: {primary: '#f614cd'}
+            }
+        });
+
+        await nextTick();
+        const element = await dropInInstance?.mount('drop-in');
+
+
+
+        if (element) {
+            element.addEventListener('ready', onReady);
+            element.addEventListener('success', onSuccess);
+            element.addEventListener('error', onError);
+        } else {
+            console.error('DropIn mount failed: Element is null');
+        }
+
+    } catch (error) {
+        console.error('Error loading drop-in:', error);
+    }
+};
 
 onMounted(() => {
     fetchPoints();
     fetchPointsPrices();
+    makePaymentIntent();
+
 });
 
+function extractFloat(currency) {
+    return parseFloat(currency.replace(/[^\d.]/g, ''));
+}
+const buyPoints = () =>{
+    //console.log('Buy points')
+    updatePaymentIntent()
+    console.log(form.value.point_price?.points)
+    activeStep.value = 2
+}
 const fetchPoints = async () => {
   try {
     const response = await axios.get('/api/masaya-points');
     user_points.value = response.data;
   } catch (error) {
     console.error('Error fetching point_prices:', error);
-  } 
+  }
 };
 
 const fetchPointsPrices = async () => {
@@ -287,11 +313,11 @@ const fetchPointsPrices = async () => {
     point_prices.value = response.data.point_prices;
   } catch (error) {
     console.error('Error fetching point_prices:', error);
-  } 
+  }
 };
 
 const validateForm = () => {
-    
+
     errors.value = {}; // Reset errors
 
     if (!form.value.cardholder_name) {
@@ -315,7 +341,7 @@ const validateForm = () => {
 
 
 const processPurchase = async () => {
-  
+
     if(validateForm()){
 
         try {
@@ -326,11 +352,11 @@ const processPurchase = async () => {
             }
 
             processing.value = true;
-            
+
             const response = await axios.post('/api/masaya-points/purchase', {
                 points: form.value.point_price.points,
             });
-            
+
             toast.add({ severity: 'success', summary: 'Success', detail: response.data.message, life: 3000 });
 
             location.reload();

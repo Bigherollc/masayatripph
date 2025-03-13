@@ -68,7 +68,7 @@
                                 @if(count($featured_image) < 1)
                                     @foreach($featured_image_url as $index => $image)
                                         <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($image->imagePath)  }}"
+                                            <img src="{{ \App\Services\StorageService::getTemporaryUrl($image->imagePath)  }}"
                                                  class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                             >
                                             <button type="button"
@@ -87,7 +87,7 @@
                                             $relativePath = strstr($path, "livewire-tmp");
 
                                             @endphp
-                                        <img src="{{ asset('storage/'.$relativePath) }}"
+                                        <img src="{{ asset('storage-setting/'.$relativePath) }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
@@ -131,7 +131,7 @@
 
                                 @foreach($additional_images_url as $index => $image)
                                     <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($image->imagePath) }}"
+                                        <img src="{{ \App\Services\StorageService::getTemporaryUrl($image->imagePath)  }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
@@ -150,7 +150,7 @@
                                             $relativePath = strstr($path, "livewire-tmp");
 
                                         @endphp
-                                        <img src="{{ asset('storage/'.$relativePath) }}"
+                                        <img src="{{ asset('storage-setting/'.$relativePath) }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"

@@ -32,6 +32,10 @@
         border: none;
         background-color: transparent;
     }
+
+    #voucherTable_paginate nav > div:nth-child(2) {
+        display: none;
+    }
 </style>
 
 @endsection
@@ -291,12 +295,12 @@
                                             </tr>
                                             @endforeach
                                         </tbody>
-                                    </table>
-
-                                    {{ $vouchers->links() }}
-                                    <div class="dataTables_info" id="travelPackagetable_info" role="status" aria-live="polite">
-                                        Showing {{ $vouchers->firstItem() }} to {{ $vouchers->lastItem() }} of {{ $vouchers->total() }} entries </div>
-                                    <div class="dataTables_paginate paging_simple_numbers" id="travelPackagetable_paginate">
+                                    </table>        
+                                    
+                                    <div class="dataTables_info  mb-3 ml-3" id="voucherTable_info" role="status" aria-live="polite">
+                                        Showing {{ $vouchers->firstItem() }} to {{ $vouchers->lastItem() }} of {{ $vouchers->total() }} entries
+                                    </div>
+                                    <div class="dataTables_paginate paging_simple_numbers" id="voucherTable_paginate">
                                         {{ $vouchers->links() }}
                                     </div>
                                 </div>

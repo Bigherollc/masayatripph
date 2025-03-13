@@ -36,6 +36,7 @@ import Textarea from 'primevue/textarea';
 import Slider from 'primevue/slider';
 import AutoComplete from 'primevue/autocomplete';
 import Dialog from 'primevue/dialog';
+import Card from 'primevue/card';
 
 
 
@@ -101,6 +102,7 @@ app.component('Textarea', Textarea);
 app.component('Slider', Slider);
 app.component('AutoComplete', AutoComplete);
 app.component('Dialog', Dialog);
+app.component('Card', Card);
 
 app.component('Hotels', Hotels)
 app.component('Rooms', Rooms)

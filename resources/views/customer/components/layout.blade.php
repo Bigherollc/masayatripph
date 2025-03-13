@@ -25,7 +25,7 @@
 
     <!-- Favicon -->
     @if (isset($generalSetting))
-        <link rel="icon" type="image/x-icon" href="{{ asset('storage/' . $generalSetting['favicon']) }}">
+        <link rel="icon" type="image/x-icon" href="{{ asset('storage-setting/' . $generalSetting['favicon']) }}">
     @else
         <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     @endif

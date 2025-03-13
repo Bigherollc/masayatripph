@@ -23,6 +23,7 @@ use Modules\Dining\Http\Controllers\VoucherRestaurantController;
 Route::group(['middleware' => 'auth'], function () {
     // Group routes under the 'dining' prefix
     Route::prefix('dining')->group(function () {
+        Route::get('/checkout/{transactionId}', [DiningController::class, 'checkout'])->name('dining.checkout');
 
         // Route to display the list of dining options
         Route::get('/partner', [DiningController::class, 'partner'])->middleware('auth');

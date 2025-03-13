@@ -215,7 +215,7 @@
                 <p>We have sent you information to your email address</p>
             </div>
             <div class="text-center mt-4">
-                <a href="/" class="btn btn-success">
+                <a href="{{isset($url) ? $url : '/'}}" class="btn btn-success">
                     Return Home
                 </a>
             </div>

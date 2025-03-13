@@ -76,7 +76,7 @@ class AirwallexService
             ];
         }
     }
-    public function updatePaymentIntent($id,$amount, $requestId)
+    public function updatePaymentIntent($id,$amount, $metadata,$returnUrl = null)
     {
         $token = $this->authenticate();
         if (!$token) {
@@ -92,7 +92,9 @@ class AirwallexService
                 'json' => [
                     'id' => $id,
                     'amount' => $amount,
+                    'metadata' => $metadata,
                     'request_id' => now()->timestamp,
+                    'return_url' => url($returnUrl),
                 ],
             ]);
 
