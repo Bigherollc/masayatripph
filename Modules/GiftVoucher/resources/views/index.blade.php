@@ -2,6 +2,7 @@
 @section('title', 'Masaya Trip - Membership')
 @section('customPageCSS')
     <style>
+
         .hero {
             position: relative;
             height: auto;
@@ -184,7 +185,13 @@
             height: 45vh;
             margin-bottom: unset;
         }
+
+        .nav-tabs{
+            margin-bottom: 20px 
+            !important;
+        }
         .nav-tabs > li.nav-item button {
+            color: #f693e4 !important;
             border-radius: 10px;
             padding: 15px;
             margin: 0;
@@ -280,10 +287,12 @@
 
     </div>
     <div class="container pb-8">
-        <div class="row py-8">
-            <div class="col text-center">
-                <h3>Why Choose {{config('app.name')}} Gift Voucher?</h3>
-                <p>- Because it’s fun and easy. For you and for them. -</p>
+        <div class="row pt-8">
+            <div class="col gvov2-usp-header">
+                <h2>Why Choose {{config('app.name')}} Gift Voucher?</h2>
+                <div class="gvov2-usp-header__content">
+                    <p>- Because it’s fun and easy. For you and for them. -</p>
+                </div>
             </div>
         </div>
         @php
@@ -291,7 +300,7 @@
                 [
                    'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2020/02/10/1581324655800-53efa78d8ef57ba4b140fbc4551be472.svg?tr=q-75',
                    'title' => 'A Practical Gift',
-                   'description' => 'Give your loved ones extra discounts for various products like Flight, Hotel, Flight + Hotel, and Xperience (exclude movies).'
+                   'description' => 'Give your loved ones extra discounts for various products like Tours, Hotel, Tours + Hotel, and Dining.'
                 ],
                  [
                    'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2020/02/10/1581334282482-9c31ef4fc7cd12ae24b71f0802f502b0.svg?tr=q-75',
@@ -305,39 +314,36 @@
                 ]
             ]
         @endphp
-        <div class="row pt-8">
+        <div class="row gvov2-usp__container">
             @foreach($details as $detail)
-                <div class="col-md-4">
-                    <div>
+                <div class="col-md-4 mb-4">
+                    <div class="gvov2-usp-item">
                         <img src="{{$detail['image']}}">
-                    </div>
-                    <div class="mt-4">
                         <h4>{{$detail['title']}}</h4>
                         <p>{{$detail['description']}}</p>
                     </div>
                 </div>
             @endforeach
-
         </div>
 
-        <div class="row my-8 py-8">
+        <div class="row gvov2-teaser">
             <div class="col text-center ">
                 <div class="tw-mx-auto position-relative">
                     <img style="object-fit: cover; width: 100%; height: 400px;" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
                          alt="epic rewards banner" class="reward-banner">
-                    <div style="background-color: rgba(0,0,0,.1)" class="position-absolute text-white top-0 right-0 left-0 w-100  h-100 d-flex justify-content-center align-items-center">
-                        <div>
-                            <h3 class="text-white">{{config('app.name')}} Gift Voucher for Business</h3>
+                    <div style="background-image: linear-gradient(rgba(104, 113, 118, 0.6), rgba(104, 113, 118, 0.6))" class="position-absolute text-white top-0 right-0 left-0 w-100  h-100 d-flex justify-content-center align-items-center">
+                        <div class="gvov2-teaser__content">
+                            <h2 class="gvov2-teaser__title">{{config('app.name')}} Gift Voucher for Business</h2>
                             <p>Reward your customers and employees with a simple yet meaningful gift they’ll love.</p>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
-        <div class="row py-8">
-            <div class="col-12 text-center ">
-                <h3 > Using {{config('app.name')}} Gift Voucher</h3>
+
+        <div class="row">
+            <div class="col-12 text-center">
+                <h2 class="tvlkgvo-contentUse-title"> Using {{config('app.name')}} Gift Voucher</h2>
             </div>
             @php
                 $links = [
@@ -346,111 +352,130 @@
                 ];
                 $vouchers = [
                     ['title' => 'Voucher Expires','description' => 'Within 1 year'],
-                    ['title' => 'Voucher Is Valid For','description' => 'Flight, Hotel, Flight + Hotel, and Xperience'],
+                    ['title' => 'Voucher Is Valid For','description' => 'Tours, Hotel, Tours + Hotel, and Dining'],
                     ['title' => 'Voucher Is Limited For','description' => 'One-time usage only'],
                 ];
             @endphp
-            <div class="col-12 ">
-                <div class="d-flex justify-content-center">
-                    <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
+            <div class="col-12">
+                <div class="row d-flex justify-content-center">
+                    <ul class="nav nav-tabs d-flex flex-row justify-content-center" id="myTab" role="tablist">
                         @foreach($links as $index => $link)
-                            <li class="nav-item me-4" role="presentation">
-                                <button class="nav-link fst-normal {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" aria-selected="true">
-                                    {{$link['label']}}
+                            <li class="nav-item col-4" role="presentation">
+                                <button class="nav-link {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" style="text-transform: none; font-family: 'Godwit', sans-serif !important; font-weight: 700; font-stretch: normal;" aria-selected="true">
+                                    <span class="fs-6">{{$link['label']}}</span>
                                 </button>
                             </li>
                         @endforeach
                     </ul>
+                    <hr style="width: 70%; height: 1px; transition: all .2s ease-out;">
                 </div>
                 <div class="tab-content " id="myTabContent">
                     <div class="tab-pane show active" id="important-information" role="tabpanel" aria-labelledby="important-information">
-                        <div class=" p-5 tw-rounded">
-                            <div class="row">
+                        <div class="p-3 tw-rounded">
+                            <div class="tvlkgvo-bound-container">
                                 @foreach($vouchers as $voucher)
-                                    <div class="col-md-4 tw-px-4">
-                                        <div class="card">
-                                            <div class="row">
-                                                <div class="col-3 d-flex  align-items-stretch">
-                                                    <div style="overflow: hidden" class="p-3 bg-secondary  d-flex justify-content-center align-items-center tw-bg-[#F8F9FA]">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="white" width="40" height="40">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
-                                                        </svg>
-                                                    </div>
-                                                </div>
-                                                <div class="col-9 d-flex align-items-stretch">
-                                                    <div class="p-4">
-                                                        <p class="fw-bold">{{$voucher['title']}}</p>
-                                                        <p>{{$voucher['title']}}</p>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                    <div class="tvlkgvo-bound">
+                                        <div class="tvlkgvo-bound-icon">
+                                            <img src="https://ik.imagekit.io/tvlk/image/imageResource/2019/04/05/1554455540817-16c336ce5b0ff8b36ba9c95bc1379f96.png?tr=q-75" class="img-fluid">
+                                        </div>
+                                        <div class="tvlkgvo-bound-text">
+                                            <div class="tvlkgvo-bound-title">{{$voucher['title']}}</div>
+                                            <div><span class="tvlkgvo-bound-span">{{$voucher['description']}}</span></div>
                                         </div>
                                     </div>
                                 @endforeach
                             </div>
-                            <div class="row py-8 tw-px-8">
-                                <div class="col ">
-                                    <ul>
-                                        <li class="mb-1 inline-block"><i class="fa fa-check  pe-4"></i> {{ config('app.name') }} Gift Voucher ("Voucher") is an electronic voucher in the form of a unique electronic code with a certain nominal value issued by {{ config('app.name') }}.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Vouchers are issued in local currency and can be used for transactions on the {{ config('app.name') }} platform within the specified territory.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Valid for booking Flight, Hotel, Flight + Hotel, and Xperience products.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} reserves the right to change the products eligible for Voucher redemption.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Users must be logged in to redeem the Voucher.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Voucher code must be entered during the order process to apply the discount.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Each Voucher code can be used only once and requires a transaction value higher than its nominal value.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> If the transaction value is lower than the Voucher's nominal value, the remaining balance is non-refundable.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Multiple Voucher codes can be used in one booking or separate bookings.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Vouchers can be combined with other promotions.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Vouchers cannot be used for add-ons (e.g., insurance, extra baggage), reschedule fees, installment fees, or other extra charges.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Valid for all available payment methods.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Each Voucher is valid from its issuance date until its expiration date, with a maximum validity of one year.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Expired Vouchers cannot be extended or renewed.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Used Vouchers are non-refundable and non-reschedulable, except for involuntary cases (e.g., airline flight cancellations).</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Vouchers cannot be exchanged for cash.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Users earn {{ config('app.name') }} Points based on the discounted price unless combined with other promos.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} reserves the right to modify the terms and conditions of the Voucher.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} is not liable for any claims, losses, or damages due to user negligence or misconduct.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Unauthorized selling/buying of Vouchers outside {{ config('app.name') }} or authorized partners is considered user negligence.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} has the right to reject or cancel bookings using the Voucher at its sole discretion.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Reasons for rejection or cancellation may include but are not limited to:
-                                            <div class="px-8">
-                                                <ul>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Violation of terms and conditions.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Trade/economic sanctions, embargoes, or regulatory prohibitions.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Fraud, theft, or suspicion of criminal activity.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Suspicious ordering or unavailability of services.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Providing inaccurate or misleading information.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Credit card transaction issues.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Inappropriate behavior, threats, or communication issues.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> History of violating {{ config('app.name') }} terms.</li>
-                                                    <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Being on government or international watch lists.</li>
-                                                </ul>
+                            <div class="pt-1 tw-px-8 simple-text" data-name="LandingTravelokaGVO_ContentUse_NavContent1_item">
+                                <div class="simple-text-p">
+                                    <ol>
+                                        <li>{{ config('app.name') }} Gift Voucher (hereinafter shall be referred to as “<strong>Voucher</strong>”) is an electronic voucher in the form of a unique electronic code with a certain nominal value issued by {{ config('app.name') }} with local currency and can be used by user(s) to transact on the {{ config('app.name') }} platform within the specified territory.</li>
+                                        <li>Valid for <strong>Tours, Hotel, Tours + Hotel, and Dining products</strong>. {{ config('app.name') }} reserves the right to change the products eligible for Voucher redemption.</li>
+                                        <li>Users must be logged in to redeem the Voucher. Then Voucher code must be entered during the order process to apply the discount.</li>
+                                        <li>Each Voucher code can be used only (<strong>once</strong>) and requires a transaction value higher than its nominal value. If the transaction value is lower than the Voucher's nominal value, the remaining balance is (non-refundable).</li>
+                                        <li>Multiple Voucher codes can be used in one booking or separate bookings. Vouchers can be combined with other promotions.</li>
+                                        <li>Vouchers cannot be used for add-ons (e.g., insurance, extra baggage), reschedule fees, installment fees, or other extra charges.</li>
+                                        <li>Valid for all available payment methods.</li>
+                                        <li>Each Voucher is valid from its issuance date until its expiration date, with a maximum validity of (one) year.</li>
+                                        <li>Expired Vouchers cannot be extended or renewed.</li>
+                                        <li>Used Vouchers are non-refundable and non-reschedulable, except for involuntary cases (e.g., airline flight cancellations).</li>
+                                        <li>Vouchers cannot be exchanged for cash.</li>
+                                        <li>Users earn {{ config('app.name') }} Points based on the discounted price unless combined with other promos.</li>
+                                        <li>{{ config('app.name') }} reserves the right to modify the terms and conditions of the Voucher. Any unauthorized selling/buying of Vouchers outside {{ config('app.name') }} or authorized partners is considered user negligence.</li>
+                                        <li>{{ config('app.name') }} has the right to reject or cancel bookings using the Voucher at its sole discretion. The reasons for rejection or cancellation may include but are not limited to:
+                                            <div class="row terms-section">
+                                                <p>Violation of terms and conditions.</p>
+                                                <p>Trade/economic sanctions, embargoes, or regulatory prohibitions.</p>
+                                                <p>Fraud, theft, or suspicion of criminal activity.</p>
+                                                <p>Suspicious ordering or unavailabipty of services.</p>
+                                                <p>Providing inaccurate or misleading information.</p>
+                                                <p>Credit card transaction issues.</p>
+                                                <p>Inappropriate behavior, threats, or communication issues.</p>
+                                                <p>History of violating {{ config('app.name') }} terms.</p>
+                                                <p>Being on government or international watch psts.</p>
                                             </div>
                                         </li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Users removed from {{ config('app.name') }} platform ("Removed Users") may not use the platform under another name or account.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> {{ config('app.name') }} may cancel or reject reservations in case of a "Real Mistake," such as an incorrect price listing.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> Refunds will be provided without additional charges in the event of a Real Mistake.</li>
-                                        <li class="tw-mb-2 inline-block"><i class="fa fa-check pe-4"></i> More details can be found at <a href="https://www.{{ config('app.name') }}.com/en-id/help/gift-voucher">{{ config('app.name') }} Gift Voucher Help Page</a>.</li>
-                                    </ul>
-
+                                        <li>Users removed from {{ config('app.name') }} platform ("<strong>Removed Users</strong>") may not use the platform under another name or account.</li>
+                                        <li>{{ config('app.name') }} may cancel or reject reservations in case of a "<strong>Real Mistake</strong>," such as an incorrect price listing. Refunds will be provided without additional charges in the event of a Real Mistake.</li>
+                                        <li>More details can be found at <a style="font-family: 'Godwit', sans-serif !important; color: #f614cd" href="https://www.{{ config('app.name') }}.com/en-id/help/gift-voucher">{{ config('app.name') }} Gift Voucher Help Page</a>.</li>
+                                    </ol>
 
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <div class="tab-pane" id="how-to-use" role="tabpanel" aria-labelledby="how-to-use">
-                        <div class="p-5 tw-rounded">
-                            <div style="max-width: 800px" class="px-8 mx-auto">
-                                @foreach([1,2,3,4,5,6] as $step)
-                                    <div class="d-flex justify-content-between mb-6">
-                                        <img src="https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397591305-8986f63abf91418491f723940bb9229e.png?tr=q-75,w-386" style="width:200px">
-                                        <div class="w-2xl">
-                                            <h4>{{$step}}. Choose Product</h4>
-                                            <p>Log in/register on {{ config('app.name') }} site or App and choose a product.</p>
+                        @php
+                            $steps = [
+                                [
+                                'number' => 1,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397591305-8986f63abf91418491f723940bb9229e.png?tr=q-75,w-386',
+                                'title' => 'Choose Product',
+                                'description' => 'Log in/register on Masaya Trip Inc. site or App and choose a product.'
+                                ],
+                                [
+                                'number' => 2,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397594597-17eb2c9749b0b357315016a8849adef7.png?tr=q-75,w-386',
+                                'title' => 'Complete Details',
+                                'description' => 'Fill in the booking form, review and make sure your details are correct.'
+                                ],
+                                [
+                                'number' => 3,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397597664-a84b7710110945abbe687dce81c0c7ed.png?tr=q-75,w-386',
+                                'title' => 'Proceed to Payment',
+                                'description' => 'Continue to payment page and choose the payment method you prefer.'
+                                ],      
+                                [
+                                'number' => 4,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397600898-813db6b7f7e22faa5a5ad354f28c8e09.png?tr=q-75,w-386',
+                                'title' => 'Enter Gift Voucher Code',
+                                'description' => 'After selecting payment method, enter and apply the gift voucher code on “Coupon” section.'
+                                ],
+                                [
+                                'number' => 5,
+                                'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397604776-ce246a5731eda7d189615b62122a2543.png?tr=q-75,w-386',
+                                'title' => 'Complete Payment',
+                                'description' => 'Click/tap Pay to complete your transaction.'
+                                ]
+                            ]
+                        @endphp
+                        <div>
+                            @foreach($steps as $step)
+                                <div class="featureStep">
+                                    <div class="row flex">
+                                        <div class="col-5">
+                                            <img src="{{$step['image']}}" class="img-fluid" style="width:100%">
+                                        </div>
+
+                                        <div class="col-6">
+                                            <div class="featureStep-content align-left" style="margin-left: 88px;" data-step="{{$step['number']}}">
+                                                <h3>{{$step['title']}}</h3>
+                                                <p class="fw-medium">{{$step['description']}}</p>
+                                            </div>
                                         </div>
                                     </div>
-                                @endforeach
-                            </div>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
                 </div>
