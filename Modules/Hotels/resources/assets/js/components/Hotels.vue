@@ -2,7 +2,7 @@
   <div>
     
     <form id="searchForm">
-      <div style="z-index: 8" class="container-fluid px-2 bg-dark headerBg">
+      <div style="z-index: 8" class="container-fluid px-2 headerBg">
         <div class="container w-12 md:w-7 position-absolute top-50 start-50 translate-middle">
           <div class="search-container px-2 pt-4 shadow rounded" >
             <div class="row px-0 md:px-2 g-2 g-md-3 customSearch position-relative">
