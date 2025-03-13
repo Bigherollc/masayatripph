@@ -462,11 +462,11 @@
                             @foreach($steps as $step)
                                 <div class="featureStep">
                                     <div class="row flex">
-                                        <div class="col-5">
+                                        <div class="col-5 featureStep-col1">
                                             <img src="{{$step['image']}}" class="img-fluid" style="width:100%">
                                         </div>
 
-                                        <div class="col-6">
+                                        <div class="col-6 featureStep-col2">
                                             <div class="featureStep-content" data-step="{{$step['number']}}">
                                                 <h3>{{$step['title']}}</h3>
                                                 <p class="fw-medium">{{$step['description']}}</p>
