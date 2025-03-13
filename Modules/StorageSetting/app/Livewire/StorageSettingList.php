@@ -18,7 +18,9 @@ class StorageSettingList extends Component
     public $columns = [
         ['field' => 'name', 'title' => 'Name'],
         ['field' => 'driver', 'title' => 'Driver'],
+        ['field' => 'bucket', 'title' => 'Bucket'],
         ['field' => 'region', 'title' => 'Region'],
+        ['field' => 'endpoint', 'title' => 'Endpoint'],
     ];
 
     protected $listeners = ['storageSettingUpdated' => 'reloadList'];
@@ -51,9 +53,36 @@ class StorageSettingList extends Component
             $storage->save();
         }
     }
+    public function toggleDefault($id)
+    {
+        // Reset all other storage settings to not be default
+        StorageSetting::where('default', true)->update(['default' => false]);
 
-    public function destroy($id){
+        // Set the selected storage as default
         $storage = StorageSetting::find($id);
-        $storage->delete();
+
+        if ($storage) {
+            $storage->default = true;
+            $storage->save();
+        }
     }
+
+    public function destroy($id)
+    {
+        $storage = StorageSetting::find($id);
+
+        if ($storage) {
+            $isDefault = $storage->default;
+            $storage->delete();
+
+            if ($isDefault) {
+                $newDefault = StorageSetting::first();
+                if ($newDefault) {
+                    $newDefault->default = true;
+                    $newDefault->save();
+                }
+            }
+        }
+    }
+
 }

@@ -9,16 +9,28 @@ class StorageSettingForm extends Component
 {
     public $id;
     public $storage;
-    public $storage_id, $name, $key, $secret, $region, $bucket, $endpoint;
+    public $storage_id, $name, $key, $secret, $region, $bucket, $endpoint, $driver,$disk ,$root_path;
     protected $listeners = ['editStorageSetting' => 'loadStorageSetting'];
 
     protected $rules = [
         'name' => 'required|string|max:255',
         'key' => 'required|string',
+        'driver' => 'required|string',
         'secret' => 'required|string',
         'region' => 'nullable|string|max:255',
         'bucket' => 'required|string|max:255',
-        'endpoint' => 'nullable|url',
+        'root_path' => 'nullable|string|max:255',
+        'endpoint' => 'nullable|string|max:255',
+    ];
+
+    public $disks = [
+        ['value' => 's3', 'title' => 'Amazon Web Service'],
+        ['value' => 'gsc', 'title' => 'Google Cloud Storage'],
+        ['value' => 'wasabi', 'title' => 'Wasabi'],
+    ];
+    public $drivers = [
+        ['value' => 's3', 'title' => 'S3'],
+        ['value' => 'gsc', 'title' => 'GSC'],
     ];
 
 
@@ -29,10 +41,13 @@ class StorageSettingForm extends Component
         $data = [
             'name' => $this->name,
             'key' => $this->key,
+            'disk' => $this->disk,
             'secret' => $this->secret,
             'region' => $this->region,
             'bucket' => $this->bucket,
             'endpoint' => $this->endpoint,
+            'root_path' => $this->root_path,
+            'driver' => $this->driver,
         ];
 
         if ($this->storage) {
@@ -58,6 +73,9 @@ class StorageSettingForm extends Component
         $this->region = $this->storage->region;
         $this->bucket = $this->storage->bucket;
         $this->endpoint = $this->storage->endpoint;
+        $this->driver = $this->storage->driver;
+        $this->root_path = $this->storage->root_path;
+        $this->disk = $this->storage->disk;
     }
 
     public function clear()
