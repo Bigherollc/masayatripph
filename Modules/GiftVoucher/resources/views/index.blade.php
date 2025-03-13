@@ -326,12 +326,11 @@
             @endforeach
         </div>
 
-        <div class="row msytrpgvov2-teaser">
-            <div class="col text-center ">
+        <div class="msytrpgvov2-teaser">
+            <div class="col text-center">
                 <div class="tw-mx-auto position-relative">
-                    <img style="object-fit: cover; width: 100%; height: 400px;" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
-                         alt="epic rewards banner" class="reward-banner">
-                    <div style="background-image: linear-gradient(rgba(104, 113, 118, 0.6), rgba(104, 113, 118, 0.6))" class="position-absolute text-white top-0 right-0 left-0 w-100  h-100 d-flex justify-content-center align-items-center">
+                    <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" class="msytrpgvov2-teaser__cover reward-banner" alt="epic rewards banner">
+                    <div class="position-absolute text-white top-0 right-0 left-0 w-100  h-100 d-flex justify-content-center align-items-center" style="background-image: linear-gradient(rgba(104, 113, 118, 0.6), rgba(104, 113, 118, 0.6))">
                         <div class="msytrpgvov2-teaser__content">
                             <h2 class="msytrpgvov2-teaser__title">{{config('app.name')}} Gift Voucher for Business</h2>
                             <p>Reward your customers and employees with a simple yet meaningful gift they’ll love.</p>
@@ -360,9 +359,9 @@
                 <div class="row d-flex justify-content-center">
                     <ul class="nav nav-tabs d-flex flex-row justify-content-center" id="myTab" role="tablist">
                         @foreach($links as $index => $link)
-                            <li class="nav-item col-4" role="presentation">
-                                <button class="nav-link {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" style="text-transform: none; font-family: 'Godwit', sans-serif !important; font-weight: 700; font-stretch: normal;" aria-selected="true">
-                                    <span class="fs-6">{{$link['label']}}</span>
+                            <li class="nav-item msytrp-tab__btn" role="presentation">
+                                <button class="nav-link {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" aria-selected="true">
+                                    <span>{{$link['label']}}</span>
                                 </button>
                             </li>
                         @endforeach
@@ -468,7 +467,7 @@
                                         </div>
 
                                         <div class="col-6">
-                                            <div class="featureStep-content align-left" style="margin-left: 88px;" data-step="{{$step['number']}}">
+                                            <div class="featureStep-content" data-step="{{$step['number']}}">
                                                 <h3>{{$step['title']}}</h3>
                                                 <p class="fw-medium">{{$step['description']}}</p>
                                             </div>
@@ -479,7 +478,6 @@
                         </div>
                     </div>
                 </div>
-
 
             </div>
         </div>
