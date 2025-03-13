@@ -288,9 +288,9 @@
     </div>
     <div class="container pb-8">
         <div class="row pt-8">
-            <div class="col gvov2-usp-header">
+            <div class="col msytrpgvov2-usp-header">
                 <h2>Why Choose {{config('app.name')}} Gift Voucher?</h2>
-                <div class="gvov2-usp-header__content">
+                <div class="msytrpgvov2-usp-header__content">
                     <p>- Because it’s fun and easy. For you and for them. -</p>
                 </div>
             </div>
@@ -314,10 +314,10 @@
                 ]
             ]
         @endphp
-        <div class="row gvov2-usp__container">
+        <div class="row msytrpgvov2-usp__container">
             @foreach($details as $detail)
                 <div class="col-md-4 mb-4">
-                    <div class="gvov2-usp-item">
+                    <div class="msytrpgvov2-usp-item">
                         <img src="{{$detail['image']}}">
                         <h4>{{$detail['title']}}</h4>
                         <p>{{$detail['description']}}</p>
@@ -326,14 +326,14 @@
             @endforeach
         </div>
 
-        <div class="row gvov2-teaser">
+        <div class="row msytrpgvov2-teaser">
             <div class="col text-center ">
                 <div class="tw-mx-auto position-relative">
                     <img style="object-fit: cover; width: 100%; height: 400px;" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
                          alt="epic rewards banner" class="reward-banner">
                     <div style="background-image: linear-gradient(rgba(104, 113, 118, 0.6), rgba(104, 113, 118, 0.6))" class="position-absolute text-white top-0 right-0 left-0 w-100  h-100 d-flex justify-content-center align-items-center">
-                        <div class="gvov2-teaser__content">
-                            <h2 class="gvov2-teaser__title">{{config('app.name')}} Gift Voucher for Business</h2>
+                        <div class="msytrpgvov2-teaser__content">
+                            <h2 class="msytrpgvov2-teaser__title">{{config('app.name')}} Gift Voucher for Business</h2>
                             <p>Reward your customers and employees with a simple yet meaningful gift they’ll love.</p>
                         </div>
                     </div>
@@ -343,7 +343,7 @@
 
         <div class="row">
             <div class="col-12 text-center">
-                <h2 class="tvlkgvo-contentUse-title"> Using {{config('app.name')}} Gift Voucher</h2>
+                <h2 class="msytrpgvo-contentUse-title"> Using {{config('app.name')}} Gift Voucher</h2>
             </div>
             @php
                 $links = [
@@ -367,25 +367,25 @@
                             </li>
                         @endforeach
                     </ul>
-                    <hr style="width: 70%; height: 1px; transition: all .2s ease-out;">
+                    <hr style="width: 70%;">
                 </div>
                 <div class="tab-content " id="myTabContent">
                     <div class="tab-pane show active" id="important-information" role="tabpanel" aria-labelledby="important-information">
                         <div class="p-3 tw-rounded">
-                            <div class="tvlkgvo-bound-container">
+                            <div class="msytrpgvo-bound-container">
                                 @foreach($vouchers as $voucher)
-                                    <div class="tvlkgvo-bound">
-                                        <div class="tvlkgvo-bound-icon">
+                                    <div class="msytrpgvo-bound">
+                                        <div class="msytrpgvo-bound-icon">
                                             <img src="https://ik.imagekit.io/tvlk/image/imageResource/2019/04/05/1554455540817-16c336ce5b0ff8b36ba9c95bc1379f96.png?tr=q-75" class="img-fluid">
                                         </div>
-                                        <div class="tvlkgvo-bound-text">
-                                            <div class="tvlkgvo-bound-title">{{$voucher['title']}}</div>
-                                            <div><span class="tvlkgvo-bound-span">{{$voucher['description']}}</span></div>
+                                        <div class="msytrpgvo-bound-text">
+                                            <div class="msytrpgvo-bound-title">{{$voucher['title']}}</div>
+                                            <div><span class="msytrpgvo-bound-span">{{$voucher['description']}}</span></div>
                                         </div>
                                     </div>
                                 @endforeach
                             </div>
-                            <div class="pt-1 tw-px-8 simple-text" data-name="LandingTravelokaGVO_ContentUse_NavContent1_item">
+                            <div class="simple-text" data-name="masya-gift-voucher-terms">
                                 <div class="simple-text-p">
                                     <ol>
                                         <li>{{ config('app.name') }} Gift Voucher (hereinafter shall be referred to as “<strong>Voucher</strong>”) is an electronic voucher in the form of a unique electronic code with a certain nominal value issued by {{ config('app.name') }} with local currency and can be used by user(s) to transact on the {{ config('app.name') }} platform within the specified territory.</li>

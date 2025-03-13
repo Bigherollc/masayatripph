@@ -44,26 +44,26 @@
   font-display: swap;
 }
 
-/* USP */
-.gvov2-usp {
+/* Header */
+.msytrpgvov2-usp {
   box-sizing: border-box;
   background-color: #fff;
   padding: 56px 0;
   box-shadow: rgba(3, 18, 26, 0.15) 0px 4px 10px;
 }
 
-.gvov2-usp__container {
+.msytrpgvov2-usp__container {
   box-sizing: border-box;
   max-width: 960px;
   margin: 0 auto;
   padding: 0 16px;
 }
 
-.gvov2-usp-header {
+.msytrpgvov2-usp-header {
   text-align: center;
 }
 
-.gvov2-usp-header h2 {
+.msytrpgvov2-usp-header h2 {
   margin-top: 24px;
   margin-bottom: 20px;
   color: #03121A !important;
@@ -73,7 +73,7 @@
   line-height: 28px;
 }
 
-.gvov2-usp-header__content p {
+.msytrpgvov2-usp-header__content p {
   margin-top: 0;
   margin-bottom: 16px;
   color: #687176;
@@ -84,24 +84,24 @@
   line-height: 24px
 }
 
-.gvov2-usp-item {
+.msytrpgvov2-usp-item {
   flex: 1;
   display: block;
   margin: 16px 24px 16px 0;
 }
 
-.gvov2-usp-item:last-child {
+.msytrpgvov2-usp-item:last-child {
   margin-right: 0;
 }
 
-.gvov2-usp-item img {
+.msytrpgvov2-usp-item img {
   max-width: 100%;
   max-height: 150px !important;
   margin: 0 auto;
   display: block;
 }
 
-.gvov2-usp-item h4 {
+.msytrpgvov2-usp-item h4 {
   margin-top: 20px;
   margin-bottom: 8px;
   font-size: 16px;
@@ -110,7 +110,7 @@
   line-height: 20px !important;
 }
 
-.gvov2-usp-item p {
+.msytrpgvov2-usp-item p {
   color: #354148 !important;
   margin-top: 8px;
   margin-bottom: 16px;
@@ -120,8 +120,8 @@
   line-height: 24px;
 }
 
-/* Teaser */
-.gvov2-teaser {
+/* Voucher */
+.msytrpgvov2-teaser {
   box-sizing: border-box;
   margin: 0 auto;
   padding: 16px;
@@ -136,13 +136,13 @@
   border-radius: 6px;
 }
 
-.gvov2-teaser__content {
+.msytrpgvov2-teaser__content {
   padding: 5px;
   text-align: center;
   max-width: 500px;
 }
 
-.gvov2-teaser__title {
+.msytrpgvov2-teaser__title {
   margin-top: 24px;
   margin-bottom: 20px;
   font-size: 24px;
@@ -153,7 +153,7 @@
   text-transform: none;
 }
 
-.tvlkgvo-contentUse-title {
+.msytrpgvo-contentUse-title {
   text-align: center;
   margin-top: 24px;
   margin-bottom: 20px;
@@ -164,7 +164,7 @@
 }
 
 /* More Information */
-.tvlkgvo-bound-container {
+.msytrpgvo-bound-container {
   display: flex;
   flex-direction: row;
   justify-content: space-around;
@@ -172,7 +172,7 @@
   margin: 16px auto 24px;
 }
 
-.tvlkgvo-bound {
+.msytrpgvo-bound {
   display: flex;
   width: 275px;
   border: solid 1px #e6eaed;
@@ -180,7 +180,7 @@
   background-color: #fff;
 }
 
-.tvlkgvo-bound-icon {
+.msytrpgvo-bound-icon {
   display: flex;
   flex: 0 0 60px;
   justify-content: center;
@@ -188,18 +188,18 @@
   background-color: #e6eaed;
 }
 
-.tvlkgvo-bound-icon img {
+.msytrpgvo-bound-icon img {
   align-self: center;
   width: 24px;
   height: 24px;
 }
 
-.tvlkgvo-bound-text {
+.msytrpgvo-bound-text {
   flex: 1;
   padding: 8px 16px;
 }
 
-.tvlkgvo-bound-title {
+.msytrpgvo-bound-title {
   font-size: 16px;
   font-family: 'Godwit', sans-serif !important;
   font-weight: 500;
@@ -210,7 +210,7 @@
   color: #393939;
 }
 
-.tvlkgvo-bound-span {
+.msytrpgvo-bound-span {
   font-size: 14px;
   font-family: 'Godwit', sans-serif !important;
   font-weight: 500;
@@ -225,6 +225,8 @@
 .simple-text {
   max-width: 960px;
   margin: 0 auto 16px;
+  padding-left: 2rem;
+  padding-right: 2rem;
 }
 
 .simple-text-p, .simple-text > p {
@@ -330,11 +332,11 @@ div[data-step]:before {
 }
 
 
-[data-name="LandingTravelokaGVO_ContentUse_NavContent1_item"].simple-text ol {
+[data-name="masya-gift-voucher-terms"].simple-text ol {
   list-style: none;
 }
 
-[data-name="LandingTravelokaGVO_ContentUse_NavContent1_item"].simple-text ol li {
+[data-name="masya-gift-voucher-terms"].simple-text ol li {
   margin-top: 8px;
   margin-bottom: 24px;
   position: relative;
@@ -344,12 +346,12 @@ div[data-step]:before {
   list-style: none;
 }
 
-[data-name="LandingTravelokaGVO_ContentUse_NavContent1_item"].simple-text ol li strong {
+[data-name="masya-gift-voucher-terms"].simple-text ol li strong {
   color: #393939;
   font-family: 'Godwit', sans-serif !important;
 }
 
-[data-name="LandingTravelokaGVO_ContentUse_NavContent1_item"].simple-text ol li:before {
+[data-name="masya-gift-voucher-terms"].simple-text ol li:before {
   content: '\f00c';
   color: #F614CD !important;
   font-family: 'Font Awesome 6 Free';
@@ -357,4 +359,26 @@ div[data-step]:before {
   position: absolute;
   top: 0;
   left: 0;
+}
+
+/* Add media query for smaller screens */
+@media (max-width: 768px) {
+  .msytrpgvo-bound-container {
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    width: 100%;
+  }
+
+  .msytrpgvo-bound {
+    width: 95%;
+    height: 100px;
+    margin-bottom: 16px;
+  }
+
+  .simple-text {
+    width: 95%;
+    padding-right: 0;
+    padding-left: 0;
+  }
 }
