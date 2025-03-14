@@ -366,7 +366,7 @@
                                 @endif
                                 <div class="col-2">
                                     <label for="sellingPrice{{$i}}">Selling Price</label>
-                                    <input type="number" name="sellingPrice{{$i}}" id="sellingPrice{{$i}}" class="sellingPrice form-control price input-rates{{$i}}" min="{{ $hotel['minimumRate'] }}" step="0.01" disabled required>
+                                    <input type="number" name="sellingPrice{{$i}}" id="sellingPrice{{$i}}" class="sellingPrice form-control price{{$i}}" min="{{ $hotel['minimumRate'] }}" step="0.01" disabled required>
                                 </div>
                                 <div class="col-2">
                                     <label for="masayaPoints{{$i}}">Masaya Points</label>
