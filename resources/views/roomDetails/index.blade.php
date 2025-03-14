@@ -374,18 +374,18 @@
                 var check = document.getElementById('checkRates'+x).checked
                 $('.input-rates'+x).attr('disabled', !check)
 
-                $('#sellingPrice'+x).on('change',function (){
-                    let price = parseFloat(this.value) || 0;
-                    let pointValue = 1.35;
-                    let masayaPoints = (price * pointValue).toFixed();
-                    $('#masayaPoints'+x).val(masayaPoints);
-                })
-                $('#sellingPrice'+x).on('keyup',function (){
-                    let price = parseFloat(this.value) || 0;
-                    let pointValue = 1.35;
-                    let masayaPoints = (price * pointValue).toFixed();
-                    $('#masayaPoints'+x).val(masayaPoints);
-                })
+                // $('#sellingPrice'+x).on('change',function (){
+                //     let price = parseFloat(this.value) || 0;
+                //     let pointValue = 1.35;
+                //     let masayaPoints = (price * pointValue).toFixed();
+                //     $('#masayaPoints'+x).val(masayaPoints);
+                // })
+                // $('#sellingPrice'+x).on('keyup',function (){
+                //     let price = parseFloat(this.value) || 0;
+                //     let pointValue = 1.35;
+                //     let masayaPoints = (price * pointValue).toFixed();
+                //     $('#masayaPoints'+x).val(masayaPoints);
+                // })
             }
         })
 
