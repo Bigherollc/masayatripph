@@ -370,7 +370,7 @@
                                 </div>
                                 <div class="col-2">
                                     <label for="masayaPoints{{$i}}">Masaya Points</label>
-                                    <input type="number" name="masayaPoints{{$i}}" id="masayaPoints{{$i}}" class="masayaPoints form-control " disabled required>
+                                    <input type="number" name="masayaPoints{{$i}}" id="masayaPoints{{$i}}" class="masayaPoints form-control " readonly required>
                                 </div>
                                 <input type="hidden" name="roomTypeId{{$i}}" id="roomTypeId{{$i}}" value="{{ $roomTypes[$i]['id'] }}">
                             </div>
