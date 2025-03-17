@@ -29,7 +29,6 @@ class RoomTypeRequest extends FormRequest
             'type' => 'required|string',
             'bedConfiguration' => 'required|string',
             'description' => 'required|string',
-            'primaryImageIndex' => 'required',
             'adultMax' => 'required',
             'childMax' => 'required',
             'maximumOccupants' => 'required',
