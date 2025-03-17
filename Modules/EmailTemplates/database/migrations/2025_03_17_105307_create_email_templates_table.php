@@ -15,10 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('template_key');
-            $table->string('subject');
-            $table->json('tags');
-            $table->longText('content');
-            $table->boolean('status');
+            $table->string('subject')->nullable();
+            $table->longText('tags')->nullable();
+            $table->longText('content')->nullable();
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

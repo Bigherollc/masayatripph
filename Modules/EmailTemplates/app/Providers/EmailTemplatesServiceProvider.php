@@ -4,9 +4,12 @@ namespace Modules\EmailTemplates\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\EmailTemplates\Livewire\EmailTemplates;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use ShowEmailTemplate;
 
 class EmailTemplatesServiceProvider extends ServiceProvider
 {
@@ -27,6 +30,13 @@ class EmailTemplatesServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+        $this->registerLivewireComponent();
+    }
+
+    public function registerLivewireComponent()
+    {
+        Livewire::component('emailtemplates::email-templates', EmailTemplates::class);
+        Livewire::component('emailtemplates::show-email-templates', ShowEmailTemplate::class);
     }
 
     /**

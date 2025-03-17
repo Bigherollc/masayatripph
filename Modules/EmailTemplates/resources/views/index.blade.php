@@ -1,7 +1,7 @@
-@extends('emailtemplates::layouts.master')
+@extends('layout')
+
+@section('title', 'Email Templates')
 
 @section('content')
-    <h1>Hello World</h1>
-
-    <p>Module: {!! config('emailtemplates.name') !!}</p>
+    <livewire:emailtemplates::email-templates />
 @endsection
