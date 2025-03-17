@@ -165,9 +165,8 @@
       return newDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }); // Format as yyyy-mm-dd
     };
 
-    const checkAvailability = async () => {
-        
-            const response = await axios.get('/api/hotels/room/available', {
+    const checkAvailability = async () => {        
+        const response = await axios.get('/api/hotels/room/available', {
             params: {
                 startDate: formatDate(dates.value[0]),  
                 endDate: formatDate(dates.value[1]) ?? null,  
@@ -176,18 +175,18 @@
                 currency: props.currency,
                 total_rooms: total_rooms.value
             }
-            });
+        });
 
-            const data = response.data;
-            maximum_rooms.value = data.minimumAvailability;
-            maximum_adults.value = data.room.room_type.adultMax;
-            maximum_children.value = data.room.room_type.childMax;
-            total_nights.value = data.nights;
-            selectedRooms.value = data.selectedRooms;
-            sub_total.value = data.converted;
-            original_sub_total.value = data.originalPrice;
-            masaya_points.value = data.masayaPoints;
-            rooms.value = data.details.map(room => room.id);            
+        const data = response.data;
+        maximum_rooms.value = data.minimumAvailability;
+        maximum_adults.value = data.room.room_type.adultMax;
+        maximum_children.value = data.room.room_type.childMax;
+        total_nights.value = data.nights;
+        selectedRooms.value = data.selectedRooms;
+        sub_total.value = data.converted;
+        original_sub_total.value = data.originalPrice;
+        masaya_points.value = data.masayaPoints;
+        rooms.value = data.details.map(room => room.id);            
     };
 
     const bookNow = async () => {

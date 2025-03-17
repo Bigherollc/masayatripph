@@ -203,6 +203,13 @@ class HotelsController extends Controller
                     }
                 }
 
+                $contractPrice = $room['contractPrice'] ?? 0;
+                $markupPercentage = $room['markupPercentage'] ?? 0;
+                $markupValue = ($markupPercentage / 100) * $contractPrice;
+                $points = ($contractPrice + $markupValue) / 1.2;
+                
+                $hotel['rooms'][$ctr]['masayaPoints'] = round($points);
+
                 $ctr++;
 
             }
@@ -221,63 +228,51 @@ class HotelsController extends Controller
 
     public function room($id, Request $request)
     {
-        try
-        {
+        try {
             $id = Crypt::decryptString($id);
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url') . '/api/public/room/details/' . $id ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],'query' => [
-                    'dates' => $request->input('dates') ?? null
-                ]
+
+            // Fetch Room Details
+            $room = $this->fetchFromApi('/api/public/room/details/' . $id, [
+                'dates' => $request->input('dates') ?? null
             ]);
-            $room = json_decode($response->getBody()->getContents(),true);
 
-            $response = $client->request('GET', config('app.url') . '/api/public/room/reviews/' . $room['room'][0]['roomTypeId'] ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-            ]);
-            $reviews = json_decode($response->getBody()->getContents(),true);
+            if (!$room || empty($room['room'])) {
+                throw new \Exception('Room details not found.');
+            }
 
-            $cleanliness = ($reviews['reviews'][0]['cleanliness'] / 5) * 100;
-            $facilities = ($reviews['reviews'][0]['facilities'] / 5) * 100;
-            $valueForMoney = ($reviews['reviews'][0]['valueForMoney'] / 5) * 100;
-            $service = ($reviews['reviews'][0]['service'] / 5) * 100;
-            $location = ($reviews['reviews'][0]['location'] / 5) * 100;
-            $noOfReviews = count($reviews['hotelUserReviews']);
-
+            // Fetch Room Reviews
             $roomTypeId = $room['room'][0]['roomTypeId'];
+            $reviews = $this->fetchFromApi('/api/public/room/reviews/' . $roomTypeId);
+
+            // Calculate Ratings (Handle cases where values may not exist)
+            $cleanliness = isset($reviews['reviews'][0]['cleanliness']) ? ($reviews['reviews'][0]['cleanliness'] / 5) * 100 : 0;
+            $facilities = isset($reviews['reviews'][0]['facilities']) ? ($reviews['reviews'][0]['facilities'] / 5) * 100 : 0;
+            $valueForMoney = isset($reviews['reviews'][0]['valueForMoney']) ? ($reviews['reviews'][0]['valueForMoney'] / 5) * 100 : 0;
+            $service = isset($reviews['reviews'][0]['service']) ? ($reviews['reviews'][0]['service'] / 5) * 100 : 0;
+            $location = isset($reviews['reviews'][0]['location']) ? ($reviews['reviews'][0]['location'] / 5) * 100 : 0;
+            $noOfReviews = isset($reviews['hotelUserReviews']) ? count($reviews['hotelUserReviews']) : 0;
+
+            // Fetch Available Dates for Room
             $ratePlanId = $room['room'][0]['ratePlanId'];
-            $response = $client->request('GET', config('app.url') . '/api/public/room/dates/' . $roomTypeId.'/'.$ratePlanId ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ], 'json' => [
-                    'currency' => Session::get('currency') ? Session::get('currency') : 'PHP'
-                ]
-            ]);
-            $dates = json_decode($response->getBody()->getContents(),true);
-
-            $response = $client->request('GET', config('app.url') . '/api/hotels/room/available' ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],
-                'query' => [
-                    'startDate' => session('startDate'),
-                    'endDate' => session('endDate'),
-                    'roomTypeId' => $room['room'][0]['roomTypeId'],
-                    'ratePlanId' => $room['room'][0]['ratePlanId'],
-                    'currency' => Session::get('currency') ? Session::get('currency') : 'PHP',
-                    'noOfRooms' => 1,
-                ]
+            $dates = $this->fetchFromApi("/api/public/room/dates/{$roomTypeId}/{$ratePlanId}", [
+                'currency' => session()->get('currency', 'PHP')
             ]);
 
-            $computation = json_decode($response->getBody()->getContents(),true);
+            // Fetch Room Availability Computation
+            $computation = $this->fetchFromApi('/api/hotels/room/available', [
+                'startDate' => session('startDate'),
+                'endDate' => session('endDate'),
+                'roomTypeId' => $roomTypeId,
+                'ratePlanId' => $ratePlanId,
+                'currency' => session()->get('currency', 'PHP'),
+                'noOfRooms' => 1,
+            ]);
+
+            // Compute Points Using Formula
+            $contractPrice = optional($room['room'][0])['contractPrice'] ?? 0;
+            $markupPercentage = optional($room['room'][0])['markupPercentage'] ?? 0;
+            $markupValue = ($markupPercentage / 100) * $contractPrice;
+            $points = ($contractPrice + $markupValue) / 1.2;
 
             return view('hotels::room', [
                 'room' => $room['room'],
@@ -292,12 +287,12 @@ class HotelsController extends Controller
                 'dates' => $dates,
                 'computation' => $computation,
                 'hotel' => $room['room'][0]['hotel'],
-                'minPrice' => $room['minPrice'],
-                'minMasayaPoints' => $room['minMasayaPoints']
+                'minPrice' => $room['minPrice'] ?? 0,
+                'minMasayaPoints' => round($points)
             ]);
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
@@ -372,6 +367,28 @@ class HotelsController extends Controller
 
         return view('hotels::checkout.customer-information');
     }
+
+    /**
+     * Helper function to fetch data from an API endpoint
+     */
+    private function fetchFromApi(string $endpoint, array $query = []): array
+    {
+        try {
+            $client = new \GuzzleHttp\Client();
+            $response = $client->request('GET', config('app.url') . $endpoint, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'No Auth',
+                ],
+                'query' => $query
+            ]);
+
+            return json_decode($response->getBody()->getContents(), true);
+        } catch (\GuzzleHttp\Exception\ClientException $e) {
+            return [];
+        }
+    }
+
     public function paymentInformation()
     {
 

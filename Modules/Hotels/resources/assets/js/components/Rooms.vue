@@ -174,6 +174,20 @@
                     </div>
                 </div>
             </div>
+            <div class="col-12 mt-2">
+                <span 
+                    class="bed-option" 
+                    :class="!selectedRoomType ? 'selected' : ''"
+                    @click="toggleSelectedRoomType(null)"
+                >All rooms</span>
+                <span 
+                    v-for="(type, key) in roomTypes" 
+                    :key="key" 
+                    class="bed-option" 
+                    :class="selectedRoomType == type.value ? 'selected' : ''"
+                    @click="toggleSelectedRoomType(type.value)"
+                >{{ type.value }}</span>
+            </div>
         </div>
 
             <div class="row px-2">
@@ -310,16 +324,32 @@
     const startDate = ref(null)
     const endDate = ref(null)
     const occupancyRef = ref(null)
+    const selectedRoomType = ref(null);
 
     const sortedRooms = computed(() => {
-        return [...props.rooms].sort((a, b) => {
-            if (sortOrder.value === 'asc') {
-            return a.price - b.price;  // Ascending order
-            } else {
-            return b.price - a.price;  // Descending order
+        return [...props.rooms]
+            .filter(room => !selectedRoomType.value || room.room_type.bedConfiguration === selectedRoomType.value)
+            .sort((a, b) => sortOrder.value === 'asc' ? a.price - b.price : b.price - a.price);
+    });
+
+    const roomTypes = computed(() => {
+        const uniqueRoomTypes = new Map();
+
+        props.rooms.forEach(room => {
+            if (room?.room_type) {
+                uniqueRoomTypes.set(room.room_type.bedConfiguration, {
+                    id: room.room_type.id,
+                    value: room.room_type.bedConfiguration,
+                });
             }
         });
+
+        return Array.from(uniqueRoomTypes.values());
     });
+
+    const toggleSelectedRoomType = (type) => {
+        selectedRoomType.value = type
+    }
 
     const handleClickShowOccupancy = () => {
         showOccupancy.value = !showOccupancy.value
@@ -402,3 +432,24 @@
 
 
 </script>
+
+<style scoped>
+    .bed-option {
+        align-items: center;
+        border: 2px solid;
+        border-radius: 50px;
+        display: inline-flex;
+        flex: 0 0 auto;
+        gap: 10px;
+        justify-content: center;
+        padding: 10px 16px;
+        position: relative;
+        margin: 5px 5px 0 0;
+        cursor: pointer;
+    }
+
+    .bed-option:hover, .selected {
+        border-color: #f614cd;
+        color: #f614cd;
+    }
+</style>
