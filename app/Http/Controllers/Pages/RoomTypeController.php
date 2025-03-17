@@ -116,7 +116,7 @@ class RoomTypeController extends Controller
                     ]);
                 }
                 $image = $request->file('featured_image');
-                if(isset($request['remove_featured_image'])){
+                if(is_array($request['remove_featured_image'])){
                     foreach ($request['remove_featured_image'] as $imageID) {
                         RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
                     }
@@ -142,7 +142,7 @@ class RoomTypeController extends Controller
                     ]);
                 }
                 $images = $request->file('additional_images');
-                if(isset($request['remove_additional_images'])){
+                if(is_array($request['remove_additional_images'])){
                     foreach ($request['remove_additional_images'] as $imageID) {
                         RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
                     }
@@ -174,7 +174,7 @@ class RoomTypeController extends Controller
                     'childMax' => $request->input('childMax'),
                     'adultMin' => $request->input('adultMin'),
                     'childMin' => $request->input('childMin'),
-                    'image' => $imagePath,
+//                    'image' => $imagePath,
                     'primaryImageIndex' => $request->input('primaryImage'),
                     // 'roomAmenity' => $request->input('roomAmenity'),
                     // 'isHighlight' => $request->input('isHighlight')
@@ -276,7 +276,7 @@ class RoomTypeController extends Controller
                     ]);
                 }
                 $image = $request->file('featured_image');
-                if(isset($request['remove_featured_image'])){
+                if(is_array($request['remove_featured_image'])){
                     foreach ($request['remove_featured_image'] as $imageID) {
                         RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
                     }
@@ -302,7 +302,7 @@ class RoomTypeController extends Controller
                     ]);
                 }
                 $images = $request->file('additional_images');
-                if(isset($request['remove_additional_images'])){
+                if(is_array($request['remove_additional_images'])){
                     foreach ($request['remove_additional_images'] as $imageID) {
                         RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
                     }
