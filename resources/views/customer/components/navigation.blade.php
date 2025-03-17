@@ -83,7 +83,7 @@
                     <div class="navbar-header d-flex">
                         <a class="navbar-brand" href="/">
                             @if ($siteSetting && isset($siteSetting->payload['header_light_logo']))
-                                <img src="{{ asset('storage-setting/' . $siteSetting->payload['header_light_logo']) }}"
+                                <img src="{{ Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30)) }}"
                                      class="img-fluid" alt="image" style="height: 3.7rem">
                             @else
                                 <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
