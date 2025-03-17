@@ -14,6 +14,7 @@ use App\Models\HotelImage;
 use App\Models\HotelPropertyType;
 use App\Models\TermsAndConditions;
 use App\Models\UserType;
+use App\Services\StorageService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -310,17 +311,29 @@ class HotelAdminForm extends Component
             $hotel = Hotel::create($data);
 
             foreach ($this->featured_image as $image) {
+                $fileName = $image->getClientOriginalName();
+                $filePath = 'hotel_images/' . $fileName;
+
+                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+
+
+
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images'),
+                    'imagePath' => $savedPath,
                     'isPrimary' => 1,
                 ]);
             }
 
             foreach ($this->additional_images as $image) {
+                $fileName = $image->getClientOriginalName();
+                $filePath = 'hotel_images/' . $fileName;
+
+                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images'),
+                    'imagePath' => $savedPath,
                     'isPrimary' => 0,
                 ]);
             }
@@ -377,17 +390,31 @@ class HotelAdminForm extends Component
             HotelImage::whereIn('id', $this->removed_images)->delete();
 
             foreach ($this->featured_image as $image) {
+                $fileName = $image->getClientOriginalName();
+                $filePath = 'hotel_images/' . $fileName;
+
+                HotelImage::where('hotelId', $hotel->id)
+                    ->where('isPrimary', 1)
+                    ->delete();
+
+                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images'),
+                    'imagePath' => $savedPath,
                     'isPrimary' => 1,
                 ]);
             }
 
             foreach ($this->additional_images as $image) {
+                $fileName = $image->getClientOriginalName();
+                $filePath = 'hotel_images/' . $fileName;
+
+                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+
                 HotelImage::create([
                     'hotelId' => $hotel->id,
-                    'imagePath' => $image->store('hotel_images'),
+                    'imagePath' => $savedPath,
                     'isPrimary' => 0,
                 ]);
             }
@@ -491,12 +518,14 @@ class HotelAdminForm extends Component
     }
     public function removeExistingAdditionalImages($id)
     {
+
         $this->additional_images_url = $this->additional_images_url->reject(fn($item) => $item->id == $id)->values();
         $this->removed_images[] = $id;
     }
 
     public function removeAdditionalImages($index)
     {
+
         unset($this->additional_images[$index]);
         $this->additional_images = array_values($this->additional_images);
     }

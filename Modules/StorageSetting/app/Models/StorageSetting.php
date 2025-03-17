@@ -18,11 +18,9 @@ class StorageSetting extends Model
 
     public static function boot(){
         parent::boot();
-        self::creating(function($model){
-           $model->driver =  Str::slug($model->name, '-');
+        self::created(function($model){
+
         });
-        self::updating(function($model){
-           $model->driver =  Str::slug($model->name, '-');
-        });
+
     }
 }

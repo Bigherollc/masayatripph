@@ -5,13 +5,12 @@
     <style>
         .headerBg {
             position: relative;
-            background-image: url({{ asset('images/header/header2.png') }});
+            /* background-image: url({{ asset('images/header/header2.png') }}); */
+            background-color: white;
             background-repeat: no-repeat;
             background-position: center;
             background-size: cover;
             min-height: 20rem;
-            /* min-height: 20rem; */
-
         }
 
         .headerBg::before {
@@ -21,7 +20,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.3);
+            /* background-color: rgba(0, 0, 0, 0.3); */
             z-index: 1;
         }
 
@@ -96,7 +95,7 @@
 @section('content')
 
     <form action="/listTour" id="searchLocation">
-        <div class="container-fluid bg-dark headerBg ">
+        <div class="container-fluid headerBg">
             <div class="container w-100 position-absolute top-50 start-50 translate-middle p-2 ">
                 <div class="search-container p-4 shadow rounded">
                     <div class="row align-items-end g-2">

@@ -20,7 +20,8 @@
                     @foreach($columns as $column)
                         <th style="width: {{optional($column)['width']}}">{{$column['title']}}</th>
                     @endforeach
-                    <th style="width: 20%">Is Active?</th>
+                    <th style="width: 10%">Is Active?</th>
+                    <th style="width: 10%">Is Default?</th>
                     <th style="width: 10%">Actions</th>
                 </tr>
                 </thead>
@@ -34,7 +35,10 @@
                                 @endforeach
 
                                 <td>
-                                    <input type="checkbox" wire:click="toggleActive({{ $item['id'] }})" @checked($item['active'])>
+                                    <input wire:key="status-{{now()->timestamp}}" type="checkbox" wire:click="toggleActive({{ $item['id'] }})" @checked($item['active'])>
+                                </td>
+                                    <td>
+                                    <input  wire:key="default-{{now()->timestamp}}" type="checkbox" wire:click="toggleDefault({{ $item['id'] }})" @checked($item['default'])>
                                 </td>
 
                                 <td>

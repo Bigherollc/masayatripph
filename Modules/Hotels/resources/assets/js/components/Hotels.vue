@@ -1,8 +1,8 @@
 <template>
   <div>
-    
+
     <form id="searchForm">
-      <div style="z-index: 8" class="container-fluid px-2 bg-dark headerBg">
+      <div style="z-index: 8" class="container-fluid px-2 headerBg">
         <div class="container w-12 md:w-7 position-absolute top-50 start-50 translate-middle">
           <div class="search-container px-2 pt-4 shadow rounded" >
             <div class="row px-0 md:px-2 g-2 g-md-3 customSearch position-relative">
@@ -96,7 +96,7 @@
                   :manualInput="false"
                   style="position: absolute!important; z-index: 9999!important;"
                 />
-                  
+
 
               </div>
               <div class="col-lg-6 col-sm-12">
@@ -384,7 +384,7 @@
           </div>
         </div>
       </div>
-     
+
       <div class="col-sm-12 col-lg-9 p-2" v-if="loading">
         <div class="w-100 h-100 d-flex justify-content-center mt-5">
           <div class="d-flex flex-column text-center align-items-center">
@@ -401,7 +401,7 @@
           </div>
         </div>
       </div>
-     
+
       <div class="col-sm-12 col-lg-9 p-2" v-else>
         <div class="row">
           <div class="col-12 mb-3" v-show="has_filters">
@@ -654,9 +654,9 @@ onMounted(() => {
 
   if(dates.value.length == 0){
     let today = new Date();
-    let tomorrow = new Date(today); 
+    let tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
-    dates.value = [today, tomorrow]; 
+    dates.value = [today, tomorrow];
   }
   destination.value =  urlParams.get('destination') || null;
   adults.value =  urlParams.get('adults') || 2;
@@ -664,7 +664,7 @@ onMounted(() => {
   rooms.value =  urlParams.get('room') || 1;
   getFeaturedHotels();
   searchHotels();
-  
+
 });
 
 onBeforeUnmount(() => {
@@ -678,7 +678,7 @@ const getFeaturedHotels = async () => {
     featuredHotels.value = response.data.hotels;
   } catch (error) {
     console.error('Error fetching hotels:', error);
-  } 
+  }
 };
 
 const searchHotels = async (has_filter = false, page = 1) => {
@@ -737,9 +737,9 @@ const searchHotels = async (has_filter = false, page = 1) => {
 const clearFilters = async () => {
 
     let today = new Date();
-    let tomorrow = new Date(today); 
+    let tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
-    dates.value = [today, tomorrow]; 
+    dates.value = [today, tomorrow];
 
     destination.value = null;
     priceRange.value = [];

@@ -56,6 +56,24 @@ return [
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
         ],
+        // Google Cloud Storage
+        'gcs' => [
+            'driver' => 'gcs',
+            'key_file' => env('GOOGLE_CLOUD_KEY_FILE', null), // Path to the service account key file
+            'project_id' => env('GOOGLE_CLOUD_PROJECT_ID', 'your-project-id'),
+            'bucket' => env('GOOGLE_CLOUD_STORAGE_BUCKET', 'your-bucket-name'),
+        ],
+
+        // Wasabi (S3-compatible)
+        'wasabi' => [
+            'driver' => 's3',
+            'key' => env('WASABI_ACCESS_KEY_ID'),
+            'secret' => env('WASABI_SECRET_ACCESS_KEY'),
+            'region' => env('WASABI_DEFAULT_REGION', 'us-east-1'), // Wasabi's default region
+            'bucket' => env('WASABI_BUCKET'),
+            'endpoint' => env('WASABI_ENDPOINT', 'https://s3.wasabisys.com'), // Wasabi endpoint
+        ],
+
 
     ],
 

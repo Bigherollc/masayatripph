@@ -12,18 +12,19 @@ use Illuminate\Queue\SerializesModels;
 class TestMail extends Mailable
 {
     use Queueable, SerializesModels;
-
+    public $content, $subject;
     /**
      * Create a new message instance.
      */
-    public function __construct()
+    public function __construct($content, $subject)
     {
-        //
+        $this->content = $content;
+        $this->subject = $subject;
     }
 
     public function build()
     {
-        return $this->subject('Hello World Test Email')
+        return $this->subject($this->subject)
                     ->view('email.test'); // View file for the email
     }
 }
