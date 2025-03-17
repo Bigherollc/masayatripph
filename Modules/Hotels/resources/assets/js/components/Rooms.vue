@@ -1,28 +1,180 @@
+<style scoped>
+.custom-btn {
+    font-size: 15px;
+    height: 48.5px !important;
+    font-weight: 300;
+    background-color: #fff;
+    border: 1px solid #f1f1f1;
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: #777;
+}
+</style>
+
 <template>
     <div>
             <div class="custom-font-h2 theme1 text-center">What we offer</div>
             <div class="border-b custom-font-h1 text-center">{{ hotel.hotelName }} Rooms</div>
-            <form action="" id="sortRoom">
-                <div class="row mt-4">
-                    <div class="col-md-8 col-lg-9 mb-md-0 p-3">
-                        <div class="list-results-sort">
-                            <p class="m-0">Showing {{ rooms.length }} resutls</p>
+<!--            <form action="" id="sortRoom">-->
+<!--                <div class="row mt-4">-->
+<!--                    <div class="col-md-8 col-lg-9 mb-md-0 p-3">-->
+<!--                        <div class="list-results-sort">-->
+<!--                            <p class="m-0">Showing {{ rooms.length }} resutls</p>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                    <div class="col-md-4 col-lg-3 p-3">-->
+<!--                        <div class="click-menu w-100 d-flex align-items-center justify-content-between">-->
+<!--                            <div class="sortby d-flex align-items-center justify-content-between ml-2 w-100 ms-md-auto">-->
+<!--                                <select class="niceSelect" v-model="sortOrder" name="sortBy" id="sortBy">-->
+<!--                                    <option value="" hidden disabled>Sort By</option>-->
+<!--                                    <option value="asc">Price: low to high</option>-->
+<!--                                    <option value="desc">Price: high to low</option>-->
+<!--                                </select>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                        <input type="hidden" name="dates" value="">-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </form>-->
+
+        <div class="row mt-6">
+            <div class="col">
+                <h4>Choose your room</h4>
+            </div>
+        </div>
+        <div  class="row mb-4">
+            <div class="col-md-6">
+                <DatePicker
+                    placeholder="Select Date"
+                    class="w-100"
+                    v-model="dates"
+                    :minDate="minDate"
+                    :numberOfMonths="2"
+                    selectionMode="range"
+                    dateFormat="dd M yy"
+                    @date-select="onDateSelect"
+                    :manualInput="false"
+                />
+            </div>
+            <div class="col-lg-6 col-sm-12">
+                <button
+                    @click="handleClickShowOccupancy"
+                    type="button"
+                    class="btn custom-btn w-100 h-100"
+                >
+                    <span id="adults-value">{{ adults }} adults</span> ,
+                    <span id="children-value">{{ childrens }}</span> children
+                </button>
+
+                <div
+                    v-if="showOccupancy"
+                    style="min-width: 350px; z-index: 999999"
+                    class="position-absolute rounded bg-white shadow border animate__animated p-4 mt-1"
+                    tabindex="-1"
+                    @blur="handleOccupancyBlur"
+                    ref="occupancyRef"
+                >
+                    <div class="d-flex flex-column gap-3">
+                        <!-- Rooms Input -->
+                        <div
+                            class="d-flex justify-content-between align-items-center"
+                            style="height: 40px"
+                        >
                         </div>
-                    </div>
-                    <div class="col-md-4 col-lg-3 p-3">
-                        <div class="click-menu w-100 d-flex align-items-center justify-content-between">
-                            <div class="sortby d-flex align-items-center justify-content-between ml-2 w-100 ms-md-auto">
-                                <select class="niceSelect" v-model="sortOrder" name="sortBy" id="sortBy">
-                                    <option value="" hidden disabled>Sort By</option>
-                                    <option value="asc">Price: low to high</option>
-                                    <option value="desc">Price: high to low</option>
-                                </select>
+                        <!-- Adults Input -->
+                        <div
+                            class="d-flex justify-content-between align-items-center gap-2"
+                        >
+                            <div style="margin-right: 12px">
+                                <p class="text-black m-0 fw-medium">Adults</p>
+                                <p style="font-size: 12px">Ages 18 or above</p>
+                            </div>
+                            <div
+                                class="d-flex gap-3 justify-content-center align-items-center"
+                            >
+                                <Button
+                                    @click="handleAdultButtonClick('decrement')"
+                                    icon="fa-solid fa-minus"
+                                    :disabled="adults === 1"
+                                    class="occupancy-button"
+                                    size="large"
+                                    raised
+                                />
+                                <p class="occupancy-text">
+                                    {{ adults }}
+                                </p>
+                                <Button
+                                    @click="handleAdultButtonClick('increment')"
+                                    icon="fa-solid fa-plus"
+                                    class="occupancy-button"
+                                    size="large"
+                                    raised
+                                />
                             </div>
                         </div>
-                        <input type="hidden" name="dates" value="">
+                        <!-- Children Input -->
+                        <div
+                            class="d-flex justify-content-between align-items-center"
+                        >
+                            <div class="me-2">
+                                <p class="text-black m-0 fw-medium">Children</p>
+                                <p style="font-size: 12px">Ages 0-17</p>
+                            </div>
+                            <div>
+                                <div
+                                    class="d-flex gap-3 justify-content-center align-items-center"
+                                >
+                                    <Button
+                                        @click="
+                                        handleChildrenButtonClick('decrement')
+                                    "
+                                        icon="fa-solid fa-minus"
+                                        :disabled="childrens === 0"
+                                        class="occupancy-button"
+                                        size="large"
+                                        raised
+                                    />
+                                    <p class="occupancy-text">
+                                        {{ childrens }}
+                                    </p>
+                                    <Button
+                                        @click="
+                                        handleChildrenButtonClick('increment')
+                                    "
+                                        icon="fa-solid fa-plus"
+                                        class="occupancy-button"
+                                        size="large"
+                                        raised
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Exclusive Group Rates Checkbox -->
+                        <div
+                            v-if="rooms > 9"
+                            class="d-flex gap-2 justify-content-center"
+                        >
+                            <Checkbox
+                                v-model="groupRates"
+                                binary
+                                @change="toggleGroupRates"
+                            />
+                            <div>Exclusive Group Rates</div>
+                            <GroupRatesDialog
+                                ref="groupRatesRef"
+                                :destination="destination"
+                                :dates="formattedDateRange"
+                                :adults="adults"
+                                :childrens="childrens"
+                                :rooms="rooms"
+                                @close="groupRates = false"
+                            />
+                        </div>
                     </div>
                 </div>
-            </form>
+            </div>
+        </div>
 
             <div class="row px-2">
                 <div v-for="room in sortedRooms" class="col-md-6 col-lg-4 p-1">
@@ -36,7 +188,7 @@
                             </div>
                         </a>
                         <div class="trend-content p-3 position-relative mb-6 pb-4">
-                           
+
 
                             <div class=" d-flex flex-column">
                                 <small class="theme text-truncate"> {{ hotel.city  }}, {{ hotel.country  }} </small>
@@ -49,9 +201,9 @@
                                 <div class="">|</div>
                                 <div class="tooltip-main d-flex align-items-center">
                                     <div class="rating">
-                                        <span 
-                                            v-for="index in 5" 
-                                            :key="index" 
+                                        <span
+                                            v-for="index in 5"
+                                            :key="index"
                                             class="fa fa-star"
                                             :class="{ checked: room.userRating >= index + 1 }">
                                         </span>
@@ -94,7 +246,7 @@
                                     <a v-if="authenticated" href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>
                                     <a v-else href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>
                                     .
-                                   
+
                                 </div>
                             </div>
                             <small class="" style="font-size:12px">Per Night</small>
@@ -144,6 +296,20 @@
     });
 
     const sortOrder = ref('asc');
+    const destination = ref("")
+    const dates = ref([])
+    const minDate = ref(new Date())
+    const adults = ref(2)
+    const childrens = ref(0)
+    const rooms = ref(1)
+    const groupRates = ref(false)
+    const groupRatesRef = ref(null)
+    const loading = ref(false)
+    const showDatePicker = ref(false);
+    const showOccupancy = ref(false)
+    const startDate = ref(null)
+    const endDate = ref(null)
+    const occupancyRef = ref(null)
 
     const sortedRooms = computed(() => {
         return [...props.rooms].sort((a, b) => {
@@ -154,5 +320,85 @@
             }
         });
     });
+
+    const handleClickShowOccupancy = () => {
+        showOccupancy.value = !showOccupancy.value
+    }
+
+    const handleInputTextFocus = () => {
+        showTypeAhead.value = true
+    }
+
+    const handleTypeAheadBlur = (event) => {
+        if (!hotelsRef.value.contains(event.relatedTarget)) {
+            showTypeAhead.value = false
+        }
+    }
+
+    const handleDestinationMouseover = (destination) => {
+        mouseOveredDestination.value = destination
+    }
+
+    const handleDestinationMouseleave = () => {
+        mouseOveredDestination.value = {}
+    }
+
+    const handleOccupancyBlur = (event) => {
+        if (!occupancyRef.value.contains(event.relatedTarget)) {
+            showOccupancy.value = false
+        }
+    }
+
+    const handleDestinationClick = (hotel) => {
+        selectedDestination.value = hotel
+        showTypeAhead.value = false
+        destination.value = hotel.name
+    }
+
+    const getItemStyles = (isHover) => `
+       background-color: ${isHover ? "#F614CD" : "white"};
+       flex: 0 0 calc(50% - 4px); /* Each item takes up 50% of the row */
+       box-sizing: border-box;
+       padding: 10px;
+       text-align: center;
+       color: ${isHover ? "white" : "#777777"};
+       border-radius: 8px;
+       cursor: pointer;
+       transition: 300ms;
+    `
+
+    const handleRoomButtonClick = (type) => {
+        if (type === "increment") {
+            rooms.value += 1
+        } else {
+            rooms.value = rooms.value > 1 ? rooms.value - 1 : 1
+        }
+        occupancyRef.value?.focus()
+    }
+
+    const handleAdultButtonClick = (type) => {
+        if (type === "increment") {
+            adults.value += 1
+        } else {
+            adults.value = adults.value > 1 ? adults.value - 1 : 1
+        }
+        occupancyRef.value?.focus()
+    }
+
+    const handleChildrenButtonClick = (type) => {
+        if (type === "increment") {
+            childrens.value += 1
+        } else {
+            childrens.value = childrens.value > 0 ? childrens.value - 1 : 0
+        }
+        occupancyRef.value?.focus()
+    }
+
+    const handleEscapeKey = (event) => {
+        if (event.key === 'Escape' && showDatePicker.value == true) {
+            hideDatePicker()
+        }
+    }
+
 
 </script>

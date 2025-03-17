@@ -351,7 +351,7 @@
                 }
                 $('#sellingPrice'+x).val(sellingPrice)
 
-                let masayaPoints = ((contractPrice + markup * contractPrice )/1.2).toFixed(2);
+                let masayaPoints = Math.round((contractPrice + (markup/100) * contractPrice )/1.2);
                 $('#masayaPoints'+x).val(masayaPoints);
             }
         })
