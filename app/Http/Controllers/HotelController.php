@@ -25,6 +25,11 @@ use Illuminate\Support\Facades\Storage;
 
 class HotelController extends Controller
 {
+    public function getRooms(Request $request, $id)
+    {
+        $rooms = Room::where('hotelId',$id)->get();
+        return $rooms;
+    }
     public function fetchAllHotel()
     {
         try {

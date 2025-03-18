@@ -276,12 +276,9 @@ class RoomTypeController extends Controller
                     ]);
                 }
                 $image = $request->file('featured_image');
-                if(is_array($request['remove_featured_image'])){
-                    foreach ($request['remove_featured_image'] as $imageID) {
-                        RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
-                    }
-                }
-
+                RoomImage::where('roomTypeId',$id)->where('roomTypeId',$id)
+                    ->where('isPrimary',1)
+                    ->delete();
                 RoomImage::create([
                    'roomTypeId' => $id,
                    'imagePath' => StorageService::storeToMultipleDisk('room_images',$image),
