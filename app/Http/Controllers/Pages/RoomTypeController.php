@@ -259,10 +259,16 @@ class RoomTypeController extends Controller
     public function update(Request $request, $id)
     {
 
-
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
+
+            $remove_image = json_decode($request['remove_image'], true);
+            if(isset($request['remove_image']) && is_array($remove_image)){
+                foreach ($remove_image as $imageID) {
+                    RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
+                }
+            }
 
             if ($request->hasFile('featured_image')) {
                 $validator = Validator::make($request->all(), [
@@ -299,11 +305,6 @@ class RoomTypeController extends Controller
                     ]);
                 }
                 $images = $request->file('additional_images');
-                if(is_array($request['remove_additional_images'])){
-                    foreach ($request['remove_additional_images'] as $imageID) {
-                        RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
-                    }
-                }
 
                 foreach ($images as $image) {
                     RoomImage::create([

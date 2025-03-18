@@ -22,7 +22,7 @@
                 <input type="file" name="{{ $name }}{{ !empty($multiple) ? '[]' : '' }}" id="{{ $name }}" class="d-none"
                        accept="image/*" {{ !empty($multiple) ? 'multiple' : '' }}>
 
-                <input type="hidden" name="remove_{{$name}}" id="remove_{{ $name }}">
+                <input type="hidden" name="remove_image" id="remove_{{ $name }}">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                      stroke="currentColor" class="tw-w-12 tw-h-12">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -95,14 +95,14 @@
             const wrapper = button.closest('.image-wrapper');
             wrapper.remove();
 
-            // if (imageId) {
-            //     removedImages.push(imageId);
-            //     removeInput.value = JSON.stringify(removedImages);
-            // }
-            //
-            // if (!isMultiple) {
-            //     uploadBox.style.display = "flex";
-            // }
+            if (imageId) {
+                removedImages.push(imageId);
+                removeInput.value = JSON.stringify(removedImages);
+            }
+
+            if (!isMultiple) {
+                uploadBox.style.display = "flex";
+            }
         };
 
     })('{{ $name }}');
