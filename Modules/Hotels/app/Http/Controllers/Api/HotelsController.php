@@ -113,47 +113,88 @@ class HotelsController extends Controller
 
         session(['startDate' => $startDate->format('Y-m-d'), 'endDate' => $endDate->format('Y-m-d')]);
 
-        $hotels = Hotel::query()
-            // Filter by destination (hotel name, city, or country)
-            ->when($request->filled('destination'), function ($query) use ($destination) {
-                $query->where('hotelName', 'LIKE', '%' . $destination . '%')
-                    ->orWhere('city', 'LIKE', '%' . $destination . '%')
-                    ->orWhere('country', 'LIKE', '%' . $destination . '%');
-            })
-
-            // Filter rooms by date availability and min requirements
-            ->whereHas('room', function ($query) use ($request, $rooms) {
+        $hotelsQuery = Hotel::query()
+            ->whereHas('room', function ($query) use ($request) {
                 $query->where('status', 1)
-                ->whereBetween('date', $request->dates)
-                ->where('availability', '>=', $rooms)
-                ->where('sellingPrice', '>', 0)
-                ->where('masayaPoints', '>', 0)
-                ->whereHas('ratePlan', function ($subQuery) {
-                    $subQuery->where('status', 1);
+                    ->whereBetween('date', $request->input('dates'))
+                    ->where('availability', '>=', $request->input('rooms', 1))
+                    ->where('sellingPrice', '>', 0)
+                    ->where('masayaPoints', '>', 0)
+                    ->whereHas('ratePlan', function ($subQuery) {
+                        $subQuery->where('status', 1);
+                    });
+            })
+            ->whereHas('roomType', function ($query) use ($request) {
+                $query->where('adultMax', '>=', $request->input('adults', 1))
+                    ->where('childMax', '>=', $request->input('children', 0));
+            })
+            ->when($request->filled('facilities'), function ($query) use ($request) {
+                $query->whereHas('hotelFacility', function ($subQuery) use ($request) {
+                    $subQuery->whereIn('facilityId', $request->input('facilities'));
                 });
             })
-
-            // Filter by room type (max adults & children allowed)
-            ->whereHas('roomType', function ($q) use ($adults, $childrens) {
-                $q->where('adultMax', '>=', $adults)
-                ->where('childMax', '>=', $childrens);
-            })
-
-            // Filter by hotel facilities (optional)
-            ->when($request->filled('facilities'), function ($query) use ($facilities) {
-                $query->whereHas('hotelFacility', function ($q) use ($facilities) {
-                    $q->whereIn('facilityId', $facilities);
-                });
-            })
-
-            // Ensure rooms have rate plans
             ->whereHas('room.ratePlan')
+            ->propertyType($request->input('propertyType', []))
+            ->rating($request->input('ratings', []))
+            ->roomPrice($request->input('minPrice', 0), $request->input('maxPrice', 999999));
 
-            // Additional Filters
-            ->propertyType($propertyType)  // Custom scope for property type filtering
-            ->rating($ratings)             // Custom scope for rating filtering
-            ->roomPrice($request->minPrice, $request->maxPrice)  // Custom scope for price filtering
-            ->paginate(12);
+        // Check if the search is for a city, hotel name, or address
+        if ($request->filled('destination')) {
+            $destination = strtolower($request->input('destination'));
+
+            // Check if there are hotels available in this city
+            $hasHotelsInCity = Hotel::where(function ($query) use ($destination) {
+                $query->whereRaw('LOWER(city) = ?', [$destination])
+                    ->orWhereRaw('LOWER(city) = ?', ["$destination city"])
+                    ->orWhereRaw('LOWER(city) = ?', ["city of $destination"]);
+                })
+                ->whereHas('room', function ($query) use ($request) {
+                    $query->where('status', 1)
+                        ->whereBetween('date', $request->input('dates'))
+                        ->where('availability', '>=', $request->input('rooms', 1))
+                        ->where('sellingPrice', '>', 0)
+                        ->where('masayaPoints', '>', 0)
+                        ->whereHas('ratePlan', function ($subQuery) {
+                            $subQuery->where('status', 1);
+                        });
+                })
+                ->whereHas('roomType', function ($query) use ($request) {
+                    $query->where('adultMax', '>=', $request->input('adults', 1))
+                        ->where('childMax', '>=', $request->input('children', 0));
+                })
+                ->when($request->filled('facilities'), function ($query) use ($request) {
+                    $query->whereHas('hotelFacility', function ($subQuery) use ($request) {
+                        $subQuery->whereIn('facilityId', $request->input('facilities'));
+                    });
+                })
+                ->whereHas('room.ratePlan')
+                ->propertyType($request->input('propertyType', []))
+                ->rating($request->input('ratings', []))
+                ->roomPrice($request->input('minPrice', 0), $request->input('maxPrice', 999999))
+                ->exists();
+
+            if ($hasHotelsInCity) {
+                // Search by city **only if there are available hotels in the city**
+                $hotelsQuery->where(function ($query) use ($destination) {
+                    $query->whereRaw('LOWER(city) = ?', [$destination])
+                        ->orWhereRaw('LOWER(city) = ?', ["$destination city"])
+                        ->orWhereRaw('LOWER(city) = ?', ["city of $destination"]);
+                    });
+            } else {
+                // If no hotels in that city, search by hotel name
+                $hasHotelsByName = Hotel::whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"])->exists();
+
+                if ($hasHotelsByName) {
+                    $hotelsQuery->whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"]);
+                } else {
+                    // If no hotels in city and no exact hotel name match, search by address
+                    $hotelsQuery->whereRaw('LOWER(address) LIKE ?', ["%{$destination}%"]);
+                }
+            }
+        }
+
+        // Get paginated results
+        $hotels = $hotelsQuery->paginate(12);
 
 
         $propertyTypes = HotelPropertyType::withCount('hotel')->get();
