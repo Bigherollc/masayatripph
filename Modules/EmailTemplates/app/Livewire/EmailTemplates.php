@@ -68,29 +68,10 @@ class EmailTemplates extends Component
 
             // $this->dispatch("templateContentUpdated", ["content" => $this->template_content]);
         }
+        session()->flash('update-setting', "Setting updated successfully.");
     }
 
-    public function store()
-    {
 
-        $this->validate([
-            "template_name" => "required|string|max:255",
-            "template_subject" => "required|string|max:255",
-            "template_content" => "required|string",
-        ]);
-
-        EmailTemplate::updateOrCreate(
-            ["template_key" => $this->template_key],
-            [
-                "name" => $this->template_name,
-                "subject" => $this->template_subject,
-                "tags" => $this->template_tags,
-                "content" => $this->template_content,
-            ]
-        );
-
-        session()->flash("message", "Template saved successfully!");
-    }
 
     public function updatedValue($value)
     {

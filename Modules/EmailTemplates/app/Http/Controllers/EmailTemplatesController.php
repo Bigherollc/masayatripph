@@ -13,4 +13,10 @@ class EmailTemplatesController extends Controller
             'pageType' => 'withHeader',
         ]);
     }
+
+    public function show(){
+        return view('emailtemplates::create_show', [
+            'pageType' => 'withHeader',
+        ]);
+    }
 }
