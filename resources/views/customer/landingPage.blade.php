@@ -469,7 +469,7 @@
                                     <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ $featuredHotel['hotelName'] }} Image">
                                         <div class="trend-image position-relative">
                                             @if($featuredHotel->image_thumbnail())
-                                                <div class="card-bg-img" style="background-image: url('{{ Storage::url($featuredHotel->image_thumbnail()) }}')">
+                                                <div class="card-bg-img" style="background-image: url('{{ getImageResource($featuredHotel->image_thumbnail()) }}')">
                                                 </div>
                                                 <div class="color-overlay">
                                                 </div>

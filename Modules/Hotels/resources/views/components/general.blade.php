@@ -68,14 +68,15 @@
                                 @if(count($featured_image) < 1)
                                     @foreach($featured_image_url as $index => $image)
                                         <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($image->imagePath)  }}"
+                                            <img style="object-fit: cover" src="{{ \App\Services\StorageService::getTemporaryUrl($image->imagePath)  }}"
                                                  class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                             >
-                                            <button type="button"
-                                                    class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
-                                                    wire:click="removeExistingFeaturedImages({{$image->id}}">
-                                                &times;
-                                            </button>
+{{--                                            <button type="button"--}}
+{{--                                                    wire:key="new2-{{$image->id}}-{{now()}}"--}}
+{{--                                                    class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"--}}
+{{--                                                    wire:click="removeExistingFeaturedImages({{$image->id}}">--}}
+{{--                                                &times;--}}
+{{--                                            </button>--}}
                                         </div>
                                     @endforeach
                                 @endif
@@ -87,10 +88,11 @@
                                             $relativePath = strstr($path, "livewire-tmp");
 
                                             @endphp
-                                        <img src="{{ asset('storage-setting/'.$relativePath) }}"
+                                        <img style="object-fit: cover" src="{{ asset('storage/'.$relativePath) }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
+                                                wire:key="new1-{{$index}}-{{now()}}"
                                                 class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
                                                 wire:click="removeFeaturedImage">
                                             &times;
@@ -131,10 +133,11 @@
 
                                 @foreach($additional_images_url as $index => $image)
                                     <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem]">
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($image->imagePath) }}"
+                                        <img style="object-fit: cover" src="{{ \App\Services\StorageService::getTemporaryUrl($image->imagePath)  }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
+                                                wire:key="{{$image->id}}-{{now()}}"
                                                 class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
                                                 wire:click="removeExistingAdditionalImages({{$image->id}})">
                                             &times;
@@ -150,10 +153,11 @@
                                             $relativePath = strstr($path, "livewire-tmp");
 
                                         @endphp
-                                        <img src="{{ asset('storage-setting/'.$relativePath) }}"
+                                        <img style="object-fit: cover" src="{{ asset('storage/'.$relativePath) }}"
                                              class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer"
                                         >
                                         <button type="button"
+                                                wire:key="new-{{$index}}-{{now()}}"
                                                 class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
                                                 wire:click="removeAdditionalImages({{$index}})">
                                             &times;
@@ -188,7 +192,7 @@
             </div>
             <div class="card-footer">
                 <div class="mb-0 float-right">
-                    <button wire:click="next" class="btn btn-success m-1"><span>Next</span><i
+                    <button  wire:loading.attr="disabled"  wire:click="next" class="btn btn-success m-1"><span>Next</span><i
                             class="fa fa-arrow-right"></i></button>
                 </div>
             </div>

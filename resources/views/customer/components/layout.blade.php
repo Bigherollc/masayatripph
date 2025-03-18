@@ -25,7 +25,7 @@
 
     <!-- Favicon -->
     @if (isset($generalSetting))
-        <link rel="icon" type="image/x-icon" href="{{ asset('storage-setting/' . $generalSetting['favicon']) }}">
+        <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addMinutes(30)) }}">
     @else
         <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     @endif
@@ -36,6 +36,8 @@
     <link href="{{ asset('customer/css/style.css') }}" rel="stylesheet" type="text/css">
     <!--Plugin CSS-->
     <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
+    <!--Gift Voucher Custom CSS-->
+    <link href="{{ asset('customer/css/app-gift-voucher.css') }}" rel="stylesheet" type="text/css">
 
     <!--Font Awesome-->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">

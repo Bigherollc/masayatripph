@@ -15,5 +15,6 @@
     "Form": true,
     "Checkout": true,
     "CheckoutController": true,
-    "StorageSetting": true
+    "StorageSetting": true,
+    "EmailTemplates": true
 }

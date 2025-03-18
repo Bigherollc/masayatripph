@@ -1,6 +1,6 @@
 <template>
   <div id="searchForm">
-    <div style="z-index: 8" class="container-fluid px-2 bg-dark headerBg">
+    <div style="z-index: 8" class="container-fluid px-2 headerBg">
       <div
         class="container w-100 position-absolute top-50 start-50 translate-middle p-2"
       >

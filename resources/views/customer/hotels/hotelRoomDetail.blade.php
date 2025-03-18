@@ -365,7 +365,7 @@
                                     <div class="col-md-4 p-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+                                                  d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
                                         </svg>
                                         {{ $masaya->translate('Check-in') }}
                                     </div>
@@ -379,7 +379,7 @@
                                     <div class="col-md-4 p-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
+                                                  d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
                                         </svg>
                                         {{ $masaya->translate('Check-out') }}
                                     </div>
@@ -394,7 +394,7 @@
 
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                                  d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
                                         </svg>
 
                                         {{ $masaya->translate('Cancellation / prepayment') }}
@@ -459,14 +459,14 @@
                                     <div>
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                                                  d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                         </svg>
                                         {{ $room[0]['room_type']['hotel']['email'] }}
                                     </div>
                                     <div class="mt-1">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+                                                  d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
                                         </svg>
                                         {{ $room[0]['room_type']['hotel']['contactNumber'] }}
                                     </div>
@@ -497,7 +497,7 @@
                                             <p class="mb-0" id="cleanliness-label">{{ $masaya->translate('Cleanliness') }}</p>
                                             <div class="progress rounded">
                                                 <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-labelledby="cleanliness-label"
-                                                    style="width:{{ $cleanliness }}%">
+                                                     style="width:{{ $cleanliness }}%">
                                                     <span class="sr-only">{{ $cleanliness }}% Complete</span>
                                                 </div>
                                             </div>
@@ -506,7 +506,7 @@
                                             <p class="mb-0" id="facilities-label">{{ $masaya->translate('Facilities') }}</p>
                                             <div class="progress rounded">
                                                 <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-labelledby="facilities-label"
-                                                    style="width:{{ $facilities }}%">
+                                                     style="width:{{ $facilities }}%">
                                                     <span class="sr-only">{{ $facilities }}% Complete</span>
                                                 </div>
                                             </div>
@@ -515,7 +515,7 @@
                                             <p class="mb-0" id="value-money-label">{{ $masaya->translate('Value for money') }}</p>
                                             <div class="progress rounded">
                                                 <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-labelledby="value-money-label"
-                                                    style="width:{{ $valueForMoney }}%">
+                                                     style="width:{{ $valueForMoney }}%">
                                                     <span class="sr-only">{{ $valueForMoney }}% Complete</span>
                                                 </div>
                                             </div>
@@ -524,7 +524,7 @@
                                             <p class="mb-0" id="service-label">{{ $masaya->translate('Service') }}</p>
                                             <div class="progress rounded">
                                                 <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-labelledby="service-label"
-                                                    style="width:{{ $service }}%">
+                                                     style="width:{{ $service }}%">
                                                     <span class="sr-only">{{ $service }}% Complete</span>
                                                 </div>
                                             </div>
@@ -533,7 +533,7 @@
                                             <p class="mb-0" id="location-label">{{ $masaya->translate('Location') }}</p>
                                             <div class="progress rounded">
                                                 <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-labelledby="location-label"
-                                                    style="width:{{ $location }}%">
+                                                     style="width:{{ $location }}%">
                                                     <span class="sr-only">{{ $location }}% Complete</span>
                                                 </div>
                                             </div>
@@ -662,7 +662,7 @@
                                     <div class="my-3">
                                         <label for="" class="text-white">{{ $masaya->translate('Dates') }}</label>
                                         <input type="text" class="customInput" name="date" id="date" placeholder="{{ $masaya->translate('Select date range') }}"
-                                            value="{{ $searchDates }}" required>
+                                               value="{{ $searchDates }}" required>
                                     </div>
                                     @php
                                         $temp = Session::get('others') ? explode(',', Session::get('others')) : '';
@@ -673,7 +673,7 @@
                                     <div class="my-3">
                                         <label for="noOfRooms" class="text-white">{{ $masaya->translate('No. Of Rooms') }}</label>
                                         <input type="number" class="customInput" id="noOfRooms" name="noOfRooms" value="{{ $noOfRooms }}" placeholder="" min="1"
-                                            onchange="computeTotal()" required oninput="if(this.value == '0') this.value = 1; if(this.value < 0) this.value = '';">
+                                               onchange="computeTotal()" required oninput="if(this.value == '0') this.value = 1; if(this.value < 0) this.value = '';">
                                         {{-- <a href="" class=""><small>Want to book more rooms? Email us here.</small></a> --}}
                                         <small style="color: red" id="maxNoOfRooms" hidden>{{ $masaya->translate('You have reached the maximum number of rooms.') }}</small>
                                     </div>
@@ -741,7 +741,7 @@
                                                 <p class="mb-0" id="cleanliness-label">{{ $masaya->translate('Cleanliness') }}</p>
                                                 <div class="progress rounded">
                                                     <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-                                                        aria-labelledby="cleanliness-label" style="width:{{ $cleanliness }}%">
+                                                         aria-labelledby="cleanliness-label" style="width:{{ $cleanliness }}%">
                                                         <span class="sr-only">{{ $cleanliness }}% Complete</span>
                                                     </div>
                                                 </div>
@@ -750,7 +750,7 @@
                                                 <p class="mb-0" id="facilities-label">{{ $masaya->translate('Facilities') }}</p>
                                                 <div class="progress rounded">
                                                     <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-labelledby="facilities-label"
-                                                        style="width:{{ $facilities }}%">
+                                                         style="width:{{ $facilities }}%">
                                                         <span class="sr-only">{{ $facilities }}% Complete</span>
                                                     </div>
                                                 </div>
@@ -759,7 +759,7 @@
                                                 <p class="mb-0" id="value-money-label">{{ $masaya->translate('Value for money') }}</p>
                                                 <div class="progress rounded">
                                                     <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-                                                        aria-labelledby="value-money-label" style="width:{{ $valueForMoney }}%">
+                                                         aria-labelledby="value-money-label" style="width:{{ $valueForMoney }}%">
                                                         <span class="sr-only">{{ $valueForMoney }}% Complete</span>
                                                     </div>
                                                 </div>
@@ -768,7 +768,7 @@
                                                 <p class="mb-0" id="service-label">{{ $masaya->translate('Service') }}</p>
                                                 <div class="progress rounded">
                                                     <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-labelledby="service-label"
-                                                        style="width:{{ $service }}%">
+                                                         style="width:{{ $service }}%">
                                                         <span class="sr-only">{{ $service }}% Complete</span>
                                                     </div>
                                                 </div>
@@ -777,7 +777,7 @@
                                                 <p class="mb-0" id="location-label">{{ $masaya->translate('Location') }}</p>
                                                 <div class="progress rounded">
                                                     <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-labelledby="location-label"
-                                                        style="width:{{ $location }}%">
+                                                         style="width:{{ $location }}%">
                                                         <span class="sr-only">{{ $location }}% Complete</span>
                                                     </div>
                                                 </div>

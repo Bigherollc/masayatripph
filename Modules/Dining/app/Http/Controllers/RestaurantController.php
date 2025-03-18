@@ -15,14 +15,16 @@ class RestaurantController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $perPage = $request->get('perPage', 10);
         $query = Restaurant::query();
-        $restaurants = $query->paginate(10);
-
+        $restaurants = $query->paginate($perPage);
+    
         return view('dining::admin.restaurant.demo', [
             'pageType' => 'withHeader',
-            'restaurants' => $restaurants
+            'restaurants' => $restaurants,
+            'perPage' => $perPage,
         ]);
     }
 

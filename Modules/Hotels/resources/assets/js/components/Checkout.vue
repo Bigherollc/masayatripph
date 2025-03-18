@@ -52,36 +52,38 @@
                                         <AccordionContent>
                                             <div v-for="(guest, guestIndex) in room_guest" :key="guestIndex"
                                                  class="mb-1">
-                                                <h6 class="mb-1">{{ guest.type }}</h6>
-                                                <div class="my-2 flex gap-2">
-                                                    <div class="w-100">
-                                                        <InputText v-model="guest.full_name"
-                                                                   :id="'full_name' + guestIndex"
-                                                                   placeholder="Full Name"
-                                                                   :class="{ 'p-invalid': getValidationError(roomIndex, guestIndex, 'full_name') }"
-                                                                   @blur="validateField(roomIndex, guestIndex, 'full_name')"
-                                                        />
-                                                        <Message
-                                                            v-if="getValidationError(roomIndex, guestIndex, 'full_name')"
-                                                            size="small" severity="error" variant="simple">
-                                                            {{ getValidationError(roomIndex, guestIndex, 'full_name') }}
-                                                        </Message>
+                                                <template v-if="guestIndex === 0">
+                                                    <h6 class="mb-1">Primary Guest</h6>
+                                                    <div class="my-2 flex gap-2">
+                                                        <div class="w-100">
+                                                            <InputText v-model="guest.full_name"
+                                                                       :id="'full_name' + guestIndex"
+                                                                       placeholder="Full Name"
+                                                                       :class="{ 'p-invalid': getValidationError(roomIndex, guestIndex, 'full_name') }"
+                                                                       @blur="validateField(roomIndex, guestIndex, 'full_name')"
+                                                            />
+                                                            <Message
+                                                                v-if="getValidationError(roomIndex, guestIndex, 'full_name')"
+                                                                size="small" severity="error" variant="simple">
+                                                                {{ getValidationError(roomIndex, guestIndex, 'full_name') }}
+                                                            </Message>
+                                                        </div>
+                                                        <div class="w-100">
+                                                            <InputText
+                                                                v-model="guest.email"
+                                                                :id="'email' + guest_index"
+                                                                placeholder="Email"
+                                                                :class="{ 'p-invalid': getValidationError(roomIndex, guestIndex, 'email') }"
+                                                                @blur="validateField(roomIndex, guestIndex, 'email')"
+                                                            />
+                                                            <Message
+                                                                v-if="getValidationError(roomIndex, guestIndex, 'email')"
+                                                                size="small" severity="error" variant="simple">
+                                                                {{ getValidationError(roomIndex, guestIndex, 'email') }}
+                                                            </Message>
+                                                        </div>
                                                     </div>
-                                                    <div class="w-100">
-                                                        <InputText
-                                                            v-model="guest.email"
-                                                            :id="'email' + guest_index"
-                                                            placeholder="Email"
-                                                            :class="{ 'p-invalid': getValidationError(roomIndex, guestIndex, 'email') }"
-                                                            @blur="validateField(roomIndex, guestIndex, 'email')"
-                                                        />
-                                                        <Message
-                                                            v-if="getValidationError(roomIndex, guestIndex, 'email')"
-                                                            size="small" severity="error" variant="simple">
-                                                            {{ getValidationError(roomIndex, guestIndex, 'email') }}
-                                                        </Message>
-                                                    </div>
-                                                </div>
+                                                </template>
                                             </div>
                                         </AccordionContent>
                                     </AccordionPanel>

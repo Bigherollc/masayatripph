@@ -59,11 +59,11 @@
             </div>
             <div class="card-footer">
                 <div class="mb-0 float-left">
-                    <button wire:click="back" class="btn btn-primary m-1"><i class="fa fa-arrow-left"></i><span>
+                    <button    wire:loading.attr="disabled" wire:click="back" class="btn btn-primary m-1"><i class="fa fa-arrow-left"></i><span>
                             Back</span></button>
                 </div>
                 <div class="mb-0 float-right">
-                    <button wire:click="next" class="btn btn-success m-1"><span>Next</span><i
+                    <button    wire:loading.attr="disabled" wire:click="next" class="btn btn-success m-1"><span>Next</span><i
                             class="fa fa-arrow-right"></i></button>
                 </div>
             </div>
@@ -180,9 +180,11 @@
                     document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
                 }
             })
-
+            google.maps.event.trigger(inputAddress, 'blur');
+            setTimeout(() => autocomplete.close(), 100);
             // Update map with new location
             updateMap(lat, lng);
+
         });
     }
 

@@ -3,6 +3,7 @@
         <label>{{ $label }} {!! isset($required) ? '<span class="text-danger">*</span>' : '' !!}</label>
     @endif
     <select
+        wire:key="{{$name}}-{{now()->timestamp}}"
         class="form-control px-2 pe-4 py-2 {{ $errors->has($name) ? 'border-danger' : '' }}"
         name="{{ $name }}"
         wire:model.live.debounce.300ms="{{ $name }}">

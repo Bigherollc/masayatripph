@@ -18,4 +18,5 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/bookings', [BookingsController::class, 'bookings']);
     Route::get('/bookings/details/{id}', [BookingsController::class, 'details']);
     Route::post('/bookings/cancel/{id}', [BookingsController::class, 'cancel']);
+    Route::get('/hotels/{id}/rooms', [\App\Http\Controllers\HotelController::class, 'getRooms']);
 });

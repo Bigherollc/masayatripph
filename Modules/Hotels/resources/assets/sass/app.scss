@@ -1,5 +1,5 @@
-@import 'primeicons/primeicons.css'; 
-@import 'primeflex/primeflex.css'; 
+@import 'primeicons/primeicons.css';
+@import 'primeflex/primeflex.css';
 
 .vue-tel-input {
     background-color: #fff!important;
@@ -57,7 +57,18 @@
 }
 
  .search-btn {
-    position: absolute!important; 
+    position: absolute!important;
     left: 24%;
     bottom: -25px;
   }
+
+.custom-btn {
+    font-size: 15px;
+    height: 48.5px !important;
+    font-weight: 300;
+    background-color: #fff;
+    border: 1px solid #f1f1f1;
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: #777;
+}

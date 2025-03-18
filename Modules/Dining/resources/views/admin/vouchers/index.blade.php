@@ -297,12 +297,26 @@
                                         </tbody>
                                     </table>        
                                     
-                                    <div class="dataTables_info  mb-3 ml-3" id="voucherTable_info" role="status" aria-live="polite">
+                                    <div class="dataTables_info mb-3 ml-3" id="voucherTable_info" role="status" aria-live="polite">
                                         Showing {{ $vouchers->firstItem() }} to {{ $vouchers->lastItem() }} of {{ $vouchers->total() }} entries
                                     </div>
-                                    <div class="dataTables_paginate paging_simple_numbers" id="voucherTable_paginate">
-                                        {{ $vouchers->links() }}
+                                    <div class="d-flex justify-content-end align-items-center mb-2">
+                                        <div class="mr-3">
+                                            <form id="perPageForm" action="{{ route('restaurant.vouchers.index') }}" method="GET">
+                                                <label for="perPage">Items per page:</label>
+                                                <select id="perPage" name="perPage" class="form-control" style="width: auto; display: inline-block;" onchange="document.getElementById('perPageForm').submit();">
+                                                    <option value="10" {{ $perPage == 10 ? 'selected' : '' }}>10</option>
+                                                    <option value="25" {{ $perPage == 25 ? 'selected' : '' }}>25</option>
+                                                    <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
+                                                    <option value="100" {{ $perPage == 100 ? 'selected' : '' }}>100</option>
+                                                </select>
+                                            </form>
+                                        </div>
+                                        <div class="dataTables_paginate paging_simple_numbers" id="voucherTable_paginate">
+                                            {{ $vouchers->links() }}
+                                        </div>
                                     </div>
+                          
                                 </div>
                             </div>
                         </div>
