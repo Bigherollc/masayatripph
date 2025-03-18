@@ -13,36 +13,36 @@
 
 <template>
     <div>
-            <div class="custom-font-h2 theme1 text-center">What we offer</div>
-            <div class="border-b custom-font-h1 text-center">{{ hotel.hotelName }} Rooms</div>
-<!--            <form action="" id="sortRoom">-->
-<!--                <div class="row mt-4">-->
-<!--                    <div class="col-md-8 col-lg-9 mb-md-0 p-3">-->
-<!--                        <div class="list-results-sort">-->
-<!--                            <p class="m-0">Showing {{ rooms.length }} resutls</p>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                    <div class="col-md-4 col-lg-3 p-3">-->
-<!--                        <div class="click-menu w-100 d-flex align-items-center justify-content-between">-->
-<!--                            <div class="sortby d-flex align-items-center justify-content-between ml-2 w-100 ms-md-auto">-->
-<!--                                <select class="niceSelect" v-model="sortOrder" name="sortBy" id="sortBy">-->
-<!--                                    <option value="" hidden disabled>Sort By</option>-->
-<!--                                    <option value="asc">Price: low to high</option>-->
-<!--                                    <option value="desc">Price: high to low</option>-->
-<!--                                </select>-->
-<!--                            </div>-->
-<!--                        </div>-->
-<!--                        <input type="hidden" name="dates" value="">-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--            </form>-->
+        <div class="custom-font-h2 theme1 text-center">What we offer</div>
+        <div class="border-b custom-font-h1 text-center">{{ hotel.hotelName }} Rooms</div>
+        <!--            <form action="" id="sortRoom">-->
+        <!--                <div class="row mt-4">-->
+        <!--                    <div class="col-md-8 col-lg-9 mb-md-0 p-3">-->
+        <!--                        <div class="list-results-sort">-->
+        <!--                            <p class="m-0">Showing {{ rooms.length }} resutls</p>-->
+        <!--                        </div>-->
+        <!--                    </div>-->
+        <!--                    <div class="col-md-4 col-lg-3 p-3">-->
+        <!--                        <div class="click-menu w-100 d-flex align-items-center justify-content-between">-->
+        <!--                            <div class="sortby d-flex align-items-center justify-content-between ml-2 w-100 ms-md-auto">-->
+        <!--                                <select class="niceSelect" v-model="sortOrder" name="sortBy" id="sortBy">-->
+        <!--                                    <option value="" hidden disabled>Sort By</option>-->
+        <!--                                    <option value="asc">Price: low to high</option>-->
+        <!--                                    <option value="desc">Price: high to low</option>-->
+        <!--                                </select>-->
+        <!--                            </div>-->
+        <!--                        </div>-->
+        <!--                        <input type="hidden" name="dates" value="">-->
+        <!--                    </div>-->
+        <!--                </div>-->
+        <!--            </form>-->
 
         <div class="row mt-6">
             <div class="col">
                 <h4>Choose your room</h4>
             </div>
         </div>
-        <div  class="row mb-4">
+        <div class="row mb-4">
             <div class="col-md-6">
                 <DatePicker
                     placeholder="Select Date"
@@ -56,7 +56,7 @@
                     :manualInput="false"
                 />
             </div>
-            <div class="col-lg-6 col-sm-12">
+            <div class="col-lg-5 col-sm-12">
                 <button
                     @click="handleClickShowOccupancy"
                     type="button"
@@ -174,6 +174,9 @@
                     </div>
                 </div>
             </div>
+            <div class="col-lg-1 col-sm-12">
+                <Button label="Search" @click="search"/>
+            </div>
             <div class="col-12 mt-2">
                 <span 
                     class="bed-option" 
@@ -190,247 +193,392 @@
             </div>
         </div>
 
-            <div class="row px-2">
-                <div v-for="room in sortedRooms" class="col-md-6 col-lg-4 p-1">
-                    <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
-                        <a :href="'/hotels/room/'+room.encrypted_id+'?startDate='+start_date+'&endDate='+end_date+'&adults='+total_adults+'&children='+total_children+'&rooms='+total_rooms" aria-label="{{ hotel.hotelName }} Room image">
-                            <div class="trend-image position-relative">
-                                <div class="card-bg-img" :style="{ 'background-image': 'url(' + room.image + ')' }">
-                                </div>
-
-                                <div class="color-overlay"></div>
+        <div class="row px-2">
+            <div v-for="room in sortedRooms" class="col-md-6 col-lg-4 p-1">
+                <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
+                    <a :href="'/hotels/room/'+room.encrypted_id+'?startDate='+start_date+'&endDate='+end_date+'&adults='+total_adults+'&children='+total_children+'&rooms='+total_rooms"
+                       aria-label="{{ hotel.hotelName }} Room image">
+                        <div class="trend-image position-relative">
+                            <div class="card-bg-img" :style="{ 'background-image': 'url(' + room.image + ')' }">
                             </div>
-                        </a>
-                        <div class="trend-content p-3 position-relative mb-6 pb-4">
+
+                            <div class="color-overlay"></div>
+                        </div>
+                    </a>
+                    <div class="trend-content p-3 position-relative mb-6 pb-4">
 
 
-                            <div class=" d-flex flex-column">
-                                <small class="theme text-truncate"> {{ hotel.city  }}, {{ hotel.country  }} </small>
-                                <a class="text-truncate w-100 fs-5" style="font-weight:550;" :href="'/hotels/room/'+room.encrypted_id+'?startDate='+start_date+'&endDate='+end_date">
-                                    {{ hotel.hotelName  }}
-                                </a>
-                            </div>
-                            <div class="d-flex align-items-center gap-2 mb-2">
-                                <div class="">{{ room.room_type.type  }}</div>
-                                <div class="">|</div>
-                                <div class="tooltip-main d-flex align-items-center">
-                                    <div class="rating">
+                        <div class=" d-flex flex-column">
+                            <small class="theme text-truncate"> {{ hotel.city }}, {{ hotel.country }} </small>
+                            <a class="text-truncate w-100 fs-5" style="font-weight:550;"
+                               :href="'/hotels/room/'+room.encrypted_id+'?startDate='+start_date+'&endDate='+end_date">
+                                {{ hotel.hotelName }}
+                            </a>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <div class="">{{ room.room_type.type }}</div>
+                            <div class="">|</div>
+                            <div class="tooltip-main d-flex align-items-center">
+                                <div class="rating">
                                         <span
                                             v-for="index in 5"
                                             :key="index"
                                             class="fa fa-star"
                                             :class="{ checked: room.userRating >= index + 1 }">
                                         </span>
-                                    </div>
-                                    <div class="tooltip-content-auto border">
+                                </div>
+                                <div class="tooltip-content-auto border">
 
-                                        {{ room.userRating > 0 ? 'Received ' + room.userRating + ' ratings from guests.' : 'No reviews yet.' }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mb-2">
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="fas fa-user fa-fw text-dark"></i>
-                                    <small class="me-2">{{ room.room_type.adultMax  }} adults, {{ room.room_type.childMax  }}
-                                        child/children</small>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="fas fa-bed fa-fw text-dark"></i>
-                                    <small>{{ room.room_type.bedConfiguration  }}</small>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="fas fa-check-circle fa-fw text-success"></i>
-                                    <small> {{ room.availability  }} rooms available</small>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div v-for="(inclusion, index) in room.rate_plan.inclusion" :key="index" >
-                                        <i :class="inclusion.amenity.icon + ' text-dark'" style="height: 1.2rem" v-tooltip.top="inclusion.amenity.amenity"></i>
-                                    </div>
+                                    {{
+                                        room.userRating > 0 ? 'Received ' + room.userRating + ' ratings from guests.' : 'No reviews yet.'
+                                    }}
                                 </div>
                             </div>
                         </div>
-                        <div class="position-absolute bottom-0 start-0 p-3 d-flex flex-column gap-1">
-                            <small  style="font-size:12px">From</small>
-                            <div class="tooltip-main">
-                                <div class="fs-6 lh-1 fw-bold theme"> {{ room.converted_price }}  /  {{ room.masayaPoints }} pts</div>
-                                <div class="tooltip-content border">
-                                    Use <b> {{ room.masayaPoints }}</b> Masaya points to book this hotel!
 
-                                    <a v-if="authenticated" href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>
-                                    <a v-else href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>
-                                    .
-
+                        <div class="mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fas fa-user fa-fw text-dark"></i>
+                                <small class="me-2">{{ room.room_type.adultMax }} adults, {{ room.room_type.childMax }}
+                                    child/children</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fas fa-bed fa-fw text-dark"></i>
+                                <small>{{ room.room_type.bedConfiguration }}</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fas fa-check-circle fa-fw text-success"></i>
+                                <small> {{ room.availability }} rooms available</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <div v-for="(inclusion, index) in room.rate_plan.inclusion" :key="index">
+                                    <i :class="inclusion.amenity.icon + ' text-dark'" style="height: 1.2rem"
+                                       v-tooltip.top="inclusion.amenity.amenity"></i>
                                 </div>
                             </div>
-                            <small class="" style="font-size:12px">Per Night</small>
                         </div>
+                    </div>
+                    <div class="position-absolute bottom-0 start-0 p-3 d-flex flex-column gap-1">
+                        <small style="font-size:12px">From</small>
+                        <div class="tooltip-main">
+                            <div class="fs-6 lh-1 fw-bold theme"> {{ room.converted_price }} / {{ parseFloat(room.masayaPoints).toFixed() }}
+                                pts
+                            </div>
+                            <div class="tooltip-content border">
+                                Use <b> {{ room.masayaPoints }}</b> Masaya points to book this hotel!
+
+                                <a v-if="authenticated" href="/masayaPoints" class="fw-bold theme">Buy masaya points
+                                    here</a>
+                                <a v-else href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
+                                   class="fw-bold theme">Log in to purchase Masaya points!</a>
+                                .
+
+                            </div>
+                        </div>
+                        <small class="" style="font-size:12px">Per Night</small>
                     </div>
                 </div>
             </div>
+        </div>
     </div>
 </template>
 
 
 <script setup>
-	import { ref, computed, defineProps } from 'vue';
-    const props = defineProps({
-        hotel: {
-            type: Object,
-            required: true,
-        },
-        rooms: {
-            type: Object,
-            required: true,
-        },
-        authenticated: {
-            type: Boolean,
-            required: true,
-        },
-        start_date: {
-            type: Date,
-            required: false,
-        },
-        end_date: {
-            type: Date,
-            required: false,
-        },
-        total_adults: {
-            type: Number,
-            required: false,
-        },
-        total_children: {
-            type: Number,
-            required: false,
-        },
-        total_rooms: {
-            type: Number,
-            required: false,
+import {ref, computed, onMounted, onBeforeUnmount, watch, nextTick} from "vue"
+import GroupRatesDialog from "./dialogs/GroupRatesDialog";
+import axios from "axios"
+import {debounce, isEmpty} from "lodash"
+
+const props = defineProps({
+    hotel: {
+        type: Object,
+        required: true,
+    },
+    rooms: {
+        type: Object,
+        required: true,
+    },
+    authenticated: {
+        type: Boolean,
+        required: true,
+    },
+    start_date: {
+        type: Date,
+        required: false,
+    },
+    end_date: {
+        type: Date,
+        required: false,
+    },
+    total_adults: {
+        type: Number,
+        required: false,
+    },
+    total_children: {
+        type: Number,
+        required: false,
+    },
+    total_rooms: {
+        type: Number,
+        required: false,
+    },
+    hotelId: {
+        type: String,
+    }
+});
+
+const mouseOveredDestination = ref({})
+const destination = ref("")
+const dates = ref([])
+const minDate = ref(new Date())
+const adults = ref(2)
+const childrens = ref(0)
+const defaultHotels = ref([])
+const featuredHotels = ref([])
+const searchHotels = ref("")
+const loadingSearchHotels = ref(false)
+const rooms = ref(1)
+const groupRates = ref(false)
+const groupRatesRef = ref(null)
+const loading = ref(false)
+const showDatePicker = ref(false);
+
+const showTypeAhead = ref(false)
+const selectedDestination = ref({})
+const showOccupancy = ref(false)
+
+const startDate = ref(null)
+const endDate = ref(null)
+const occupancyRef = ref(null)
+const hotelsRef = ref(null)
+const sortOrder = ref('asc')
+const selectedRoomType = ref(null);
+
+const sortedRooms = computed(() => {
+    return [...props.rooms]
+        .filter(room => !selectedRoomType.value || room.room_type.bedConfiguration === selectedRoomType.value)
+        .sort((a, b) => sortOrder.value === 'asc' ? a.price - b.price : b.price - a.price);
+});
+
+const roomTypes = computed(() => {
+    const uniqueRoomTypes = new Map();
+
+    props.rooms.forEach(room => {
+        if (room?.room_type) {
+            uniqueRoomTypes.set(room.room_type.bedConfiguration, {
+                id: room.room_type.id,
+                value: room.room_type.bedConfiguration,
+            });
         }
     });
 
-    const sortOrder = ref('asc');
-    const destination = ref("")
-    const dates = ref([])
-    const minDate = ref(new Date())
-    const adults = ref(2)
-    const childrens = ref(0)
-    const rooms = ref(1)
-    const groupRates = ref(false)
-    const groupRatesRef = ref(null)
-    const loading = ref(false)
-    const showDatePicker = ref(false);
-    const showOccupancy = ref(false)
-    const startDate = ref(null)
-    const endDate = ref(null)
-    const occupancyRef = ref(null)
-    const selectedRoomType = ref(null);
+    return Array.from(uniqueRoomTypes.values());
+});
 
-    const sortedRooms = computed(() => {
-        return [...props.rooms]
-            .filter(room => !selectedRoomType.value || room.room_type.bedConfiguration === selectedRoomType.value)
-            .sort((a, b) => sortOrder.value === 'asc' ? a.price - b.price : b.price - a.price);
-    });
+const toggleSelectedRoomType = (type) => {
+    selectedRoomType.value = type
+}
 
-    const roomTypes = computed(() => {
-        const uniqueRoomTypes = new Map();
+const handleClickShowOccupancy = () => {
+    showOccupancy.value = !showOccupancy.value
+}
 
-        props.rooms.forEach(room => {
-            if (room?.room_type) {
-                uniqueRoomTypes.set(room.room_type.bedConfiguration, {
-                    id: room.room_type.id,
-                    value: room.room_type.bedConfiguration,
-                });
-            }
-        });
+const handleInputTextFocus = () => {
+    showTypeAhead.value = true
+}
 
-        return Array.from(uniqueRoomTypes.values());
-    });
-
-    const toggleSelectedRoomType = (type) => {
-        selectedRoomType.value = type
-    }
-
-    const handleClickShowOccupancy = () => {
-        showOccupancy.value = !showOccupancy.value
-    }
-
-    const handleInputTextFocus = () => {
-        showTypeAhead.value = true
-    }
-
-    const handleTypeAheadBlur = (event) => {
-        if (!hotelsRef.value.contains(event.relatedTarget)) {
-            showTypeAhead.value = false
-        }
-    }
-
-    const handleDestinationMouseover = (destination) => {
-        mouseOveredDestination.value = destination
-    }
-
-    const handleDestinationMouseleave = () => {
-        mouseOveredDestination.value = {}
-    }
-
-    const handleOccupancyBlur = (event) => {
-        if (!occupancyRef.value.contains(event.relatedTarget)) {
-            showOccupancy.value = false
-        }
-    }
-
-    const handleDestinationClick = (hotel) => {
-        selectedDestination.value = hotel
+const handleTypeAheadBlur = (event) => {
+    if (!hotelsRef.value.contains(event.relatedTarget)) {
         showTypeAhead.value = false
-        destination.value = hotel.name
     }
+}
 
-    const getItemStyles = (isHover) => `
-       background-color: ${isHover ? "#F614CD" : "white"};
-       flex: 0 0 calc(50% - 4px); /* Each item takes up 50% of the row */
-       box-sizing: border-box;
-       padding: 10px;
-       text-align: center;
-       color: ${isHover ? "white" : "#777777"};
-       border-radius: 8px;
-       cursor: pointer;
-       transition: 300ms;
+const handleDestinationMouseover = (destination) => {
+    mouseOveredDestination.value = destination
+}
+
+const handleDestinationMouseleave = () => {
+    mouseOveredDestination.value = {}
+}
+
+const handleOccupancyBlur = (event) => {
+    if (!occupancyRef.value.contains(event.relatedTarget)) {
+        showOccupancy.value = false
+    }
+}
+
+const handleDestinationClick = (hotel) => {
+    selectedDestination.value = hotel
+    showTypeAhead.value = false
+    destination.value = hotel.name
+}
+
+const getItemStyles = (isHover) => `
+    background-color: ${isHover ? "#F614CD" : "white"};
+    flex: 0 0 calc(50% - 4px); /* Each item takes up 50% of the row */
+    box-sizing: border-box;
+    padding: 10px;
+    text-align: center;
+    color: ${isHover ? "white" : "#777777"};
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 300ms;
     `
 
-    const handleRoomButtonClick = (type) => {
-        if (type === "increment") {
-            rooms.value += 1
-        } else {
-            rooms.value = rooms.value > 1 ? rooms.value - 1 : 1
-        }
+const handleRoomButtonClick = (type) => {
+    if (type === "increment") {
+        rooms.value += 1
+    } else {
+        rooms.value = rooms.value > 1 ? rooms.value - 1 : 1
+    }
+    occupancyRef.value?.focus()
+}
+
+const handleAdultButtonClick = (type) => {
+    if (type === "increment") {
+        adults.value += 1
+    } else {
+        adults.value = adults.value > 1 ? adults.value - 1 : 1
+    }
+    occupancyRef.value?.focus()
+}
+
+const handleChildrenButtonClick = (type) => {
+    if (type === "increment") {
+        childrens.value += 1
+    } else {
+        childrens.value = childrens.value > 0 ? childrens.value - 1 : 0
+    }
+    occupancyRef.value?.focus()
+}
+
+const handleEscapeKey = (event) => {
+    if (event.key === 'Escape' && showDatePicker.value == true) {
+        hideDatePicker()
+    }
+}
+
+onMounted(() => {
+
+    window.addEventListener('keydown', handleEscapeKey);
+
+    let today = new Date();
+    let tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    dates.value = [today, tomorrow];
+    fetchFeaturedHotels()
+})
+
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', handleEscapeKey);
+});
+
+const fetchRooms = async () =>{
+    try {
+        const response = await axios.get('/api/hotels/'+props.hotel.id+'/rooms');
+        console.log( response.data)
+    } catch (error) {
+        console.error('Error fetching hotels:', error);
+    }
+}
+
+const fetchFeaturedHotels = async () => {
+    try {
+        const response = await axios.get('/api/hotels/all?featured=1');
+        featuredHotels.value = response.data.hotels;
+    } catch (error) {
+        console.error('Error fetching hotels:', error);
+    }
+};
+
+const formatDateString = (date) => {
+    if (!date) return null;
+    const newDate = new Date(date);
+    newDate.setHours(0, 0, 0, 0);
+    return newDate.toLocaleDateString('en-CA', {
+        timeZone: 'Asia/Manila',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
+
+const formatDate = (date) => {
+    if (!date) return null
+    const newDate = new Date(date)
+    newDate.setHours(0, 0, 0, 0) // Set time to 00:00:00 (midnight)
+    return newDate.toLocaleDateString("en-CA", {timeZone: "Asia/Manila"}) // Format as yyyy-mm-dd
+}
+
+const formattedDateRange = computed(() => {
+    if (dates.value.length === 2) {
+        return [formatDate(dates.value[0]), formatDate(dates.value[1])]
+    }
+    return []
+})
+
+const toggleDatePicker = () => {
+    showDatePicker.value = !showDatePicker.value;
+};
+
+const onDateSelect = async () => {
+    if (dates.value[1] != null) {
+        await hideDatePicker();
+    }
+}
+
+const hideDatePicker = () => {
+    showDatePicker.value = false;
+}
+
+const search = () => {
+    window.location.href = `/hotels/${props.hotelId}?destination=${encodeURIComponent(
+        destination.value
+    )}&startDate=${
+        dates.value[0] ? formatDate(dates.value[0]) : ""
+    }&endDate=${dates.value[1] ? formatDate(dates.value[1]) : ""}&adults=${
+        adults.value
+    }&children=${childrens.value}&rooms=${rooms.value}`
+}
+
+const toggleGroupRates = (event) => {
+    groupRatesRef.value.show(event.target.checked)
+}
+
+const updateDateRange = () => {
+    dates.value = [startDate.value, endDate.value]
+}
+
+watch(dates, (newDates) => {
+    startDate.value = newDates?.[0] || null
+    endDate.value = newDates?.[1] || null
+})
+
+watch(showOccupancy, async (newValue) => {
+    if (newValue) {
+        await nextTick()
         occupancyRef.value?.focus()
     }
+})
 
-    const handleAdultButtonClick = (type) => {
-        if (type === "increment") {
-            adults.value += 1
-        } else {
-            adults.value = adults.value > 1 ? adults.value - 1 : 1
+watch(
+    searchHotels,
+    debounce(async (newValue) => {
+        if (newValue.length > 2) {
+            fetchHotels(newValue)
         }
-        occupancyRef.value?.focus()
-    }
 
-    const handleChildrenButtonClick = (type) => {
-        if (type === "increment") {
-            childrens.value += 1
-        } else {
-            childrens.value = childrens.value > 0 ? childrens.value - 1 : 0
+        if (newValue.length === 0) {
+            hotels.value = []
         }
-        occupancyRef.value?.focus()
-    }
+    }, 500)
+)
 
-    const handleEscapeKey = (event) => {
-        if (event.key === 'Escape' && showDatePicker.value == true) {
-            hideDatePicker()
-        }
-    }
-
-
+const filteredHotels = computed(() => {
+    return !isEmpty(hotels.value) ? hotels.value : defaultHotels.value
+})
 </script>
 
 <style scoped>

@@ -520,7 +520,7 @@
     {{-- List of Room --}}
     @if (!empty($rooms))
         <div id="app-hotels" class="trending container" style="margin-top: -60px;">
-            <rooms  :hotel="{{ json_encode($hotel) }}" :rooms="{{ json_encode($rooms) }}" :authenticated="{{ auth()->check() ? 1 : 0 }}" :start_date="'{{ session('startDate') }}'" :end_date="'{{ session('endDate') }}'" :total_adults="'{{ request()->adults }}'" :total_children="'{{ request()->children }}'" :total_rooms="'{{ request()->rooms }}'"/>
+            <rooms :hotel-id="{{json_encode(\Illuminate\Support\Facades\Crypt::encryptString($hotel['id']))}}"  :hotel="{{ json_encode($hotel) }}" :rooms="{{ json_encode($rooms) }}" :authenticated="{{ auth()->check() ? 1 : 0 }}" :start_date="'{{ session('startDate') }}'" :end_date="'{{ session('endDate') }}'" :total_adults="'{{ request()->adults }}'" :total_children="'{{ request()->children }}'" :total_rooms="'{{ request()->rooms }}'"/>
         </div>
     @endif
 

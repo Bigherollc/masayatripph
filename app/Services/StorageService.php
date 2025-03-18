@@ -24,7 +24,7 @@ class StorageService
                 'bucket' => $storage->bucket ?? null,
             ]);
 
-           Storage::disk($storage->disk)->put($filePath, $fileContent);
+            $filePath = Storage::disk($storage->disk)->put($filePath, $fileContent);
 
         }
 

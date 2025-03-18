@@ -35,7 +35,7 @@
             border: 1px solid #dddddd;
             border-radius: 5px;
             box-sizing: border-box;
-          
+
         }
         .description-box textarea {
             width: 100%;
@@ -102,7 +102,7 @@
                             @foreach(session('response')['errors'] as $error)
                                 <li> {{ $error[0] }}</li>
                             @endforeach
-                        </ul>    
+                        </ul>
                     </div>
                     @endif
                 @endif
@@ -174,31 +174,18 @@
                                             <div class="form-group mb-6">
                                                 <label for="description">Description <span style="color:red">*</span></label>
                                                 <textarea name="description" placeholder="Enter description here..." cols="30" rows="7" value="{{old('description')}}" class="form-control"></textarea>
-                                            
+
                                             </div>
                                         </div>
-                                        <div class="col-12">
-                                            <div class="mb-3">
-                                                <table class="table table-bordered" id="tablePreviews" width="50%">
-                                                    <tr>
-                                                        <th width="10%">Primary</th>
-                                                        <th width="50%">Image</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="2" id="note">Preview Images will load here</td>
-                                                    </tr>
-                                                </table>
-                                            </div>
+                                        <div class="col-md-12">
+                                            <x-form.file-picker   label="Featured Image" required name="featured_image"/>
                                         </div>
-                                        <div class="col-12">
-                                            <div class="mb-3">
-                                                <label for="image" class="form-label">Upload Image (1280px by 720px) <span style="color:red">*</span></label>
-                                                <input type="file" name="image[]" id="image" class="form-control" multiple accept="image/*" onchange="showPreview(event)">
-                                            </div>
+                                        <div class="col-md-12">
+                                            <x-form.file-picker  label="Additional Images" required name="additional_images" multiple/>
                                         </div>
                                         </br>
-                                    </div><!--end form row-->   
-                                </div><!--end card-body--> 
+                                    </div><!--end form row-->
+                                </div><!--end card-body-->
                                 <div class="card-footer">
                                     <div class="btn-toolbar form-group mb-0 float-left">
                                         <a href="{{ route('hotel.roomType', ['hotelId' => Crypt::encryptString($id)]) }}" class="btn btn-primary m-1"> <i class="fa fa-arrow-left"></i><span> Back</span></a>
@@ -207,10 +194,10 @@
                                         <button type="submit" class="btn btn-success m-1" id="btnSubmit"><span>Submit </span><i class="fa fa-arrow-right"></i></button>
                                     </div>
                                 </div>
-                            </div><!--end card-->                                  
+                            </div><!--end card-->
                         </form><!--end form-->
-                    </div> <!--end col-->                               
-                </div><!--end row--> 
+                    </div> <!--end col-->
+                </div><!--end row-->
             </div>
         </div>
     </div>
@@ -247,7 +234,7 @@
                             <div class="form-input col-md-4">
                                 <div class="preview">
                                     <img id="imagePreview`+i+`">
-                                </div>    
+                                </div>
                             </div>
                         </td>
                     </tr>
@@ -267,23 +254,19 @@
             }
 
             $('#btnSubmit').on('click', function(e){
-                var primary = document.getElementsByClassName('primary-image')
-                var hasPrimary = 0;
-                for (var x = 0; x < primary.length; x++) {
-                    if (primary[x].checked) {
-                        hasPrimary = 1
-                    }
-                }
+                var primary = document.getElementById('featured_image')
+                var additional = document.getElementById('additional_images')
 
-                if(primary.length == 0){
+
+                if(!primary.value){
                     e.preventDefault()
-                    alert('Please upload at least 1 image')
+                    alert('Please upload featured image')
                 }
-                else if(hasPrimary == 0){
+                if(!additional.value){
                     e.preventDefault()
-                    alert('Select one primary image')
+                    alert('Please upload additional image')
                 }
             })
         </script>
-@endsection 
+@endsection
 

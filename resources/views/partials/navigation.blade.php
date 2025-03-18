@@ -462,6 +462,14 @@
                     </ul>
                 </li>
                 @endif
+                @if (Auth::user()->isSuperAdmin())
+                    <li>
+                        <a class="ml-2 {{ Request::is('email-templates/*') ? 'active mm-active' : '' }}" href="/email-templates">
+                            <i data-feather="mail" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Email Templates</span>
+                        </a>
+                    </li>
+                @endif
             </ul>
         </nav>
 

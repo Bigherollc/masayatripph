@@ -34,7 +34,7 @@
             border: 1px solid #dddddd;
             border-radius: 5px;
             box-sizing: border-box;
-          
+
         }
         .description-box textarea {
             width: 100%;
@@ -65,7 +65,7 @@
             display:block;
             margin-bottom:10px;
         }
-        
+
         /* #newImages
         {
             display:none;
@@ -178,61 +178,15 @@
                                             <textarea name="description" placeholder="Enter description here..." value="{{old('description')}}" rows="7" class="form-control">{{ $roomType['description'] }}</textarea>
                                         </div>
                                     </div>
-                
-                                    <div class="col-12">
-                                        <label for="formFile" class="form-control-label">Room Image</label>
 
-                                        {{-- <div class="mb-3" id="imagesSaved">
-                                            <table class="table table-bordered" width="50%">
-                                                <tr>
-                                                    <th width="10%" class="text-center">Primary</th>
-                                                    <th width="50%" class="text-center">Image</td>
-                                                </tr>
-                                                <tr>
-                                                    <td colspan="2">Tick radio button if you want to set an image as primary image.</td>
-                                                </tr>
-                                                @for ($i = 0; $i < count($roomType['room_image']); $i++)
-                                                <tr class="form-input col-md-4">
-                                                    <td class="text-center"><input type="radio" name="primaryImage" id="primaryImage" value="{{ $i }}" @if($roomType['room_image'][$i]['isPrimary'] == 1) {{ "checked" }} @endif></td>
-                                                    <td class="preview">
-                                                        <img src="{{ Storage::url($roomType['room_image'][$i]['imagePath']) }}">
-                                                        <input type="hidden" name="imagePath[]" value="{{ $roomType['room_image'][$i]['imagePath'] }}">
-                                                    </td>
-                                                </tr>
-                                                @endfor
-                                            </table>
-                                        </div> --}}
-
-                                        <div class="mb-3" id="newImages">
-                                            <table class="table table-bordered" id="tablePreviews" width="50%">
-                                                <tr>
-                                                    <th width="10%">Primary</th>
-                                                    <th width="50%">Image</th>
-                                                    <th width="10%">Action</th>
-                                                </tr> 
-                                                @for ($i = 0; $i < count($roomType['room_image']); $i++)
-                                                <tr class="form-input col-md-4" id="row{{$i}}">
-                                                    <td class="text-center"><input type="radio" name="primaryImage" id="primaryImage" value="{{ $i }}" @if($roomType['room_image'][$i]['isPrimary'] == 1) {{ "checked" }} @endif class="primary-image"></td>
-                                                    <td class="preview">
-                                                        <img src="{{ Storage::url($roomType['room_image'][$i]['imagePath']) }}">
-                                                        <input type="hidden" name="imagePath[]" value="{{ $roomType['room_image'][$i]['imagePath'] }}">
-                                                    </td>
-                                                    <td class="action">
-                                                        <a href="#newImages" class="btn btn-danger" id="deleteImage{{$i}}" onclick="deleteRow({{$i}})"><i class="fa fa-trash"></i> Delete</a>
-                                                        {{-- <a href="#newImages" class="btn btn-danger" id="deleteImage{{$i}}" onclick="deleteRow({{$i}}, {{$hotel['hotel_image'][$i]['id']}})"><i class="fa fa-trash"></i> Delete</a> --}}
-                                                    </td>
-                                                </tr>
-                                                <input type="hidden" name="toDelete[]" id="toDelete{{$i}}" value="0">
-                                                @endfor
-                                            </table>
-                                        </div>
-                                        
-                                        <div class="mb-3">
-                                            <label for="image" class="form-label">Upload Image (1280px by 720px) <span style="color:red">*</span></label>
-                                            <input type="file" name="image[]" id="image" class="form-control" multiple accept="image/*" onchange="showPreview(event)">
-                                        </div>
+                                    <div class="col-md-12">
+                                        <x-form.file-picker :urls="collect($roomType['room_image'])->where('isPrimary',1)"  label="Featured Image" required name="featured_image"/>
                                     </div>
-                        
+                                    <div class="col-md-12">
+                                        <x-form.file-picker :urls="collect($roomType['room_image'])->where('isPrimary',0)" label="Additional Images" required name="additional_images" multiple/>
+                                    </div>
+
+                                    </div>
                                     <div class="mb-3 form-check form-switch">
                                     </br>
                                     <label for="status">Status</label>
@@ -261,41 +215,41 @@
 
 @section('customPageJS')
 <script>
-    function showPreview(event){
-        $('.newElement').remove();
-        var count = parseInt("<?php echo count($roomType['room_image']); ?>")
-        var noOfImages = event.target.files.length;
-        var total = count + noOfImages
-            for(i=count; i<total ; i++) {
-            $('#tablePreviews').append(`
-                <tr class="form-input col-md-4 newElement" id="row`+i+`">
-                    <td class="text-center">
-                        <input type="radio" value="`+i+`" name="primaryImage" class="primary-image">
-                    </td>
-                    <td>
-                        <div class="preview">
-                            <img id="imagePreview`+i+`">
-                        </div>   
-                    </td>
-                    <td class="action">
-                        <a href="#newImages" class="btn btn-danger" id="deleteImage`+i+`" onclick="deleteRow(`+i+`)"><i class="fa fa-trash"></i> Delete</a>
-                    </td>
-                </tr>
-                <input type="hidden" name="toDelete[]" id="toDelete`+i+`" class="newElement" value="0">
-            `)
-            $('#note').html("Tick radio button if you want to set an image as primary image.")
-            var preview = document.getElementById("imagePreview"+i);
-            preview.style.display = "none";
-            }
-            
-            for(i=0; i<event.target.files.length ; i++) {
-                var idCtr = count+i;
-                var src = URL.createObjectURL(event.target.files[i]);
-                var preview = document.getElementById("imagePreview"+idCtr);
-                preview.src = src;
-                preview.style.display = "block";
-            }
-    }
+    {{--function showPreview(event){--}}
+    {{--    $('.newElement').remove();--}}
+    {{--    var count = parseInt("<?php echo count($roomType['room_image']); ?>")--}}
+    {{--    var noOfImages = event.target.files.length;--}}
+    {{--    var total = count + noOfImages--}}
+    {{--        for(i=count; i<total ; i++) {--}}
+    {{--        $('#tablePreviews').append(`--}}
+    {{--            <tr class="form-input col-md-4 newElement" id="row`+i+`">--}}
+    {{--                <td class="text-center">--}}
+    {{--                    <input type="radio" value="`+i+`" name="primaryImage" class="primary-image">--}}
+    {{--                </td>--}}
+    {{--                <td>--}}
+    {{--                    <div class="preview">--}}
+    {{--                        <img id="imagePreview`+i+`">--}}
+    {{--                    </div>--}}
+    {{--                </td>--}}
+    {{--                <td class="action">--}}
+    {{--                    <a href="#newImages" class="btn btn-danger" id="deleteImage`+i+`" onclick="deleteRow(`+i+`)"><i class="fa fa-trash"></i> Delete</a>--}}
+    {{--                </td>--}}
+    {{--            </tr>--}}
+    {{--            <input type="hidden" name="toDelete[]" id="toDelete`+i+`" class="newElement" value="0">--}}
+    {{--        `)--}}
+    {{--        $('#note').html("Tick radio button if you want to set an image as primary image.")--}}
+    {{--        var preview = document.getElementById("imagePreview"+i);--}}
+    {{--        preview.style.display = "none";--}}
+    {{--        }--}}
+
+    {{--        for(i=0; i<event.target.files.length ; i++) {--}}
+    {{--            var idCtr = count+i;--}}
+    {{--            var src = URL.createObjectURL(event.target.files[i]);--}}
+    {{--            var preview = document.getElementById("imagePreview"+idCtr);--}}
+    {{--            preview.src = src;--}}
+    {{--            preview.style.display = "block";--}}
+    {{--        }--}}
+    {{--}--}}
 
     function deleteRow(index)
     {
@@ -304,22 +258,7 @@
     }
 
     $('#btnSubmit').on('click', function(e){
-        var primary = document.getElementsByClassName('primary-image')
-        var hasPrimary = 0;
-        for (var x = 0; x < primary.length; x++) {
-            if (primary[x].checked) {
-                hasPrimary = 1
-            }
-        }
 
-        if(primary.length == 0){
-            e.preventDefault()
-            alert('Please upload at least 1 image')
-        }
-        else if(hasPrimary == 0){
-            e.preventDefault()
-            alert('Select one primary image')
-        }
     })
 </script>
 

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\RoomImage;
+use App\Services\StorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -102,34 +104,58 @@ class RoomTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            if ($request->hasFile('image')) {
-                // Custom validation for file to upload
+            if ($request->hasFile('featured_image')) {
                 $validator = Validator::make($request->all(), [
-                    'image.*' => 'mimes:jpeg,jpg,png|max:2048',
+                    'featured_image' => 'mimes:jpeg,jpg,png|max:2048',
                 ]);
                 if ($validator->fails()) {
                     $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
-
                     return redirect()->back()->withInput()->with([
                         'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
-                $images = $request->file('image');
-                $imagePath = [];
-                $ctr = 0;
-                foreach ($images as $image) {
-                    // $imagePath[$ctr] = $image->store('room_images', 'public');
-                    $imagePath[$ctr] = Storage::disk('s3')->put('room_images', $image);
-                    $ctr++;
+                $image = $request->file('featured_image');
+                if(is_array($request['remove_featured_image'])){
+                    foreach ($request['remove_featured_image'] as $imageID) {
+                        RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
+                    }
                 }
-            } else {
-                $response = ['errors' => ['Room Type Image is required.'], 'message' => 'Image Error'];
 
-                return redirect()->back()->withInput()->with([
-                    'response' => $response,
-                    'pageType' => 'withHeader',
+                RoomImage::create([
+                    'roomTypeId' => $id,
+                    'imagePath' => StorageService::storeToMultipleDisk('room_images',$image),
+                    'status' => 1,
+                    'isPrimary' => 1
                 ]);
+            }
+
+            if ($request->hasFile('additional_images')) {
+                $validator = Validator::make($request->all(), [
+                    'additional_images.*' => 'mimes:jpeg,jpg,png|max:2048',
+                ]);
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+                    return redirect()->back()->withInput()->with([
+                        'response' => $response,
+                        'pageType' => 'withHeader',
+                    ]);
+                }
+                $images = $request->file('additional_images');
+                if(is_array($request['remove_additional_images'])){
+                    foreach ($request['remove_additional_images'] as $imageID) {
+                        RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
+                    }
+                }
+
+                foreach ($images as $image) {
+                    RoomImage::create([
+                        'roomTypeId' => $id,
+                        'imagePath' => StorageService::storeToMultipleDisk('room_images',$image),
+                        'status' => 1,
+                        'isPrimary' => 0
+                    ]);
+                }
             }
             // $hotelId = Crypt::decryptString($id);
             $response = $client->request('POST', config('app.url').'/api/roomType/store/'.$id, [
@@ -148,7 +174,7 @@ class RoomTypeController extends Controller
                     'childMax' => $request->input('childMax'),
                     'adultMin' => $request->input('adultMin'),
                     'childMin' => $request->input('childMin'),
-                    'image' => $imagePath,
+//                    'image' => $imagePath,
                     'primaryImageIndex' => $request->input('primaryImage'),
                     // 'roomAmenity' => $request->input('roomAmenity'),
                     // 'isHighlight' => $request->input('isHighlight')
@@ -232,34 +258,62 @@ class RoomTypeController extends Controller
 
     public function update(Request $request, $id)
     {
+
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $imagePath = $request->input('imagePath');
-            $newImageUpload = false; // not updated or no new image have been uploaded
-            if ($request->hasFile('image')) {
-                // Custom validation for file to upload
+            $remove_image = json_decode($request['remove_image'], true);
+            if(isset($request['remove_image']) && is_array($remove_image)){
+                foreach ($remove_image as $imageID) {
+                    RoomImage::where('roomTypeId',$id)->find($imageID)->delete();
+                }
+            }
+
+            if ($request->hasFile('featured_image')) {
                 $validator = Validator::make($request->all(), [
-                    'image.*' => 'mimes:jpeg,jpg,png|max:2048',
+                    'featured_image' => 'mimes:jpeg,jpg,png|max:2048',
                 ]);
                 if ($validator->fails()) {
                     $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
-
                     return redirect()->back()->withInput()->with([
                         'response' => $response,
                         'pageType' => 'withHeader',
                     ]);
                 }
+                $image = $request->file('featured_image');
+                RoomImage::where('roomTypeId',$id)->where('roomTypeId',$id)
+                    ->where('isPrimary',1)
+                    ->delete();
+                RoomImage::create([
+                   'roomTypeId' => $id,
+                   'imagePath' => StorageService::storeToMultipleDisk('room_images',$image),
+                   'status' => 1,
+                   'isPrimary' => 1
+                ]);
+            }
 
-                $images = $request->file('image');
-                $imagePath = [];
-                $ctr = 0;
-                foreach ($images as $image) {
-                    $imagePath[$ctr] = Storage::disk('s3')->put('room_images', $image);
-                    $ctr++;
+            if ($request->hasFile('additional_images')) {
+                $validator = Validator::make($request->all(), [
+                    'additional_images.*' => 'mimes:jpeg,jpg,png|max:2048',
+                ]);
+                if ($validator->fails()) {
+                    $response = ['errors' => [$validator->messages()->all()], 'message' => 'Error'];
+                    return redirect()->back()->withInput()->with([
+                        'response' => $response,
+                        'pageType' => 'withHeader',
+                    ]);
                 }
-                $newImageUpload = true; // new images have been uploaded
+                $images = $request->file('additional_images');
+
+                foreach ($images as $image) {
+                    RoomImage::create([
+                        'roomTypeId' => $id,
+                        'imagePath' => StorageService::storeToMultipleDisk('room_images',$image),
+                        'status' => 1,
+                        'isPrimary' => 0
+                    ]);
+                }
             }
 
             $status = $request->input('status') == 'on' ? 1 : 0;
@@ -279,29 +333,29 @@ class RoomTypeController extends Controller
                     'adultMin' => $request->input('adultMin'),
                     'childMin' => $request->input('childMin'),
                     'status' => $status,
-                    'primaryImageIndex' => $request->input('primaryImage'), // to check only if there is selected primary image
+//                    'primaryImageIndex' => $request->input('primaryImage'), // to check only if there is selected primary image
                     // 'roomAmenity' => $request->input('roomAmenity'),
                     // 'isHighlight' => $request->input('isHighlight')
                 ],
             ]);
 
             $response = json_decode($response->getBody()->getContents(), true);
-            if ($response['message'] == 'Room Type Updated!') {
-                $response = $client->request('PUT', config('app.url').'/api/roomType/image/update', [
-                    'headers' => [
-                        'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
-                    ],
-                    'json' => [
-                        'roomTypeId' => $id,
-                        'imagePath' => $imagePath,
-                        'newImageUpload' => $newImageUpload,
-                        'primaryImageIndex' => $request->input('primaryImage'),
-                        'toDelete' => $request->input('toDelete'),
-                    ],
-                ]);
-                $response = json_decode($response->getBody()->getContents(), true);
-            }
+//            if ($response['message'] == 'Room Type Updated!') {
+//                $response = $client->request('PUT', config('app.url').'/api/roomType/image/update', [
+//                    'headers' => [
+//                        'Accept' => 'application/json',
+//                        'Authorization' => 'Bearer '.$token,
+//                    ],
+//                    'json' => [
+//                        'roomTypeId' => $id,
+//                        'imagePath' => $imagePath,
+//                        'newImageUpload' => $newImageUpload,
+//                        'primaryImageIndex' => $request->input('primaryImage'),
+//                        'toDelete' => $request->input('toDelete'),
+//                    ],
+//                ]);
+//                $response = json_decode($response->getBody()->getContents(), true);
+//            }
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
