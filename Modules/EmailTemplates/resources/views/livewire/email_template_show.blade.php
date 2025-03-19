@@ -24,11 +24,23 @@
             </div>
             <div class="row">
                 <div class="container">
-                    @if (session('success'))
+                    @if (session('email-send'))
                         <div class="alert alert-success">
-                            {{ session('success') }}
+                            {{ session('email-send') }}
                         </div>
                     @endif
+
+                    <form wire:submit.prevent="sendTestEmail">
+                        @csrf
+                        <div class="form-group">
+                            <label>Test Email</label>
+                            <input placeholder="Enter your email to test this template..." type="text"
+                                wire:model.live="test_email" class="form-control" />
+                            <button type="submit" class="btn btn-primary mt-3">
+                                Send a test email
+                            </button>
+                        </div>
+                    </form>
 
                     <form wire:submit.prevent="store">
                         @csrf
@@ -39,7 +51,7 @@
                                 id="template_key" class="form-control">
                                 <option value="" selected>-- Select a template key --</option>
                                 @foreach ($templateKeys as $templateKey)
-                                    <option value="{{ $templateKey }}">{{ $templateKey }}</option>
+                                    <option value="{{ $templateKey['key'] }}">{{ $templateKey['key'] }}</option>
                                 @endforeach
                             </select>
                             @error('template_key')
@@ -49,7 +61,7 @@
 
                         <div class="form-group">
                             <label for="template_status">Status</label>
-                            <select wire:model.change="template_status"name="template_status" id="template_status"
+                            <select wire:model.change="template_status" name="template_status" id="template_status"
                                 class="form-control">
                                 <option value="1" selected>Active</option>
                                 <option value="0" selected>Inactive</option>

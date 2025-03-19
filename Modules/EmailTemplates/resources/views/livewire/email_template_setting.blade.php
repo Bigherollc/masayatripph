@@ -37,7 +37,8 @@
                                         @foreach ($columns as $column)
                                             <td>
                                                 @if ($column['key'] == 'tags')
-                                                    {{ implode(', ', json_decode($template[$column['key']], true)) }}
+                                                    {{ $template[$column['key']] }}
+                                                    {{-- {{ implode(', ', json_decode($template[$column['key']], true)) }} --}}
                                                 @elseif ($column['key'] == 'status')
                                                     <p
                                                         class="{{ $template[$column['key']] == 1 ? 'text-success' : 'text-warning' }}">

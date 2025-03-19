@@ -2,36 +2,64 @@
 
 namespace Modules\EmailTemplates\Livewire;
 
+use Auth;
 use Livewire\Component;
 use App\Models\EmailTemplate;
+use Modules\EmailTemplates\Events\UserRegistered;
 
 class ShowEmailTemplate extends Component
 {
     public $templateId, $value;
-    public $template, $templateKeys;
+    public $template, $templateKeys, $test_email;
     public $template_key, $template_name, $template_subject, $template_id, $template_tags, $template_content, $template_status;
 
     public function mount()
     {
         $templateId = request()->query("id");
+
         $this->templateKeys = [
-            "welcome-email",
-            "password-reset-email",
-            "forgot-password-email",
-            "hotel-booking-confirmation-email",
-            "tour-receipt-email",
-            "masaya-points-receipt-email",
-            "voucher-receipt-email",
+            [
+                "key" => "welcome-email",
+                "tags" => "[user_name], [website_link]",
+            ],
+            [
+                "key" => "password-reset-email",
+                "tags" => "[user_name], [reset_password_link], [request_date_time]",
+            ],
+            [
+                "key" => "forgot-password-email",
+                "tags" => "[user_name], [reset_password_link], [request_date_time]",
+            ],
+            [
+                "key" => "hotel-booking-confirmation-email",
+                "tags" => "[user_name], [reset_password_link], [request_date_time]",
+            ],
+            [
+                "key" => "tour-receipt-email",
+                "tags" => "[user_name], [reset_password_link], [request_date_time]",
+            ],
+            [
+                "key" => "masaya-points-receipt-email",
+                "tags" => "[user_name], [reset_password_link], [request_date_time]",
+            ],
+            [
+                "key" => "voucher-receipt-email",
+                "tags" => "[user_name], [reset_password_link], [request_date_time]",
+            ]
         ];
+
         if ($templateId == 0) {
             $this->template = null;
         } else {
             $this->template = EmailTemplate::find($templateId);
+
             $this->template_key = $this->template->template_key;
+            $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $this->template->template_key);
+            $this->template_tags = $selectedTemplate['tags'];
+            // dd($this->template_tags);
             $this->template_id = $this->template->id;
             $this->template_name = $this->template->name;
             $this->template_subject = $this->template->subject;
-            $this->template_tags = implode(" ", json_decode($this->template->tags));
             $this->template_content = $this->template->content;
             $this->template_status = $this->template->status;
         }
@@ -53,13 +81,30 @@ class ShowEmailTemplate extends Component
                 "name" => $this->template_name,
                 "subject" => $this->template_subject,
                 "status" => $this->template_status,
-                // "tags" => $this->template_tags,
+                "tags" => $this->template_tags,
                 "content" => $this->template_content,
             ]
         );
 
         // session()->flash("success", "Template saved successfully!");
         return redirect()->route('email-templates')->with('success-saved', 'Template saved successfully!');
+    }
+
+    public function sendTestEmail()
+    {
+        $this->validate([
+            "test_email" => "required",
+        ]);
+
+        if ($this->template_key == 'welcome-email') {
+            $user = Auth::user();
+            event(new UserRegistered(
+                $user,
+                "https://moizaii.com/",
+                $this->test_email
+            ));
+        }
+        session()->flash('email-send', "Please check your test email.");
     }
 
     public function backToList()

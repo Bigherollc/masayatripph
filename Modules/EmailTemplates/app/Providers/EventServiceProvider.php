@@ -3,6 +3,10 @@
 namespace Modules\EmailTemplates\Providers;
 
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+use Modules\EmailTemplates\Events\RequestResetPassword;
+use Modules\EmailTemplates\Events\UserRegistered;
+use Modules\EmailTemplates\Listeners\SendResetPasswordEmail;
+use Modules\EmailTemplates\Listeners\SendWelcomeEmail;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -11,7 +15,14 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var array<string, array<int, string>>
      */
-    protected $listen = [];
+    protected $listen = [
+        UserRegistered::class => [
+            SendWelcomeEmail::class,
+        ],
+        RequestResetPassword::class => [
+            SendResetPasswordEmail::class,
+        ],
+    ];
 
     /**
      * Indicates if events should be discovered.
