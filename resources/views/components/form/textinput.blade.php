@@ -8,6 +8,8 @@
         placeholder="{{ $placeholder ?? '' }}"
         name="{{ $name }}"
         type="text"
+        id="{{$name}}"
+        @if(isset($readonly)) readonly @endif
         value="{{isset($value) ? $value : ''}}"
         wire:model="{{ $name }}">
         @if(isset($link))
