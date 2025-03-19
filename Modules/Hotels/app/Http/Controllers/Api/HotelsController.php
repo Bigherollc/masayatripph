@@ -24,6 +24,7 @@ use App\Models\TransactionActionHistory;
 use App\Models\TransactionDeal;
 use App\Models\TransactionHotelDetail;
 use App\Models\TransactionStatus;
+use App\Models\Facility;
 use App\Models\FacilityCategory;
 use App\Models\GuestInformation;
 use App\Models\MemberMasayaPoint;
@@ -112,7 +113,7 @@ class HotelsController extends Controller
         }
 
         session(['startDate' => $startDate->format('Y-m-d'), 'endDate' => $endDate->format('Y-m-d')]);
-
+        
         $hotelsQuery = Hotel::query()
             ->whereHas('room', function ($query) use ($request) {
                 $query->where('status', 1)
@@ -699,5 +700,10 @@ class HotelsController extends Controller
             'additional_request' => $request['special_request_option'] ?? null,
             'specialRequest' => $request['special_request'] ?? null,
         ]);
+    }
+
+    public function facilities ()
+    {
+        return FacilityResource::collection(FacilityCategory::with(['facility'])->get());
     }
 }
