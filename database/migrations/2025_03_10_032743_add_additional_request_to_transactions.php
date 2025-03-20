@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('transactions', function (Blueprint $table) {
-            $table->json('additional_request')->nullable();
+            if (!Schema::hasColumn('transactions', 'additional_request')) {
+                $table->json('additional_request')->nullable();
+            }
         });
     }
 
@@ -22,7 +24,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('transactions', function (Blueprint $table) {
-            //
+            $table->dropColumn('additional_request');
         });
     }
 };

@@ -4,6 +4,7 @@ namespace Modules\Room\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
+use App\Models\RatePlan;
 use App\Models\Room;
 use App\Models\RoomType;
 use Carbon\Carbon;
@@ -13,81 +14,107 @@ use Modules\Preference\Models\Currency;
 
 class RoomController extends Controller
 {
-   public function getRoomTypes(Request $request,Hotel $hotel){
-       $roomTypes = RoomType::where('hotelId', $hotel->id)->get();
-       $dates = collect(CarbonPeriod::create(now(), now()->addDays(15)))->toArray();
+    public function getRoomTypes(Request $request, Hotel $hotel)
+    {
+        $roomTypes = RoomType::where('hotelId', $hotel->id)->get();
 
-       if($request->has('startDate') && $request->has('endDate')){
-           $dates = collect(CarbonPeriod::create($request->startDate, $request->endDate))->toArray();
-       }
+        $startDate = now();
+        $endDate = now()->addDays(13);
+
+        if ($request->has('startDate') && $request->has('endDate')) {
+            $startDate = $request->startDate;
+            $endDate = $request->endDate;
+        }
+
+        $dates = collect(CarbonPeriod::create($startDate, $endDate))->toArray();
 
 
+        $roomTypes = $roomTypes->map(function ($roomType) use ($hotel, $dates,$request) {
+            $roomDates = [];
+            foreach ($dates as $date) {
+                $room = Room::where('hotelId', $hotel->id)
+                    ->where('roomTypeId', $roomType->id)
+                    ->when($request->ratePlan,function ($query) use ($request){
+                        $query->where('ratePlanId',$request->ratePlan);
+                    })
+                    ->whereDate('date', Carbon::parse($date))
+                    ->orderBy('date', 'desc')
+                    ->select(['id', 'sellingPrice'])
+                    ->first();
+
+                $roomDates[] = $room ?? ['id' => null, 'sellingPrice' => 0, 'date' => $date];
+            }
+
+            $roomType['dates'] = $roomDates;
+            return $roomType;
+        });
+
+        $currencies = Currency::all();
 
 
-       $roomTypes = $roomTypes->map(function ($roomType) use ($hotel,$dates){
-           $roomDates = [];
-           foreach ($dates as $date) {
-               $room = Room::where('hotelId', $hotel->id)
-                   ->where('roomTypeId', $roomType->id)
-                   ->whereDate('date', Carbon::parse($date))
-                   ->orderBy('date', 'desc')
-                   ->select(['id', 'sellingPrice'])
-                   ->first();
+        return [
+            'roomTypes' => $roomTypes,
+            'dates' => $dates,
+            'selectedDate' => [$startDate, $endDate],
+            'currencies' => $currencies,
+        ];
+    }
 
-               $roomDates[] = $room ?? ['id' => null, 'sellingPrice' => 0];
-           }
+    public function getRatePlan( Hotel $hotel)
+    {
+        $ratePlans = RatePlan::where('hotelId',$hotel->id)->get();
+        return $ratePlans;
+    }
+    public function update(Request $request, $id)
+    {
+        $roomType = Room::find($id);
+        $roomType->update([
+            'sellingPrice' => $request->price,
+        ]);
+    }
 
-           $roomType['dates'] = $roomDates;
-           return $roomType;
-       });
+    public function bulkUpdate(Request $request)
+    {
+        foreach ($request->data as $data) {
+            $roomType = Room::find($data['id']);
+            $roomType->update([
+                'sellingPrice' => (double)$data['data'] ?? 0,
+            ]);
 
-       $currencies = Currency::all();
+        }
+    }
 
-       return [
-           'roomTypes' => $roomTypes,
-           'dates' => $dates,
-           'currencies' => $currencies
-       ];
-   }
-
-   public function update(Request $request, $id)
-   {
-       $roomType = Room::find($id);
-       $roomType->update([
-           'sellingPrice' => $request->price,
-       ]);
-   }
-   public function bulkUpdate(Request $request)
-   {
-       foreach ($request->data as $data){
-           $roomType = Room::find($data['id']);
-           $roomType->update([
-               'sellingPrice' => $data['data'],
-           ]);
-       }
-   }
     public function saveRoomRate(Request $request)
     {
+        abort_if(!$request->roomTypes, 405);
+
         $startDate = Carbon::parse($request->startDate);
         $endDate = Carbon::parse($request->endDate);
+        $selectedDays = $request->selectedDay ?? [];
 
-        while ($startDate->lte($endDate)) {
-            Room::updateOrInsert(
-                [
-                    'hotelId' => $request->hotelId,
-                    'roomTypeId' => $request->roomType,
-                    'date' => $startDate->format('Y-m-d'),
-                ],
-                [
-                    'contractPrice' => $request->contractPrice,
-                    'markupPercentage' => $request->markupPercentage,
-                    'sellingPrice' => $request->sellingPrice,
-                    'masayaPoints' => $request->masayaPoints,
-                    'currency' => $request->currency,
-                ]
-            );
+        foreach ($request->roomTypes as $data) {
+            $currentDate = clone $startDate;
+            while ($currentDate->lte($endDate)) {
 
-            $startDate->addDay();
+                if (in_array($currentDate->format('l'), $selectedDays)) {
+                    Room::updateOrInsert(
+                        [
+                            'hotelId' => $data['hotelId'],
+                            'roomTypeId' => $data['id'],
+                            'date' => $currentDate->format('Y-m-d'),
+                        ],
+                        [
+                            'contractPrice' => (double)$data['contractPrice'],
+                            'markupPercentage' => (double)$data['markupPercentage'],
+                            'sellingPrice' => (double)$data['sellingPrice'],
+                            'masayaPoints' => (double)$data['masayaPoints'],
+                            'currency' => $data['currency'],
+                        ]
+                    );
+                }
+
+                $currentDate->addDay(); // Move to the next date
+            }
         }
 
         return response()->json(["success" => true]);

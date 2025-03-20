@@ -1,4 +1,5 @@
 import { createApp } from 'vue';
+import store from './store';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
@@ -42,7 +43,7 @@ import Card from 'primevue/card';
 
 const app = createApp({});
 
-
+app.use(store);
 app.use(PrimeVue, {
     ripple: true,
     theme: {
