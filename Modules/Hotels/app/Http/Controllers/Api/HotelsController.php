@@ -331,55 +331,76 @@ class HotelsController extends Controller
     public function roomAvailable(Request $request, MasayaServices $masayaServices)
     {
         try {
-
+            // Store currency in session
             Session::put('currency', $request->input('currency'));
-            $query = Room::with(['discountRate','roomType'])
-                        ->where('roomTypeId', $request->input('roomTypeId'))
-                        ->where('ratePlanId', $request->input('ratePlanId'));
 
-            if($request->has('startDate') && $request->filled('startDate') && $request->has('endDate') && $request->filled('endDate')){
-                $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
-                $endDate = \Carbon\Carbon::parse($request->input('endDate'))->format('Y-m-d');
-                $nights = (strtotime($endDate) - strtotime($startDate)) / (60*60*24);
-                if($nights > 1){
-                    $query = $query->where('date', '>=', date('Y-m-d', strtotime($startDate)))->where('date', '<=', date('Y-m-d', strtotime('-1 day '. $endDate)));
-                } else {
-                    $query = $query->where('date', date('Y-m-d', strtotime($startDate)));
-                }
+            // Validate required inputs
+            $request->validate([
+                'roomTypeId' => 'required|integer',
+                'ratePlanId' => 'required|integer',
+                'startDate' => 'required|date',
+                'endDate' => 'nullable|date|after_or_equal:startDate',
+                'total_rooms' => 'required|integer|min:1'
+            ]);
+
+            // Parse start and end dates
+            $startDate = Carbon::parse($request->input('startDate'))->format('Y-m-d');
+            $endDate = Carbon::parse($request->input('endDate'))->format('Y-m-d');
+            $nights = Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate));
+
+            // Build the query
+            $query = Room::with(['discountRate', 'roomType'])
+                ->where('roomTypeId', $request->input('roomTypeId'))
+                ->where('ratePlanId', $request->input('ratePlanId'))
+                ->whereNotNull('availability');
+
+            // Apply date range filtering
+            if ($nights > 1) {
+                $query->whereBetween('date', [$startDate, Carbon::parse($endDate)->subDay()->format('Y-m-d')]);
             } else {
-                $startDate = \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d');
-                $query = $query->where('date', $startDate);
-                $nights = 1;
+                $query->whereDate('date', $startDate);
             }
 
-            $details = $query->whereNotNull('availability')->get();
+            // Fetch room details
+            $details = $query->get();
 
-            //return response()->json(['details' =>  $details], 200);
-            $room =  $details[0];
+            // Check if rooms are available
+            if ($details->isEmpty()) {
+                return response()->json(['message' => 'No rooms available'], 404);
+            }
 
+            $room = $details->first();
             $price = 0;
             $discount = 0;
             $masayaPoints = 0;
             $selectedRooms = [];
-            $ctr = 0;
-            foreach($details as $detail)
-            {
-                if($detail['discountRateId'] > 0)
-                {
-                    $roomDiscount = $detail['sellingPrice'] * ($detail['discount_rate']['rate']/100);
+
+            foreach ($details as $index => $detail) {
+                $sellingPrice = $details[$index == 0 ? 0 : 1]->sellingPrice;
+                $roomDiscount = 0;
+
+                // Apply discount if available
+                if ($detail->discountRateId > 0) {
+                    $roomDiscount = $sellingPrice * ($detail->discountRate->rate / 100);
                     $discount += $roomDiscount;
-                    $price += $detail['sellingPrice'] - $roomDiscount;
+                    $price += $sellingPrice - $roomDiscount;
                 } else {
-                    $price += $detail->sellingPrice;
-                }
+                    $price += $sellingPrice;
+                }                
 
-                $selectedRooms[$ctr] = ['date' => $detail['date'], 'price' => $masayaServices->convert($detail['sellingPrice'])];
-                $masayaPoints += $detail['masayaPoints'];
-                $ctr++;
+                $selectedRooms[$index] = [
+                    'date' => $detail->date,
+                    'price' => $masayaServices->convert($sellingPrice),
+                ];
+
+                $masayaPoints += $detail->masayaPoints;
             }
-            $price = $price * $request->input('total_rooms');
 
-            return response()->json(['message' => 'success',
+            // Calculate total price for selected rooms (multiply by total rooms selected)
+            $price *= $request->input('total_rooms');
+
+            return response()->json([
+                'message' => 'success',
                 'details' => $details,
                 'room' => $room,
                 'nights' => $nights,
@@ -389,10 +410,9 @@ class HotelsController extends Controller
                 'currency' => Session::get('currency'),
                 'discount' => $discount,
                 'masayaPoints' => $masayaPoints,
-                'selectedRooms' => $selectedRooms],
-            200);
-        }
-        catch (\Exception $e) {
+                'selectedRooms' => $selectedRooms
+            ], 200);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
