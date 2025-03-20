@@ -9,9 +9,11 @@
                     </div>
                 </div>
             </div>
-            {{-- <button wire:click="showTemplate(0)" class="btn btn-primary btn-sm ml-2 mb-3">
-                Create
-            </button> --}}
+            <a href="/show-email-templates?id=0">
+                <button class="btn btn-primary btn-sm ml-2 mb-3">
+                    Create Template
+                </button>
+            </a>
             <div class="row">
                 <div class="container">
                     @if (session('success-saved'))
@@ -50,7 +52,7 @@
                                             </td>
                                         @endforeach
                                         <td>
-                                            <a href="/show-email-templates/?id={{ $template->id }}">
+                                            <a href="/show-email-templates?id={{ $template->id }}">
                                                 <button class="btn btn-primary btn-sm">
                                                     Edit
                                                 </button>

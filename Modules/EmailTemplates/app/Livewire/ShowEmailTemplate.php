@@ -76,8 +76,9 @@ class ShowEmailTemplate extends Component
         ]);
 
         EmailTemplate::updateOrCreate(
-            ["id" => $this->template_id],
+            ["id" => $this->templateId],
             [
+                "template_key" => $this->template_key,
                 "name" => $this->template_name,
                 "subject" => $this->template_subject,
                 "status" => $this->template_status,
@@ -88,6 +89,12 @@ class ShowEmailTemplate extends Component
 
         // session()->flash("success", "Template saved successfully!");
         return redirect()->route('email-templates')->with('success-saved', 'Template saved successfully!');
+    }
+
+    public function onTemplateKeyChange($templateKey)
+    {
+        $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $templateKey);
+        $this->template_tags = $selectedTemplate['tags'];
     }
 
     public function sendTestEmail()

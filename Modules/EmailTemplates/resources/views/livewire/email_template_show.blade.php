@@ -18,7 +18,13 @@
                                 </svg>
                             </a>
                         </span>
-                        <h4 class="page-title">Edit Template</h4>
+                        <h4 class="page-title">
+                            @if ($template)
+                                Edit Template
+                            @else
+                                Create Template
+                            @endif
+                        </h4>
                     </div>
                 </div>
             </div>
@@ -46,7 +52,7 @@
                         @csrf
                         <div class="form-group">
                             <label for="template_key">Template Key</label>
-                            <select wire:model.change="template_key"
+                            <select wire:model.change="template_key" @if ($template) disabled @endif
                                 wire:change="onTemplateKeyChange($event.target.value)" name="template_key"
                                 id="template_key" class="form-control">
                                 <option value="" selected>-- Select a template key --</option>
@@ -89,7 +95,8 @@
 
                         <div class="form-group">
                             <label for="template_tags">Tags</label>
-                            <input type="text" wire:model.live="template_tags" class="form-control" disabled>
+                            <div class="form-control">{{ $template_tags }}</div>
+                            <input type="hidden" wire:model.live="template_tags" class="form-control" disabled>
                         </div>
 
 
