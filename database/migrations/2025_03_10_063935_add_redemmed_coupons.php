@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('user_coupons', function (Blueprint $table) {
-            $table->boolean('isRedeemed')->default(false);
+            if(!Schema::hasColumn('user_coupons', 'isRedeemed')) {
+                $table->boolean('isRedeemed')->default(false);
+            }
         });
     }
 
@@ -21,8 +23,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('coupons', function (Blueprint $table) {
-            //
+        Schema::table('user_coupons', function (Blueprint $table) {
+            $table->dropColumn('isRedeemed');
         });
     }
 };
