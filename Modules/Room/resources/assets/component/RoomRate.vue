@@ -111,15 +111,13 @@ const saveUpdates = () => {
                         life: 3000
                     });
                 });
-
-
+                editable.value = false;
             },
 
-
         });
-        return
+
     }
-    editable.value = false;
+
 }
 const updateRoomDate = async () => {
     const selectedForms = roomTypeForms.value.filter(form => selectedRoomType.value.includes(form.id));

@@ -66,20 +66,10 @@ class RoomController extends Controller
     public function bulkUpdate(Request $request)
     {
         foreach ($request->data as $data) {
-            $roomType = Room::updateOrInsert([
-                'hotelId' => $data['hotelId'],
-                'id' => $data['id'],
-                'roomTypeId' => $data['roomId'],
-            ],
-                [
-                    'hotelId' => $data['hotelId'],
-                    'contractPrice' => (double)$data['contractPrice'] ?? 0,
-                    'markupPercentage' => (double)$data['markupPercentage'] ?? 0,
-                    'sellingPrice' => (double)$data['sellingPrice'] ?? 0,
-                    'masayaPoints' => (double)$data['masayaPoints'] ?? 0,
-                    'roomTypeId' => $data['roomId'],
-                ],
-            );
+            $roomType = Room::find($data['id']);
+            $roomType->update([
+                'sellingPrice' => (double)$data['data'] ?? 0,
+            ]);
 
         }
     }
