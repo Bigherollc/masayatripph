@@ -3,9 +3,12 @@
 @section('title', 'Hotel - Room')
 
 @section('customPageCSS')
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+@vite(['resources/assets/sass/app.scss'], 'build-room')
 @endsection
 
+@section('customPageJS')
+    @vite(['resources/assets/js/app.js'], 'build-room')
+@endsection
 @section('content')
     <div class="page-wrapper">
         <!-- Page Content-->
@@ -60,7 +63,10 @@
                                 </div> --}}
                                 <div class="tab-pane fade show active" id="pills-rates" role="tabpanel" aria-labelledby="pills-rates-tab">
 {{--                                    @include('roomDetails.rates')--}}
-                                    <livewire:room::room-rate :hotelId="$hotel['id']"/>
+{{--                                    <livewire:room::room-rate :hotelId="$hotel['id']"/>--}}
+                                    <div id="room-app">
+                                        <room-rate :hotel="{{json_encode($hotel)}}"/>
+                                    </div>
                                 </div>
                                 <div class="tab-pane fade" id="pills-masaya" role="tabpanel" aria-labelledby="pills-masaya-tab">
                                     @include('roomDetails.masaya')
@@ -77,26 +83,4 @@
             </div>
         </div>
     </div>
-@endsection
-
-@section('customPageJS')
-    {{-- Required datatable js --}}
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-
-    <script>
-
-        $(document).ready(function () {
-            var date = $('input[name="rateDate"]').val().toString().split(',')
-
-            var dates = date[0]+' - '+date[1];
-            $('input[name="rateDate"]').val(dates)
-        });
-
-        $('input[name="rateDate"]').daterangepicker();
-        $('input[name="rateDate"]').on('change', function () {
-            Livewire.dispatch('changeDateRange', [$('input[name="rateDate"]').val()]);
-        });
-
-    </script>
 @endsection

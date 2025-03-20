@@ -103,13 +103,25 @@ class RoomRate extends Component
     public function updated($propertyName)
     {
         $this->getRoomTypePrice();
-        $this->masayaPoints = ($this->contractPrice);
     }
 
     public function saveRoomRate()
     {
-        $this->getRoomTypePrice();
         $this->validate();
+
+        $roomType = Room::where('id',$this->selectedRoomType)
+        ->whereBetween('date', [$this->startDate, $this->endDate])
+        ->update([
+            'contractPrice' => $this->contractPrice,
+            'markupPercentage' => $this->markupPercentage,
+            'sellingPrice' => $this->sellingPrice,
+            'masayaPoints' => $this->masayaPoints,
+            'currency' => $this->currency,
+        ]);
+
+
+        session()->flash('message', 'Room rate updated successfully.');
+        $this->getRoomTypePrice();
     }
 
     public function getRoomTypePrice(): void

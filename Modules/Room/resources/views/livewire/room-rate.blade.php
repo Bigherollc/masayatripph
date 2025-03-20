@@ -1,4 +1,14 @@
+@section('customPageCSS')
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+@endsection
 <div>
+    <div class="col-12">
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert" wire:poll.3s>
+                {{ session('success') }}
+            </div>
+        @endif
+    </div>
     <div class="card" id="bulkUpdate">
         <div class="card-header">
             <h5>Bulk Update</h5>
@@ -182,18 +192,22 @@
 </div>
 @section('customPageJS')
     <script>
-        $('#contractPrice').on('keyup',function (){
+        $('[name="contractPrice"]').on('keyup', function () {
+            console.log('dd');
             var contract =  $('#contractPrice').val();
             var markup =  $('#markupPercentage').val();
             if(markup > 0){
                 let masayaPoints = Math.round((contract + (markup/100) * contract )/1.2);
                 $('#masayaPoints').val(masayaPoints);
+                @this.set('masayaPoints',masayaPoints)
             }else{
-                $('#masayaPoints').val(contract);
+                $('#sellingPrice').val(contract);
+                @this.set('sellingPrice',contract)
             }
 
+
         })
-        $('#markupPercentage').on('keyup', function () {
+        $('.markupPercentage').on('keyup', function () {
             var contract = parseFloat($('#contractPrice').val()) || 0;
             var markup = parseFloat($('#markupPercentage').val()) || 0;
 
@@ -208,4 +222,24 @@
         });
 
     </script>
+{{--     Required datatable js --}}
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script>
+
+        $(document).ready(function () {
+            var date = $('input[name="rateDate"]').val().toString().split(',')
+            var dates = date[0]+' - '+date[1];
+            $('input[name="rateDate"]').val(dates)
+
+        });
+
+        $('input[name="rateDate"]').daterangepicker();
+        $('input[name="rateDate"]').on('change', function () {
+            Livewire.dispatch('changeDateRange', [$('input[name="rateDate"]').val()]);
+        });
+
+    </script>
+
+
 @endsection

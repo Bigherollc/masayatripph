@@ -15,5 +15,7 @@ use Modules\Room\Http\Controllers\RoomController;
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('room', RoomController::class)->names('room');
+    Route::post('hotel/{hotel}/room/room-types', [RoomController::class,'getRoomTypes']);
+    Route::post('room/room-types/update', [RoomController::class,'saveRoomRate']);
+    Route::post('room/room-types/bulk-update', [RoomController::class,'bulkUpdate']);
 });

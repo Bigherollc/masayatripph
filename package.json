@@ -16,7 +16,8 @@
         "build:Transaction": "cd Modules/Transaction && npm install && npm run build",
         "build:GiftVoucher": "cd Modules/GiftVoucher && npm install && npm run build",
         "build:Dining": "cd Modules/Dining && npm install && npm run build",
-        "build:Checkout": "cd Modules/Checkout && npm install && npm run build"
+        "build:Checkout": "cd Modules/Checkout && npm install && npm run build",
+        "build:Room": "cd Modules/Room && npm install && npm run build"
     },
     "devDependencies": {
         "@vitejs/plugin-react": "^4.3.4",
