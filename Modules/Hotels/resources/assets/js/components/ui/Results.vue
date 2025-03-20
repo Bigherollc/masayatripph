@@ -4,7 +4,7 @@
     <!-- Clear Filters Button -->
     <div class="col-12 mb-3" v-show="hasFilters">
       <div class="float-end">
-        <Button @click="clearFilters" label="Clear Filter" icon="pi pi-filter-slash" variant="text" />
+        <Button @click="resetFilters" label="Clear Filter" icon="pi pi-filter-slash" variant="text" />
       </div>
     </div>
 
@@ -91,6 +91,10 @@
   const searchHotels = (hasFilters = false, page = 1) => store.dispatch('fetchHotels', { page, hasFilters });
   const clearFilters = () => store.dispatch('resetFilters');
   const changePage = (page) => searchHotels(false, page);
+  const resetFilters = () => {
+    clearFilters();
+    searchHotels();
+  };
 
   // Helper function for hotel URLs
   const generateHotelUrl = (hotel) => {

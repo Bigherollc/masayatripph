@@ -335,15 +335,6 @@ class HotelsController extends Controller
             // Store currency in session
             Session::put('currency', $request->input('currency'));
 
-            // Validate required inputs
-            $request->validate([
-                'roomTypeId' => 'required|integer',
-                'ratePlanId' => 'required|integer',
-                'startDate' => 'required|date',
-                'endDate' => 'nullable|date|after_or_equal:startDate',
-                'total_rooms' => 'required|integer|min:1'
-            ]);
-
             // Parse start and end dates
             $startDate = Carbon::parse($request->input('startDate'))->format('Y-m-d');
             $endDate = Carbon::parse($request->input('endDate'))->format('Y-m-d');

@@ -11,10 +11,17 @@ use Illuminate\Support\Facades\Auth;
 use App\Services\MasayaServices;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use App\Models\TransactionStatus;
+use Modules\Hotels\Repositories\HotelRepository;
 
 
 class HotelsController extends Controller
 {
+    protected $hotelRepository;
+
+    public function __construct(HotelRepository $hotelRepository)
+    {
+        $this->hotelRepository = $hotelRepository;
+    }
 
     public function index()
     {
@@ -162,62 +169,33 @@ class HotelsController extends Controller
     public function show($id, Request $request)
     {
         try {
+            // Decrypt the hotel ID
             $id = Crypt::decryptString($id);
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url') . '/api/hotels/details/' . $id ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ],'query' => [
-                    'startDate' => $request->startDate ?? null,
-                    'endDate' => $request->endDate ?? null,
-                    'adults' => !is_null($request->adults) ? $request->adults : 2,
-                    'children' => !is_null($request->children) ? $request->children : 0,
-                    'rooms' => !is_null($request->rooms) ? $request->rooms : 1,
-                ]
-            ]);
 
-            $hotel = json_decode($response->getBody()->getContents(),true);
+            // Fetch hotel details and reviews using repository
+            $hotelData = $this->hotelRepository->getHotelDetails($id, $request);
+            $reviews = $this->hotelRepository->getHotelReviews($id);
 
-            $response = $client->request('GET', config('app.url') . '/api/public/hotel/reviews/' . $id ,[
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'No Auth',
-                ]
-            ]);
-            $reviews = json_decode($response->getBody()->getContents(),true);
+            // Process each room
+            foreach ($hotelData['rooms'] as $index => $room) {
+                $hotelData['rooms'][$index]['userRating'] = 0;
+                $hotelData['rooms'][$index]['encrypted_id'] = Crypt::encryptString($room->id);
+                $hotelData['rooms'][$index]['image'] = getImageResource($room->roomType->roomImage[0]->imagePath ?? '');
 
-            $masayaService = new MasayaServices();
-            $ctr = 0;
-            foreach($hotel['rooms'] as $room)
-            {
-                $hotel['rooms'][$ctr]['userRating'] = 0;
-                $hotel['rooms'][$ctr]['encrypted_id'] =  Crypt::encryptString($room['id']);
-                $hotel['rooms'][$ctr]['image'] = getImageResource($room['room_type']['room_image'][0]['imagePath']);
-                $hotel['rooms'][$ctr]['converted_price'] = $masayaService->convert($room['price'])->format();
-                foreach($reviews['roomReviews'] as $roomReview)
-                {
-                    if($room['roomTypeId'] == $roomReview['roomTypeId'])
-                    {
-                        $hotel['rooms'][$ctr]['userRating'] = $roomReview['userRating'];
+                // Assign user rating if roomTypeId matches
+                foreach ($reviews['roomReviews'] as $roomReview) {
+                    if ($room['roomTypeId'] == ($roomReview['roomTypeId'] ?? null)) {
+                        $hotelData['rooms'][$index]['userRating'] = $roomReview['userRating'];
+                        break;
                     }
                 }
-
-                $contractPrice = $room['contractPrice'] ?? 0;
-                $markupPercentage = $room['markupPercentage'] ?? 0;
-                $markupValue = ($markupPercentage / 100) * $contractPrice;
-                $points = ($contractPrice + $markupValue) / 1.2;
-                
-                $hotel['rooms'][$ctr]['masayaPoints'] = round($points);
-
-                $ctr++;
-
             }
 
+            // Return the view with hotel details
             return view('hotels::hotel', [
-                'hotel' => $hotel['hotel'],
-                'rooms' => $hotel['rooms'],
-                'categories' => $hotel['categories'],
+                'hotel' => $hotelData['hotel'],
+                'rooms' => $hotelData['rooms'],
+                'categories' => $hotelData['categories'],
                 'reviews' => $reviews
             ]);
 
@@ -225,6 +203,7 @@ class HotelsController extends Controller
             throw new \Exception($e->getMessage());
         }
     }
+
 
     public function room($id, Request $request)
     {

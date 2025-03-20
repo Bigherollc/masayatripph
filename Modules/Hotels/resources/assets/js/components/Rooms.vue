@@ -1,17 +1,5 @@
-<style scoped>
-.custom-btn {
-    font-size: 15px;
-    height: 48.5px !important;
-    font-weight: 300;
-    background-color: #fff;
-    border: 1px solid #f1f1f1;
-    border-radius: 10px;
-    padding: 12px 20px;
-    color: #777;
-}
-</style>
-
 <template>
+    <Toast />
     <div>
         <div class="custom-font-h2 theme1 text-center">What we offer</div>
         <div class="border-b custom-font-h1 text-center">{{ hotel.hotelName }} Rooms</div>
@@ -43,9 +31,30 @@
             </div>
         </div>
         <div class="row mb-4">
-            <div class="col-md-6">
+            <div class="col-md-6 position-relative" v-click-away="hideDatePicker">
+                <button type="button" id="dates" class="btn custom-btn w-100 h-100 d-flex justify-content-around align-content-center flex-wrap" @click="toggleDatePicker" :disabled="loadingSearchHotels">
+                    <div class="flex align-content-center flex-wrap gap-2">
+                        <div class="flex align-items-center justify-content-center">
+                            <i class="pi pi-calendar"></i>
+                        </div>
+                        <div class="flex align-items-center justify-content-center">
+                            {{ formatDateString(dates[0]) }}
+                        </div>
+                    </div>
+                    <Divider layout="vertical" class="hidden md:flex"></Divider>
+                    <div class="flex align-content-center flex-wrap gap-2">
+                        <div class="flex align-items-center justify-content-center">
+                            <i class="pi pi-calendar"></i>
+                        </div>
+                        <div class="flex align-items-center justify-content-center">
+                            {{ formatDateString(dates[1]) }}
+                        </div>
+                    </div>
+                </button>
+
                 <DatePicker
-                    placeholder="Select Date"
+                    v-if="showDatePicker"
+                    inline
                     class="w-100"
                     v-model="dates"
                     :minDate="minDate"
@@ -54,6 +63,7 @@
                     dateFormat="dd M yy"
                     @date-select="onDateSelect"
                     :manualInput="false"
+                    style="position: absolute!important; z-index: 9999!important;"
                 />
             </div>
             <div class="col-lg-5 col-sm-12">
@@ -61,6 +71,7 @@
                     @click="handleClickShowOccupancy"
                     type="button"
                     class="btn custom-btn w-100 h-100"
+                    :disabled="loadingSearchHotels"
                 >
                     <span id="adults-value">{{ adults }} adults</span> ,
                     <span id="children-value">{{ childrens }}</span> children
@@ -80,6 +91,31 @@
                             class="d-flex justify-content-between align-items-center"
                             style="height: 40px"
                         >
+                            <div style="margin-right: 12px">
+                                <p class="text-black m-0 fw-medium">Rooms</p>
+                            </div>
+                            <div
+                                class="d-flex gap-3 justify-content-center align-items-center"
+                            >
+                                <Button
+                                    @click="handleRoomButtonClick('decrement')"
+                                    icon="fa-solid fa-minus"
+                                    :disabled="rooms === 1"
+                                    class="occupancy-button"
+                                    size="large"
+                                    raised
+                                />
+                                <p class="occupancy-text">
+                                    {{ rooms }}
+                                </p>
+                                <Button
+                                    @click="handleRoomButtonClick('increment')"
+                                    icon="fa-solid fa-plus"
+                                    class="occupancy-button"
+                                    size="large"
+                                    raised
+                                />
+                            </div>
                         </div>
                         <!-- Adults Input -->
                         <div
@@ -194,7 +230,18 @@
         </div>
 
         <div class="row px-2">
-            <div v-for="room in sortedRooms" class="col-md-6 col-lg-4 p-1">
+            <div class="col-sm-12 col-lg-9 p-2" v-if="loadingSearchHotels">
+                <div class="w-100 h-100 d-flex justify-content-center mt-5">
+                <div class="d-flex flex-column text-center align-items-center">
+                    <div class="spinner-border theme" role="status" style="width: 3rem; height: 3rem">
+                    <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <div class="fs-5 lh-1 theme my-3">Searching rooms, please wait ....</div>
+                </div>
+                </div>
+            </div>
+
+            <div v-else v-for="room in sortedRooms" class="col-md-6 col-lg-4 p-1">
                 <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
                     <a :href="'/hotels/room/'+room.encrypted_id+'?startDate='+start_date+'&endDate='+end_date+'&adults='+total_adults+'&children='+total_children+'&rooms='+total_rooms"
                        aria-label="{{ hotel.hotelName }} Room image">
@@ -205,9 +252,7 @@
                             <div class="color-overlay"></div>
                         </div>
                     </a>
-                    <div class="trend-content p-3 position-relative mb-6 pb-4">
-
-
+                    <div class="trend-content p-3 position-relative">
                         <div class=" d-flex flex-column">
                             <small class="theme text-truncate"> {{ hotel.city }}, {{ hotel.country }} </small>
                             <a class="text-truncate w-100 fs-5" style="font-weight:550;"
@@ -228,7 +273,6 @@
                                         </span>
                                 </div>
                                 <div class="tooltip-content-auto border">
-
                                     {{
                                         room.userRating > 0 ? 'Received ' + room.userRating + ' ratings from guests.' : 'No reviews yet.'
                                     }}
@@ -258,7 +302,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="position-absolute bottom-0 start-0 p-3 d-flex flex-column gap-1">
+                    <div class="p-3 d-flex flex-column gap-1">
                         <small style="font-size:12px">From</small>
                         <div class="tooltip-main">
                             <div class="fs-6 lh-1 fw-bold theme"> {{ room.converted_price }} / {{ parseFloat(room.masayaPoints).toFixed() }}
@@ -277,6 +321,9 @@
                         </div>
                         <small class="" style="font-size:12px">Per Night</small>
                     </div>
+
+                    <Button v-if="authenticated" @click="bookNow(room)" :label="translations.booknow" :loading="processing" :disabled="processing" class="w-100" size="large" raised />
+                    <Button v-else :label="translations.booknow" data-bs-toggle="modal" data-bs-target="#loginModal" class="w-100" size="large" raised />
                 </div>
             </div>
         </div>
@@ -289,7 +336,9 @@ import {ref, computed, onMounted, onBeforeUnmount, watch, nextTick} from "vue"
 import GroupRatesDialog from "./dialogs/GroupRatesDialog";
 import axios from "axios"
 import {debounce, isEmpty} from "lodash"
+import { useToast } from 'primevue/usetoast';
 
+const toast = useToast();
 const props = defineProps({
     hotel: {
         type: Object,
@@ -325,7 +374,14 @@ const props = defineProps({
     },
     hotelId: {
         type: String,
-    }
+    },
+    translations: {
+        type: Object,
+        required: true,
+    },
+    currency: {
+        required: true,
+    },
 });
 
 const mouseOveredDestination = ref({})
@@ -354,9 +410,11 @@ const occupancyRef = ref(null)
 const hotelsRef = ref(null)
 const sortOrder = ref('asc')
 const selectedRoomType = ref(null);
+const hotelRooms = ref([...props.rooms]);
+const processing = ref(false);
 
 const sortedRooms = computed(() => {
-    return [...props.rooms]
+    return [...hotelRooms.value]
         .filter(room => !selectedRoomType.value || room.room_type.bedConfiguration === selectedRoomType.value)
         .sort((a, b) => sortOrder.value === 'asc' ? a.price - b.price : b.price - a.price);
 });
@@ -524,24 +582,40 @@ const toggleDatePicker = () => {
 };
 
 const onDateSelect = async () => {
-    if (dates.value[1] != null) {
-        await hideDatePicker();
-    }
-}
+  if (dates.value[1] != null) {
+    await nextTick();
+    hideDatePicker();
+  }
+};
 
 const hideDatePicker = () => {
     showDatePicker.value = false;
 }
 
-const search = () => {
-    window.location.href = `/hotels/${props.hotelId}?destination=${encodeURIComponent(
-        destination.value
-    )}&startDate=${
-        dates.value[0] ? formatDate(dates.value[0]) : ""
-    }&endDate=${dates.value[1] ? formatDate(dates.value[1]) : ""}&adults=${
-        adults.value
-    }&children=${childrens.value}&rooms=${rooms.value}`
-}
+const search = async () => {
+  if (!dates.value[0] || !dates.value[1]) return;
+
+  loadingSearchHotels.value = true;
+
+  try {
+    const response = await axios.get(`/api/hotels/details/${props.hotelId}`, {
+      params: {
+        destination: destination.value,
+        startDate: formatDate(dates.value[0]),
+        endDate: formatDate(dates.value[1]),
+        adults: adults.value,
+        children: childrens.value,
+        rooms: rooms.value,
+      },
+    });
+
+    hotelRooms.value = response.data.rooms;
+  } catch (error) {
+    console.error("Error fetching hotels:", error);
+  } finally {
+    loadingSearchHotels.value = false;
+  }
+};
 
 const toggleGroupRates = (event) => {
     groupRatesRef.value.show(event.target.checked)
@@ -579,9 +653,56 @@ watch(
 const filteredHotels = computed(() => {
     return !isEmpty(hotels.value) ? hotels.value : defaultHotels.value
 })
+
+const bookNow = async (room) => {
+    processing.value = true;
+
+    try {
+        const response = await axios.get('/api/hotels/room/available', {
+            params: {
+                startDate: formatDate(dates.value[0]),  
+                endDate: formatDate(dates.value[1]) ?? null,  
+                ratePlanId: room.ratePlanId,
+                roomTypeId: room.roomTypeId,
+                currency: props.currency,
+                total_rooms: rooms.value
+            }
+        });
+
+        await axios.post('/api/hotels/book', 
+            {
+                dates: [formatDate(dates.value[0]),formatDate(dates.value[1]) ?? null],  
+                adults: adults.value,
+                children: childrens.value,
+                total_rooms: rooms.value,
+                total_nights: response.data.nights,
+                rooms: response.data.details.map(room => room.id),
+                original_sub_total: response.data.originalPrice
+            }
+        ).then(response => {
+            const { data } = response;
+            window.location.href = data.checkout_url;
+        })
+    } catch (error) {
+        toast.add({ severity: 'error', summary: 'Error', detail: error.response.data.message, life: 3000 });
+    } finally {
+        processing.value = false;
+    }
+};
 </script>
 
 <style scoped>
+    .custom-btn {
+        font-size: 15px;
+        height: 48.5px !important;
+        font-weight: 300;
+        background-color: #fff;
+        border: 1px solid #f1f1f1;
+        border-radius: 10px;
+        padding: 12px 20px;
+        color: #777;
+    }
+
     .bed-option {
         align-items: center;
         border: 2px solid;

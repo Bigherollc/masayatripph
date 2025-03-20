@@ -6,7 +6,7 @@
 
     <!-- Property Type -->
     <div class="w-100 p-3 border-b">
-      <Section title="Property Type">
+      <Section title="Property Type" class="custom-font-h2 text-start">
         <div class="mt-2">
           <div class="d-flex flex-column gap-2">
             <div v-for="property in propertyTypes" :key="property.id" class="d-flex align-items-center gap-2">
@@ -26,7 +26,7 @@
 
     <!-- Price Range -->
     <div class="w-100 p-3 border-b">
-      <Section title="Your Budget (per night)">
+      <Section title="Your Budget (per night)" class="custom-font-h2 text-start">
         <div class="mt-2 pb-3">
           <div class="wrapper">
             <div class="values">
@@ -51,36 +51,38 @@
 
     <!-- Star Rating -->
     <div class="w-100 p-3 border-b">
-      <div class="custom-font-h2 text-start">Star Rating</div>
-      <div class="mt-2">
-        <div v-for="i in 5" :key="i" class="d-flex gap-2 mb-1">
-          <Checkbox v-model="selectedRatings" :value="i" :disabled="loading" @change="applyFilters" />
-          <div>
-            <span v-for="j in 5" :key="j" class="fa fa-star" :class="{ 'checked': i >= j }"></span>
+      <Section title="Star Rating" class="custom-font-h2 text-start">
+        <div class="mt-2">
+          <div v-for="i in 5" :key="i" class="d-flex gap-2 mb-1">
+            <Checkbox v-model="selectedRatings" :value="i" :disabled="loading" @change="applyFilters" />
+            <div>
+              <span v-for="j in 5" :key="j" class="fa fa-star" :class="{ 'checked': i >= j }"></span>
+            </div>
           </div>
         </div>
-      </div>
+      </Section>
     </div>
 
     <!-- Hotel Amenities -->
     <div class="w-100 p-3 border-b" v-for="category in facilities" :key="category.id">
-      <div class="custom-font-h2 text-start">{{ category.category }}</div>
-      <div class="mt-2 filter_section">
-        <div class="d-flex flex-column gap-2">
-          <div v-for="facility in category.facility" :key="facility.id">
-            <!-- Facility -->
-            <div class="d-flex align-items-start gap-2">
-              <Checkbox 
-                v-model="selectedCategories" 
-                :value="facility.id" 
-                :disabled="loading" 
-                @change="toggleFacilityGroup(facility.id)"
-              />
-              <strong><small>{{ facility.facility }}</small></strong>
+      <Section :title="category.category" class="custom-font-h2 text-start">
+        <div class="mt-2 filter_section">
+          <div class="d-flex flex-column gap-2">
+            <div v-for="facility in category.facility" :key="facility.id">
+              <!-- Facility -->
+              <div class="d-flex align-items-start gap-2">
+                <Checkbox 
+                  v-model="selectedCategories" 
+                  :value="facility.id" 
+                  :disabled="loading" 
+                  @change="toggleFacilityGroup(facility.id)"
+                />
+                <strong><small>{{ facility.facility }}</small></strong>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </Section>
     </div>
   </div>
 </template>
@@ -88,7 +90,7 @@
 <script setup>
   import { computed } from 'vue';
   import { useStore } from 'vuex';
-  import Section from './Section.vue';
+  import Section from '../ui/Section.vue';
 
   const store = useStore();
 

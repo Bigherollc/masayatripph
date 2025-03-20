@@ -224,11 +224,19 @@ export default createStore({
     },
 
     resetFilters({ commit }) {
-      commit('SET_DATES', [new Date(), new Date(new Date().setDate(new Date().getDate() + 1))]);
-      commit('SET_DESTINATION', null);
-      commit('SET_PRICE_RANGE', [0, 15000]);
-      commit('SET_FILTERS', { propertyTypes: [], ratings: [], facilities: [], hasFilters: false });
-      commit('SET_OCCUPANCY', { adults: 2, childrens: 0, rooms: 1 });
+      commit('SET_STATE', {
+        destination: null,
+        dates: [new Date(), new Date(new Date().setDate(new Date().getDate() + 1))],
+        priceRange: [0, 15000],
+        selectedPropertyTypes: [],
+        selectedRatings: [],
+        selectedCategories: [],
+        selectedFacilities: [],
+        adults: 2,
+        childrens: 0,
+        rooms: 1,
+        hasFilters: false,
+      });
     },
 
     hideDatePicker({ commit }) {
@@ -247,12 +255,16 @@ export default createStore({
       commit('SET_OCCUPANCY', occupancy);
     },
 
-    setSelectedPropertyTypes({ commit }, propertyTypes) {
-      commit("SET_SELECTED_PROPERTY_TYPES", propertyTypes);
+    setSelectedPropertyTypes({ commit }, value) {
+      commit("SET_STATE", { selectedPropertyTypes: value });
     },
 
     setPriceRange({ commit }, priceRange) {
       commit('SET_PRICE_RANGE', priceRange);
+    },
+    
+    setSelectedFacilities({ commit }, value) {
+      commit('SET_STATE', { selectedFacilities: value });
     },
   },
 });
