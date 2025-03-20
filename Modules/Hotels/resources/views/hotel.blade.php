@@ -330,29 +330,27 @@
                 </ul>
             </nav>
 
-
             {{-- Gallery --}}
             <div class="position-relative ">
                 <div class="row">
                     <div class="col-lg-6 p-2">
-                        <div class="cover-image-main" style="background-image: url({{ getImageResource($hotel['hotel_image'][0]['imagePath']) }});"></div>
+                        <div class="cover-image-main" style="background-image: url({{ getImageResource($hotel->hotelImage[0]->imagePath) }});"></div>
                     </div>
                     <div class="col-lg-6 p-2 d-none d-lg-block">
                         <div class="row h-100">
                             @php
-                                $count = count($hotel['hotel_image']);
+                                $count = count($hotel->hotelImage);
                                 $maxImages = min(5, $count); // Limit the maximum number of images to 4
                             @endphp
 
                             @if ($count > 1)
                                 @for ($x = 1; $x < $maxImages; $x++)
                                     <div class="col-md-6 px-1 {{ $x == 1 || $x == 2 ? 'pb-1' : '' }}">
-                                        <div class="cover-image" style="background-image: url({{ getImageResource($hotel['hotel_image'][$x]['imagePath']) }});"></div>
+                                        <div class="cover-image" style="background-image: url({{ getImageResource($hotel->hotelImage[$x]->imagePath) }});"></div>
                                     </div>
                                 @endfor
                             @endif
                         </div>
-
                     </div>
                 </div>
 
@@ -389,7 +387,7 @@
                         <div class="custom-font-h2 theme mt-4 mb-2">{{ $masaya->translate('Popular Amenities') }}</div>
                         <div class="d-flex gap-4 flex-wrap">
                             {{-- List Amenities --}}
-                            @foreach ($hotel['hotel_facility'] as $hotelFacility)
+                            @foreach ($hotel->hotelFacility as $hotelFacility)
                                 @if ($hotelFacility['isHighlight'] == 1)
                                     <div class="d-flex align-items-center text-dark">
                                         <i class="hotel-icon {{ $hotelFacility['facility']['category']['icon'] ? $hotelFacility['facility']['category']['icon'] : 'fa fa-check' }} text-dark"></i>
@@ -442,7 +440,7 @@
                 </div>
                 <div class="modal-body">
                     <div class="row g-2">
-                        @foreach ($hotel['hotel_image'] as $hotelImage)
+                        @foreach ($hotel->hotelImage as $hotelImage)
                             <div class="col-md-6 col-lg-4 px-1">
                                 <div class="cover-modal-image " style="background-image: url('{{ getImageResource($hotelImage['imagePath']) }}');"></div>
                             </div>
@@ -479,7 +477,7 @@
                                         <i class="hotel-icon 'fa fa-check'"></i>
                                     @endif
                                 </div>
-                                @foreach ($hotel['hotel_facility'] as $hotelFacility)
+                                @foreach ($hotel->hotelFacility as $hotelFacility)
                                     @if ($hotelFacility['facility']['categoryId'] == $categories[$i]['id'])
                                         <ul class="check-list">
                                             <li class="text-dark">{{ $hotelFacility['facility']['facility'] }}</li>
@@ -500,7 +498,7 @@
                                         <i class="hotel-icon 'fa fa-check'"></i>
                                     @endif
                                 </div>
-                                @foreach ($hotel['hotel_facility'] as $hotelFacility)
+                                @foreach ($hotel->hotelFacility as $hotelFacility)
                                     @if ($hotelFacility['facility']['categoryId'] == $categories[$i]['id'])
                                         <ul class="check-list">
                                             <li class="text-dark">{{ $hotelFacility['facility']['facility'] }}</li>
@@ -520,7 +518,41 @@
     {{-- List of Room --}}
     @if (!empty($rooms))
         <div id="app-hotels" class="trending container" style="margin-top: -60px;">
-            <rooms :hotel-id="{{json_encode(\Illuminate\Support\Facades\Crypt::encryptString($hotel['id']))}}"  :hotel="{{ json_encode($hotel) }}" :rooms="{{ json_encode($rooms) }}" :authenticated="{{ auth()->check() ? 1 : 0 }}" :start_date="'{{ session('startDate') }}'" :end_date="'{{ session('endDate') }}'" :total_adults="'{{ request()->adults }}'" :total_children="'{{ request()->children }}'" :total_rooms="'{{ request()->rooms }}'"/>
+            @php
+                $translations = [
+                    'makeabooking' => $masaya->translateVue('MAKE A BOOKING'),
+                    'booking_failed' => $masaya->translateVue('Booking Failed'),
+                    'valid_date_and_rooms' => $masaya->translateVue('Please select a valid date and number of rooms.'),
+                    'dates' => $masaya->translateVue('Dates'),
+                    'select_date' => $masaya->translateVue('Select date range'),
+                    'adults' => $masaya->translateVue('Adults 12 + Yrs'),
+                    'children' => $masaya->translateVue('Children 2 - 12 Yrs'),
+                    'no_of_rooms' => $masaya->translateVue('No. Of Rooms'),
+                    'maximum_rooms' => $masaya->translateVue('You have reached the maximum number of rooms.'),
+                    'maximum_adults' => $masaya->translateVue('You have reached the maximum number of adults, please add more rooms.'),
+                    'maximum_children' => $masaya->translateVue('You have reached the maximum number of children, please add more rooms.'),
+                    'price_details' => $masaya->translateVue('Price Detail'),
+                    'room' => $masaya->translateVue('Room'),
+                    'night' => $masaya->translateVue('Night'),
+                    'breakdown' => $masaya->translateVue('Breakdown'),
+                    'total' => $masaya->translateVue('Total'),
+                    'booknow' => $masaya->translateVue('Book Now')
+                ];
+            @endphp
+
+            <rooms
+                :hotel-id="{{ $hotel['id'] }}" 
+                :hotel="{{ json_encode($hotel) }}"
+                :rooms="{{ json_encode($rooms) }}"
+                :authenticated="{{ auth()->check() ? 1 : 0 }}"
+                :start_date="'{{ session('startDate') }}'"
+                :end_date="'{{ session('endDate') }}'"
+                :total_adults="'{{ request()->adults }}'"
+                :total_children="'{{ request()->children }}'"
+                :total_rooms="'{{ request()->rooms }}'"
+                :translations="{{ json_encode($translations) }}"
+                :currency="'{{ session('currency') }}'"
+            />
         </div>
     @endif
 
