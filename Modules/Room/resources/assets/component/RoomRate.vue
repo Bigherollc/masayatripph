@@ -384,10 +384,14 @@ onMounted(() => {
                         </th>
                         <template v-for="date in dates">
                             <th style="min-width: 5rem">
-                                <div class="text-center">
+                                <div style="cursor: pointer" @click="handleSelectDay(dayjs(date).format('dddd').toString())" class="text-center">
                                     <small
+                                        :style="{fontWeight : selectedDays.includes(dayjs(date).format('dddd').toString()) ? 'bold' : ''}"
                                         class="tw-text-gray-400">{{ dayjs(date).format('ddd') }}</small>
-                                    <p>{{ dayjs(date).format('MMM D') }}</p>
+                                    <p :style="{
+                                        fontWeight : selectedDays.includes(dayjs(date).format('dddd').toString()) ? 'bold' : '',
+
+                                    }">{{ dayjs(date).format('MMM D') }}</p>
                                 </div>
                             </th>
                         </template>
