@@ -14,14 +14,13 @@ use Illuminate\Queue\SerializesModels;
 class UserRegistered
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
-    public $user, $website_link, $test_email;
+    public $user, $test_email;
     /**
      * Create a new event instance.
      */
-    public function __construct($user, $website_link, $test_email = null)
+    public function __construct($user, $test_email = null)
     {
         $this->user = $user;
-        $this->website_link = $website_link;
         $this->test_email = $test_email;
     }
 

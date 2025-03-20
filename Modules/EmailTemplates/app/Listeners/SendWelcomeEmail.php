@@ -23,11 +23,12 @@ class SendWelcomeEmail
      */
     public function handle(UserRegistered $event): void
     {
+        $data = [
+            "user_name" => $event->user->firstName,
+            "website_link" => url('/'),
+        ];
+
         try {
-            $data = [
-                "user_name" => $event->user->firstName,
-                "website_link" => "https://moizaii.com/",
-            ];
             $email = $event->test_email ?? $event->user->email;
 
             Mail::to($email)->send(new DynamicEmail("welcome-email", $data, $event->user));

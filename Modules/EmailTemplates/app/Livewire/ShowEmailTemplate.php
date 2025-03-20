@@ -5,6 +5,7 @@ namespace Modules\EmailTemplates\Livewire;
 use Auth;
 use Livewire\Component;
 use App\Models\EmailTemplate;
+use Modules\EmailTemplates\Events\RequestResetPassword;
 use Modules\EmailTemplates\Events\UserRegistered;
 
 class ShowEmailTemplate extends Component
@@ -26,10 +27,10 @@ class ShowEmailTemplate extends Component
                 "key" => "password-reset-email",
                 "tags" => "[user_name], [reset_password_link], [request_date_time]",
             ],
-            [
-                "key" => "forgot-password-email",
-                "tags" => "[user_name], [reset_password_link], [request_date_time]",
-            ],
+            // [
+            //     "key" => "forgot-password-email",
+            //     "tags" => "[user_name], [reset_password_link], [request_date_time]",
+            // ],
             [
                 "key" => "hotel-booking-confirmation-email",
                 "tags" => "[user_name], [reset_password_link], [request_date_time]",
@@ -106,15 +107,22 @@ class ShowEmailTemplate extends Component
         $this->validate([
             "test_email" => "required",
         ]);
+        $user = Auth::user();
 
-        if ($this->template_key == 'welcome-email') {
-            $user = Auth::user();
-            event(new UserRegistered(
-                $user,
-                "https://moizaii.com/",
-                $this->test_email
-            ));
+        switch ($this->template_key) {
+            case 'welcome-email':
+                event(new UserRegistered(
+                    $user,
+                    $this->test_email
+                ));
+                break;
+            case 'password-reset-email':
+                event(new RequestResetPassword($this->test_email));
+                break;
+            case 'hotel-booking-confirmation-email':
+                event(new RequestResetPassword($user));
         }
+
         session()->flash('email-send', "Please check your test email.");
     }
 
