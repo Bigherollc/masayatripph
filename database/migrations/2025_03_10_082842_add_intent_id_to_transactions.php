@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('transactions', function (Blueprint $table) {
-            $table->string('intentId')->after('id')->nullable();
+            if(!Schema::hasColumn('transactions', 'intentId')) {
+                $table->string('intentId')->after('id')->nullable();
+            }
         });
     }
 
@@ -22,7 +24,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('transactions', function (Blueprint $table) {
-            //
+            $table->dropColumn('intentId');
         });
     }
 };

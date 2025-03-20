@@ -11,16 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('email_templates', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('template_key');
-            $table->string('subject');
-            $table->json('tags');
-            $table->longText('content');
-            $table->boolean('status');
-            $table->timestamps();
-        });
+        if(!Schema::hasTable('email_templates')) {
+            Schema::create('email_templates', function (Blueprint $table) {
+                $table->id();
+                $table->string('name');
+                $table->string('template_key');
+                $table->string('subject');
+                $table->json('tags');
+                $table->longText('content');
+                $table->boolean('status');
+                $table->timestamps();
+            });
+        }
     }
 
     /**
