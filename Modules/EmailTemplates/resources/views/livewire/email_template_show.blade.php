@@ -30,24 +30,25 @@
             </div>
             <div class="row">
                 <div class="container">
-                    @if (session('email-send'))
-                        <div class="alert alert-success">
-                            {{ session('email-send') }}
-                        </div>
+                    @if ($template)
+                        @if (session('email-send'))
+                            <div class="alert alert-success">
+                                {{ session('email-send') }}
+                            </div>
+                        @endif
+
+                        <form wire:submit.prevent="sendTestEmail">
+                            @csrf
+                            <div class="form-group">
+                                <label>Test Email</label>
+                                <input placeholder="Enter your email to test this template..." type="text"
+                                    wire:model.live="test_email" class="form-control" />
+                                <button type="submit" class="btn btn-primary mt-3">
+                                    Send a test email
+                                </button>
+                            </div>
+                        </form>
                     @endif
-
-                    <form wire:submit.prevent="sendTestEmail">
-                        @csrf
-                        <div class="form-group">
-                            <label>Test Email</label>
-                            <input placeholder="Enter your email to test this template..." type="text"
-                                wire:model.live="test_email" class="form-control" />
-                            <button type="submit" class="btn btn-primary mt-3">
-                                Send a test email
-                            </button>
-                        </div>
-                    </form>
-
                     <form wire:submit.prevent="store">
                         @csrf
                         <div class="form-group">
@@ -107,7 +108,7 @@
                                     Click to Edit Content
                                 </button>
                             </div>
-                            <div class="border border-info rounded p-3" id="previewContent">
+                            <div class="border border-info rounded p-3" style="height: 400px;" id="previewContent">
                                 <div class="default-list" style="all: initial; all: unset;">
                                     {!! $template_content !!}
                                 </div>

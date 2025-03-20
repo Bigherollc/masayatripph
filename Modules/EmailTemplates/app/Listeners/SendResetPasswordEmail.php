@@ -4,6 +4,8 @@ namespace Modules\EmailTemplates\Listeners;
 
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Facades\Mail;
+use Modules\EmailTemplates\Emails\DynamicEmail;
 
 class SendResetPasswordEmail
 {
@@ -20,6 +22,17 @@ class SendResetPasswordEmail
      */
     public function handle($event): void
     {
-        //
+        try {
+            $data = [
+                "user_name" => $event->user->firstName,
+                "website_link" => "https://moizaii.com/",
+            ];
+            $email = $event->test_email ?? $event->user->email;
+
+            Mail::to($email)->send(new DynamicEmail("password-reset-email", $data, $event->user));
+            \Log::info('Sending email:', ['data' => $data, 'email' => $email]);
+        } catch (\Exception $e) {
+            \Log::info('Something went wrong:', ['error' => $e, 'data' => $data, 'email' => $email]);
+        }
     }
 }
