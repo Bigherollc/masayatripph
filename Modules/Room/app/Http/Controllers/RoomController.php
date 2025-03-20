@@ -4,6 +4,7 @@ namespace Modules\Room\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
+use App\Models\RatePlan;
 use App\Models\Room;
 use App\Models\RoomType;
 use Carbon\Carbon;
@@ -28,11 +29,14 @@ class RoomController extends Controller
         $dates = collect(CarbonPeriod::create($startDate, $endDate))->toArray();
 
 
-        $roomTypes = $roomTypes->map(function ($roomType) use ($hotel, $dates) {
+        $roomTypes = $roomTypes->map(function ($roomType) use ($hotel, $dates,$request) {
             $roomDates = [];
             foreach ($dates as $date) {
                 $room = Room::where('hotelId', $hotel->id)
                     ->where('roomTypeId', $roomType->id)
+                    ->when($request->ratePlan,function ($query) use ($request){
+                        $query->where('ratePlanId',$request->ratePlan);
+                    })
                     ->whereDate('date', Carbon::parse($date))
                     ->orderBy('date', 'desc')
                     ->select(['id', 'sellingPrice'])
@@ -47,14 +51,20 @@ class RoomController extends Controller
 
         $currencies = Currency::all();
 
+
         return [
             'roomTypes' => $roomTypes,
             'dates' => $dates,
             'selectedDate' => [$startDate, $endDate],
-            'currencies' => $currencies
+            'currencies' => $currencies,
         ];
     }
 
+    public function getRatePlan( Hotel $hotel)
+    {
+        $ratePlans = RatePlan::where('hotelId',$hotel->id)->get();
+        return $ratePlans;
+    }
     public function update(Request $request, $id)
     {
         $roomType = Room::find($id);

@@ -27,6 +27,8 @@ const weekDays = [
 
 const editable = ref(false)
 const cellUpdates = ref([])
+const ratePlans = ref([])
+const selectedRatePlan = ref([])
 const roomTypes = ref([])
 const dates = ref([]);
 const selectedDate = ref([]);
@@ -58,16 +60,25 @@ const handleDateSelect = () => {
 const getRoomTypes = async (data) => {
     try {
         await axios.post(`/api/v1/hotel/${props.hotel?.id}/room/room-types`, data).then(res => {
-
             roomTypes.value = res.data.roomTypes
             dates.value = res.data.dates
-
             selectedDate.value = [
                 dayjs(res.data.selectedDate[0]).toDate(),
                 dayjs(res.data.selectedDate[1]).toDate(),
             ]
             currencies.value = res.data.currencies
             filRoomTypeForm();
+        })
+
+    } catch (error) {
+        console.error('Error getting room types:', error.response?.data || error.message);
+    }
+};
+
+const getRatePlan = async (data) => {
+    try {
+        await axios.get(`/api/v1/hotel/${props.hotel?.id}/room/rate-plan`).then(res => {
+            ratePlans.value = res.data
         })
 
     } catch (error) {
@@ -214,6 +225,11 @@ const updateCalendar = (type, event) => {
 
 
 };
+
+const filterByRatePlan = () =>{
+    getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
+}
+
 // Watch contractPrice and markupPercentage
 const updateSellingPrice = (index) => {
 
@@ -230,21 +246,13 @@ const updateSellingPrice = (index) => {
     }
 };
 
-// Watch each `roomTypeForms` item
-roomTypeForms.value.forEach((data) => {
-    watch(
-        () => [data.contractPrice, data.markupPercentage],
-        () => updateSellingPrice(data),
-        {deep: true}
-    );
-});
 
 onMounted(() => {
     getRoomTypes();
     weekDays.map(day => {
         selectedDays.value.push(day.value)
     })
-    //generateDateRange();
+    getRatePlan();
 })
 </script>
 
@@ -253,8 +261,24 @@ onMounted(() => {
     <ConfirmDialog></ConfirmDialog>
     <div>
         <Card class="mb-4">
+            <template #title>
+                Bulk Update
+            </template>
+            <template #subtitle>
+                <small>
+                    <ul>
+                        <li>Updates will be made to selected dates only.</li>
+                        <li>Please tick checkbox to edit.</li>
+                        <li>Discount Rate Plan will be applied exclusively on the dates included in its validility period.
+                        </li>
+                        <li>Deactivated Rooms you can change rates/points but this cannot be viewed on the customer side
+                        </li>
+                        <li class="text-warning">Minimum Rate: ₱ {{ parseFloat(props.hotel?.minimumRate).toFixed(2) }}</li>
+                    </ul>
+                </small>
+            </template>
             <template #content>
-                <div class="row mb-3">
+                <div class="row mt-3">
                     <div class="col gap-3">
                         <div class="d-flex">
                             <DatePicker
@@ -269,8 +293,14 @@ onMounted(() => {
                             <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
                         </div>
                     </div>
-                    <div class="col"></div>
+                    <div class="col">
+                        <Select  :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan" placeholder="Select Rate Plan" option-label="planName" option-value="id" class="w-100"/>
+                    </div>
                 </div>
+            </template>
+        </Card>
+        <Card class="mb-4">
+            <template #content>
                 <div class="row mb-3">
                    <template v-for="day in weekDays">
                        <div size="small" class="col">
@@ -343,9 +373,20 @@ onMounted(() => {
             </template>
         </Card>
         <Card>
+            <template #title>
+                {{ props.hotel?.hotelName }} Room Rates
+            </template>
+            <template #subtitle>
+                <small>
+                    <ul>
+                        <li>Selling Price should be greater than or equal to the minimum rate.</li>
+                        <li class="text-warning">Minimum Rate: ₱ {{ parseFloat(props.hotel?.minimumRate).toFixed(2) }}</li>
+                    </ul>
+                </small>
+            </template>
             <template #content>
                 <div style="overflow: auto">
-                    <div class="row mb-3">
+                    <div class="row mb-3 mt-3">
                         <div class="col gap-3">
                             <div class="d-flex">
                                 <DatePicker
