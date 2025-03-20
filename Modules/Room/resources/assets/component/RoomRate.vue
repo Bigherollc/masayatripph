@@ -258,7 +258,6 @@ onMounted(() => {
             <template #content>
                 <div class="row mb-3">
                     <div class="col gap-3">
-                        <label>Date</label>
                         <div class="d-flex">
                             <DatePicker
                                 v-model="selectedDate"
@@ -350,7 +349,6 @@ onMounted(() => {
                 <div style="overflow: auto">
                     <div class="row mb-3">
                         <div class="col gap-3">
-                            <label>Date</label>
                             <div class="d-flex">
                                 <DatePicker
                                     v-model="selectedDate"
@@ -366,6 +364,7 @@ onMounted(() => {
                         </div>
                         <div class="col text-right">
                             <Button v-if="editable" :label="cellUpdates.length > 0 ? 'Apply Changes' : 'Done Editing'"
+                                    :severity="cellUpdates.length > 0 ? 'success' : ''"
                                     @click="saveUpdates"/>
                             <Button v-else label="Edit" @click="editable =! editable"/>
                         </div>
