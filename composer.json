@@ -92,6 +92,7 @@
             "php artisan module:enable Form",
             "php artisan module:enable Checkout",
             "php artisan module:enable StorageSetting",
+            "php artisan module:enable Room",
             "composer dump-autoload"
         ],
         "build": [
