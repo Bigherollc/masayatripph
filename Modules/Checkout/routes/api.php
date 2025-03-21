@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Checkout\Http\Controllers\CheckoutController;
+use Modules\Checkout\Http\Controllers\StripeController;
 
 /*
  *--------------------------------------------------------------------------
@@ -21,4 +22,7 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     Route::put('checkout/update-intent/{id}', [CheckoutController::class,'updateIntent'])->name('checkout.update-intent');
     Route::get('/user/coupons', [\Modules\Coupon\Http\Controllers\CouponController::class,'userCoupon'])->name('user.coupons');
     Route::get('/intent/transaction/{tran_id}/{intent_id}', [CheckoutController::class,'attachIntentId'])->name('intnet.coupons');
+    Route::post('payment/initiate', [StripeController::class, 'initiatePayment']);
+    Route::post('/stripe/get-session', [StripeController::class, 'getSession']);
+
 });

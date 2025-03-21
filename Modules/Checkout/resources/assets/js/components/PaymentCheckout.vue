@@ -2,6 +2,7 @@
 import {ref, onMounted, watch, nextTick} from 'vue';
 import { useConfirm } from "primevue/useconfirm";
 import { useToast } from "primevue/usetoast";
+import StripeCheckout from "./StripeCheckout.vue";
 
 
 import axios from 'axios';
@@ -34,7 +35,7 @@ const paymentOption = ref('masaya_point');
 // Payment options list
 const paymentOptions = [
     {label: 'Masaya Point', value: 'masaya_point'},
-    {label: 'Stripe', value: 'epic_point'},
+    {label: 'Stripe', value: 'stripe'},
     {label: 'Secure Payment', value: 'secure_payment'}
 ];
 
@@ -331,6 +332,18 @@ const accounting = (amount) => {
             <Card class="mt-4">
                 <template #content>
                     <Button :disabled="loading" class="w-full" :label="`Pay ${masayaAmount} Masaya Points`" @click="payWithMasaya"/>
+                </template>
+            </Card>
+        </div>
+        <div v-show="paymentOption === 'stripe'">
+            <Card class="mt-4">
+                <template #content>
+                    <StripeCheckout
+                        :transaction-id="transactionId"
+                        :amount="amount"
+                        :currency="currency"
+                        :user-coupons="userCoupons"
+                    />
                 </template>
             </Card>
         </div>

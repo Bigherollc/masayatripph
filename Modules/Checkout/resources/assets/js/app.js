@@ -3,8 +3,11 @@ import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
 
+
+
 import PaymentCheckout from "./components/PaymentCheckout.vue";
 import CheckoutButton from "./components/CheckoutButton";
+import StripeCheckout from "./components/StripeCheckout";
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -40,6 +43,7 @@ import ConfirmationService from 'primevue/confirmationservice';
 
 
 const app = createApp({});
+
 
 app.use(PrimeVue, {
     ripple: true,
@@ -100,4 +104,5 @@ app.component('ConfirmDialog', ConfirmDialog);
 
 app.component("checkout-button", CheckoutButton);
 app.component("payment-checkout", PaymentCheckout);
+app.component("stripe-checkout", StripeCheckout);
 app.mount("#checkout-app");

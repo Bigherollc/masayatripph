@@ -189,5 +189,6 @@
 {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 @vite(['resources/assets/js/app.js'], 'build-checkout')
 
+
 @endsection
 
