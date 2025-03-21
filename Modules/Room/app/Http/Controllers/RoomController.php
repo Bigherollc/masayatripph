@@ -124,6 +124,9 @@ class RoomController extends Controller
                     if (isset($data['currency'])) {
                         $updateData['currency'] = $data['currency'];
                     }
+                    if (isset($data['availability'])) {
+                        $updateData['availability'] = $data['availability'];
+                    }
 
                     if (!empty($updateData)) {
                         $room = Room::updateOrCreate(
