@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActionHistory;
 use App\Models\User;
 use Auth;
 use Illuminate\Http\Request;
@@ -57,6 +58,13 @@ class SocialLoginController extends Controller
                 'password' => bcrypt(Str::random(8)),
                 'google_id' => $google->id,
             ]);
+
+            ActionHistory::create([
+                'userId' => $user->id,
+                'action' => 'Register',
+                'description' => 'Registered using Google. ',
+            ]);
+
         } else {
             // Overwrite password and google_id if account is already existing
             $existingUser->update([
@@ -64,6 +72,13 @@ class SocialLoginController extends Controller
                 'google_id' => $google->id,
             ]);
             $user = $existingUser;
+
+            ActionHistory::create([
+                'userId' => $user->id,
+                'action' => 'Login',
+                'description' => 'Logged in using Google. ',
+            ]);
+            
         }
 
         Auth::login($user);
