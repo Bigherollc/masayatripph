@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Services\MasayaServices;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
 
 class Room extends Model
 {
@@ -26,7 +27,10 @@ class Room extends Model
         'currency',
     ];
 
-    protected $appends = ['converted_price'];
+    protected $appends = [
+        'converted_price',
+        'encrypted_id'
+    ];
 
     public function hotel()
     {
@@ -74,10 +78,15 @@ class Room extends Model
 
         // Ensure price exists before conversion
         if (!isset($this->attributes['sellingPrice']) || $this->attributes['sellingPrice'] <= 0) {
-            return '0.00'; // Default value if sellingPrice is missing or invalid
+            return '0.00';
         }
 
         return $masayaService->convert($this->attributes['sellingPrice'])->format();
+    }
+
+    public function getEncryptedIdAttribute()
+    {
+        return Crypt::encryptString($this->id);
     }
 
     protected static function boot()

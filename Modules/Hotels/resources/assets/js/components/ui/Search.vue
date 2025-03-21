@@ -127,7 +127,15 @@
           </div>
 
           <!-- Search Button -->
-          <Button @click="searchHotels(true)" label="Search" icon="pi pi-search" :loading="loading" class="search-btn w-6" />
+          <Button
+            @click="searchHotels(true)"
+            label="Search"
+            icon="pi pi-search"
+            :loading="loading"
+            class="search-btn w-6"
+            size="large"
+            raised
+          />
         </div>
       </div>
     </div>
