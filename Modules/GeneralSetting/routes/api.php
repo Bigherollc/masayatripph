@@ -16,5 +16,6 @@ use Modules\GeneralSetting\Http\Controllers\GeneralSettingController;
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     Route::apiResource('generalsetting', GeneralSettingController::class)->names('generalsetting');
-    Route::post('newsletter-subscribe', [GeneralSettingController::class, 'subscribeOrUpdateNewsletter'])->name('newsletter-subscribe');
+    // Route::post('newsletter-subscribe', [GeneralSettingController::class, 'subscribeOrUpdateNewsletter'])->name('newsletter-subscribe');
+    Route::post('newsletter-subscribe', [GeneralSettingController::class, 'addBrevoContact'])->name('newsletter-subscribe');
 });
