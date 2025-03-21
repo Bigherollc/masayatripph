@@ -4,6 +4,9 @@ import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
 
 import RoomRate from "../component/RoomRate";
+import MasayaPointRate from "../component/MasayaPointRate";
+import RoomAvailability from "../component/RoomAvailability";
+import CloseOut from "../component/CloseOut";
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -100,4 +103,7 @@ app.component('Toast', Toast);
 app.component('ConfirmDialog', ConfirmDialog);
 
 app.component("room-rate", RoomRate);
+app.component("masaya-point-rate", MasayaPointRate);
+app.component("room-availability", RoomAvailability);
+app.component("close-out", CloseOut);
 app.mount("#room-app");

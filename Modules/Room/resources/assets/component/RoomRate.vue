@@ -12,7 +12,7 @@ const props = defineProps({
     hotel: {required: true, type: Object},
 });
 
-const confirm = useConfirm();
+const rateConfirm = useConfirm();
 const toast = useToast();
 
 const weekDays = [
@@ -87,12 +87,12 @@ const getRatePlan = async (data) => {
 };
 
 
-const updateCellData = async (data, id, roomId, date, hotelId) => {
-    cellUpdates.value.push({data, id, roomId, date, hotelId})
+const updateCellData = async (data, id, roomId, date, hotelId,type) => {
+    cellUpdates.value.push({data, id, roomId, date, hotelId,type})
 }
 const saveUpdates = () => {
     if (cellUpdates.value.length > 0) {
-        confirm.require({
+        rateConfirm.require({
             message: 'Are you sure you want to apply changes',
             header: 'Confirmation',
             icon: 'pi pi-exclamation-triangle',
@@ -380,7 +380,7 @@ onMounted(() => {
                 </div>
                 <div class="row">
                     <div class="col text-right">
-                        <Button :disabled="!isFormValid" @click="updateRoomDate" label="Bulk Update"/>
+                        <Button :disabled="!isFormValid" @click="updateRoomDate" :label="selectedRoomType.length > 1 ? 'Bulk Update' : 'Update'"/>
                     </div>
                 </div>
             </template>
@@ -393,6 +393,7 @@ onMounted(() => {
                 <small>
                     <ul>
                         <li>Selling Price should be greater than or equal to the minimum rate.</li>
+                        <li>N/A - means price is not yet set.</li>
                         <li class="text-warning">Minimum Rate: ₱ {{
                                 parseFloat(props.hotel?.minimumRate).toFixed(2)
                             }}
@@ -401,38 +402,38 @@ onMounted(() => {
                 </small>
             </template>
             <template #content>
-                <div style="overflow: auto">
-                    <div class="row mb-3 mt-3">
-                        <div class="col gap-3">
-                            <div class="d-flex">
-                                <DatePicker
-                                    v-model="selectedDate"
-                                    placeholder="Select Date"
-                                    class="w-100 mr-2"
-                                    :numberOfMonths="2"
-                                    selectionMode="range"
-                                    dateFormat="dd MM yy"
-                                    :manualInput="false"
-                                />
-                                <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
-                            </div>
+                <div class="row mb-3 mt-3">
+                    <div class="col gap-3">
+                        <div class="d-flex">
+                            <DatePicker
+                                v-model="selectedDate"
+                                placeholder="Select Date"
+                                class="w-100 mr-2"
+                                :numberOfMonths="2"
+                                selectionMode="range"
+                                dateFormat="dd MM yy"
+                                :manualInput="false"
+                            />
+                            <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
                         </div>
-                        <div class="col">
-                            <div class="d-flex">
-                                <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
-                                        placeholder="Select Rate Plan" option-label="planName" option-value="id"
-                                        class="w-100 mr-4"/>
-                                <div class="d-dlex" style="width: 15rem">
-                                    <Button v-if="editable"
-                                            :label="cellUpdates.length > 0 ? 'Apply' : 'Done'"
-                                            :severity="cellUpdates.length > 0 ? 'success' : ''"
-                                            @click="saveUpdates"/>
-                                    <Button    class="w-100" v-else label="Edit" @click="editable =! editable"/>
-                                    <Button  v-if="editable"  class="ml-2"  severity="danger" label="Cancel" @click="cancelEdit"/>
-                                </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex">
+                            <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
+                                    placeholder="Select Rate Plan" option-label="planName" option-value="id"
+                                    class="w-100 mr-4"/>
+                            <div class="d-dlex" style="width: 15rem">
+                                <Button v-if="editable"
+                                        :label="cellUpdates.length > 0 ? 'Apply' : 'Done'"
+                                        :severity="cellUpdates.length > 0 ? 'success' : ''"
+                                        @click="saveUpdates"/>
+                                <Button    class="w-100" v-else label="Edit" @click="editable =! editable"/>
+                                <Button  v-if="editable"  class="ml-2"  severity="danger" label="Cancel" @click="cancelEdit"/>
                             </div>
                         </div>
                     </div>
+                </div>
+                <div style="overflow: auto">
                     <table class="table table-striped table-bordered">
                         <thead>
                         <th style="width: 15%;min-width: 15rem" class="text-center">
@@ -478,7 +479,7 @@ onMounted(() => {
                                             <p v-if="!editable">{{ rate.sellingPrice }}</p>
                                             <input v-else type="number"
                                                    style="border: solid 1px grey;padding: 4px; border-radius: 4px"
-                                                   @blur="updateCellData(rate.sellingPrice,rate.id,room.id,room.date,hotel?.id)"
+                                                   @blur="updateCellData(rate.sellingPrice,rate.id,room.id,room.date,hotel?.id,'sellingPrice')"
                                                    class="w-100 bg-transparent" v-model="rate.sellingPrice">
                                         </template>
                                         <span v-else>N/A</span>
