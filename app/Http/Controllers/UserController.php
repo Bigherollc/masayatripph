@@ -214,17 +214,16 @@ class UserController extends Controller
     public function storeUser(SuperAdminRequest $request)
     {
         try {
-
-            $generatedPassword = Str::random(8);
             $token = Str::random(60);
             $status = $request->input('userTypeId') != UserType::superAdmin() && $request->input('userTypeId') != UserType::customer() ? 0 : 1;
+            $password = $request->input('password');
 
             $user = new User([
                 'firstName' => $request->input('firstName'),
                 'lastName' => $request->input('lastName'),
                 'mobileNumber' => $request->input('mobileNumber'),
                 'email' => $request->input('email'),
-                'password' => bcrypt($generatedPassword),
+                'password' => bcrypt($password),
                 'userTypeId' => $request->input('userTypeId'),
                 'status' => $status,
             ]);
@@ -261,7 +260,7 @@ class UserController extends Controller
             ]);
 
             if ($request->input('userTypeId') != 3) {
-                $user->notify(new WelcomeEmailNotification($user, $token, $generatedPassword));
+                $user->notify(new WelcomeEmailNotification($user, $token, $password));
             }
 
             return response()->json(['message' => 'User Created!', 'id' => $user->id], 200);

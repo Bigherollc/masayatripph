@@ -16,5 +16,7 @@
     "Checkout": true,
     "CheckoutController": true,
     "StorageSetting": true,
-    "EmailTemplates": true
+    "EmailTemplates": true,
+    "Room": true,
+    "RoomType": true
 }

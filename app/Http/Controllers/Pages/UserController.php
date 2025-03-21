@@ -8,7 +8,9 @@ use App\Models\UserType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
+use Redirect;
 
 class UserController extends Controller
 {
@@ -174,6 +176,16 @@ class UserController extends Controller
                 $userTypeId == UserType::diningAdmin();
             } 
 
+            // Return error if password and confirm password do not match
+            if ($request->input('password') != $request->input('confirm_password')) {
+                $response = ['errors' => ['password' => ['Password and Confirm Password do not match!']], 'message' => 'Error'];
+            
+                return redirect()->back()->withInput()->withErrors($response['errors'])->with([
+                    'response' => $response,
+                    'pageType' => 'withHeader',
+                ]);
+            }
+
             // Add to users table
             $response = $client->request('POST', config('app.url').'/api/user/store', [
                 'headers' => [
@@ -190,6 +202,7 @@ class UserController extends Controller
                     'country' => $request->input('country'),
                     'birthday' => $request->input('birthday'),
                     'passport' => $request->input('passport'),
+                    'password' => $request->input('password'),
                 ],
             ]);
             $response = json_decode($response->getBody()->getContents(), true);

@@ -14,7 +14,7 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
-    'enable_otp' => env('ENABLE_OTP', true),
+    'enable_otp' => env('ENABLE_OTP', false), // TODO: Revert once SMTP issue is sorted
 
     'twilio_sid' => env('TWILIO_SID', 'AC5deb19a4ead35d3fa61d01a1d9476285'),
     'twilio_token' => env('TWILIO_TOKEN', '3814da9e5de741c91be0791ea225f2cd'),

@@ -6,10 +6,11 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\EmailTemplates\Livewire\EmailTemplates;
+use Modules\EmailTemplates\Livewire\ShowEmailTemplate;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use ShowEmailTemplate;
+
 
 class EmailTemplatesServiceProvider extends ServiceProvider
 {

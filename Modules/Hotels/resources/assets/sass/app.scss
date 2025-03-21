@@ -1,6 +1,139 @@
 @import 'primeicons/primeicons.css';
 @import 'primeflex/primeflex.css';
 
+@import url("https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css");
+@import url("https://fonts.googleapis.com/css?family=Rubik:500,400,700,600|Inter:400");
+/* The following line is used to measure usage of this code. You can remove it if you want. */
+@import url("https://px.animaapp.com/67ca7e9f089a4f368fd4cad1.67ca7ea0089a4f368fd4cad4.kRaYcG3.vcp.png");
+
+:root { 
+    --athens-gray: #ebf0f7;
+    --big-stone: #1a2b48;
+    --black: #000000;
+    --blueberry: #5191fa;
+    --bright-gray: #3b444f;
+    --denim: #297cbb;
+    --forest-green: #28871c;
+    --mystic: #e7eaf3;
+    --nevada: #67747c;
+    --slate-gray: #77838f;
+    --valencia: #de4437;
+    --white: #ffffff;
+
+    --font-size-l: 15px;
+    --font-size-m: 14px;
+    --font-size-s: 12px;
+    --font-size-xl: 16px;
+    --font-size-xxl: 17px;
+    --font-size-xxxl: 21px;
+
+    --font-family-inter: "Inter", Helvetica;
+    --font-family-rubik: "Rubik", Helvetica;
+}
+.rubik-normal-slate-gray-14px {
+    color: var(--slate-gray);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-m);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.rubik-normal-bright-gray-14px {
+    color: var(--bright-gray);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-m);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.rubik-normal-bright-gray-16px {
+    color: var(--bright-gray);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-xl);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.rubik-normal-nevada-14px {
+    color: var(--nevada);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-m);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.rubik-medium-bright-gray-17px {
+    color: var(--bright-gray);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-xxl);
+    font-style: normal;
+    font-weight: 500;
+}
+
+.rubik-normal-white-14px {
+    color: var(--white);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-m);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.rubik-medium-bright-gray-16px {
+    color: var(--bright-gray);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-xl);
+    font-style: normal;
+    font-weight: 500;
+}
+
+.rubik-normal-denim-14px {
+    color: var(--denim);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-m);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.rubik-normal-big-stone-16px {
+    color: var(--big-stone);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-xl);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.rubik-normal-nevada-15px {
+    color: var(--nevada);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-l);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.rubik-normal-blueberry-14px {
+    color: var(--blueberry);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-m);
+    font-style: normal;
+    font-weight: 400;
+}
+
+.rubik-bold-white-14px {
+    color: var(--white);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-m);
+    font-style: normal;
+    font-weight: 700;
+}
+
+.rubik-medium-blueberry-17px {
+    color: var(--blueberry);
+    font-family: var(--font-family-rubik);
+    font-size: var(--font-size-xxl);
+    font-style: normal;
+    font-weight: 500;
+}  
+
 .vue-tel-input {
     background-color: #fff!important;
     border: 1px solid #f1f1f1!important;
@@ -71,4 +204,32 @@
     border-radius: 10px;
     padding: 12px 20px;
     color: #777;
+}
+
+.screen a {
+  display: contents;
+  text-decoration: none;
+}
+
+.container-center-horizontal {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  pointer-events: none;
+  width: 100%;
+}
+
+.container-center-horizontal > * {
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+.valign-text-middle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+* {
+  box-sizing: border-box;
 }

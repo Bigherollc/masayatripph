@@ -1,0 +1,360 @@
+<script setup>
+import {computed, onMounted, ref, watch} from "vue";
+import dayjs from "dayjs";
+import {useConfirm, useToast} from "primevue";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+const props = defineProps({
+    hotel: {required: true, type: Object},
+});
+
+const availabilityConfirm = useConfirm();
+const toast = useToast();
+
+const weekDays = [
+    {value: "Sunday", label: "Sunday"},
+    {value: "Monday", label: "Monday"},
+    {value: "Tuesday", label: "Tuesday"},
+    {value: "Wednesday", label: "Wednesday"},
+    {value: "Thursday", label: "Thursday"},
+    {value: "Friday", label: "Friday"},
+    {value: "Saturday", label: "Saturday"}
+];
+
+const editable = ref(false)
+const cellUpdates = ref([])
+const ratePlans = ref([])
+const selectedRatePlan = ref([])
+const roomTypes = ref([])
+const dates = ref([]);
+const selectedDate = ref([]);
+const selectedRoomType = ref([]);
+const dateRange = ref([]);
+const currencies = ref([]);
+const selectedDays = ref([]);
+const form = ref({
+    availability: null,
+    roomType: null,
+    startDate: null,
+    endDate: null,
+    hotelId: props.hotel?.id,
+});
+
+const roomTypeForms = ref([])
+
+
+const handleDateSelect = () => {
+    form.value.startDate = selectedDate.value[0]
+    form.value.endDate = selectedDate.value[1]
+    getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
+}
+
+const getRoomTypes = async (data) => {
+    try {
+        await axios.post(`/api/v1/hotel/${props.hotel?.id}/room/room-types`, data).then(res => {
+            roomTypes.value = res.data.roomTypes
+            dates.value = res.data.dates
+            selectedDate.value = [
+                dayjs(res.data.selectedDate[0]).toDate(),
+                dayjs(res.data.selectedDate[1]).toDate(),
+            ]
+            currencies.value = res.data.currencies
+            filRoomTypeForm();
+        })
+
+    } catch (error) {
+        console.error('Error getting room types:', error.response?.data || error.message);
+    }
+};
+
+const getRatePlan = async (data) => {
+    try {
+        await axios.get(`/api/v1/hotel/${props.hotel?.id}/room/rate-plan`).then(res => {
+            ratePlans.value = res.data
+        })
+
+    } catch (error) {
+        console.error('Error getting room types:', error.response?.data || error.message);
+    }
+};
+
+
+const updateCellData = async (data, id, roomId, date, hotelId,type) => {
+    cellUpdates.value.push({data, id, roomId, date, hotelId,type})
+}
+const saveUpdates = () => {
+    if (cellUpdates.value.length > 0) {
+        availabilityConfirm.require({
+            message: 'Are you sure you want to apply changes',
+            header: 'Confirmation',
+            icon: 'pi pi-exclamation-triangle',
+            rejectProps: {
+                label: 'No',
+                severity: 'secondary',
+                outlined: true
+            },
+            acceptProps: {
+                label: 'Yes'
+            },
+            accept: async () => {
+                const response = await axios.post(`/api/v1/room/room-types/bulk-update`, {data: cellUpdates.value}).then(res => {
+                    toast.add({
+                        severity: 'success',
+                        summary: 'Success',
+                        detail: 'Changes successfully applied!',
+                        life: 3000
+                    });
+                    editable.value = false;
+                    cellUpdates.value = []
+                }).catch(err => {
+                    toast.add({
+                        severity: 'error',
+                        summary: 'Oops',
+                        detail: 'Something went wrong!',
+                        life: 3000
+                    });
+                });
+                editable.value = false;
+            },
+
+        });
+
+    }
+
+}
+const updateRoomDate = async () => {
+    const selectedForms = roomTypeForms.value.filter(form => selectedRoomType.value.includes(form.id));
+    try {
+        const response = await axios.post(`/api/v1/room/room-types/update`,
+            {
+                roomTypes: selectedForms,
+                startDate: selectedDate.value[0],
+                endDate: selectedDate.value[1],
+                selectedDay: selectedDays.value,
+            })
+            .then(response => {
+                getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
+                filRoomTypeForm()
+                selectedRoomType.value = [];
+                toast.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: 'Changes successfully applied!',
+                    life: 3000
+                });
+            }).catch(err => {
+                toast.add({
+                    severity: 'error',
+                    summary: 'Oops',
+                    detail: 'Something went wrong!',
+                    life: 3000
+                });
+            });
+
+
+    } catch (error) {
+        console.error('Error getting room types:', error.response?.data || error.message);
+    }
+};
+
+const filRoomTypeForm = () => {
+    roomTypeForms.value = [];
+    roomTypes.value.map(room => {
+        roomTypeForms.value.push({
+            id: room.id,
+            hotelId: props.hotel?.id,
+            room: {id: room.id, name: room.type, description: room.bedConfiguration},
+            availability: null,
+        })
+    })
+
+}
+const isFormValid = computed(() => {
+    // Get only selected roomTypeForms
+    const selectedForms = roomTypeForms.value.filter(form => selectedRoomType.value.includes(form.id));
+
+    // Check if all fields in selected forms are filled
+    return selectedForms.every(form =>
+        form.availability !== null
+    );
+});
+
+const handleSelectDay = (day) => {
+    const index = selectedDays.value.indexOf(day);
+    if (index !== -1) {
+        selectedDays.value.splice(index, 1);
+    } else {
+        selectedDays.value.push(day);
+    }
+};
+
+const updateCalendar = (type, event) => {
+    if (event) event.preventDefault();
+    const days = 13;
+    if (type === "next") {
+        selectedDate.value = [
+            dayjs(selectedDate.value[0]).add(days, "day").toDate(),
+            dayjs(selectedDate.value[1]).add(days, "day").toDate()
+        ];
+        getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
+    } else if (type === "prev") {
+        selectedDate.value = [
+            dayjs(selectedDate.value[0]).subtract(days, "day").toDate(),
+            dayjs(selectedDate.value[1]).subtract(days, "day").toDate()
+        ];
+        getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
+    } else {
+        getRoomTypes({ratePlan: selectedRatePlan.value})
+    }
+
+
+};
+
+const filterByRatePlan = () => {
+    getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
+}
+
+// Watch contractPrice and markupPercentage
+const updateSellingPrice = (index) => {
+
+    let data = roomTypeForms.value;
+
+    const contractPrice = parseFloat(data[index].contractPrice) || 0;
+    const markupPercentage = parseFloat(data[index].markupPercentage) || 0;
+
+    if (markupPercentage > 0) {
+        data[index].sellingPrice = parseFloat(contractPrice * (1 + markupPercentage / 100)).toFixed(2);
+        data[index].masayaPoints = Math.round(data[index].sellingPrice / 1.2);
+    } else {
+        data[index].sellingPrice = contractPrice;
+    }
+};
+
+const cancelEdit = () =>{
+    editable.value = false;
+    cellUpdates.value = [];
+    getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
+}
+
+
+onMounted(() => {
+    getRoomTypes();
+    weekDays.map(day => {
+        selectedDays.value.push(day.value)
+    })
+    getRatePlan();
+})
+</script>
+
+<template>
+    <Toast/>
+    <ConfirmDialog></ConfirmDialog>
+    <div>
+
+        <Card>
+            <template #title>
+                {{ props.hotel?.hotelName }} Close Out Dates
+            </template>
+            <template #subtitle>
+                <small>
+                    <ul>
+                        <li>N/A - means price is not yet set.</li>
+                    </ul>
+                </small>
+            </template>
+            <template #content>
+                <div class="row mb-3 mt-3">
+                    <div class="col gap-3">
+                        <div class="d-flex">
+                            <DatePicker
+                                v-model="selectedDate"
+                                placeholder="Select Date"
+                                class="w-100 mr-2"
+                                :numberOfMonths="2"
+                                selectionMode="range"
+                                dateFormat="dd MM yy"
+                                :manualInput="false"
+                            />
+                            <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex">
+                            <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
+                                    placeholder="Select Rate Plan" option-label="planName" option-value="id"
+                                    class="w-100"/>
+                            <div v-if="cellUpdates.length > 0" class="d-flex ml-4" style="width: 15rem">
+                                <Button label="Apply" class="mr-2" :severity="cellUpdates.length > 0 ? 'success' : ''" @click="saveUpdates"/>
+                                <Button label="Cancel" severity="danger" @click="cancelEdit"/>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="overflow: auto">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                        <th style="width: 15%;min-width: 15rem" class="text-center">
+                            <button type="button" @click="updateCalendar('prev', $event)" class="btn btn-default"
+                                    title="Previous">
+                                <i class="fa fa-angle-left"></i>
+                            </button>
+                            <button type="button" @click="updateCalendar('reset', $event)" class="btn btn-default"
+                                    title="Date">
+                                <i class="fa fa-calendar"></i>
+                            </button>
+                            <button type="button" @click="updateCalendar('next', $event)" class="btn btn-default"
+                                    title="Next">
+                                <i class="fa fa-angle-right"></i>
+                            </button>
+                        </th>
+                        <template v-for="date in dates">
+                            <th style="min-width: 5rem">
+                                <div style="cursor: pointer"
+                                     @click="handleSelectDay(dayjs(date).format('dddd').toString())"
+                                     class="text-center">
+                                    <small
+                                        :style="{fontWeight : selectedDays.includes(dayjs(date).format('dddd').toString()) ? 'bold' : ''}"
+                                        class="tw-text-gray-400">{{ dayjs(date).format('ddd') }}</small>
+                                    <p :style="{
+                                        fontWeight : selectedDays.includes(dayjs(date).format('dddd').toString()) ? 'bold' : '',
+
+                                    }">{{ dayjs(date).format('MMM D') }}</p>
+                                </div>
+                            </th>
+                        </template>
+                        </thead>
+                        <template v-for="room in roomTypes">
+                            <tr :style="{backgroundColor : form.roomType === room.id ? '#f0f7ff' : ''}"
+                                class="cursor-pointer">
+                                <td>
+                                    <p>{{ room.type }}</p>
+                                    (<small>{{ room.bedConfiguration }}</small>)
+                                </td>
+                                <template v-for="rate in room.dates">
+                                    <td class="text-center">
+                                        <input
+                                            type="checkbox"
+                                            :checked="rate.status === 1"
+                                            :value="rate.status"
+                                            @change="updateCellData(rate.status = !rate.status, rate.id, room.id, rate.date, hotel?.id, 'status')"
+                                        >
+                                    </td>
+
+                                </template>
+                            </tr>
+                        </template>
+                    </table>
+                </div>
+            </template>
+        </Card>
+    </div>
+</template>
+
+<style scoped>
+
+</style>

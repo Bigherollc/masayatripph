@@ -1,6 +1,7 @@
 {
   "private": true,
   "type": "module",
+  "version": "1.0.0",
   "scripts": {
     "dev": "vite",
     "watch-dev": "vite build --mode=development --watch",
@@ -22,6 +23,7 @@
     "primevue": "^4.2.5",
     "vue": "^3.5.13",
     "vue-tel-input": "^9.3.0",
-    "vue3-click-away": "^1.2.4"
+    "vue3-click-away": "^1.2.4",
+    "vuex": "^4.0.2"
   }
 }
