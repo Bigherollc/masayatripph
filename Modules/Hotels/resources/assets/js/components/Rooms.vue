@@ -3,28 +3,6 @@
     <div>
         <div class="custom-font-h2 theme1 text-center">What we offer</div>
         <div class="border-b custom-font-h1 text-center">{{ hotel.hotelName }} Rooms</div>
-        <!--            <form action="" id="sortRoom">-->
-        <!--                <div class="row mt-4">-->
-        <!--                    <div class="col-md-8 col-lg-9 mb-md-0 p-3">-->
-        <!--                        <div class="list-results-sort">-->
-        <!--                            <p class="m-0">Showing {{ rooms.length }} resutls</p>-->
-        <!--                        </div>-->
-        <!--                    </div>-->
-        <!--                    <div class="col-md-4 col-lg-3 p-3">-->
-        <!--                        <div class="click-menu w-100 d-flex align-items-center justify-content-between">-->
-        <!--                            <div class="sortby d-flex align-items-center justify-content-between ml-2 w-100 ms-md-auto">-->
-        <!--                                <select class="niceSelect" v-model="sortOrder" name="sortBy" id="sortBy">-->
-        <!--                                    <option value="" hidden disabled>Sort By</option>-->
-        <!--                                    <option value="asc">Price: low to high</option>-->
-        <!--                                    <option value="desc">Price: high to low</option>-->
-        <!--                                </select>-->
-        <!--                            </div>-->
-        <!--                        </div>-->
-        <!--                        <input type="hidden" name="dates" value="">-->
-        <!--                    </div>-->
-        <!--                </div>-->
-        <!--            </form>-->
-
         <div class="row mt-6">
             <div class="col">
                 <h4>Choose your room</h4>
@@ -243,20 +221,18 @@
 
             <div v-else v-for="room in sortedRooms" class="col-md-6 col-lg-4 p-1">
                 <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
-                    <a :href="'/hotels/room/'+room.encrypted_id+'?startDate='+start_date+'&endDate='+end_date+'&adults='+total_adults+'&children='+total_children+'&rooms='+total_rooms"
+                    <a :href="'/hotels/room/'+room.encrypted_id+'?startDate='+formatDateString(dates[0])+'&endDate='+formatDateString(dates[1])+'&adults='+adults+'&children='+childrens+'&rooms='+rooms"
                        aria-label="{{ hotel.hotelName }} Room image">
                         <div class="trend-image position-relative">
                             <div class="card-bg-img" :style="{ 'background-image': 'url(' + room.image + ')' }">
                             </div>
-
                             <div class="color-overlay"></div>
                         </div>
                     </a>
                     <div class="trend-content p-3 position-relative">
                         <div class=" d-flex flex-column">
                             <small class="theme text-truncate"> {{ hotel.city }}, {{ hotel.country }} </small>
-                            <a class="text-truncate w-100 fs-5" style="font-weight:550;"
-                               :href="'/hotels/room/'+room.encrypted_id+'?startDate='+start_date+'&endDate='+end_date">
+                            <a class="text-truncate w-100 fs-5" style="font-weight:550;" :href="'/hotels/room/'+room.encrypted_id+'?startDate='+formatDateString(dates[0])+'&endDate='+formatDateString(dates[1])+'&adults='+adults+'&children='+childrens+'&rooms='+rooms">
                                 {{ hotel.hotelName }}
                             </a>
                         </div>
@@ -265,12 +241,12 @@
                             <div class="">|</div>
                             <div class="tooltip-main d-flex align-items-center">
                                 <div class="rating">
-                                        <span
-                                            v-for="index in 5"
-                                            :key="index"
-                                            class="fa fa-star"
-                                            :class="{ checked: room.userRating >= index + 1 }">
-                                        </span>
+                                    <span
+                                        v-for="index in 5"
+                                        :key="index"
+                                        class="fa fa-star"
+                                        :class="{ checked: room.userRating >= index + 1 }">
+                                    </span>
                                 </div>
                                 <div class="tooltip-content-auto border">
                                     {{
@@ -386,15 +362,18 @@ const props = defineProps({
 
 const mouseOveredDestination = ref({})
 const destination = ref("")
-const dates = ref([])
+const dates = ref([
+  props.start_date ? new Date(props.start_date) : new Date(),
+  props.end_date ? new Date(props.end_date) : new Date(new Date().setDate(new Date().getDate() + 1)),
+]);
 const minDate = ref(new Date())
-const adults = ref(2)
-const childrens = ref(0)
+const adults = ref(props.total_adults ? Number(props.total_adults) : 2)
+const childrens = ref(props.total_children ? Number(props.total_children) : 0)
 const defaultHotels = ref([])
 const featuredHotels = ref([])
 const searchHotels = ref("")
 const loadingSearchHotels = ref(false)
-const rooms = ref(1)
+const rooms = ref(props.total_rooms ? Number(props.total_rooms) : 1)
 const groupRates = ref(false)
 const groupRatesRef = ref(null)
 const loading = ref(false)
@@ -518,13 +497,7 @@ const handleEscapeKey = (event) => {
 }
 
 onMounted(() => {
-
     window.addEventListener('keydown', handleEscapeKey);
-
-    let today = new Date();
-    let tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
-    dates.value = [today, tomorrow];
     fetchFeaturedHotels()
 })
 
@@ -551,17 +524,14 @@ const fetchFeaturedHotels = async () => {
 };
 
 const formatDateString = (date) => {
-    if (!date) return null;
-    const newDate = new Date(date);
-    newDate.setHours(0, 0, 0, 0);
-    return newDate.toLocaleDateString('en-CA', {
+    if (!date || isNaN(new Date(date).getTime())) return "Invalid Date";
+    return new Date(date).toLocaleDateString('en-CA', {
         timeZone: 'Asia/Manila',
         year: 'numeric',
         month: 'short',
-        day: 'numeric'
+        day: 'numeric',
     });
-}
-
+};
 
 const formatDate = (date) => {
     if (!date) return null
@@ -582,10 +552,10 @@ const toggleDatePicker = () => {
 };
 
 const onDateSelect = async () => {
-  if (dates.value[1] != null) {
-    await nextTick();
-    hideDatePicker();
-  }
+    if (dates.value[1] != null) {
+        await nextTick();
+        hideDatePicker();
+    }
 };
 
 const hideDatePicker = () => {

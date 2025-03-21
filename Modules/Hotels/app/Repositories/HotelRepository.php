@@ -45,6 +45,8 @@ class HotelRepository
                 ? Carbon::parse($request->input('endDate'))->format('Y-m-d') 
                 : null;
 
+            session(['startDate' => $startDate, 'endDate' => $endDate]);
+
             // Fetch available rooms based on filtering conditions
             $roomsQuery = Room::query()
                 ->where('hotelId', $id)

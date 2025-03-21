@@ -179,7 +179,6 @@ class HotelsController extends Controller
             // Process each room
             foreach ($hotelData['rooms'] as $index => $room) {
                 $hotelData['rooms'][$index]['userRating'] = 0;
-                $hotelData['rooms'][$index]['encrypted_id'] = Crypt::encryptString($room->id);
                 $hotelData['rooms'][$index]['image'] = getImageResource($room->roomType->roomImage[0]->imagePath ?? '');
 
                 // Assign user rating if roomTypeId matches

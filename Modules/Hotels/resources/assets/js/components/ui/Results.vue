@@ -109,7 +109,7 @@
     if (!date) return null;
     const newDate = new Date(date);
     newDate.setHours(0, 0, 0, 0);
-    return newDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+    return newDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }); // Format as YYYY-MM-DD
   };
 </script>
 
