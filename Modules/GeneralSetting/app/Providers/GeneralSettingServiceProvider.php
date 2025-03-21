@@ -15,6 +15,7 @@ use Modules\GeneralSetting\Livewire\BrevoSetting;
 use Modules\GeneralSetting\Console\ResetEmailConfig;
 
 use Modules\GeneralSetting\Livewire\EmailSetting;
+use Modules\GeneralSetting\Livewire\FooterSetting;
 use Modules\GeneralSetting\Livewire\MailChimpSetting;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
@@ -48,6 +49,7 @@ class GeneralSettingServiceProvider extends ServiceProvider
     public function registerLivewireComponent()
     {
         Livewire::component('generalsetting::email-setting', EmailSetting::class);
+        Livewire::component('generalsetting::footer-setting', FooterSetting::class);
         Livewire::component('generalsetting::mail-chimp-setting', MailChimpSetting::class);
         Livewire::component('generalsetting::brevo-setting', BrevoSetting::class);
     }

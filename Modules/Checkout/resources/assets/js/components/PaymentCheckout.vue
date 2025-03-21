@@ -34,7 +34,7 @@ const paymentOption = ref('masaya_point');
 // Payment options list
 const paymentOptions = [
     {label: 'Masaya Point', value: 'masaya_point'},
-    // {label: 'Epic Point', value: 'epic_point'},
+    {label: 'Stripe', value: 'epic_point'},
     {label: 'Secure Payment', value: 'secure_payment'}
 ];
 

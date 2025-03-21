@@ -19,6 +19,7 @@ use App\Mail\TestMail;
 Route::group([], function () {
     Route::resource('general-setting', GeneralSettingController::class)->names('general-setting');
     Route::get('email-setting', [GeneralSettingController::class, 'emailSetting'])->name('email-setting');
+    Route::get('footer-setting', [GeneralSettingController::class, 'footerSetting'])->name('footer-setting');
     Route::get('mail-chimp-setting', [GeneralSettingController::class, 'mailChimpSetting'])->name('mail-chimp-setting');
     Route::get('brevo-setting', [GeneralSettingController::class, 'brevoSetting'])->name('brevo-setting');
     // Route::post('newsletter-subscribe', [GeneralSettingController::class, 'subscribeOrUpdateNewsletter'])->name('newsletter-subscribe');

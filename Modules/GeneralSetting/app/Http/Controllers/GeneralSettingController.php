@@ -143,6 +143,7 @@ class GeneralSettingController extends Controller
         }
     }
 
+
     public function addBrevoContact(Request $request)
     {
         $generalSetting = GeneralSetting::where('category', 'brevo_setting')->first();
@@ -207,5 +208,12 @@ class GeneralSettingController extends Controller
             }
         }
 
+
+
+    public function footerSetting()
+    {
+        return view('generalsetting::footer_setting', [
+            'pageType' => 'withHeader',
+        ]);
     }
 }

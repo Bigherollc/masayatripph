@@ -113,7 +113,7 @@ class HotelsController extends Controller
         }
 
         session(['startDate' => $startDate->format('Y-m-d'), 'endDate' => $endDate->format('Y-m-d')]);
-        
+
         $hotelsQuery = Hotel::query()
             ->whereHas('room', function ($query) use ($request) {
                 $query->where('status', 1)
@@ -256,12 +256,12 @@ class HotelsController extends Controller
             ])->where('id', $id)->firstOrFail();
 
             // Date filtering
-            $startDate = $request->filled('startDate') 
-                ? \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d') 
+            $startDate = $request->filled('startDate')
+                ? \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d')
                 : \Carbon\Carbon::today()->format('Y-m-d');
 
-            $endDate = $request->filled('endDate') 
-                ? \Carbon\Carbon::parse($request->input('endDate'))->format('Y-m-d') 
+            $endDate = $request->filled('endDate')
+                ? \Carbon\Carbon::parse($request->input('endDate'))->format('Y-m-d')
                 : null;
 
             // Query to fetch available rooms with the specified conditions
@@ -295,8 +295,8 @@ class HotelsController extends Controller
 
             // Apply groupBy & price aggregation
             $roomsQuery->groupBy('roomTypeId', 'ratePlanId')
-                ->select('*', 
-                    DB::raw('MIN(sellingPrice) as price'), 
+                ->select('*',
+                    DB::raw('MIN(sellingPrice) as price'),
                     DB::raw('MIN(masayaPoints) as masayaPoints')
                 )
                 ->orderBy('price');
@@ -378,7 +378,7 @@ class HotelsController extends Controller
                     $price += $sellingPrice - $roomDiscount;
                 } else {
                     $price += $sellingPrice;
-                }                
+                }
 
                 $selectedRooms[$index] = [
                     'date' => $detail->date,
@@ -676,12 +676,14 @@ class HotelsController extends Controller
                     continue;
                 }
 
-                GuestInformation::create([
-                    'transactionId' => $transaction_id,
-                    'fullName' => $guest->full_name ?? $guest['full_name'] ?? null,
-                    'email' => $guest->email ?? $guest['email'] ?? null,
-                    'type' => 'adult'
-                ]);
+                if($guest['email']) {
+                    GuestInformation::create([
+                        'transactionId' => $transaction_id,
+                        'fullName' => $guest->full_name ?? $guest['full_name'] ?? null,
+                        'email' => $guest->email ?? $guest['email'] ?? null,
+                        'type' => 'adult'
+                    ]);
+                }
             }
         }
 
