@@ -1,5 +1,5 @@
 <template>
-  <form id="searchForm">
+  <div id="searchForm">
     <div style="z-index: 8" class="container-fluid px-2 headerBg">
       <div class="container w-12 md:w-7 position-absolute top-50 start-50 translate-middle">
         <div class="search-container px-2 pt-4 shadow rounded">
@@ -10,7 +10,14 @@
                 ref="hotelsRef"
                 tabindex="-1"
               >
-                <InputText @focus="toggleTypeAheadBlur" v-model="destination" placeholder="Where to?" size="large" @blur="handleTypeAheadBlur" />
+                <InputText
+                  v-model="destination"
+                  placeholder="Where to?"
+                  size="large"
+                  @focus="toggleTypeAheadBlur"
+                  @blur="handleTypeAheadBlur"
+                  @keydown.enter="searchHotels(true)"
+                />
 
                 <div v-if="showTypeAhead" class="popper-destination">
                   <div class="row">
@@ -93,22 +100,22 @@
               >
                 <div class="d-flex flex-column gap-3">
                   <!-- Room Count -->
-                  <div class="d-flex justify-content-between align-items-center">
+                  <div class="d-flex justify-content-between align-items-center" style="height: 40px">
                     <span class="fw-medium">Room</span>
-                    <div class="d-flex gap-3">
-                      <Button @click="updateRoomCount(-1)" icon="fa-solid fa-minus" :disabled="rooms === 1" />
-                      <span>{{ rooms }}</span>
-                      <Button @click="updateRoomCount(1)" icon="fa-solid fa-plus" />
+                    <div class="d-flex gap-3 justify-content-center align-items-center">
+                      <Button @click="updateRoomCount(-1)" icon="fa-solid fa-minus" :disabled="rooms === 1" class="occupancy-button" size="large" raised />
+                      <span class="occupancy-text">{{ rooms }}</span>
+                      <Button @click="updateRoomCount(1)" icon="fa-solid fa-plus" class="occupancy-button" size="large" raised />
                     </div>
                   </div>
 
                   <!-- Adults Count -->
                   <div class="d-flex justify-content-between align-items-center">
                     <span class="fw-medium">Adults</span>
-                    <div class="d-flex gap-3">
-                      <Button @click="updateAdultsCount(-1)" icon="fa-solid fa-minus" :disabled="adults === 1" />
-                      <span>{{ adults }}</span>
-                      <Button @click="updateAdultsCount(1)" icon="fa-solid fa-plus" />
+                    <div class="d-flex gap-3 justify-content-center align-items-center">
+                      <Button @click="updateAdultsCount(-1)" icon="fa-solid fa-minus" :disabled="adults === 1" class="occupancy-button" size="large" raised />
+                      <span class="occupancy-text">{{ adults }}</span>
+                      <Button @click="updateAdultsCount(1)" icon="fa-solid fa-plus" class="occupancy-button" size="large" raised />
                     </div>
                   </div>
 
@@ -116,9 +123,9 @@
                   <div class="d-flex justify-content-between align-items-center">
                     <span class="fw-medium">Children</span>
                     <div class="d-flex gap-3">
-                      <Button @click="updateChildrenCount(-1)" icon="fa-solid fa-minus" :disabled="childrens === 0" />
-                      <span>{{ childrens }}</span>
-                      <Button @click="updateChildrenCount(1)" icon="fa-solid fa-plus" />
+                      <Button @click="updateChildrenCount(-1)" icon="fa-solid fa-minus" :disabled="childrens === 0" class="occupancy-button" size="large" raised />
+                      <span class="occupancy-text">{{ childrens }}</span>
+                      <Button @click="updateChildrenCount(1)" icon="fa-solid fa-plus" class="occupancy-button" size="large" raised />
                     </div>
                   </div>
                 </div>
@@ -139,11 +146,11 @@
         </div>
       </div>
     </div>
-  </form>
+  </div>
 </template>
 
 <script setup>
-  import { ref, watch, nextTick, computed, onMounted } from 'vue';
+  import { ref, watch, nextTick, computed, onMounted, onBeforeUnmount } from 'vue';
   import { useStore } from 'vuex';
 
   const store = useStore();
@@ -193,7 +200,7 @@
 
   const handleOccupancyBlur = (event) => {
     if (!occupancyRef.value || !occupancyRef.value.contains(event.relatedTarget)) {
-      toggleOccupancy();
+      store.commit('HIDE_OCCUPANCY');
     }
   }
 
@@ -227,10 +234,21 @@
     transition: 300ms;
   `
 
+  const handleEscapeKey = (event) => {
+    if (event.key === 'Escape' && showDatePicker.value == true) {
+      hideDatePicker()
+    }
+  };
+
   onMounted(() => {
     store.dispatch('setDates', [new Date(), new Date(new Date().setDate(new Date().getDate() + 1))]);
+    window.addEventListener('keydown', handleEscapeKey);
     getFeaturedHotels();
     searchHotels();
+  });
+
+  onBeforeUnmount(() => {
+    window.removeEventListener('keydown', handleEscapeKey);
   });
 
   watch(showOccupancy, async (newValue) => {
