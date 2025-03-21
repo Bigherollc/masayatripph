@@ -91,6 +91,7 @@ class ShowEmailTemplate extends Component
             // session()->flash("success", "Template saved successfully!");
             return redirect()->route('email-templates')->with('success-saved', 'Template saved successfully!');
         } catch (\Throwable $th) {
+            \Debugbar::addMessage("Something went wrong: " . $th->getMessage(), 'error');
             session()->flash("error", "Something went wrong." . $th->getMessage());
         }
 
