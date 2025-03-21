@@ -62,19 +62,21 @@
                 </div>
 
                 
-                @if(session('response')!== NULL )
+                @if(session('response')!== NULL)
                     @if(session('response')['message']!="Error")
-                        <div class="alert alert-success mb-5" role="alert">
-                            <i data-feather="info" class="align-self-center menu-icon "></i> {{ session('response')['message']}}
+                        <div class="alert alert-success mb-5 flex" role="alert">
+                            <i data-feather="info" class="align-self-center menu-icon" style="display: initial"></i> {{ session('response')['message']}}
                         </div>
                     @else
                         <div class="alert alert-danger" role="alert">
-                            <i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
-                            <ul>
+                            <i data-feather="info" class="align-self-center menu-icon" style="display: initial"></i>
+                            <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span>
+                            <br>
+                            <ol>
                                 @foreach(session('response')['errors'] as $error)
                                     <li> {{ $error[0] }}</li>
                                 @endforeach
-                            </ul>    
+                            </ol>
                         </div>
                     @endif
                 @endif
@@ -183,6 +185,18 @@
                                             <div class="form-group mb-6">
                                                 <label for="email">Mobile Number</label>
                                                 <input type="text" name="mobileNumber" id="mobileNumber" class="form-control" size="50" pattern="{11}[0-9]" minlength="11" maxlength="11" value="{{old('mobileNumber')}}">
+                                            </div><!--end form-group-->
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-group mb-6">
+                                                <label for="password">Password</label>
+                                                <input type="password" name="password" id="password" class="form-control" size="50" value="{{old('password')}}">
+                                            </div><!--end form-group-->
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="form-group mb-6">
+                                                <label for="confirm_password">Confirm Password</label>
+                                                <input type="password" name="confirm_password" id="confirm_password" class="form-control" size="50" value="{{old('confirm_password')}}">
                                             </div><!--end form-group-->
                                         </div>
                                         <div class="col-12">
