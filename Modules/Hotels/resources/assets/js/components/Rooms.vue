@@ -499,6 +499,7 @@ const handleEscapeKey = (event) => {
 onMounted(() => {
     window.addEventListener('keydown', handleEscapeKey);
     fetchFeaturedHotels()
+    search()
 })
 
 onBeforeUnmount(() => {
