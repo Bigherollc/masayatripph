@@ -11,6 +11,12 @@
                 <div class="d-flex flex-column justify-content-center align-items-center mb-5">
                     <div class="fs-3 fw-bold text-center text-dark">Register</div>
                     <p>Sign up to book all your services.</p>
+                    <div class="d-flex align-items-center">
+                        <button class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" onclick="window.location.href='{{ route('auth.social.redirect', ['social' => 'google']) }}'">
+                            <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
+                            <span class="">Register using Google</span>
+                        </button>
+                    </div>
                 </div>
                 {{-- RESPONSE MESSAGE STARTS HERE --}}
                 @if (session('response') !== null)
