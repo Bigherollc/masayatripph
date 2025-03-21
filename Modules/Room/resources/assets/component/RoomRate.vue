@@ -12,17 +12,17 @@ const props = defineProps({
     hotel: {required: true, type: Object},
 });
 
-const confirm = useConfirm();
+const rateConfirm = useConfirm();
 const toast = useToast();
 
 const weekDays = [
-    { value: "Sunday", label: "Sunday" },
-    { value: "Monday", label: "Monday" },
-    { value: "Tuesday", label: "Tuesday" },
-    { value: "Wednesday", label: "Wednesday" },
-    { value: "Thursday", label: "Thursday" },
-    { value: "Friday", label: "Friday" },
-    { value: "Saturday", label: "Saturday" }
+    {value: "Sunday", label: "Sunday"},
+    {value: "Monday", label: "Monday"},
+    {value: "Tuesday", label: "Tuesday"},
+    {value: "Wednesday", label: "Wednesday"},
+    {value: "Thursday", label: "Thursday"},
+    {value: "Friday", label: "Friday"},
+    {value: "Saturday", label: "Saturday"}
 ];
 
 const editable = ref(false)
@@ -54,7 +54,7 @@ const roomTypeForms = ref([])
 const handleDateSelect = () => {
     form.value.startDate = selectedDate.value[0]
     form.value.endDate = selectedDate.value[1]
-    getRoomTypes({startDate: form.value.startDate, endDate: form.value.endDate})
+    getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
 }
 
 const getRoomTypes = async (data) => {
@@ -87,12 +87,12 @@ const getRatePlan = async (data) => {
 };
 
 
-const updateCellData = async (data, id, roomId, date, hotelId) => {
-    cellUpdates.value.push({data, id, roomId, date, hotelId})
+const updateCellData = async (data, id, roomId, date, hotelId,type) => {
+    cellUpdates.value.push({data, id, roomId, date, hotelId,type})
 }
 const saveUpdates = () => {
     if (cellUpdates.value.length > 0) {
-        confirm.require({
+        rateConfirm.require({
             message: 'Are you sure you want to apply changes',
             header: 'Confirmation',
             icon: 'pi pi-exclamation-triangle',
@@ -141,7 +141,7 @@ const updateRoomDate = async () => {
                 selectedDay: selectedDays.value,
             })
             .then(response => {
-                getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1]})
+                getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
                 filRoomTypeForm()
                 selectedRoomType.value = [];
                 toast.add({
@@ -212,21 +212,21 @@ const updateCalendar = (type, event) => {
             dayjs(selectedDate.value[0]).add(days, "day").toDate(),
             dayjs(selectedDate.value[1]).add(days, "day").toDate()
         ];
-        getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1]})
+        getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
     } else if (type === "prev") {
         selectedDate.value = [
             dayjs(selectedDate.value[0]).subtract(days, "day").toDate(),
             dayjs(selectedDate.value[1]).subtract(days, "day").toDate()
         ];
-        getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1]})
+        getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
     } else {
-        getRoomTypes()
+        getRoomTypes({ratePlan: selectedRatePlan.value})
     }
 
 
 };
 
-const filterByRatePlan = () =>{
+const filterByRatePlan = () => {
     getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
 }
 
@@ -245,6 +245,12 @@ const updateSellingPrice = (index) => {
         data[index].sellingPrice = contractPrice;
     }
 };
+
+const cancelEdit = () =>{
+    editable.value = false;
+    cellUpdates.value = [];
+    getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
+}
 
 
 onMounted(() => {
@@ -269,11 +275,15 @@ onMounted(() => {
                     <ul>
                         <li>Updates will be made to selected dates only.</li>
                         <li>Please tick checkbox to edit.</li>
-                        <li>Discount Rate Plan will be applied exclusively on the dates included in its validility period.
+                        <li>Discount Rate Plan will be applied exclusively on the dates included in its validility
+                            period.
                         </li>
                         <li>Deactivated Rooms you can change rates/points but this cannot be viewed on the customer side
                         </li>
-                        <li class="text-warning">Minimum Rate: ₱ {{ parseFloat(props.hotel?.minimumRate).toFixed(2) }}</li>
+                        <li class="text-warning">Minimum Rate: ₱ {{
+                                parseFloat(props.hotel?.minimumRate).toFixed(2)
+                            }}
+                        </li>
                     </ul>
                 </small>
             </template>
@@ -294,7 +304,8 @@ onMounted(() => {
                         </div>
                     </div>
                     <div class="col">
-                        <Select  :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan" placeholder="Select Rate Plan" option-label="planName" option-value="id" class="w-100"/>
+                        <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
+                                placeholder="Select Rate Plan" option-label="planName" option-value="id" class="w-100"/>
                     </div>
                 </div>
             </template>
@@ -302,11 +313,13 @@ onMounted(() => {
         <Card class="mb-4">
             <template #content>
                 <div class="row mb-3">
-                   <template v-for="day in weekDays">
-                       <div size="small" class="col">
-                           <Button :variant="!selectedDays.includes(day.value) ? 'outlined' : ''" @click="handleSelectDay(day.value)" :label="day.label" class="w-100" severity="success"/>
-                       </div>
-                   </template>
+                    <template v-for="day in weekDays">
+                        <div size="small" class="col">
+                            <Button :variant="!selectedDays.includes(day.value) ? 'outlined' : ''"
+                                    @click="handleSelectDay(day.value)" :label="day.label" class="w-100"
+                                    severity="success"/>
+                        </div>
+                    </template>
                 </div>
                 <div class="row mb-3">
                     <div class="col">
@@ -367,7 +380,7 @@ onMounted(() => {
                 </div>
                 <div class="row">
                     <div class="col text-right">
-                        <Button :disabled="!isFormValid" @click="updateRoomDate" label="Bulk Update"/>
+                        <Button :disabled="!isFormValid" @click="updateRoomDate" :label="selectedRoomType.length > 1 ? 'Bulk Update' : 'Update'"/>
                     </div>
                 </div>
             </template>
@@ -380,50 +393,68 @@ onMounted(() => {
                 <small>
                     <ul>
                         <li>Selling Price should be greater than or equal to the minimum rate.</li>
-                        <li class="text-warning">Minimum Rate: ₱ {{ parseFloat(props.hotel?.minimumRate).toFixed(2) }}</li>
+                        <li>N/A - means price is not yet set.</li>
+                        <li class="text-warning">Minimum Rate: ₱ {{
+                                parseFloat(props.hotel?.minimumRate).toFixed(2)
+                            }}
+                        </li>
                     </ul>
                 </small>
             </template>
             <template #content>
-                <div style="overflow: auto">
-                    <div class="row mb-3 mt-3">
-                        <div class="col gap-3">
-                            <div class="d-flex">
-                                <DatePicker
-                                    v-model="selectedDate"
-                                    placeholder="Select Date"
-                                    class="w-100 mr-2"
-                                    :numberOfMonths="2"
-                                    selectionMode="range"
-                                    dateFormat="dd MM yy"
-                                    :manualInput="false"
-                                />
-                                <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
-                            </div>
-                        </div>
-                        <div class="col text-right">
-                            <Button v-if="editable" :label="cellUpdates.length > 0 ? 'Apply Changes' : 'Done Editing'"
-                                    :severity="cellUpdates.length > 0 ? 'success' : ''"
-                                    @click="saveUpdates"/>
-                            <Button v-else label="Edit" @click="editable =! editable"/>
+                <div class="row mb-3 mt-3">
+                    <div class="col gap-3">
+                        <div class="d-flex">
+                            <DatePicker
+                                v-model="selectedDate"
+                                placeholder="Select Date"
+                                class="w-100 mr-2"
+                                :numberOfMonths="2"
+                                selectionMode="range"
+                                dateFormat="dd MM yy"
+                                :manualInput="false"
+                            />
+                            <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
                         </div>
                     </div>
+                    <div class="col">
+                        <div class="d-flex">
+                            <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
+                                    placeholder="Select Rate Plan" option-label="planName" option-value="id"
+                                    class="w-100 mr-4"/>
+                            <div class="d-dlex" style="width: 15rem">
+                                <Button v-if="editable"
+                                        :label="cellUpdates.length > 0 ? 'Apply' : 'Done'"
+                                        :severity="cellUpdates.length > 0 ? 'success' : ''"
+                                        @click="saveUpdates"/>
+                                <Button    class="w-100" v-else label="Edit" @click="editable =! editable"/>
+                                <Button  v-if="editable"  class="ml-2"  severity="danger" label="Cancel" @click="cancelEdit"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="overflow: auto">
                     <table class="table table-striped table-bordered">
                         <thead>
                         <th style="width: 15%;min-width: 15rem" class="text-center">
-                          <button type="button" @click="updateCalendar('prev', $event)" class="btn btn-default" title="Previous">
+                            <button type="button" @click="updateCalendar('prev', $event)" class="btn btn-default"
+                                    title="Previous">
                                 <i class="fa fa-angle-left"></i>
                             </button>
-                            <button  type="button" @click="updateCalendar('reset', $event)" class="btn btn-default" title="Date">
+                            <button type="button" @click="updateCalendar('reset', $event)" class="btn btn-default"
+                                    title="Date">
                                 <i class="fa fa-calendar"></i>
                             </button>
-                              <button  type="button" @click="updateCalendar('next', $event)" class="btn btn-default" title="Next">
+                            <button type="button" @click="updateCalendar('next', $event)" class="btn btn-default"
+                                    title="Next">
                                 <i class="fa fa-angle-right"></i>
                             </button>
                         </th>
                         <template v-for="date in dates">
                             <th style="min-width: 5rem">
-                                <div style="cursor: pointer" @click="handleSelectDay(dayjs(date).format('dddd').toString())" class="text-center">
+                                <div style="cursor: pointer"
+                                     @click="handleSelectDay(dayjs(date).format('dddd').toString())"
+                                     class="text-center">
                                     <small
                                         :style="{fontWeight : selectedDays.includes(dayjs(date).format('dddd').toString()) ? 'bold' : ''}"
                                         class="tw-text-gray-400">{{ dayjs(date).format('ddd') }}</small>
@@ -446,9 +477,9 @@ onMounted(() => {
                                     <td class="text-center">
                                         <template v-if="rate.id">
                                             <p v-if="!editable">{{ rate.sellingPrice }}</p>
-                                            <input v-else type="text"
+                                            <input v-else type="number"
                                                    style="border: solid 1px grey;padding: 4px; border-radius: 4px"
-                                                   @blur="updateCellData(rate.sellingPrice,rate.id,room.id,room.date,hotel?.id)"
+                                                   @blur="updateCellData(rate.sellingPrice,rate.id,room.id,room.date,hotel?.id,'sellingPrice')"
                                                    class="w-100 bg-transparent" v-model="rate.sellingPrice">
                                         </template>
                                         <span v-else>N/A</span>

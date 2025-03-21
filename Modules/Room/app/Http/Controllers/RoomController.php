@@ -18,8 +18,8 @@ class RoomController extends Controller
     {
         $roomTypes = RoomType::where('hotelId', $hotel->id)->get();
 
-        $startDate = now();
-        $endDate = now()->addDays(13);
+        $startDate = now()->utc();
+        $endDate = now()->addDays(13)->utc();
 
         if ($request->has('startDate') && $request->has('endDate')) {
             $startDate = $request->startDate;
@@ -39,11 +39,13 @@ class RoomController extends Controller
                     })
                     ->whereDate('date', Carbon::parse($date))
                     ->orderBy('date', 'desc')
-                    ->select(['id', 'sellingPrice'])
+                    ->select(['id', 'sellingPrice','masayaPoints','availability','status','date'])
                     ->first();
 
-                $roomDates[] = $room ?? ['id' => null, 'sellingPrice' => 0, 'date' => $date];
+
+                $roomDates[] = $room ?? ['id' => null, 'sellingPrice' => 0, 'date' => $date,'masayaPoints' => 0,'availability' => 0,'status' => 0, 'date' => null];
             }
+
 
             $roomType['dates'] = $roomDates;
             return $roomType;
@@ -78,7 +80,7 @@ class RoomController extends Controller
         foreach ($request->data as $data) {
             $roomType = Room::find($data['id']);
             $roomType->update([
-                'sellingPrice' => (double)$data['data'] ?? 0,
+                $data['type'] => (double)$data['data'] ?? 0,
             ]);
 
         }
@@ -88,35 +90,62 @@ class RoomController extends Controller
     {
         abort_if(!$request->roomTypes, 405);
 
-        $startDate = Carbon::parse($request->startDate);
-        $endDate = Carbon::parse($request->endDate);
+        $startDate = Carbon::parse($request->startDate)->utc();
+        $endDate = Carbon::parse($request->endDate)->utc();
         $selectedDays = $request->selectedDay ?? [];
 
         foreach ($request->roomTypes as $data) {
             $currentDate = clone $startDate;
-            while ($currentDate->lte($endDate)) {
 
-                if (in_array($currentDate->format('l'), $selectedDays)) {
-                    Room::updateOrInsert(
-                        [
-                            'hotelId' => $data['hotelId'],
-                            'roomTypeId' => $data['id'],
-                            'date' => $currentDate->format('Y-m-d'),
-                        ],
-                        [
-                            'contractPrice' => (double)$data['contractPrice'],
-                            'markupPercentage' => (double)$data['markupPercentage'],
-                            'sellingPrice' => (double)$data['sellingPrice'],
-                            'masayaPoints' => (double)$data['masayaPoints'],
-                            'currency' => $data['currency'],
-                        ]
-                    );
+            while ($currentDate->lte($endDate)) {
+                $dayName = $currentDate->format('l'); // Get current day name
+
+                // Only update records if the current day is in the selected days array
+                if (in_array($dayName, $selectedDays, true)) {
+                    $updateData = [];
+
+                    if (isset($data['contractPrice'])) {
+                        $updateData['contractPrice'] = (double)$data['contractPrice'];
+                    }
+
+                    if (isset($data['markupPercentage'])) {
+                        $updateData['markupPercentage'] = (double)$data['markupPercentage'];
+                    }
+
+                    if (isset($data['sellingPrice'])) {
+                        $updateData['sellingPrice'] = (double)$data['sellingPrice'];
+                    }
+
+                    if (isset($data['masayaPoints'])) {
+                        $updateData['masayaPoints'] = (double)$data['masayaPoints'];
+                    }
+
+                    if (isset($data['currency'])) {
+                        $updateData['currency'] = $data['currency'];
+                    }
+                    if (isset($data['availability'])) {
+                        $updateData['availability'] = $data['availability'];
+                    }
+
+                    if (!empty($updateData)) {
+                        $room = Room::updateOrCreate(
+                            [
+                                'hotelId' => $data['hotelId'],
+                                'roomTypeId' => $data['id'],
+                                'date' => $currentDate->format('Y-m-d'),
+                            ],
+                            $updateData
+                        );
+                        info("Updated: " . json_encode($room));
+                    }
                 }
 
                 $currentDate->addDay(); // Move to the next date
             }
         }
 
+
         return response()->json(["success" => true]);
     }
+
 }

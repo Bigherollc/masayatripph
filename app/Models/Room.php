@@ -71,7 +71,7 @@ class Room extends Model
     public function getConvertedPriceAttribute()
     {
         $masayaService = new MasayaServices();
-        
+
         // Ensure price exists before conversion
         if (!isset($this->attributes['sellingPrice']) || $this->attributes['sellingPrice'] <= 0) {
             return '0.00'; // Default value if sellingPrice is missing or invalid
@@ -84,16 +84,16 @@ class Room extends Model
     {
         parent::boot();
 
-        // Automatically recalculate masayaPoints when retrieving from database
-        static::retrieved(function ($room) {
-            $calculatedPoints = $room->calculateMasayaPoints();
-
-            // Only update if the calculated value is different from the stored value
-            if ($room->masayaPoints != $calculatedPoints) {
-                $room->masayaPoints = $calculatedPoints;
-                $room->save(); // Persist the new value to the database
-            }
-        });
+//        // Automatically recalculate masayaPoints when retrieving from database
+//        static::retrieved(function ($room) {
+//            $calculatedPoints = $room->calculateMasayaPoints();
+//
+//            // Only update if the calculated value is different from the stored value
+//            if ($room->masayaPoints != $calculatedPoints) {
+//                $room->masayaPoints = $calculatedPoints;
+//                $room->save(); // Persist the new value to the database
+//            }
+//        });
     }
 
     /**
