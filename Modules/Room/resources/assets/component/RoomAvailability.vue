@@ -345,7 +345,7 @@ onMounted(() => {
         </Card>
         <Card>
             <template #title>
-                {{ props.hotel?.hotelName }} Room Rates
+                {{ props.hotel?.hotelName }} Room Availability
             </template>
             <template #subtitle>
                 <small>
