@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use Auth;
+use Str;
 use App\Models\ActionHistory;
 use App\Models\User;
-use Auth;
-use Illuminate\Http\Request;
 use Laravel\Socialite\Facades\Socialite;
-use Str;
+use App\Traits\Actions;
 
 class SocialLoginController extends Controller
 {
+
+    use Actions;
+
     /**
      * Redirect the user to the Social authentication page.
      * 
@@ -59,11 +62,7 @@ class SocialLoginController extends Controller
                 'google_id' => $google->id,
             ]);
 
-            ActionHistory::create([
-                'userId' => $user->id,
-                'action' => 'Register',
-                'description' => 'Registered using Google. ',
-            ]);
+            $this->saveAction($user->id, 'Register', "Registered using Google. Email: {$google->email}");
 
         } else {
             // Overwrite password and google_id if account is already existing
@@ -73,12 +72,7 @@ class SocialLoginController extends Controller
             ]);
             $user = $existingUser;
 
-            ActionHistory::create([
-                'userId' => $user->id,
-                'action' => 'Login',
-                'description' => 'Logged in using Google. ',
-            ]);
-            
+            $this->saveAction($user->id, 'Login', "Logged in using Google. Email: {$google->email}");
         }
 
         Auth::login($user);
