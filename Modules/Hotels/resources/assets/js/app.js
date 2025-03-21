@@ -9,7 +9,7 @@ import VueClickAway from "vue3-click-away";
 import Hotels from './components/Hotels';
 import Rooms from './components/Rooms';
 import Booking from './components/Booking';
-import Checkout from './components/Checkout';
+import Checkout from './components/Checkout.vue';
 
 // PrimeVue Components
 import Button from 'primevue/button';

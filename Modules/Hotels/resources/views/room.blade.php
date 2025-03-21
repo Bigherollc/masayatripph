@@ -792,7 +792,7 @@
 
 @section('customPageJS')
 
-    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
+   @vite('build-hotel', 'resources/assets/js/app.js')
 
 
     {{-- Review --}}
