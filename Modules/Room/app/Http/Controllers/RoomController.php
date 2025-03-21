@@ -39,11 +39,11 @@ class RoomController extends Controller
                     })
                     ->whereDate('date', Carbon::parse($date))
                     ->orderBy('date', 'desc')
-                    ->select(['id', 'sellingPrice','masayaPoints','availability','status'])
+                    ->select(['id', 'sellingPrice','masayaPoints','availability','status','date'])
                     ->first();
 
 
-                $roomDates[] = $room ?? ['id' => null, 'sellingPrice' => 0, 'date' => $date,'masayaPoints' => 0,'availability' => 0,'status' => 0];
+                $roomDates[] = $room ?? ['id' => null, 'sellingPrice' => 0, 'date' => $date,'masayaPoints' => 0,'availability' => 0,'status' => 0, 'date' => null];
             }
 
 
@@ -79,7 +79,6 @@ class RoomController extends Controller
     {
         foreach ($request->data as $data) {
             $roomType = Room::find($data['id']);
-            $updateData = [];
             $roomType->update([
                 $data['type'] => (double)$data['data'] ?? 0,
             ]);

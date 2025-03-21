@@ -341,7 +341,7 @@ onMounted(() => {
                                             type="checkbox"
                                             :checked="rate.status === 1"
                                             :value="rate.status"
-                                            @change="updateCellData(rate.status === 1, rate.id, room.id, room.date, hotel?.id, 'status')"
+                                            @change="updateCellData(rate.status = !rate.status, rate.id, room.id, rate.date, hotel?.id, 'status')"
                                         >
                                     </td>
 
