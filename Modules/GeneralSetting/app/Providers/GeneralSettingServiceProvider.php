@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Modules\GeneralSetting\Console\ResetEmailConfig;
 use Modules\GeneralSetting\Livewire\EmailSetting;
 use Modules\GeneralSetting\Livewire\MailChimpSetting;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -120,7 +121,9 @@ class GeneralSettingServiceProvider extends ServiceProvider
      */
     protected function registerCommands(): void
     {
-        // $this->commands([]);
+        $this->commands([
+            ResetEmailConfig::class,
+        ]);
     }
 
     /**
