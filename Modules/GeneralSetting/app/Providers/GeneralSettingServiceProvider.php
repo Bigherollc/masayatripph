@@ -9,7 +9,11 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+
+use Modules\GeneralSetting\Livewire\BrevoSetting;
+
 use Modules\GeneralSetting\Console\ResetEmailConfig;
+
 use Modules\GeneralSetting\Livewire\EmailSetting;
 use Modules\GeneralSetting\Livewire\FooterSetting;
 use Modules\GeneralSetting\Livewire\MailChimpSetting;
@@ -47,7 +51,7 @@ class GeneralSettingServiceProvider extends ServiceProvider
         Livewire::component('generalsetting::email-setting', EmailSetting::class);
         Livewire::component('generalsetting::footer-setting', FooterSetting::class);
         Livewire::component('generalsetting::mail-chimp-setting', MailChimpSetting::class);
-
+        Livewire::component('generalsetting::brevo-setting', BrevoSetting::class);
     }
 
     public function updateEmailSetting()

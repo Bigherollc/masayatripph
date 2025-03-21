@@ -12,6 +12,7 @@
         "aws/aws-sdk-php": "^3.336",
         "doctrine/dbal": "^4.2",
         "drewm/mailchimp-api": "^2.5",
+        "getbrevo/brevo-php": "^2.0",
         "guzzlehttp/guzzle": "^7.9",
         "laravel/framework": "^11.31",
         "laravel/sanctum": "^4.0",

@@ -4,9 +4,11 @@ namespace Modules\GeneralSetting\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\GeneralSetting;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Newsletter\Facades\Newsletter;
+use Throwable;
 
 class GeneralSettingController extends Controller
 {
@@ -90,6 +92,13 @@ class GeneralSettingController extends Controller
         ]);
     }
 
+    public function brevoSetting()
+    {
+        return view('generalsetting::brevo', [
+            'pageType' => 'withHeader',
+        ]);
+    }
+
     public function subscribeOrUpdateNewsletter(Request $request)
     {
         try {
@@ -133,6 +142,73 @@ class GeneralSettingController extends Controller
             ]);
         }
     }
+
+
+    public function addBrevoContact(Request $request)
+    {
+        $generalSetting = GeneralSetting::where('category', 'brevo_setting')->first();
+        if ($generalSetting && isset($generalSetting->payload['brevo_api_key'])) {
+            $api_key = Crypt::decryptString($generalSetting->payload['brevo_api_key']);
+            $config = \Brevo\Client\Configuration::getDefaultConfiguration()->setApiKey('api-key', $api_key);
+            // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+            // $config = Brevo\Client\Configuration::getDefaultConfiguration()->setApiKeyPrefix('api-key', 'Bearer');
+            // Configure API key authorization: partner-key
+            $config = \Brevo\Client\Configuration::getDefaultConfiguration()->setApiKey('partner-key', $api_key);
+            // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
+            // $config = Brevo\Client\Configuration::getDefaultConfiguration()->setApiKeyPrefix('partner-key', 'Bearer');
+
+            $apiInstance = new \Brevo\Client\Api\ContactsApi(
+                // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+                // This is optional, `GuzzleHttp\Client` will be used as default.
+                new \GuzzleHttp\Client(),
+                $config
+            );
+
+            try {
+                $request->validate([
+                    'fname' => 'required|string',
+                    'lname' => 'required|string',
+                    'address' => 'required|string',
+                    'email' => 'required|email',
+                    'country_code' => 'required',
+                    'phone' => 'required',
+                ]);
+
+                $phone = $request->get('country_code') . $request->get('phone');
+                $city = explode(',', $request->get('address'))[0];
+                $country = explode(',', $request->get('address'))[1];
+
+                $createContact = new \Brevo\Client\Model\CreateContact([
+                    'email' => $request->get('email'),
+                    'updateEnabled' => true,
+                    'attributes' => [
+                        'FIRSTNAME' => $request->get('fname'),
+                        'LASTNAME' => $request->get('lname'),
+                        'SMS' => $phone,
+                        'ADDRESS' => [
+                            'city' => $city,
+                            'country' => $country
+                        ],
+                    ],
+                    'listIds' => [1]
+                ]);
+
+                $result = $apiInstance->createContact($createContact);
+                return response()->json([
+                    'success' => true,
+                    'data' => $result,
+                    'message' => 'Your are now subscribe in our newsletter.'
+                ]);
+            } catch (Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Something went wrong.',
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+
 
     public function footerSetting()
     {
