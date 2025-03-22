@@ -3,6 +3,7 @@
 namespace Modules\EmailTemplates\Emails;
 
 use App\Models\EmailTemplate;
+use App\Models\EmailTemplateVariable;
 use App\Models\GeneralSetting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -27,46 +28,55 @@ class DynamicEmail extends Mailable
     public static function replaceTags($content, $data)
     {
         foreach ($data as $key => $value) {
-            $content = str_replace("[$key]", $value, $content);
+            $content = str_replace($key, $value, $content);
         }
+
         return $content;
     }
 
     /**
      * Build the message.
      */
-    public function build(): self
+    public function build(): ?self
     {
-        $template = EmailTemplate::where("template_key", $this->template_key)->where('status', true)->first();
-        $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
-        $siteSetting = GeneralSetting::where('category', 'site_settings')->first();
+        try {
+            $emailTemplatesTags = EmailTemplateVariable::where('global', true)
+                ->pluck('variable_value', 'variable_key')
+                ->toArray();
 
-        $fbLink = "https://www.facebook.com/";
-        $instagramLink = "https://www.instagram.com/";
-        $linkedinLink = "https://www.linkedin.com/";
-        $credits = "&copy; " . date('Y') . " Masaya Trip PH. All Rights Reserved.";
-        $companyLogo = "";
-        $companyName = "Masaya Trip PH";
+            $emailTemplatesTags['[Client Name]'] = $this->user->firstName;
 
-        if ($siteSetting) {
-           $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
-           $companyName = $siteSetting->payload['site_name'];
-        }
+            $template = EmailTemplate::where("template_key", $this->template_key)->where('status', true)->first();
+            $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
+            $siteSetting = GeneralSetting::where('category', 'site_settings')->first();
 
-        if ($footerSetting) {
-            $payload = $footerSetting->payload;
-            $fbLink = $payload['social_facebook'];
-            $instagramLink = $payload['social_instagram'];
-            $linkedinLink = $payload['social_linkedin'];
-            $credits = $payload['credits_webpage'];
-        }
+            $fbLink = "https://www.facebook.com/";
+            $instagramLink = "https://www.instagram.com/";
+            $linkedinLink = "https://www.linkedin.com/";
+            $credits = "&copy; " . date('Y') . " Masaya Trip PH. All Rights Reserved.";
+            $companyLogo = "";
+            $companyName = "Masaya Trip PH";
 
-        $subject = $this->replaceTags($template->subject, $this->data);
-        $body = $this->replaceTags($template->content, $this->data);
+            if ($siteSetting) {
+                //    $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
+                // $companyName = $siteSetting->payload['site_name'];
+            }
 
-        $htmlContent = "
+            if ($footerSetting) {
+                $payload = $footerSetting->payload;
+                $fbLink = $payload['social_facebook'];
+                $instagramLink = $payload['social_instagram'];
+                $linkedinLink = $payload['social_linkedin'];
+                $credits = $payload['credits_webpage'];
+            }
+
+            $subject = $this->replaceTags($template->subject, $emailTemplatesTags);
+            // $subject = "";
+            $body = $this->replaceTags($template->content, $emailTemplatesTags);
+
+            $htmlContent = "
         <div style='font-family: Arial, sans-serif; max-width: 800px; margin: auto;'>
-            <div style='background: #f1f1f1; color: white; padding: 15px; text-align: center;'>
+            <div style='background: #f1f1f1; padding: 15px; text-align: center;'>
                 <img src='" . $companyLogo . "' alt='Company Logo' style='max-width: 150px;'><br>
                 <h2>$companyName</h2>
             </div>
@@ -81,8 +91,13 @@ class DynamicEmail extends Mailable
                 <p>$credits</p>
             </div>
         </div>";
+            \Debugbar::addMessage($subject, $htmlContent);
+            return $this->subject($subject)
+                ->html($htmlContent);
+        } catch (\Throwable $th) {
+            \Debugbar::addMessage($th->getMessage());
+            return null;
+        }
 
-        return $this->subject($subject)
-            ->html($htmlContent);
     }
 }

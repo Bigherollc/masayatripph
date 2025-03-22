@@ -2,6 +2,7 @@
 
 namespace Modules\EmailTemplates\Livewire;
 
+use App\Models\EmailTemplateVariable;
 use Auth;
 use Livewire\Component;
 use App\Models\EmailTemplate;
@@ -17,6 +18,9 @@ class ShowEmailTemplate extends Component
     public function mount()
     {
         $templateId = request()->query("id");
+        $this->template_tags = EmailTemplateVariable::where("global", true)
+            ->pluck('variable_key')
+            ->toArray();
 
         $this->templateKeys = [
             [
@@ -55,8 +59,8 @@ class ShowEmailTemplate extends Component
             $this->template = EmailTemplate::find($templateId);
 
             $this->template_key = $this->template->template_key;
-            $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $this->template->template_key);
-            $this->template_tags = $selectedTemplate['tags'];
+            // $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $this->template->template_key);
+            // $this->template_tags = $selectedTemplate['tags'];
             // dd($this->template_tags);
             $this->templateId = $this->template->id;
             $this->template_name = $this->template->name;
@@ -99,8 +103,8 @@ class ShowEmailTemplate extends Component
 
     public function onTemplateKeyChange($templateKey)
     {
-        $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $templateKey);
-        $this->template_tags = $selectedTemplate['tags'];
+        // $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $templateKey);
+        // $this->template_tags = $selectedTemplate['tags'];
     }
 
     public function sendTestEmail()

@@ -9,16 +9,17 @@
                     </div>
                 </div>
             </div>
+            @if (session()->has('email-send'))
+                <div class="alert alert-success">{{ session('email-send') }}</div>
+            @endif
             <a href="/show-email-templates?id=0">
                 <button class="btn btn-primary btn-sm ml-2 mb-3">
                     Create Template
                 </button>
             </a>
-            <a href="/show-email-templates?id=0">
-                <button class="btn btn- btn-sm ml-2 mb-3">
-                    Create/Edit Tags
-                </button>
-            </a>
+            <button wire:click="showTagForm" class="btn btn-primary btn-sm ml-2 mb-3">
+                Create/Edit Tags
+            </button>
             <div class="row">
                 <div class="container">
                     @if (session('success-saved'))
@@ -26,13 +27,13 @@
                             {{ session('success-saved') }}
                         </div>
                     @endif
-                    <table id="hotelTable" class="table tw-bg-white table-striped">
+                    <table id="emailTemplates" class="table tw-bg-white table-striped">
                         <thead class="thead-light">
                             <tr>
                                 @foreach ($columns as $column)
                                     <th style="width: {{ optional($column)['width'] }}">{{ $column['title'] }}</th>
                                 @endforeach
-                                <th style="width: 10%">Actions</th>
+                                <th style="width: 20%">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -62,6 +63,12 @@
                                                     Edit
                                                 </button>
                                             </a>
+
+                                            <button wire:click="showEmailModal({{ $template->id }})"
+                                                class="btn btn-primary btn-sm">
+                                                Send Test
+                                            </button>
+
                                         </td>
                                     </tr>
                                 @endforeach
@@ -71,6 +78,78 @@
 
                 </div>
             </div>
+            <!-- Modal -->
+            @if ($showCreateTag)
+                <div class="modal fade show d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.5);">
+                    <div class="modal-dialog modal-dialog-scrollable" role="document" style="max-height: 75vh; width: 75%;">
+                        <div class="modal-content" style="max-height: 75vh; overflow-y: auto;">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Email Tags/Variables</h5>
+                                <button type="button" class="close" wire:click="showTagForm">
+                                    &times;
+                                </button>
+                            </div>
+                            <table id="emailTags" class="table tw-bg-white table-striped">
+                                <thead class="thead-light">
+                                    <tr>
+                                        @foreach ($tagsColumns as $column)
+                                            <th style="width: {{ optional($column)['width'] }}">{{ $column['title'] }}
+                                            </th>
+                                        @endforeach
+                                        <th style="width: 20%">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (empty($emailTemplates))
+                                        <p>No Records Found!</p>
+                                    @else
+                                        @foreach ($emailTags as $template)
+                                            <tr>
+                                                @foreach ($tagsColumns as $column)
+                                                    <td>
+                                                        {{ $template[$column['key']] }}
+                                                    </td>
+                                                @endforeach
+                                                <td>
+                                                    <button class="btn btn-primary btn-sm">
+                                                        Edit
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    @endif
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            @if ($showEmailForm)
+                <div class="modal fade show d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.5);">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Send Test Email: {{ $selectedTemplate->name ?? '' }}</h5>
+                                <button type="button" class="close" wire:click="showEmailModal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="text" wire:model="test_email" class="form-control"
+                                    placeholder="Enter your name">
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" wire:loading.remove
+                                    wire:click="sendTestEmail">
+                                    Send
+                                </button>
+                                <button type="button" class="btn btn-primary" wire:loading>
+                                    Sending...
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 </div>

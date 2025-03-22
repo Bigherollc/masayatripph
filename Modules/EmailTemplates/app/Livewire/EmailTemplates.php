@@ -4,77 +4,85 @@ namespace Modules\EmailTemplates\Livewire;
 
 use App\Mail\TestMail;
 use App\Models\EmailTemplate;
+use App\Models\EmailTemplateVariable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Component;
+use Modules\EmailTemplates\Events\RequestResetPassword;
+use Modules\EmailTemplates\Events\UserRegistered;
 
 class EmailTemplates extends Component
 {
-    public $columns, $emailTemplates, $selectedTemplateId, $templateKeys;
-    public $template_key, $template_name, $template_subject, $template_id, $template_tags, $template_content;
-    public $selectedTemplate, $value;
+    public $columns, $tagsColumns, $emailTemplates, $emailTags, $test_email;
+    public $showCreateTag, $showEmailForm, $selectedTemplate;
     public function mount()
     {
         $this->emailTemplates = EmailTemplate::orderBy("id", "asc")->get();
+        $this->emailTags = EmailTemplateVariable::orderBy("id","asc")->get();
         $this->columns = [
             ["title" => "ID", "key" => "id"],
             ["title" => "Name", "key" => "name"],
             ["title" => "Template Key", "key" => "template_key"],
-            ["title" => "Tags", "key" => "tags"],
             ["title" => "Status", "key" => "status"]
         ];
-        $this->selectedTemplateId = null;
-        $this->templateKeys = [
-            "welcome-email",
-            "password-reset-email",
-            "forgot-password-email",
-            "hotel-booking-confirmation-email",
-            "tour-receipt-email",
-            "masaya-points-receipt-email",
-            "voucher-receipt-email",
+
+        $this->tagsColumns = [
+            ["title" => "ID", "key" => "id"],
+            ["title" => "Variable/Tag Key", "key" => "variable_key"],
+            ["title" => "Variable/Tag Value", "key" => "variable_value"],
         ];
 
-        $this->template_id = null;
-        $this->template_name = null;
-        $this->template_subject = null;
-        $this->template_tags = null;
-        $this->template_content = null;
+        $this->showCreateTag = false;
+        $this->showEmailForm = false;
     }
 
-    public function showTemplate($id)
+    public function showTagForm()
     {
-        if ($id == 0) {
-            $this->selectedTemplate = null;
+        $this->showCreateTag = !$this->showCreateTag;
+    }
+
+    public function showEmailModal($id = null)
+    {
+        if ($id) {
+            $this->selectedTemplate = EmailTemplate::find($id);
         }
-        $this->selectedTemplateId = $id;
-        $this->selectedTemplate = EmailTemplate::find($id);
+        $this->showEmailForm = !$this->showEmailForm;
     }
 
-    public function backToList()
+    public function sendTestEmail()
     {
-        $this->selectedTemplateId = null;
-    }
+        try {
+            $this->validate([
+                "test_email" => "required",
+            ]);
 
-    public function onTemplateKeyChange($templateKey)
-    {
-        $selectedTemplate = EmailTemplate::where("template_key", $templateKey)->first();
+            $user = \Auth::user();
+            switch ($this->selectedTemplate->template_key) {
+                case 'welcome-email':
+                    event(new UserRegistered(
+                        $user,
+                        $this->test_email
+                    ));
+                    break;
+                case 'password-reset-email':
+                    event(new RequestResetPassword($this->test_email));
+                    break;
+                case 'hotel-booking-confirmation-email':
+                    event(new RequestResetPassword($user));
+            }
 
-        if ($selectedTemplate) {
-            $this->template_id = $selectedTemplate->id;
-            $this->template_name = $selectedTemplate->name;
-            $this->template_subject = $selectedTemplate->subject;
-            $this->template_tags = $selectedTemplate->tags;
-            // $this->template_content = $selectedTemplate->content;
-
-            // $this->dispatch("templateContentUpdated", ["content" => $this->template_content]);
+            session()->flash('email-send', "Please check your test email.");
+            $this->showEmailModal();
+        } catch (\Throwable $th) {
+            \Debugbar::addMessage("Error:". $th->getMessage());
         }
-        session()->flash('update-setting', "Setting updated successfully.");
     }
 
+    public function storeVariable(){
 
+    }
 
-    public function updatedValue($value)
-    {
+    public function updateVariable($id){
 
     }
 
