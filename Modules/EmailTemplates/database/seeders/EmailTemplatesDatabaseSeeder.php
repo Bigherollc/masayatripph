@@ -11,32 +11,26 @@ class EmailTemplatesDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (\DB::table('email_templates')->count() > 0) {
+            \DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            \DB::table('email_templates')->truncate();
+            \DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        }
+
         \DB::table('email_templates')->insert([
             [
                 'name' => 'Welcome Email!',
                 'template_key' => 'welcome-email',
                 'subject' => 'Welcome to Masaya PH',
-                'tags' => '["[user_name]", "[date]", "[destination]"]',
                 'content' => 'Email Content!',
                 'status' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'name' => 'Password Reset',
+                'name' => 'Password Reset/Forgot Password',
                 'template_key' => 'password-reset-email',
                 'subject' => 'You\'ve requested a Password Reset!',
-                'tags' => '["[user_name]", "[date]", "[password_reset_link]"]',
-                'content' => 'Email Content!',
-                'status' => 0,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Forgot Password',
-                'template_key' => 'forgot-password-email',
-                'subject' => 'You\'ve requested a Password Reset via Forgot Password!',
-                'tags' => '["[user_name]", "[date]", "[password_reset_link]"]',
                 'content' => 'Email Content!',
                 'status' => 0,
                 'created_at' => now(),
@@ -46,7 +40,6 @@ class EmailTemplatesDatabaseSeeder extends Seeder
                 'name' => 'Hotel Booking Confirmation',
                 'template_key' => 'hotel-booking-confirmation-email',
                 'subject' => 'Thank you for booking in out Hotel!',
-                'tags' => '["[user_name]", "[hotel_name]", "[date]", "[hotel_location]"]',
                 'content' => 'Email Content!',
                 'status' => 0,
                 'created_at' => now(),
@@ -56,7 +49,6 @@ class EmailTemplatesDatabaseSeeder extends Seeder
                 'name' => 'Receipt for Booking a Tour',
                 'template_key' => 'tour-receipt-email',
                 'subject' => 'Thank you for Booking a Tour!',
-                'tags' => '["[user_name]", "[date]", "[tour_name]", "[price]"]',
                 'content' => 'Email Content!',
                 'status' => 0,
                 'created_at' => now(),
@@ -66,7 +58,6 @@ class EmailTemplatesDatabaseSeeder extends Seeder
                 'name' => 'Receipt for Buying Masaya Points',
                 'template_key' => 'masaya-points-receipt-email',
                 'subject' => 'Thank you for buying Masaya Points!',
-                'tags' => '["[user_name]", "[date]", "[masaya_points]", "[price]"]',
                 'content' => 'Email Content!',
                 'status' => 0,
                 'created_at' => now(),
@@ -76,7 +67,6 @@ class EmailTemplatesDatabaseSeeder extends Seeder
                 'name' => 'Receipt for Buying Voucher',
                 'template_key' => 'voucher-receipt-email',
                 'subject' => 'Thank you for buying Voucher!',
-                'tags' => '["[user_name]", "[date]", "[voucher]", "[price]"]',
                 'content' => 'Email Content!',
                 'status' => 0,
                 'created_at' => now(),

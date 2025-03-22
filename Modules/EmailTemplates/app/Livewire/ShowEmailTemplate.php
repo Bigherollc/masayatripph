@@ -83,7 +83,7 @@ class ShowEmailTemplate extends Component
                     "name" => $this->template_name,
                     "subject" => $this->template_subject,
                     "status" => $this->template_status,
-                    "tags" => $this->template_tags,
+                    // "tags" => $this->template_tags,
                     "content" => $this->template_content,
                 ]
             );
