@@ -38,25 +38,47 @@ class DynamicEmail extends Mailable
     public function build(): self
     {
         $template = EmailTemplate::where("template_key", $this->template_key)->where('status', true)->first();
+        $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
         $siteSetting = GeneralSetting::where('category', 'site_settings')->first();
+
+        $fbLink = "https://www.facebook.com/";
+        $instagramLink = "https://www.instagram.com/";
+        $linkedinLink = "https://www.linkedin.com/";
+        $credits = "&copy; " . date('Y') . " Masaya Trip PH. All Rights Reserved.";
+        $companyLogo = "";
+        $companyName = "Masaya Trip PH";
+
+        if ($siteSetting) {
+           $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
+           $companyName = $siteSetting->payload['site_name'];
+        }
+
+        if ($footerSetting) {
+            $payload = $footerSetting->payload;
+            $fbLink = $payload['social_facebook'];
+            $instagramLink = $payload['social_instagram'];
+            $linkedinLink = $payload['social_linkedin'];
+            $credits = $payload['credits_webpage'];
+        }
+
         $subject = $this->replaceTags($template->subject, $this->data);
         $body = $this->replaceTags($template->content, $this->data);
 
         $htmlContent = "
         <div style='font-family: Arial, sans-serif; max-width: 800px; margin: auto;'>
-            <div style='background: #F614CD; color: white; padding: 15px; text-align: center;'>
-                <img src='" . Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30)) . "' alt='Company Logo' style='max-width: 150px;'><br>
-                <h2>Masaya Trip PH</h2>
+            <div style='background: #f1f1f1; color: white; padding: 15px; text-align: center;'>
+                <img src='" . $companyLogo . "' alt='Company Logo' style='max-width: 150px;'><br>
+                <h2>$companyName</h2>
             </div>
             <div style='padding: 20px;'>
                 $body
             </div>
             <div style='background: #f1f1f1; padding: 15px; text-align: center; font-size: 12px; color: #666;'>
                 <p>Follow us:</p>
-                <a href='https://facebook.com/company' style='margin: 0 10px;'>Facebook</a>
-                <a href='https://twitter.com/company' style='margin: 0 10px;'>Twitter</a>
-                <a href='https://linkedin.com/company' style='margin: 0 10px;'>LinkedIn</a>
-                <p>&copy; " . date('Y') . " Masaya Trip PH. All Rights Reserved.</p>
+                <a href=$fbLink style='margin: 0 10px;'>Facebook</a>
+                <a href=$instagramLink style='margin: 0 10px;'>Twitter</a>
+                <a href=$linkedinLink style='margin: 0 10px;'>LinkedIn</a>
+                <p>$credits</p>
             </div>
         </div>";
 

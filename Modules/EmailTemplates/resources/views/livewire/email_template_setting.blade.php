@@ -14,6 +14,11 @@
                     Create Template
                 </button>
             </a>
+            <a href="/show-email-templates?id=0">
+                <button class="btn btn- btn-sm ml-2 mb-3">
+                    Create/Edit Tags
+                </button>
+            </a>
             <div class="row">
                 <div class="container">
                     @if (session('success-saved'))
