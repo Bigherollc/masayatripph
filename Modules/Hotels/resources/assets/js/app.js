@@ -1,4 +1,5 @@
 import { createApp } from 'vue';
+import store from './store';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
@@ -8,7 +9,7 @@ import VueClickAway from "vue3-click-away";
 import Hotels from './components/Hotels';
 import Rooms from './components/Rooms';
 import Booking from './components/Booking';
-import Checkout from './components/Checkout';
+import Checkout from './components/Checkout.vue';
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -42,7 +43,7 @@ import Card from 'primevue/card';
 
 const app = createApp({});
 
-
+app.use(store);
 app.use(PrimeVue, {
     ripple: true,
     theme: {

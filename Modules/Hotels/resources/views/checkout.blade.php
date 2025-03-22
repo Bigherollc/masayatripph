@@ -68,7 +68,7 @@
                                   <div class="carousel-inner">
                                       @for ($x = 0; $x < count($room['room_type']['room_image']); $x++)
                                           <div class="carousel-item @if ($x == 0) {{ 'active' }} @endif">
-                                              <div class="cover-image-main" style="background-image: url('{{ Storage::url($room['room_type']['room_image'][$x]['imagePath']) }}');"></div>
+                                              <div class="cover-image-main" style="background-image: url('{{ getImageResource($room['room_type']['room_image'][$x]['imagePath']) }}');"></div>
                                           </div>
                                       @endfor
                                   </div>
@@ -188,6 +188,7 @@
 @section('customPageJS')
 {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 @vite(['resources/assets/js/app.js'], 'build-checkout')
+
 
 @endsection
 

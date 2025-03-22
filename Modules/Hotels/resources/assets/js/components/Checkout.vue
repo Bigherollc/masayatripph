@@ -293,11 +293,10 @@ const nextStep = (step) => {
         let isValid = true;
         guestRooms.value.forEach((room, roomIndex) => {
             room.forEach((guest, guestIndex) => {
-                validateField(roomIndex, guestIndex, "full_name");
-                validateField(roomIndex, guestIndex, "email");
-                if (isObject(validationErrors[roomIndex]?.[guestIndex]) && Object.keys(validationErrors[roomIndex]?.[guestIndex]).length !== 0) {
-                    isValid = false;
+                if(guestIndex < 1){
+
                 }
+
             });
         });
 
@@ -321,8 +320,11 @@ const saveCustomerInformation = async () => {
         room_guests: guestRooms.value,
         special_request: special_request.value,
         special_request_option: special_request_option.value,
-    });
-     nextStep(2)
+    }).then(res => {
+         nextStep(2)
+         console.log()
+     });
+
 }
 const processBooking = async () => {
 

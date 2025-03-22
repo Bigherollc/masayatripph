@@ -1,0 +1,146 @@
+<?php
+
+namespace Modules\Checkout\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\Transaction;
+use App\Models\TransactionStatus;
+use App\Models\TransactionType;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Modules\Checkout\Models\PaymentIntent;
+use Modules\Checkout\Services\AirwallexService;
+use Modules\Coupon\Models\UserCoupon;
+use Modules\Dining\Emails\VoucherMail;
+use Stripe\Stripe as StripeGateway;
+use Stripe\StripeClient;
+
+class StripeController extends Controller
+{
+    public function initiatePayment(Request $request)
+    {
+        StripeGateway::setApiKey('pk_test_518MxceHsh9y4DIA4WQdBDPwqdaQgW3cryuXBmICVEtbCFVzw4YL2BGPFmZyymeUnLWXk491lQAAZaNukqQKFqFih00R3Bu0anh');
+
+        try {
+            $paymentIntent = PaymentIntent::create([
+                'amount' => $request->amount * 100,
+                'currency' => $request->currency,
+                'automatic_payment_methods' => [
+                    'enabled' => true,
+                ],
+            ]);
+
+        } catch (Exception $e) {
+            dd($e->getMessage());
+        }
+
+        return [
+            'token' => (string)Str::uuid(),
+            'client_secret' => $paymentIntent->client_secret
+        ];
+    }
+
+    public function paymentSuccess($intentID,$transactionId)
+    {
+        try {
+            $transaction = Transaction::with('transactionDeal.transactionType')->find($transactionId);
+
+            $intent = PaymentIntent::find($intentID);
+
+            $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+            $transaction->transactionStatusId = $status->id;
+            $transaction->transactionNumber = $this->generateTransactionNo();
+            $transaction->paymentMethod = 'stripe';
+            $transaction->currency = $intent->currency;
+            $transaction->amountPaid = $intent->amount;
+            $transaction->totalPrice = $intent->amount;
+            $transaction->unitPrice = $intent->amount;
+            $transaction->save();
+
+            $intent->update(['status' => \App\Enums\TransactionStatus::PAID]);
+
+
+            if(isset($intent->metadata)) {
+                $coupon = UserCoupon::where('coupon_id', optional($intent->metadata)->coupon_id)
+                    ->where('user_id', Auth::id())
+                    ->first();
+
+                if($coupon){
+                    $coupon->update([
+                        'isRedeemed' => true
+                    ]);
+                }
+            }
+
+            if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+            }
+
+            return $this->success();
+        }catch (\Exception $exception){
+            throw $exception;
+        }
+
+
+    }
+    public function generateTransactionNo()
+    {
+        try {
+            $paid = TransactionStatus::paid();
+            $currentYear = date('Y');
+            $count = Transaction::where('transactionNumber', '!=', null)->count();
+            $transactionNo = 'MASAYA-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+
+            // return $transactionNo;
+            return $transactionNo;
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+    public function success(){
+        return view('checkout::payment-success');
+    }
+
+    public function getSession(Request $request)
+    {
+
+        $stripe = new StripeClient('sk_test_518MxceHsh9y4DIA4qE9dyf2jffBsFdOVqElsO0Bo5sIx95gVfeThlxfh517BVPnc3mtKJuqAaUygy0xi3zRiScwP00qjYHMPvE');
+
+         $intent = PaymentIntent::create([
+            'amount' => $request->amount * 100,
+            'currency' => $request->currency,
+            'automatic_payment_methods' => [
+                'enabled' => true,
+            ],
+             'stripe_payment_intent_id' => Str::uuid(),
+             'metadata' => [
+                 'coupon' => $request->userCoupons,
+             ],
+        ]);
+
+        $checkout = $stripe->checkout->sessions->create([
+            'success_url' => url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success"),
+            'cancel_url' => 'http://masayatripph.test/',
+            'mode' => 'payment',
+            'line_items' => [
+                [
+                    'price_data' => [
+                        'currency' => strtolower($request->currency),
+                        'unit_amount' => $request->amount * 100,
+                        'product_data' => [
+                            'name' => 'Book',
+                        ]
+                    ],
+                    'quantity' => 1,
+                ]
+            ]
+        ]);
+
+        return response()->json($checkout);
+    }
+
+
+}

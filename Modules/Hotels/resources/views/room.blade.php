@@ -274,12 +274,12 @@
                         <div class="mt-4 d-flex  justify-content-between ">
                             <div class="d-flex flex-column align-items-start">
                                 <small>{{ $masaya->translate('For as low as') }}</small>
-                                <div class="fs-4 lh-1 fw-bold theme"> {{ $masaya->convert($minPrice) }}</div>
+                                <div class="fs-4 lh-1 fw-bold theme">{{ $masaya->convert($minPrice) }}</div>
                             </div>
                             <div class="d-flex flex-column align-items-end">
                                 <small>{{ $masaya->translate('For as low as') }}</small>
                                 <div class="d-block tooltip-main">
-                                    <div class="fs-4 lh-1 fw-bold theme"> {{ number_format($minMasayaPoints) }}pts</div>
+                                    <div class="fs-4 lh-1 fw-bold theme">{{ number_format($minMasayaPoints) }}pts</div>
                                     <div class="custom-tooltip-content right">
                                         @if (Auth::user())
                                             <p>
@@ -301,13 +301,11 @@
                                                 </a>
                                             </p>
                                         @endif
-
                                     </div>
                                 </div>
                             </div>
-
-
                         </div>
+
                         <div class="fs-4 lh-1 fw-bold mt-2 text-dark">{{ $room[0]['room_type']['type'] }}</div>
                         <div class="mt-1 d-flex align-items-center gap-3">
                             <div class="custom-font-h6">{{ $room[0]['room_type']['type'] }} | {{ $room[0]['room_type']['bedConfiguration'] }}</div>
@@ -794,7 +792,7 @@
 
 @section('customPageJS')
 
-    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
+   {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 
 
     {{-- Review --}}

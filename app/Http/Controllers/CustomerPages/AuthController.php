@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use Modules\EmailTemplates\Events\UserRegistered;
 use Modules\Membership\Models\MembershipUser;
 
 class AuthController extends Controller
@@ -62,7 +63,7 @@ class AuthController extends Controller
             'user_id' => $user->id,
             'plan_id' => 1
         ]);
-
+        event(new UserRegistered($user));
         Auth::login($user);
 
         return redirect('/');

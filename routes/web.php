@@ -646,11 +646,11 @@ Route::group(['middleware' => 'auth'], function () {
     // });
 
     Route::prefix('diningAdmin')->group(function () {
-        Route::get('/list/{userTypeId}', [UserController::class, 'index']);
-        Route::get('/view/{userTypeId}/{id}', [UserController::class, 'show']);
-        Route::post('/update/{userTypeId}/{id}', [UserController::class, 'update']);
-        Route::get('/create/{userTypeId}', [UserController::class, 'create']);
-        Route::post('/store/{userTypeId}', [UserController::class, 'store']);
+        Route::get('/list/{userTypeId}', [UserController::class, 'index'])->name('web.diningAdmin.index');
+        Route::get('/view/{userTypeId}/{id}', [UserController::class, 'show'])->name('web.diningAdmin.view');
+        Route::post('/update/{userTypeId}/{id}', [UserController::class, 'update'])->name('web.diningAdmin.update');
+        Route::get('/create/{userTypeId}', [UserController::class, 'create'])->name('web.diningAdmin.create');
+        Route::post('/store/{userTypeId}', [UserController::class, 'store'])->name('web.diningAdmin.store');
     });
 
     /*

@@ -25,3 +25,12 @@ masaya_db_dump.sql
 docker-compose.yml
 Dockerfile
 
+/public/hot
+
+
+
+
+/Modules/*/vendor
+
+
+
