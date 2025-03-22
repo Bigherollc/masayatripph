@@ -35,9 +35,9 @@ class AuthController extends Controller
         $user = new User([
             'firstName' => $request->input('firstName'),
             'lastName' => $request->input('lastName'),
-            'mobileNumber' => $request->input('mobileNumber'),
+            'mobileNumber' => $request->input('SMS'),
             'email' => $request->input('email'),
-            'countryCode' => $request->input('countryCode'),
+            'countryCode' => $request->input('SMS__COUNTRY_CODE'),
             'password' => bcrypt($request->input('password')),
             'userTypeId' => $customerId,
             'status' => 1,
@@ -67,43 +67,6 @@ class AuthController extends Controller
         Auth::login($user);
 
         return redirect('/');
-
-
-//        try {
-//            $client = new \GuzzleHttp\Client;
-//            $mobileNo = $request->input('countryCode').$request->input('mobileNumber');
-//            $response = $client->request('POST', config('app.url').'/api/public/register', [
-//                'headers' => [
-//                    'Accept' => 'application/json',
-//                    'Authorization' => 'No Auth',
-//                ],
-//                'json' => [
-//                    'firstName' => $request->input('firstName'),
-//                    'lastName' => $request->input('lastName'),
-//                    'city' => $request->input('city'),
-//                    'country' => $request->input('country'),
-//                    'mobileNumber' => $mobileNo,
-//                    'birthday' => $request->input('birthday'),
-//                    'email' => $request->input('email'),
-//                    'password' => $request->input('password'),
-//                    'countryCode' => $request->input('code'),
-//                    'password_confirmation' => $request->input('password_confirmation'),
-//                ],
-//            ]);
-//
-//            $response = json_decode($response->getBody()->getContents(), true);
-//            if ($response['message'] == 'User Registered!') {
-//                return $this->login($request);
-//            } else {
-//                return redirect()->back()->withInput()->with([
-//                    'response' => $response,
-//                    'pageType' => 'withHeader',
-//                ]);
-//            }
-//
-//        } catch (ClientException $e) {
-//            throw new \Exception($e->getMessage());
-//        }
     }
 
     public function login(Request $request)
