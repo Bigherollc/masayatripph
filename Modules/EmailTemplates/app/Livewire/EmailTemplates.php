@@ -8,6 +8,7 @@ use App\Models\EmailTemplateVariable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Component;
+use Modules\EmailTemplates\Emails\DynamicEmail;
 use Modules\EmailTemplates\Events\RequestResetPassword;
 use Modules\EmailTemplates\Events\UserRegistered;
 
@@ -15,10 +16,12 @@ class EmailTemplates extends Component
 {
     public $columns, $tagsColumns, $emailTemplates, $emailTags, $test_email;
     public $showCreateTag, $showEmailForm, $selectedTemplate;
+    public $variable_id, $variable_key, $variable_value;
     public function mount()
     {
+
         $this->emailTemplates = EmailTemplate::orderBy("id", "asc")->get();
-        $this->emailTags = EmailTemplateVariable::orderBy("id","asc")->get();
+        $this->emailTags = EmailTemplateVariable::orderBy("id", "asc")->get();
         $this->columns = [
             ["title" => "ID", "key" => "id"],
             ["title" => "Name", "key" => "name"],
@@ -38,6 +41,9 @@ class EmailTemplates extends Component
 
     public function showTagForm()
     {
+        $this->variable_id = null;
+        $this->variable_key = "";
+        $this->variable_value = "";
         $this->showCreateTag = !$this->showCreateTag;
     }
 
@@ -67,23 +73,54 @@ class EmailTemplates extends Component
                 case 'password-reset-email':
                     event(new RequestResetPassword($this->test_email));
                     break;
-                case 'hotel-booking-confirmation-email':
-                    event(new RequestResetPassword($user));
+                default:
+                    Mail::to($this->test_email)->send(new DynamicEmail(
+                        $this->selectedTemplate->template_key,
+                        [],
+                        $user,
+                    ));
             }
 
             session()->flash('email-send', "Please check your test email.");
             $this->showEmailModal();
         } catch (\Throwable $th) {
-            \Debugbar::addMessage("Error:". $th->getMessage());
+            \Debugbar::addMessage("Error:" . $th->getMessage());
         }
     }
 
-    public function storeVariable(){
+    public function saveVariable()
+    {
+        $this->validate([
+            "variable_id" => "nullable",
+            "variable_key" => "required|string|max:255",
+            "variable_value" => "required",
+        ]);
 
+
+        $result = EmailTemplateVariable::updateOrCreate(
+            ["id" => $this->variable_id],
+            [
+                "variable_key" => $this->variable_key,
+                "variable_value" => $this->variable_value,
+                "global" => true,
+            ]
+        );
+        $this->showTagForm();
+        $this->emailTags = EmailTemplateVariable::orderBy("id", "asc")->get();
+        session()->flash('variable-saved', "Variable Successfully Saved.");
     }
 
-    public function updateVariable($id){
+    public function selectVariable($id)
+    {
+        $this->reset(['variable_id', 'variable_key', 'variable_value']);
+        $variable = EmailTemplateVariable::find($id); // Fetch the record from the database
 
+        if ($variable) {
+            $this->variable_id = $variable->id;
+            $this->variable_key = $variable->variable_key;
+            $this->variable_value = $variable->variable_value;
+
+        }
     }
 
     public function render()

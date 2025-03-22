@@ -12,6 +12,10 @@
             @if (session()->has('email-send'))
                 <div class="alert alert-success">{{ session('email-send') }}</div>
             @endif
+
+            @if (session()->has('variable-saved'))
+                <div class="alert alert-success">{{ session('variable-saved') }}</div>
+            @endif
             <a href="/show-email-templates?id=0">
                 <button class="btn btn-primary btn-sm ml-2 mb-3">
                     Create Template
@@ -81,7 +85,8 @@
             <!-- Modal -->
             @if ($showCreateTag)
                 <div class="modal fade show d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.5);">
-                    <div class="modal-dialog modal-dialog-scrollable" role="document" style="max-height: 75vh; width: 75%;">
+                    <div class="modal-dialog modal-dialog-scrollable" role="document"
+                        style="max-height: 75vh; width: 75%;">
                         <div class="modal-content" style="max-height: 75vh; overflow-y: auto;">
                             <div class="modal-header">
                                 <h5 class="modal-title">Email Tags/Variables</h5>
@@ -89,6 +94,29 @@
                                     &times;
                                 </button>
                             </div>
+                            <form wire:submit.prevent="saveVariable" wire:key="{{ time() }}">
+                                @csrf
+                                <div class="p-3">
+                                    <div class="form-group">
+                                        <label for="variable_key">Variable Key</label>
+                                        <input wire:model.defer="variable_key" type="text" class="form-control" placeholder="[Variable Key]">
+                                        @error('variable_key')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="variable_value">Variable Value</label>
+                                        <input wire:model.defer="variable_value" type="text" class="form-control" placeholder="Enter value">
+                                        @error('variable_value')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                    <button class="btn btn-primary btn-sm">
+                                        Save
+                                    </button>
+                                </div>
+                            </form>
+
                             <table id="emailTags" class="table tw-bg-white table-striped">
                                 <thead class="thead-light">
                                     <tr>
@@ -111,7 +139,8 @@
                                                     </td>
                                                 @endforeach
                                                 <td>
-                                                    <button class="btn btn-primary btn-sm">
+                                                    <button wire:click="selectVariable({{ $template['id'] }})"
+                                                        class="btn btn-primary btn-sm">
                                                         Edit
                                                     </button>
                                                 </td>

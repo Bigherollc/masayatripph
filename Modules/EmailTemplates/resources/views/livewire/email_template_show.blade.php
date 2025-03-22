@@ -53,14 +53,16 @@
                         @csrf
                         <div class="form-group">
                             <label for="template_key">Template Key</label>
-                            <select wire:model.change="template_key" @if ($template) disabled @endif
+                            <input type="text" wire:model.live="template_key"
+                                @if ($template) disabled @endif class="form-control">
+                            {{-- <select wire:model.change="template_key" @if ($template) disabled @endif
                                 wire:change="onTemplateKeyChange($event.target.value)" name="template_key"
                                 id="template_key" class="form-control">
                                 <option value="" selected>-- Select a template key --</option>
                                 @foreach ($templateKeys as $templateKey)
                                     <option value="{{ $templateKey['key'] }}">{{ $templateKey['key'] }}</option>
                                 @endforeach
-                            </select>
+                            </select> --}}
                             @error('template_key')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
@@ -68,10 +70,10 @@
 
                         <div class="form-group">
                             <label for="template_status">Status</label>
-                            <select wire:model.change="template_status" name="template_status" id="template_status"
+                            <select wire:model="template_status" name="template_status" id="template_status"
                                 class="form-control">
                                 <option value="1" selected>Active</option>
-                                <option value="0" selected>Inactive</option>
+                                <option value="0">Inactive</option>
                             </select>
                             @error('template_status')
                                 <span class="text-danger">{{ $message }}</span>
@@ -116,6 +118,7 @@
                                 </div>
                             </div>
                         </div>
+
                         <div wire:ignore id="editorContainer" style="display: none;">
                             <div class="mb-3">
                                 <button type="button" class="btn btn-primary" onclick="saveContent()">
@@ -126,12 +129,12 @@
                         </div>
 
                         <input type="text" id="template_content" wire:model.live="template_content" hidden>
-                        <div wire:loading.remove>
-                            <button type="submit" onclick="saveContent()" class="btn btn-primary mt-3">
+                        <div wire:loading.remove wire:target="store">
+                            <button type="submit" class="btn btn-primary mt-3" wire:ignore>
                                 Save
                             </button>
                         </div>
-                        <div wire:loading>
+                        <div wire:loading wire:target="store">
                             <div class="btn btn-primary mt-3">
                                 Saving ...
                             </div>
@@ -207,12 +210,12 @@
     });
 
     function toggleEditor() {
+        let content = document.getElementById("template_content").value;
+        quill.clipboard.dangerouslyPasteHTML(content);
+
         document.getElementById('emailPreview').style.display = 'none';
         document.getElementById('editorContainer').style.display = 'block';
-
-        let content = document.getElementById("template_content").value;
         console.log(content);
-        quill.clipboard.dangerouslyPasteHTML(content);
     }
 
     function saveContent() {
@@ -223,9 +226,9 @@
             bubbles: true
         });
         document.getElementById("template_content").dispatchEvent(event);
-        console.log(content);
 
         document.getElementById('emailPreview').style.display = 'block';
         document.getElementById('editorContainer').style.display = 'none';
+        console.log(content);
     }
 </script>
