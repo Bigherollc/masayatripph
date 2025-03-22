@@ -2,24 +2,42 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="zxx">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>@yield('title', 'Masaya Trip')</title>
-    <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')">
+    {{-- OG Tags --}}
+    <meta property="og:title" content="{{ $generalSetting['tagline'] ?? 'Masaya Trip' }}">
+    <meta property="og:description"
+        content="{{ $generalSetting['meta_description'] ??
+            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
+    {{-- <meta property="og:image" content="https://example.com/job-image.jpg">
+    <meta property="og:url" content="https://example.com"> --}}
+
+    {{-- <title>@yield('title', 'Masaya Trip')</title> --}}
+    <title>{{ $generalSetting['site_name'] ?? 'Masaya Trip' }}</title>
+    {{-- <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')"> --}}
+    <meta name="description"
+        content="{{ $generalSetting['meta_description'] ??
+            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
+    <meta name="keywords" content="{{ $generalSetting['meta_tags'] ?? 'Tour, Travel, Masaya Trip PH' }}">
     @livewireStyles
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <!-- Favicon -->
-    <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+    @if (isset($generalSetting))
+        <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addMinutes(30)) }}">
+    @else
+        <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+    @endif
+
     <!-- Bootstrap core CSS -->
     <link href="{{ asset('customer/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
     <!--Custom CSS-->
     <link href="{{ asset('customer/css/style.css') }}" rel="stylesheet" type="text/css">
     <!--Plugin CSS-->
     <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
+    <!--Gift Voucher Custom CSS-->
+    <link href="{{ asset('customer/css/giftvoucher.css') }}" rel="stylesheet" type="text/css">
 
     <!--Font Awesome-->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -28,91 +46,92 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('customPageCSS')
 </head>
 
 <body>
-    <x-loading />
-    <!-- Preloader -->
-    <div id="preloader">
-        <div id="status"></div>
-    </div>
-    <x-development />
+<x-loading />
+<!-- Preloader -->
+<div id="preloader">
+    <div id="status"></div>
+</div>
+<x-development />
 
-    <!-- Preloader Ends -->
-    @if (!Auth::user())
-        @include('customer.login')
-    @endif
-    @include('customer.language')
-    @include('customer.currency')
-    @include('customer.forgotPassword')
-    @include('customer.components.navigation')
-    @yield('content')
+<!-- Preloader Ends -->
+@if (!Auth::user())
+    @include('customer.login')
+@endif
+@include('customer.language')
+@include('customer.currency')
+@include('customer.forgotPassword')
+@include('customer.components.navigation')
+@yield('content')
 
-    @include('customer.components.footer')
+@include('customer.components.footer')
 
-    @livewireScripts
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
+@livewireScripts
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
 
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-        gtag('js', new Date());
+    function gtag() {
+        dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
 
-        gtag('config', 'G-EM1YPLKZ85');
-    </script>
+    gtag('config', 'G-EM1YPLKZ85');
+</script>
 
-    {{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
-    <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
-    <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
-    <script src="{{ asset('customer/js/particles.js') }}"></script>
-    <script src="{{ asset('customer/js/particlerun.js') }}"></script>
-    @yield('jsPlugin')
-    <script src="{{ asset('customer/js/main.js') }}"></script>
-    <script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
-    <script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+{{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
+<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
+<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+<script src="{{ asset('customer/js/particles.js') }}"></script>
+<script src="{{ asset('customer/js/particlerun.js') }}"></script>
+@yield('jsPlugin')
+<script src="{{ asset('customer/js/main.js') }}"></script>
+<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
+<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
 
-    <script>
-        $('#forgotPassword').on('click', function() {
-            $('#loginModal').modal("hide")
-            $('#forgotPasswordModal').modal("show")
-        })
-        $(document).ready(function() {
-            var response = <?php echo json_encode(session('response')); ?>;
-            if (response !== null) {
-                if (response.message == 'Error') {
-                    $('#loginModal').modal("show")
-                } else if (response.message == 'Registration Error') {
-                    $('#registerModal').modal("show")
-                }
+<script>
+    $('#forgotPassword').on('click', function() {
+        $('#loginModal').modal("hide")
+        $('#forgotPasswordModal').modal("show")
+    })
+    $(document).ready(function() {
+        var response = <?php echo json_encode(session('response')); ?>;
+        if (response !== null) {
+            if (response.message == 'Error') {
+                $('#loginModal').modal("show")
+            } else if (response.message == 'Registration Error') {
+                $('#registerModal').modal("show")
             }
-        })
+        }
+    })
 
-        // Mobile View: Script for showing the navigation
-        $(document).ready(function() {
-            $(".masaya_menu").click(function() {
-                $("#masaya_list").toggleClass('masaya_show');
-            });
-
-            $(".masaya_menu").click(function() {
-                $(".icon-arrow-down").toggleClass('icon_rotate');
-            });
-
-            $("#toggle_nav").click(function() {
-                $("#mobile_nav").toggleClass('active');
-            });
-
-            $(".close_button").click(function() {
-                $("#mobile_nav").toggleClass('active');
-            });
-
+    // Mobile View: Script for showing the navigation
+    $(document).ready(function() {
+        $(".masaya_menu").click(function() {
+            $("#masaya_list").toggleClass('masaya_show');
         });
 
-    </script>
-    @yield('customPageJS')
+        $(".masaya_menu").click(function() {
+            $(".icon-arrow-down").toggleClass('icon_rotate');
+        });
+
+        $("#toggle_nav").click(function() {
+            $("#mobile_nav").toggleClass('active');
+        });
+
+        $(".close_button").click(function() {
+            $("#mobile_nav").toggleClass('active');
+        });
+
+    });
+
+</script>
+@yield('customPageJS')
 
 </body>
 

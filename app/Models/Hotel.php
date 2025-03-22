@@ -84,8 +84,14 @@ class Hotel extends Model
 
     public function getRoomPriceAttribute()
     {
+        $startDate = request()->get('startDate', now()->format('Y-m-d'));
+        $endDate = request()->get('endDate', now()->addDays(1)->format('Y-m-d'));
+
         $room = $this->room()
-            ->select(['sellingPrice'])
+            ->whereBetween('date', [$startDate, $endDate])
+            ->where('status', 1)
+            ->where('sellingPrice', '>', 0)
+            ->orderBy('sellingPrice', 'ASC')
             ->first();
 
         return $room ? $room->sellingPrice : 0;
@@ -93,12 +99,28 @@ class Hotel extends Model
 
     public function getRoomPointAttribute()
     {
+        $startDate = request()->get('startDate', now()->format('Y-m-d'));
+        $endDate = request()->get('endDate', now()->addDays(1)->format('Y-m-d'));
+
         $room = $this->room()
-            ->select(['masayaPoints'])
+            ->whereBetween('date', [$startDate, $endDate])
+            ->where('status', 1)
+            ->where('sellingPrice', '>', 0)
+            ->orderBy('sellingPrice', 'ASC')
             ->first();
 
-        return $room ? $room->masayaPoints : 0;
+        if (!$room) {
+            return 0;
+        }
+
+        $contractPrice = $room->contractPrice ?? 0;
+        $markupPercentage = $room->markupPercentage ?? 0;
+        $markupValue = ($markupPercentage / 100) * $contractPrice;
+        $points = ($contractPrice + $markupValue) / 1.2;
+
+        return round($points);
     }
+
 
     public function roomType()
     {
@@ -109,6 +131,7 @@ class Hotel extends Model
     {
         return $this->hasMany(HotelContactPerson::class, 'hotelId', 'id');
     }
+
 
     public function discountRate()
     {
@@ -137,12 +160,12 @@ class Hotel extends Model
 
     public function cancellation()
     {
-        return $this->hasMany(CancellationPolicy::class, 'hotelId', 'id');
+        return $this->hasMany(CancellationPolicy::class, 'hotelId', 'id')->orderBy('created_at', 'desc');
     }
 
     public function termsAndConditions()
     {
-        return $this->hasMany(TermsAndConditions::class, 'hotelId', 'id');
+        return $this->hasMany(TermsAndConditions::class, 'hotelId', 'id')->orderBy('created_at', 'desc');
     }
 
     public function hotelUserReview()
@@ -162,7 +185,20 @@ class Hotel extends Model
 
     public function hotel_images()
     {
-        return $this->hasMany(HotelImage::class, 'hotelId', 'id')->select(['imagePath']);
+        return $this->hasMany(HotelImage::class, 'hotelId', 'id')->select(['hotelId','imagePath','isPrimary']);
+    }
+    public function featured_image()
+    {
+        return $this->hasMany(HotelImage::class, 'hotelId', 'id')
+            ->where('isPrimary',1)
+            ->select(['id','hotelId','imagePath','isPrimary']);
+    }
+
+    public function additional_images()
+    {
+        return $this->hasMany(HotelImage::class, 'hotelId', 'id')
+            ->where('isPrimary',0)
+            ->select(['id','hotelId','imagePath','isPrimary']);
     }
 
     public function image_thumbnail()
@@ -174,8 +210,8 @@ class Hotel extends Model
 
     public function getImageAttribute()
     {
-        $image = $this->hotel_images()->first();
-        return $image ? \Storage::url($image->imagePath) : null;
+        $image = $this->featured_image()->first();
+        return $image ? getImageResource($image->imagePath) : null;
     }
 
 
@@ -191,6 +227,11 @@ class Hotel extends Model
         return $query->when(count($rating) > 0, function ($query) use ($rating) {
             $query->whereIn('starRating', $rating);
         });
+    }
+
+    public function getFeaturedAttribute()
+    {
+        return (int)$this->isFeatured ? 'Featured' : null;
     }
 
     public function scopeRoomPrice($query, $minPrice, $maxPrice)

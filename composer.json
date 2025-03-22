@@ -11,6 +11,8 @@
         "asantibanez/livewire-charts": "^4.1",
         "aws/aws-sdk-php": "^3.336",
         "doctrine/dbal": "^4.2",
+        "drewm/mailchimp-api": "^2.5",
+        "getbrevo/brevo-php": "^2.0",
         "guzzlehttp/guzzle": "^7.9",
         "laravel/framework": "^11.31",
         "laravel/sanctum": "^4.0",
@@ -21,7 +23,9 @@
         "nwidart/laravel-modules": "^11.1",
         "outhebox/blade-flags": "^1.5",
         "simplesoftwareio/simple-qrcode": "^4.2",
+        "spatie/laravel-newsletter": "^5.2",
         "stichoza/google-translate-php": "^5.2",
+        "stripe/stripe-php": "^16.6",
         "symfony/http-client": "^7.2",
         "symfony/mailgun-mailer": "^7.2",
         "te7a-houdini/laravel-trix": "^3.0",
@@ -44,7 +48,10 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
-        }
+        },
+        "files": [
+            "app/Helpers/StorageHelper.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
@@ -82,7 +89,22 @@
             "php artisan module:enable Bookings",
             "php artisan module:enable Dashboard",
             "php artisan module:enable Transaction",
+            "php artisan module:enable Coupon",
+            "php artisan module:enable Dining",
+            "php artisan module:enable Form",
+            "php artisan module:enable Checkout",
+            "php artisan module:enable StorageSetting",
+            "php artisan module:enable Room",
             "composer dump-autoload"
+        ],
+        "build": [
+            "npm run build:all",
+            "npm run build",
+            "composer dump-autoload",
+            "composer enable-all-modules",
+            "php artisan optimize:clear",
+            "php artisan optimize",
+            "php artisan migrate"
         ]
     },
     "extra": {

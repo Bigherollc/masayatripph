@@ -1,0 +1,248 @@
+<?php
+
+namespace Modules\Dining\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\Country;
+use Illuminate\Http\Request;
+use Modules\Dining\Models\Franchise;
+use Modules\Dining\Models\Restaurant;
+use Modules\Dining\Models\RestaurantImage;
+use Modules\Dining\Models\RestaurantSchedule;
+
+class RestaurantController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $perPage = $request->get('perPage', 10);
+        $query = Restaurant::query();
+        $restaurants = $query->paginate($perPage);
+    
+        return view('dining::admin.restaurant.demo', [
+            'pageType' => 'withHeader',
+            'restaurants' => $restaurants,
+            'perPage' => $perPage,
+        ]);
+    }
+
+    /**
+     *  Show the list of resources.
+     */
+    public function get(Request $request)
+    {
+        $query = Restaurant::isActive()->with(['vouchers', 'country:id,name']);
+
+        if ($request->filled('city')) {
+            $city = strtolower($request->get('city'));
+            $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
+
+            $query->whereRaw("LOWER(city) LIKE ?", [$city])
+              ->orWhereRaw("LOWER(city) LIKE ?", [$cityStripped])
+              ->orWhereRaw("LOWER(city) LIKE ?", ["%{$city} city%"])
+              ->orWhereRaw("LOWER(city) LIKE ?", ["%city of {$city}%"]);
+        }
+
+        $perPage = $request->get('limit', 12);
+        $restaurants = $query->paginate($perPage, ['id', 'name', 'street_address', 'city', 'image', 'country_id']);
+
+        // Transform vouchers for each restaurant
+        $restaurants->each(function ($restaurant) {
+            $restaurant->setRelation('vouchers', $restaurant->vouchers->map(function ($voucher) {
+                return [
+                    "discount_type" => $voucher->discount_type,
+                    "discount_value" => $voucher->discount_value,
+                ];
+            }));
+        });
+
+        return response()->json($restaurants);
+    }
+
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $franchises = Franchise::get();
+        $countries = Country::get();
+
+        return view('dining::admin.restaurant.create.index', [
+            'pageType' => 'withHeader',
+            'franchises' => $franchises,
+            'countries' => $countries
+        ]);
+    }
+
+    /**
+     * Store a newly created resource in storage-setting.
+     */
+    public function store(Request $request)
+    {
+        $data = $request->all();
+        $restaurant = Restaurant::create($data);
+
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $file) {
+                // Store the image in the storage-setting
+                $restaurantName = str_replace(' ', '_', $data['name']);
+                $restaurantName = strtolower($restaurantName);
+                $timestamp = now()->format('Y-m-d-H-i-s');
+                $uniqueIdentifier = uniqid();
+                $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
+                $path = $file->storeAs('restaurants', $filename, 'public');
+
+                // Store the image in the database
+                RestaurantImage::create([
+                    'restaurant_id' => $restaurant->id,
+                    'path' => $path,
+                    'file_name' => $filename,
+                ]);
+            }
+        }
+
+        // Insert schedules
+        if (isset($data['days'])) {
+            foreach ($data['days'] as $day) {
+                $restaurant->schedules()->create([
+                    'days' => $day,
+                    'opening_times' => $data['opening_times'][$day] ?? null,
+                    'closing_times' => $data['closing_times'][$day] ?? null,
+                    'is_24_7' => $request->has('is_24_7') ? true : false,
+                ]);
+            }
+        }
+
+        return redirect()->route('restaurant.index');
+    }
+
+    /**
+     * Show the specified resource.
+     */
+    public function show($id)
+    {
+        $restaurant = Restaurant::findOrFail($id);
+        $restaurant->load(['menu.categories', 'images', 'vouchers', 'schedules', 'country']);
+
+        $restaurant->menu->transform(function ($menu) {
+            return [
+                'id' => $menu->id,
+                'name' => $menu->name,
+                'price' => $menu->price,
+                'image' => $menu->image,
+                'capacity' => $menu->capacity,
+                'description' => $menu->description,
+                'categories' => $menu->categories->pluck('name')->toArray(),
+            ];
+        });
+
+        return view('dining::client.restaurant', compact('restaurant'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($id)
+    {
+        $restaurant = Restaurant::find($id);
+        $franchises = Franchise::get();
+        $countries = Country::get();
+        $schedules = $restaurant->schedules;
+
+        $restaurant_images = $restaurant->images;
+
+        return view('dining::admin.restaurant.edit.index', [
+            'pageType' => 'withHeader',
+            'restaurant' => $restaurant,
+            'franchises' => $franchises,
+            'countries' => $countries,
+            'schedules' => $schedules,
+            'restaurant_images' => $restaurant_images
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage-setting.
+     */
+    public function update(Request $request, $id)
+    {
+        $data = $request->all();
+        $restaurant = Restaurant::findOrFail($id);
+        $restaurant->update($data);
+
+        // Handle image uploads
+        if ($request->hasFile('images')) {
+            // Delete existing images
+            $restaurant->images()->delete();
+
+            // Store new images
+            foreach ($request->file('images') as $file) {
+                $restaurantName = str_replace(' ', '_', $data['name']);
+                $restaurantName = strtolower($restaurantName);
+                $timestamp = now()->format('Y-m-d-H-i-s');
+                $uniqueIdentifier = uniqid();
+                $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
+                $path = $file->storeAs('restaurants', $filename, 'public');
+
+                // Store the image in the database
+                RestaurantImage::create([
+                    'restaurant_id' => $restaurant->id,
+                    'path' => $path,
+                    'file_name' => $filename,
+                ]);
+            }
+        }
+
+        // Delete existing schedules
+        $restaurant->schedules()->delete();
+
+        // Insert new schedules
+        if (isset($data['days'])) {
+            foreach ($data['days'] as $day) {
+                $restaurant->schedules()->create([
+                    'days' => $day,
+                    'opening_times' => $data['opening_times'][$day] ?? null,
+                    'closing_times' => $data['closing_times'][$day] ?? null,
+                    'is_24_7' => $request->has('is_24_7') ? true : false,
+                ]);
+            }
+        }
+
+        return redirect()->route('restaurant.index');
+    }
+
+    /**
+     * Remove the specified resource from storage-setting.
+     */
+    public function destroy($id)
+    {
+        Restaurant::destroy($id);
+
+        return redirect()->route('restaurant.index');
+    }
+
+    /**
+     * Activate the specified restaurant.
+     */
+    public function activate($id)
+    {
+        $restaurant = Restaurant::findOrFail($id);
+        $restaurant->activate();
+
+        return redirect()->route('restaurant.index')->with('success', 'Restaurant activated successfully.');
+    }
+
+    /**
+     * Deactivate the specified restaurant.
+     */
+    public function deactivate($id)
+    {
+        $restaurant = Restaurant::findOrFail($id);
+        $restaurant->deactivate();
+
+        return redirect()->route('restaurant.index')->with('success', 'Restaurant deactivated successfully.');
+    }
+}

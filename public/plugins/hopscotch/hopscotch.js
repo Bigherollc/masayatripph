@@ -60,8 +60,8 @@
   try {
     if (_typeof(window.sessionStorage) !== undefinedStr) {
       hasSessionStorage = true;
-      sessionStorage.setItem('hopscotch.test.storage', 'ok');
-      sessionStorage.removeItem('hopscotch.test.storage');
+      sessionStorage.setItem('hopscotch.test.storage-setting', 'ok');
+      sessionStorage.removeItem('hopscotch.test.storage-setting');
       isStorageWritable = true;
     }
   } catch (err) {}
@@ -488,7 +488,7 @@
           c,
           state;
 
-      //return value from session storage if we have it
+      //return value from session storage-setting if we have it
       if (hasSessionStorage) {
         state = sessionStorage.getItem(name);
         if (state) {
@@ -2421,7 +2421,7 @@
  */
 _.escape = function(str){
   if(customEscape){ return customEscape(str); }
-  
+
   if(str == null) return '';
   return ('' + str).replace(new RegExp('[&<>"\']', 'g'), function(match){
     if(match == '&'){ return '&amp;' }

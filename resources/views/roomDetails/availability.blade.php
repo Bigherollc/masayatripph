@@ -30,7 +30,7 @@
                     </ul>
                 </div>
             @endif
-            
+
         <form action="/hotel/room/availability/store/{{Crypt::encryptString($hotel['id'])}}" method="POST" id="availabilityForm">
             @csrf
             <div class="card">
@@ -69,8 +69,8 @@
                             </div>
                             <div class="col-3">
                                 <span><b>{{ $roomTypes[$i]['type'] }} - {{ $roomTypes[$i]['bedConfiguration'] }}</b></span><br>
-                                @if ($roomTypes[$i]['status'] == 0) 
-                                    <small class="text-danger">Deactivated</small> 
+                                @if ($roomTypes[$i]['status'] == 0)
+                                    <small class="text-danger">Deactivated</small>
                                 @endif
                             </div>
                             <div class="col-8">
@@ -80,7 +80,7 @@
                             <input type="hidden" name="roomTypeId{{$i}}" id="roomTypeId{{$i}}" value="{{ $roomTypes[$i]['id'] }}">
                         </div>
                     @endfor
-                    
+
                     @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelUpdate == 1)
                     <div class="row mt-3">
                         <div class="float-right col-12 offset-9">
@@ -111,7 +111,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        
+
                         @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelUpdate == 1)
                         <div class="col-2 float-right">
                             <a href="#availability" class="btn btn-primary px-4 mt-0 mb-3" id="editAvailability"><i class="fa fa-edit mr-2" @if (count($roomTypes) == 0  || count($ratePlans) == 0) {{ 'disabled' }}  @endif></i>Edit Availability</a>
@@ -140,7 +140,7 @@
                             <tbody>
                                 @php $j = 0; @endphp
                                 @foreach ($roomTypes as $roomType)
-                                <tr> 
+                                <tr>
                                     <td class="data-roomType text-center" scope="row">{{ $roomType['type'] }} <br> <small>({{ $roomType['bedConfiguration'] }})</small> @if ($roomType['status'] == 0) <small class="text-danger">Deactivated</small> @endif</td>
                                     @for ($x=0; $x <= $noOfDays; $x++)
                                     <td class="text-center">
@@ -165,10 +165,10 @@
                                 </tr>
                                 {{-- @endfor --}}
                                 @endforeach
-                            </tbody>  
+                            </tbody>
                         </table>
                     </div>
-                    
+
                     <div class="row text-center mt-4">
                         <input type="hidden" name="dateRange" value="{{ $dateRange }}">
                         <div class="col-6">
@@ -177,8 +177,8 @@
                         <div class="col-6">
                             <button class="btn btn-success mt-1 submitBtn" id="updateAvailability" type="submit" style="width:50%; display: none" value="availabilityUpdate">Update</button>
                         </div>
-                    </div> 
-                </form>              
+                    </div>
+                </form>
             </div><!--end card-body-->
         </div><!--end card-->
     </div> <!--end col-->
@@ -255,7 +255,7 @@
                 {
                     newColumns.push({"title": data.columns[x]})
                 }
-                
+
                 let newData = [];
                 for(let y=0; y<data.roomTypes.length; y++)
                 {
@@ -318,7 +318,7 @@
                 //         logStr += `</ul>
                 //                         </div>
                 //                     </div>`
-                                    
+
                 //     $('#bulkRoomType'+id).append(logStr)
                 //     }
                 // });
@@ -340,7 +340,7 @@
         }, function(start, end, label) {
             console.log("A new date selection was made: " + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD'));
             var dates = start.format('MM/DD/YYYY')+' - '+end.format('MM/DD/YYYY');
-            $('#availabilityDates').val(dates); 
+            $('#availabilityDates').val(dates);
             $('#availabilityDatesTable').val(dates);
             getAvailabilityData(dates)
         });
@@ -353,7 +353,7 @@
         {
             $('.displayDates').attr('hidden', true)
             $('#collapsibleMore').attr('hidden', true)
-            
+
             $('.content').attr('hidden', false)
             $('#collapsibleLess').attr('hidden', false)
 
@@ -362,7 +362,7 @@
         {
             $('.displayDates').attr('hidden', false)
             $('#collapsibleMore').attr('hidden', false)
-            
+
             $('.content').attr('hidden', true)
             $('#collapsibleLess').attr('hidden', true)
         }

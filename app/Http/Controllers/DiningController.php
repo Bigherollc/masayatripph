@@ -15,6 +15,7 @@ use App\Models\VoucherPackageExclusion;
 use App\Models\VoucherPackageInclusion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\Dining\Models\Restaurant;
 
 class DiningController extends Controller
 {
@@ -66,7 +67,7 @@ class DiningController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage-setting.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
@@ -178,7 +179,7 @@ class DiningController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified resource in storage-setting.
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
@@ -283,7 +284,7 @@ class DiningController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage-setting.
      *
      * @param  int  $id
      * @return \Illuminate\Http\Response
@@ -302,6 +303,22 @@ class DiningController extends Controller
             $dining->delete();
 
             return response()->json(['message' => 'Dining Deleted', 'id' => $id], 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+        /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function fetchRestaurants()
+    {
+        try {
+            $restaurants = Restaurant::get();
+
+            return response()->json(['message' => 'success', 'restaurants' => $restaurants], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }

@@ -391,7 +391,7 @@
         }
     </style>
 
-    @vite('resources/assets/sass/app.scss', 'build-hotel')
+    @vite('resources/assets/sass/app.scss', 'build-bookings')
 
 @endsection
 @section('content')
@@ -434,7 +434,7 @@
         </div>
 
         <div class="container search-container w-100 ">
-            <div class="bg-white p-4 shadow rounded" id="app-hotels">
+            <div class="bg-white p-4 shadow rounded" id="app-bookings">
                 <search/>
             </div>
         </div>
@@ -469,7 +469,7 @@
                                     <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ $featuredHotel['hotelName'] }} Image">
                                         <div class="trend-image position-relative">
                                             @if($featuredHotel->image_thumbnail())
-                                                <div class="card-bg-img" style="background-image: url('{{ Storage::url($featuredHotel->image_thumbnail()) }}')">
+                                                <div class="card-bg-img" style="background-image: url('{{ getImageResource($featuredHotel->image_thumbnail()) }}')">
                                                 </div>
                                                 <div class="color-overlay">
                                                 </div>
@@ -613,7 +613,7 @@
     {{-- Search Destination --}}
     @include('customer.components.searchScript')
 
-    @vite('resources/assets/js/app.js', 'build-hotel')
+    @vite('resources/assets/js/app.js', 'build-bookings')
 
 
 

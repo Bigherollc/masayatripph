@@ -66,7 +66,7 @@ class TransactionDiningDetailsController extends Controller
             return view('dining.transactionDetail.create', [
                 'pageType' => 'withHeader',
                 'users' => $users,
-                'dinings' => $dinings['dinings'],
+                'dinings' => $dinings['dinings'] ?? [],
                 'transactionStatuses' => $transactionStatuses,
             ]);
         } catch (ClientException $e) {

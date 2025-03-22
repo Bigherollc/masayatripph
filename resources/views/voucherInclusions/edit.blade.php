@@ -210,17 +210,17 @@
 
 @section('customPageJS')
     {{-- Required datatable js --}}
-    <script src={{ asset('iconpicker/js/jquery-2.2.1.min.js') }}></script>
-    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>
-    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>
-    <script>
-        $(document).ready(function() {
-            $('.icp-auto').iconpicker()
-        });
+{{--    <script src={{ asset('iconpicker/js/jquery-2.2.1.min.js') }}></script>--}}
+{{--    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>--}}
+{{--    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>--}}
+{{--    <script>--}}
+{{--        $(document).ready(function() {--}}
+{{--            $('.icp-auto').iconpicker()--}}
+{{--        });--}}
 
 
-        $('.icp-auto').on('click', function() {
-            $('popover').show()
-        })
-    </script>
+{{--        $('.icp-auto').on('click', function() {--}}
+{{--            $('popover').show()--}}
+{{--        })--}}
+{{--    </script>--}}
 @endsection

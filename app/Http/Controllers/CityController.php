@@ -25,7 +25,7 @@ class CityController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage-setting.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
@@ -69,7 +69,7 @@ class CityController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified resource in storage-setting.
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
@@ -96,7 +96,7 @@ class CityController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage-setting.
      *
      * @param  int  $id
      * @return \Illuminate\Http\Response

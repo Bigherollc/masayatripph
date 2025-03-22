@@ -4,6 +4,7 @@ import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
 
 import HotelDashboard from './components/HotelDashboard.vue';
+import TourDashboard from './components/TourDashboard.vue';
 
 
 // PrimeVue Components
@@ -55,5 +56,6 @@ app.component('Chart', Chart);
 
 
 app.component('hotel-dashboard', HotelDashboard)
+app.component('tour-dashboard', TourDashboard)
 
 app.mount('#app-dashboard')

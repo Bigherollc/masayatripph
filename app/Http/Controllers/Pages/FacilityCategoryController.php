@@ -23,7 +23,7 @@ class FacilityCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/facilityCategory/store', [
+            $response = $client->request('POST', config('app.url').'/api/facilityCategory/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -52,7 +52,7 @@ class FacilityCategoryController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', env('API_URL').'/facilityCategory/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/facilityCategory/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -78,7 +78,7 @@ class FacilityCategoryController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/facilityCategory/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/facilityCategory/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

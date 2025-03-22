@@ -15,6 +15,11 @@ class WelcomeEmailNotification extends Notification
      *
      * @return void
      */
+
+    private $user;
+    private $token;
+    private $temporaryPassword;
+
     public function __construct($user, $token, $temporaryPassword)
     {
         $this->user = $user;
@@ -42,11 +47,11 @@ class WelcomeEmailNotification extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-            ->greeting('Hello, '.$this->user->firstName)
+            ->greeting('Hello, ' . $this->user->firstName)
             ->line('Welcome to Masaya Trip!')
-            ->line('Your temporary password is '.$this->temporaryPassword)
+            ->line('Your temporary password is ' . $this->temporaryPassword)
             ->line('Please set your password via the link below.')
-            ->action('Set Password', env('APP_URL').'/set-password/'.$this->token);
+            ->action('Set Password', env('APP_URL') . '/set-password/' . $this->token);
     }
 
     /**

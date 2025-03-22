@@ -1,0 +1,186 @@
+<?php
+
+namespace Modules\Dining\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Auth;
+use Illuminate\Http\Request;
+use Modules\Dining\Http\Requests\VoucherRestaurantRequest;
+use Modules\Dining\Models\Restaurant;
+use Modules\Dining\Models\VoucherRestaurant;
+use Modules\Dining\Models\UserVoucher;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use App\Models\Transaction;
+use App\Models\TransactionType;
+use App\Models\TransactionActionHistory;
+use App\Models\TransactionDeal;
+use App\Models\TransactionStatus;
+use App\Models\TransactionHotelDetail;
+
+class VoucherRestaurantController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request)
+    {
+        $perPage = $request->get('perPage', 10);
+        $data = VoucherRestaurant::query();
+        $vouchers = $data->paginate($perPage);
+        $restaurants = Restaurant::get();
+
+        return view('dining::admin.vouchers.index', [
+            'pageType' => 'withHeader',
+            'vouchers' => $vouchers,
+            'restaurants' => $restaurants,
+            'perPage' => $perPage,
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('dining::create');
+    }
+
+    /**
+     * Store a newly created resource in storage-setting.
+     */
+    public function store(VoucherRestaurantRequest $request)
+    {
+        $data = $request->validated();
+
+        $voucher = new VoucherRestaurant();
+        $voucher->fill($data);
+        $voucher->created_by = Auth::id();
+        $voucher->save();
+
+        return redirect()->route('restaurant.vouchers.index');
+    }
+
+    /**
+     * Show the specified resource.
+     */
+    public function show($id)
+    {
+        return view('dining::show');
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($id)
+    {
+        $restaurants = Restaurant::get();
+        $voucher = VoucherRestaurant::find($id);
+
+        return view('dining::admin.vouchers.edit', [
+            'voucher' => $voucher,
+            'restaurants' => $restaurants,
+            'pageType' => 'withHeader'
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage-setting.
+     */
+    public function update(Request $request, $id)
+    {
+        $data = $request->all();
+        $voucher = VoucherRestaurant::find($id);
+        $voucher->fill($data);
+        $voucher->save();
+
+        return redirect()->route('restaurant.vouchers.index');
+    }
+
+    /**
+     * Remove the specified resource from storage-setting.
+     */
+    public function destroy($id)
+    {
+        $voucher = VoucherRestaurant::find($id);
+        $voucher->delete();
+
+        return redirect()->route('restaurant.vouchers.index');
+    }
+
+    public function activate($id)
+    {
+        $voucher = VoucherRestaurant::find($id);
+        $voucher->status = 1;
+        $voucher->save();
+
+        return redirect()->route('restaurant.vouchers.index');
+    }
+
+    public function deactivate($id)
+    {
+        $voucher = VoucherRestaurant::find($id);
+        $voucher->status = 0;
+        $voucher->save();
+
+        return redirect()->route('restaurant.vouchers.index');
+    }
+
+    public function buy(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $voucher = VoucherRestaurant::find($request->voucherId);
+            if(!$voucher){
+                return response()->json([
+                    'status' => 'error', 
+                    'message' => 'Voucher not found!'
+                ],404);
+            }
+
+            $addToCart = TransactionStatus::cart();
+            $transaction = Transaction::create([
+                'userId' => auth()->user()->id,
+                'transactionStatusId' => $addToCart,
+                'addedToCart' => date('Y-m-d'),
+                'totalPrice' => $voucher->selling_price,
+                'unitPrice' => $voucher->selling_price,
+            ]);
+
+            $transactionTypeId = TransactionType::diningTransactionType();
+            TransactionDeal::create([
+                'transactionId' => $transaction->id,
+                'transactionTypeId' => $transactionTypeId,
+            ]);
+            
+            UserVoucher::create([
+                'user_id'=> auth()->user()->id,
+                'voucher_restaurant_id' => $voucher->id,
+                'unique_identifier' => Str::uuid()->toString(),
+                'transaction_id' => $transaction->id,
+            ]);
+
+            TransactionActionHistory::create([
+                'transactionId' => $transaction->id,
+                'userId' => auth()->user()->id,
+                'action' => 'Added to Cart',
+                'description' => 'Voucher has been added to cart'
+            ]);
+
+            DB::commit();
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Successfully Booked!',
+                'checkout_url' => url('/dining/checkout/' . Crypt::encryptString($transaction->id))
+            ],200);            
+        } catch (\Exception $e) { 
+            DB::rollBack();
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ],500);
+        }
+    }
+}

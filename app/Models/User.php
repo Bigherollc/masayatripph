@@ -6,7 +6,9 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Coupon\Models\Coupon;
 use Modules\Membership\Models\MembershipPlan;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipUser;
@@ -95,6 +97,11 @@ class User extends Authenticatable
         return $this->hasMany(HotelUser::class, 'userId', 'id');
     }
 
+    public function diningUser()
+    {
+        return $this->hasMany(DiningUser::class, 'userId', 'id');
+    }
+
     public function customer()
     {
         return $this->hasMany(Customer::class, 'userId', 'id');
@@ -147,8 +154,9 @@ class User extends Authenticatable
     {
         $superAdmin = UserType::superAdmin();
         $customer = UserType::customer();
+        $diningAdmin = UserType::diningAdmin();
         foreach ($this->userType()->get() as $type) {
-            if ($type->id == $customer || $type->id == $superAdmin) {
+            if ($type->id == $customer || $type->id == $superAdmin || $type->id == $diningAdmin) {
                 return false;
             }
         }
@@ -179,11 +187,30 @@ class User extends Authenticatable
         return false;
     }
 
+    public function isDiningAdmin()
+    {
+        $diningAdmin = UserType::diningAdmin();
+        foreach ($this->userType()->get() as $type) {
+            if ($type->id == $diningAdmin) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function hotelDetails()
     {
         $hotelUser = HotelUser::with('hotel')->where('userId', $this->id)->first();
 
         return $hotelUser ?? [];
+    }
+
+    public function diningDetails()
+    {
+        $diningUser = DiningUser::with('restaurant')->where('userId', $this->id)->first();
+
+        return $diningUser ?? [];
     }
 
     public function masayaPoints()
@@ -208,5 +235,10 @@ class User extends Authenticatable
     public function latestMembershipPlan()
     {
         return $this->membership_plan()->latest()->first();
+    }
+    public function coupons()
+    {
+        return $this->belongsToMany(Coupon::class, 'user_coupons', 'user_id', 'coupon_id')
+            ->where('isRedeemed',false);
     }
 }

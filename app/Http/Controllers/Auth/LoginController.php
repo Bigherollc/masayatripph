@@ -89,6 +89,8 @@ class LoginController extends Controller
             Auth::login($user);
             if (Auth::user()->isSuperAdmin()) {
                 return redirect('dashboard/hotels');
+            } elseif (Auth::user()->isDiningAdmin()) {
+                return redirect('dining/partner');
             } else {
                 return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)]);
             }
@@ -118,6 +120,8 @@ class LoginController extends Controller
 
                     if (Auth::user()->isSuperAdmin()) {
                         return redirect('dashboard/hotels');
+                    } elseif (Auth::user()->isDiningAdmin()) {
+                        return redirect('dining/partner');
                     } else {
                         return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)]);
                     }

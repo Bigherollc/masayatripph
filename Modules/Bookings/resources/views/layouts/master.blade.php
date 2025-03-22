@@ -65,12 +65,6 @@
     {{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
     <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
     <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
-    <script src="{{ asset('customer/js/particles.js') }}"></script>
-    <script src="{{ asset('customer/js/particlerun.js') }}"></script>
-    <script src="{{ asset('customer/js/plugin.js') }}"></script>
-    <script src="{{ asset('customer/js/main.js') }}"></script>
-    <script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
-    <script src="{{ asset('customer/js/custom-nav.js') }}"></script>
 
     <script>
         $('#forgotPassword').on('click', function() {

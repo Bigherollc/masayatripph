@@ -1,32 +1,80 @@
 <template>
     <div> 
         <form id="searchForm">
-            <div style="z-index: 8" class="container-fluid px-2 bg-dark headerBg">
-                <div
-                class="container w-100 position-absolute top-50 start-50 translate-middle p-2"
-                >
-                <div class="search-container p-3 shadow rounded">
-                    <div class="row px-0 md:px-2 g-2 g-md-5 customSearch">
-                        
-                        <div class="col-lg-8 col-sm-12">
-                            <InputText type="text" v-model="destination" class="w-100" placeholder="Destination"/>
+            <div style="z-index: 8" class="container-fluid px-2 headerBg">
+                <div class="container w-12 md:w-7 position-absolute top-50 start-50 translate-middle">
+                    <div class="search-container px-2 pt-4  shadow rounded" >
+                        <div class="row px-0 md:px-2 g-2 g-md-3 customSearch position-relative">
+                            <div class="col-lg-12">
+                                <div
+                                class="w-100 position-relative"
+                                ref="destinationRef"
+                                tabindex="-1"
+                                @blur="handleTypeAheadBlur"
+                                >
+                                <InputText
+                                    @focus="handleInputTextFocus"
+                                    v-model="destination"
+                                    placeholder="Where to?"
+                                    size="large"
+                                    @blur="handleTypeAheadBlur"
+                                />
+                                <div v-if="showTypeAhead" class="popper-destination">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            
+                                            <div v-if="loading" class="d-flex justify-content-center">
+                                                <i class="fa-solid fa-spinner spinner"></i>
+                                            </div>
+                                            <div class="d-flex flex-column gap-2 w-100" v-else>
+                                                <div
+                                                    class="d-flex gap-2 align-items-center"
+                                                    v-for="location in locations"
+                                                    :key="location.country"
+                                                    :style="
+                                                        getItemStyles(
+                                                            mouseOveredDestination.country === location.country
+                                                        )
+                                                    "
+                                                    @mouseover="handleDestinationMouseover(location)"
+                                                    @mouseleave="handleDestinationMouseleave"
+                                                    @click="handleDestinationClick(location)"
+                                                >
+                                                    <div>
+                                                        <i class="fas fa-map-location"></i>
+                                                    </div>
+                                                    <div class="d-flex flex-column gap-1 text-left">
+                                                        <p class="m-0 fw-semibold fs-6">
+                                                            {{ location.country }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <DatePicker v-model="desired_date" :minDate="minDate" dateFormat="dd M yy" class="w-100" placeholder="Travel Date"/>
+                            </div>
+                            <div class="col-lg-6">
+                                <InputNumber v-model="pax" :step="1" :min="1" showButtons fluid placeholder="Number of Travellers"/>
+                            </div>
                         </div>
-                    
-                        <div class="col-lg-4 col-sm-12">
-                            <Button
-                            @click="searchTours()"
+                        <Button
+                            @click="searchTours(true)"
                             label="Search"
                             icon="pi pi-search"
                             :loading="loading"
-                            :disabled="loading || rooms > 9"
-                            class="w-100"
+                            :disabled="loading"
+                            class="search-btn w-6"
                             size="large"
                             raised
-                            />
-                        </div>
+                        />
                     </div>
                 </div>
-                </div>
+                
             </div>
         </form>
         <div class="row container mx-auto py-4" style="z-index: 1">
@@ -49,7 +97,7 @@
                                 v-model="selectedTourType"
                                 :value="type.value"
                                 :disabled="loading"
-                                @change="searchTours()"
+                                @change="searchTours(true)"
                             />
                             <small>{{ type.label }}</small>
                             </div>
@@ -63,7 +111,7 @@
                                     v-model="selectedFilter"
                                     :value="filter.value"
                                     :disabled="loading"
-                                    @change="searchTours()"
+                                    @change="searchTours(true)"
                                 />
                                 <small>{{ filter.label }}</small>
                             </div>
@@ -77,7 +125,7 @@
                                     v-model="selectedTag"
                                     :value="tag.value"
                                     :disabled="loading"
-                                    @change="searchTours()"
+                                    @change="searchTours(true)"
                                 />
                                 <small>{{ tag.label }}</small>
                             </div>
@@ -98,7 +146,7 @@
                                     v-model="selectedInclusion"
                                     :value="inclusion.id"
                                     :disabled="loading"
-                                    @change="searchTours()"
+                                    @change="searchTours(true)"
                                 />
                                 <small> <i :class="`${inclusion.icon} fa-fw`"></i> {{ inclusion.label }}</small>
                                 </div>
@@ -124,16 +172,16 @@
                 </div>
                 </div>
             </div>
-            <div class="col-sm-12 col-lg-9 p-2" v-else-if="tours.total > 0">
+            <div class="col-sm-12 col-lg-9 p-2" v-else">
                 <div class="row">
-                    <div class="col-12 py-3">
+                    <div class="col-12" v-show="has_filters && !loading">
                         <div class="float-end">
-                            <Select v-model="selectedCountry" showClear optionLabel="country" @change="changeCountry"  :options="locations" placeholder="Select Country"/>
+                            <Button  @click="clearFilters()" label="Clear Filter" icon="pi pi-filter-slash"  variant="text"/>
                         </div>
                     </div>
-                    <div class="col-12 py-3" v-if="selectedCountry != null && selectedCountry.cities != null">
+                    <div class="col-12 py-3" v-if="!loading && has_filters && selectedDestination != null && selectedDestination.cities != null">
                         <div class="row">
-                            <div v-for="(city, key) in selectedCountry.cities" :key="key"  class="col-md-3 ">
+                            <div v-for="(city, key) in selectedDestination.cities" :key="key"  class="col-md-3 ">
                                 <div
                                     :class="['btn shadow-sm w-100 mb-1', { 'nir-btn':  selectedCity === city, 'nir-btn-black': selectedCity !== city }]"
                                     @click="changeCity(city)"
@@ -154,7 +202,19 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-12 col-xl-6 p-1 md:p-3  mt-1 md:mt-2" v-for="(tour, index) in tours.data" >
+                    <div class="col-lg-12 p-2" v-if="tours.total == 0">
+                        <div class="w-100 h-100 d-flex justify-content-center mt-5">
+                        <div class="d-flex flex-column text-center align-items-center">
+                            <div>
+                            <i class="fas fa-times-circle fa-3x text-danger"></i>
+                            </div>
+                            <div class="fs-5 lh-1 theme my-3">
+                            No tours found!
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    <div v-else class="col-md-12 col-xl-6 p-1 md:p-3  mt-1 md:mt-2" v-for="(tour, index) in tours.data" >
 
                         <div class="image-container">
                             <a :href="`/tours/${tour.id}?destination=${encodeURIComponent(destination)}`">
@@ -225,18 +285,6 @@
                         </div>
                 </div>
             </div>
-            <div class="col-sm-12 col-lg-9 p-2" v-else>
-                <div class="w-100 h-100 d-flex justify-content-center mt-5">
-                <div class="d-flex flex-column text-center align-items-center">
-                    <div>
-                    <i class="fas fa-times-circle fa-3x text-danger"></i>
-                    </div>
-                    <div class="fs-5 lh-1 theme my-3">
-                    No tours found!
-                    </div>
-                </div>
-                </div>
-            </div>
         </div>
     </div>
 </template>
@@ -246,12 +294,13 @@ import { ref, computed, onMounted, reactive } from 'vue';
 import axios from 'axios';
 
 const loading = ref(false);
-const filteredDestination = ref();
-const selectedCountry = ref(null);
+const has_filters = ref(false);
+const minDate = ref(new Date());
 const selectedCity = ref(null);
 const locations = ref([]);
-const destination = ref();
-const dates = ref([]);
+const destination = ref(null);
+const desired_date = ref(null);
+const pax = ref(null);
 const tours = ref({
   data: [],
   current_page: 1,
@@ -265,12 +314,40 @@ const selectedFilter = ref([]);
 const filters = ref([]);
 const selectedInclusion = ref([]);
 const inclusions = ref([]);
+const mouseOveredDestination = ref({})
+const selectedDestination = ref({})
+const destinationRef = ref(null)
+const showTypeAhead = ref(false)
+
+const getItemStyles = (isHover) => `
+    background-color: ${isHover ? "#F614CD" : "white"};
+    flex: 0 0 calc(50% - 4px); /* Each item takes up 50% of the row */
+    box-sizing: border-box;
+    padding: 10px;
+    text-align: center;
+    color: ${isHover ? "white" : "#777777"};
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 300ms;
+  `
+
 
 
 onMounted(() => {
+    let hasFilter = false;
     const currentUrl = window.location.href;
     const urlParams = new URLSearchParams(new URL(currentUrl).search);
     destination.value =  urlParams.get('destination') || null;
+    pax.value =  urlParams.get('pax') || null;
+    const desiredDate = urlParams.get('desired_date');
+    if(desiredDate != null && desiredDate != ''){
+        hasFilter = true;
+        desired_date.value = new Date(desiredDate);
+    }
+
+    if(destination.value != null || pax.value != null){
+        hasFilter = true;
+    }
 
     tourTypes.value.push(
         { 
@@ -296,7 +373,7 @@ onMounted(() => {
 
     fetchLocations();
     fetchInclusions();
-    searchTours();
+    searchTours(hasFilter);
 });
 
 
@@ -304,6 +381,11 @@ const fetchLocations = async () => {
   try {
     const response = await axios.get('/api/tours/locations');
     locations.value = response.data.locations;
+
+    if(destination.value != null){
+        selectedDestination.value = locations.value.find(location => location.country === destination.value);
+    }
+
   } catch (error) {
     console.error('Error fetching locations:', error);
   } 
@@ -318,21 +400,30 @@ const fetchInclusions = async () => {
   } 
 };
 
-const searchTours = async (page = 1) => {
+const searchTours = async (has_filter = false,page = 1) => {
 
-  loading.value = true;
-  if(page > 1) {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth', // Smooth scrolling
-    });
-  }
+    loading.value = true;
+    tours.value = {
+        data: [],
+        current_page: 1,
+        last_page: 1,
+        next_page_url: null,
+        prev_page_url: null,
+    };
+    has_filters.value = has_filter;
+    if(page > 1) {
+        window.scrollTo({
+        top: 0,
+        behavior: 'smooth', // Smooth scrolling
+        });
+    }
   try {
     const response = await axios.get('/api/tours/search', {
       params: {
         page: page,
         destination: destination.value,
-        country: selectedCountry.value != null ? selectedCountry.value.country : null,
+        desired_date: desired_date.value != null ? formatDate(desired_date.value) : null,
+        pax: pax.value,
         city: selectedCity.value,
         inclusions: selectedInclusion.value,
         tour_types: selectedTourType.value,
@@ -349,32 +440,56 @@ const searchTours = async (page = 1) => {
   }
 };
 
-const searchDestination = (event) => {
-    setTimeout(() => {
-        if (!event.query.trim().length) {
-            filteredDestination.value = [...tours.value];
-        } else {
-          filteredDestination.value = tours.value.filter((tour) => {
-                return tour.name.toLowerCase().startsWith(event.query.toLowerCase()) || tour.country.toLowerCase().startsWith(event.query.toLowerCase()) || tour.city.toLowerCase().startsWith(event.query.toLowerCase());
-            });
-        }
-    }, 250);
-}
-
 const changePage = (page) => {
   if (page >= 1 && page <= tours.value.last_page) {
     searchTours(page);
   }
 };
 
+const handleInputTextFocus = () => {
+  showTypeAhead.value = true
+}
+
+const handleTypeAheadBlur = (event) => {
+  if (!destinationRef.value.contains(event.relatedTarget)) {
+      showTypeAhead.value = false
+  }
+}
+
+
+const handleDestinationMouseover = (destination) => {
+  mouseOveredDestination.value = destination
+}
+
+const handleDestinationMouseleave = () => {
+  mouseOveredDestination.value = {}
+}
+
+const handleDestinationClick = (location) => {
+  selectedDestination.value = location
+  showTypeAhead.value = false
+  destination.value = location.country;
+}
+
 const changeCountry = async () => {
     selectedCity.value = null;
     searchTours();
 };
 
+const clearFilters = async () => {
+    destination.value = null;
+    selectedDestination.value = null;
+    selectedCity.value = null;
+    desired_date.value = null;
+    pax.value = null;
+    selectedTourType.value = [];
+    selectedInclusion.value = [];
+    searchTours();
+};
+
 const changeCity = async (city) => {
     selectedCity.value = city;
-    searchTours();
+    searchTours(true);
 };
 
 const formattedDateRange = computed(() => {

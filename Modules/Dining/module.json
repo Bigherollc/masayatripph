@@ -1,0 +1,11 @@
+{
+    "name": "Dining",
+    "alias": "dining",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Dining\\Providers\\DiningServiceProvider"
+    ],
+    "files": []
+}

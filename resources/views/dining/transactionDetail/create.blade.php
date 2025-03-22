@@ -174,7 +174,7 @@
                                                 @endforeach
                                             </select>
                                         </div>
-                    
+
                                         <div class="col-md-6">
                                             <label for="diningId" class="form-label">Dining</label>
                                             <select name="diningId" id="diningId" class="form-control" required>
@@ -183,22 +183,22 @@
                                                 @endforeach
                                             </select>
                                         </div>
-                    
+
                                         <div class="col-md-6">
                                             <label for="quantity" class="form-label">Quantity</label>
                                             <input type="number" name="quantity" class="form-control" id="quantity" value="{{ old('quantity') }}" required>
                                         </div>
-                    
+
                                         <div class="col-md-6">
                                             <label for="paymentReferenceNo" class="form-label">Payment Reference No.</label>
                                             <input type="text" name="paymentReferenceNo" class="form-control" id="paymentReferenceNo" value="{{ old('paymentReferenceNo') }}" required>
                                         </div>
-                    
+
                                         <div class="col-md-6">
                                             <label for="consumedAt" class="form-label">Consumed At</label>
                                             <input type="date" name="consumedAt" class="form-control" id="consumedAt" value="{{ old('orderDate') }}" required>
                                         </div>
-                                        
+
                                         <div class="col-md-6">
                                             <label for="transactionStatusId" class="form-label">Payment Status</label>
                                             <select name="transactionStatusId" id="transactionStatusId" class="form-control">

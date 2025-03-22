@@ -6,7 +6,8 @@
     <style>
         .headerBg {
             position: relative;
-            background-image: url({{ asset('images/header/header3.png') }});
+            /* background-image: url({{ asset('images/header/header3.png') }}); */
+            background-color: white;
             background-repeat: no-repeat;
             background-position: center;
             background-size: cover;
@@ -20,7 +21,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
+            /* background-color: rgba(0, 0, 0, 0.1); */
             z-index: 1;
         }
 
@@ -111,7 +112,7 @@
     </style>
 @endsection
 @section('content')
-    <div class="container-fluid bg-dark headerBg ">
+    <div class="container-fluid headerBg ">
 
         <div class="container search-container w-100 position-absolute top-50 start-50 translate-middle p-4 shadow rounded ">
             <div class="fs-5 fw-bold text-dark">{{ $masaya->translate('Destination Guide') }}</div>

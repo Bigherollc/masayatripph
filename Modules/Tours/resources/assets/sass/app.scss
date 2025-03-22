@@ -20,6 +20,7 @@
     /* adjust the blur amount as needed */
     z-index: 10 !important;
     border: rgba(255, 255, 255, 0.7) 1px solid;
+    padding-bottom: 45px!important;
 
 }
 
@@ -215,3 +216,20 @@ span.checked {
     margin-top: 5px;
     font-size: 14px;
 }
+
+.popper-destination {
+    position: absolute;
+    background-color: white;
+    width: 100%;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+    z-index: 9999;
+    top: 55px;
+  }
+
+  .search-btn {
+    position: absolute!important; 
+    left: 24%;
+    bottom: -25px;
+  }

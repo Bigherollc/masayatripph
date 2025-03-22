@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\MasayaServices;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
 
 class Room extends Model
 {
@@ -23,6 +25,11 @@ class Room extends Model
         'highlight',
         'status',
         'currency',
+    ];
+
+    protected $appends = [
+        'converted_price',
+        'encrypted_id'
     ];
 
     public function hotel()
@@ -58,5 +65,57 @@ class Room extends Model
     public function ratePlan()
     {
         return $this->belongsTo(RatePlan::class, 'ratePlanId', 'id');
+    }
+
+    /**
+     * Accessor for dynamically calculating converted price.
+     *
+     * @return string
+     */
+    public function getConvertedPriceAttribute()
+    {
+        $masayaService = new MasayaServices();
+
+        // Ensure price exists before conversion
+        if (!isset($this->attributes['sellingPrice']) || $this->attributes['sellingPrice'] <= 0) {
+            return '0.00';
+        }
+
+        return $masayaService->convert($this->attributes['sellingPrice'])->format();
+    }
+
+    public function getEncryptedIdAttribute()
+    {
+        return Crypt::encryptString($this->id);
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+//        // Automatically recalculate masayaPoints when retrieving from database
+//        static::retrieved(function ($room) {
+//            $calculatedPoints = $room->calculateMasayaPoints();
+//
+//            // Only update if the calculated value is different from the stored value
+//            if ($room->masayaPoints != $calculatedPoints) {
+//                $room->masayaPoints = $calculatedPoints;
+//                $room->save(); // Persist the new value to the database
+//            }
+//        });
+    }
+
+    /**
+     * Compute masayaPoints based on contractPrice & markupPercentage.
+     *
+     * @return int
+     */
+    public function calculateMasayaPoints()
+    {
+        $contractPrice = $this->contractPrice ?? 0;
+        $markupPercentage = $this->markupPercentage ?? 0;
+        $markupValue = ($markupPercentage / 100) * $contractPrice;
+
+        return round(($contractPrice + $markupValue) / 1.2);
     }
 }

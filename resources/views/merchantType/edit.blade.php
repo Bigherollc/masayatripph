@@ -179,7 +179,7 @@
                                         <div class="col-3">
                                             <div class="form-check mb-6">
                                                 <input class="form-check-input" type="checkbox" name="isForTours" id="isForTours" @if ($merchantType['isForTours'] == 1)
-                                                    checked                                                        
+                                                    checked
                                                 @endif>
                                                 <label class="form-check-label" for="isForTours">
                                                     Tour
@@ -189,7 +189,7 @@
                                         <div class="col-3">
                                             <div class="form-check mb-6">
                                                 <input class="form-check-input" type="checkbox" name="isForDining" id="isForDining" @if ($merchantType['isForDining'] == 1)
-                                                    checked                                                        
+                                                    checked
                                                 @endif>
                                                 <label class="form-check-label" for="isForDining">
                                                     Dining
@@ -199,7 +199,7 @@
                                         <div class="col-3">
                                             <div class="form-check mb-6">
                                                 <input class="form-check-input" type="checkbox" name="isForTransportation" id="isForTransportation" @if ($merchantType['isForTransportation'] == 1)
-                                                    checked                                                        
+                                                    checked
                                                 @endif>
                                                 <label class="form-check-label" for="isForTransportation">
                                                     Transportation
@@ -209,7 +209,7 @@
                                         <div class="col-3">
                                             <div class="form-check mb-6">
                                                 <input class="form-check-input" type="checkbox" name="isForVisa" id="isForVisa" @if ($merchantType['isForVisa'] == 1)
-                                                    checked                                                        
+                                                    checked
                                                 @endif>
                                                 <label class="form-check-label" for="isForVisa">
                                                     Visa
@@ -238,8 +238,8 @@
 
 @section('customPageJS')
     {{-- Required datatable js --}}
-    <script src={{ asset('iconpicker/js/jquery-2.2.1.min.js') }}></script>
-    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>
-    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>
+{{--    <script src={{ asset('iconpicker/js/jquery-2.2.1.min.js') }}></script>--}}
+{{--    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>--}}
+{{--    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>--}}
 
 @endsection

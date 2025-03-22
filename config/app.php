@@ -14,7 +14,7 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
-    'enable_otp' => env('ENABLE_OTP', true),
+    'enable_otp' => env('ENABLE_OTP', false), // TODO: Revert once SMTP issue is sorted
 
     'twilio_sid' => env('TWILIO_SID', 'AC5deb19a4ead35d3fa61d01a1d9476285'),
     'twilio_token' => env('TWILIO_TOKEN', '3814da9e5de741c91be0791ea225f2cd'),
@@ -22,6 +22,8 @@ return [
 
     'semaphore_key' => env('SEMAPHORE_KEY', 'ca0a1267a30db4dbb2547b8926d2a8ba'),
     'sms_driver' => env('SMS_DRIVER', 'semaphore'),
+
+    'google_maps_api_key' => env('GOOGLE_MAPS_API_KEY',),
 
     /*
     |--------------------------------------------------------------------------

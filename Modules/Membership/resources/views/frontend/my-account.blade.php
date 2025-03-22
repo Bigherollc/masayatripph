@@ -296,7 +296,7 @@
         <div  style="z-index: 2 !important;" class="md:tw-relative container tw-shadow">
             <div
 
-                class="tw-bg-pink-50 md:tw-absolute tw-flex tw-p-10  md:tw-p-16 -tw-top-[25rem] tw-right-16 md:tw-w-[500px] tw-rounded  tw-flex-col tw-bg-[#F8F9FA]  tw-text-slate-600 ">
+                class="tw-bg-pink-50 md:tw-absolute tw-flex tw-p-8  md:tw-p-16 -tw-top-[25rem] tw-right-16 md:tw-w-[500px] tw-rounded  tw-flex-col tw-bg-[#F8F9FA]  tw-text-slate-600 ">
                 <div >
                     <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
                     <div class="d-flex align-items-center gx-2">
@@ -327,14 +327,11 @@
                 <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
                     <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
                     <p>Explore your travel achievements now.</p>
-                    <div class="mt-4 tw-flex">
-                        <a href="#" class="tw-text-pink-400 tw-underline">View now </a>
-                    </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="container py-8 mb-11">
+    <div class="container py-8 mb-11 mt-8">
 
         @php
             $links = [
@@ -342,6 +339,8 @@
                 ['link'=> '/membership/my-account#masaya-points', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
                 ['link'=> '/membership/my-account#bookings', 'label' => 'Bookings', 'icon' => 'fa fa-building'],
                 ['link'=> '/membership/my-account#membership', 'label' => 'Membership', 'icon' => 'fa fa-credit-card'],
+                ['link'=> '/membership/my-account#coupons', 'label' => 'Coupons', 'icon' => 'fa fa-tag'],
+                ['link'=> '/membership/my-account#coupons', 'label' => 'Dining Vouchers', 'icon' => 'fa fa-gift'],
             ]
         @endphp
         <div class="row tw-pt-4">
@@ -366,7 +365,7 @@
                     </div>
                     <div class="tab-pane" id="masaya-points" role="tabpanel" aria-labelledby="masaya-points">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded" id="app-masaya-points">
-                            <purchase :user="{{ json_encode(auth()->user()) }}"/>
+                            <purchase :user="{{ json_encode(auth()->user()) }}" :currency="{{session('currency') ?? 'PHP'}}"/>
                         </div>
                     </div>
 
@@ -383,6 +382,18 @@
                             <div id="app-membership">
                                 <x-membership::membership-details :plans="$plans" :bg_color="$bg_color"/>
                             </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="coupons" role="tabpanel" aria-labelledby="coupons">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+
+                            <x-membership::user-coupons :data="auth()->user()->coupons"/>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="dining-vouchers" role="tabpanel" aria-labelledby="dining-vouchers">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+
+                            <x-membership::user-dining-vouchers />
                         </div>
                     </div>
                 </div>

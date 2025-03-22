@@ -1,6 +1,7 @@
 @extends('masayapoints::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel')
+{{--@vite(['resources/css/app.css', 'resources/js/app.js'])--}}
 @section('customPageCSS')
     <style>
         .custom-font-h1 {
@@ -329,29 +330,27 @@
                 </ul>
             </nav>
 
-
             {{-- Gallery --}}
             <div class="position-relative ">
                 <div class="row">
                     <div class="col-lg-6 p-2">
-                        <div class="cover-image-main" style="background-image: url({{ Storage::url($hotel['hotel_image'][0]['imagePath']) }});"></div>
+                        <div class="cover-image-main" style="background-image: url({{ getImageResource($hotel->hotelImage[0]->imagePath) }});"></div>
                     </div>
                     <div class="col-lg-6 p-2 d-none d-lg-block">
                         <div class="row h-100">
                             @php
-                                $count = count($hotel['hotel_image']);
+                                $count = count($hotel->hotelImage);
                                 $maxImages = min(5, $count); // Limit the maximum number of images to 4
                             @endphp
 
                             @if ($count > 1)
                                 @for ($x = 1; $x < $maxImages; $x++)
                                     <div class="col-md-6 px-1 {{ $x == 1 || $x == 2 ? 'pb-1' : '' }}">
-                                        <div class="cover-image" style="background-image: url({{ Storage::url($hotel['hotel_image'][$x]['imagePath']) }});"></div>
+                                        <div class="cover-image" style="background-image: url({{ getImageResource($hotel->hotelImage[$x]->imagePath) }});"></div>
                                     </div>
                                 @endfor
                             @endif
                         </div>
-
                     </div>
                 </div>
 
@@ -388,7 +387,7 @@
                         <div class="custom-font-h2 theme mt-4 mb-2">{{ $masaya->translate('Popular Amenities') }}</div>
                         <div class="d-flex gap-4 flex-wrap">
                             {{-- List Amenities --}}
-                            @foreach ($hotel['hotel_facility'] as $hotelFacility)
+                            @foreach ($hotel->hotelFacility as $hotelFacility)
                                 @if ($hotelFacility['isHighlight'] == 1)
                                     <div class="d-flex align-items-center text-dark">
                                         <i class="hotel-icon {{ $hotelFacility['facility']['category']['icon'] ? $hotelFacility['facility']['category']['icon'] : 'fa fa-check' }} text-dark"></i>
@@ -407,22 +406,23 @@
                     </div>
                 </div>
                 {{-- Map --}}
-                <div class="col-lg-4">
-                    <div class="d-flex flex-column justify-content-center gap-1 text-dark">
-                        <div class="custom-font-h2 theme mb-2">{{ $masaya->translate('Explore the area ') }}</div>
-                        <div class="custom-font-h6">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                <div class="single-map mb-4">
+                    <div class="border border-dark map rounded overflow-hidden">
+                        <div id="map" style="height: 200px; width: 100%;"></div>
+                        <div class="custom-font-h3 text-dark p-3">
+                            {{-- <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                            </svg>
+                            </svg> --}}
                             {{ $hotel['address'] }} {{ $hotel['city'] }}, {{ $hotel['country'] }}
-                        </div>
-                    </div>
-                    <div class="single-map mb-4">
 
-                        <div class="map rounded overflow-hidden">
-                            <div id="map" style="height: 400px; width: 100%;"></div>
+                            <div>
+                                <a id="map-link" href="https://www.google.com/maps?q={{$hotel['latitude']}},{{$hotel['longitude']}}" target="_blank" class="text-primary">
+                                    View in Maps
+                                </a>
+                            </div>
                         </div>
+
                     </div>
 
                 </div>
@@ -440,9 +440,9 @@
                 </div>
                 <div class="modal-body">
                     <div class="row g-2">
-                        @foreach ($hotel['hotel_image'] as $hotelImage)
+                        @foreach ($hotel->hotelImage as $hotelImage)
                             <div class="col-md-6 col-lg-4 px-1">
-                                <div class="cover-modal-image " style="background-image: url('{{ Storage::url($hotelImage['imagePath']) }}');"></div>
+                                <div class="cover-modal-image " style="background-image: url('{{ getImageResource($hotelImage['imagePath']) }}');"></div>
                             </div>
                         @endforeach
                     </div>
@@ -477,7 +477,7 @@
                                         <i class="hotel-icon 'fa fa-check'"></i>
                                     @endif
                                 </div>
-                                @foreach ($hotel['hotel_facility'] as $hotelFacility)
+                                @foreach ($hotel->hotelFacility as $hotelFacility)
                                     @if ($hotelFacility['facility']['categoryId'] == $categories[$i]['id'])
                                         <ul class="check-list">
                                             <li class="text-dark">{{ $hotelFacility['facility']['facility'] }}</li>
@@ -498,7 +498,7 @@
                                         <i class="hotel-icon 'fa fa-check'"></i>
                                     @endif
                                 </div>
-                                @foreach ($hotel['hotel_facility'] as $hotelFacility)
+                                @foreach ($hotel->hotelFacility as $hotelFacility)
                                     @if ($hotelFacility['facility']['categoryId'] == $categories[$i]['id'])
                                         <ul class="check-list">
                                             <li class="text-dark">{{ $hotelFacility['facility']['facility'] }}</li>
@@ -518,7 +518,41 @@
     {{-- List of Room --}}
     @if (!empty($rooms))
         <div id="app-hotels" class="trending container" style="margin-top: -60px;">
-           <rooms  :hotel="{{ json_encode($hotel) }}" :rooms="{{ json_encode($rooms) }}" :authenticated="{{ auth()->check() ? 1 : 0 }}" :start_date="'{{ session('startDate') }}'" :end_date="'{{ session('endDate') }}'" :total_adults="'{{ request()->adults }}'" :total_children="'{{ request()->children }}'" :total_rooms="'{{ request()->rooms }}'"/>
+            @php
+                $translations = [
+                    'makeabooking' => $masaya->translateVue('MAKE A BOOKING'),
+                    'booking_failed' => $masaya->translateVue('Booking Failed'),
+                    'valid_date_and_rooms' => $masaya->translateVue('Please select a valid date and number of rooms.'),
+                    'dates' => $masaya->translateVue('Dates'),
+                    'select_date' => $masaya->translateVue('Select date range'),
+                    'adults' => $masaya->translateVue('Adults 12 + Yrs'),
+                    'children' => $masaya->translateVue('Children 2 - 12 Yrs'),
+                    'no_of_rooms' => $masaya->translateVue('No. Of Rooms'),
+                    'maximum_rooms' => $masaya->translateVue('You have reached the maximum number of rooms.'),
+                    'maximum_adults' => $masaya->translateVue('You have reached the maximum number of adults, please add more rooms.'),
+                    'maximum_children' => $masaya->translateVue('You have reached the maximum number of children, please add more rooms.'),
+                    'price_details' => $masaya->translateVue('Price Detail'),
+                    'room' => $masaya->translateVue('Room'),
+                    'night' => $masaya->translateVue('Night'),
+                    'breakdown' => $masaya->translateVue('Breakdown'),
+                    'total' => $masaya->translateVue('Total'),
+                    'booknow' => $masaya->translateVue('Book Now')
+                ];
+            @endphp
+
+            <rooms
+                :hotel-id="{{ $hotel['id'] }}" 
+                :hotel="{{ json_encode($hotel) }}"
+                :rooms="{{ json_encode($rooms) }}"
+                :authenticated="{{ auth()->check() ? 1 : 0 }}"
+                :start_date="'{{ session('startDate') }}'"
+                :end_date="'{{ session('endDate') }}'"
+                :total_adults="'{{ request()->adults }}'"
+                :total_children="'{{ request()->children }}'"
+                :total_rooms="'{{ request()->rooms }}'"
+                :translations="{{ json_encode($translations) }}"
+                :currency="'{{ session('currency') }}'"
+            />
         </div>
     @endif
 
@@ -534,7 +568,7 @@
                         <div class="col-md-4 p-0">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"height="20">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+                                      d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
                             </svg>
                             {{ $masaya->translate('Check-in') }}
                         </div>
@@ -548,7 +582,7 @@
                         <div class="col-md-4 p-0">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
+                                      d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
                             </svg>
                             {{ $masaya->translate('Check-out') }}
                         </div>
@@ -563,7 +597,7 @@
 
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                      d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
                             </svg>
 
                             {{ $masaya->translate('Cancellation / prepayment') }}
@@ -615,7 +649,7 @@
 
 @section('customPageJS')
 
-    
+
     {{-- <script>
         const policyDiv = document.getElementById('cancellation-policy');
         const toggleButton = document.getElementById('cancellation-policy-btn');
@@ -645,7 +679,7 @@
         });
     </script> --}}
 
-  
+
     {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 
     {{-- Room and Guests Dropdown --}}
@@ -726,7 +760,7 @@
     </script> --}}
 
 
-    <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}"></script>
     <script>
         let map;
         let marker;

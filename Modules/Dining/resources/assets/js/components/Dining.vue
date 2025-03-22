@@ -1,0 +1,143 @@
+<template>
+  <div>
+    <!-- Search Bar Component -->
+    <SearchForm @onSearch="handleSeach" />
+
+    <!-- Restaurant Grid -->
+    <div class="row container mx-auto px-0 py-4" style="z-index: 1">
+      <h5>Popular</h5>
+      <div class="col-sm-12" v-if="loading">
+        <div class="w-100 h-100 d-flex justify-content-center mt-5">
+          <div class="d-flex flex-column text-center align-items-center">
+            <div
+              class="spinner-border theme"
+              role="status"
+              style="width: 3rem; height: 3rem"
+            >
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <div class="fs-5 lh-1 theme my-3">
+              Searching restaurants, please wait ....
+            </div>
+          </div>
+        </div>
+      </div>
+      <Listings
+        v-for="restaurant in restaurants.data"
+        :key="restaurant.id"
+        :restaurant="restaurant"
+        v-if="!loading"
+      />
+    </div>
+    <div
+      class="d-flex align-items-center justify-content-center mt-2"
+      v-if="restaurants.total > 12"
+    >
+      <nav aria-label="Page navigation">
+        <ul class="pagination pagination-lg">
+          <li
+            class="page-item"
+            :class="{'disabled': !restaurants.prev_page_url}"
+          >
+            <button
+              class="page-link"
+              @click="changePage(restaurants.current_page - 1)"
+              :disabled="!restaurants.prev_page_url"
+            >
+              Previous
+            </button>
+          </li>
+
+          <li
+            class="page-item"
+            :class="{'disabled': !restaurants.next_page_url}"
+          >
+            <button
+              class="page-link"
+              @click="changePage(restaurants.current_page + 1)"
+              :disabled="!restaurants.next_page_url"
+            >
+              Next
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</template>
+  
+<script setup>
+  import { ref, watchEffect } from "vue";
+  import axios from "axios";
+  import SearchForm from "./ui/SearchForm.vue";
+  import Listings from "./ui/Listings.vue";
+
+  const loading = ref(true);
+  const restaurants = ref({});
+  const filters = ref({
+    city: "",
+    lat: null,
+    long: null,
+    page: 1,
+    limit: 12,
+  });  
+
+  const handleSeach = (query) => {
+    filters.value = {
+      ...filters.value,
+      ...query
+    };
+  };
+
+  const changePage = (page) => {
+    filters.value = {
+      ...filters.value,
+      page
+    };
+  };
+
+  // Fetch restaurants based on query parameters
+  watchEffect(async (onInvalidate) => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+
+    // Cancel the previous request if a new one is triggered
+    onInvalidate(() => controller.abort());
+
+    try {
+      loading.value = true;
+      const { data } = await axios.get("/api/v1/dining/restaurants", {
+        params: filters.value,
+        signal,
+      });
+      restaurants.value = data;
+      loading.value = false;
+    } catch (error) {
+      if (axios.isCancel(error)) {
+        console.log("Request canceled:", error.message);
+      } else {
+        console.error("API error:", error);
+      }
+      loading.value = false;
+    }
+  });
+</script>
+
+<style scoped>
+  .spinner {
+      animation: spin 1s linear infinite;
+      font-size: 36px;
+      width: 36px;
+      height: 36px;
+  }
+
+  @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+  }
+</style>
+  

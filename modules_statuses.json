@@ -7,5 +7,16 @@
     "Tours": true,
     "Bookings": true,
     "Dashboard": true,
-    "Transaction": true
+    "Transaction": true,
+    "GiftVoucher": true,
+    "Coupon": true,
+    "GeneralSetting": true,
+    "Dining": true,
+    "Form": true,
+    "Checkout": true,
+    "CheckoutController": true,
+    "StorageSetting": true,
+    "EmailTemplates": true,
+    "Room": true,
+    "RoomType": true
 }

@@ -17,7 +17,7 @@ class VisaTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/visa/type', [
+            $response = $client->request('GET', config('app.url').'/api/visa/type', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -53,7 +53,7 @@ class VisaTypeController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/visa/type/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/visa/type/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -99,7 +99,7 @@ class VisaTypeController extends Controller
                 ]);
             }
 
-            $response = $client->request('POST', env('API_URL').'/visa/type', [
+            $response = $client->request('POST', config('app.url').'/api/visa/type', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -144,7 +144,7 @@ class VisaTypeController extends Controller
             } else {
                 $image = $request->input('savedImage');
             }
-            $response = $client->request('PUT', env('API_URL').'/visa/type/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/visa/type/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

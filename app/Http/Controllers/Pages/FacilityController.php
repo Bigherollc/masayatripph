@@ -16,7 +16,7 @@ class FacilityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', env('API_URL').'/facilityCategory', [
+            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -24,7 +24,7 @@ class FacilityController extends Controller
             ]);
             $categories = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/facility', [
+            $response = $client->request('GET', config('app.url').'/api/facility', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -49,7 +49,7 @@ class FacilityController extends Controller
     {
         $client = new \GuzzleHttp\Client;
         $token = Auth::user()->createToken('auth_token')->plainTextToken;
-        $response = $client->request('GET', env('API_URL').'/facilityCategory', [
+        $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
             'headers' => [
                 'Accept' => 'application/json',
                 'Authorization' => 'Bearer '.$token,
@@ -70,7 +70,7 @@ class FacilityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/facility/store', [
+            $response = $client->request('POST', config('app.url').'/api/facility/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -98,7 +98,7 @@ class FacilityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL').'/facility/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/facility/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -106,7 +106,7 @@ class FacilityController extends Controller
             ]);
             $facility = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', env('API_URL').'/facilityCategory', [
+            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -133,7 +133,7 @@ class FacilityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/facility/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/facility/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -161,7 +161,7 @@ class FacilityController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', env('API_URL').'/facility/delete/'.$id, [
+            $response = $client->request('DELETE', config('app.url').'/api/facility/delete/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,

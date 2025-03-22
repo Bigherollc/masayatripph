@@ -18,10 +18,10 @@ class DiningController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/dining', [
+            $response = $client->request('GET', config('app.url') . '/api/dining', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $dinings = json_decode($response->getBody()->getContents(), true);
@@ -42,34 +42,34 @@ class DiningController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/dining/merchants', [
+            $response = $client->request('GET', config('app.url') . '/api/dining/merchants', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $merchants = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/dinings', [
+            $response = $client->request('GET', config('app.url') . '/api/voucherInclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $voucherInclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/voucherExclusion/dinings', [
+            $response = $client->request('GET', config('app.url') . '/api/voucherExclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $voucherExclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/country', [
+            $response = $client->request('GET', config('app.url') . '/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $countries = json_decode($response->getBody()->getContents(), true);
@@ -122,10 +122,10 @@ class DiningController extends Controller
                 ]);
             }
 
-            $response = $client->request('POST', config('app.url').'/api/dining/store', [
+            $response = $client->request('POST', config('app.url') . '/api/dining/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'voucherName' => $request->input('voucherName'),
@@ -166,42 +166,42 @@ class DiningController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
-            $response = $client->request('GET', config('app.url').'/api/dining/merchants', [
+            $response = $client->request('GET', config('app.url') . '/api/dining/merchants', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $merchants = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/voucherInclusion/dinings', [
+            $response = $client->request('GET', config('app.url') . '/api/voucherInclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $voucherInclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/voucherExclusion/dinings', [
+            $response = $client->request('GET', config('app.url') . '/api/voucherExclusion/dinings', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $voucherExclusions = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/country', [
+            $response = $client->request('GET', config('app.url') . '/api/country', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $countries = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url').'/api/dining/'.$id, [
+            $response = $client->request('GET', config('app.url') . '/api/dining/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $dining = json_decode($response->getBody()->getContents(), true);
@@ -250,10 +250,10 @@ class DiningController extends Controller
             }
 
             // dd($request->input), $imagePath, $id);
-            $response = $client->request('PUT', config('app.url').'/api/dining/update/'.$id, [
+            $response = $client->request('PUT', config('app.url') . '/api/dining/update/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'voucherName' => $request->input('voucherName'),

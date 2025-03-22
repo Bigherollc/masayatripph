@@ -4,16 +4,20 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "build:all": "npm-run-all --parallel build:Membership build:PaymentGateways build:Hotels build:MasayaPoints build:Preference build:Tours build:Bookings build:Dashboard build:Transaction",
-        "build:Membership": "cd Modules/Membership && npm run build",
-        "build:PaymentGateways": "cd Modules/PaymentGateways && npm run build",
-        "build:Hotels": "cd Modules/Hotels && npm run build",
-        "build:MasayaPoints": "cd Modules/MasayaPoints && npm run build",
-        "build:Preference": "cd Modules/Preference && npm run build",
-        "build:Tours": "cd Modules/Tours && npm run build",
-        "build:Bookings": "cd Modules/Bookings && npm run build",
-        "build:Dashboard": "cd Modules/Dashboard && npm run build",
-        "build:Transaction": "cd Modules/Transaction && npm run build"
+        "build:all": "npm-run-all --parallel build:Membership build:PaymentGateways build:Hotels build:MasayaPoints build:Preference build:Tours build:Bookings build:Dashboard build:Transaction build:GiftVoucher build:Dining build:Checkout",
+        "build:Membership": "cd Modules/Membership && npm install && npm run build",
+        "build:PaymentGateways": "cd Modules/PaymentGateways && npm install && npm run build",
+        "build:Hotels": "cd Modules/Hotels && npm install && npm run build",
+        "build:MasayaPoints": "cd Modules/MasayaPoints && npm install && npm run build",
+        "build:Preference": "cd Modules/Preference && npm install && npm run build",
+        "build:Tours": "cd Modules/Tours && npm install && npm run build",
+        "build:Bookings": "cd Modules/Bookings && npm install && npm run build",
+        "build:Dashboard": "cd Modules/Dashboard && npm install && npm run build",
+        "build:Transaction": "cd Modules/Transaction && npm install && npm run build",
+        "build:GiftVoucher": "cd Modules/GiftVoucher && npm install && npm run build",
+        "build:Dining": "cd Modules/Dining && npm install && npm run build",
+        "build:Checkout": "cd Modules/Checkout && npm install && npm run build",
+        "build:Room": "cd Modules/Room && npm install && npm run build"
     },
     "devDependencies": {
         "@vitejs/plugin-react": "^4.3.4",
@@ -47,6 +51,7 @@
         "resolve-url-loader": "^5.0.0",
         "sass": "^1.83.0",
         "sass-loader": "^16.0.4",
+        "stripe": "^17.4.0-beta.2",
         "yup": "^1.6.1"
     }
 }

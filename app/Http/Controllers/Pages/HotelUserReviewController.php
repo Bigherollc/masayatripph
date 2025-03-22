@@ -52,7 +52,7 @@ class HotelUserReviewController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
-            $responseUserReviews = $client->request('GET', env('API_URL').'/hotelUserReviews/'.$hotelId, [
+            $responseUserReviews = $client->request('GET', config('app.url').'/api/hotelUserReviews/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -60,7 +60,7 @@ class HotelUserReviewController extends Controller
             ]);
             $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(), true);
 
-            $responseHotel = $client->request('GET', env('API_URL').'/hotel/'.$hotelId, [
+            $responseHotel = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -86,7 +86,7 @@ class HotelUserReviewController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $responseHotels = $client->request('GET', env('API_URL').'/public/hotel', [
+            $responseHotels = $client->request('GET', config('app.url').'/api/public/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -94,7 +94,7 @@ class HotelUserReviewController extends Controller
             ]);
             $responseHotels = json_decode($responseHotels->getBody()->getContents(), true);
 
-            $responseUsers = $client->request('GET', env('API_URL').'/user', [
+            $responseUsers = $client->request('GET', config('app.url').'/api/user', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -118,7 +118,7 @@ class HotelUserReviewController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', env('API_URL').'/hotelUserReviews/store', [
+            $response = $client->request('POST', config('app.url').'/api/hotelUserReviews/store', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -152,7 +152,7 @@ class HotelUserReviewController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $responseReviews = $client->request('GET', env('API_URL').'/hotelUserReviews/show/'.$id, [
+            $responseReviews = $client->request('GET', config('app.url').'/api/hotelUserReviews/show/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -160,7 +160,7 @@ class HotelUserReviewController extends Controller
             ]);
             $responseReviews = json_decode($responseReviews->getBody()->getContents(), true);
 
-            $responseHotels = $client->request('GET', env('API_URL').'/public/hotel', [
+            $responseHotels = $client->request('GET', config('app.url').'/api/public/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -168,7 +168,7 @@ class HotelUserReviewController extends Controller
             ]);
             $responseHotels = json_decode($responseHotels->getBody()->getContents(), true);
 
-            $responseUsers = $client->request('GET', env('API_URL').'/user', [
+            $responseUsers = $client->request('GET', config('app.url').'/api/user', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -195,7 +195,7 @@ class HotelUserReviewController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', env('API_URL').'/hotelUserReviews/update/'.$id, [
+            $response = $client->request('PUT', config('app.url').'/api/hotelUserReviews/update/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -229,7 +229,7 @@ class HotelUserReviewController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL').'/hotelUserReviews/approve/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/hotelUserReviews/approve/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -253,7 +253,7 @@ class HotelUserReviewController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
-            $response = $client->request('GET', env('API_URL').'/hotelUserReviews/unapprove/'.$id, [
+            $response = $client->request('GET', config('app.url').'/api/hotelUserReviews/unapprove/'.$id, [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -278,14 +278,14 @@ class HotelUserReviewController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             if ($request->hotelId == 'All') {
-                $responseUserReviews = $client->request('GET', env('API_URL').'/hotelUserReviews', [
+                $responseUserReviews = $client->request('GET', config('app.url').'/api/hotelUserReviews', [
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer '.$token,
                     ],
                 ]);
             } else {
-                $responseUserReviews = $client->request('GET', env('API_URL').'/hotelUserReviews/filter', [
+                $responseUserReviews = $client->request('GET', config('app.url').'/api/hotelUserReviews/filter', [
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer '.$token,
@@ -297,7 +297,7 @@ class HotelUserReviewController extends Controller
             }
             $responseUserReviews = json_decode($responseUserReviews->getBody()->getContents(), true);
 
-            $responseHotels = $client->request('GET', env('API_URL').'/public/hotel', [
+            $responseHotels = $client->request('GET', config('app.url').'/api/public/hotel', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer '.$token,
@@ -323,7 +323,7 @@ class HotelUserReviewController extends Controller
 
             $ids = explode(',', $request->input('id'));
             foreach ($ids as $id) {
-                $response = $client->request('GET', env('API_URL').'/hotelUserReviews/approve/'.$id, [
+                $response = $client->request('GET', config('app.url').'/api/hotelUserReviews/approve/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer '.$token,
@@ -350,7 +350,7 @@ class HotelUserReviewController extends Controller
 
             $ids = explode(',', $request->input('id'));
             foreach ($ids as $id) {
-                $response = $client->request('GET', env('API_URL').'/hotelUserReviews/unapprove/'.$id, [
+                $response = $client->request('GET', config('app.url').'/api/hotelUserReviews/unapprove/'.$id, [
                     'headers' => [
                         'Accept' => 'application/json',
                         'Authorization' => 'Bearer '.$token,

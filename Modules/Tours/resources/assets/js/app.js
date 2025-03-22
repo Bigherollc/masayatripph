@@ -5,6 +5,7 @@ import { definePreset } from '@primevue/themes';
 
 import Tours from './components/Tours';
 import TourDetails from './components/TourDetails';
+import TourCheckoutDetail from './components/TourCheckoutDetail';
 import TourCheckout from './components/TourCheckout';
 import ManageBookings from './components/ManageBookings';
 
@@ -40,6 +41,8 @@ import TabList from 'primevue/tablist';
 import Tab from 'primevue/tab';
 import TabPanels from 'primevue/tabpanels';
 import TabPanel from 'primevue/tabpanel';
+import Popover from 'primevue/popover';
+import Card from 'primevue/card';
 
 
 const app = createApp({});
@@ -104,9 +107,12 @@ app.component('TabList', TabList);
 app.component('Tab', Tab);
 app.component('TabPanels', TabPanels);
 app.component('TabPanel', TabPanel);
+app.component('Popover', Popover);
+app.component('Card', Card);
 
 app.component('Tours', Tours)
 app.component('TourDetails', TourDetails)
 app.component('TourCheckout', TourCheckout)
 app.component('ManageBookings', ManageBookings)
+app.component('TourCheckoutDetail', TourCheckoutDetail)
 app.mount('#app-tours')

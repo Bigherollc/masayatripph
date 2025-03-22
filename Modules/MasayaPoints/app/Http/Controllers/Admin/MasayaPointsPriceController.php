@@ -28,7 +28,7 @@ class MasayaPointsPriceController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage-setting.
      */
     public function store(Request $request)
     {
@@ -47,7 +47,7 @@ class MasayaPointsPriceController extends Controller
      * Show the form for editing the specified resource.
      */
     public function edit($id)
-    {   
+    {
         return view('masayapoints::admin.prices.edit', [
             'pageType' => 'withHeader',
             'id' => $id,
@@ -55,7 +55,7 @@ class MasayaPointsPriceController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update the specified resource in storage-setting.
      */
     public function update(Request $request, $id)
     {
@@ -63,7 +63,7 @@ class MasayaPointsPriceController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove the specified resource from storage-setting.
      */
     public function destroy($id)
     {

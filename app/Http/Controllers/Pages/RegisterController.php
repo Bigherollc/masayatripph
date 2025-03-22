@@ -137,7 +137,7 @@ class RegisterController extends Controller
             if ($request->hasFile('image')) {
                 $image = $request->file('image');
                 $fileName = $request->input('eventName').'-'.time().'.'.$image->getClientOriginalExtension();
-                $path = 'storage';
+                $path = 'storage-setting';
                 $image->move($path, $fileName);
             } else {
                 $fileName = $request->input('image');
@@ -238,7 +238,7 @@ class RegisterController extends Controller
             if ($request->hasFile('image')) {
                 $image = $request->file('image');
                 $fileName = $request->input('eventName').'-'.time().'.'.$image->getClientOriginalExtension();
-                $path = 'storage';
+                $path = 'storage-setting';
                 $image->move($path, $fileName);
             } else {
                 $fileName = $request->input('fileName');

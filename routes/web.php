@@ -61,6 +61,8 @@ use App\Http\Controllers\TransactionActionController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ListVisaController;
+use Modules\Dining\Http\Controllers\DiningController as ControllersDiningController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -77,6 +79,7 @@ use App\Http\Controllers\ListVisaController;
 | Masaya Customer Guest Routes
 |--------------------------------------------------------------------------
 */
+
 Route::get('/visaDetail', function () {
     return view('customer.visa.index');
 });
@@ -623,12 +626,20 @@ Route::group(['middleware' => 'auth'], function () {
     | Dining Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('dining')->group(function () {
-        Route::get('/', [DiningController::class, 'index']);
-        Route::get('/create', [DiningController::class, 'create']);
-        Route::post('/store', [DiningController::class, 'store']);
-        Route::get('/edit/{id}', [DiningController::class, 'edit']);
-        Route::post('/update/{id}', [DiningController::class, 'update']);
+    // Route::prefix('dining')->group(function () {
+    //     Route::get('/', [DiningController::class, 'index']);
+    //     Route::get('/create', [DiningController::class, 'create']);
+    //     Route::post('/store', [DiningController::class, 'store']);
+    //     Route::get('/edit/{id}', [DiningController::class, 'edit']);
+    //     Route::post('/update/{id}', [DiningController::class, 'update']);
+    // });
+
+    Route::prefix('diningAdmin')->group(function () {
+        Route::get('/list/{userTypeId}', [UserController::class, 'index'])->name('web.diningAdmin.index');
+        Route::get('/view/{userTypeId}/{id}', [UserController::class, 'show'])->name('web.diningAdmin.view');
+        Route::post('/update/{userTypeId}/{id}', [UserController::class, 'update'])->name('web.diningAdmin.update');
+        Route::get('/create/{userTypeId}', [UserController::class, 'create'])->name('web.diningAdmin.create');
+        Route::post('/store/{userTypeId}', [UserController::class, 'store'])->name('web.diningAdmin.store');
     });
 
     /*
@@ -717,7 +728,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('/delete/{id}', [TransactionController::class, 'delete']);
             Route::get('/cancel/{id}', [TransactionController::class, 'cancel']);
         });
-
     });
 
     /*
@@ -1099,4 +1109,5 @@ Route::group(['middleware' => 'auth'], function () {
     });
 });
 
-require __DIR__.'/auth.php';
+
+require __DIR__ . '/auth.php';

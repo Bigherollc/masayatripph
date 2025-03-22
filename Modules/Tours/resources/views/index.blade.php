@@ -1,15 +1,16 @@
 @extends('tours::layouts.master')
 @section('title', 'Masaya Trip - Tours')
 @section('customPageCSS')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 <style>
 .headerBg {
     position: relative;
-    background-image: url({{ asset('images/header/header2.png') }});
+    /* background-image: url({{ asset('images/header/header2.png') }}); */
+    background-color: white;
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
     min-height: 20rem;
-    /* min-height: 20rem; */
 }
 
 .headerBg::before {
@@ -19,7 +20,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.3);
+    /* background-color: rgba(0, 0, 0, 0.3); */
     z-index: 1;
 }
 </style>

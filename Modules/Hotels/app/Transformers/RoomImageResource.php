@@ -15,7 +15,7 @@ class RoomImageResource extends JsonResource
     {
         return [
             'primary' => $this->isPrimary,
-            'url'   => Storage::url($this->imagePath)
+            'url'   => getImageResource($this->imagePath)
         ];
     }
 }

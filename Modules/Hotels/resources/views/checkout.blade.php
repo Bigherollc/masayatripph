@@ -1,6 +1,7 @@
 @extends('hotels::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel Checkout')
+{{--@vite(['resources/css/app.css', 'resources/js/app.js'])--}}
 @section('customPageCSS')
     <style>
         .breadcrumb .breadcrumb-item+.breadcrumb-item:before {
@@ -22,10 +23,12 @@
         }
     </style>
   {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
+    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
+
 @endsection
 @section('content')
 
-<section class="trending pt-4 pb-0 bg-lgrey">
+<section class="trending pt-4 pb-0 bg-grey">
   <div class="container">
       <nav aria-label="breadcrumb" class="d-block mt-4">
         <ul class="breadcrumb">
@@ -35,8 +38,23 @@
         </ul>
       </nav>
       <div class="row">
+
           <div class="col-lg-7 mb-4" id="app-hotels">
-             <checkout :hotel="{{ json_encode($hotel) }}" :transaction="{{ json_encode($transaction) }}" :total_rooms="{{ $noOfRooms }}" :total_adults="{{ $adults }}" :total_children="{{ $children }}" :room_type="{{ json_encode($room['room_type']) }}" :user_masaya_points="{{  !empty($profile['masaya_points']) ? $profile['masaya_points']['available_points'] : 0 }}" :masaya_points_payment="{{ $masayaPoints }}" :payment_gateways="{{ json_encode($payment_gateways) }}" />
+              <checkout :hotel="{{ json_encode($hotel) }}" :transaction="{{ json_encode($transaction) }}" :total_rooms="{{ $noOfRooms }}" :total_adults="{{ $adults }}" :total_children="{{ $children }}" :room_type="{{ json_encode($room['room_type']) }}" :user_masaya_points="{{  !empty($profile['masaya_points']) ? $profile['masaya_points']['available_points'] : 0 }}" :masaya_points_payment="{{ $masayaPoints }}" :payment_gateways="{{ json_encode($payment_gateways) }}" >
+                  <template #payment-option>
+                      <div id="checkout-app">
+
+                          <payment-checkout
+                              :amount="{{ json_encode($transaction['totalPrice']) }}"
+                              :masaya-amount="{{ $masayaPoints }}"
+                              :currency="{{ json_encode('PHP') }}"
+                              :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
+                              :merchant-order-id="{{ json_encode(now()) }}"
+                              :transaction-id="{{ json_encode($transaction['id']) }}"
+                          />
+                      </div>
+                  </template>
+              </checkout>
           </div>
 
           <div class="col-lg-5 mb-4 ps-ld-4">
@@ -50,7 +68,7 @@
                                   <div class="carousel-inner">
                                       @for ($x = 0; $x < count($room['room_type']['room_image']); $x++)
                                           <div class="carousel-item @if ($x == 0) {{ 'active' }} @endif">
-                                              <div class="cover-image-main" style="background-image: url('{{ Storage::url($room['room_type']['room_image'][$x]['imagePath']) }}');"></div>
+                                              <div class="cover-image-main" style="background-image: url('{{ getImageResource($room['room_type']['room_image'][$x]['imagePath']) }}');"></div>
                                           </div>
                                       @endfor
                                   </div>
@@ -67,7 +85,7 @@
                               <div class="col-lg-7 col-md-8 ps-0">
                                   <div class="trend-content position-relative">
                                       <h5 class="mb-0"><a href="grid-leftfilter.html">{{ $hotel['hotelName'] }}</a></h5>
-                                     
+
                                       <div class="rating mb-1">
                                         <span class="fa fa-star @if ($reviews['average'] >= 1) {{ 'checked' }} @endif"></span>
                                         <span class="fa fa-star @if ($reviews['average'] >= 2) {{ 'checked' }} @endif"></span>
@@ -94,7 +112,7 @@
                       <div class="trend-check border-b pb-1">
                           <div class="row">
 
-                            
+
                               <div class="col-lg-6">
                                   <div class="trend-check-item bg-grey rounded p-3 mb-2 text-center">
                                       <p class="mb-0">Check In</p>
@@ -116,14 +134,14 @@
                       </div>
                       <div class="trend-check mt-1">
                           <p class="mb-0">You Selected:</p>
-                          <h6 class="mb-0">{{ $room['room_type']['type'] }}  <span class="float-end fw-normal"> 
-                            {{ $noOfRooms }} {{ \Str::plural('Room', $noOfRooms) }}, 
+                          <h6 class="mb-0">{{ $room['room_type']['type'] }}  <span class="float-end fw-normal">
+                            {{ $noOfRooms }} {{ \Str::plural('Room', $noOfRooms) }},
                             {{ $adults }} {{ \Str::plural('Adult', $adults) }}@if($children > 0), {{ $children }} {{ \Str::plural('Children', $children) }}@endif
                           </span> </h6>
                           {{-- <small><a href="#" class="theme text-decoration-underline">Change your selection</a></small> --}}
                       </div>
 
-                  </div>  
+                  </div>
                   <div class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4">
                         <h4>Your Price Summary</h4>
 
@@ -133,7 +151,7 @@
                             </svg>
                             You can book this using <b class="theme">{{ $masayaPoints }} Masaya
                                 Points</b>.
-                        
+
                         </div>
 
                       <table>
@@ -155,7 +173,7 @@
                           </tfoot>
                       </table>
                   </div>
-                  
+
               </div>
           </div>
       </div>
@@ -169,5 +187,8 @@
 
 @section('customPageJS')
 {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
+@vite(['resources/assets/js/app.js'], 'build-checkout')
+
+
 @endsection
 

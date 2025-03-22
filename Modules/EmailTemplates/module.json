@@ -1,0 +1,11 @@
+{
+    "name": "EmailTemplates",
+    "alias": "emailtemplates",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\EmailTemplates\\Providers\\EmailTemplatesServiceProvider"
+    ],
+    "files": []
+}
