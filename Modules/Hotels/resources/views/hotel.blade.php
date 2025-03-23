@@ -408,9 +408,9 @@
                                         </a>
                                     </div>
                                     <div class="col-sm text-center">
-                                        <a href="https://www.instagram.com/masayatrip.ph" target="_blank" aria-label="instagram" class="theme">
-                                            <i class="fab fa-instagram" aria-hidden="true"  class="my-1" style="font-size: 1rem;"></i>
-                                            <p class="link-opacity-100-hover">Instagram</p>
+                                        <a href="https://wa.me/?text=Check%20this%20hotel%20at%20Masayatrip%20Philippines%20!%20{{ urlencode(Request::fullUrl()) }}" target="_blank" rel="noopener noreferrer" aria-label="whatsapp" class="theme">
+                                            <i class="fab fa-whatsapp" aria-hidden="true" class="my-1" style="font-size: 1rem;"></i>
+                                            <p class="link-opacity-100-hover">WhatsApp</p>
                                         </a>
                                     </div>
                                 </div>
