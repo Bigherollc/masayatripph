@@ -51,19 +51,19 @@ class GeneralSettingController extends Controller
         }
         if ($request->hasFile('header_dark_logo')) {
             $file = $request->file('header_dark_logo');
-            $payload['header_dark_logo'] = $file->storeAs($baseImgPath . 'header_dark_logo',  time() . '_' . $file->getClientOriginalName(), 'wasabi');
+            $payload['header_dark_logo'] = $file->storeAs($baseImgPath . 'header_dark_logo', time() . '_' . $file->getClientOriginalName(), 'wasabi');
         }
         if ($request->hasFile('header_light_logo')) {
             $file = $request->file('header_light_logo');
-            $payload['header_light_logo'] = $file->storeAs($baseImgPath . 'header_light_logo',  time() . '_' . $file->getClientOriginalName(), 'wasabi');
+            $payload['header_light_logo'] = $file->storeAs($baseImgPath . 'header_light_logo', time() . '_' . $file->getClientOriginalName(), 'wasabi');
         }
         if ($request->hasFile('footer_dark_logo')) {
             $file = $request->file('footer_dark_logo');
-            $payload['footer_dark_logo'] = $file->storeAs($baseImgPath . 'footer_dark_logo',  time() . '_' . $file->getClientOriginalName(), 'wasabi');
+            $payload['footer_dark_logo'] = $file->storeAs($baseImgPath . 'footer_dark_logo', time() . '_' . $file->getClientOriginalName(), 'wasabi');
         }
         if ($request->hasFile('footer_light_logo')) {
             $file = $request->file('footer_light_logo');
-            $payload['footer_light_logo'] = $file->storeAs($baseImgPath . 'footer_light_logo',  time() . '_' . $file->getClientOriginalName(), 'wasabi');
+            $payload['footer_light_logo'] = $file->storeAs($baseImgPath . 'footer_light_logo', time() . '_' . $file->getClientOriginalName(), 'wasabi');
         }
 
         $payload['site_name'] = $request->site_name;
@@ -208,7 +208,7 @@ class GeneralSettingController extends Controller
             }
         }
 
-
+    }
 
     public function footerSetting()
     {

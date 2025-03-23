@@ -17,6 +17,7 @@ use Modules\GeneralSetting\Console\ResetEmailConfig;
 use Modules\GeneralSetting\Livewire\EmailSetting;
 use Modules\GeneralSetting\Livewire\FooterSetting;
 use Modules\GeneralSetting\Livewire\MailChimpSetting;
+use Modules\StorageSetting\Models\StorageSetting;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -44,6 +45,7 @@ class GeneralSettingServiceProvider extends ServiceProvider
         $this->registerLivewireComponent();
         $this->updateEmailSetting();
         $this->updateMailChimpSetting();
+        $this->registerStorageSetting();
     }
 
     public function registerLivewireComponent()
@@ -52,6 +54,29 @@ class GeneralSettingServiceProvider extends ServiceProvider
         Livewire::component('generalsetting::footer-setting', FooterSetting::class);
         Livewire::component('generalsetting::mail-chimp-setting', MailChimpSetting::class);
         Livewire::component('generalsetting::brevo-setting', BrevoSetting::class);
+    }
+
+    public function registerStorageSetting()
+    {
+        // WASABI_ACCESS_KEY_ID="RSOIPHIRBMS6EIEO8VB1"
+        // WASABI_SECRET_ACCESS_KEY="sF5HnHRtsf49w5l2lUnFXo36aVqDqwZBR6FCUyVY"
+        // WASABI_REGION="us-east-1"
+        // WASABI_BUCKET="masaya-all-images"
+        // WASABI_ENDPOINT="https://s3.wasabisys.com"
+
+        if (Schema::hasTable('storage_settings')) {
+            $storageSetting = StorageSetting::where('active', true)->where('default', true)->first();
+            if ($storageSetting) {
+                Config::set('filesystems.disks.' . ($storageSetting->disk ?? 'wasabi'), [
+                    'driver' => $storageSetting->driver ?? 's3',
+                    'key' => $storageSetting->key ?? env('WASABI_ACCESS_KEY_ID'),
+                    'secret' => $storageSetting->secret ?? env('WASABI_SECRET_ACCESS_KEY'),
+                    'region' => $storageSetting->region ?? env('WASABI_REGION'),
+                    'bucket' => $storageSetting->bucket ?? env('WASABI_BUCKET'),
+                    'endpoint' => $storageSetting->endpoint ?? env('WASABI_ENDPOINT'),
+                ]);
+            }
+        }
     }
 
     public function updateEmailSetting()

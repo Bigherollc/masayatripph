@@ -30,8 +30,6 @@
     <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
             <div class="d-flex justify-content-end p-3 ">
-
-
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body px-4">
@@ -184,7 +182,15 @@
                         <a href="/register" class="theme fw-bold">Sign up now!</a>
                     </p>
 
+                    <p class="mt-3">Or sign in with</p>
 
+                    <br/>
+                    <div class="d-flex align-items-center">
+                        <button class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" onclick="window.location.href='{{ route('auth.social.redirect', ['social' => 'google']) }}'">
+                            <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
+                            <span class="">Sign-in Google</span>
+                        </button>
+                    </div>
                 </div>
                 {{-- RESPONSE MESSAGE STARTS HERE --}}
                 @if (session('response') !== null)

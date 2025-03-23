@@ -6,7 +6,6 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\Coupon\Models\Coupon;
 use Modules\Membership\Models\MembershipPlan;
@@ -35,6 +34,7 @@ class User extends Authenticatable
         'subscribe',
         'title',
         'membership_number',
+        'google_id',
     ];
 
     /**
