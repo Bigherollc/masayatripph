@@ -2,6 +2,7 @@
 
 namespace Modules\EmailTemplates\Livewire;
 
+use App\Models\EmailTemplateVariable;
 use Auth;
 use Livewire\Component;
 use App\Models\EmailTemplate;
@@ -17,6 +18,9 @@ class ShowEmailTemplate extends Component
     public function mount()
     {
         $templateId = request()->query("id");
+        $this->template_tags = EmailTemplateVariable::where("global", true)
+            ->pluck('variable_key')
+            ->toArray();
 
         $this->templateKeys = [
             [
@@ -55,8 +59,8 @@ class ShowEmailTemplate extends Component
             $this->template = EmailTemplate::find($templateId);
 
             $this->template_key = $this->template->template_key;
-            $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $this->template->template_key);
-            $this->template_tags = $selectedTemplate['tags'];
+            // $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $this->template->template_key);
+            // $this->template_tags = $selectedTemplate['tags'];
             // dd($this->template_tags);
             $this->templateId = $this->template->id;
             $this->template_name = $this->template->name;
@@ -68,39 +72,41 @@ class ShowEmailTemplate extends Component
 
     public function store()
     {
-        try {
-            $this->validate([
-                "template_name" => "required|string|max:255",
-                "template_subject" => "required|string|max:255",
-                "template_content" => "required",
-                "template_status" => "required",
-            ]);
+        // try {
+        $this->validate([
+            "template_key" => "required|string|unique:email_templates,template_key,$this->templateId,id",
+            "template_name" => "required|string|max:255",
+            "template_subject" => "required|string|max:255",
+            "template_content" => "required",
+            "template_status" => "nullable",
+        ]);
 
-            $result = EmailTemplate::updateOrCreate(
-                ["id" => $this->templateId],
-                [
-                    "template_key" => $this->template_key,
-                    "name" => $this->template_name,
-                    "subject" => $this->template_subject,
-                    "status" => $this->template_status,
-                    "tags" => $this->template_tags,
-                    "content" => $this->template_content,
-                ]
-            );
+        $this->template_status ??= true;
 
-            // session()->flash("success", "Template saved successfully!");
-            return redirect()->route('email-templates')->with('success-saved', 'Template saved successfully!');
-        } catch (\Throwable $th) {
-            \Debugbar::addMessage("Something went wrong: " . $th->getMessage(), 'error');
-            session()->flash("error", "Something went wrong." . $th->getMessage());
-        }
+        $result = EmailTemplate::updateOrCreate(
+            ["id" => $this->templateId],
+            [
+                "template_key" => $this->template_key,
+                "name" => $this->template_name,
+                "subject" => $this->template_subject,
+                "status" => $this->template_status,
+                // "tags" => $this->template_tags,
+                "content" => $this->template_content,
+            ]
+        );
 
+        // session()->flash("success", "Template saved successfully!");
+        return redirect()->route('email-templates')->with('success-saved', 'Template saved successfully!');
+        // } catch (\Throwable $th) {
+        //     \Debugbar::addMessage("Something went wrong: " . $th->getMessage(), 'error');
+        //     session()->flash("error", "Something went wrong." . $th->getMessage());
+        // }
     }
 
     public function onTemplateKeyChange($templateKey)
     {
-        $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $templateKey);
-        $this->template_tags = $selectedTemplate['tags'];
+        // $selectedTemplate = collect($this->templateKeys)->firstWhere('key', $templateKey);
+        // $this->template_tags = $selectedTemplate['tags'];
     }
 
     public function sendTestEmail()

@@ -3,6 +3,7 @@
 namespace Modules\EmailTemplates\Emails;
 
 use App\Models\EmailTemplate;
+use App\Models\EmailTemplateVariable;
 use App\Models\GeneralSetting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -27,40 +28,76 @@ class DynamicEmail extends Mailable
     public static function replaceTags($content, $data)
     {
         foreach ($data as $key => $value) {
-            $content = str_replace("[$key]", $value, $content);
+            $content = str_replace($key, $value, $content);
         }
+
         return $content;
     }
 
     /**
      * Build the message.
      */
-    public function build(): self
+    public function build(): ?self
     {
-        $template = EmailTemplate::where("template_key", $this->template_key)->where('status', true)->first();
-        $siteSetting = GeneralSetting::where('category', 'site_settings')->first();
-        $subject = $this->replaceTags($template->subject, $this->data);
-        $body = $this->replaceTags($template->content, $this->data);
+        try {
+            $emailTemplatesTags = EmailTemplateVariable::where('global', true)
+                ->pluck('variable_value', 'variable_key')
+                ->toArray();
 
-        $htmlContent = "
+            $emailTemplatesTags['[Client Name]'] = $this->user->firstName;
+
+            $template = EmailTemplate::where("template_key", $this->template_key)->where('status', true)->first();
+            $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
+            $siteSetting = GeneralSetting::where('category', 'site_settings')->first();
+
+            $fbLink = "https://www.facebook.com/";
+            $instagramLink = "https://www.instagram.com/";
+            $linkedinLink = "https://www.linkedin.com/";
+            $credits = "&copy; " . date('Y') . " Masaya Trip PH. All Rights Reserved.";
+            $companyLogo = "";
+            $companyName = "Masaya Trip PH";
+
+            if ($siteSetting) {
+                //    $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
+                // $companyName = $siteSetting->payload['site_name'];
+            }
+
+            if ($footerSetting) {
+                $payload = $footerSetting->payload;
+                $fbLink = $payload['social_facebook'];
+                $instagramLink = $payload['social_instagram'];
+                $linkedinLink = $payload['social_linkedin'];
+                $credits = $payload['credits_webpage'];
+            }
+
+            $subject = $this->replaceTags($template->subject, $emailTemplatesTags);
+            // $subject = "";
+            $body = $this->replaceTags($template->content, $emailTemplatesTags);
+
+            $htmlContent = "
         <div style='font-family: Arial, sans-serif; max-width: 800px; margin: auto;'>
-            <div style='background: #F614CD; color: white; padding: 15px; text-align: center;'>
-                <img src='" . Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30)) . "' alt='Company Logo' style='max-width: 150px;'><br>
-                <h2>Masaya Trip PH</h2>
+            <div style='background: #f1f1f1; padding: 15px; text-align: center;'>
+                <img src='" . $companyLogo . "' alt='Company Logo' style='max-width: 150px;'><br>
+                <h2>$companyName</h2>
             </div>
             <div style='padding: 20px;'>
                 $body
             </div>
             <div style='background: #f1f1f1; padding: 15px; text-align: center; font-size: 12px; color: #666;'>
                 <p>Follow us:</p>
-                <a href='https://facebook.com/company' style='margin: 0 10px;'>Facebook</a>
-                <a href='https://twitter.com/company' style='margin: 0 10px;'>Twitter</a>
-                <a href='https://linkedin.com/company' style='margin: 0 10px;'>LinkedIn</a>
-                <p>&copy; " . date('Y') . " Masaya Trip PH. All Rights Reserved.</p>
+                <a href=$fbLink style='margin: 0 10px;'>Facebook</a>
+                <a href=$instagramLink style='margin: 0 10px;'>Twitter</a>
+                <a href=$linkedinLink style='margin: 0 10px;'>LinkedIn</a>
+                <p>$credits</p>
             </div>
         </div>";
+            \Debugbar::addMessage($subject, $htmlContent);
+            return $this->subject($subject)
+                ->html($htmlContent);
+        } catch (\Throwable $th) {
+            \Debugbar::addMessage($th->getMessage());
+            return null;
+        }
 
-        return $this->subject($subject)
-            ->html($htmlContent);
     }
 }

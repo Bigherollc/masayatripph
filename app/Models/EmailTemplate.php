@@ -20,4 +20,7 @@ class EmailTemplate extends Model
     // protected $casts = [
     //     'tags' => 'array',
     // ];
+    public function emailVariableKey(){
+
+    }
 }
