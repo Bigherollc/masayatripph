@@ -61,6 +61,7 @@ use App\Http\Controllers\TransactionActionController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ListVisaController;
+use App\Http\Controllers\SocialLoginController;
 use Modules\Dining\Http\Controllers\DiningController as ControllersDiningController;
 
 /*
@@ -115,6 +116,14 @@ Route::get('/eSim', function () {
 Route::get('/insurances', function () {
     return view('customer.insurance.index');
 });
+
+
+/* -------------------------------------------------------------------------- */
+/*                                Social Logins                               */
+/* -------------------------------------------------------------------------- */
+
+Route::get('/auth/{social}/redirect', [SocialLoginController::class, 'redirect'])->name('auth.social.redirect');
+Route::get('/auth/google/callback', [SocialLoginController::class, 'googleAuthentication']);
 
 /*
 |--------------------------------------------------------------------------
@@ -387,6 +396,8 @@ Route::post('/adminLogin/sendOtp', [LoginController::class, 'sendOtp']);
 Route::get('/adminLogin/otp/{id}', [LoginController::class, 'otp']);
 Route::post('/adminLogin/otpLogin/{id}', [LoginController::class, 'otpLogin']);
 Route::post('/adminResendOtp/{id}', [LoginController::class, 'resendOtp']);
+
+
 
 /*
 |--------------------------------------------------------------------------
