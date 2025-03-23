@@ -8,6 +8,7 @@ use App\Models\TransactionStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Modules\EmailTemplates\Events\TourBooking;
 use Modules\Tours\Transformers\TransactionResource;
 
 class ToursController extends Controller
@@ -50,7 +51,7 @@ class ToursController extends Controller
                 ->find(Crypt::decryptString($id));
 
             $transaction =  TransactionResource::make($data)->toJson();
-
+            event(new TourBooking(Auth::user())); // email on checkout
             //return json_decode($transaction);
 
             return view('tours::checkout', compact('transaction','id'));
