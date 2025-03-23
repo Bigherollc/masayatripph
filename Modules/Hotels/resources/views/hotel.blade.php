@@ -315,6 +315,25 @@
             border-bottom: none !important;
 
         }
+
+        .btn-circular {
+            width: auto;
+            height: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        button.btn-cicular:hover {
+            color: #fff;
+            background: rgba(246, 20, 205, 0.5);
+        }
+
+        .btn-circular .fa-share-nodes {
+            font-size: 20px;
+        }
+        
     </style>
 @endsection
 @section('content')
@@ -367,6 +386,52 @@
                     </div>
                 @endif
 
+            </div>
+            {{-- Share Link --}}
+            <div class="row">
+                <div class="col"></div>
+                <div class="col"></div>
+                <div class="col col-lg-2 d-flex justify-content-end">
+                    <div class="share-content">
+                        <button class="btn example-popover theme d-inline-flex align-items-center" data-bs-placement="bottom" aria-expanded="false" type="button" role="button" aria-label="Share this link" tabindex="0">
+                            <i class="fa-solid fa-share me-2"></i>
+                            <div>Share</div>
+                        </button>
+
+                        <div hidden>
+                            <div id="mypopover-content" class="container">
+                                <div class="row">
+                                    <div class="col-sm text-center">
+                                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(Request::fullUrl()) }}" target="_blank" aria-label="facebook" class="theme">
+                                            <i class="fab fa-facebook" aria-hidden="true" style="font-size: 1rem;"></i>
+                                            <p class="link-opacity-100-hover">Facebook</p>
+                                        </a>
+                                    </div>
+                                    <div class="col-sm text-center">
+                                        <a href="https://wa.me/?text=Check%20this%20hotel%20at%20Masayatrip%20Philippines%20!%20{{ urlencode(Request::fullUrl()) }}" target="_blank" rel="noopener noreferrer" aria-label="whatsapp" class="theme">
+                                            <i class="fab fa-whatsapp" aria-hidden="true" class="my-1" style="font-size: 1rem;"></i>
+                                            <p class="link-opacity-100-hover">WhatsApp</p>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm text-center">
+                                        <a href="https://x.com/intent/tweet?text=Check%20this%20hotel%20at%20Masayatrip%20Philippines%20!&url={{ urlencode(Request::fullUrl()) }}" target="_blank" aria-label="twitter" class="theme">
+                                            <i class="fab fa-twitter" aria-hidden="true" style="font-size: 1rem;" class="my-1"></i>
+                                            <p class="link-opacity-100-hover">Twitter</p>
+                                        </a>
+                                    </div>
+                                    <div class="col-sm text-center">
+                                        <a type="button" onclick="copyLink()" id="copyLink" aria-label="copy link" class="theme">
+                                            <i class="fas fa-link" aria-hidden="true" style="font-size: 1rem;" class="my-1"></i>
+                                            <p class="link-opacity-100-hover">Copy link</p>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             {{-- About --}}
             <div class="row mt-6">
@@ -648,7 +713,7 @@
 @endsection
 
 @section('customPageJS')
-
+    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 
     {{-- <script>
         const policyDiv = document.getElementById('cancellation-policy');
@@ -678,9 +743,6 @@
             }
         });
     </script> --}}
-
-
-    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 
     {{-- Room and Guests Dropdown --}}
     {{-- <script>
@@ -761,6 +823,7 @@
 
 
     <script src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-/bQdsTh/da6pkI1MST/rWKFNjaCP5gBSY4sEBT38Q/9RBh9AH40zEOg7Hlq2THRZ" crossorigin="anonymous"></script>   
     <script>
         let map;
         let marker;
@@ -782,6 +845,33 @@
             });
         }
 
+        function copyLink() {
+            const url = "{{ Request::fullUrl() }}";
+            navigator.clipboard.writeText(url).then(() => {
+            const popoverContent = document.createElement('div');
+            popoverContent.innerHTML = 'Link copied!';
+            const popover = new bootstrap.Popover(document.getElementById('copyLink'), {
+                container: 'body',
+                html: true,
+                content: popoverContent,
+                trigger: 'manual'
+            });
+            popover.show();
+            setTimeout(() => {
+                popover.hide();
+            }, 2000);
+            });
+        }
+
+
+        let popover = new bootstrap.Popover(document.querySelector('.example-popover'), {
+            container: 'body',
+            html: true,
+            content: document.getElementById('mypopover-content'),
+        });
+
         window.onload = initMap;
+
+
     </script>
 @endsection
