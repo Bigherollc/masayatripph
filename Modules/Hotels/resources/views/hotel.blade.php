@@ -402,8 +402,8 @@
                             <div id="mypopover-content" class="container">
                                 <div class="row">
                                     <div class="col-sm text-center">
-                                        <a href="https://www.facebook.com/masayatrip.ph" target="_blank" aria-label="facebook" class="theme">
-                                            <i class="fab fa-facebook" aria-hidden="true"  class="my-1" style="font-size: 1rem;"></i>
+                                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(Request::fullUrl()) }}" target="_blank" aria-label="facebook" class="theme">
+                                            <i class="fab fa-facebook" aria-hidden="true" style="font-size: 1rem;"></i>
                                             <p class="link-opacity-100-hover">Facebook</p>
                                         </a>
                                     </div>
