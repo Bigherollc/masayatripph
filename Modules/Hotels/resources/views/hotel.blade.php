@@ -315,6 +315,25 @@
             border-bottom: none !important;
 
         }
+
+        .btn-circular {
+            width: auto;
+            height: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        button.btn-cicular:hover {
+            color: #fff;
+            background: rgba(246, 20, 205, 0.5);
+        }
+
+        .btn-circular .fa-share-nodes {
+            font-size: 20px;
+        }
+        
     </style>
 @endsection
 @section('content')
@@ -367,6 +386,33 @@
                     </div>
                 @endif
 
+            </div>
+            {{-- Share Link --}}
+            <div class="row mt-6">
+                <div class="col-lg-8">
+                    <div class="share-content">
+
+                       
+                      
+
+
+                        <button class="btn example-popover theme d-inline-flex align-items-center" aria-expanded="false" type="button" role="button" aria-label="Share this link" tabindex="0">
+                            <i class="fa-solid fa-share me-2"></i>
+                            <div>Share</div>
+                        </button>
+
+                        <div hidden>
+                            <div id="mypopover-content">
+                                <ul class="list-unstyled">
+                                    <li><a href="https://www.facebook.com/masayatrip.ph" target="_blank" aria-label="facebook"><i class="fab fa-facebook" aria-hidden="true"></i> Facebook</a></li>
+                                    <li><a href="https://www.instagram.com/masayatrip.ph" target="_blank" aria-label="instagram"><i class="fab fa-instagram" aria-hidden="true"></i> Instagram</a></li>
+                                    <li><a href="https://www.linkedin.com/company/masaya-trip-inc" target="_blank" aria-label="linkedin"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
+                                    <li><button type="button" onclick="copyLink()" aria-label="copy link"><i class="fas fa-link" aria-hidden="true"></i> Copy link</button></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             {{-- About --}}
             <div class="row mt-6">
@@ -648,7 +694,7 @@
 @endsection
 
 @section('customPageJS')
-
+    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 
     {{-- <script>
         const policyDiv = document.getElementById('cancellation-policy');
@@ -678,9 +724,6 @@
             }
         });
     </script> --}}
-
-
-    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 
     {{-- Room and Guests Dropdown --}}
     {{-- <script>
@@ -761,6 +804,7 @@
 
 
     <script src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-/bQdsTh/da6pkI1MST/rWKFNjaCP5gBSY4sEBT38Q/9RBh9AH40zEOg7Hlq2THRZ" crossorigin="anonymous"></script>   
     <script>
         let map;
         let marker;
@@ -782,6 +826,22 @@
             });
         }
 
+        function copyLink() {
+            const url = "{{ Request::fullUrl() }}";
+            navigator.clipboard.writeText(url).then(() => {
+                alert('Link copied to clipboard');
+            });
+        }
+
+
+        let popover = new bootstrap.Popover(document.querySelector('.example-popover'), {
+            container: 'body',
+            html: true,
+            content: document.getElementById('mypopover-content'),
+        });
+
         window.onload = initMap;
+
+
     </script>
 @endsection
