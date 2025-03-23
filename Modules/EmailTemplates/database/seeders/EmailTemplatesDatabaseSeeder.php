@@ -74,6 +74,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
                 'name' => 'Welcome Email!',
                 'template_key' => 'welcome-email',
                 'subject' => 'Welcome to [Website Name] – Your Adventure Awaits!',
+                'tags' => "user_name",
                 'content' => '<p>Welcome, <strong>[Client Name]</strong>!</p>
 
 <p>We’re thrilled to have you join the <strong>[Website Name]</strong> community! Your next great adventure is just a click away.</p>
@@ -108,6 +109,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
                 'name' => 'Password Reset/Forgot Password',
                 'template_key' => 'password-reset-email',
                 'subject' => 'You\'ve requested a Password Reset!',
+                'tags' => "user_name",
                 'content' => '<p>Hi <strong>[Client Name]</strong>,</p>
 
 <p>We received a request to reset your password for your <strong>[Website Name]</strong> account. If you didn’t make this request, you can ignore this email.</p>
@@ -135,6 +137,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             [
                 'name' => 'Purchase Confirmation',
                 'template_key' => 'purchase-confirmation',
+                'tags' => "user_name",
                 'subject' => 'Purchase Confirmation - Digital Masaya Points from Masaya Travel and Trips!',
                 'content' => "<p>Dear [Client Name],</p>
 
@@ -169,6 +172,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             [
                 'name' => 'Hotel Confirmation',
                 'template_key' => 'hotel-confirmation',
+                'tags' => "user_name",
                 'subject' => 'Masaya Booking Confirmation',
                 'content' => "<p>Dear <strong>[Client Name]</strong>,</p>
 
@@ -198,6 +202,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             [
                 'name' => 'Tour Confirmation',
                 'template_key' => 'tour-confirmation',
+                'tags' => "user_name",
                 'subject' => 'Masaya Booking Confirmation!',
                 'content' => "<p>Dear <strong>[Client Name]</strong>,</p>
 
@@ -226,6 +231,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             [
                 'name' => 'Dining Confirmation',
                 'template_key' => 'dining-confirmation',
+                'tags' => "user_name",
                 'subject' => 'Masaya Booking Confirmation!',
                 'content' => "<p>Dear <strong>[Client Name]</strong>,</p>
 
@@ -254,6 +260,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             [
                 'name' => 'Your Booking Receipt and Invoice',
                 'template_key' => 'booking-receipt-invoice',
+                'tags' => "user_name",
                 'subject' => 'Your Booking Receipt and Invoice',
                 'content' => '<p>Dear <strong>[Client Name]</strong>,</p>
 
