@@ -388,27 +388,46 @@
 
             </div>
             {{-- Share Link --}}
-            <div class="row mt-6">
-                <div class="col-lg-8">
+            <div class="row">
+                <div class="col"></div>
+                <div class="col"></div>
+                <div class="col col-lg-2 d-flex justify-content-end">
                     <div class="share-content">
-
-                       
-                      
-
-
-                        <button class="btn example-popover theme d-inline-flex align-items-center" aria-expanded="false" type="button" role="button" aria-label="Share this link" tabindex="0">
+                        <button class="btn example-popover theme d-inline-flex align-items-center" data-bs-placement="bottom" aria-expanded="false" type="button" role="button" aria-label="Share this link" tabindex="0">
                             <i class="fa-solid fa-share me-2"></i>
                             <div>Share</div>
                         </button>
 
                         <div hidden>
-                            <div id="mypopover-content">
-                                <ul class="list-unstyled">
-                                    <li><a href="https://www.facebook.com/masayatrip.ph" target="_blank" aria-label="facebook"><i class="fab fa-facebook" aria-hidden="true"></i> Facebook</a></li>
-                                    <li><a href="https://www.instagram.com/masayatrip.ph" target="_blank" aria-label="instagram"><i class="fab fa-instagram" aria-hidden="true"></i> Instagram</a></li>
-                                    <li><a href="https://www.linkedin.com/company/masaya-trip-inc" target="_blank" aria-label="linkedin"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
-                                    <li><button type="button" onclick="copyLink()" aria-label="copy link"><i class="fas fa-link" aria-hidden="true"></i> Copy link</button></li>
-                                </ul>
+                            <div id="mypopover-content" class="container">
+                                <div class="row">
+                                    <div class="col-sm text-center">
+                                        <a href="https://www.facebook.com/masayatrip.ph" target="_blank" aria-label="facebook" class="theme">
+                                            <i class="fab fa-facebook" aria-hidden="true"  class="my-1" style="font-size: 1rem;"></i>
+                                            <p class="link-opacity-100-hover">Facebook</p>
+                                        </a>
+                                    </div>
+                                    <div class="col-sm text-center">
+                                        <a href="https://www.instagram.com/masayatrip.ph" target="_blank" aria-label="instagram" class="theme">
+                                            <i class="fab fa-instagram" aria-hidden="true"  class="my-1" style="font-size: 1rem;"></i>
+                                            <p class="link-opacity-100-hover">Instagram</p>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm text-center">
+                                        <a href="https://x.com/intent/tweet?text=Check%20this%20hotel%20at%20Masayatrip%20Philippines%20!&url={{ urlencode(Request::fullUrl()) }}" target="_blank" aria-label="twitter" class="theme">
+                                            <i class="fab fa-twitter" aria-hidden="true" style="font-size: 1rem;" class="my-1"></i>
+                                            <p class="link-opacity-100-hover">Twitter</p>
+                                        </a>
+                                    </div>
+                                    <div class="col-sm text-center">
+                                        <a type="button" onclick="copyLink()" id="copyLink" aria-label="copy link" class="theme">
+                                            <i class="fas fa-link" aria-hidden="true" style="font-size: 1rem;" class="my-1"></i>
+                                            <p class="link-opacity-100-hover">Copy link</p>
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -829,7 +848,18 @@
         function copyLink() {
             const url = "{{ Request::fullUrl() }}";
             navigator.clipboard.writeText(url).then(() => {
-                alert('Link copied to clipboard');
+            const popoverContent = document.createElement('div');
+            popoverContent.innerHTML = 'Link copied!';
+            const popover = new bootstrap.Popover(document.getElementById('copyLink'), {
+                container: 'body',
+                html: true,
+                content: popoverContent,
+                trigger: 'manual'
+            });
+            popover.show();
+            setTimeout(() => {
+                popover.hide();
+            }, 2000);
             });
         }
 
