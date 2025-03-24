@@ -192,15 +192,15 @@
                 <Button label="Search" @click="search"/>
             </div>
             <div class="col-12 mt-2">
-                <span 
-                    class="bed-option" 
+                <span
+                    class="bed-option"
                     :class="!selectedRoomType ? 'selected' : ''"
                     @click="toggleSelectedRoomType(null)"
                 >All rooms</span>
-                <span 
-                    v-for="(type, key) in roomTypes" 
-                    :key="key" 
-                    class="bed-option" 
+                <span
+                    v-for="(type, key) in roomTypes"
+                    :key="key"
+                    class="bed-option"
                     :class="selectedRoomType == type.value ? 'selected' : ''"
                     @click="toggleSelectedRoomType(type.value)"
                 >{{ type.value }}</span>
@@ -224,7 +224,7 @@
                     <a :href="'/hotels/room/'+room.encrypted_id+'?startDate='+formatDateString(dates[0])+'&endDate='+formatDateString(dates[1])+'&adults='+adults+'&children='+childrens+'&rooms='+rooms"
                        aria-label="{{ hotel.hotelName }} Room image">
                         <div class="trend-image position-relative">
-                            <div class="card-bg-img" :style="{ 'background-image': 'url(' + room.image + ')' }">
+                            <div class="card-bg-img" :style="{ 'background-image': 'url(' + room?.room_type?.primary_image_url + ')' }">
                             </div>
                             <div class="color-overlay"></div>
                         </div>
@@ -631,8 +631,8 @@ const bookNow = async (room) => {
     try {
         const response = await axios.get('/api/hotels/room/available', {
             params: {
-                startDate: formatDate(dates.value[0]),  
-                endDate: formatDate(dates.value[1]) ?? null,  
+                startDate: formatDate(dates.value[0]),
+                endDate: formatDate(dates.value[1]) ?? null,
                 ratePlanId: room.ratePlanId,
                 roomTypeId: room.roomTypeId,
                 currency: props.currency,
@@ -640,9 +640,9 @@ const bookNow = async (room) => {
             }
         });
 
-        await axios.post('/api/hotels/book', 
+        await axios.post('/api/hotels/book',
             {
-                dates: [formatDate(dates.value[0]),formatDate(dates.value[1]) ?? null],  
+                dates: [formatDate(dates.value[0]),formatDate(dates.value[1]) ?? null],
                 adults: adults.value,
                 children: childrens.value,
                 total_rooms: rooms.value,

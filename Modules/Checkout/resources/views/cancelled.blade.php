@@ -299,8 +299,8 @@
                 </div>
                 <div class="row mt-6 mb-8">
                     <div class="col text-center">
-                        <a class="btn btn-info" href="/">
-                            Got to Home
+                        <a class="btn btn-warning" href="/membership/my-account#bookings">
+                            My Bookings
                         </a>
                     </div>
                 </div>

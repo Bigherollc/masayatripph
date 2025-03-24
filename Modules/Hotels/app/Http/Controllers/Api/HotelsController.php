@@ -285,7 +285,7 @@ class HotelsController extends Controller
                     'discountRate',
                     'roomType.roomImage' => function ($query) {
                         $query->orderBy('isPrimary', 'DESC');
-                    }
+                    },
                 ])
                 ->whereDate('date', '>=', $startDate);
 

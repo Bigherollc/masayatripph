@@ -15,6 +15,7 @@ use Modules\Checkout\Models\PaymentIntent;
 use Modules\Checkout\Services\AirwallexService;
 use Modules\Coupon\Models\UserCoupon;
 use Modules\Dining\Emails\VoucherMail;
+use Modules\PaymentGateways\Models\PaymentGateway;
 use Stripe\Stripe as StripeGateway;
 use Stripe\StripeClient;
 
@@ -113,7 +114,15 @@ class StripeController extends Controller
     public function getSession(Request $request)
     {
 
-        $stripe = new StripeClient('sk_test_518MxceHsh9y4DIA4qE9dyf2jffBsFdOVqElsO0Bo5sIx95gVfeThlxfh517BVPnc3mtKJuqAaUygy0xi3zRiScwP00qjYHMPvE');
+
+        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+
+        abort_if(!$stripe,402);
+
+        $credentials = json_decode($stripe->credentials,true);
+
+
+        $stripe = new StripeClient($credentials['secret_key']);
 
          $intent = PaymentIntent::create([
             'amount' => $request->amount * 100,
@@ -148,5 +157,11 @@ class StripeController extends Controller
         return response()->json($checkout);
     }
 
+    public function getKey()
+    {
+        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+
+        return response()->json($stripe);
+    }
 
 }

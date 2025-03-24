@@ -312,7 +312,7 @@ onMounted(() => {
                             <th style="width: 20%; min-width: 15rem">
                                 Room
                             </th>
-                            <th><label>Masaya Points</label></th>
+                            <th><label>Total amount of Room Available (0-22)</label></th>
                             </thead>
                             <template v-for="(data,index) in roomTypeForms">
                                 <tr class="cursor-pointer">

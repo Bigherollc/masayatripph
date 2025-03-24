@@ -22,7 +22,7 @@ const props = defineProps({
   userCoupons: {default: {}, required: true, type: Object},
 });
 
-const publishableKey = 'pk_test_518MxceHsh9y4DIA4WQdBDPwqdaQgW3cryuXBmICVEtbCFVzw4YL2BGPFmZyymeUnLWXk491lQAAZaNukqQKFqFih00R3Bu0anh';
+const publishableKey = ref('pk_test_518MxceHsh9y4DIA4WQdBDPwqdaQgW3cryuXBmICVEtbCFVzw4YL2BGPFmZyymeUnLWXk491lQAAZaNukqQKFqFih00R3Bu0anh');
 const checkoutRef = ref(null)
 const session_id = ref(null)
 
@@ -51,8 +51,20 @@ const getSession = async () =>{
     session_id.value = res.data.id;
   })
 }
+const getStripeDetails = async () =>{
+  await axios.get('/api/v1/stripe/get-key').then(res =>{
+     let credentials = res.data?.credentials;
+     if(credentials){
+         let stripe_cred = JSON.parse(credentials)
+         publishableKey.value = stripe_cred?.publishable_key;
+     }
+
+
+  })
+}
 
 onMounted(()=>{
   getSession();
+    getStripeDetails();
 })
 </script>

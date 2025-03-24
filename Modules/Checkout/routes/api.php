@@ -24,5 +24,6 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     Route::get('/intent/transaction/{tran_id}/{intent_id}', [CheckoutController::class,'attachIntentId'])->name('intnet.coupons');
     Route::post('payment/initiate', [StripeController::class, 'initiatePayment']);
     Route::post('/stripe/get-session', [StripeController::class, 'getSession']);
+    Route::get('/stripe/get-key', [StripeController::class, 'getKey']);
 
 });

@@ -25,6 +25,8 @@ class RoomType extends Model
         'status',
     ];
 
+    protected  $appends = ['primary_image_url'];
+
     public function hotel()
     {
         return $this->belongsTo(Hotel::class, 'hotelId', 'id');
@@ -38,6 +40,12 @@ class RoomType extends Model
     public function roomImage()
     {
         return $this->hasMany(RoomImage::class, 'roomTypeId', 'id');
+    }
+    public function getPrimaryImageUrlAttribute()
+    {
+        $image = $this->roomImage()->latest()->first();
+
+        return $image ? getImageResource($image->imagePath) : null;
     }
 
     public function roomAmenity()
