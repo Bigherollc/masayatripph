@@ -243,6 +243,10 @@ export default createStore({
       commit('HIDE_DATE_PICKER');
     },
 
+    hideOccupancy() {
+      commit('HIDE_DATE_PICKER');
+    },
+
     setDates({ commit }, dates) {
       commit('SET_DATES', dates);
     },

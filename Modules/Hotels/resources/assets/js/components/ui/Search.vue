@@ -14,7 +14,7 @@
                   v-model="destination"
                   placeholder="Where to?"
                   size="large"
-                  @focus="toggleTypeAheadBlur"
+                  @focus="toggleTypeAhead"
                   @blur="handleTypeAheadBlur"
                   @keydown.enter="searchHotels(true)"
                 />
@@ -49,7 +49,7 @@
             </div>
 
             <!-- Date Picker -->
-            <div class="col-lg-6" v-click-away="hideDatePicker">
+            <div class="col-lg-6">
               <button type="button" id="dates" class="btn custom-btn w-100 h-100 d-flex justify-content-around align-content-center flex-wrap" @click="toggleDatePicker">
                 <div class="flex align-content-center flex-wrap gap-2">
                   <div class="flex align-items-center justify-content-center">
@@ -81,11 +81,12 @@
                 @date-select="onDateSelect"
                 :manualInput="false"
                 style="position: absolute!important; z-index: 9999!important;"
+                v-click-away="toggleDatePicker"
               />
             </div>
 
             <!-- Occupancy -->
-            <div class="col-lg-6 col-sm-12">
+            <div class="col-lg-6 col-sm-12" v-click-away="toggleOccupancy">
               <button @click="toggleOccupancy" type="button" class="btn custom-btn w-100 h-100">
                 <span>{{ adults }} adults</span> . <span>{{ childrens }}</span> children . <span>{{ rooms }}</span> room
               </button>
@@ -95,7 +96,6 @@
                 style="min-width: 350px; z-index: 999999"
                 class="position-absolute rounded bg-white shadow border animate__animated p-4 mt-1"
                 tabindex="-1"
-                @blur="handleOccupancyBlur"
                 ref="occupancyRef"
               >
                 <div class="d-flex flex-column gap-3">
@@ -156,25 +156,28 @@
   const store = useStore();
   const hotelsRef = ref(null);
   const occupancyRef = ref(null);
+  const showDatePicker = ref(false);
+  const showTypeAhead = ref(false);
+  const showOccupancy = ref(false);
 
   // Computed state from Vuex
   const loading = computed(() => store.state.loading);
   const adults = computed(() => store.state.adults);
   const childrens = computed(() => store.state.childrens);
   const rooms = computed(() => store.state.rooms);
-  const showTypeAhead = computed(() => store.state.showTypeAhead);
-  const showDatePicker = computed(() => store.state.showDatePicker);
-  const showOccupancy = computed(() => store.state.showOccupancy);
+  // const showTypeAhead = computed(() => store.state.showTypeAhead);
+  // const showDatePicker = computed(() => store.state.showDatePicker);
+  // const showOccupancy = computed(() => store.state.showOccupancy);
   const featuredHotels = computed(() => store.state.featuredHotels);
   const mouseOveredDestination = computed(() => store.state.mouseOveredDestination);
 
   // Vuex Actions
   const searchHotels = (hasFilters = false, page = 1) => store.dispatch('fetchHotels', { page, hasFilters });
   const getFeaturedHotels = () => store.dispatch('fetchFeaturedHotels');
-  const toggleDatePicker = () => store.dispatch('toggleDatePicker');
-  const hideDatePicker = () => store.dispatch('hideDatePicker');
-  const toggleOccupancy = () => store.dispatch('toggleOccupancy');
-  const toggleTypeAheadBlur = () => store.dispatch('toggleTypeAheadBlur');
+  // const toggleDatePicker = () => store.dispatch('toggleDatePicker');
+  // const hideDatePicker = () => store.dispatch('hideDatePicker');
+  // const toggleOccupancy = () => store.dispatch('toggleOccupancy');
+  // const toggleTypeAhead = () => store.dispatch('toggleTypeAhead');
   const handleDestinationMouseleave = () => store.dispatch('handleDestinationMouseleave');
   const handleDestinationMouseover = (destination) => store.dispatch('handleDestinationMouseover', destination);
   const handleDestinationClick = (hotel) => store.dispatch('handleDestinationClick', hotel);
@@ -192,21 +195,19 @@
     set: (value) => store.dispatch('setDates', value)
   });
 
+  const toggleDatePicker = () => showDatePicker.value = !showDatePicker.value;
+  const toggleOccupancy = () => showOccupancy.value = !showOccupancy.value;
+  const toggleTypeAhead = () => showTypeAhead.value = !showTypeAhead.value;
+
   const handleTypeAheadBlur = (event) => {
     if (!hotelsRef.value.contains(event.relatedTarget)) {
-      toggleTypeAheadBlur();
-    }
-  }
-
-  const handleOccupancyBlur = (event) => {
-    if (!occupancyRef.value || !occupancyRef.value.contains(event.relatedTarget)) {
-      store.commit('HIDE_OCCUPANCY');
+      toggleTypeAhead();
     }
   }
 
   const onDateSelect = () => {
     if (dates.value[1] != null) {
-      store.dispatch('toggleDatePicker');
+      toggleDatePicker();
     }
   };
 
@@ -236,7 +237,7 @@
 
   const handleEscapeKey = (event) => {
     if (event.key === 'Escape' && showDatePicker.value == true) {
-      hideDatePicker()
+      toggleDatePicker()
     }
   };
 
