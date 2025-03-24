@@ -1,0 +1,442 @@
+@extends('masayapoints::layouts.master')
+@section('title', 'Masaya Trip - Membership')
+@section('customPageCSS')
+    <style>
+        .btn:focus {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        .hero {
+            position: relative;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 60px;
+
+        }
+
+        .hero-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .hero-video {
+            position: relative;
+            height: 70vh;
+            /* Full viewport height */
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-video video {
+            min-width: 100%;
+            min-height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .hero-carousel {
+            height: 70vh;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+        }
+
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            z-index: 5;
+            max-width: 720px;
+        }
+
+
+        .customSearch label {
+            font-size: 15px;
+
+        }
+
+        .customSearch span {
+            font-size: 15px;
+        }
+
+
+        @media (min-width: 992px) {
+
+            .hero {
+                position: relative;
+                height: 70vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                margin-bottom: 120px;
+
+            }
+
+        }
+
+
+        .hotel-custom-dropdown input {
+            font-size: 15px !important;
+            font-weight: 200 !important;
+            color: #777;
+        }
+
+        .hotel-custom-dropdown input:focus {
+            border: 0px solid;
+            outline: none;
+
+        }
+
+
+        .destination-card-content h1 {
+            font-size: 42px;
+        }
+
+
+        @media (max-width: 768px) {
+            .destination-card {
+                height: 20rem;
+            }
+
+            .destination-description {
+                bottom: 5%;
+            }
+
+
+        }
+
+        @media (max-width: 425px) {
+
+            .destination-card-content h1 {
+                font-size: 32px;
+            }
+
+        }
+
+
+        .destination-card:hover .destination-description {
+            bottom: 5%;
+        }
+
+        .destination-card:hover .destination-backdrop {
+            backdrop-filter: blur(5px);
+        }
+
+
+        span.fa-star {
+            display: inline-block;
+            color: gray;
+        }
+
+        span.checked {
+            display: inline-block;
+            color: #ffbc00;
+        }
+
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+        }
+
+
+        #hotel-list .list-item:last-child {
+            border-bottom: none !important;
+
+        }
+
+        .hero {
+            height: 45vh;
+            margin-bottom: unset;
+        }
+
+        .two-line {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 14px;
+        }
+
+
+        .borderless table {
+            border-top-style: none;
+            border-left-style: none;
+            border-right-style: none;
+            border-bottom-style: none;
+        }
+
+    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
+@endsection
+@section('content')
+    {{--    <div style="height: 50vh;" class="container py-8 d-flex justify-content-center align-items-center">--}}
+    {{--        <div class="d-flex flex-column justify-content-center justify-center align-items-center align-content-center">--}}
+    {{--            <div class="d-flex flex-column justify-center">--}}
+    {{--                <img style="width: 200px; height: 200px" src="{{asset('assets/images/success.png')}}" alt="success">--}}
+    {{--            </div>--}}
+    {{--            <div class="text-center mt-4">--}}
+    {{--                <h1 class="tw-text-2xl tw-font-semibold">Transaction complete</h1>--}}
+    {{--                <p>We have sent you information to your email address</p>--}}
+    {{--            </div>--}}
+    {{--            <div class="text-center mt-4">--}}
+    {{--                <a href="{{isset($url) ? $url : '/'}}" class="btn btn-success">--}}
+    {{--                    Return Home--}}
+    {{--                </a>--}}
+    {{--            </div>--}}
+    {{--        </div>--}}
+
+    {{--    </div>--}}
+    <div class="container ">
+        <div class="row tw-mx-auto mt-8">
+            <div class="col-md-6 col-offset-3">
+                <div class="row">
+                    @php
+                        $hotelId = \Illuminate\Support\Facades\Crypt::encryptString($transaction->hotelId)."?destination=null%20%20%20%20%20%20%20%20%20%20%20%20&startDate=2025-03-24%20%20%20%20%20%20%20%20%20%20%20%20&endDate=2025-03-25%20%20%20%20%20%20%20%20%20%20%20%20&adults=2&children=0&rooms=1"
+                    @endphp
+                    <div class="col">
+                        <p style="font-weight: 500" class="fs-5">Thanks {{auth()->user()->firstName}}!</p>
+                        <p class="mt-4 fs-4"><i class="fa fa-check-circle text-success mr-2"></i>Your booking in <a target="_blank" href="/hotels/{{$hotelId}}" style="font-weight: 500">{{$transaction->hotelName}}</a> was <span style="font-weight: 500" class="text-danger uppercase">cancelled</span>.</p>
+
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col">
+                        <a target="_blank"  href="/hotels/{{$hotelId}}" style="font-weight: 500" class="fs-5 ">{{$transaction->hotelName}}</a>
+                        <p class="">{{$transaction->city}}, {{$transaction->country}}</p>
+                        <p class=""><span style="font-weight: 500">Phone</span> {{$transaction->contactNumber}}</p>
+                        <a class="text-info" href="https://mail.google.com/mail/?view=cm&fs=1&to={{ $transaction->email }}" target="_blank">Email property</a>
+                    </div>
+                </div>
+                <div class="row mt-6">
+                    <div style="height: 200px; background-color: #0a6aa1; padding: 0; margin: 0;" class="col-md-6 p-0">
+                        <input type="hidden" name="latitude" id="latitude" value="{{ $transaction->latitude }}" class="required-field">
+                        <input type="hidden" name="longitude" id="longitude" value="{{ $transaction->longitude }}" class="required-field">
+                        <div id="demographicMap" style="height: 100%; width: 100%;"></div>
+                    </div>
+                    <div style="
+                            height: 200px;
+                            background-color: #0a6aa1;
+                            background-image: url('{{ getImageResource($transaction->image) }}');
+                            background-size: cover;
+                            background-position: center;
+                            background-repeat: no-repeat;
+                        " class="col-md-6">
+                    </div>
+
+                </div>
+                @php
+                    $checkIn = \Carbon\Carbon::parse($transaction->checkin)->startOfDay();
+                    $checkOut = \Carbon\Carbon::parse($transaction->checkOut)->startOfDay();
+                    $nights = max(1, $checkIn->diffInDays($checkOut));
+                @endphp
+                <div class="row mt-6">
+                    <div class="col">
+                        <table class="table-striped table">
+                            <tr>
+                                <td><span style="font-weight: 500">Your Reservation</span></td>
+                                <td class="text-right">{{ $nights }} night{{ $nights > 1 ? 's' : '' }}, {{ $transaction->bedConfiguration }}</td>
+                            </tr>
+                            <tr>
+                                <td><span style="font-weight: 500">Check-in</span></td>
+                                <td class="text-right">{{ $checkIn->format("l d F Y") }}</td>
+                            </tr>
+                            <tr>
+                                <td><span style="font-weight: 500">Check-out</span></td>
+                                <td class="text-right">{{ $checkOut->format("l d F Y") }}</td>
+                            </tr>
+                            <tr>
+                                <td><span style="font-weight: 500">Prepayment</span></td>
+                                <td class="text-right">
+                                    <small> <i>You will be charge a repayment of the total price at any time.</i></small>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-6 mb-8">
+                    <div class="col text-center">
+                        <a class="btn btn-info" href="/">
+                            Got to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+@section('customPageJS')
+    @vite(['resources/assets/js/app.js'], 'build-checkout')
+
+    <script>
+        (g => {
+            var h, a, k, p = "The Google Maps JavaScript API",
+                c = "google",
+                l = "importLibrary",
+                q = "__ib__",
+                m = document,
+                b = window;
+            b = b[c] || (b[c] = {});
+            var d = b.maps || (b.maps = {}),
+                r = new Set,
+                e = new URLSearchParams,
+                u = () => h || (h = new Promise(async (f, n) => {
+                    await (a = m.createElement("script"));
+                    e.set("libraries", "places"); // Add "places" library for autocomplete
+                    for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                    e.set("callback", "initMap");
+                    a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+                    d[q] = f;
+                    a.onerror = () => h = n(Error(p + " could not load."));
+                    a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                    m.head.append(a);
+                }));
+            d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() =>
+                d[l](f, ...n))
+        })({
+            key: "AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI",
+            v: "weekly",
+        });
+    </script>
+    <script>
+
+
+        let map;
+        let marker;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            initMap();
+
+            Livewire.hook('message.processed', (message, component) => {
+                initMap();
+            });
+        });
+
+        async function initMap() {
+            const { Map } = await google.maps.importLibrary("maps");
+
+            let lat = parseFloat(document.getElementById("latitude").value) || 14.5995;
+            let lng = parseFloat(document.getElementById("longitude").value) || 120.9842;
+
+            map = new Map(document.getElementById("demographicMap"), {
+                center: { lat: lat, lng: lng },
+                zoom: 18,
+                fullscreenControl: true,
+                zoomControl: false,
+                streetViewControl: false,
+                mapTypeControl: false,
+                rotateControl: false,
+                tilt: 0,
+                gestureHandling: "none"
+            });
+
+            marker = new google.maps.Marker({
+                map: map,
+                position: { lat: lat, lng: lng },
+                draggable: true
+            });
+
+            google.maps.event.addListener(marker, 'dragend', function(event) {
+                document.getElementById('latitude').value = event.latLng.lat();
+                document.getElementById('longitude').value = event.latLng.lng();
+            });
+
+            initAutocomplete();
+        }
+
+
+        function initAutocomplete() {
+            let inputAddress = document.getElementById('address');
+            let autocomplete = new google.maps.places.Autocomplete(inputAddress);
+
+            autocomplete.addListener('place_changed', function() {
+                let place = autocomplete.getPlace();
+                if (!place.geometry) {
+                    return;
+                }
+
+                let lat = place.geometry.location.lat();
+                let lng = place.geometry.location.lng();
+
+                inputAddress.value = place.name;
+                inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
+                // window.Livewire.dispatch('test',  place.formatted_address );
+
+                let latInput = document.getElementById("latitude");
+                let lngInput = document.getElementById("longitude");
+
+                latInput.value = lat;
+                lngInput.value = lng;
+
+                latInput.dispatchEvent(new Event('input', { bubbles: true }));
+                lngInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+                place.address_components.forEach((component) => {
+                    if (component.types.includes("locality")) {
+                        document.getElementById("city").value = component.long_name; // City
+                        document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                    if (component.types.includes("country")) {
+                        document.getElementById("country").value = component.long_name; // Country
+                        document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                })
+                google.maps.event.trigger(inputAddress, 'blur');
+                setTimeout(() => autocomplete.close(), 100);
+                // Update map with new location
+                updateMap(lat, lng);
+
+            });
+        }
+
+        function updateMap(lat, lng) {
+            let location = new google.maps.LatLng(lat, lng);
+            map.setCenter(location);
+            marker.setPosition(location);
+        }
+
+    </script>
+@endsection

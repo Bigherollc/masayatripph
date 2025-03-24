@@ -56,6 +56,13 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
+    protected $appends = ['name'];
+
+    public function getNameAttribute()
+    {
+        return "{$this->firstName} {$this->lastName}";
+    }
+
 
 
 

@@ -48,38 +48,44 @@ class StripeController extends Controller
         try {
             $transaction = Transaction::with('transactionDeal.transactionType')->find($transactionId);
 
-            $intent = PaymentIntent::find($intentID);
+            if($transaction->transactionStatusId !== 4){
+                $intent = PaymentIntent::find($intentID);
 
-            $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
-            $transaction->transactionStatusId = $status->id;
-            $transaction->transactionNumber = $this->generateTransactionNo();
-            $transaction->paymentMethod = 'stripe';
-            $transaction->currency = $intent->currency;
-            $transaction->amountPaid = $intent->amount;
-            $transaction->totalPrice = $intent->amount;
-            $transaction->unitPrice = $intent->amount;
-            $transaction->save();
+                $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+                $transaction->transactionStatusId = $status->id;
+                $transaction->transactionNumber = $this->generateTransactionNo();
+                $transaction->paymentMethod = 'stripe';
+                $transaction->currency = $intent->currency;
+                $transaction->amountPaid = $intent->amount;
+                $transaction->totalPrice = $intent->amount;
+                $transaction->unitPrice = $intent->amount;
+                $transaction->save();
 
-            $intent->update(['status' => \App\Enums\TransactionStatus::PAID]);
+                $intent->update(['status' => \App\Enums\TransactionStatus::PAID]);
 
 
-            if(isset($intent->metadata)) {
-                $coupon = UserCoupon::where('coupon_id', optional($intent->metadata)->coupon_id)
-                    ->where('user_id', Auth::id())
-                    ->first();
+                if(isset($intent->metadata)) {
+                    $coupon = UserCoupon::where('coupon_id', optional($intent->metadata)->coupon_id)
+                        ->where('user_id', Auth::id())
+                        ->first();
 
-                if($coupon){
-                    $coupon->update([
-                        'isRedeemed' => true
-                    ]);
+                    if($coupon){
+                        $coupon->update([
+                            'isRedeemed' => true
+                        ]);
+                    }
+                }
+
+                if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                    Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
                 }
             }
-
-            if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
-                Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+            else{
+                return redirect('/');
             }
 
-            return $this->success();
+
+            return (new CheckoutController())->success($transactionId);
         }catch (\Exception $exception){
             throw $exception;
         }
