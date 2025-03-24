@@ -145,7 +145,7 @@
                                                         class="btn btn-primary btn-sm">
                                                         Edit
                                                     </button>
-                                                    <button wire:click=""
+                                                    <button wire:click="deleteVariable({{ $template['id'] }})"
                                                         class="btn btn-primary btn-sm">
                                                         Delete
                                                     </button>

@@ -123,6 +123,11 @@ class EmailTemplates extends Component
         }
     }
 
+    public function deleteVariable($id){
+        EmailTemplateVariable::find($id)->delete();
+        session()->flash('success', "Deleted Successfully!.");
+    }
+
     public function render()
     {
         return view("emailtemplates::livewire.email_template_setting");
