@@ -28,7 +28,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             ],
             [
                 'variable_key' => '[Client Name]',
-                'variable_value' => '',
+                'variable_value' => '*Predefined use this to get the users name',
                 'global' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -42,7 +42,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             ],
             [
                 'variable_key' => '[Reset Password Link]',
-                'variable_value' => '',
+                'variable_value' => '*Predefined use this to send user reset link',
                 'global' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -56,7 +56,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             ],
             [
                 'variable_key' => '[Voucher ID]',
-                'variable_value' => '',
+                'variable_value' => '*Predefined use this to show transaction number',
                 'global' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
