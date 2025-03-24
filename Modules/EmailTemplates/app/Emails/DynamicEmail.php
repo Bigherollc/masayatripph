@@ -43,19 +43,16 @@ class DynamicEmail extends Mailable
     {
         // Predefined tag mappings
         $predefinedTags = [
-            'client_name' => 'user_name',
-            'password_reset_link' => 'reset_link',
+            '[Reset Password Link]' => 'reset_password_link',
+            '[Voucher ID]' => 'transactionNumber',
         ];
 
-        // Process each tag in the given $tags array
-        foreach ($tags as $tag) {
-            // Check if the tag is predefined and has a corresponding data key
+        foreach ($tags as $tag => $defaultValue) {
+            // Check if the tag is predefined and if data has the corresponding value
             if (isset($predefinedTags[$tag]) && isset($data[$predefinedTags[$tag]])) {
-                $value = $data[$predefinedTags[$tag]]; // Use predefined mapping
-            } elseif (isset($tags[$tag])) {
-                $value = $tags[$tag]; // Use regular data value
+                $value = $data[$predefinedTags[$tag]]; // Use the value from $data
             } else {
-                continue; // Skip if no match found
+                $value = $defaultValue; // Use the value from $tags
             }
 
             // Replace the tag in content
@@ -122,7 +119,7 @@ class DynamicEmail extends Mailable
                 <p>$credits</p>
             </div>
         </div>";
-
+            \Log::info('success sending email!');
             return $this->subject($subject)
                 ->html($htmlContent);
         } catch (\Throwable $th) {
