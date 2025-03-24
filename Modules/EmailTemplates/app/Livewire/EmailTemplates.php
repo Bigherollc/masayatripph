@@ -93,9 +93,8 @@ class EmailTemplates extends Component
         $this->validate([
             "variable_id" => "nullable",
             "variable_key" => "required|string|max:255",
-            "variable_value" => "required",
+            "variable_value" => "nullable",
         ]);
-
 
         $result = EmailTemplateVariable::updateOrCreate(
             ["id" => $this->variable_id],
