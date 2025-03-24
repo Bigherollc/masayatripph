@@ -99,14 +99,16 @@
                                 <div class="p-3">
                                     <div class="form-group">
                                         <label for="variable_key">Variable Key</label>
-                                        <input wire:model.defer="variable_key" type="text" class="form-control" placeholder="[Variable Key]">
+                                        <input wire:model.defer="variable_key" type="text" class="form-control"
+                                            placeholder="[Variable Key]">
                                         @error('variable_key')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
                                     <div class="form-group">
                                         <label for="variable_value">Variable Value</label>
-                                        <input wire:model.defer="variable_value" type="text" class="form-control" placeholder="Enter value">
+                                        <input wire:model.defer="variable_value" type="text" class="form-control"
+                                            placeholder="Enter value">
                                         @error('variable_value')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
@@ -142,6 +144,10 @@
                                                     <button wire:click="selectVariable({{ $template['id'] }})"
                                                         class="btn btn-primary btn-sm">
                                                         Edit
+                                                    </button>
+                                                    <button wire:click=""
+                                                        class="btn btn-primary btn-sm">
+                                                        Delete
                                                     </button>
                                                 </td>
                                             </tr>

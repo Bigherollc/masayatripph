@@ -105,7 +105,7 @@
                         </div>
 
 
-                        <div id="emailPreview">
+                        {{-- <div id="emailPreview">
                             <label>Email Content Preview</label>
                             <div class="mb-3">
                                 <button type="button" class="btn btn-primary" onclick="toggleEditor()">
@@ -117,15 +117,17 @@
                                     {!! $template_content !!}
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
 
-                        <div wire:ignore id="editorContainer" style="display: none;">
+                        <div wire:ignore id="editorContainer" wire:key="{{ time() }}">
                             <div class="mb-3">
                                 <button type="button" class="btn btn-primary" onclick="saveContent()">
                                     Click to Preview Content
                                 </button>
                             </div>
-                            <div id="editor" style="height: 400px;"></div>
+                            <div id="editor" style="height: 400px;">
+                                {!! $template_content !!}
+                            </div>
                         </div>
 
                         <input type="text" id="template_content" wire:model.live="template_content" hidden>

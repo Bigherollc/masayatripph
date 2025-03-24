@@ -14,6 +14,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
         if (\DB::table('email_templates')->count() > 0) {
             \DB::statement('SET FOREIGN_KEY_CHECKS=0;');
             \DB::table('email_templates')->truncate();
+            \DB::table('email_template_variables')->truncate();
             \DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
 
