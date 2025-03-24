@@ -116,9 +116,7 @@
 
     async function initMap() {
 
-        const {
-            Map
-        } = await google.maps.importLibrary("maps");
+        const {Map} = await google.maps.importLibrary("maps");
 
         let lat = parseFloat(document.getElementById("latitude").value) || 14.5995;
         let lng = parseFloat(document.getElementById("longitude").value) || 120.9842;

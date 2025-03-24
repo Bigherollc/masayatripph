@@ -1,4 +1,4 @@
-@extends('bookings::layouts.master')
+@extends('masayapoints::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Booking Details')
 @section('customPageCSS')
@@ -195,7 +195,7 @@
 @section('customPageJS')
     @vite('resources/assets/js/app.js', 'build-bookings')
     <script
-        src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async"
+        src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}&loading=async"
         async
         defer
     ></script>

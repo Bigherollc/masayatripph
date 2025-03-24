@@ -5,7 +5,7 @@
         <div class="col-lg-8">
             <Card>
                 <template #content>
-                   
+
                     <div class="d-flex align-items-center  row">
                         <div class="col-12">
                             <div class="d-flex justify-content-between mb-3">
@@ -109,7 +109,7 @@
                                 <Chip :label="facility.label" :icon="facility.icon" />
                             </span>
                         </div>
-                        
+
                     </div>
 
                     <div class="map rounded overflow-hidden bg-danger my-4">
@@ -127,7 +127,7 @@
                         </DataTable>
 
                     </div>
-                        
+
                 </template>
             </Card>
         </div>
@@ -307,7 +307,7 @@
                         </DataTable>
 
                     </div>
-                    
+
                 </template>
             </Card>
 
@@ -336,7 +336,7 @@
             </Card>
         </div>
     </div>
-    
+
 </template>
 
 <style>
@@ -402,7 +402,7 @@
                         position: map.getCenter(),
                         draggable: false
                     });
-                    
+
 
                 } else {
                     console.error('Google Maps API is not loaded')
@@ -410,7 +410,7 @@
 
             }, 100);
 
-            
+
         } catch (error) {
             console.error('Error fetching bookings:', error);
         }  finally {
@@ -419,11 +419,11 @@
     };
 
     const cancelBooking = async () => {
-  
+
         try {
 
             cancelling.value = true;
-            
+
             const response = await axios.post(`/api/bookings/cancel/${props.id}`, {
                 reason: reason.value
             });
