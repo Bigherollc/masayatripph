@@ -46,7 +46,7 @@ class DynamicEmail extends Mailable
 
             $emailTemplatesTags['[Client Name]'] = $this->user->firstName;
 
-            $template = EmailTemplate::where("template_key", $this->template_key)->where('status', true)->first();
+            $template = EmailTemplate::where("template_key", $this->template_key)->first();
             $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
             $siteSetting = GeneralSetting::where('category', 'site_settings')->first();
 
@@ -58,8 +58,8 @@ class DynamicEmail extends Mailable
             $companyName = "Masaya Trip PH";
 
             if ($siteSetting) {
-                //    $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
-                // $companyName = $siteSetting->payload['site_name'];
+                $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
+                $companyName = $siteSetting?->payload['site_name'] ?? "Masaya Trip PH";
             }
 
             if ($footerSetting) {
@@ -91,11 +91,11 @@ class DynamicEmail extends Mailable
                 <p>$credits</p>
             </div>
         </div>";
-            \Debugbar::addMessage($subject, $htmlContent);
+
             return $this->subject($subject)
                 ->html($htmlContent);
         } catch (\Throwable $th) {
-            \Debugbar::addMessage($th->getMessage());
+            \Debugbar::addMessage("dynamic email:" . $th->getMessage());
             return null;
         }
 
