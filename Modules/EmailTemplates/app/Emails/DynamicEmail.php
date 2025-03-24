@@ -43,19 +43,23 @@ class DynamicEmail extends Mailable
     {
         // Predefined tag mappings
         $predefinedTags = [
-            '[Reset Password Link]' => 'reset_password_link',
-            '[Voucher ID]' => 'transactionNumber',
-
+            'client_name' => 'user_name',
+            'password_reset_link' => 'reset_link',
         ];
 
-        foreach ($data as $key => $value) {
-            $content = str_replace($key, $value, $content);
-        }
-
-        foreach ($predefinedTags as $tag => $dataKey) {
-            if (isset($data[$dataKey])) {
-                $content = str_replace($tag, $data[$dataKey], $content);
+        // Process each tag in the given $tags array
+        foreach ($tags as $tag) {
+            // Check if the tag is predefined and has a corresponding data key
+            if (isset($predefinedTags[$tag]) && isset($data[$predefinedTags[$tag]])) {
+                $value = $data[$predefinedTags[$tag]]; // Use predefined mapping
+            } elseif (isset($tags[$tag])) {
+                $value = $tags[$tag]; // Use regular data value
+            } else {
+                continue; // Skip if no match found
             }
+
+            // Replace the tag in content
+            $content = str_replace($tag, $value, $content);
         }
 
         return $content;
@@ -97,9 +101,9 @@ class DynamicEmail extends Mailable
                 $credits = $payload['credits_webpage'];
             }
 
-            $subject = $this->replaceTags($template->subject, $emailTemplatesTags);
+            $subject = $this->replaceTags($template->subject, $this->data, $emailTemplatesTags);
             // $subject = "";
-            $body = $this->replaceTags($template->content, $emailTemplatesTags);
+            $body = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
 
             $htmlContent = "
         <div style='font-family: Arial, sans-serif; max-width: 800px; margin: auto;'>
