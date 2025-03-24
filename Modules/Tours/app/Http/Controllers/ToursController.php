@@ -51,7 +51,7 @@ class ToursController extends Controller
                 ->find(Crypt::decryptString($id));
 
             $transaction =  TransactionResource::make($data)->toJson();
-            event(new TourBooking(Auth::user())); // email on checkout
+            event(new TourBooking(Auth::user(), $transaction)); // email on checkout
             //return json_decode($transaction);
 
             return view('tours::checkout', compact('transaction','id'));

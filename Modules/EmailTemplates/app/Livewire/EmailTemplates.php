@@ -93,9 +93,8 @@ class EmailTemplates extends Component
         $this->validate([
             "variable_id" => "nullable",
             "variable_key" => "required|string|max:255",
-            "variable_value" => "required",
+            "variable_value" => "nullable",
         ]);
-
 
         $result = EmailTemplateVariable::updateOrCreate(
             ["id" => $this->variable_id],
@@ -121,6 +120,12 @@ class EmailTemplates extends Component
             $this->variable_value = $variable->variable_value;
 
         }
+    }
+
+    public function deleteVariable($id){
+        EmailTemplateVariable::find($id)->delete();
+        session()->flash('variable-saved', "Deleted Successfully!");
+        $this->showCreateTag = !$this->showCreateTag;
     }
 
     public function render()
