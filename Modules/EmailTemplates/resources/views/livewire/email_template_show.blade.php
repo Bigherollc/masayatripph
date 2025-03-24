@@ -120,11 +120,11 @@
                         </div> --}}
 
                         <div wire:ignore id="editorContainer" wire:key="{{ time() }}">
-                            <div class="mb-3">
+                            {{-- <div class="mb-3">
                                 <button type="button" class="btn btn-primary" onclick="saveContent()">
                                     Click to Preview Content
                                 </button>
-                            </div>
+                            </div> --}}
                             <div id="editor" style="height: 400px;">
                                 {!! $template_content !!}
                             </div>
@@ -132,7 +132,7 @@
 
                         <input type="text" id="template_content" wire:model.live="template_content" hidden>
                         <div wire:loading.remove wire:target="store">
-                            <button type="submit" class="btn btn-primary mt-3" wire:ignore>
+                            <button onclick="saveContent()" type="submit" class="btn btn-primary mt-3" wire:ignore>
                                 Save
                             </button>
                         </div>
@@ -229,8 +229,8 @@
         });
         document.getElementById("template_content").dispatchEvent(event);
 
-        document.getElementById('emailPreview').style.display = 'block';
-        document.getElementById('editorContainer').style.display = 'none';
+        // document.getElementById('emailPreview').style.display = 'block';
+        // document.getElementById('editorContainer').style.display = 'none';
         console.log(content);
     }
 </script>
