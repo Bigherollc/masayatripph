@@ -125,7 +125,7 @@ class EmailTemplates extends Component
 
     public function deleteVariable($id){
         EmailTemplateVariable::find($id)->delete();
-        session()->flash('success', "Deleted Successfully!.");
+        session()->flash('variable-saved', "Deleted Successfully!");
         $this->showCreateTag = !$this->showCreateTag;
     }
 
