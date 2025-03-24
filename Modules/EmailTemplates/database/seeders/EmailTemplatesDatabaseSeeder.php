@@ -55,6 +55,13 @@ class EmailTemplatesDatabaseSeeder extends Seeder
                 'updated_at' => now(),
             ],
             [
+                'variable_key' => '[Voucher ID]',
+                'variable_value' => '',
+                'global' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
                 'variable_key' => '[SupportPhoneNumber]',
                 'variable_value' => '+63',
                 'global' => true,

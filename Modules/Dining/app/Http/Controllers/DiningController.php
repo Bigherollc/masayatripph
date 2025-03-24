@@ -45,7 +45,7 @@ class DiningController extends Controller
             $profile = $transaction->user->profile->first();
 
             $payment_gateways = PaymentGateway::select('gateway','active')->get();
-            event(new DiningBooking(Auth::user())); // email on checkout
+            event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
             return view('dining::client.checkout', compact(
                 'transaction',
                 'user_voucher',

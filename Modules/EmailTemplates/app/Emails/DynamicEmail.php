@@ -25,10 +25,37 @@ class DynamicEmail extends Mailable
         $this->user = $user;
     }
 
-    public static function replaceTags($content, $data)
+    // public static function replaceTags($content, $data)
+    // {
+    //     $predefined_tags = [
+    //         '[Client Name]',
+    //         '[Reset Password Link]',
+    //         '[Voucher ID]',
+
+    //     ];
+    //     foreach ($data as $key => $value) {
+    //         $content = str_replace($key, $value, $content);
+    //     }
+
+    //     return $content;
+    // }
+    public static function replaceTags($content, $data, $tags)
     {
+        // Predefined tag mappings
+        $predefinedTags = [
+            '[Reset Password Link]' => 'reset_password_link',
+            '[Voucher ID]' => 'transactionNumber',
+
+        ];
+
         foreach ($data as $key => $value) {
             $content = str_replace($key, $value, $content);
+        }
+
+        foreach ($predefinedTags as $tag => $dataKey) {
+            if (isset($data[$dataKey])) {
+                $content = str_replace($tag, $data[$dataKey], $content);
+            }
         }
 
         return $content;
