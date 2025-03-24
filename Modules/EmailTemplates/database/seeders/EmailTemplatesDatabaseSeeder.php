@@ -14,6 +14,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
         if (\DB::table('email_templates')->count() > 0) {
             \DB::statement('SET FOREIGN_KEY_CHECKS=0;');
             \DB::table('email_templates')->truncate();
+            \DB::table('email_template_variables')->truncate();
             \DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         }
 
@@ -27,7 +28,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             ],
             [
                 'variable_key' => '[Client Name]',
-                'variable_value' => '',
+                'variable_value' => '*Predefined use this to get the users name',
                 'global' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -41,7 +42,7 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             ],
             [
                 'variable_key' => '[Reset Password Link]',
-                'variable_value' => '',
+                'variable_value' => '*Predefined use this to send user reset link',
                 'global' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -49,6 +50,13 @@ class EmailTemplatesDatabaseSeeder extends Seeder
             [
                 'variable_key' => '[Website URL]',
                 'variable_value' => 'https://google.com',
+                'global' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'variable_key' => '[Voucher ID]',
+                'variable_value' => '*Predefined use this to show transaction number',
                 'global' => true,
                 'created_at' => now(),
                 'updated_at' => now(),

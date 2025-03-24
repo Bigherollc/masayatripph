@@ -25,10 +25,38 @@ class DynamicEmail extends Mailable
         $this->user = $user;
     }
 
-    public static function replaceTags($content, $data)
+    // public static function replaceTags($content, $data)
+    // {
+    //     $predefined_tags = [
+    //         '[Client Name]',
+    //         '[Reset Password Link]',
+    //         '[Voucher ID]',
+
+    //     ];
+    //     foreach ($data as $key => $value) {
+    //         $content = str_replace($key, $value, $content);
+    //     }
+
+    //     return $content;
+    // }
+    public static function replaceTags($content, $data, $tags)
     {
-        foreach ($data as $key => $value) {
-            $content = str_replace($key, $value, $content);
+        // Predefined tag mappings
+        $predefinedTags = [
+            '[Reset Password Link]' => 'reset_password_link',
+            '[Voucher ID]' => 'transactionNumber',
+        ];
+
+        foreach ($tags as $tag => $defaultValue) {
+            // Check if the tag is predefined and if data has the corresponding value
+            if (isset($predefinedTags[$tag]) && isset($data[$predefinedTags[$tag]])) {
+                $value = $data[$predefinedTags[$tag]]; // Use the value from $data
+            } else {
+                $value = $defaultValue; // Use the value from $tags
+            }
+
+            // Replace the tag in content
+            $content = str_replace($tag, $value, $content);
         }
 
         return $content;
@@ -70,9 +98,9 @@ class DynamicEmail extends Mailable
                 $credits = $payload['credits_webpage'];
             }
 
-            $subject = $this->replaceTags($template->subject, $emailTemplatesTags);
+            $subject = $this->replaceTags($template->subject, $this->data, $emailTemplatesTags);
             // $subject = "";
-            $body = $this->replaceTags($template->content, $emailTemplatesTags);
+            $body = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
 
             $htmlContent = "
         <div style='font-family: Arial, sans-serif; max-width: 800px; margin: auto;'>
@@ -91,7 +119,7 @@ class DynamicEmail extends Mailable
                 <p>$credits</p>
             </div>
         </div>";
-
+            \Log::info('success sending email!');
             return $this->subject($subject)
                 ->html($htmlContent);
         } catch (\Throwable $th) {

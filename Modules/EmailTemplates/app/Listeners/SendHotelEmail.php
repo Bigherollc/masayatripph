@@ -22,7 +22,9 @@ class SendHotelEmail
      */
     public function handle($event): void
     {
-        $data = [];
+        $data = [
+            'transactionNumber' => $event?->transaction?->transactionNumber,
+        ];
         try {
             Mail::to($event->user->email)->send(new DynamicEmail("hotel-confirmation", $data, $event->user));
             \Log::info('Sending email:', ['data' => $data, 'email' => $event->user->email]);
