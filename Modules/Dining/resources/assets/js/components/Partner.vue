@@ -6,7 +6,7 @@
         <div class="card shadow-sm p-2">
           <div class="card-body">
             <!-- Restaurant Name -->
-            <h4 class="fw-bold">{{ data.restaurant.name }}</h4>
+            <h4 class="fw-bold"><a href='/dining/myRestaurant'>{{ data.restaurant.name }}</a></h4>
             <p class="text-muted">{{ address }}</p>
             <p class="text-muted">{{ data.restaurant.description }}</p>
             <hr class="m-0">
