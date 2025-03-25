@@ -147,7 +147,7 @@
                             <div class="card-body">
                                 <h6>Cancellation policy</h6>
                                 <p>
-                                    Failure to arrive at your hotel or properly will treated as a No0Show and incur a charge of 79% oa the booking value (Hotel Policy)
+                                    Failure to arrive at your hotel or properly will treated as a No-Show and incur a charge of 79% of the booking value (Hotel Policy)
                                 </p>
                             </div>
                         </div>
