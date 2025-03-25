@@ -25,6 +25,12 @@
         background-color: #f1f1f1;
     }
 </style>
+@php
+    use Modules\GeneralSetting\Models\SocialLogin;
+
+    // Fetch social login providers
+    $socialLogins = SocialLogin::where('status', 1)->get();
+@endphp
 {{-- Register --}}
 <div class="modal fade" id="registerModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
@@ -179,7 +185,7 @@
                     <p>Don't have an account?
                         <a href="/register" class="theme fw-bold">Sign up now!</a>
                     </p>
-                    @foreach($socialLogin as $login)
+                    @foreach($socialLogins as $login)
                         <div class="d-flex align-items-center">
                             @if($login->status && $login->provider === 'google')
                                 <button class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" onclick="window.location.href="{{ route('auth.social.redirect', ['social' => 'google']) }}">
