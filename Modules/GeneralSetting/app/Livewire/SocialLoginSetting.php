@@ -24,7 +24,6 @@ class SocialLoginSetting extends Component
     public function mount()
     {
         $this->provider = 'google';
-        // Initialize default values if needed
         $this->loadProviderData();
     }
 
@@ -35,7 +34,7 @@ class SocialLoginSetting extends Component
 
     public function loadProviderData()
     {
-       
+
         $socialLogin = SocialLogin::where('provider', $this->provider)->first();
 
         if ($socialLogin) {
@@ -44,8 +43,7 @@ class SocialLoginSetting extends Component
             $this->redirect_url = $socialLogin->redirect_url;
             $this->status = $socialLogin->status;
         } else {
-            // $this->reset(['client_id', 'client_secret', 'redirect_url', 'status']);
-            // dd("HELLO WORLD");
+            $this->reset(['client_id', 'client_secret', 'redirect_url', 'status']);
         }
     }
 
@@ -63,15 +61,13 @@ class SocialLoginSetting extends Component
         );
 
         session()->flash('success', 'Social login settings saved successfully.');
-
-        // Reset form fields
-        $this->reset(['provider', 'client_id', 'client_secret', 'redirect_url', 'status']);
     }
 
     public function render()
     {
         return view('generalsetting::livewire.social_login_setting', [
             'pageType' => 'withHeader',
+            'socialLogins' => SocialLogin::all(),
         ]);
     }
 }

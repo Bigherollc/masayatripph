@@ -15,11 +15,22 @@
                 <div class="col-12">
                     <div class="card">
                         <div class="card-body">
+
+                            <div class="container">
+                                @foreach ($socialLogins as $socialLogin)
+                                <div class="col col-md-4 mb-2">
+                                    <span class="badge badge-{{ $socialLogin->status == 1  ? 'success' : 'danger'  }}">
+                                        {{ $socialLogin->status == 1 ? ucfirst($socialLogin->provider) : ucfirst($socialLogin->provider) }} 
+                                    </span>
+                                </div>
+                                @endforeach
+                            </div>
+
                             <div class="container">
                                 @if (session('success'))
-                                    <div class="alert alert-success">
-                                        {{ session('success') }}
-                                    </div>
+                                <div class="alert alert-success">
+                                    {{ session('success') }}
+                                </div>
                                 @endif
                                 <form wire:submit.prevent="store">
                                     @csrf
@@ -27,11 +38,11 @@
                                         <label for="provider">Provider</label>
                                         <select wire:model="provider" name="provider" class="form-control">
                                             <option value="google" wire:key="google" selected>Google</option>
-                                            <option value="facebook" wire:key="facebook">Facebook</option>
-                                            <option value="twitter" wire:key="twitter">Twitter</option>
+                                            {{-- <option value="facebook" wire:key="facebook">Facebook</option> --}}
+                                            {{-- <option value="twitter" wire:key="twitter">Twitter</option> --}}
                                         </select>
                                         @error('provider')
-                                            <span class="text-danger">{{ $message }}</span>
+                                        <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
@@ -39,7 +50,7 @@
                                         <label for="client_id">Client ID</label>
                                         <input type="text" wire:model="client_id" class="form-control">
                                         @error('client_id')
-                                            <span class="text-danger">{{ $message }}</span>
+                                        <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
@@ -47,7 +58,7 @@
                                         <label for="client_secret">Client Secret</label>
                                         <input type="text" wire:model="client_secret" class="form-control">
                                         @error('client_secret')
-                                            <span class="text-danger">{{ $message }}</span>
+                                        <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
@@ -55,26 +66,28 @@
                                         <label for="redirect_url">Redirect URI</label>
                                         <input type="text" wire:model="redirect_url" class="form-control">
                                         @error('redirect_url')
-                                            <span class="text-danger">{{ $message }}</span>
+                                        <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
                                     <div class="form-group">
                                         <label>Status</label>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" wire:model="status" id="active" name="status" value="1">
+                                            <input class="form-check-input" type="radio" wire:model="status" id="active"
+                                                name="status" value="1">
                                             <label class="form-check-label" for="active">
                                                 Active
                                             </label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" wire:model="status" id="inactive" name="status" value="0">
+                                            <input class="form-check-input" type="radio" wire:model="status"
+                                                id="inactive" name="status" value="0">
                                             <label class="form-check-label" for="inactive">
                                                 Inactive
                                             </label>
                                         </div>
                                         @error('status')
-                                            <span class="text-danger">{{ $message }}</span>
+                                        <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
 
