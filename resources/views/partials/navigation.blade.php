@@ -51,6 +51,7 @@
                       </svg>
                     </button>
                 </li>
+                @if(!Auth::user()->isDiningAdmin())
                 <li class="">
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#dashboard">
@@ -74,6 +75,7 @@
                         </div>
                     </ul>
                 </li>
+                @endif
 
                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelRead == 1)
                 <li>
