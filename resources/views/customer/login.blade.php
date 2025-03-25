@@ -176,21 +176,19 @@
             <div class="modal-body px-4">
                 <div class="d-flex flex-column justify-content-center align-items-center mb-5">
                     <div class="fs-3 fw-bold text-center text-dark">Login</div>
-
                     <p>Don't have an account?
-{{--                        <a href="#" class="theme fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal" data-bs-dismiss="modal">Sign up now!</a>--}}
                         <a href="/register" class="theme fw-bold">Sign up now!</a>
                     </p>
-
-                    <p class="mt-3">Or sign in with</p>
-
-                    <br/>
-                    <div class="d-flex align-items-center">
-                        <button class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" onclick="window.location.href='{{ route('auth.social.redirect', ['social' => 'google']) }}'">
-                            <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
-                            <span class="">Sign-in Google</span>
-                        </button>
-                    </div>
+                    @foreach($socialLogin as $login)
+                        <div class="d-flex align-items-center">
+                            @if($login->status && $login->provider === 'google')
+                                <button class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" onclick="window.location.href="{{ route('auth.social.redirect', ['social' => 'google']) }}">
+                                    <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
+                                    <span class="">Sign-in Google</span>
+                                </button>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
                 {{-- RESPONSE MESSAGE STARTS HERE --}}
                 @if (session('response') !== null)

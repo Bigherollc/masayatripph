@@ -38,8 +38,6 @@
                                         <label for="provider">Provider</label>
                                         <select wire:model="provider" name="provider" class="form-control">
                                             <option value="google" wire:key="google" selected>Google</option>
-                                            {{-- <option value="facebook" wire:key="facebook">Facebook</option> --}}
-                                            {{-- <option value="twitter" wire:key="twitter">Twitter</option> --}}
                                         </select>
                                         @error('provider')
                                         <span class="text-danger">{{ $message }}</span>
