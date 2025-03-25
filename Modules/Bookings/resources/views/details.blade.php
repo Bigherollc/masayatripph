@@ -155,15 +155,15 @@
 @endsection
 @section('content')
 <section class="trending pt-0">
-    <div class="container">
-        <nav aria-label="breadcrumb" class="d-block mt-5 mb-2">
-            <ul class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/membership/my-account#bookings">Manage Bookings</a></li>
-                <li class="breadcrumb-item active text-muted" aria-current="page">
-                    {{ $masaya->translate('Booking Details') }}
-                </li>
-            </ul>
-        </nav>
+    <div class="container pt-8">
+{{--        <nav aria-label="breadcrumb" class="d-block mt-5 mb-2">--}}
+{{--            <ul class="breadcrumb">--}}
+{{--                <li class="breadcrumb-item"><a href="/membership/my-account#bookings">Manage Bookings</a></li>--}}
+{{--                <li class="breadcrumb-item active text-muted" aria-current="page">--}}
+{{--                    {{ $masaya->translate('Booking Details') }}--}}
+{{--                </li>--}}
+{{--            </ul>--}}
+{{--        </nav>--}}
         @php
             $translations = [
                 'booking_no' => $masaya->translateVue('Booking No'),
