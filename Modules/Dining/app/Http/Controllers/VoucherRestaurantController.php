@@ -31,6 +31,10 @@ class VoucherRestaurantController extends Controller
         $vouchers = $data->paginate($perPage);
         $restaurants = Restaurant::get();
 
+        if (Auth::user()->isDiningAdmin()) {
+            return redirect()->route('restaurant.management.vouchers');
+        }
+
         return view('dining::admin.vouchers.index', [
             'pageType' => 'withHeader',
             'vouchers' => $vouchers,
@@ -58,6 +62,10 @@ class VoucherRestaurantController extends Controller
         $voucher->fill($data);
         $voucher->created_by = Auth::id();
         $voucher->save();
+
+        if (Auth::user()->isDiningAdmin()) {
+            return redirect()->route('restaurant.management.vouchers');
+        }
 
         return redirect()->route('restaurant.vouchers.index');
     }
@@ -95,6 +103,10 @@ class VoucherRestaurantController extends Controller
         $voucher->fill($data);
         $voucher->save();
 
+        if (Auth::user()->isDiningAdmin()) {
+            return redirect()->route('restaurant.management.vouchers');
+        }
+
         return redirect()->route('restaurant.vouchers.index');
     }
 
@@ -106,6 +118,10 @@ class VoucherRestaurantController extends Controller
         $voucher = VoucherRestaurant::find($id);
         $voucher->delete();
 
+        if (Auth::user()->isDiningAdmin()) {
+            return redirect()->route('restaurant.management.vouchers');
+        }
+
         return redirect()->route('restaurant.vouchers.index');
     }
 
@@ -115,6 +131,10 @@ class VoucherRestaurantController extends Controller
         $voucher->status = 1;
         $voucher->save();
 
+        if (Auth::user()->isDiningAdmin()) {
+            return redirect()->route('restaurant.management.vouchers');
+        }
+
         return redirect()->route('restaurant.vouchers.index');
     }
 
@@ -123,6 +143,10 @@ class VoucherRestaurantController extends Controller
         $voucher = VoucherRestaurant::find($id);
         $voucher->status = 0;
         $voucher->save();
+
+        if (Auth::user()->isDiningAdmin()) {
+            return redirect()->route('restaurant.management.vouchers');
+        }
 
         return redirect()->route('restaurant.vouchers.index');
     }
@@ -182,5 +206,21 @@ class VoucherRestaurantController extends Controller
                 'message' => $e->getMessage()
             ],500);
         }
+    }
+
+    public function voucherDetails(Request $request)
+    {
+        $id = Auth::user()->diningDetails()->restaurantId;
+        $perPage = $request->get('perPage', 10);
+        $data = VoucherRestaurant::query()->where('restaurant_id', $id);
+        $vouchers = $data->paginate($perPage);
+        $restaurants = Restaurant::find($id);
+
+        return view('dining::admin.vouchers.index', [
+            'pageType' => 'withHeader',
+            'vouchers' => $vouchers,
+            'restaurants' => $restaurants,
+            'perPage' => $perPage,
+        ]);
     }
 }

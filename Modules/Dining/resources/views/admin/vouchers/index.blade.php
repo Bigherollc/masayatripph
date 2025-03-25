@@ -124,9 +124,13 @@
                                                 <div class="form-group">
                                                     <label for="restaurant_id">Restaurant</label>
                                                     <select class="form-control" id="restaurant_id" name="restaurant_id">
-                                                        @foreach($restaurants as $restaurant)
-                                                            <option value="{{ $restaurant->id }}">{{ $restaurant->name }}</option>
-                                                        @endforeach
+                                                        @if (Auth::user()->isDiningAdmin())
+                                                            <option value="{{ $restaurants->id }}">{{ $restaurants->name }}</option>
+                                                        @else
+                                                            @foreach($restaurants as $restaurant)
+                                                                <option value="{{ $restaurant->id }}">{{ $restaurant->name }}</option>
+                                                            @endforeach
+                                                        @endif
                                                     </select>
                                                 </div>
                                             </div>
