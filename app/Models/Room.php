@@ -118,4 +118,16 @@ class Room extends Model
 
         return round(($contractPrice + $markupValue) / 1.2);
     }
+
+    public function scopeAvailableWithin($query, $startDate, $endDate, $requestedCount)
+    {
+        return $query->whereRaw('
+            availability - (
+                SELECT IFNULL(SUM(thd.count), 0)
+                FROM transactionHotelDetails thd
+                WHERE thd.roomId = rooms.id
+                AND thd.checkIn <= ?
+                AND thd.checkOut > ?
+            ) >= ?', [$endDate, $startDate, $requestedCount]);
+    }
 }

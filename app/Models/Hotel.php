@@ -217,14 +217,14 @@ class Hotel extends Model
 
     public function scopePropertyType($query, $propertyType)
     {
-        return $query->when(count($propertyType) > 0, function ($query) use ($propertyType) {
+        return $query->when(count((array) $propertyType) > 0, function ($query) use ($propertyType) {
             $query->whereIn('propertyTypeId', $propertyType);
         });
     }
 
     public function scopeRating($query, $rating)
     {
-        return $query->when(count($rating) > 0, function ($query) use ($rating) {
+        return $query->when(count((array) $rating) > 0, function ($query) use ($rating) {
             $query->whereIn('starRating', $rating);
         });
     }
@@ -236,12 +236,19 @@ class Hotel extends Model
 
     public function scopeRoomPrice($query, $minPrice, $maxPrice)
     {
+        return $query->whereHas('room', function ($q) use ($minPrice, $maxPrice) {
+            $q->where('status', 1)
+              ->where('sellingPrice', '>=', $minPrice)
+              ->where('sellingPrice', '<=', $maxPrice);
+        });
+    }
 
-        return $query->whereHas('room', function ($query) use ($minPrice, $maxPrice) {
-            $query->when($maxPrice > 0, function ($query) use ($minPrice, $maxPrice) {
-                $query->select(DB::raw('MIN(sellingPrice) as min_price, MAX(sellingPrice) as max_price'))
-                    ->havingRaw('min_price >= ? AND max_price <= ?', [$minPrice, $maxPrice]);
-            });
+    public function scopeFacilities($query, $facilities)
+    {
+        return $query->when(count((array) $facilities) > 0, function ($query) use ($facilities) {
+            $query->whereHas('hotelFacility', fn ($q) =>
+                $q->whereIn('facilityId', $facilities)
+            );
         });
     }
 }

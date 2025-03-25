@@ -400,13 +400,12 @@
    })
 
    const search = () => {
-      window.location.href = `/hotels?destination=${encodeURIComponent(
-         destination.value
-      )}&startDate=${
-         dates.value[0] ? formatDate(dates.value[0]) : ""
-      }&endDate=${dates.value[1] ? formatDate(dates.value[1]) : ""}&adults=${
-         adults.value
-      }&children=${childrens.value}&rooms=${rooms.value}`
+      window.location.href = `/hotels?destination=${encodeURIComponent(destination.value)}
+      &startDate=${dates.value[0] ? formatDate(dates.value[0]) : ""}
+      &endDate=${dates.value[1] ? formatDate(dates.value[1]) : ""}
+      &adults=${adults.value}
+      &children=${childrens.value}
+      &rooms=${rooms.value}`
    }
 
    const toggleGroupRates = (event) => {
