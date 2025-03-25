@@ -479,6 +479,7 @@
                             <li><a class="{{ Request::is('brevo-setting/*') ? 'active mm-active' : '' }}" href="/brevo-setting">Brevo Settings</a></li>
                             <li><a class="{{ Request::is('storage-setting/*') ? 'active mm-active' : '' }}" href="/storage-setting">Storage Settings</a></li>
                             <li><a class="{{ Request::is('footer-setting/*') ? 'active mm-active' : '' }}" href="/footer-setting">Footer Settings</a></li>
+                            <li><a class="{{ Request::is('social-login-setting/*') ? 'active mm-active' : '' }}" href="/social-login-setting">Social Login Settings</a></li>
                             @endif
                         </div>
                     </ul>

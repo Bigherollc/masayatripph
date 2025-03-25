@@ -216,4 +216,11 @@ class GeneralSettingController extends Controller
             'pageType' => 'withHeader',
         ]);
     }
+
+    public function socialLoginSetting()
+    {
+        return view('generalsetting::social_login_setting', [
+            'pageType' => 'withHeader',
+        ]);
+    }
 }
