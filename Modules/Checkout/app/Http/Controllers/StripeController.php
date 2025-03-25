@@ -111,6 +111,37 @@ class StripeController extends Controller
         return view('checkout::payment-success');
     }
 
+    public function createIntent(Request $request){
+        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+
+        abort_if(!$stripe,402);
+
+        $credentials = json_decode($stripe->credentials,true);
+
+        $stripe = new StripeClient($credentials['secret_key']);
+
+        $intent = PaymentIntent::create([
+            'amount' => $request->amount * 100,
+            'currency' => $request->currency,
+            'automatic_payment_methods' => [
+                'enabled' => true,
+            ],
+            'stripe_payment_intent_id' => Str::uuid(),
+            'metadata' => [
+                'coupon' => $request->userCoupons,
+            ],
+        ]);
+
+        $checkout = $stripe->paymentIntents->create([
+            'amount' => $request->amount * 100,
+            'currency' => strtolower($request->currency),
+            'automatic_payment_methods' => ['enabled' => true],
+
+        ]);
+
+        return response()->json($checkout);
+    }
+
     public function getSession(Request $request)
     {
 

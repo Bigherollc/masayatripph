@@ -6,12 +6,13 @@
             :pk="publishableKey"
             :session-id="session_id"
         />
+
         <Button class="w-100" @click="submit">Pay with Stripe</Button>
     </div>
 </template>
 
 <script setup>
-import { StripeCheckout } from '@vue-stripe/vue-stripe';
+import { StripeCheckout,StripeElementPayment } from '@vue-stripe/vue-stripe';
 import {onMounted, ref} from "vue";
 import axios from "axios";
 
@@ -25,6 +26,7 @@ const props = defineProps({
 const publishableKey = ref('pk_test_518MxceHsh9y4DIA4WQdBDPwqdaQgW3cryuXBmICVEtbCFVzw4YL2BGPFmZyymeUnLWXk491lQAAZaNukqQKFqFih00R3Bu0anh');
 const checkoutRef = ref(null)
 const session_id = ref(null)
+
 
 const loading = ref(false);
 const lineItems =  [
@@ -62,6 +64,7 @@ const getStripeDetails = async () =>{
 
   })
 }
+
 
 onMounted(()=>{
   getSession();
