@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'Hotels')
+@section('title', 'Restaurant Management')
 
 @section('customPageCSS')
 
