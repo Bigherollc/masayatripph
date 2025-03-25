@@ -428,7 +428,13 @@
 @endsection
 @section('content')
 <div id="app-hotels">
-    <hotels/>
+    <hotels
+        :destination="{{ json_encode($data['destination']) }}"
+        :dates={{ json_encode([$data['startDate'], $data['endDate']]) }}
+        :adults={{ $data['adults'] }}
+        :children={{ $data['children'] }}
+        :rooms={{ $data['rooms'] }}
+    />
 </div>
 
 @endsection

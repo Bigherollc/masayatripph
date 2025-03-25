@@ -4,7 +4,7 @@
     
     <div class="row container mx-auto py-4" style="z-index: 1">
       <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pt-0 md:px-4 md:pt-3">
-        <Filters />
+        <Filter />
       </div>
 
       <!-- Loading State -->
@@ -20,28 +20,74 @@
       </div>
 
       <div class="col-sm-12 col-lg-9 p-2" v-else>
-        <Results />
+        <Listings />
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-  import { computed, onMounted } from 'vue';
+  import { onMounted, defineProps } from 'vue';
+  import Search from './ui/search';
+  import Filter from './ui/filter';
+  import Listings from './ui/listings';
+  import useState from '../store/useState';
   import { useStore } from 'vuex';
-  import { Search, Results, Filters } from './ui';
 
   const store = useStore();
 
-  // Computed state from Vuex
-  const loading = computed(() => store.state.loading);
+  const props = defineProps({
+    destination: {
+      type: String
+    },
+    dates: {
+      type: Array,
+    },
+    adults: {
+      type: Number
+    },
+    children: {
+      type: Number
+    },
+    rooms: {
+      type: Number
+    },
+  });
 
-  // Vuex Actions
-  const searchHotels = (hasFilters = false, page = 1) => store.dispatch('fetchHotels', { page, hasFilters });
-  const getFeaturedHotels = () => store.dispatch('fetchFeaturedHotels');
+  const {
+    loading,
+    searchHotels
+  } = useState();
 
   onMounted(() => {
-    getFeaturedHotels();
+    const mapping = {
+      destination: 'destination',
+      dates: 'dates',
+      adults: 'adults',
+      children: 'childrens',
+      rooms: 'rooms',
+    };
+
+    Object.entries(mapping).forEach(([propKey, storeKey]) => {
+      let value = props[propKey];
+
+      if (value !== undefined && value !== null && value !== '') {
+        // Convert date strings into Date objects if propKey is `dates`
+        if (propKey === 'dates' && Array.isArray(value)) {
+          value = value.map(date => new Date(date));
+        }
+
+        // Convert numeric string values
+        if (['adults', 'children', 'rooms'].includes(propKey)) {
+          value = Number(value);
+        }
+
+        store.commit('SET_STATE', {
+          [storeKey]: value
+        });
+      }
+    });
+
     searchHotels();
   });
 </script>

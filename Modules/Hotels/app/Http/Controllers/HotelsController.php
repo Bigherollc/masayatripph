@@ -13,6 +13,7 @@ use Modules\EmailTemplates\Events\HotelBooking;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use App\Models\TransactionStatus;
 use Modules\Hotels\Repositories\HotelRepository;
+use Carbon\Carbon;
 
 
 class HotelsController extends Controller
@@ -24,9 +25,20 @@ class HotelsController extends Controller
         $this->hotelRepository = $hotelRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        return view('hotels::index');
+        $startDate = $request->input('startDate') ?: Carbon::today()->format('Y-m-d');
+        $endDate = $request->input('endDate') ?: Carbon::parse($startDate)->addDay()->format('Y-m-d');
+
+        $data = [
+            "destination" => $request->input('destination', ''),
+            "startDate" => $startDate,
+            "endDate" => $endDate,
+            "adults" => (int) $request->input('adults', 2),
+            "children" => (int) $request->input('children', 0),
+            "rooms" => (int) $request->input('rooms', 1),
+        ];
+        return view('hotels::index', compact('data'));
     }
 
 

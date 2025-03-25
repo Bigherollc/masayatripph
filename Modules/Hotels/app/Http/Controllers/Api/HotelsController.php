@@ -84,122 +84,73 @@ class HotelsController extends Controller
 
     public function search(Request $request)
     {
+        $dates = $request->input('dates', [
+                now()->format('Y-m-d'),
+                now()->copy()->addDay()->format('Y-m-d'),
+            ]);
+        session(['startDate' => $dates[0], 'endDate' => $dates[1]]);
+        
+        $hotelsQuery = Hotel::query();
 
-        $startDate = null;
-        $endDate = null;
-        $destination = isset($request->destination->name) ? $request->destination->name : $request->destination;
-        $propertyType = $request->propertyType ?? [];
-        $facilities = $request->facilities ?? [];
-        $ratings = $request->ratings ?? [];
-        $adults = $request->adults ?? 2;
-        $childrens = $request->childrens ?? 0;
-        $rooms = $request->rooms ?? 1;
-
-        session()->forget('startDate');
-        session()->forget('endDate');
-
-        if ($request->filled('dates')) {
-            $dates = $request->dates;
-            $startDate = Carbon::parse($dates[0]);
-            if (isset($dates[1])) {
-                $endDate = Carbon::parse($dates[1]);
-            } else {
-                $endDate = $startDate->addDay();
-            }
-        } else {
-            $startDate = Carbon::now();
-            $endDate =Carbon::now()->addDay();
-
+        // Filter by city if provided
+        $city = (string) strtolower($request->input('city', ''));
+        if (!empty($city)) {
+            $hotelsQuery->where(function ($query) use ($city) {
+                $query->whereRaw('LOWER(city) = ?', [$city])
+                    ->orWhereRaw('LOWER(city) = ?', ["$city city"])
+                    ->orWhereRaw('LOWER(city) = ?', ["city of $city"]);
+            });
         }
 
-        session(['startDate' => $startDate->format('Y-m-d'), 'endDate' => $endDate->format('Y-m-d')]);
+        // If destination is given, try matching it to hotel name or address
+        $destination = (string) strtolower($request->input('destination', ''));
+        if (!empty($destination)) {
+            $hotelsQuery->where(function ($query) use ($destination) {
+                $query->whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"])
+                    ->orWhereRaw('LOWER(address) LIKE ?', ["%{$destination}%"]);
+            });
+        }
 
-        $hotelsQuery = Hotel::query()
-            ->whereHas('room', function ($query) use ($request) {
-                $query->where('status', 1)
-                    ->whereBetween('date', $request->input('dates'))
-                    ->where('availability', '>=', $request->input('rooms', 1))
-                    ->where('sellingPrice', '>', 0)
-                    ->where('masayaPoints', '>', 0)
-                    ->whereHas('ratePlan', function ($subQuery) {
-                        $subQuery->where('status', 1);
-                    });
-            })
-            ->whereHas('roomType', function ($query) use ($request) {
-                $query->where('adultMax', '>=', $request->input('adults', 1))
-                    ->where('childMax', '>=', $request->input('children', 0));
-            })
-            ->when($request->filled('facilities'), function ($query) use ($request) {
-                $query->whereHas('hotelFacility', function ($subQuery) use ($request) {
-                    $subQuery->whereIn('facilityId', $request->input('facilities'));
+        // Availability and filter conditions
+        $rooms              = (int) $request->input('rooms', 1);
+        $adults             = (int) $request->input('adults', 1);
+        $childrens          = (int) $request->input('childrens', 0);
+        $adultPerRoom       = ceil($adults / $rooms);
+        $childrenPerRoom    = ceil($childrens / $rooms);
+        $minPrice           = (float) $request->input('minPrice', 0);
+        $maxPrice           = (float) $request->input('maxPrice', 999999);
+        $startDate          = $dates[0];
+        $endDate            = $dates[1];
+
+        $hotelsQuery->whereHas('room', function ($query) use (
+            $startDate, $endDate, $rooms, $adultPerRoom, $childrenPerRoom, $minPrice, $maxPrice
+        ) {
+            $query->where('status', 1)
+                ->whereBetween('date', [$startDate, $endDate])
+                ->availableWithin($startDate, $endDate, $rooms)
+                ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
+                ->where('masayaPoints', '>', 0)
+                ->whereHas('ratePlan', fn ($q) => $q->where('status', 1))
+                ->whereHas('roomType', function ($q) use ($adultPerRoom, $childrenPerRoom) {
+                    $q->where('adultMax', '>=', $adultPerRoom)
+                    ->where('childMax', '>=', $childrenPerRoom);
                 });
-            })
-            ->whereHas('room.ratePlan')
-            ->propertyType($request->input('propertyType', []))
-            ->rating($request->input('ratings', []))
-            ->roomPrice($request->input('minPrice', 0), $request->input('maxPrice', 999999));
+        });
 
-        // Check if the search is for a city, hotel name, or address
-        if ($request->filled('destination')) {
-            $destination = strtolower($request->input('destination'));
-
-            // Check if there are hotels available in this city
-            $hasHotelsInCity = Hotel::where(function ($query) use ($destination) {
-                $query->whereRaw('LOWER(city) = ?', [$destination])
-                    ->orWhereRaw('LOWER(city) = ?', ["$destination city"])
-                    ->orWhereRaw('LOWER(city) = ?', ["city of $destination"]);
-                })
-                ->whereHas('room', function ($query) use ($request) {
-                    $query->where('status', 1)
-                        ->whereBetween('date', $request->input('dates'))
-                        ->where('availability', '>=', $request->input('rooms', 1))
-                        ->where('sellingPrice', '>', 0)
-                        ->where('masayaPoints', '>', 0)
-                        ->whereHas('ratePlan', function ($subQuery) {
-                            $subQuery->where('status', 1);
-                        });
-                })
-                ->whereHas('roomType', function ($query) use ($request) {
-                    $query->where('adultMax', '>=', $request->input('adults', 1))
-                        ->where('childMax', '>=', $request->input('children', 0));
-                })
-                ->when($request->filled('facilities'), function ($query) use ($request) {
-                    $query->whereHas('hotelFacility', function ($subQuery) use ($request) {
-                        $subQuery->whereIn('facilityId', $request->input('facilities'));
-                    });
-                })
-                ->whereHas('room.ratePlan')
-                ->propertyType($request->input('propertyType', []))
-                ->rating($request->input('ratings', []))
-                ->roomPrice($request->input('minPrice', 0), $request->input('maxPrice', 999999))
-                ->exists();
-
-            if ($hasHotelsInCity) {
-                // Search by city **only if there are available hotels in the city**
-                $hotelsQuery->where(function ($query) use ($destination) {
-                    $query->whereRaw('LOWER(city) = ?', [$destination])
-                        ->orWhereRaw('LOWER(city) = ?', ["$destination city"])
-                        ->orWhereRaw('LOWER(city) = ?', ["city of $destination"]);
-                    });
-            } else {
-                // If no hotels in that city, search by hotel name
-                $hasHotelsByName = Hotel::whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"])->exists();
-
-                if ($hasHotelsByName) {
-                    $hotelsQuery->whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"]);
-                } else {
-                    // If no hotels in city and no exact hotel name match, search by address
-                    $hotelsQuery->whereRaw('LOWER(address) LIKE ?', ["%{$destination}%"]);
-                }
-            }
-        }
+        // Additional filters
+        $facilities     = (array) $request->input('facilities', []);
+        $propertyTypes  = (array) $request->input('propertyType', []);
+        $ratings        = (array) $request->input('ratings', []);
+        $hotelsQuery
+            ->facilities($facilities)
+            ->propertyType($propertyTypes)
+            ->rating($ratings);
 
         // Get paginated results
         $hotels = $hotelsQuery->paginate(12);
 
-
-        $propertyTypes = HotelPropertyType::withCount('hotel')->get();
-        $facilities = FacilityCategory::with(['facility'])->get();
+        $propertyTypesData = HotelPropertyType::withCount('hotel')->get();
+        $facilitiesData = FacilityCategory::with(['facility'])->get();
 
         return response()->json([
             'message' => 'success',
@@ -212,10 +163,9 @@ class HotelsController extends Controller
                 'next_page_url' => $hotels->nextPageUrl(),
                 'prev_page_url' => $hotels->previousPageUrl(),
             ],
-            'propertyTypes' => PropertyResource::collection($propertyTypes),
-            'facilities' => FacilityResource::collection($facilities)
+            'propertyTypes' => PropertyResource::collection($propertyTypesData),
+            'facilities' => FacilityResource::collection($facilitiesData),
         ], 200);
-
     }
 
     public function groupRates(Request $request)
@@ -255,54 +205,47 @@ class HotelsController extends Controller
                 }
             ])->where('id', $id)->firstOrFail();
 
-            // Date filtering
             $startDate = $request->filled('startDate')
-                ? \Carbon\Carbon::parse($request->input('startDate'))->format('Y-m-d')
-                : \Carbon\Carbon::today()->format('Y-m-d');
+                ? Carbon::parse($request->startDate)->format('Y-m-d')
+                : Carbon::today()->format('Y-m-d');
 
             $endDate = $request->filled('endDate')
-                ? \Carbon\Carbon::parse($request->input('endDate'))->format('Y-m-d')
-                : null;
+                ? Carbon::parse($request->endDate)->format('Y-m-d')
+                : Carbon::parse($startDate)->addDay()->format('Y-m-d');
 
-            // Query to fetch available rooms with the specified conditions
-            $roomsQuery = Room::query()
+            $rooms = Room::query()
                 ->where('hotelId', $id)
                 ->where('status', 1)
-                ->where('availability', '>=', $request->rooms)
+                ->whereBetween('date', [$startDate, $endDate])
                 ->where('sellingPrice', '>', 0)
                 ->where('masayaPoints', '>', 0)
-                ->whereHas('ratePlan', function ($query) {
-                    $query->where('status', 1);
-                })
-                ->whereHas('roomType', function ($query) use ($request) {
-                    $query->where('status', 1)
-                        ->where('adultMax', '>=', $request->adults)
-                        ->where('childMax', '>=', $request->children);
-                })
+                ->whereHas('ratePlan', fn ($q) => $q->where('status', 1))
+                ->whereHas('roomType', fn ($q) => $q
+                    ->where('status', 1)
+                    ->where('adultMax', '>=', $request->adults)
+                    ->where('childMax', '>=', $request->children)
+                )
                 ->whereHas('roomType.roomImage')
                 ->with([
                     'ratePlan.inclusion.amenity',
                     'discountRate',
-                    'roomType.roomImage' => function ($query) {
-                        $query->orderBy('isPrimary', 'DESC');
-                    },
+                    'roomType.roomImage' => fn ($q) => $q->orderBy('isPrimary', 'DESC'),
                 ])
-                ->whereDate('date', '>=', $startDate);
-
-            if ($endDate) {
-                $roomsQuery->whereDate('date', '<=', $endDate);
-            }
-
-            // Apply groupBy & price aggregation
-            $roomsQuery->groupBy('roomTypeId', 'ratePlanId')
                 ->select('*',
                     DB::raw('MIN(sellingPrice) as price'),
-                    DB::raw('MIN(masayaPoints) as masayaPoints')
+                    DB::raw('MIN(masayaPoints) as masayaPoints'),
+                    DB::raw('MIN(availability) - IFNULL((
+                        SELECT SUM(thd.count)
+                        FROM transactionHotelDetails thd
+                        WHERE thd.roomId = rooms.id
+                        AND thd.checkIn <= "' . $endDate . '"
+                        AND thd.checkOut > "' . $startDate . '"
+                    ), 0) as availableRooms')
                 )
-                ->orderBy('price');
-
-            // Fetch rooms
-            $rooms = $roomsQuery->get();
+                ->groupBy('roomTypeId', 'ratePlanId')
+                ->having('availableRooms', '>=', $request->rooms)
+                ->orderBy('price')
+                ->get();
 
             // Fetch facility categories related to the hotel
             $categories = FacilityCategory::whereHas('facility.hotelFacility', function ($query) use ($id) {
