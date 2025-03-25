@@ -29,7 +29,8 @@ class Room extends Model
 
     protected $appends = [
         'converted_price',
-        'encrypted_id'
+        'encrypted_id',
+        'calculated_masaya_points'
     ];
 
     public function hotel()
@@ -117,6 +118,16 @@ class Room extends Model
         $markupValue = ($markupPercentage / 100) * $contractPrice;
 
         return round(($contractPrice + $markupValue) / 1.2);
+    }
+
+    public function getCalculatedMasayaPointsAttribute()
+    {
+        $contractPrice = $this->contractPrice ?? 0;
+        $markupPercentage = $this->markupPercentage ?? 0;
+        $markupValue = ($markupPercentage / 100) * $contractPrice;
+        $points = round(($contractPrice + $markupValue) / 1.2);
+
+        return number_format($points);
     }
 
     public function scopeAvailableWithin($query, $startDate, $endDate, $requestedCount)
