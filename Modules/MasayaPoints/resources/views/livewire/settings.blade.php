@@ -16,19 +16,26 @@
             <div class="col-sm-3" wire:ignore>
                 <label for="select2Example">User list</label>
                 <select id="userList" class="form-control select2" wire:model.lazy="masaya.user_id">
-                    @if( $users->isEmpty() )
-                        <option value="" selected>No users</option>
-                    @else
+                        <option value="" selected></option>
+                    @if( !$users->isEmpty() )
                         @foreach($users as $user)
-                            <option value="{{ $user->id }}">{{ $user->firstName.' '.$user->lastName. ' id:'. $user->id }}</option>
+                            <option value="{{ $user->id }}">{{ $user->firstName.' '.$user->lastName. ' - ID:'. $user->id }}</option>
                         @endforeach
                     @endif
                 </select>
+                <!-- Validation Error for User List -->
+                @error('masaya.user_id')
+                    <span class="text-danger">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="col-sm-3">
                 <label for="points">Points</label>
                 <input type="number" id="points" class="form-control" wire:model="masaya.points" placeholder="Enter amount">
+                <!-- Validation Error for Points -->
+                @error('masaya.points')
+                    <span class="text-danger">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="col-sm-3 text-md-left">
@@ -40,9 +47,17 @@
         <div class="row">
             <div class="col-12">
                 @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert" wire:poll.3s>
-                    {{ session('success') }}
-                </div>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
                 @endif
             </div>
             <div class="col-6">
@@ -131,6 +146,8 @@
 <script>
     $('#userList').select2({
         theme: 'bootstrap-5',
+        placeholder: "Select an account",
+        allowClear: true
     });
     $('#userList').on('change',  (e) => {
         @this.set('masaya.user_id', e.target.value);
