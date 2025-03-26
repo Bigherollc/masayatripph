@@ -114,16 +114,14 @@ class HotelsController extends Controller
         // Availability and filter conditions
         $rooms              = (int) $request->input('rooms', 1);
         $adults             = (int) $request->input('adults', 1);
-        $childrens          = (int) $request->input('childrens', 0);
         $adultPerRoom       = ceil($adults / $rooms);
-        $childrenPerRoom    = ceil($childrens / $rooms);
         $minPrice           = (float) $request->input('minPrice', 0);
         $maxPrice           = (float) $request->input('maxPrice', 999999);
         $startDate          = $dates[0];
         $endDate            = $dates[1];
 
         $hotelsQuery->whereHas('room', function ($query) use (
-            $startDate, $endDate, $rooms, $adultPerRoom, $childrenPerRoom, $minPrice, $maxPrice
+            $startDate, $endDate, $rooms, $adultPerRoom, $minPrice, $maxPrice
         ) {
             $query->where('status', 1)
                 ->whereBetween('date', [$startDate, $endDate])
@@ -131,9 +129,8 @@ class HotelsController extends Controller
                 ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
                 ->where('masayaPoints', '>', 0)
                 ->whereHas('ratePlan', fn ($q) => $q->where('status', 1))
-                ->whereHas('roomType', function ($q) use ($adultPerRoom, $childrenPerRoom) {
-                    $q->where('adultMax', '>=', $adultPerRoom)
-                    ->where('childMax', '>=', $childrenPerRoom);
+                ->whereHas('roomType', function ($q) use ($adultPerRoom) {
+                    $q->where('adultMax', '>=', $adultPerRoom);
                 });
         });
 
@@ -223,7 +220,6 @@ class HotelsController extends Controller
                 ->whereHas('roomType', fn ($q) => $q
                     ->where('status', 1)
                     ->where('adultMax', '>=', $request->adults)
-                    ->where('childMax', '>=', $request->children)
                 )
                 ->whereHas('roomType.roomImage')
                 ->with([
@@ -269,8 +265,6 @@ class HotelsController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
-
 
     public function roomAvailable(Request $request, MasayaServices $masayaServices)
     {
