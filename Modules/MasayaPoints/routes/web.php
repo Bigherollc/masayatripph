@@ -19,4 +19,5 @@ Route::group(['prefix' => 'masaya-points'], function () {
         // Route::get('/purchase', [MasayaPointsController::class, 'index']);
     });
     Route::get('/purchase/{id}', [MasayaPointsController::class, 'purchase']);
+    Route::get('/stripe/purchase/{id}', [MasayaPointsController::class, 'stripePurchase']);
 });

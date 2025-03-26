@@ -156,7 +156,7 @@ class StripeController extends Controller
         $stripe = new StripeClient($credentials['secret_key']);
 
          $intent = PaymentIntent::create([
-            'amount' => $request->amount * 100,
+            'amount' => $request->amount ,
             'currency' => $request->currency,
             'automatic_payment_methods' => [
                 'enabled' => true,
@@ -164,11 +164,17 @@ class StripeController extends Controller
              'stripe_payment_intent_id' => Str::uuid(),
              'metadata' => [
                  'coupon' => $request->userCoupons,
+                 'masaya_points' => $request->masaya_points,
              ],
         ]);
 
+         $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+         if($request->has('success_url')){
+             $url = url($request->success_url.'/'.$intent->id);
+         }
+
         $checkout = $stripe->checkout->sessions->create([
-            'success_url' => url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success"),
+            'success_url' => $url,
             'cancel_url' => 'http://masayatripph.test/',
             'mode' => 'payment',
             'line_items' => [

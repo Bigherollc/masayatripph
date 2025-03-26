@@ -12,7 +12,7 @@
 </template>
 
 <script setup>
-import { StripeCheckout,StripeElementPayment } from '@vue-stripe/vue-stripe';
+import { StripeCheckout } from '@vue-stripe/vue-stripe';
 import {onMounted, ref} from "vue";
 import axios from "axios";
 

@@ -1,26 +1,29 @@
 {
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "watch-dev": "vite build --mode=development --watch",
-    "build": "vite build"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-vue": "^5.2.1",
-    "axios": "^1.1.2",
-    "laravel-vite-plugin": "^1.0",
-    "postcss": "^8.3.7",
-    "sass": "^1.69.5",
-    "vite": "^5.0"
-  },
-  "dependencies": {
-    "@primevue/themes": "^4.2.5",
-      "@airwallex/components-sdk": "^1.18.0",
-    "primeflex": "^3.3.1",
-    "primeicons": "^7.0.0",
-    "primevue": "^4.2.5",
-    "vue": "^3.5.13",
-    "vue-credit-card-validation": "^1.0.5"
-  }
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "watch-dev": "vite build --mode=development --watch",
+        "build": "vite build"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^5.2.1",
+        "axios": "^1.1.2",
+        "laravel-vite-plugin": "^1.0",
+        "postcss": "^8.3.7",
+        "sass": "^1.69.5",
+        "vite": "^5.0"
+    },
+    "dependencies": {
+        "@primevue/themes": "^4.2.5",
+        "@airwallex/components-sdk": "^1.18.0",
+        "primeflex": "^3.3.1",
+        "primeicons": "^7.0.0",
+        "primevue": "^4.2.5",
+        "vue": "^3.5.13",
+        "vue-credit-card-validation": "^1.0.5",
+        "@stripe/stripe-js": "^5.10.0",
+        "@vue-stripe/vue-stripe": "^4.5.0",
+        "vue-stripe-js": "^2.0.2"
+    }
 }

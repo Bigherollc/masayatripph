@@ -23,9 +23,14 @@ import Divider from 'primevue/divider';
 import Card from 'primevue/card';
 import Listbox from 'primevue/listbox';
 import Checkbox from 'primevue/checkbox';
+import Message from 'primevue/message';
+import Accordion from 'primevue/accordion';
+import AccordionPanel from 'primevue/accordionpanel';
+import AccordionHeader from 'primevue/accordionheader';
+import AccordionContent from 'primevue/accordioncontent';
 
-import 'primeicons/primeicons.css'; 
-import 'primeflex/primeflex.css'; 
+import 'primeicons/primeicons.css';
+import 'primeflex/primeflex.css';
 
 const app = createApp({});
 
@@ -73,6 +78,11 @@ app.component('Divider', Divider);
 app.component('Card', Card);
 app.component('Listbox', Listbox);
 app.component('Checkbox', Checkbox);
+app.component('Message', Message);
+app.component('Accordion', Accordion);
+app.component('AccordionHeader', AccordionHeader);
+app.component('AccordionPanel', AccordionPanel);
+app.component('AccordionContent', AccordionContent);
 
 app.component('Purchase', Purchase)
 app.mount('#app-masaya-points')
