@@ -21,6 +21,8 @@ const props = defineProps({
     currency: {default: 'PHP', required: true, type: String},
     amount: {default: 0, required: true, type: String},
     masayaAmount: {default: 0, required: true, type: String},
+    successUrl: {default: 0, required: true, type: String},
+    masayaPointBalance: {default: 0, required: true, type: String},
     userCoupons: {default: {}, required: true, type: Object},
 });
 
@@ -154,8 +156,13 @@ const payWithMasaya =  () =>{
                     life: 3000
                 });
                 setTimeout(function (){
-                    window.location.href = '/tours';
-                },3000)
+                    if(props.successUrl){
+                        window.location.href = props.successUrl;
+                    }else{
+                        window.location.href = `/pay/${props.transactionId}/masaya-point-success`;
+                    }
+
+                },2000)
 
             }).catch(err => {
                 toast.add({

@@ -45,10 +45,11 @@
                             <div id="checkout-app">
                                 <payment-checkout
                                     :amount="{{ json_encode($trans->total_price) }}"
-                                    :masaya-amount="{{json_encode($trans->total_price * $trans->total_voucher) }}"
+                                    :masaya-amount="{{ json_encode(optional($trans->tour->details)->masaya_points * ($trans->total_voucher ?? 0)) }}"
                                     :currency="{{ session('currency') ?? 'PHP' }}"
                                     :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                                     :merchant-order-id="{{ json_encode(now()) }}"
+                                    :success-url="/membership/my-account"
                                     :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
                                 />
                             </div>

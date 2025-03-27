@@ -17,6 +17,7 @@ use Modules\Checkout\Http\Controllers\CheckoutController;
 Route::group([], function () {
     Route::resource('checkout', CheckoutController::class)->names('checkout');
     Route::get('/airwallex/transaction/complete', [CheckoutController::class,'success'])->name('airwallex.transaction.complete');
+    Route::get('/pay/{id}/masaya-point-success', [CheckoutController::class,'success'])->name('pay.masaya.success');
     Route::get(config('airwallex.return_url').'/{id}', [CheckoutController::class,'paymentSuccess'])->name('checkout.success');
     Route::get('/checkout/cancel-booking/{id}', [CheckoutController::class,'cancelBooking'])->name('checkout.cancelBooking');
     Route::get('/stripe/{transactionId}/checkout/{intentID}/success', [\Modules\Checkout\Http\Controllers\StripeController::class,'paymentSuccess'])->name('stripe.checkout.success');

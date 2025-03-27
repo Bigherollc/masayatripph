@@ -5,8 +5,11 @@ namespace Modules\Checkout\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
 use App\Models\Transaction;
+use App\Models\TransactionDeal;
 use App\Models\TransactionStatus;
 use App\Models\TransactionType;
+use App\Models\User;
+use App\Services\MasayaPointService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -38,18 +41,44 @@ class CheckoutController extends Controller
     public function payWithMasaya($id, Request $request)
     {
         try {
-            $transaction = Transaction::find($id);
 
-            $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
-            $transaction->transactionStatusId = $status->id;
-            $transaction->transactionNumber = $this->generateTransactionNo();
-            $transaction->paymentMethod = 'Masaya Points';
-            $transaction->amountPaid = $request['amount'];
-            $transaction->save();
+            if( MasayaPointService::deductPoints(auth()->user(),(int)$request['amount'])){
+                $transaction = Transaction::find($id);
 
-            return $this->success();
+                $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+                $transaction->transactionStatusId = $status->id;
+                $transaction->transactionNumber = $this->generateTransactionNo();
+                $transaction->paymentMethod = 'Masaya Points';
+                $transaction->amountPaid = $request['amount'];
+                $transaction->save();
+
+                $deals = TransactionDeal::where('transactionId', $transaction->id)->first();
+
+                if($deals && $deals->transactionTypeId === 2){
+                    return response()->json(['message' => 'Success'], 200);
+                }else{
+                    return $this->success($id);
+                }
+            }
+            else{
+                return response()->json([
+                    'message' => 'Insufficient Masaya Points'
+                ], 402);
+            }
+
+
+
+
+
+
+
+
+
         }catch (\Exception $exception){
-            throw $exception;
+            return response()->json([
+                'message' => 'An error occurred',
+                'error' => $exception->getMessage()
+            ], 500);
         }
     }
     public function updateIntent(Request $request,$id,AirwallexService $airwallexService)
@@ -132,7 +161,6 @@ class CheckoutController extends Controller
     }
 
     public function success($transactionId = null){
-
 
         $transaction = Transaction::query()
             ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')

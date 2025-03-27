@@ -41,14 +41,16 @@ class ToursController extends Controller
 
 
 
-            $data = Transaction::with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantPolicy')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions')
-                ->with('guestInformation')
-                ->with('user')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion')
-                ->find(Crypt::decryptString($id));
+            $data = Transaction::with([
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantPolicy',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion',
+                'guestInformation',
+                'user'
+            ])->find(Crypt::decryptString($id));
+
 
             $transaction =  TransactionResource::make($data)->toJson();
             event(new TourBooking(Auth::user(), $transaction)); // email on checkout
