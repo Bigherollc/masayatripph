@@ -5,6 +5,7 @@ import { definePreset } from '@primevue/themes';
 import VueCreditCardValidation from 'vue-credit-card-validation';
 
 import Purchase from './components/Purchase';
+import StripeCheckout from "./components/StripeCheckout.vue";
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -84,5 +85,6 @@ app.component('AccordionHeader', AccordionHeader);
 app.component('AccordionPanel', AccordionPanel);
 app.component('AccordionContent', AccordionContent);
 
+app.component('StripeCheckout', StripeCheckout)
 app.component('Purchase', Purchase)
 app.mount('#app-masaya-points')

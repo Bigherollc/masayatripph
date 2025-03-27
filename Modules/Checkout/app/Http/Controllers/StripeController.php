@@ -121,7 +121,7 @@ class StripeController extends Controller
         $stripe = new StripeClient($credentials['secret_key']);
 
         $intent = PaymentIntent::create([
-            'amount' => $request->amount * 100,
+            'amount' => $request->amount,
             'currency' => $request->currency,
             'automatic_payment_methods' => [
                 'enabled' => true,
@@ -132,6 +132,8 @@ class StripeController extends Controller
             ],
         ]);
 
+        $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+
         $checkout = $stripe->paymentIntents->create([
             'amount' => $request->amount * 100,
             'currency' => strtolower($request->currency),
@@ -139,7 +141,40 @@ class StripeController extends Controller
 
         ]);
 
-        return response()->json($checkout);
+        return response()->json(collect($checkout)->merge(['url' => $url,'intentId' => $intent->id]));
+    }
+    public function updateIntent(Request $request,$id){
+        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+
+        abort_if(!$stripe,402);
+
+        $credentials = json_decode($stripe->credentials,true);
+
+        $stripe = new StripeClient($credentials['secret_key']);
+
+        $intent = PaymentIntent::find($request['intent_id']);
+        $intent->update([
+            'amount' => $request->amount,
+            'currency' => $request->currency,
+            'automatic_payment_methods' => [
+                'enabled' => true,
+            ],
+            'stripe_payment_intent_id' => Str::uuid(),
+            'metadata' => [
+                'coupon' => $request->userCoupons,
+            ],
+        ]);
+
+        $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+
+        $checkout = $stripe->paymentIntents->update($id,[
+            'amount' => $request->amount * 100,
+            'currency' => strtolower($request->currency),
+            'automatic_payment_methods' => ['enabled' => true],
+
+        ]);
+
+        return response()->json(collect($checkout)->merge(['url' => $url,'intentId' => $intent->id]));
     }
 
     public function getSession(Request $request)

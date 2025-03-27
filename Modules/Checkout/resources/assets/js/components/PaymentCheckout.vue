@@ -36,7 +36,7 @@ const paymentOption = ref('masaya_point');
 const paymentOptions = [
     {label: 'Masaya Point', value: 'masaya_point'},
     {label: 'Stripe', value: 'stripe'},
-    {label: 'Secure Payment', value: 'secure_payment'}
+    {label: 'Airwallex', value: 'secure_payment'}
 ];
 
 // Event handlers for Airwallex Drop-in
@@ -305,9 +305,6 @@ const accounting = (amount) => {
         <!-- Secure Payment Section -->
         <div v-show="paymentOption === 'secure_payment'">
             <Card class="mt-4">
-                <template #title>
-                    <p>Secure Payment</p>
-                </template>
                 <template #content>
                     <div id="drop-in"></div>
                 </template>
