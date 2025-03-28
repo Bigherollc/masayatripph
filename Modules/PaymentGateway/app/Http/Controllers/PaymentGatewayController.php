@@ -12,7 +12,7 @@ class PaymentGatewayController extends Controller
 
     public function __construct(PaymentGatewayService  $paymentGatewayService)
     {
-        $this->middleware('maintenance_mode');
+//        $this->middleware('maintenance_mode');
         $this->paymentGatewayService = $paymentGatewayService;
     }
 
@@ -43,8 +43,10 @@ class PaymentGatewayController extends Controller
                 }
             });
         }
-
-        return view('paymentgateway::index', $data);
+        return view('paymentgateway::index', [
+            "gateway_activations" => $data["gateway_activations"],
+            "pageType" => "withHeader"
+        ]);
     }
 
 

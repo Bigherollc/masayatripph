@@ -25,7 +25,7 @@ use Modules\PaymentGateway\Http\Controllers\PayUmoneyController;
 use Modules\PaymentGateway\Http\Controllers\RazorpayController;
 use Modules\PaymentGateway\Http\Controllers\StripeController;
 
-Route::prefix('paymentgateway')->group(function () {
+Route::prefix('payment-gateway')->group(function () {
     Route::get('/', [PaymentGatewayController::class, 'index'])
         ->name('payment_gateway.index')
         ->middleware(['auth']);

@@ -20,7 +20,10 @@
             "Modules\\PaymentGateway\\": "app/",
             "Modules\\PaymentGateway\\Database\\Factories\\": "database/factories/",
             "Modules\\PaymentGateway\\Database\\Seeders\\": "database/seeders/"
-        }
+        },
+        "files": [
+            "Helpers/helpers.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
