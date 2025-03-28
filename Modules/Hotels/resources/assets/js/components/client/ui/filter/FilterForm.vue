@@ -86,7 +86,7 @@
 </template>
 
 <script setup>
-	import useState from '../../../store/useState';
+	import useState from '../../../../store/useState';
 	import Section from './Section.vue';	
 
 	const {

@@ -128,7 +128,7 @@ class HotelsController extends Controller
                 ->availableWithin($startDate, $endDate, $rooms)
                 ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
                 ->where('masayaPoints', '>', 0)
-                ->whereHas('ratePlan', fn ($q) => $q->where('status', 1))
+                // ->whereHas('ratePlan', fn ($q) => $q->where('status', 1))
                 ->whereHas('roomType', function ($q) use ($adultPerRoom) {
                     $q->where('adultMax', '>=', $adultPerRoom);
                 });

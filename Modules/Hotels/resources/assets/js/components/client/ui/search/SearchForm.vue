@@ -42,7 +42,7 @@
 	import CityField from './CityField.vue';
 	import HotelField from './HotelField.vue';
 	import OccupancyField from './OccupancyField.vue';
-	import useState from '../../../store/useState';
+	import useState from '../../../../store/useState';
   import DateField from './DateField.vue';
 
 	const { destination, dates, adults, childrens, rooms } = useState();

@@ -161,4 +161,24 @@ class HotelRepository
             throw new \Exception($e->getMessage());
         }
     }
+
+    public function fetchHotel($id)
+    {
+        try {
+            $hotel = Hotel::with('contactPerson')->with('contactPerson.user.hotelUser', function ($query) use ($id) {
+                $query->where('hotelId', $id);
+            })
+                ->with('propertyType')
+                ->with('hotelImage')
+                ->with('hotelFacility.facility')
+                ->with('cancellation')
+                ->with('termsAndConditions')
+                ->where('id', $id)
+                ->first();
+
+            return $hotel;
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
 }

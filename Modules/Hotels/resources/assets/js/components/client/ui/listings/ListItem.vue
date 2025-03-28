@@ -32,7 +32,7 @@
 
 <script setup>
   import { defineProps } from 'vue';
-  import useState from '../../../store/useState';
+  import useState from '../../../../store/useState';
 
   defineProps({
     hotel: {
