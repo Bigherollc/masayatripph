@@ -73,6 +73,17 @@ class RestaurantController extends Controller
                 ->paginate($limit);
         }
 
+        // Transform vouchers for each restaurant
+        $restaurants->getCollection()->transform(function ($restaurant) {
+            $restaurant->setRelation('vouchers', $restaurant->vouchers->map(function ($voucher) {
+                return [
+                    "discount_type" => $voucher->discount_type,
+                    "discount_value" => $voucher->discount_value,
+                ];
+            }));
+            return $restaurant;
+        });
+
         return response()->json($restaurants);
     }
 
