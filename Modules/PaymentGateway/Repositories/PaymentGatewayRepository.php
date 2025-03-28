@@ -9,7 +9,6 @@ use Illuminate\Support\Arr;
 
 class PaymentGatewayRepository
 {
-    use ImageStore;
     public function gateway_activations()
     {
         return PaymentMethod::all();
@@ -25,7 +24,7 @@ class PaymentGatewayRepository
 
         $gateway = PaymentMethod::find($data['id']);
         if (!empty($data['logo'])) {
-            $data = Arr::add($data, 'logo_src', $this->PaymentLogo($data['logo'], 36, 120));
+            $data = Arr::add($data, 'logo_src', 'key');
             $this->deleteImage($gateway->logo);
         }
         if (!empty($data['logo_src'])) {

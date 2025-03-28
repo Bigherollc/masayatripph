@@ -1,7 +1,7 @@
-@extends('backEnd.master')
+@extends('layout')
 @section('styles')
 
-<link rel="stylesheet" href="{{asset(asset_path('modules/paymentgateway/css/style.css'))}}" />
+<link rel="stylesheet" href="{{asset('modules/paymentgateway/css/style.css')}}" />
 
 
 @endsection
@@ -38,7 +38,16 @@
                                         </td>
                                         <td class="text-right">
                                             <label class="switch_toggle" for="checkbox{{ $gateway_activation->id }}">
-                                                <input type="checkbox" id="checkbox{{ $gateway_activation->id }}" @if ($gateway_activation->active_status == 1) checked @endif @if (permissionCheck('update_payment_activation_status')) value="{{ $gateway_activation->id }}" class="payment_gateways_activate" @else disabled @endif>
+                                                <input type="checkbox" id="checkbox{{ $gateway_activation->id }}"
+                                                       @if ($gateway_activation->active_status == 1)
+                                                           checked
+                                                       @endif
+{{--                                                       @if (permissionCheck('update_payment_activation_status'))--}}
+{{--                                                           value="{{ $gateway_activation->id }}" class="payment_gateways_activate"--}}
+{{--                                                       @else--}}
+{{--                                                           disabled--}}
+{{--                                                       @endif--}}
+                                                >
                                                 <div class="slider round"></div>
                                             </label>
                                         </td>

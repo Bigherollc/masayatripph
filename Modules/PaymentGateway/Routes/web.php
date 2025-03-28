@@ -14,7 +14,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('paymentgateway')->group(function() {
-    Route::get('/', 'PaymentGatewayController@index')->name('payment_gateway.index')->middleware(['permission', 'auth']);
+    Route::get('/', 'PaymentGatewayController@index')->name('payment_gateway.index')->middleware(['auth']);
     Route::post('/configuration', 'PaymentGatewayController@configuration')->name('payment_gateway.configuration')->middleware('prohibited_demo_mode');
 });
 Route::post('/payment-gateway-activation', 'PaymentGatewayController@activation')->name('update_payment_activation_status')->middleware(['permission','prohibited_demo_mode']);
