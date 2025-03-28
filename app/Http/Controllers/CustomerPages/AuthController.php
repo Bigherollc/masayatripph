@@ -156,6 +156,10 @@ class AuthController extends Controller
             if ($otpLogin == 'OK') {
                 Auth::login($user);
 
+                if (Auth::user()->isDiningAdmin()) {
+                    return redirect('/dining/partner');
+                };
+
                 return redirect($request->input('successRedirectUrl'));
             } else {
                 return redirect()->back()->withInput()->with([

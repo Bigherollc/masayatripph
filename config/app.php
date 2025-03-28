@@ -23,7 +23,7 @@ return [
     'semaphore_key' => env('SEMAPHORE_KEY', 'ca0a1267a30db4dbb2547b8926d2a8ba'),
     'sms_driver' => env('SMS_DRIVER', 'semaphore'),
 
-    'google_maps_api_key' => env('GOOGLE_MAPS_API_KEY',),
+    'google_maps_api_key' => env('GOOGLE_MAPS_API_KEY','AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI'),
 
     /*
     |--------------------------------------------------------------------------

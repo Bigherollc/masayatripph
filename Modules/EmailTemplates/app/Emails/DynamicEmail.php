@@ -25,10 +25,38 @@ class DynamicEmail extends Mailable
         $this->user = $user;
     }
 
-    public static function replaceTags($content, $data)
+    // public static function replaceTags($content, $data)
+    // {
+    //     $predefined_tags = [
+    //         '[Client Name]',
+    //         '[Reset Password Link]',
+    //         '[Voucher ID]',
+
+    //     ];
+    //     foreach ($data as $key => $value) {
+    //         $content = str_replace($key, $value, $content);
+    //     }
+
+    //     return $content;
+    // }
+    public static function replaceTags($content, $data, $tags)
     {
-        foreach ($data as $key => $value) {
-            $content = str_replace($key, $value, $content);
+        // Predefined tag mappings
+        $predefinedTags = [
+            '[Reset Password Link]' => 'reset_password_link',
+            '[Voucher ID]' => 'transactionNumber',
+        ];
+
+        foreach ($tags as $tag => $defaultValue) {
+            // Check if the tag is predefined and if data has the corresponding value
+            if (isset($predefinedTags[$tag]) && isset($data[$predefinedTags[$tag]])) {
+                $value = $data[$predefinedTags[$tag]]; // Use the value from $data
+            } else {
+                $value = $defaultValue; // Use the value from $tags
+            }
+
+            // Replace the tag in content
+            $content = str_replace($tag, $value, $content);
         }
 
         return $content;
@@ -46,7 +74,7 @@ class DynamicEmail extends Mailable
 
             $emailTemplatesTags['[Client Name]'] = $this->user->firstName;
 
-            $template = EmailTemplate::where("template_key", $this->template_key)->where('status', true)->first();
+            $template = EmailTemplate::where("template_key", $this->template_key)->first();
             $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
             $siteSetting = GeneralSetting::where('category', 'site_settings')->first();
 
@@ -58,8 +86,8 @@ class DynamicEmail extends Mailable
             $companyName = "Masaya Trip PH";
 
             if ($siteSetting) {
-                //    $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
-                // $companyName = $siteSetting->payload['site_name'];
+                $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
+                $companyName = $siteSetting?->payload['site_name'] ?? "Masaya Trip PH";
             }
 
             if ($footerSetting) {
@@ -70,9 +98,9 @@ class DynamicEmail extends Mailable
                 $credits = $payload['credits_webpage'];
             }
 
-            $subject = $this->replaceTags($template->subject, $emailTemplatesTags);
+            $subject = $this->replaceTags($template->subject, $this->data, $emailTemplatesTags);
             // $subject = "";
-            $body = $this->replaceTags($template->content, $emailTemplatesTags);
+            $body = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
 
             $htmlContent = "
         <div style='font-family: Arial, sans-serif; max-width: 800px; margin: auto;'>
@@ -91,11 +119,11 @@ class DynamicEmail extends Mailable
                 <p>$credits</p>
             </div>
         </div>";
-            \Debugbar::addMessage($subject, $htmlContent);
+            \Log::info('success sending email!');
             return $this->subject($subject)
                 ->html($htmlContent);
         } catch (\Throwable $th) {
-            \Debugbar::addMessage($th->getMessage());
+            \Debugbar::addMessage("dynamic email:" . $th->getMessage());
             return null;
         }
 

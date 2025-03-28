@@ -3,11 +3,16 @@
 namespace Modules\Checkout\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Hotel;
 use App\Models\Transaction;
+use App\Models\TransactionDeal;
 use App\Models\TransactionStatus;
 use App\Models\TransactionType;
+use App\Models\User;
+use App\Services\MasayaPointService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Modules\Checkout\Services\AirwallexService;
 use Modules\Coupon\Models\UserCoupon;
@@ -36,18 +41,44 @@ class CheckoutController extends Controller
     public function payWithMasaya($id, Request $request)
     {
         try {
-            $transaction = Transaction::find($id);
 
-            $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
-            $transaction->transactionStatusId = $status->id;
-            $transaction->transactionNumber = $this->generateTransactionNo();
-            $transaction->paymentMethod = 'Masaya Points';
-            $transaction->amountPaid = $request['amount'];
-            $transaction->save();
+            if( MasayaPointService::deductPoints(auth()->user(),(int)$request['amount'])){
+                $transaction = Transaction::find($id);
 
-            return $this->success();
+                $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+                $transaction->transactionStatusId = $status->id;
+                $transaction->transactionNumber = $this->generateTransactionNo();
+                $transaction->paymentMethod = 'Masaya Points';
+                $transaction->amountPaid = $request['amount'];
+                $transaction->save();
+
+                $deals = TransactionDeal::where('transactionId', $transaction->id)->first();
+
+                if($deals && $deals->transactionTypeId === 2){
+                    return response()->json(['message' => 'Success'], 200);
+                }else{
+                    return $this->success($id);
+                }
+            }
+            else{
+                return response()->json([
+                    'message' => 'Insufficient Masaya Points'
+                ], 402);
+            }
+
+
+
+
+
+
+
+
+
         }catch (\Exception $exception){
-            throw $exception;
+            return response()->json([
+                'message' => 'An error occurred',
+                'error' => $exception->getMessage()
+            ], 500);
         }
     }
     public function updateIntent(Request $request,$id,AirwallexService $airwallexService)
@@ -72,32 +103,36 @@ class CheckoutController extends Controller
         try {
             $transaction = Transaction::with('transactionDeal.transactionType')->find($id);
 
-            $intent = $airwallexService->retrievePaymentIntent($transaction->intentId);
+            if($transaction->transactionStatusId !== 4) {
+                $intent = $airwallexService->retrievePaymentIntent($transaction->intentId);
 
-            $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
-            $transaction->transactionStatusId = $status->id;
-            $transaction->transactionNumber = $this->generateTransactionNo();
-            $transaction->paymentMethod = $intent['latest_payment_attempt']['payment_method']['type'];
-            $transaction->currency = $intent['currency'];
-            $transaction->amountPaid = $intent['amount'];
-            $transaction->save();
+                $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+                $transaction->transactionStatusId = $status->id;
+                $transaction->transactionNumber = $this->generateTransactionNo();
+                $transaction->paymentMethod = $intent['latest_payment_attempt']['payment_method']['type'];
+                $transaction->currency = $intent['currency'];
+                $transaction->amountPaid = $intent['amount'];
+                $transaction->save();
 
 
-            if(isset($intent['metadata'])) {
-                $coupon = UserCoupon::where('coupon_id', $intent['metadata']['coupon'])
-                    ->where('user_id', Auth::id())
-                    ->first();
+                if (isset($intent['metadata'])) {
+                    $coupon = UserCoupon::where('coupon_id', $intent['metadata']['coupon'])
+                        ->where('user_id', Auth::id())
+                        ->first();
 
-                $coupon->update([
-                    'isRedeemed' => true
-                ]);
+                    $coupon->update([
+                        'isRedeemed' => true
+                    ]);
+                }
+
+                if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                    Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                }
+            }else{
+                return redirect('/');
             }
 
-            if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
-                Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
-            }
-
-            return $this->success();
+            return $this->success($transaction->id);
         }catch (\Exception $exception){
             throw $exception;
         }
@@ -121,12 +156,44 @@ class CheckoutController extends Controller
     public function payWithMasayaPoint($id)
     {
 
-        return $this->success();
+        return $this->success($id);
 
     }
 
-    public function success(){
-        return view('checkout::payment-success');
+    public function success($transactionId = null){
+
+        $transaction = Transaction::query()
+            ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')
+            ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
+            ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
+            ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
+            ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
+            ->leftJoin('hotelImages', function ($join) {
+                $join->on('hotelImages.hotelId', '=', 'hotels.id')
+                    ->where('hotelImages.isPrimary', 1)
+                    ->orderBy('hotelImages.created_at', 'desc');
+            })
+            ->where('transactions.transactionStatusId', 3)
+            ->select([
+                'transactions.id',
+                'hotels.hotelName',
+                'hotels.city',
+                'hotels.country',
+                'hotels.latitude',
+                'hotels.longitude',
+                'hotels.contactNumber',
+                'hotels.email',
+                'roomTypes.bedConfiguration',
+                'roomTypes.type',
+                'transactionHotelDetails.checkIn',
+                'transactionHotelDetails.checkOut',
+                'hotelImages.imagePath as image',
+                'transactionHotelDetails.hotelId'
+            ])
+            ->find($transactionId);
+
+
+        return view('checkout::payment-success', compact('transaction'));
     }
 
     /**
@@ -164,9 +231,46 @@ class CheckoutController extends Controller
     /**
      * Remove the specified resource from storage-setting.
      */
-    public function destroy($id)
+    public function cancelBooking($id)
     {
-        //
+        $transactionId = Crypt::decryptString($id);
+
+        $transaction = Transaction::query()->find($transactionId);
+
+        $transaction->update([
+            'transactionStatusId' => 4,
+        ]);
+
+        $transaction = Transaction::query()
+            ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')
+            ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
+            ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
+            ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
+            ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
+            ->leftJoin('hotelImages', function ($join) {
+                $join->on('hotelImages.hotelId', '=', 'hotels.id')
+                    ->where('hotelImages.isPrimary', 1)
+                    ->orderBy('hotelImages.created_at', 'desc');
+            })
+            ->select([
+                'transactions.id',
+                'hotels.hotelName',
+                'hotels.city',
+                'hotels.country',
+                'hotels.latitude',
+                'hotels.longitude',
+                'hotels.contactNumber',
+                'hotels.email',
+                'roomTypes.bedConfiguration',
+                'roomTypes.type',
+                'transactionHotelDetails.checkIn',
+                'transactionHotelDetails.checkOut',
+                'hotelImages.imagePath as image',
+                'transactionHotelDetails.hotelId'
+            ])
+            ->find($transactionId);
+
+        return view('checkout::cancelled', compact('transaction'));
     }
 
     public function attachIntentId($tran_id,$intent_id)

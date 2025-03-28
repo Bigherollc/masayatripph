@@ -1,5 +1,11 @@
 <?php
 function getImageResource($imagePath): string
 {
-   return \App\Services\StorageService::getTemporaryUrl($imagePath);
+    $storage = \Modules\StorageSetting\Models\StorageSetting::where('default',1)->exists();
+    if($storage){
+        return \App\Services\StorageService::getTemporaryUrl($imagePath);
+    }
+    else{
+        return $imagePath;
+    }
 }

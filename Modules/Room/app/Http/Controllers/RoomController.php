@@ -79,8 +79,14 @@ class RoomController extends Controller
     {
         foreach ($request->data as $data) {
             $roomType = Room::find($data['id']);
+
+            if($data['type'] === 'status'  && $data['data'] === false){
+                $roomType->update([
+                    'availability' => 0,
+                ]);
+            }
             $roomType->update([
-                $data['type'] => (double)$data['data'] ?? 0,
+                $data['type'] => $data['data'] ?? 0,
             ]);
 
         }

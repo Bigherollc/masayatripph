@@ -8,6 +8,7 @@ use App\Models\TransactionStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Modules\EmailTemplates\Events\TourBooking;
 use Modules\Tours\Transformers\TransactionResource;
 
 class ToursController extends Controller
@@ -40,17 +41,19 @@ class ToursController extends Controller
 
 
 
-            $data = Transaction::with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantPolicy')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions')
-                ->with('guestInformation')
-                ->with('user')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion')
-                ->find(Crypt::decryptString($id));
+            $data = Transaction::with([
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantPolicy',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion',
+                'guestInformation',
+                'user'
+            ])->find(Crypt::decryptString($id));
+
 
             $transaction =  TransactionResource::make($data)->toJson();
-
+            event(new TourBooking(Auth::user(), $transaction)); // email on checkout
             //return json_decode($transaction);
 
             return view('tours::checkout', compact('transaction','id'));

@@ -4,8 +4,10 @@ namespace Modules\EmailTemplates\Livewire;
 
 use App\Models\EmailTemplateVariable;
 use Auth;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Component;
 use App\Models\EmailTemplate;
+use Modules\EmailTemplates\Emails\DynamicEmail;
 use Modules\EmailTemplates\Events\RequestResetPassword;
 use Modules\EmailTemplates\Events\UserRegistered;
 
@@ -90,7 +92,7 @@ class ShowEmailTemplate extends Component
                 "name" => $this->template_name,
                 "subject" => $this->template_subject,
                 "status" => $this->template_status,
-                // "tags" => $this->template_tags,
+                "tags" => "tags",
                 "content" => $this->template_content,
             ]
         );
@@ -111,26 +113,35 @@ class ShowEmailTemplate extends Component
 
     public function sendTestEmail()
     {
-        $this->validate([
-            "test_email" => "required",
-        ]);
-        $user = Auth::user();
+        try {
+            $this->validate([
+                "test_email" => "required",
+            ]);
 
-        switch ($this->template_key) {
-            case 'welcome-email':
-                event(new UserRegistered(
-                    $user,
-                    $this->test_email
-                ));
-                break;
-            case 'password-reset-email':
-                event(new RequestResetPassword($this->test_email));
-                break;
-            case 'hotel-booking-confirmation-email':
-                event(new RequestResetPassword($user));
+            $user = \Auth::user();
+            switch ($this->selectedTemplate->template_key) {
+                case 'welcome-email':
+                    event(new UserRegistered(
+                        $user,
+                        $this->test_email
+                    ));
+                    break;
+                case 'password-reset-email':
+                    event(new RequestResetPassword($this->test_email));
+                    break;
+                default:
+                    Mail::to($this->test_email)->send(new DynamicEmail(
+                        $this->selectedTemplate->template_key,
+                        [],
+                        $user,
+                    ));
+            }
+
+            session()->flash('email-send', "Please check your test email.");
+            $this->showEmailModal();
+        } catch (\Throwable $th) {
+            \Debugbar::addMessage("Error:" . $th->getMessage());
         }
-
-        session()->flash('email-send', "Please check your test email.");
     }
 
     public function backToList()

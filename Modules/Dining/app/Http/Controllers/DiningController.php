@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use App\Services\MasayaServices;
+use Modules\EmailTemplates\Events\DiningBooking;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use App\Models\TransactionStatus;
 
@@ -35,7 +36,7 @@ class DiningController extends Controller
             {
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
-            
+
             $transaction = Transaction::with(['userVouchers.voucherRestaurant.restaurant.images', 'user.masayaPoints'])->find(Crypt::decryptString($transactionId));
             $user_voucher = $transaction->userVouchers->first();
             $voucher_restaurant = $user_voucher->voucherRestaurant->first();
@@ -44,7 +45,7 @@ class DiningController extends Controller
             $profile = $transaction->user->profile->first();
 
             $payment_gateways = PaymentGateway::select('gateway','active')->get();
-
+            event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
             return view('dining::client.checkout', compact(
                 'transaction',
                 'user_voucher',

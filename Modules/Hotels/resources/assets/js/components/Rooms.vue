@@ -192,15 +192,15 @@
                 <Button label="Search" @click="search"/>
             </div>
             <div class="col-12 mt-2">
-                <span 
-                    class="bed-option" 
+                <span
+                    class="bed-option"
                     :class="!selectedRoomType ? 'selected' : ''"
                     @click="toggleSelectedRoomType(null)"
                 >All rooms</span>
-                <span 
-                    v-for="(type, key) in roomTypes" 
-                    :key="key" 
-                    class="bed-option" 
+                <span
+                    v-for="(type, key) in roomTypes"
+                    :key="key"
+                    class="bed-option"
                     :class="selectedRoomType == type.value ? 'selected' : ''"
                     @click="toggleSelectedRoomType(type.value)"
                 >{{ type.value }}</span>
@@ -221,24 +221,18 @@
 
             <div v-else v-for="room in sortedRooms" class="col-md-6 col-lg-4 p-1">
                 <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
-                    <a :href="'/hotels/room/'+room.encrypted_id+'?startDate='+formatDateString(dates[0])+'&endDate='+formatDateString(dates[1])+'&adults='+adults+'&children='+childrens+'&rooms='+rooms"
-                       aria-label="{{ hotel.hotelName }} Room image">
-                        <div class="trend-image position-relative">
-                            <div class="card-bg-img" :style="{ 'background-image': 'url(' + room.image + ')' }">
-                            </div>
-                            <div class="color-overlay"></div>
-                        </div>
-                    </a>
+                    <div class="trend-image position-relative">
+                        <div class="card-bg-img" :style="{ 'background-image': 'url(' + room.image + ')' }"></div>
+                        <div class="color-overlay"></div>
+                    </div>
                     <div class="trend-content p-3 position-relative">
                         <div class=" d-flex flex-column">
                             <small class="theme text-truncate"> {{ hotel.city }}, {{ hotel.country }} </small>
-                            <a class="text-truncate w-100 fs-5" style="font-weight:550;" :href="'/hotels/room/'+room.encrypted_id+'?startDate='+formatDateString(dates[0])+'&endDate='+formatDateString(dates[1])+'&adults='+adults+'&children='+childrens+'&rooms='+rooms">
-                                {{ hotel.hotelName }}
-                            </a>
+                            <span class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                {{ room.room_type.type }}
+                            </span>
                         </div>
                         <div class="d-flex align-items-center gap-2 mb-2">
-                            <div class="">{{ room.room_type.type }}</div>
-                            <div class="">|</div>
                             <div class="tooltip-main d-flex align-items-center">
                                 <div class="rating">
                                     <span
@@ -281,11 +275,11 @@
                     <div class="p-3 d-flex flex-column gap-1">
                         <small style="font-size:12px">From</small>
                         <div class="tooltip-main">
-                            <div class="fs-6 lh-1 fw-bold theme"> {{ room.converted_price }} / {{ parseFloat(room.masayaPoints).toFixed() }}
+                            <div class="fs-6 lh-1 fw-bold theme"> {{ room.converted_price }} / {{ room.calculated_masaya_points }}
                                 pts
                             </div>
                             <div class="tooltip-content border">
-                                Use <b> {{ room.masayaPoints }}</b> Masaya points to book this hotel!
+                                Use <b> {{ room.calculated_masaya_points }}</b> Masaya points to book this hotel!
 
                                 <a v-if="authenticated" href="/masayaPoints" class="fw-bold theme">Buy masaya points
                                     here</a>
@@ -631,8 +625,8 @@ const bookNow = async (room) => {
     try {
         const response = await axios.get('/api/hotels/room/available', {
             params: {
-                startDate: formatDate(dates.value[0]),  
-                endDate: formatDate(dates.value[1]) ?? null,  
+                startDate: formatDate(dates.value[0]),
+                endDate: formatDate(dates.value[1]) ?? null,
                 ratePlanId: room.ratePlanId,
                 roomTypeId: room.roomTypeId,
                 currency: props.currency,
@@ -640,9 +634,9 @@ const bookNow = async (room) => {
             }
         });
 
-        await axios.post('/api/hotels/book', 
+        await axios.post('/api/hotels/book',
             {
-                dates: [formatDate(dates.value[0]),formatDate(dates.value[1]) ?? null],  
+                dates: [formatDate(dates.value[0]),formatDate(dates.value[1]) ?? null],
                 adults: adults.value,
                 children: childrens.value,
                 total_rooms: rooms.value,

@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use App\Services\MasayaServices;
+use Modules\EmailTemplates\Events\HotelBooking;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use App\Models\TransactionStatus;
 use Modules\Hotels\Repositories\HotelRepository;
+use Carbon\Carbon;
 
 
 class HotelsController extends Controller
@@ -23,9 +25,20 @@ class HotelsController extends Controller
         $this->hotelRepository = $hotelRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        return view('hotels::index');
+        $startDate = $request->input('startDate') ?: Carbon::today()->format('Y-m-d');
+        $endDate = $request->input('endDate') ?: Carbon::parse($startDate)->addDay()->format('Y-m-d');
+
+        $data = [
+            "destination" => $request->input('destination', ''),
+            "startDate" => $startDate,
+            "endDate" => $endDate,
+            "adults" => (int) $request->input('adults', 2),
+            "children" => (int) $request->input('children', 0),
+            "rooms" => (int) $request->input('rooms', 1),
+        ];
+        return view('hotels::index', compact('data'));
     }
 
 
@@ -139,9 +152,10 @@ class HotelsController extends Controller
             $reviews = json_decode($response->getBody()->getContents(),true);
             $noOfReviews = count($reviews['hotelUserReviews']);
 
+           // return $transaction['room'];
 
             $payment_gateways = PaymentGateway::select('gateway','active')->get();
-
+            event(new HotelBooking(Auth::user(), $transaction['transaction'])); // email on checkout
             return view('hotels::checkout', [
                 'profile' => $profile['profile'],
                 'transaction' => $transaction['transaction'],

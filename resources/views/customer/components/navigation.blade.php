@@ -262,7 +262,11 @@
                                             {{--                                        <i class="icon-arrow-down" aria-hidden="true"></i></a>--}}
                                             <ul class="dropdown-menu text-center p-3">
                                                 <li>
+                                                @if (Auth::user()->isDiningAdmin())
+                                                    <a href="/dining/partner">{{ $masaya->translate('Partner Dashboard') }}</a>
+                                                @else
                                                     <a href="/dashboard">{{ $masaya->translate('Admin Dashboard') }}</a>
+                                                @endif
                                                     <a href="/me/logout">{{ $masaya->translate('Sign out') }}</a>
                                                 </li>
                                             </ul>
