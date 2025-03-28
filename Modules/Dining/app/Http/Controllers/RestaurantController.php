@@ -31,25 +31,29 @@ class RestaurantController extends Controller
     /**
      *  Show the list of resources.
      */
-    public function get(Request $request)
+    public function list(Request $request)
     {
-        $query = Restaurant::isActive()->with(['vouchers', 'country:id,name']);
+        // Get input values and conver to lowercase
+        $city = strtolower($request->get('city'));
+        $limit = $request->get('limit', 12);
+        $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
 
-        if ($request->filled('city')) {
-            $city = strtolower($request->get('city'));
-            $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
 
-            $query->whereRaw("LOWER(city) LIKE ?", [$city])
-              ->orWhereRaw("LOWER(city) LIKE ?", [$cityStripped])
-              ->orWhereRaw("LOWER(city) LIKE ?", ["%{$city} city%"])
-              ->orWhereRaw("LOWER(city) LIKE ?", ["%city of {$city}%"]);
-        }
-
-        $perPage = $request->get('limit', 12);
-        $restaurants = $query->paginate($perPage, ['id', 'name', 'street_address', 'city', 'image', 'country_id']);
+        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])
+            ->with(['vouchers', 'country:id,name'])
+            ->isActive();
+        //Apply filter on city if it is not empty
+        $query->when($city, function ($q) use ($city, $cityStripped) {
+            $q->where(function ($subQuery) use ($city, $cityStripped) {
+                $subQuery->whereRaw("LOWER(city) LIKE ?", [$city])
+                    ->orWhereRaw("LOWER(city) LIKE ?", [$cityStripped])
+                    ->orWhereRaw("LOWER(city) LIKE ?", ["%{$city} city%"])
+                    ->orWhereRaw("LOWER(city) LIKE ?", ["%city of {$city}%"]);
+            });
+        });
 
         // Transform vouchers for each restaurant
-        $restaurants->each(function ($restaurant) {
+        $query->each(function ($restaurant) {
             $restaurant->setRelation('vouchers', $restaurant->vouchers->map(function ($voucher) {
                 return [
                     "discount_type" => $voucher->discount_type,
@@ -57,6 +61,17 @@ class RestaurantController extends Controller
                 ];
             }));
         });
+
+        // Paginate result and set return columns
+        $restaurants = $query->paginate($limit);
+
+        // If no results, fetch featured restaurants
+        if ($restaurants->isEmpty()) {
+            $restaurants = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])->where('is_featured', 1)
+                ->where('is_active', true)
+                ->with(['vouchers', 'country:id,name'])
+                ->paginate($limit);
+        }
 
         return response()->json($restaurants);
     }
