@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Modules\PaymentGateway\Http\Controllers\API\PaymentMethodController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,8 +16,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('payment-gateway')->group(function () {
-    Route::get('/','API\PaymentMethodController@index');
-    Route::get('/{id}','API\PaymentMethodController@show');
-    Route::get('/bank/bank-info','API\PaymentMethodController@getBankInfo');
-    Route::post('/bank/payment-data-store','API\PaymentMethodController@bankPaymentDataStore')->middleware('auth:sanctum');
+    Route::get('/',[PaymentMethodController::class,'index']);
+    Route::get('/{id}',[PaymentMethodController::class,'show']);
+    Route::get('/bank/bank-info',[PaymentMethodController::class,'getBankInfo']);
+    Route::post('/bank/payment-data-store',[PaymentMethodController::class, 'bankPaymentDataStore'])->middleware('auth:sanctum');
 });

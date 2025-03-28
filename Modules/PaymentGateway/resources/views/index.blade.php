@@ -1,11 +1,11 @@
-@extends('backEnd.master')
-@section('styles')
+@extends('layout')
+@section('customPageCSS')
 
-<link rel="stylesheet" href="{{asset(asset_path('modules/paymentgateway/css/style.css'))}}" />
+<link rel="stylesheet" href="{{asset('modules/paymentgateway/css/style.css')}}" />
 
 
 @endsection
-@section('mainContent')
+@section('content')
     <div class="row">
         <div class="col-md-5 col-sm-6 col-xs-12">
             <div class="main-title mb-25">
@@ -19,9 +19,9 @@
                         <table class="table Crm_table_active2">
                             <thead>
                                 <tr>
-                                    <th scope="col">{{__('common.sl')}}</th>
-                                    <th scope="col">{{ __('common.name') }}</th>
-                                    <th scope="col" class="text-right">{{ __('general_settings.activate') }}</th>
+                                    <th scope="col">SL</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col" class="text-right">Activate</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -38,7 +38,15 @@
                                         </td>
                                         <td class="text-right">
                                             <label class="switch_toggle" for="checkbox{{ $gateway_activation->id }}">
-                                                <input type="checkbox" id="checkbox{{ $gateway_activation->id }}" @if ($gateway_activation->active_status == 1) checked @endif @if (permissionCheck('update_payment_activation_status')) value="{{ $gateway_activation->id }}" class="payment_gateways_activate" @else disabled @endif>
+                                                <input type="checkbox" id="checkbox{{ $gateway_activation->id }}"
+                                                       @if ($gateway_activation->active_status == 1)
+                                                           checked
+                                                       @endif
+                                                       @if (1==1)
+                                                           value="{{ $gateway_activation->id }}" class="payment_gateways_activate"
+                                                       @else
+                                                           disabled
+                                                        @endif>
                                                 <div class="slider round"></div>
                                             </label>
                                         </td>
