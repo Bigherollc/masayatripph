@@ -5,73 +5,82 @@
 
 
 @endsection
-@section('mainContent')
-    <div class="row">
-        <div class="col-md-5 col-sm-6 col-xs-12">
-            <div class="main-title mb-25">
-                <h3 class="mb-0">{{ __('general_settings.Activation') }}</h3>
-            </div>
+@section('content')
+    <div class="page-wrapper">
+        <div class="page-content-tab">
+            <div class="container-fluid">
+                <div class="row">
 
-            <div class="common_QA_section QA_section_heading_custom">
-                <div class="QA_table ">
-                    <!-- table-responsive -->
-                    <div class="">
-                        <table class="table Crm_table_active2">
-                            <thead>
-                                <tr>
-                                    <th scope="col">{{__('common.sl')}}</th>
-                                    <th scope="col">{{ __('common.name') }}</th>
-                                    <th scope="col" class="text-right">{{ __('general_settings.activate') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($gateway_activations as $key => $gateway_activation)
-                                    <tr>
-                                        <td>{{ $key+1 }}</td>
-                                        <td>
-                                            {{ strtoupper(str_replace("_"," ",$gateway_activation->method)) }}
-                                            @if(config('app.sync'))
-                                                @if($gateway_activation->method == 'Bkash' || $gateway_activation->method == 'Mercado Pago' || $gateway_activation->method == 'SslCommerz')
-                                                    <span class="demo_addons">Addon</span>
-                                                @endif
-                                            @endif
-                                        </td>
-                                        <td class="text-right">
-                                            <label class="switch_toggle" for="checkbox{{ $gateway_activation->id }}">
-                                                <input type="checkbox" id="checkbox{{ $gateway_activation->id }}"
-                                                       @if ($gateway_activation->active_status == 1)
-                                                           checked
-                                                       @endif
-{{--                                                       @if (permissionCheck('update_payment_activation_status'))--}}
-{{--                                                           value="{{ $gateway_activation->id }}" class="payment_gateways_activate"--}}
-{{--                                                       @else--}}
-{{--                                                           disabled--}}
-{{--                                                       @endif--}}
-                                                >
-                                                <div class="slider round"></div>
-                                            </label>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                    <div class="col-md-5 col-sm-6 col-xs-12">
+                        <div class="main-title mb-25">
+                            <h3 class="mb-0">{{ __('general_settings.Activation') }}</h3>
+                        </div>
+
+                        <div class="common_QA_section QA_section_heading_custom">
+                            <div class="QA_table ">
+                                <!-- table-responsive -->
+                                <div class="">
+                                    <table class="table Crm_table_active2">
+                                        <thead>
+                                        <tr>
+                                            <th scope="col">{{__('common.sl')}}</th>
+                                            <th scope="col">{{ __('common.name') }}</th>
+                                            <th scope="col" class="text-right">{{ __('general_settings.activate') }}</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        @foreach ($gateway_activations as $key => $gateway_activation)
+                                            <tr>
+                                                <td>{{ $key+1 }}</td>
+                                                <td>
+                                                    {{ strtoupper(str_replace("_"," ",$gateway_activation->method)) }}
+                                                    @if(config('app.sync'))
+                                                        @if($gateway_activation->method == 'Bkash' || $gateway_activation->method == 'Mercado Pago' || $gateway_activation->method == 'SslCommerz')
+                                                            <span class="demo_addons">Addon</span>
+                                                        @endif
+                                                    @endif
+                                                </td>
+                                                <td class="text-right">
+                                                    <label class="switch_toggle" for="checkbox{{ $gateway_activation->id }}">
+                                                        <input type="checkbox" id="checkbox{{ $gateway_activation->id }}"
+                                                               @if ($gateway_activation->active_status == 1)
+                                                                   checked
+                                                            @endif
+                                                               @if (1===1)
+                                                                   value="{{ $gateway_activation->id }}" class="payment_gateways_activate"
+                                                               @else
+                                                                   disabled
+                                                            @endif
+                                                        >
+                                                        <div class="slider round"></div>
+                                                    </label>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7 col-sm-6 col-xs-12">
+                        <section class="admin-visitor-area up_st_admin_visitor">
+                            <div class="container-fluid p-0">
+                                <div class="row" id="form_list_div">
+                                    @include('paymentgateway::components._all_config_form_list', [$gateway_activations])
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </div>
+
             </div>
-        </div>
-        <div class="col-md-7 col-sm-6 col-xs-12">
-            <section class="admin-visitor-area up_st_admin_visitor">
-                <div class="container-fluid p-0">
-                    <div class="row" id="form_list_div">
-                        @include('paymentgateway::components._all_config_form_list', [$gateway_activations])
-                    </div>
-                </div>
-            </section>
         </div>
     </div>
 
 @endsection
 @push('scripts')
+
     <script type="text/javascript">
     (function($){
 
