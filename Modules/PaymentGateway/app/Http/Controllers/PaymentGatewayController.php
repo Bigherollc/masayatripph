@@ -4,62 +4,88 @@ namespace Modules\PaymentGateway\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\PaymentGateway\Services\PaymentGatewayService;
 
 class PaymentGatewayController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    protected $paymentGatewayService;
+
+    public function __construct(PaymentGatewayService  $paymentGatewayService)
+    {
+        $this->middleware('maintenance_mode');
+        $this->paymentGatewayService = $paymentGatewayService;
+    }
+
+
     public function index()
     {
-        return view('paymentgateway::index');
+        $data['gateway_activations'] = $this->paymentGatewayService->gateway_activations();
+        if(!isModuleActive('Bkash')){
+            $data['gateway_activations'] =  $data['gateway_activations']->filter(function($item) {
+                if($item->method != 'Bkash'){
+                    return $item->id;
+                }
+            });
+        }
+
+        if(!isModuleActive('SslCommerz')){
+            $data['gateway_activations'] =  $data['gateway_activations']->filter(function($item) {
+                if($item->method != 'SslCommerz'){
+                    return $item->id;
+                }
+            });
+        }
+
+        if(!isModuleActive('MercadoPago')){
+            $data['gateway_activations'] =  $data['gateway_activations']->filter(function($item) {
+                if($item->method != 'Mercado Pago'){
+                    return $item->id;
+                }
+            });
+        }
+
+        return view('paymentgateway::index', $data);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+
+
+    public function configuration(Request $request)
     {
-        return view('paymentgateway::create');
+
+        try {
+            $this->paymentGatewayService->update_gateway_credentials($request->except("_token"));
+            LogActivity::successLog('payment gateway credential update successful.');
+            Toastr::success(__('common.updated_successfully'), __('common.success'));
+            return back();
+        }catch(\Exception $e){
+            LogActivity::errorLog($e->getMessage());
+            Toastr::error(__('common.error_message'), __('error_message'));
+            return redirect()->back();
+        }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
 
-    /**
-     * Show the specified resource.
-     */
-    public function show($id)
-    {
-        return view('paymentgateway::show');
-    }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit($id)
-    {
-        return view('paymentgateway::edit');
-    }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
+    public function activation(Request $request)
     {
-        //
-    }
+        $request->validate([
+            'id' => 'required'
+        ]);
+        try {
+            $this->paymentGatewayService->update_activation($request->only('id', 'status'));
+            LogActivity::successLog('payment activate successful.');
+            $data['gateway_activations'] = $this->paymentGatewayService->gateway_activations();
+            return response()->json([
+                'status' => 1,
+                'list' => (string)view('paymentgateway::components._all_config_form_list', $data)
+            ]);
+        }catch(\Exception $e){
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy($id)
-    {
-        //
+            LogActivity::errorLog($e->getMessage());
+            return response()->json([
+                'status' => 0
+            ]);
+        }
     }
 }
