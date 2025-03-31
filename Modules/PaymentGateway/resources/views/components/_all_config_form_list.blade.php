@@ -11,11 +11,11 @@
 <div class="col-md-12 mb-20">
     <div class="box_header_right">
         <div class="float-none pos_tab_btn justify-content-start">
-            <ul class="nav nav_list" role="tablist">
+            <ul class="nav nav-pills mb-3" role="tablist">
                 @foreach($paymentMethods as $method)
                     @if(isset($activeGateways[$method]))
                         <li class="nav-item mb-2">
-                            <a class="nav-link {{ $firstMethod === $method ? 'active show' : '' }}" href="#{{ str_replace(' ', '_', strtolower($method)) }}Tab" role="tab" data-toggle="tab">{{ $method }}</a>
+                            <a class="nav-link rounded-pill {{ $firstMethod === $method ? 'active show' : '' }}" href="#{{ str_replace(' ', '_', strtolower($method)) }}Tab" role="tab" data-toggle="tab">{{ $method }}</a>
                         </li>
                     @endif
                 @endforeach
@@ -24,7 +24,7 @@
     </div>
 </div>
 
-<div class="col-xl-12">
+<div class="col-xl-12 pt-5">
     <div class="white_box_30px mb_30">
         <div class="tab-content">
             @foreach($paymentMethods as $method)

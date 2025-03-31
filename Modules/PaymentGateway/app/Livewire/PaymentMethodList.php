@@ -33,6 +33,7 @@ class PaymentMethodList extends Component
             'id' => $id,
             'status' => true,
         ]);
+    $this->reset();
     }
     public function render()
     {
