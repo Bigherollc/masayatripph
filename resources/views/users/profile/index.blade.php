@@ -95,6 +95,7 @@
 
                                 <div class="float-right">
                                     <a href="/user/profile/edit/{{ Crypt::encryptString($user['id']) }}" class="btn btn-primary px-4 mt-0 mb-3"><i class="fa fa-edit mr-2"></i>Edit Profile</a>
+                                    <a href="{{ route('user.change-password') }}?id={{ Crypt::encryptString($user['id']) }}" class="btn btn-primary px-4 mt-0 mb-3 ml-2"><i class="fa fa-edit mr-2"></i>Change Password</a>
                                     <!-- <a href="/importExcel" class="btn btn-primary px-4 mt-0 mb-3"><i class="fas fa-file-upload"></i> Batch Upload</a> -->
                                 </div>
 
