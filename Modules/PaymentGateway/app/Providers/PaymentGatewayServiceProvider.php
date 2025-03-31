@@ -4,6 +4,9 @@ namespace Modules\PaymentGateway\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\PaymentGateway\Livewire\PaymentMethodList;
+use Modules\PaymentGateway\Livewire\PaymentMethodConfigForm;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -27,6 +30,14 @@ class PaymentGatewayServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+        $this->registerLivewireComponent();
+    }
+
+    private function registerLivewireComponent()
+    {
+        Livewire::component('payment-gateway::payment-method-list', PaymentMethodList::class);
+        Livewire::component('payment-gateway::payment-method-config-form', PaymentMethodConfigForm::class);
+
     }
 
     /**

@@ -10,11 +10,14 @@ class PaymentMethodList extends Component
 
     public $data;
     public $pageType = 'withHeader';
+    public $activeGateways = [];
     protected ?PaymentGatewayService $paymentGatewayService = null;
     public function mount(PaymentGatewayService $paymentGatewayService): void
     {
         $this->paymentGatewayService = $paymentGatewayService;
-
+        foreach ($this->paymentGatewayService->gateway_activations() as $gateway) {
+            $this->activeGateways[$gateway->id] = $gateway->active_status == 1;
+        }
 
     }
 
@@ -23,15 +26,19 @@ class PaymentMethodList extends Component
         if (!$this->paymentGatewayService) {
             $this->paymentGatewayService = app(PaymentGatewayService::class);
         }
+
         return $this->paymentGatewayService;
     }
 
     public function activatePaymentMethod(int $id): void
     {
+
+        $status = isset($this->activeGateways[$id]) ? $this->activeGateways[$id] : false;
+
         // Resolve service inside the method
         $this->getPaymentGatewayService()->update_activation([
             'id' => $id,
-            'status' => true,
+            'status' => $status,
         ]);
     $this->reset();
     }

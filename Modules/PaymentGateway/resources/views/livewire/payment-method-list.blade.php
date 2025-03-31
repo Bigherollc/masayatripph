@@ -1,4 +1,5 @@
-    <div class="common_QA_section QA_section_heading_custom">
+
+<div class="common_QA_section QA_section_heading_custom">
         <div class="QA_table ">
             <!-- table-responsive -->
             <div class="">
@@ -12,7 +13,7 @@
                     </thead>
                     <tbody>
                     @foreach ($gateway_activations as $key => $gateway_activation)
-                        <tr>
+                        <tr wire:key="$key">
                             <td>{{ $key+1 }}</td>
                             <td>
                                 {{ strtoupper(str_replace("_"," ",$gateway_activation->method)) }}
@@ -25,6 +26,7 @@
                             <td class="text-right">
                                 <label class="switch" for="checkbox{{ $gateway_activation->id }}">
                                     <input type="checkbox" id="checkbox{{ $gateway_activation->id }}"
+                                           wire:model="activeGateways.{{ $gateway_activation->id }}"
                                            wire:click="activatePaymentMethod({{$gateway_activation->id}})"
                                            @if ($gateway_activation->active_status == 1)
                                                checked
@@ -45,4 +47,3 @@
             </div>
         </div>
     </div>
-
