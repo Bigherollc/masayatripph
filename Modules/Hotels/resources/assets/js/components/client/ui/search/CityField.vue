@@ -11,7 +11,7 @@
 
 <script setup>
   import { ref } from 'vue';
-  import useState from '../../../store/useState';
+  import useState from '../../../../store/useState';
 
   const cityFieldWrapperRef = ref(null);
 

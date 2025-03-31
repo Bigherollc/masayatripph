@@ -24,8 +24,8 @@
 
 
     <!-- Favicon -->
-    @if (isset($generalSetting))
-        <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addMinutes(30)) }}">
+    @if (isset($generalSetting) && !empty($generalSetting['favicon']))
+        <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addHour()) }}">
     @else
         <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     @endif

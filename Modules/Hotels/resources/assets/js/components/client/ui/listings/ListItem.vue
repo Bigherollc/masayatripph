@@ -21,7 +21,7 @@
         <div class="d-flex flex-column gap-1">
           <small class="mt-3" style="font-size: 12px">From</small>
           <div class="tooltip-main d-flex flex-column gap-1">
-            <div class="fs-6 lh-1 fw-bold theme">{{ hotel.room_price }} / {{ hotel.room_point }}pts</div>
+            <div class="fs-6 lh-1 fw-bold theme">{{ hotel.room.converted_price }} / {{ hotel.room.masayaPoints }}pts</div>
           </div>
           <small class="" style="font-size: 12px">Per Night</small>
         </div>
@@ -32,7 +32,7 @@
 
 <script setup>
   import { defineProps } from 'vue';
-  import useState from '../../../store/useState';
+  import useState from '../../../../store/useState';
 
   defineProps({
     hotel: {

@@ -31,7 +31,7 @@
   import Search from './ui/search';
   import Filter from './ui/filter';
   import Listings from './ui/listings';
-  import useState from '../store/useState';
+  import useState from '../../store/useState';
   import { useStore } from 'vuex';
 
   const store = useStore();

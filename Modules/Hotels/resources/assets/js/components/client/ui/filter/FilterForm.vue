@@ -76,7 +76,8 @@
 								:disabled="loading" 
 								@change="searchHotels(true)"
 							/>
-							<strong><small>{{ facility.facility }}</small></strong>
+							<small>{{ facility.facility }}</small>
+							<span class="ms-auto">{{ facility.count }}</span>
 						</div>
 					</div>
 				</div>
@@ -86,7 +87,7 @@
 </template>
 
 <script setup>
-	import useState from '../../../store/useState';
+	import useState from '../../../../store/useState';
 	import Section from './Section.vue';	
 
 	const {

@@ -59,8 +59,7 @@ class HotelRepository
                 })
                 ->whereHas('roomType', function ($query) use ($request) {
                     $query->where('status', 1)
-                        ->where('adultMax', '>=', (int) $request->input('adults', 1))
-                        ->where('childMax', '>=', (int) $request->input('children', 0));
+                        ->where('adultMax', '>=', (int) $request->input('adults', 1));
                 })
                 ->whereHas('roomType.roomImage')
                 ->with([
@@ -161,6 +160,26 @@ class HotelRepository
             ];
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function fetchHotel($id)
+    {
+        try {
+            $hotel = Hotel::with('contactPerson')->with('contactPerson.user.hotelUser', function ($query) use ($id) {
+                $query->where('hotelId', $id);
+            })
+                ->with('propertyType')
+                ->with('hotelImage')
+                ->with('hotelFacility.facility')
+                ->with('cancellation')
+                ->with('termsAndConditions')
+                ->where('id', $id)
+                ->first();
+
+            return $hotel;
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }
