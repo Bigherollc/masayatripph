@@ -8,8 +8,8 @@
                 <div class="input-effect">
                     <div class="text-left float-left">
                         <input type="radio" name="MIDTRANS_ENVIRONMENT" @if (env("MIDTRANS_ENVIRONMENT")=="sandbox" ) checked @endif
-                            id="MIDTRANS_ENVIRONMENT_mode_check_1" value="sandbox" class="common-radio relationButton read-only-input">
-                        <label for="MIDTRANS_ENVIRONMENT_mode_check_1">{{ __('payment_gatways.sandbox') }}</label>
+                        id="MIDTRANS_ENVIRONMENT_mode_check_1" value="sandbox" class="common-radio relationButton read-only-input">
+                        <label for="MIDTRANS_ENVIRONMENT_mode_check_1">Sandbox</label>
                     </div>
                 </div>
             </div>
@@ -19,7 +19,7 @@
                 <div class="input-effect">
                     <div class="text-left float-left">
                         <input type="radio" name="MIDTRANS_ENVIRONMENT" id="MIDTRANS_ENVIRONMENT_live_mode_check_1" @if (env("MIDTRANS_ENVIRONMENT")=="live" ) checked @endif value="live" class="common-radio relationButton read-only-input">
-                        <label for="MIDTRANS_ENVIRONMENT_live_mode_check_1">{{ __('payment_gatways.live') }}</label>
+                        <label for="MIDTRANS_ENVIRONMENT_live_mode_check_1">Live</label>
                     </div>
                 </div>
             </div>
@@ -29,28 +29,27 @@
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="MIDTRANS_MERCHANT_KEY">
-                <label class="primary_input_label" for="">{{ __('payment_gatways.merchant_server_key') }}</label>
-                <input name="MIDTRANS_MERCHANT_KEY" class="primary_input_field" value="{{ env('MIDTRANS_MERCHANT_KEY') }}" placeholder="{{ __('payment_gatways.merchant_server_key') }}" type="text">
+                <label class="primary_input_label" for="">Merchant Server Key</label>
+                <input name="MIDTRANS_MERCHANT_KEY" class="primary_input_field" value="{{ env('MIDTRANS_MERCHANT_KEY') }}" placeholder="Merchant Server Key" type="text">
             </div>
         </div>
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="MIDTRANS_CLIENT_KEY">
-                <label class="primary_input_label" for="">{{ __('payment_gatways.merchant_client_key') }}</label>
-                <input name="MIDTRANS_CLIENT_KEY" class="primary_input_field" value="{{ env('MIDTRANS_CLIENT_KEY') }}" placeholder="{{ __('payment_gatways.merchant_client_key') }}" type="text">
+                <label class="primary_input_label" for="">Merchant Client Key</label>
+                <input name="MIDTRANS_CLIENT_KEY" class="primary_input_field" value="{{ env('MIDTRANS_CLIENT_KEY') }}" placeholder="Merchant Client Key" type="text">
             </div>
         </div>
         <div class="col-xl-8">
             <div class="primary_input mb-25">
-                <label class="primary_input_label" for="">{{ __('payment_gatways.gateway_logo') }} (400x166)PX</label>
+                <label class="primary_input_label" for="">Gateway Logo (400x166 PX)</label>
                 <div class="primary_file_uploader">
-                    <input class="primary-input" type="text" id="logoMidtrans_file" placeholder="{{ __('payment_gatways.gateway_logo') }}" readonly="" />
+                    <input class="primary-input" type="text" id="logoMidtrans_file" placeholder="Gateway Logo" readonly="" />
                     <button class="" type="button">
-                        <label class="primary-btn small fix-gr-bg" for="logoMidtrans">{{ __('product.Browse') }} </label>
+                        <label class="primary-btn small fix-gr-bg" for="logoMidtrans">Browse</label>
                         <input type="file" class="d-none" name="logo" id="logoMidtrans"/>
                     </button>
                 </div>
-
             </div>
         </div>
         <div class="col-xl-4">
@@ -64,14 +63,14 @@
             </div>
         </div>
         <div class="col-lg-12 text-center">
-            <button class="primary_btn_2 mt-2"><i class="ti-check"></i>{{__("common.update")}} </button>
+            <button class="primary_btn_2 mt-2"><i class="ti-check"></i>Update</button>
         </div>
         <div class="col-lg-12">
             <div class="alert alert-warning mt-30 text-center">
-                Success URL: {{url('/')}}/midtrans-payment-success
+                Success URL: {{ url('/') }}/midtrans-payment-success
             </div>
             <div class="alert alert-warning mt-30 text-center">
-                Failed URL: {{url('/')}}/midtrans-payment-failed
+                Failed URL: {{ url('/') }}/midtrans-payment-failed
             </div>
         </div>
     </div>
