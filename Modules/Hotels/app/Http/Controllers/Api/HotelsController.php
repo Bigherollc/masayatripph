@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use App\Services\MasayaServices;
+use Modules\EmailTemplates\Events\HotelBooking;
 use Modules\Hotels\Services\BookingService;
 use Modules\PaymentGateways\Services\PaymentGatewayService;
 use Modules\Hotels\Notifications\GroupRatesNotification;
@@ -89,7 +90,7 @@ class HotelsController extends Controller
                 now()->copy()->addDay()->format('Y-m-d'),
             ]);
         session(['startDate' => $dates[0], 'endDate' => $dates[1]]);
-        
+
         $hotelsQuery = Hotel::query();
 
         // Filter by city if provided
@@ -524,6 +525,7 @@ class HotelsController extends Controller
 
 
                 $session_id = $paymentGatewayService->striperCheckoutSession($sessionData);
+                event(new HotelBooking(Auth::user(), $transaction)); // email on checkout
 
                 return response()->json([
                     'status' => 'success',
