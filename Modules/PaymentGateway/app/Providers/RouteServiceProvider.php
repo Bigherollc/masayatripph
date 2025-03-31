@@ -4,6 +4,9 @@ namespace Modules\PaymentGateway\Providers;
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Livewire\Livewire;
+use Modules\PaymentGateway\Livewire\PaymentMethodList;
+use Modules\PaymentGateways\Livewire\PaymentGateways;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -17,6 +20,13 @@ class RouteServiceProvider extends ServiceProvider
     public function boot(): void
     {
         parent::boot();
+        $this->registerLivewireComponent();
+
+    }
+
+    private function registerLivewireComponent()
+    {
+        Livewire::component('payment-gateway::payment-method-list', PaymentMethodList::class);
     }
 
     /**

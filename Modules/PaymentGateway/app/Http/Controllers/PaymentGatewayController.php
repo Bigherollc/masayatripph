@@ -8,7 +8,7 @@ use Modules\PaymentGateway\Services\PaymentGatewayService;
 
 class PaymentGatewayController extends Controller
 {
-    protected $paymentGatewayService;
+    protected PaymentGatewayService $paymentGatewayService;
 
     public function __construct(PaymentGatewayService  $paymentGatewayService)
     {
