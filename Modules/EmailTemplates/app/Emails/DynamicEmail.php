@@ -45,6 +45,13 @@ class DynamicEmail extends Mailable
         $predefinedTags = [
             '[Reset Password Link]' => 'reset_password_link',
             '[Voucher ID]' => 'transactionNumber',
+            '[Payment Reference No.]' => 'paymentReferenceNo',
+            '[Unit Price]' => 'unitPrice',
+            '[Total Price]' => 'totalPrice',
+            '[Currency]' => 'currency',
+            '[Amount Paid]' => 'amountPaid',
+            '[Payment Method]' => 'paymentMethod',
+            '[Receipt]' => 'receipt',
         ];
 
         foreach ($tags as $tag => $defaultValue) {
