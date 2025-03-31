@@ -9,6 +9,7 @@ use App\Models\TransactionDeal;
 use App\Models\TransactionStatus;
 use App\Models\TransactionType;
 use App\Models\User;
+use App\Services\BookingService;
 use App\Services\MasayaPointService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -57,6 +58,7 @@ class CheckoutController extends Controller
                 if($deals && $deals->transactionTypeId === 2){
                     return response()->json(['message' => 'Success'], 200);
                 }else{
+                    BookingService::sendMail($id);
                     return $this->success($id);
                 }
             }
@@ -191,6 +193,8 @@ class CheckoutController extends Controller
                 'transactionHotelDetails.hotelId'
             ])
             ->find($transactionId);
+
+        BookingService::sendMail($transactionId);
 
 
         return view('checkout::payment-success', compact('transaction'));

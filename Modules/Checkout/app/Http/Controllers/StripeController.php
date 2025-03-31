@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use App\Models\TransactionType;
+use App\Services\BookingService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -79,6 +80,8 @@ class StripeController extends Controller
 
                 if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
                     Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                }else{
+                    BookingService::sendMail($transaction->id);
                 }
             }
             else{
