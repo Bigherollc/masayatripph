@@ -47,6 +47,7 @@
                           <payment-checkout
                               :amount="{{ json_encode($transaction['totalPrice']) }}"
                               :masaya-amount="{{ $masayaPoints }}"
+                              :masaya-point-balance="{{json_encode(auth()->user()->availableMasayaPoints)}}"
                               :currency="{{ json_encode('PHP') }}"
                               :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                               :merchant-order-id="{{ json_encode(now()) }}"

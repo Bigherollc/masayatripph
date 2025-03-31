@@ -152,6 +152,7 @@ class HotelsController extends Controller
             $reviews = json_decode($response->getBody()->getContents(),true);
             $noOfReviews = count($reviews['hotelUserReviews']);
 
+           // return $transaction['room'];
 
             $payment_gateways = PaymentGateway::select('gateway','active')->get();
             event(new HotelBooking(Auth::user(), $transaction['transaction'])); // email on checkout

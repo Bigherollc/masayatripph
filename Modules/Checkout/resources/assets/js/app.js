@@ -7,7 +7,7 @@ import { definePreset } from '@primevue/themes';
 
 import PaymentCheckout from "./components/PaymentCheckout.vue";
 import CheckoutButton from "./components/CheckoutButton";
-import StripeCheckout from "./components/StripeCheckout";
+import StripeCheckout from "./components/StripeCheckout.vue";
 
 // PrimeVue Components
 import Button from 'primevue/button';

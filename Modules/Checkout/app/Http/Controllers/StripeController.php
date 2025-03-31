@@ -111,6 +111,72 @@ class StripeController extends Controller
         return view('checkout::payment-success');
     }
 
+    public function createIntent(Request $request){
+        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+
+        abort_if(!$stripe,402);
+
+        $credentials = json_decode($stripe->credentials,true);
+
+        $stripe = new StripeClient($credentials['secret_key']);
+
+        $intent = PaymentIntent::create([
+            'amount' => $request->amount,
+            'currency' => $request->currency,
+            'automatic_payment_methods' => [
+                'enabled' => true,
+            ],
+            'stripe_payment_intent_id' => Str::uuid(),
+            'metadata' => [
+                'coupon' => $request->userCoupons,
+            ],
+        ]);
+
+        $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+
+        $checkout = $stripe->paymentIntents->create([
+            'amount' => $request->amount * 100,
+            'currency' => strtolower($request->currency),
+            'automatic_payment_methods' => ['enabled' => true],
+
+        ]);
+
+        return response()->json(collect($checkout)->merge(['url' => $url,'intentId' => $intent->id]));
+    }
+    public function updateIntent(Request $request,$id){
+        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+
+        abort_if(!$stripe,402);
+
+        $credentials = json_decode($stripe->credentials,true);
+
+        $stripe = new StripeClient($credentials['secret_key']);
+
+        $intent = PaymentIntent::find($request['intent_id']);
+        $intent->update([
+            'amount' => $request->amount,
+            'currency' => $request->currency,
+            'automatic_payment_methods' => [
+                'enabled' => true,
+            ],
+            'stripe_payment_intent_id' => Str::uuid(),
+            'metadata' => [
+                'coupon' => $request->userCoupons,
+            ],
+        ]);
+
+        $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+
+        $checkout = $stripe->paymentIntents->update($id,[
+            'amount' => $request->amount * 100,
+            'currency' => strtolower($request->currency),
+            'automatic_payment_methods' => ['enabled' => true],
+
+        ]);
+
+        return response()->json(collect($checkout)->merge(['url' => $url,'intentId' => $intent->id]));
+    }
+
     public function getSession(Request $request)
     {
 
@@ -125,7 +191,7 @@ class StripeController extends Controller
         $stripe = new StripeClient($credentials['secret_key']);
 
          $intent = PaymentIntent::create([
-            'amount' => $request->amount * 100,
+            'amount' => $request->amount ,
             'currency' => $request->currency,
             'automatic_payment_methods' => [
                 'enabled' => true,
@@ -133,11 +199,17 @@ class StripeController extends Controller
              'stripe_payment_intent_id' => Str::uuid(),
              'metadata' => [
                  'coupon' => $request->userCoupons,
+                 'masaya_points' => $request->masaya_points,
              ],
         ]);
 
+         $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+         if($request->has('success_url')){
+             $url = url($request->success_url.'/'.$intent->id);
+         }
+
         $checkout = $stripe->checkout->sessions->create([
-            'success_url' => url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success"),
+            'success_url' => $url,
             'cancel_url' => 'http://masayatripph.test/',
             'mode' => 'payment',
             'line_items' => [

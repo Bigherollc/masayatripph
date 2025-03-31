@@ -52,7 +52,7 @@ class ToursController extends Controller
                 ->with('voucher.packageInclusion.voucherInclusion')
                 ->with('voucher.packageExclusion.voucherExclusion')
                 ->find($id);
-                
+
             return response()->json(['message' => 'success', 'tour' => new DetailResource($tour)], 200);
 
         } catch (\Exception $e) {
@@ -78,7 +78,7 @@ class ToursController extends Controller
                     return $location;
                 });
 
-            
+
 
             return response()->json(['message' => 'success', 'locations' => $locations], 200);
 
@@ -153,12 +153,12 @@ class ToursController extends Controller
                         $q->whereNotNull('transportations');
                     }
                 });
-               
-            
+
+
             $tours = $query->paginate(12);
 
             return response()->json([
-                'message' => 'success', 
+                'message' => 'success',
                 'tours' =>  [
                     'data' =>  TourResource::collection($tours),
                     'current_page' => $tours->currentPage(),
@@ -209,19 +209,19 @@ class ToursController extends Controller
             $pax = $request->pax;
             $travelPackage = TravelPackage::with('voucher')->find($tour_id);
 
-         
+
             if(!$travelPackage){
                 return response()->json([
-                    'status' => 'error', 
+                    'status' => 'error',
                     'message' => 'Tour not found!'
                 ],500);
             }
 
-            
+
 
             if($travelPackage->voucher->quantity < $total_voucher){
                 return response()->json([
-                    'status' => 'error', 
+                    'status' => 'error',
                     'message' => 'Quantity exceed the availability of this tour package.'
                 ],500);
             }
@@ -229,7 +229,7 @@ class ToursController extends Controller
 
             if($pax > ($total_voucher * $travelPackage->voucher->noOfPax) ){
                 return response()->json([
-                    'status' => 'error', 
+                    'status' => 'error',
                     'message' => 'Max pax for ' .$total_voucher. ' voucher is ' .($travelPackage->voucher->noOfPax * $total_voucher).' only.'
                 ],500);
             }
@@ -239,11 +239,11 @@ class ToursController extends Controller
             $desired_date = Carbon::parse($request->desired_date);
             if($desired_date->gt($expiration_date)){
                 return response()->json([
-                    'status' => 'error', 
+                    'status' => 'error',
                     'message' => 'Tour is valid until ' . $expiration_date->format('F d, Y'). ' only!'
                 ],500);
             }
-            
+
             $totalPrice = $travelPackage->voucher->price * $total_voucher;
             $transaction = Transaction::create([
                 'userId' => auth()->user()->id,
@@ -289,14 +289,14 @@ class ToursController extends Controller
     {
 
         try {
-           
+
 
             $id = Crypt::decryptString($request->transaction_id);
             $transaction = Transaction::with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher')->find($id);
 
             if(!$transaction){
                 return response()->json([
-                    'status' => 'error', 
+                    'status' => 'error',
                     'message' => 'Transaction not found!'
                 ],500);
             }
@@ -305,7 +305,7 @@ class ToursController extends Controller
             $voucher = $travel_package_details->travelPackage->voucher;
             if($voucher->quantity <  $travel_package_details->count){
                 return response()->json([
-                    'status' => 'error', 
+                    'status' => 'error',
                     'message' => 'Quantity exceed the availability of this tour package.'
                 ],500);
             }
@@ -347,14 +347,14 @@ class ToursController extends Controller
                     (new BookingService)->paid($transaction,$voucher,$travel_package_details,$payment_reference_no,'Masaya Points',$masaya_points_payment,'MP');
 
                     return response()->json([
-                        'status' => 'success', 
+                        'status' => 'success',
                         'message' => 'Successfully Booked!'
                     ],200);
 
                 } else {
 
                     return response()->json([
-                        'status' => 'error', 
+                        'status' => 'error',
                         'message' => 'Not enough Masaya Points!'
                     ],500);
                 }
@@ -390,19 +390,19 @@ class ToursController extends Controller
                 ];
 
 
-                $session_id = (new PaymentGatewayService)->striperCheckoutSession($sessionData);               
+                $session_id = (new PaymentGatewayService)->striperCheckoutSession($sessionData);
 
                 return response()->json([
-                    'status' => 'success', 
+                    'status' => 'success',
                     'session_id' => $session_id
                 ],200);
             }
-            
+
 
         } catch (\Exception $e) {
-            
+
             return response()->json(['error' => $e->getMessage()], 500);
-        }    
+        }
     }
 
     public function generateVoucherNo()
@@ -425,7 +425,7 @@ class ToursController extends Controller
     public function generateTransactionNo()
     {
         try {
-            
+
             $currentYear = date('Y');
             $count = Transaction::with('user')->where('transactionNumber', '!=', null)
                 ->where('orderDate', '>=', $currentYear.'-01-01')

@@ -10,6 +10,7 @@
         "akaunting/laravel-money": "^5.2",
         "asantibanez/livewire-charts": "^4.1",
         "aws/aws-sdk-php": "^3.336",
+        "barryvdh/laravel-snappy": "^1.0",
         "doctrine/dbal": "^4.2",
         "drewm/mailchimp-api": "^2.5",
         "getbrevo/brevo-php": "^2.0",

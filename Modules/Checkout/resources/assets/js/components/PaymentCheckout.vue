@@ -21,6 +21,8 @@ const props = defineProps({
     currency: {default: 'PHP', required: true, type: String},
     amount: {default: 0, required: true, type: String},
     masayaAmount: {default: 0, required: true, type: String},
+    successUrl: {default: 0, required: true, type: String},
+    masayaPointBalance: {default: 0, required: true, type: String},
     userCoupons: {default: {}, required: true, type: Object},
 });
 
@@ -36,7 +38,7 @@ const paymentOption = ref('masaya_point');
 const paymentOptions = [
     {label: 'Masaya Point', value: 'masaya_point'},
     {label: 'Stripe', value: 'stripe'},
-    {label: 'Secure Payment', value: 'secure_payment'}
+    {label: 'Airwallex', value: 'secure_payment'}
 ];
 
 // Event handlers for Airwallex Drop-in
@@ -154,8 +156,13 @@ const payWithMasaya =  () =>{
                     life: 3000
                 });
                 setTimeout(function (){
-                    window.location.href = '/tours';
-                },3000)
+                    if(props.successUrl){
+                        window.location.href = props.successUrl;
+                    }else{
+                        window.location.href = `/pay/${props.transactionId}/masaya-point-success`;
+                    }
+
+                },2000)
 
             }).catch(err => {
                 toast.add({
@@ -305,9 +312,6 @@ const accounting = (amount) => {
         <!-- Secure Payment Section -->
         <div v-show="paymentOption === 'secure_payment'">
             <Card class="mt-4">
-                <template #title>
-                    <p>Secure Payment</p>
-                </template>
                 <template #content>
                     <div id="drop-in"></div>
                 </template>
