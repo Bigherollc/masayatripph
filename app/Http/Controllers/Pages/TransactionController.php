@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Transaction\HotelTransactionResource;
+use App\Models\Hotel;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use App\Models\TransactionType;
@@ -44,16 +45,16 @@ class TransactionController extends Controller
                 ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
                 ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
                 ->join('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
-                ->where('transactionTypes.transactionType',$trans_type)
-                ->when($request->has('filterBy'),function ($query) use ($startDate, $endDate,$request) {
+                ->where('transactionTypes.transactionType', $trans_type)
+                ->when($request->has('filterBy'), function ($query) use ($startDate, $endDate, $request) {
                     if ($request->get('filterBy') == 'bookingDate') {
                         $query->where('transactions.orderDate', '>=', $startDate)->where('transactions.orderDate', '<=', $endDate);
                     } elseif ($request->get('filterBy') == 'stayDate') {
                         $query->where('rooms.date', '>=', $startDate)->where('rooms.date', '<=', $endDate);
                     }
                 })
-                ->when($request->has('paymentStatus') && $request->get('paymentStatus'),function ($query) use ($startDate, $endDate,$request) {
-                    $query->where('transactions.transactionStatusId', (int) $request->get('paymentStatus'));
+                ->when($request->has('paymentStatus') && $request->get('paymentStatus'), function ($query) use ($startDate, $endDate, $request) {
+                    $query->where('transactions.transactionStatusId', (int)$request->get('paymentStatus'));
                 })
                 ->orderBy('transactions.created_at', 'desc')
                 ->select([
@@ -73,8 +74,6 @@ class TransactionController extends Controller
         } else {
             $query->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher');
         }
-
-
 
 
         //return $query->paginate(10);
@@ -578,7 +577,7 @@ class TransactionController extends Controller
         }
     }
 
-    public function getHotelBookings($id)
+    public function getHotelBookings2($id)
     {
         try {
             $client = new \GuzzleHttp\Client;
@@ -633,6 +632,56 @@ class TransactionController extends Controller
             throw new \Exception($e->getMessage());
         }
     }
+
+    public function getHotelBookings(Request $request, $id)
+    {
+        $id = Crypt::decryptString($id);
+        $hotel = Hotel::find($id);
+
+        // Get the status from the request
+        $status = $request->input('status');
+
+        $transaction = Transaction::query()
+            ->leftJoin('transactionDeals', 'transactionDeals.transactionId', '=', 'transactions.id')
+            ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
+            ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
+            ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
+            ->leftJoin('ratePlans', 'ratePlans.id', '=', 'rooms.ratePlanId')
+            ->leftJoin('guestInformation', 'guestInformation.transactionId', '=', 'transactions.id')
+            ->select([
+                'transactions.id',
+                'transactions.transactionNumber',
+                'transactionHotelDetails.checkIn',
+                'transactionHotelDetails.checkOut',
+                'roomTypes.type as roomType',
+                'roomTypes.bedConfiguration as bedConfiguration',
+                'guestInformation.fullName as guestName',
+                'ratePlans.planName as roomPlanName',
+            ])
+            ->where('transactionHotelDetails.hotelId', $id)
+            ->where('transactions.transactionStatusId', 3)
+            ->groupBy('transactions.id');
+
+        // Apply filters based on status
+        if ($status === 'today') {
+            $transaction->whereDate('transactionHotelDetails.checkIn', now()->toDateString());
+        } elseif ($status === 'future') {
+            $transaction->whereDate('transactionHotelDetails.checkIn', '>', now()->toDateString());
+        } elseif ($status === 'past') {
+            $transaction->whereDate('transactionHotelDetails.checkOut', '<', now()->toDateString());
+        }
+
+        $transaction = $transaction->paginate();
+
+        return view('bookings.index', [
+            'pageType' => 'withHeader',
+            'bookings' => $transaction,
+            'hotelSubCategory' => true,
+            'hotel' => $hotel,
+            'selectedStatus' => $status, // Pass status for dropdown selection
+        ]);
+    }
+
 
     public function updateBooking($id)
     {

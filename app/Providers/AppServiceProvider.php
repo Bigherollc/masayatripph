@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -33,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
 
             return URL::hasValidSignature($this, $absolute);
         });
+
+        Paginator::useBootstrap();
     }
 
     public function overideDefaultMailConfig()
