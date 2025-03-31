@@ -16,7 +16,13 @@ class FacilityResource extends JsonResource
         return [
             'id' => $this->id,
             'category' => (new MasayaServices)->translateVue($this->category),
-            'facility' => $this->facility
+            'facility' => $this->facility->map(function ($facility) {
+                return [
+                    'id' => $facility->id,
+                    'facility' => $facility->facility,
+                    'count' => $facility->hotel_count ?? 0,
+                ];
+            }),
         ];
     }
 }

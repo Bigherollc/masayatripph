@@ -4,12 +4,12 @@
       <div class="container w-12 md:w-7 position-absolute top-50 start-50 translate-middle">
         <div class="search-container px-2 pt-4 shadow rounded">
           <div class="row px-0 md:px-2 g-2 g-md-3 customSearch position-relative">
-						<div class="col-lg-6">
+						<div class="col-12">
 							<HotelField />
 						</div>
-						<div class="col-lg-6">
+						<!-- <div class="col-lg-6">
 							<CityField />
-						</div>
+						</div> -->
 
             <!-- Date Picker -->
             <div class="col-lg-6">
@@ -42,7 +42,7 @@
 	import CityField from './CityField.vue';
 	import HotelField from './HotelField.vue';
 	import OccupancyField from './OccupancyField.vue';
-	import useState from '../../../store/useState';
+	import useState from '../../../../store/useState';
   import DateField from './DateField.vue';
 
 	const { destination, dates, adults, childrens, rooms } = useState();
@@ -54,7 +54,7 @@
     return newDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }); // Format as YYYY-MM-DD
   };
 
-  const searchHotels = () => window.location.href = `/hotels?destination=${encodeURIComponent(destination.value)}
+  const searchHotels = () => window.location.href = `/hotels?destination=${!!destination.value ? encodeURIComponent(destination.value) : ''}
     &startDate=${dates.value.length > 1 ? formatDate(dates.value[0]) : ''}
     &endDate=${dates.value.length === 2 ? formatDate(dates.value[1]) : ''}
     &adults=${adults.value}

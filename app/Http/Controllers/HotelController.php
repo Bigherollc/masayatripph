@@ -773,12 +773,16 @@ class HotelController extends Controller
     public function getAllFeaturedHotels(Request $request)
     {
         try {
-
-            $query = Hotel::where('status', 1)->where('contractExpiration', '>', date('Y-m-d'))->where('isFeatured', 1)
+            $query = Hotel::where('status', 1)
+                ->where('contractExpiration', '>', date('Y-m-d'))
+                ->where('isFeatured', 1)
                 ->whereHas('room.ratePlan')
                 ->whereHas('room', function ($query) {
-                    $query->where('status', 1)->where('date', '>=', date('Y-m-d'))->where('availability', '>', 0);
-                })->whereHas('roomType')
+                    $query->where('status', 1)
+                        ->where('date', '>=', date('Y-m-d'))
+                        ->where('availability', '>', 0);
+                })
+                ->whereHas('roomType')
                 ->with('hotelImage', function ($query) {
                     $query->where('isPrimary', 1);
                 });
@@ -787,17 +791,32 @@ class HotelController extends Controller
             $hotels = $query->get();
             for ($x = 0; $x < count($hotelId); $x++) {
                 $hotels[$x]['room'] = Room::whereHas('ratePlan', function ($query) {
-                    $query->where('status', 1);
-                })->whereHas('roomType.roomImage')->with('roomType.roomImage', function ($query) {
-                    $query->orderBy('isPrimary', 'DESC');
-                })->where('hotelId', $hotelId[$x])
+                        $query->where('status', 1);
+                    })
+                    ->whereHas('roomType.roomImage')
+                    ->with('roomType.roomImage', function ($query) {
+                        $query->orderBy('isPrimary', 'DESC');
+                    })
+                    ->where('hotelId', $hotelId[$x])
                     ->where('date', '>=', date('Y-m-d'))
                     ->where('availability', '>', 0)
                     ->where('sellingPrice', '>', 0)
                     ->where('masayaPoints', '>', 0)
                     ->where('status', 1)
-                    ->select('*', DB::raw('MIN(sellingPrice) as minPrice'), DB::raw('MIN(masayaPoints) as minMasayaPoints'))
+                    ->select(
+                        '*', 
+                        DB::raw('MIN(sellingPrice) as minPrice'), 
+                        DB::raw('MIN(masayaPoints) as minMasayaPoints'),
+                        DB::raw('MIN(availability) - IFNULL((
+                            SELECT SUM(thd.count)
+                            FROM transactionHotelDetails thd
+                            WHERE thd.roomId = rooms.id
+                            AND thd.checkIn <= "' . date('Y-m-d', strtotime('+1 day')) . '"
+                            AND thd.checkOut > "' . date('Y-m-d') . '"
+                        ), 0) as availableRooms')
+                    )
                     ->groupBy('id') // Ensure correct grouping for aggregated columns
+                    ->having('availability', '>=', 1)
                     ->get();
             }
 

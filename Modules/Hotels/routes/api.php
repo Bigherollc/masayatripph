@@ -14,19 +14,20 @@ use Modules\Hotels\Http\Controllers\Api\HotelsController;
  *
 */
 
-Route::get('/hotels', [HotelsController::class, 'getHotels']);
+Route::group(["prefix" => "hotels"], function () {
+    Route::get('/', [HotelsController::class, 'getHotels']);
+    Route::get('/all', [HotelsController::class, 'all']);
+    Route::post('/customer-information', [HotelsController::class, 'saveCustomerInformation']);
+    Route::get('/search', [HotelsController::class, 'search']);
+    Route::post('/group-rates', [HotelsController::class, 'groupRates']);
+    Route::get('/details/{id}', [HotelsController::class, 'details']);
+    Route::get('/room/available', [HotelsController::class, 'roomAvailable']);
+    Route::get('/facilities', [HotelsController::class, 'facilities']);
 
-Route::get('/hotels/all', [HotelsController::class, 'all']);
-Route::post('/hotels/customer-information', [HotelsController::class, 'saveCustomerInformation']);
-Route::get('/hotels/search', [HotelsController::class, 'search']);
-Route::post('/hotels/group-rates', [HotelsController::class, 'groupRates']);
-Route::get('/hotels/details/{id}', [HotelsController::class, 'details']);
-Route::get('/hotels/room/available', [HotelsController::class, 'roomAvailable']);
-Route::get('/hotels/facilities', [HotelsController::class, 'facilities']);
-
-Route::middleware(['auth:sanctum'])->group(function () {
-    Route::get('/hotels/bookings', [HotelsController::class, 'bookings']);
-	Route::post('/hotels/book', [HotelsController::class, 'book']);
-    Route::post('/hotels/process-booking', [HotelsController::class, 'processBooking']);
-    Route::get('/hotels/transaction/{id}', [HotelsController::class, 'transaction']);
+    Route::middleware(['auth:sanctum'])->group(function () {
+        Route::get('/bookings', [HotelsController::class, 'bookings']);
+        Route::post('/book', [HotelsController::class, 'book']);
+        Route::post('/process-booking', [HotelsController::class, 'processBooking']);
+        Route::get('/transaction/{id}', [HotelsController::class, 'transaction']);
+    });
 });
