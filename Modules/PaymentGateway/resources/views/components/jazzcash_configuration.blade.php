@@ -77,9 +77,9 @@
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'JazzCash')->first()->logo)
                 <img id="logoJazzCashDiv" class=""
-                    src="{{ showImage(@$gateway_activations->where('method', 'JazzCash')->first()->logo) }}" alt="">
+                    src="{{ @$gateway_activations->where('method', 'JazzCash')->first()->paymentMethodLogo }}" alt="">
                 @else
-                <img id="logoJazzCashDiv" class="" src="{{ showImage('backend/img/default.png') }}" alt="">
+                <img id="logoJazzCashDiv" class="" src="{{ asset('backend/img/default.png') }}" alt="">
                 @endif
             </div>
         </div>

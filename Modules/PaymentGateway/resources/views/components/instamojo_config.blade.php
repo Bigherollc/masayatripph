@@ -49,9 +49,9 @@
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'Instamojo')->first()->logo)
                 <img id="logoInstamojoDiv" class=""
-                    src="{{ showImage($gateway_activations->where('method', 'Instamojo')->first()->logo) }}" alt="">
+                    src="{{ $gateway_activations->where('method', 'Instamojo')->first()->paymentMethodLogo }}" alt="">
                 @else
-                <img id="logoInstamojoDiv" class="" src="{{ showImage('backend/img/default.png') }}" alt="">
+                <img id="logoInstamojoDiv" class="" src="{{ asset('backend/img/default.png') }}" alt="">
                 @endif
             </div>
         </div>

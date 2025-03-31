@@ -118,7 +118,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{ __('payment_gatways.paypal_configuration') }}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'PayPal')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'PayPal')->first()->paymentMethodLogo }}" alt="">
                                 </div>
 
                             </ul>
@@ -136,7 +136,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.stripe_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'Stripe')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'Stripe')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -151,7 +151,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.paystack_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'PayStack')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'PayStack')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -166,7 +166,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.razorpay_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'RazorPay')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'RazorPay')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -181,7 +181,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.paytm_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'PayTM')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'PayTM')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -196,7 +196,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.instamojo_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'Instamojo')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'Instamojo')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -211,7 +211,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.midtrans_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'Midtrans')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'Midtrans')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -226,7 +226,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.payumoney_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'PayUMoney')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'PayUMoney')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -241,7 +241,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.jazzcash_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'JazzCash')->first()->logo) }}" alt="" >
+                                    <img src="{{ @$gateway_activations->where('method', 'JazzCash')->first()->paymentMethodLogo }}" alt="" >
                                 </div>
                             </ul>
                         </div>
@@ -256,7 +256,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.google_pay_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'Google Pay')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'Google Pay')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -271,7 +271,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.flutter_wave_payment_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'FlutterWave')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'FlutterWave')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -286,7 +286,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.bank_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'Bank Payment')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'Bank Payment')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -302,7 +302,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.bkash_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'Bkash')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'Bkash')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -318,7 +318,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.sslcommerz_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'SslCommerz')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'SslCommerz')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>
@@ -334,7 +334,7 @@
                             <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{__('payment_gatways.mercado_pago_configuration')}}</h3>
                             <ul class="d-flex">
                                 <div class="img_logo_div">
-                                    <img src="{{ showImage(@$gateway_activations->where('method', 'Mercado Pago')->first()->logo) }}" alt="">
+                                    <img src="{{ @$gateway_activations->where('method', 'Mercado Pago')->first()->paymentMethodLogo }}" alt="">
                                 </div>
                             </ul>
                         </div>

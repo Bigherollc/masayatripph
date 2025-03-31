@@ -25,6 +25,7 @@
                             <td class="text-right">
                                 <label class="switch" for="checkbox{{ $gateway_activation->id }}">
                                     <input type="checkbox" id="checkbox{{ $gateway_activation->id }}"
+                                           wire:click="activatePaymentMethod({{$gateway_activation->id}})"
                                            @if ($gateway_activation->active_status == 1)
                                                checked
                                            @endif

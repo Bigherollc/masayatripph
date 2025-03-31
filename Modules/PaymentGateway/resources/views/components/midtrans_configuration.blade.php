@@ -1,7 +1,7 @@
 <form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
-        
+
         <div class="col-lg-2 mt-20 mb-30">
             <input type="hidden" name="types[]" value="MIDTRANS_ENVIRONMENT">
             <div class="input-effect">
@@ -57,9 +57,9 @@
             <input type="hidden" name="id" value="{{ $gateway_activations->where('method', 'Midtrans')->first()->id }}">
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'Midtrans')->first()->logo)
-                    <img id="logoMidtransDiv" class="" src="{{ showImage($gateway_activations->where('method', 'Midtrans')->first()->logo) }}" alt="">
+                    <img id="logoMidtransDiv" class="" src="{{ $gateway_activations->where('method', 'Midtrans')->first()->paymentMethodLogo }}" alt="">
                 @else
-                    <img id="logoMidtransDiv" class="" src="{{ showImage('backend/img/default.png') }}" alt="">
+                    <img id="logoMidtransDiv" class="" src="{{ asset('backend/img/default.png') }}" alt="">
                 @endif
             </div>
         </div>

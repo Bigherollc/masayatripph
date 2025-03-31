@@ -46,9 +46,9 @@
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'FlutterWave')->first()->logo)
                 <img id="logoFlutterWaveDiv" class=""
-                    src="{{showImage($gateway_activations->where('method', 'FlutterWave')->first()->logo) }}" alt="">
+                    src="{{$gateway_activations->where('method', 'FlutterWave')->first()->paymentMethodLogo }}" alt="">
                 @else
-                <img id="logoFlutterWaveDiv" class="" src="{{ showImage('backend/img/default.png') }}"
+                <img id="logoFlutterWaveDiv" class="" src="{{ asset('backend/img/default.png') }}"
                     alt="">
                 @endif
             </div>

@@ -61,9 +61,9 @@
             <input type="hidden" name="id" value="{{ @$gateway_activations->where('method', 'Google Pay')->first()->id }}">
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'Google Pay')->first()->logo)
-                    <img id="logogooglePayDiv" class="" src="{{ showImage(@$gateway_activations->where('method', 'Google Pay')->first()->logo) }}" alt="">
+                    <img id="logogooglePayDiv" class="" src="{{ @$gateway_activations->where('method', 'Google Pay')->first()->paymentMethodLog }}" alt="">
                 @else
-                    <img id="logogooglePayDiv" class="" src="{{ showImage('backend/img/default.png') }}" alt="">
+                    <img id="logogooglePayDiv" class="" src="{{ asset('backend/img/default.png') }}" alt="">
                 @endif
             </div>
         </div>

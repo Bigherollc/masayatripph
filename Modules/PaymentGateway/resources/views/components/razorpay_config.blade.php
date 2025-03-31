@@ -39,9 +39,9 @@
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'RazorPay')->first()->logo)
                 <img id="logoRazorDiv" class=""
-                    src="{{ showImage($gateway_activations->where('method', 'RazorPay')->first()->logo) }}" alt="">
+                    src="{{ $gateway_activations->where('method', 'RazorPay')->first()->paymentMethodLogo }}" alt="">
                 @else
-                <img id="logoRazorDiv" class="" src="{{ showImage('backend/img/default.png') }}" alt="">
+                <img id="logoRazorDiv" class="" src="{{ asset('backend/img/default.png') }}" alt="">
                 @endif
             </div>
         </div>

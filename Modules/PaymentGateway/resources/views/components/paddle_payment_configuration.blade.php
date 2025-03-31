@@ -57,9 +57,9 @@
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'Paddle')->first()->logo)
                 <img id="logoPaddleDiv"
-                    src="{{ showImage($gateway_activations->where('method', 'Paddle')->first()->logo) }}" alt="">
+                    src="{{ $gateway_activations->where('method', 'Paddle')->first()->paymentMethodLogo }}" alt="">
                 @else
-                <img id="logoPaddleDiv" src="{{ showImage('backend/img/default.png') }}" alt="">
+                <img id="logoPaddleDiv" src="{{ asset('backend/img/default.png') }}" alt="">
                 @endif
             </div>
         </div>

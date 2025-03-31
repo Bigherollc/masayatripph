@@ -61,9 +61,9 @@
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'PayPal')->first()->logo)
                 <img id="ThumbnailImgDiv" class=""
-                    src="{{ showImage($gateway_activations->where('method', 'PayPal')->first()->logo) }}" alt="">
+                    src="{{ $gateway_activations->where('method', 'PayPal')->first()->paymentMethodLogo }}" alt="">
                 @else
-                <img id="ThumbnailImgDiv" class="" src="{{ showImage('backend/img/default.png') }}" alt="">
+                <img id="ThumbnailImgDiv" class="" src="{{ asset('backend/img/default.png') }}" alt="">
                 @endif
             </div>
         </div>

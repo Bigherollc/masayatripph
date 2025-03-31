@@ -10,14 +10,38 @@ class PaymentMethodList extends Component
 
     public $data;
     public $pageType = 'withHeader';
-
+    protected ?PaymentGatewayService $paymentGatewayService = null;
     public function mount(PaymentGatewayService $paymentGatewayService): void
     {
-        $this->data["gateway_activations"] = $paymentGatewayService->gateway_activations();
+        $this->paymentGatewayService = $paymentGatewayService;
+
+
+    }
+
+    private function getPaymentGatewayService(): PaymentGatewayService
+    {
+        if (!$this->paymentGatewayService) {
+            $this->paymentGatewayService = app(PaymentGatewayService::class);
+        }
+        return $this->paymentGatewayService;
+    }
+
+    public function activatePaymentMethod(int $id): void
+    {
+        // Resolve service inside the method
+        $this->getPaymentGatewayService()->update_activation([
+            'id' => $id,
+            'status' => true,
+        ]);
+    }
+    public function render()
+    {
+
+        $data["gateway_activations"] = $this->paymentGatewayService->gateway_activations();
 
         if(!isModuleActive('Bkash'))
         {
-            $this->data['gateway_activations'] =  $this->data['gateway_activations']->filter(function($item) {
+            $data['gateway_activations'] =  $data['gateway_activations']->filter(function($item) {
                 if($item->method != 'Bkash'){
                     return $item->id;
                 }
@@ -25,7 +49,7 @@ class PaymentMethodList extends Component
         }
 
         if(!isModuleActive('SslCommerz')){
-            $this->data['gateway_activations'] =  $this->data['gateway_activations']->filter(function($item) {
+            $data['gateway_activations'] =  $data['gateway_activations']->filter(function($item) {
                 if($item->method != 'SslCommerz'){
                     return $item->id;
                 }
@@ -33,18 +57,14 @@ class PaymentMethodList extends Component
         }
 
         if(!isModuleActive('MercadoPago')){
-            $this->data['gateway_activations'] =  $this->data['gateway_activations']->filter(function($item) {
+            $data['gateway_activations'] =  $data['gateway_activations']->filter(function($item) {
                 if($item->method != 'Mercado Pago'){
                     return $item->id;
                 }
             });
         }
-
-    }
-    public function render()
-    {
         return view('paymentgateway::livewire.payment-method-list', [
-            "gateway_activations" => $this->data["gateway_activations"],
+            "gateway_activations" => $data["gateway_activations"],
             "pageType" => $this->pageType
         ]);
     }

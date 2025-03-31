@@ -51,9 +51,9 @@
             <input type="hidden" name="id" value="{{ $gateway_activations->where('method', 'Bank Payment')->first()->id }}">
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'Bank Payment')->first()->logo)
-                    <img id="BankImgDiv" class="" src="{{ showImage($gateway_activations->where('method', 'Bank Payment')->first()->logo) }}" alt="">
+                    <img id="BankImgDiv" class="" src="{{ $gateway_activations->where('method', 'Bank Payment')->first()->paymentMethodLogo }}" alt="">
                 @else
-                    <img id="BankImgDiv" class="" src="{{ showImage('backend/img/default.png') }}" alt="">
+                    <img id="BankImgDiv" class="" src="{{ asset('backend/img/default.png') }}" alt="">
                 @endif
             </div>
         </div>

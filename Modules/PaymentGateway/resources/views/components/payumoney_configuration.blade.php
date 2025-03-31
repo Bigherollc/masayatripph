@@ -70,9 +70,9 @@
             <div class="logo_div">
                 @if ($gateway_activations->where('method', 'PayUMoney')->first()->logo)
                 <img id="logoPayUmoneyDiv" class=""
-                    src="{{ showImage($gateway_activations->where('method', 'PayUMoney')->first()->logo) }}" alt="">
+                    src="{{ $gateway_activations->where('method', 'PayUMoney')->first()->paymentMethodLogo }}" alt="">
                 @else
-                <img id="logoPayUmoneyDiv" class="" src="{{ showImage('backend/img/default.png') }}" alt="">
+                <img id="logoPayUmoneyDiv" class="" src="{{ asset('backend/img/default.png') }}" alt="">
                 @endif
             </div>
         </div>
