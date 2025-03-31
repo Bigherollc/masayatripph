@@ -15,9 +15,9 @@ class PaymentMethodList extends Component
     public function mount(PaymentGatewayService $paymentGatewayService): void
     {
         $this->paymentGatewayService = $paymentGatewayService;
-        foreach ($this->paymentGatewayService->gateway_activations() as $gateway) {
-            $this->activeGateways[$gateway->id] = $gateway->active_status == 1;
-        }
+        $this->activeGateways = $this->paymentGatewayService->gateway_activations()
+            ->pluck('active_status', 'id')
+            ->toArray();
 
     }
 
@@ -32,15 +32,19 @@ class PaymentMethodList extends Component
 
     public function activatePaymentMethod(int $id): void
     {
+        // Toggle the value
+        $this->activeGateways[$id] = (bool)$this->activeGateways[$id];
 
-        $status = isset($this->activeGateways[$id]) ? $this->activeGateways[$id] : false;
-
-        // Resolve service inside the method
+        // Update the database
         $this->getPaymentGatewayService()->update_activation([
             'id' => $id,
-            'status' => $status,
+            'status' => $this->activeGateways[$id],
         ]);
-    $this->reset();
+
+        $data["gateway_activations"] = $this->paymentGatewayService->gateway_activations();
+
+        // Emit an event to notify the child component
+        $this->dispatch('updatePaymentForms', $data["gateway_activations"]);
     }
     public function render()
     {
