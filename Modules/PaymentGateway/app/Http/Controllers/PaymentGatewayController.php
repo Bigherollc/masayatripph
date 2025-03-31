@@ -3,7 +3,9 @@
 namespace Modules\PaymentGateway\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Modules\PaymentGateway\Services\PaymentGatewayService;
 
 class PaymentGatewayController extends Controller
@@ -56,12 +58,12 @@ class PaymentGatewayController extends Controller
 
         try {
             $this->paymentGatewayService->update_gateway_credentials($request->except("_token"));
-            LogActivity::successLog('payment gateway credential update successful.');
-            Toastr::success(__('common.updated_successfully'), __('common.success'));
-            return back();
+            Log::info('payment gateway credential update successful.');
+            Toastr::success('Configuration updated successfully');
+            return redirect()->back();
         }catch(\Exception $e){
-            LogActivity::errorLog($e->getMessage());
-            Toastr::error(__('common.error_message'), __('error_message'));
+            Log::error($e->getMessage());
+            Toastr::error('Failed updating payment configuration');
             return redirect()->back();
         }
     }

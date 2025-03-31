@@ -31,13 +31,13 @@ Route::prefix('payment-gateway')->group(function () {
         ->middleware(['auth']);
 
     Route::post('/configuration', [PaymentGatewayController::class, 'configuration'])
-        ->name('payment_gateway.configuration')
-        ->middleware('prohibited_demo_mode');
+        ->name('payment_gateway.configuration');
+//        ->middleware('prohibited_demo_mode');
 });
 
 Route::post('/payment-gateway-activation', [PaymentGatewayController::class, 'activation'])
-    ->name('update_payment_activation_status')
-    ->middleware(['permission', 'prohibited_demo_mode']);
+    ->name('update_payment_activation_status');
+//    ->middleware(['permission', 'prohibited_demo_mode']);
 
 Route::post('paypal-payment', [PayPalController::class, 'payment'])->name('paypal.payment');
 Route::get('paypal-cancel', [PayPalController::class, 'paypalFailed'])->name('paypal.paypalFailed');
