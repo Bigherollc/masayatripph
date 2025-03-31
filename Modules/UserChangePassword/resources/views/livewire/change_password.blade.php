@@ -31,7 +31,7 @@
 
                         <div class="form-group">
                             <label for="current_password">Current Password</label>
-                            <input type="text" wire:model.live="current_password" class="form-control">
+                            <input type="password" wire:model.live="current_password" class="form-control">
                             @error('current_password')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
@@ -39,7 +39,7 @@
 
                         <div class="form-group">
                             <label for="new_password">New Password</label>
-                            <input type="text" wire:model.live="new_password" class="form-control">
+                            <input type="password" wire:model.live="new_password" class="form-control">
                             @error('new_password')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
@@ -47,7 +47,7 @@
 
                         <div class="form-group">
                             <label for="new_password_confirmation">Confirm Password</label>
-                            <input type="text" wire:model.live="new_password_confirmation" class="form-control">
+                            <input type="password" wire:model.live="new_password_confirmation" class="form-control">
                             @error('new_password_confirmation')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
