@@ -20,14 +20,10 @@ class RouteServiceProvider extends ServiceProvider
     public function boot(): void
     {
         parent::boot();
-        $this->registerLivewireComponent();
 
     }
 
-    private function registerLivewireComponent()
-    {
-        Livewire::component('payment-gateway::payment-method-list', PaymentMethodList::class);
-    }
+
 
     /**
      * Define the routes for the application.
