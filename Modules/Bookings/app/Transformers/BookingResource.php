@@ -24,8 +24,8 @@ class BookingResource extends JsonResource
         } else {
             $status = 'Cancelled';
         }
-        
- 
+
+
         return [
             'id' => Crypt::encryptString($this->id),
             'transaction_no' => $this->transactionNumber,
@@ -33,6 +33,7 @@ class BookingResource extends JsonResource
             'unit_price' => $this->unitPrice,
             'total_price' => $this->totalPrice,
             'amount_paid' =>  $this->currency != 'MP' ? (new MasayaServices)->convert($this->amountPaid)->format() : $this->amountPaid,
+            'masaya_points' =>  $this->paymentMethod === 'Masaya Points' ? $this->amountPaid : 0,
             'currency' => $this->currency,
             'payment_method' => $this->paymentMethod,
             'order_date' => Carbon::parse($this->orderDate)->format('d M  Y'),

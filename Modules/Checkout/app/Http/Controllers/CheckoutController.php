@@ -58,7 +58,6 @@ class CheckoutController extends Controller
                 if($deals && $deals->transactionTypeId === 2){
                     return response()->json(['message' => 'Success'], 200);
                 }else{
-                    BookingService::sendMail($id);
                     return $this->success($id);
                 }
             }
