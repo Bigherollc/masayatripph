@@ -54,6 +54,7 @@
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
+                                    
                                     <div class="h5 pb-2">Social Media Links</div>
                                     <div class="form-group">
                                         <label for="social_facebook">Facebook</label>
