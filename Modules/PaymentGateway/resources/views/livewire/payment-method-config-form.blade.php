@@ -34,7 +34,7 @@
                             <div class="box_header common_table_header">
                                 <div class="main-title d-md-flex">
                                     <h3 class="mb-0 mr-30 mb_xs_15px mb_sm_20px">{{ $method }} Configuration</h3>
-                                    <ul class="d-flex">
+                                    <ul class="d-flex p-0">
                                         <div class="img_logo_div">
                                             <img src="{{ $activeGateways[$method]->paymentMethodLogo ?? '' }}" alt="">
                                         </div>

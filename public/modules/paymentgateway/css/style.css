@@ -72,15 +72,15 @@ form {
 }
 
 /* PayPal Title */
-.paypal-title {
-    font-size: 24px;
+.main-title {
+    font-size: 14px;
     font-weight: bold;
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.paypal-title img {
+.main-title img {
     height: 40px;
 }
 
@@ -103,7 +103,8 @@ input[type="radio"] + label {
     padding: 14px;
     border-radius: 50px;  /* Fully rounded */
     border: 1px solid #ccc;
-    margin-top: 4px;
+    margin-top: 10px;
+    margin-bottom: 10px;
     font-size: 14px;
 }
 
@@ -131,7 +132,7 @@ input[type="radio"] + label {
 .primary-btn {
     position: absolute;
     right: 5px;
-    top: 50%;
+    top: 35%;
     transform: translateY(-50%);
     background-color: #FFCC4D;
     padding: 8px 16px;
