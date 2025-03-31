@@ -51,7 +51,7 @@ class HotelRepository
             $roomsQuery = Room::query()
                 ->where('hotelId', $id)
                 ->where('status', 1)
-                ->where('availability', '>=', $request->rooms)
+                ->where('availability', '>=', $request->input('rooms', 1))
                 ->where('sellingPrice', '>', 0)
                 ->where('masayaPoints', '>', 0)
                 ->whereHas('ratePlan', function ($query) {
@@ -59,8 +59,7 @@ class HotelRepository
                 })
                 ->whereHas('roomType', function ($query) use ($request) {
                     $query->where('status', 1)
-                        ->where('adultMax', '>=', $request->adults)
-                        ->where('childMax', '>=', $request->children);
+                        ->where('adultMax', '>=', $request->input('adults', 2));
                 })
                 ->whereHas('roomType.roomImage')
                 ->with([

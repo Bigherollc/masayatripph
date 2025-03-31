@@ -275,7 +275,7 @@
                     <div class="p-3 d-flex flex-column gap-1">
                         <small style="font-size:12px">From</small>
                         <div class="tooltip-main">
-                            <div class="fs-6 lh-1 fw-bold theme"> {{ room.converted_price }} / {{ room.calculated_masaya_points }}
+                            <div class="fs-6 lh-1 fw-bold theme"> {{ room.converted_price }} / {{ room.masayaPoints }}
                                 pts
                             </div>
                             <div class="tooltip-content border">

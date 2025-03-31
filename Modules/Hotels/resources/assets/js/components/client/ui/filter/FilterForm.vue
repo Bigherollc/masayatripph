@@ -76,7 +76,8 @@
 								:disabled="loading" 
 								@change="searchHotels(true)"
 							/>
-							<strong><small>{{ facility.facility }}</small></strong>
+							<small>{{ facility.facility }}</small>
+							<span class="ms-auto">{{ facility.count }}</span>
 						</div>
 					</div>
 				</div>

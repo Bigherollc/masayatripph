@@ -121,7 +121,7 @@ class HotelsController extends Controller
                 ->availableWithin($startDate, $endDate, $rooms)
                 ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
                 ->where('masayaPoints', '>', 0)
-                // ->whereHas('ratePlan', fn ($q) => $q->where('status', 1))
+                ->whereHas('ratePlan', fn ($q) => $q->where('status', 1))
                 ->whereHas('roomType', function ($q) use ($adultPerRoom) {
                     $q->where('adultMax', '>=', $adultPerRoom);
                 });
@@ -134,13 +134,40 @@ class HotelsController extends Controller
         $hotelsQuery
             ->facilities($facilities)
             ->propertyType($propertyTypes)
-            ->rating($ratings);
+            ->rating($ratings)
+            ->with(['room' => function ($query) use ($startDate, $endDate, $rooms, $adultPerRoom, $minPrice, $maxPrice) {
+                $query->select('hotelId', DB::raw('MIN(sellingPrice) as sellingPrice'), DB::raw('MIN(masayaPoints) as masayaPoints'))
+                    ->where('status', 1)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->availableWithin($startDate, $endDate, $rooms)
+                    ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
+                    ->where('masayaPoints', '>', 0)
+                    ->whereHas('ratePlan', fn ($q) => $q->where('status', 1))
+                    ->whereHas('roomType', function ($q) use ($adultPerRoom) {
+                        $q->where('adultMax', '>=', $adultPerRoom);
+                    })
+                    ->groupBy('hotelId');
+            }]);
+
+        // First, get the filtered hotel IDs (before pagination)
+        $hotelIds = $hotelsQuery->pluck('id');
 
         // Get paginated results
         $hotels = $hotelsQuery->paginate(12);
 
-        $propertyTypesData = HotelPropertyType::withCount('hotel')->get();
-        $facilitiesData = FacilityCategory::with(['facility'])->get();
+        // Property Types used by the filtered hotels
+        $propertyTypesData = HotelPropertyType::whereHas('hotel', function ($query) use ($hotelIds) {
+            $query->whereIn('id', $hotelIds);
+        })->withCount(['hotel' => function ($query) use ($hotelIds) {
+            $query->whereIn('id', $hotelIds);
+        }])->get();
+
+        // Facilities linked to the filtered hotels
+        $facilitiesData = FacilityCategory::with(['facility' => function ($query) use ($hotelIds) {
+            $query->withCount(['hotelFacility as hotel_count' => function ($q) use ($hotelIds) {
+                $q->whereIn('hotelId', $hotelIds);
+            }]);
+        }])->get();
 
         return response()->json([
             'message' => 'success',
