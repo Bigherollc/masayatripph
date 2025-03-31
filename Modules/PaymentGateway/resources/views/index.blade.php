@@ -2,6 +2,7 @@
 @section('customPageCSS')
 
 <link rel="stylesheet" href="{{asset('modules/paymentgateway/css/style.css')}}" />
+<link rel="stylesheet" href="{{asset('modules/paymentgateway/scss/_payment_settings.scss')}}">
         <style>
             /* The switch container */
         .switch {
