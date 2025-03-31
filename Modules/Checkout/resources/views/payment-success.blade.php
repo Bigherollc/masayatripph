@@ -277,8 +277,8 @@
 
                 </div>
                 @php
-                    $checkIn = \Carbon\Carbon::parse($transaction->checkin)->startOfDay();
-                    $checkOut = \Carbon\Carbon::parse($transaction->checkOut)->startOfDay();
+                    $checkIn = \Carbon\Carbon::parse($transaction->checkin)->addDay();
+                    $checkOut = \Carbon\Carbon::parse($transaction->checkOut);
                     $nights = max(1, $checkIn->diffInDays($checkOut));
                 @endphp
                 <div class="row mt-6">

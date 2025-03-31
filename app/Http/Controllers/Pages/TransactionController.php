@@ -64,6 +64,7 @@ class TransactionController extends Controller
                     'transactions.specialRequest',
                     'transactions.totalPrice',
                     'transactions.transactionStatusId',
+                    'transactions.currency',
                     'hotels.hotelName',
                     'roomTypes.type as roomType',
                     'rooms.date as stayDate',

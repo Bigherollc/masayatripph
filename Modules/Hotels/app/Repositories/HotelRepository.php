@@ -37,12 +37,12 @@ class HotelRepository
             ])->where('id', $id)->firstOrFail();
 
             // Date handling
-            $startDate = $request->filled('startDate') 
-                ? Carbon::parse($request->input('startDate'))->format('Y-m-d') 
+            $startDate = $request->filled('startDate')
+                ? Carbon::parse($request->input('startDate'))->format('Y-m-d')
                 : Carbon::today()->format('Y-m-d');
 
-            $endDate = $request->filled('endDate') 
-                ? Carbon::parse($request->input('endDate'))->format('Y-m-d') 
+            $endDate = $request->filled('endDate')
+                ? Carbon::parse($request->input('endDate'))->format('Y-m-d')
                 : null;
 
             session(['startDate' => $startDate, 'endDate' => $endDate]);
@@ -51,7 +51,7 @@ class HotelRepository
             $roomsQuery = Room::query()
                 ->where('hotelId', $id)
                 ->where('status', 1)
-                ->where('availability', '>=', $request->input('rooms', 1))
+                ->where('availability', '>=', (int) $request->input('rooms', 1))
                 ->where('sellingPrice', '>', 0)
                 ->where('masayaPoints', '>', 0)
                 ->whereHas('ratePlan', function ($query) {
@@ -59,7 +59,7 @@ class HotelRepository
                 })
                 ->whereHas('roomType', function ($query) use ($request) {
                     $query->where('status', 1)
-                        ->where('adultMax', '>=', $request->input('adults', 2));
+                        ->where('adultMax', '>=', (int) $request->input('adults', 1));
                 })
                 ->whereHas('roomType.roomImage')
                 ->with([
@@ -77,8 +77,10 @@ class HotelRepository
 
             // Grouping and pricing aggregation
             $roomsQuery->groupBy('roomTypeId', 'ratePlanId')
-                ->select('*', 
-                    DB::raw('MIN(sellingPrice) as price'), 
+                ->select(
+                    'roomTypeId',
+                    'ratePlanId',
+                    DB::raw('MIN(sellingPrice) as price'),
                     DB::raw('MIN(masayaPoints) as masayaPoints')
                 )
                 ->orderBy('price');
