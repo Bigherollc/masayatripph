@@ -238,7 +238,7 @@
                     </div>
                 </div>
             </div>
-            @if(count(auth()->user()->membership_plan))
+            @if(count(auth()->user()->membership_plan) && auth()->user()->is_member)
             <div class="md:tw-relative container tw-shadow">
                 <div
                     class="tw-bg-[#F8F9FA] md:tw-absolute tw-flex tw-py-10 tw-pl-4 md:tw-pl-20 md:tw-pr-12 -tw-top-20 -tw-left-20">

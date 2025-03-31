@@ -300,11 +300,13 @@
                 <div >
                     <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
                     <div class="d-flex align-items-center gx-2">
-                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
-                            {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
-                            <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>  |
+                        @if(auth()->user()->is_member)
+                            @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
+                                {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
+                                <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>  |
+                            @endif
+                            <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
                         @endif
-                        <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
                     </div>
 
                 </div>
@@ -348,11 +350,14 @@
             <div class="col-md-12">
                 <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
                     @foreach($links as $index => $link)
-                        <li class="nav-item me-4" role="presentation">
-                            <button class="nav-link fst-normal {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" aria-selected="true">
-                                <i class="{{$link['icon']}} me-2"></i>{{$link['label']}}
-                            </button>
-                        </li>
+                        @if($link['label'] == 'Membership' && ! auth()->user()->is_member)
+                        @else 
+                            <li class="nav-item me-4" role="presentation">
+                                <button class="nav-link fst-normal {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" aria-selected="true">
+                                    <i class="{{$link['icon']}} me-2"></i>{{$link['label']}}
+                                </button>
+                            </li>
+                        @endif
                     @endforeach
                 </ul>
 

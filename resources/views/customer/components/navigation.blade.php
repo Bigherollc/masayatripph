@@ -283,7 +283,7 @@
                                                 {{ Auth::user()->firstName }},
                                                 {{ Auth::user()->lastName }}
                                             </div>
-                                            @if(count(auth()->user()->membership_plan))
+                                            @if(count(auth()->user()->membership_plan) && auth()->user()->is_member)
                                                 <div class="d-flex">
                                                     <div
                                                         style="display: flex; border: 1px solid #f614cd; border-radius: 4px"
@@ -312,12 +312,14 @@
                                                             {{auth()->user()->lastName}}
                                                             , {{auth()->user()->firstName}}</p>
                                                         <div class="d-flex align-items-center fs-6 gx-2">
-                                                            @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
-                                                                {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
-                                                                <span class="me-1">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>
-                                                                |
+                                                            @if (auth()->user()->is_member)
+                                                                @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
+                                                                    {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
+                                                                    <span class="me-1">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>
+                                                                    |
+                                                                @endif
+                                                                <span class="ms-1">{{auth()->user()->membership_number}}</span>
                                                             @endif
-                                                            <span class="ms-1">{{auth()->user()->membership_number}}</span>
                                                         </div>
 
                                                     </div>

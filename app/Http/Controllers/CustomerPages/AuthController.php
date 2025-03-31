@@ -41,6 +41,8 @@ class AuthController extends Controller
             'password' => bcrypt($request->input('password')),
             'userTypeId' => $customerId,
             'status' => 1,
+            'is_member' => false,
+            'masaya_points' => 0
         ]);
         $user->save();
 

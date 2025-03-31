@@ -32,7 +32,7 @@ class MembershipServiceProvider extends ServiceProvider
     /**
      * Boot the application events.
      */
-    public function boot(): void
+    public function boot(\Illuminate\Routing\Router $router): void
     {
         $this->registerCommands();
         $this->registerCommandSchedules();
@@ -41,6 +41,7 @@ class MembershipServiceProvider extends ServiceProvider
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
         $this->registerLivewireComponent();
+        $router->middlewareGroup('membership', [\Modules\Membership\Http\Middleware\CheckMemberShip::class]);
     }
 
     private function registerLivewireComponent()

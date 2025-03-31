@@ -9,6 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\Coupon\Models\Coupon;
 use Modules\Membership\Models\MembershipPlan;
+use Modules\Membership\Models\MembershipTier;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipUser;
 
@@ -35,6 +36,11 @@ class User extends Authenticatable
         'title',
         'membership_number',
         'google_id',
+        'phone', 
+        'membership_tier_id', 
+        'masaya_points', 
+        'is_member', 
+        'membership_expires_at'
     ];
 
     /**
@@ -54,6 +60,7 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'membership_expires_at' => 'datetime',
     ];
 
     protected $appends = ['name'];
@@ -220,10 +227,10 @@ class User extends Authenticatable
         return $diningUser ?? [];
     }
 
-    public function masayaPoints()
-    {
-        return $this->hasOne(MasayaPoints::class, 'user_id', 'id');
-    }
+    // public function masayaPoints()
+    // {
+    //     return $this->hasOne(MasayaPoints::class, 'user_id', 'id');
+    // }
 
     public function getAvailableMasayaPointsAttribute()
     {
@@ -248,4 +255,40 @@ class User extends Authenticatable
         return $this->belongsToMany(Coupon::class, 'user_coupons', 'user_id', 'coupon_id')
             ->where('isRedeemed',false);
     }
+
+    public function membershipTier()
+    {
+        return $this->belongsTo(MembershipTier::class);
+    }
+    
+    public function hasMembershipPermission($permission)
+    {
+        if (!$this->is_member || !$this->membershipTier) {
+            return false;
+        }
+        
+        return in_array($permission, $this->membershipTier->permissions);
+    }
+    
+    public function applyDiscount($amount)
+    {
+        if (!$this->is_member || !$this->membershipTier) {
+            return $amount;
+        }
+        
+        return $amount * (1 - ($this->membershipTier->discount_rate / 100));
+    }
+    
+    public function earnPoints($basePoints)
+    {
+        if (!$this->is_member || !$this->membershipTier) {
+            return $basePoints;
+        }
+        
+        $this->masaya_points += $basePoints * $this->membershipTier->points_multiplier;
+        $this->save();
+        
+        return $this->masaya_points;
+    }
+
 }
