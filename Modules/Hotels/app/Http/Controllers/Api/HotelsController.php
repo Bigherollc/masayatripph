@@ -92,22 +92,15 @@ class HotelsController extends Controller
         
         $hotelsQuery = Hotel::query();
 
-        // Filter by city if provided
-        $city = (string) strtolower($request->input('city', ''));
-        if (!empty($city)) {
-            $hotelsQuery->where(function ($query) use ($city) {
-                $query->whereRaw('LOWER(city) = ?', [$city])
-                    ->orWhereRaw('LOWER(city) = ?', ["$city city"])
-                    ->orWhereRaw('LOWER(city) = ?', ["city of $city"]);
-            });
-        }
-
-        // If destination is given, try matching it to hotel name or address
+        // If destination is given, try matching it to hotel name or address or city
         $destination = (string) strtolower($request->input('destination', ''));
         if (!empty($destination)) {
             $hotelsQuery->where(function ($query) use ($destination) {
                 $query->whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"])
-                    ->orWhereRaw('LOWER(address) LIKE ?', ["%{$destination}%"]);
+                    ->orWhereRaw('LOWER(address) LIKE ?', ["%{$destination}%"])
+                    ->orWhereRaw('LOWER(city) = ?', [$destination])
+                    ->orWhereRaw('LOWER(city) = ?', ["$destination city"])
+                    ->orWhereRaw('LOWER(city) = ?', ["city of $destination"]);
             });
         }
 

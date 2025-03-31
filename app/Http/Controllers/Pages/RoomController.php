@@ -166,7 +166,6 @@ class RoomController extends Controller
             array_push($errors, 'No Rate Plan available under this hotel.');
         }
 
-
         return view('roomDetails.index', [
             'pageType' => 'withHeader',
             'startDate' => date('Y-m-d', strtotime($startDate)),
@@ -177,7 +176,7 @@ class RoomController extends Controller
             'roomRates' => $roomRates,
             'roomTypes' => $roomTypes,
             'price' => $price,
-            'hotel' => $hotel['hotel'],
+            'hotel' => $hotel,
             'availability' => $availability,
             'status' => $status,
             'discountRates' => $discountRates,
