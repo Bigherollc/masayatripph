@@ -13,6 +13,7 @@ class FooterSetting extends Component
 {
     use MiscTrait;
     public $contact_phone, $contact_location, $contact_email, $contact_website, $social_facebook, $social_instagram, $social_linkedin, $credits_webpage;
+    public $socialMediaLinks = [];
 
     public function mount()
     {
@@ -28,8 +29,34 @@ class FooterSetting extends Component
             $this->social_instagram = $payload['social_instagram'] ?? '';
             $this->social_linkedin = $payload['social_linkedin'] ?? '';
             $this->credits_webpage = $payload['credits_webpage'] ?? '';
+            $this->socialMediaLinks = $payload['socialMediaLinks'] ?? [];
         }
     }
+
+    public function addSocialLink()
+    {
+        $this->socialMediaLinks[] = ['name' => '', 'url' => ''];
+    }
+
+    public function removeSocialLink($index)
+    {
+        unset($this->socialMediaLinks[$index]); // Remove the social link at the given index
+    }
+
+    /*
+     * This function is used to update the order of the social media links.
+     */
+    public function updateOrder($newOrder)
+    {
+        $reorderedLinks = [];
+
+        foreach ($newOrder as $index) {
+            $reorderedLinks[] = $this->socialMediaLinks[$index];
+        }
+        // Reorder the socialMediaLinks array based on the new order
+        $this->socialMediaLinks = $reorderedLinks;
+    }
+
     public function store()
     {
         $this->validate([

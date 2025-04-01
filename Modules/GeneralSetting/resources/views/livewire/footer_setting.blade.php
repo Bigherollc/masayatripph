@@ -1,3 +1,12 @@
+
+@push('css')
+<style>
+    select {
+        font-family: 'FontAwesome', sans-serif;
+    }
+</style>
+@endpush
+
 <div class="page-wrapper">
     <!-- Page Content-->
     <div class="page-content-tab">
@@ -54,48 +63,57 @@
                                         <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
-                                    <div class="h5 pb-2">Social Media Links</div>
-                                    {{-- <div class="form-group">
-                                        <label for="social_facebook">Facebook</label>
-                                        <input type="text" wire:model.defer="social_facebook" class="form-control">
-                                        @error('social_facebook')
-                                        <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
 
-                                    <div class="form-group">
-                                        <label for="social_instagram">Instagram</label>
-                                        <input type="text" wire:model.defer="social_instagram" class="form-control">
-                                        @error('social_instagram')
-                                        <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="social_linkedin">LinkedIn</label>
-                                        <input type="text" wire:model.defer="social_linkedin" class="form-control">
-                                        @error('social_linkedin')
-                                        <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div> --}}
-                                    <!-- List with handle -->
+                                    <div class="h5 pb-2">Social Media Links </div>
                                     <div id="listWithHandle" class="list-group">
-                                        <div class="list-group-item">
-                                            <span class="badge">14</span>
-                                            <span class="glyphicon glyphicon-move" aria-hidden="true"></span>
-                                            Drag me by the handle
-                                        </div>
-                                        <div class="list-group-item">
-                                            <span class="badge">2</span>
-                                            <span class="glyphicon glyphicon-move" aria-hidden="true"></span>
-                                            You can also select text
-                                        </div>
-                                        <div class="list-group-item">
-                                            <span class="badge">1</span>
-                                            <span class="glyphicon glyphicon-move" aria-hidden="true"></span>
-                                            Best of both worlds!
-                                        </div>
+                                        @foreach ($socialMediaLinks as $index => $link)
+                                            <div class="form-group d-flex align-items-center" wire:key="social-{{ $index }}" data-id="{{ $index }}">
+
+                                                <!-- Drag Handle -->
+                                                <div class="d-flex align-items-center px-2" style="min-width: 50px;">
+                                                    <i class="fa-solid fa-arrows-up-down-left-right" style="cursor: grab; margin-right: 5px;"></i>
+                                                    <span>{{ $loop->iteration }}.</span>
+                                                </div>
+
+                                                <!-- Platform -->
+                                                <input type="text" wire:model.defer="socialMediaLinks.{{ $index }}.name" placeholder="Platform (e.g., Facebook)" class="form-control mx-2">
+
+                                                <!-- URL -->
+                                                <input type="text" wire:model.defer="socialMediaLinks.{{ $index }}.url" placeholder="URL (e.g., https://www.facebook.com/masayatrip.ph)"
+                                                    class="form-control mx-2">
+
+                                                <!-- Social Icon Select -->
+                                                <select wire:model.defer="socialMediaLinks.{{ $index }}.icon" class="form-control mx-2">
+                                                    <option value="">None</option>
+                                                    <option value="fa-facebook">&#xf39e; </option> <!-- Unicode for Facebook -->
+                                                    <option value="fa-twitter">&#xf099; </option> <!-- Unicode for Twitter -->
+                                                    <option value="fa-instagram">&#xf16d; </option> <!-- Unicode for Instagram -->
+                                                    <option value="fa-linkedin">&#xf0e1; </option> <!-- Unicode for LinkedIn -->
+                                                    <option value="fa-youtube">&#xf167;  </option> <!-- Unicode for YouTube -->
+                                                </select>
+
+                                                <!-- Delete Button -->
+                                                <button type="button" class="btn btn-danger btn-sm"
+                                                    wire:click="removeSocialLink({{ $index }})">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+
+                                            <!-- Validation Errors -->
+                                            @error("socialMediaLinks.{$index}.name")
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                            @error("socialMediaLinks.{$index}.url")
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                            @error("socialMediaLinks.{$index}.icon")
+                                                <span class="text-danger">{{ $message }}</span>
+                                            @enderror
+                                        @endforeach
                                     </div>
+                                    <button type="button" class="btn btn-success mt-3" wire:click="addSocialLink">
+                                        <i class="fas fa-plus"></i> Add Social Link
+                                    </button>
 
                                     <div class="h5 pb-2">Credits</div>
                                     <div class="form-group">
@@ -120,11 +138,20 @@
 <script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"></script>
 
 <script>
-    // List with handle
-    Sortable.create(listWithHandle, {
-        animation: 150
+    document.addEventListener('DOMContentLoaded', () => {
+        const listWithHandle = document.getElementById('listWithHandle');
+
+        Sortable.create(listWithHandle, {
+            handle: '.form-group',
+            animation: 150,
+            onEnd: (event) => {
+                // Get the new order of the items
+                const newOrder = Array.from(listWithHandle.children).map((child) => child.getAttribute('data-id'));
+
+                // Emit the new order to Livewire
+                @this.call('updateOrder', newOrder);
+            },
+        });
     });
 </script>
-
-
 @endpush
