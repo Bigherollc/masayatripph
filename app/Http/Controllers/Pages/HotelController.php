@@ -988,7 +988,7 @@ class HotelController extends Controller
 
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            return StorageService::download($hotel['hotel']['contract'], $hotel['hotel']['hotelName']);
+            return StorageService::download($hotel['hotel']['contract']);
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
