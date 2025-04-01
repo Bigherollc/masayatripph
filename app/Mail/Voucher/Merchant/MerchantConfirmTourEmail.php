@@ -3,10 +3,11 @@
 namespace App\Mail\Voucher\Merchant;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class MerchantConfirmTourEmail extends Mailable
+class MerchantConfirmTourEmail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
