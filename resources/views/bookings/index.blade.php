@@ -82,7 +82,7 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="card">
-                            @if(request('status') == 'today')
+                            @if(request('status') == 'today' || request('status') == null)
                                 <div class="card-header">
                                     <h5>Arriving Today</h5>
                                     <small>Below are the list of bookings expected today for {{ $hotel['hotelName'] }}
@@ -129,7 +129,7 @@
                                             <th>Room</th>
                                             <th>Booked For</th>
                                             <th>Rate Plan</th>
-                                            @if (Auth::user()->userPermission[0]->transactionUpdate == 1)
+                                            @if (request('status') == 'today')
                                                 <th width="10%">Actions</th>
                                             @endif
                                         </tr>
@@ -144,12 +144,24 @@
                                                     <td>{{\Carbon\Carbon::parse($booking->checkIn)->format('M d, Y')}}
                                                         to {{\Carbon\Carbon::parse($booking->checkOut)->format('M d, Y')}}</td>
                                                     <td>{{$booking->roomPlanName}}</td>
-                                                    @if (Auth::user()->userPermission[0]->transactionUpdate == 1)
-                                                        <td width="10%">
-
+                                                    @if (request('status') == 'today')
+                                                        <td>
+                                                            <div class="btn-group" role="group">
+                                                                <a href="#" data-toggle="modal" data-target="#updateBooking{{$booking->id}}" type="button" class="mr-2"><i class="fas fa-check text-primary font-16" title="Edit"></i></a>
+                                                            </div>
+                                                            <div class="btn-group" role="group">
+                                                                <a href="#" data-toggle="modal" data-target="#cancelModal{{$booking->id}}" type="button" class="mr-2"><i class="fas fa-times-circle text-danger font-16" title="Cancel"></i></a>
+                                                            </div>
                                                         </td>
                                                     @endif
                                                 </tr>
+                                                @include('modals.updateBooking')
+                                                @include('modals.cancel', [
+                                                    'id' => $booking->id,
+                                                    'name' => $booking->transactionNumber,
+                                                    'type' => 'Transaction',
+                                                    'action' => '/transaction/room/cancel/' . Crypt::encryptString( $booking->id),
+                                                ])
                                             @endforeach
                                         @else
                                             <tr><td colspan="99" class="pt-2 pb-2 text-center">No data</td></tr>
@@ -159,6 +171,8 @@
                                     <div>
                                         {{$bookings->links()}}
                                     </div>
+
+
                                 </div>
                             </div><!--end card-body-->
                         </div><!--end card-->
