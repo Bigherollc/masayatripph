@@ -37,12 +37,12 @@ class HotelRepository
             ])->where('id', $id)->firstOrFail();
 
             // Date handling
-            $startDate = $request->filled('startDate') 
-                ? Carbon::parse($request->input('startDate'))->format('Y-m-d') 
+            $startDate = $request->filled('startDate')
+                ? Carbon::parse($request->input('startDate'))->format('Y-m-d')
                 : Carbon::today()->format('Y-m-d');
 
-            $endDate = $request->filled('endDate') 
-                ? Carbon::parse($request->input('endDate'))->format('Y-m-d') 
+            $endDate = $request->filled('endDate')
+                ? Carbon::parse($request->input('endDate'))->format('Y-m-d')
                 : null;
 
             session(['startDate' => $startDate, 'endDate' => $endDate]);
@@ -51,7 +51,7 @@ class HotelRepository
             $roomsQuery = Room::query()
                 ->where('hotelId', $id)
                 ->where('status', 1)
-                ->where('availability', '>=', $request->rooms)
+                ->where('availability', '>=', (int) $request->input('rooms', 1))
                 ->where('sellingPrice', '>', 0)
                 ->where('masayaPoints', '>', 0)
                 ->whereHas('ratePlan', function ($query) {
@@ -59,8 +59,7 @@ class HotelRepository
                 })
                 ->whereHas('roomType', function ($query) use ($request) {
                     $query->where('status', 1)
-                        ->where('adultMax', '>=', $request->adults)
-                        ->where('childMax', '>=', $request->children);
+                        ->where('adultMax', '>=', (int) $request->input('adults', 1));
                 })
                 ->whereHas('roomType.roomImage')
                 ->with([
@@ -78,8 +77,10 @@ class HotelRepository
 
             // Grouping and pricing aggregation
             $roomsQuery->groupBy('roomTypeId', 'ratePlanId')
-                ->select('*', 
-                    DB::raw('MIN(sellingPrice) as price'), 
+                ->select(
+                    'roomTypeId',
+                    'ratePlanId',
+                    DB::raw('MIN(sellingPrice) as price'),
                     DB::raw('MIN(masayaPoints) as masayaPoints')
                 )
                 ->orderBy('price');
@@ -159,6 +160,26 @@ class HotelRepository
             ];
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function fetchHotel($id)
+    {
+        try {
+            $hotel = Hotel::with('contactPerson')->with('contactPerson.user.hotelUser', function ($query) use ($id) {
+                $query->where('hotelId', $id);
+            })
+                ->with('propertyType')
+                ->with('hotelImage')
+                ->with('hotelFacility.facility')
+                ->with('cancellation')
+                ->with('termsAndConditions')
+                ->where('id', $id)
+                ->first();
+
+            return $hotel;
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

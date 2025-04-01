@@ -14,9 +14,10 @@ use Modules\Hotels\Services\BookingService as HotelBookingService;
 
 class BookingsController extends Controller
 {
-   
+
     public function bookings(Request $request)
     {
+
 
         $booking_id = $request->booking_id;
         $booking_type = $request->booking_type;
@@ -122,7 +123,7 @@ class BookingsController extends Controller
     {
         try {
 
-        
+
             $id = Crypt::decryptString($id);
             $reason = $request->reason;
             $transaction = Transaction::with(['user','transactionDeal.transactionType'])->find($id);

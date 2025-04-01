@@ -39,7 +39,7 @@
 
 <script setup>
   import { ref, onMounted, onBeforeUnmount } from 'vue';
-	import useState from '../../../store/useState';
+	import useState from '../../../../store/useState';
 
   const typeAheadWrapperRef = ref(null);
 	const showTypeAhead = ref(false);

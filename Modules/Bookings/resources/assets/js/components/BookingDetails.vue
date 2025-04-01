@@ -118,7 +118,7 @@
                                     </div>
                                     <div class="d-flex flex-column">
                                         <h6 class="text-sm mb-1">Room Price</h6>
-                                        <p class="text-md text-gray-6">{{ details?.transaction.hotel.room.price }}</p>
+                                        <p class="text-md text-gray-6">{{ details?.transaction.hotel.room.price }}/{{details.masaya_points}} pts</p>
                                     </div>
                                     <div class="d-flex flex-column">
                                         <h6 class="text-sm mb-1">Guests</h6>
@@ -168,7 +168,8 @@
                                 <hr>
                                 <div>
                                     <small>Amount Paid</small>
-                                    <p class="text-lg text-gray-6  mb-0"><b><span v-show="details?.currency == 'MP'">{{   details?.currency }}</span> {{   details?.amount_paid }}</b></p>
+                                    <p class="text-lg text-gray-6  mb-0" v-if="details?.payment_method === 'Masaya Points'"><b> {{   details?.masaya_points }} pts</b></p>
+                                    <p class="text-lg text-gray-6  mb-0" v-else><b> {{   details?.amount_paid }}</b></p>
                                 </div>
                             </div>
                         </div>
@@ -176,10 +177,10 @@
                         <div style="border-radius: 10px; overflow: hidden;" class="card mb-4">
                             <div v-if="details?.status != 'Cancelled'" class="card-body">
                                 <h6 class="mb-3">{{ translations.cancel_your_booking }}</h6>
-                                <div v-if="details.payment_method == 'Masaya Points'">
-                                    <small class="custom-font-h6">{{ translations.mp_cancellation }}</small>
-                                </div>
-                                <div v-else-if="details.transaction.can_be_cancelled">
+<!--                                <div v-if="details.payment_method == 'Masaya Points'">-->
+<!--                                    <small class="custom-font-h6">{{ translations.mp_cancellation }}</small>-->
+<!--                                </div>-->
+                                <div>
                                     <p class="text-md text-gray-6">{{ translations.cancellation_confirmation }}</p>
                                     <Textarea v-model="reason" rows="5" cols="30" class="w-100 my-2"/>
                                     <Button label="Cancel My Booking" @click="cancelBooking()" :loading="cancelling"
