@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
+use App\Services\StorageService;
 use Http;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -987,7 +988,7 @@ class HotelController extends Controller
 
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            return getImageResource($hotel['hotel']['contract']);
+            return StorageService::download($hotel['hotel']['contract'], $hotel['hotel']['hotelName']);
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
