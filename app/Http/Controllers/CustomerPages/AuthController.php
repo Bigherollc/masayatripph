@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\SetPassword;
 use App\Models\User;
 use App\Models\UserType;
+use App\Models\GeneralSetting;
 use App\Services\OtpServices;
 use GuzzleHttp\Exception\ClientException;
 use Hash;
@@ -81,15 +82,39 @@ class AuthController extends Controller
             $user = User::where('email', $request->email)->first();
             if ($user) {
                 if (Hash::check($request->password, $user->password)) {
-                    $emailBody = [
-                        'subject' => 'Login with Masaya Trip - OTP',
-                        'body' => 'To continue logging in to Masaya Trip, kindly use the following PIN:',
-                    ];
-                    $otpServices->generateOTP($user->id, $emailBody);
-                    $userId = Crypt::encryptString($user->id);
-                    Session::put('successRedirectUrl', url()->previous());
+                    $generalSetting = GeneralSetting::where('category', 'site_settings')->first();
+                    $otp = isset($generalSetting?->payload['otp']) && $generalSetting?->payload['otp'] == "0" ? 0 : 1;
+                    
+                    if($otp == 0){
+                        Auth::login($user);
+                        if (Auth::user()->isSuperAdmin()) {
+                            return redirect('dashboard/hotels');
+                        } elseif (Auth::user()->isDiningAdmin()) {
+                            return redirect('dining/partner');
+                        } else {
+                            return redirect('/');
+                        }
+                    }
+                    
+                    if($user->otp == 1) {
+                        $emailBody = [
+                            'subject' => 'Login with Masaya Trip - OTP',
+                            'body' => 'To continue logging in to Masaya Trip, kindly use the following PIN:',
+                        ];
+                        $otpServices->generateOTP($user->id, $emailBody);
+                        $userId = Crypt::encryptString($user->id);
+                        Session::put('successRedirectUrl', url()->previous());
 
-                    return redirect('/otp/'.$userId);
+                        return redirect('/otp/'.$userId);
+                    }
+                    Auth::login($user);
+                    if (Auth::user()->isSuperAdmin()) {
+                        return redirect('dashboard/hotels');
+                    } elseif (Auth::user()->isDiningAdmin()) {
+                        return redirect('dining/partner');
+                    } else {
+                        return redirect('/');
+                    }
                 } else {
                     $response = ['message' => 'Error', 'errors' => [['Incorrect password.']]];
 

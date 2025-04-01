@@ -29,6 +29,14 @@
         </div>
         <p style="max-width: 40rem">Keep us posted by managing your profile here.</p>
     </div>
+    
+    <div class="col-md-12 pb-2">
+        <x-form.toggleinput
+            name="otp"
+            label="OTP Auth"
+            wire:model.live="otp"
+        />
+    </div>
 
     <div class="col-md-6 pb-2">
         <x-form.textinput  wire:model.live="firstName" name="firstName" label="First Name" placeholder="Enter first name"/>
@@ -61,7 +69,6 @@
     <div class="col-md-6 pb-2">
         <x-form.selectinput :options="$countries" :selected="$country" name="country" label="Country" placeholder="Select country"/>
     </div>
-
 
     <div class="col mt-4">
         <div class="col-md-4 float-end">
