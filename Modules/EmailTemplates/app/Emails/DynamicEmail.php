@@ -92,14 +92,13 @@ class DynamicEmail extends Mailable
 
             if ($footerSetting) {
                 $payload = $footerSetting->payload;
-                $fbLink = $payload['social_facebook'];
-                $instagramLink = $payload['social_instagram'];
-                $linkedinLink = $payload['social_linkedin'];
+                $fbLink = $payload['social_facebook'] ?? $fbLink;
+                $instagramLink = $payload['social_instagram'] ?? $instagramLink;
+                $linkedinLink = $payload['social_linkedin'] ?? $linkedinLink;
                 $credits = $payload['credits_webpage'];
             }
 
             $subject = $this->replaceTags($template->subject, $this->data, $emailTemplatesTags);
-            // $subject = "";
             $body = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
 
             $htmlContent = "
