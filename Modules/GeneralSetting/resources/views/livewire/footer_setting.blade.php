@@ -66,7 +66,7 @@
 
                                     <div class="h5 pb-2">Social Media Links </div>
                                     <div id="listWithHandle" class="list-group">
-                                        @foreach ($socialMediaLinks as $index => $link)
+                                        @foreach ($social_links as $index => $link)
                                             <div class="form-group d-flex align-items-center" wire:key="social-{{ $index }}" data-id="{{ $index }}">
 
                                                 <!-- Drag Handle -->
@@ -76,14 +76,14 @@
                                                 </div>
 
                                                 <!-- Platform -->
-                                                <input type="text" wire:model.defer="socialMediaLinks.{{ $index }}.name" placeholder="Platform (e.g., Facebook)" class="form-control mx-2">
+                                                <input type="text" wire:model.defer="social_links.{{ $index }}.name" placeholder="Platform (e.g., Facebook)" class="form-control mx-2">
 
                                                 <!-- URL -->
-                                                <input type="text" wire:model.defer="socialMediaLinks.{{ $index }}.url" placeholder="URL (e.g., https://www.facebook.com/masayatrip.ph)"
+                                                <input type="text" wire:model.defer="social_links.{{ $index }}.url" placeholder="URL (e.g., https://www.facebook.com/masayatrip.ph)"
                                                     class="form-control mx-2">
 
                                                 <!-- Social Icon Select -->
-                                                <select wire:model.defer="socialMediaLinks.{{ $index }}.icon" class="form-control mx-2">
+                                                <select wire:model.defer="social_links.{{ $index }}.icon" class="form-control mx-2">
                                                     <option value="">None</option>
                                                     <option value="fa-facebook">&#xf39e; </option> <!-- Unicode for Facebook -->
                                                     <option value="fa-twitter">&#xf099; </option> <!-- Unicode for Twitter -->
@@ -100,13 +100,13 @@
                                             </div>
 
                                             <!-- Validation Errors -->
-                                            @error("socialMediaLinks.{$index}.name")
+                                            @error("social_links.{$index}.name")
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
-                                            @error("socialMediaLinks.{$index}.url")
+                                            @error("social_links.{$index}.url")
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
-                                            @error("socialMediaLinks.{$index}.icon")
+                                            @error("social_links.{$index}.icon")
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
                                         @endforeach
