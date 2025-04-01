@@ -91,7 +91,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="savedContract">Uploaded Contract</label>
-                                    <iframe src="{{ Storage::url($hotel['contract']) }}" frameborder="0" width="100%" height="500px" id="contractPreview"></iframe>
+                                    <iframe src="{{ getImageResource($hotel['contract']) }}" frameborder="0" width="100%" height="500px" id="contractPreview"></iframe>
                                 </div>
                             </div><!--end card-body-->
                         </div><!--end card-->
