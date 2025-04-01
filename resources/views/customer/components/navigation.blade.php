@@ -333,13 +333,13 @@
                                                                         {{number_format(auth()->user()->available_masaya_points ?? 0)}}
                                                                     </p>
                                                                 </div>
-                                                                <div class="col-6">
+                                                                {{-- <div class="col-6">
                                                                     <p class="tw-text-slate-900 fs-5  t tw-text-xl">Epic
                                                                         Points</p>
                                                                     <p style="color: black"
                                                                        class="tw-text-2xl bold tw-font-semibold fs-4 tw-text-slate-900">
                                                                         0</p>
-                                                                </div>
+                                                                </div> --}}
                                                             </div>
                                                         </div>
                                                         <div class="col">
@@ -363,9 +363,9 @@
                                                         </div>
                                                         <div class="col-6">
 
-                                                            <a style="text-decoration: underline !important;" href="#"
+                                                            {{-- <a style="text-decoration: underline !important;" href="#"
                                                                class="tw-text-pink-400 ">Epic
-                                                                Points</a>
+                                                                Points</a> --}}
 
                                                         </div>
                                                         <div class="col-12">

@@ -313,16 +313,16 @@
                         <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
                         <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">{{ number_format($masaya_points->available_points ?? 0) }}</p>
                     </div>
-                    <div>
+                    {{-- <div>
                         <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
                         <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
-                    </div>
+                    </div> --}}
                 </div>
                 <hr class="my-1">
                 <div class="my-3 tw-grid tw-grid-cols-2">
                     {{--                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
                     <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
-                    <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
+                    {{-- <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a> --}}
                 </div>
                 <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
                     <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
