@@ -44,14 +44,6 @@ class AuthController extends Controller
         ]);
         $user->save();
 
-        $customer = new Customer([
-            'userId' => $user->id,
-            'city' => $request->input('city'),
-            'country' => $request->input('country'),
-            'birthday' => $request->input('birthday'),
-        ]);
-        $customer->save();
-
         $setPassword = new SetPassword([
             'userId' => $user->id,
             'token' => $token,
@@ -59,10 +51,20 @@ class AuthController extends Controller
         ]);
         $setPassword->save();
 
-        MembershipUser::create([
-            'user_id' => $user->id,
-            'plan_id' => 1
-        ]);
+        if ($request->has('is_member')) {
+            $customer = new Customer([
+                'userId' => $user->id,
+                'city' => $request->input('city'),
+                'country' => $request->input('country'),
+                'birthday' => $request->input('birthday'),
+            ]);
+            $customer->save();
+
+            MembershipUser::create([
+                'user_id' => $user->id,
+                'plan_id' => 1
+            ]);
+        }   
         event(new UserRegistered($user));
         Auth::login($user);
 
