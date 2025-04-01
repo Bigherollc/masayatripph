@@ -663,7 +663,7 @@ class TransactionController extends Controller
             ->groupBy('transactions.id');
 
         // Apply filters based on status
-        if ($status === 'today') {
+        if ($status === 'today' || $status == null) {
             $transaction->whereDate('transactionHotelDetails.checkIn', now()->toDateString());
         } elseif ($status === 'future') {
             $transaction->whereDate('transactionHotelDetails.checkIn', '>', now()->toDateString());
