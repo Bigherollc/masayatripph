@@ -38,7 +38,7 @@ class StorageService
         $storage = StorageSetting::where('default', 1)->first();
 
         // Apply Wasabi-specific options only if it's the default disk
-        $diskOptions = ($storage->disk === 'wasabi') ? ($options['wasabi'] ?? []) : [];
+        $diskOptions = $options[$storage->disk] ?? [];
 
         Config::set("filesystems.disks.{$storage->disk}", [
             'driver' => $storage->driver,
