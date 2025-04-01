@@ -12,8 +12,8 @@ use Modules\GeneralSetting\Http\Traits\MiscTrait;
 class FooterSetting extends Component
 {
     use MiscTrait;
-    public $contact_phone, $contact_location, $contact_email, $contact_website, $social_facebook, $social_instagram, $social_linkedin, $credits_webpage;
-    public $socialMediaLinks = [];
+    public $contact_phone, $contact_location, $contact_email, $contact_website, $credits_webpage;
+    public $social_links = [];
 
     public function mount()
     {
@@ -25,22 +25,19 @@ class FooterSetting extends Component
             $this->contact_location = $payload['contact_location'] ?? '';
             $this->contact_email = $payload['contact_email'] ?? '';
             $this->contact_website = $payload['contact_website'] ?? '';
-            $this->social_facebook = $payload['social_facebook'] ?? '';
-            $this->social_instagram = $payload['social_instagram'] ?? '';
-            $this->social_linkedin = $payload['social_linkedin'] ?? '';
             $this->credits_webpage = $payload['credits_webpage'] ?? '';
-            $this->socialMediaLinks = $payload['socialMediaLinks'] ?? [];
+            $this->social_links = $payload['social_links'] ?? [];
         }
     }
 
     public function addSocialLink()
     {
-        $this->socialMediaLinks[] = ['name' => '', 'url' => ''];
+        $this->social_links[] = ['name' => '', 'url' => ''];
     }
 
     public function removeSocialLink($index)
     {
-        unset($this->socialMediaLinks[$index]); // Remove the social link at the given index
+        unset($this->social_links[$index]); // Remove the social link at the given index
     }
 
     /*
@@ -51,14 +48,14 @@ class FooterSetting extends Component
         $reorderedLinks = [];
     
         foreach ($newOrder as $index) {
-            $reorderedLinks[] = $this->socialMediaLinks[$index];
+            $reorderedLinks[] = $this->social_links[$index];
         }
     
-        $this->socialMediaLinks = $reorderedLinks;
+        $this->social_links = $reorderedLinks;
     
         $generalSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
         $payload = $generalSetting->payload ?? [];
-        $payload['socialMediaLinks'] = $this->socialMediaLinks;
+        $payload['social_links'] = $this->social_links;
         $generalSetting->payload = $payload;
         $generalSetting->save();
 
@@ -72,9 +69,6 @@ class FooterSetting extends Component
             'contact_location' => 'required|string',
             'contact_email' => 'required|string',
             'contact_website' => 'required|string',
-            'social_facebook' => 'nullable|string',
-            'social_instagram' => 'required|string',
-            'social_linkedin' => 'required|string',
             'credits_webpage' => 'required|string',
         ]);
 
@@ -85,10 +79,8 @@ class FooterSetting extends Component
         $payload['contact_location'] = $this->contact_location;
         $payload['contact_email'] = $this->contact_email;
         $payload['contact_website'] = $this->contact_website;
-        $payload['social_facebook'] = $this->social_facebook;
-        $payload['social_instagram'] = $this->social_instagram;
-        $payload['social_linkedin'] = $this->social_linkedin;
         $payload['credits_webpage'] = $this->social_linkedin;
+        $payload['social_links'] = $this->social_links;
 
         $mailSetting->payload = $payload;
 
