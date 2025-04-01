@@ -154,6 +154,26 @@ class CreatePaymentMethodsTable extends Migration
                 'logo' => 'payment_gateway/flutterWavePayment.png',
                 'created_at' => now(),
                 'updated_at' => now(),
+            ],
+            [
+                'id' => 14,
+                'method' => 'Airwallex',
+                'type' => 'System',
+                'active_status' => 0,
+                'module_status' => 1,
+                'logo' => '',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'id' => 14,
+                'method' => 'Masaya Points',
+                'type' => 'System',
+                'active_status' => 0,
+                'module_status' => 1,
+                'logo' => '',
+                'created_at' => now(),
+                'updated_at' => now(),
             ]
         ]);
     }
