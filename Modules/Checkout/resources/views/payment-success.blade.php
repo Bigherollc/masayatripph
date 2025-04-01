@@ -242,7 +242,7 @@
 
                         <ul class="mt-4">
                             <li><i class="fa fa-check text-success mr-2"></i> <a target="_blank"  href="/hotels/{{$hotelId}}" style="font-weight: 500">{{$transaction->hotelName}}</a> is expecting
-                                you on <span style="font-weight: 500">{{\Carbon\Carbon::parse($transaction->checkin)->format('d F')}}</span></li>
+                                you on <span style="font-weight: 500">{{\Carbon\Carbon::parse($transaction->checkIn)->format('d F')}}</span></li>
                             <li><i class="fa fa-check text-success mr-2"></i>Your <a href="#" style="font-weight: 500">payment</a> will
                                 be handed by <a target="_blank"  href="/hotels/{{$hotelId}}">{{$transaction->hotelName}}</a>. The <a href="#" style="font-weight: 500">payment's</a> section below has more details.
                             </li>
@@ -277,7 +277,7 @@
 
                 </div>
                 @php
-                    $checkIn = \Carbon\Carbon::parse($transaction->checkin)->timezone(env('APP_TIMEZONE'));
+                    $checkIn = \Carbon\Carbon::parse($transaction->checkIn)->timezone(env('APP_TIMEZONE'));
                     $checkOut = \Carbon\Carbon::parse($transaction->checkOut)->timezone(env('APP_TIMEZONE'));
                     $nights = max(1, $checkIn->diffInDays($checkOut));
                 @endphp

@@ -161,7 +161,8 @@ class CheckoutController extends Controller
 
     }
 
-    public function success($transactionId = null){
+    public function success($transactionId = null)
+    {
 
         $transaction = Transaction::query()
             ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')
