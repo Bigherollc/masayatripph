@@ -53,8 +53,8 @@
                         @csrf
                         <div class="form-group">
                             <label for="template_key">Email Template Key</label>
-                            <input type="text" wire:model.defer="template_key"
-                                @if ($template) disabled @endif class="form-control">
+                            <input type="text" wire:model.defer="template_key"class="form-control">
+                            {{-- @if ($template) disabled @endif > --}}
                             {{-- <select wire:model.change="template_key" @if ($template) disabled @endif
                                 wire:change="onTemplateKeyChange($event.target.value)" name="template_key"
                                 id="template_key" class="form-control">
