@@ -94,3 +94,31 @@
         </div>
     </div>
 @endsection
+    @section('customPageJS')
+        <script>
+            document.addEventListener('change', function(event) {
+                if (event.target.classList.contains('file-input')) {
+                    let fileInput = event.target;
+                    let file = fileInput.files[0];
+                    let previewId = fileInput.dataset.preview; // Get the preview image ID
+                    let previewImage = document.getElementById(previewId);
+                    let container = fileInput.closest('.primary_file_uploader'); // Find the nearest wrapper
+                    let textInput = container.querySelector('.primary-input'); // Select the text input inside
+
+                    let reader = new FileReader();
+
+                    if (file) {
+                        reader.readAsDataURL(file);
+                    }
+
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                        if (textInput) {
+                            textInput.value = file.name;
+                        }
+                    };
+                }
+            });
+
+        </script>
+@endsection

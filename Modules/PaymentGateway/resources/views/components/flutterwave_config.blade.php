@@ -34,7 +34,7 @@
                            placeholder="Gateway Logo" readonly="" />
                     <button class="" type="button">
                         <label class="primary-btn small fix-gr-bg" for="logoFlutterWave">Browse</label>
-                        <input type="file" class="d-none" name="logo" id="logoFlutterWave" />
+                        <input type="file" class="d-none file-input" name="logo" id="logoFlutterWave" data-preview="logoFlutterWaveDiv"/>
                     </button>
                 </div>
             </div>

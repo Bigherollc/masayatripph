@@ -65,7 +65,7 @@
                            placeholder="Gateway Logo" readonly="" />
                     <button class="" type="button">
                         <label class="primary-btn small fix-gr-bg" for="logoJazzCash">Browse</label>
-                        <input type="file" class="d-none" name="logo" id="logoJazzCash" />
+                        <input type="file" class="d-none file-input" name="logo" id="logoJazzCash" />
                     </button>
                 </div>
             </div>

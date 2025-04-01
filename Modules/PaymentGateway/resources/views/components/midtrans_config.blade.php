@@ -47,7 +47,7 @@
                     <input class="primary-input" type="text" id="logoMidtrans_file" placeholder="Gateway Logo" readonly="" />
                     <button class="" type="button">
                         <label class="primary-btn small fix-gr-bg" for="logoMidtrans">Browse</label>
-                        <input type="file" class="d-none" name="logo" id="logoMidtrans"/>
+                        <input type="file" class="d-none file-input" name="logo" id="logoMidtrans" data-preview="logoMidtransDiv"/>
                     </button>
                 </div>
             </div>

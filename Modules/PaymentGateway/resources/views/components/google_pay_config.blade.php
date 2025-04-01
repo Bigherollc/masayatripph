@@ -51,7 +51,7 @@
                     <input class="primary-input" type="text" id="googlePay_file" placeholder="Gateway Logo" readonly="" />
                     <button class="" type="button">
                         <label class="primary-btn small fix-gr-bg" for="logogooglePay">Browse</label>
-                        <input type="file" class="d-none" name="logo" id="logogooglePay"/>
+                        <input type="file" class="d-none file-input" name="logo" id="logogooglePay" data-preview="logogooglePayDiv"/>
                     </button>
                 </div>
             </div>

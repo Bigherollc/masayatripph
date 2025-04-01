@@ -54,7 +54,7 @@
                            placeholder="Gateway Logo" readonly="" />
                     <button class="" type="button">
                         <label class="primary-btn small fix-gr-bg" for="logoPayUmoney">Browse</label>
-                        <input type="file" class="d-none" name="logo" id="logoPayUmoney" />
+                        <input type="file" class="d-none file-input" name="logo" id="logoPayUmoney" data-preview="logoPayUmoneyDiv"/>
                     </button>
                 </div>
             </div>

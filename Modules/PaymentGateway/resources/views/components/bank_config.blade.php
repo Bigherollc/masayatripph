@@ -41,7 +41,7 @@
                     <input class="primary-input" type="text" id="bank_image_file" placeholder="Gateway Logo" readonly="" />
                     <button class="" type="button">
                         <label class="primary-btn small fix-gr-bg" for="logobank">Browse</label>
-                        <input type="file" class="d-none" name="logo" id="logobank"/>
+                        <input type="file" class="d-none file-input" name="logo" id="logobank" data-preview="BankImgDiv/>
                     </button>
                 </div>
             </div>

@@ -37,7 +37,7 @@
                            placeholder="Gateway Logo" readonly="" />
                     <button class="" type="button">
                         <label class="primary-btn small fix-gr-bg" for="logoStripe">Browse</label>
-                        <input type="file" class="d-none" name="logo" id="logoStripe" />
+                        <input type="file" class="d-none file-input" name="logo" id="logoStripe" data-preview="logoStripeDiv"/>
                     </button>
                 </div>
             </div>
