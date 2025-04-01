@@ -49,16 +49,24 @@ class FooterSetting extends Component
     public function updateOrder($newOrder)
     {
         $reorderedLinks = [];
-
+    
         foreach ($newOrder as $index) {
             $reorderedLinks[] = $this->socialMediaLinks[$index];
         }
-        // Reorder the socialMediaLinks array based on the new order
+    
         $this->socialMediaLinks = $reorderedLinks;
+    
+        $generalSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
+        $payload = $generalSetting->payload ?? [];
+        $payload['socialMediaLinks'] = $this->socialMediaLinks;
+        $generalSetting->payload = $payload;
+        $generalSetting->save();
+
     }
 
     public function store()
     {
+        
         $this->validate([
             'contact_phone' => 'required|string',
             'contact_location' => 'required|string',

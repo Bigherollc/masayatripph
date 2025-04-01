@@ -138,20 +138,41 @@
 <script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const listWithHandle = document.getElementById('listWithHandle');
+document.addEventListener('DOMContentLoaded', () => {
+    const listWithHandle = document.getElementById('listWithHandle');
+    let isUpdating = false; // Flag to track if updateOrder is being called
 
-        Sortable.create(listWithHandle, {
-            handle: '.form-group',
-            animation: 150,
-            onEnd: (event) => {
+    const sortable = Sortable.create(listWithHandle, {
+        handle: '.fa-arrows-up-down-left-right', // Drag handle
+        animation: 150,
+        onStart: () => {
+            if (isUpdating) {
+                sortable.option('disabled', true); // Disable dragging
+            }
+        },
+        onEnd: (event) => {
+            if (!isUpdating) {
                 // Get the new order of the items
                 const newOrder = Array.from(listWithHandle.children).map((child) => child.getAttribute('data-id'));
 
+                // Set the flag to true to indicate the update is in progress
+                isUpdating = true; 
+
                 // Emit the new order to Livewire
-                @this.call('updateOrder', newOrder);
-            },
-        });
+                @this.call('updateOrder', newOrder).then(() => {
+                    // Re-enable dragging after the update is complete
+                    isUpdating = false;
+                    sortable.option('disabled', false); // Enable dragging
+
+                    window.location.reload();
+                }).catch(() => {
+                    // Handle errors and re-enable dragging
+                    isUpdating = false;
+                    sortable.option('disabled', false);
+                });
+            }
+        },
     });
+});
 </script>
 @endpush
