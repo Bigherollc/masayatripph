@@ -97,7 +97,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="template_tags">Tags</label>
+                            <label for="template_tags">Email Variables/Tags</label>
                             <div class="border border-info rounded p-2">
                                 {{ implode(', ', $template_tags) }}
                             </div>
