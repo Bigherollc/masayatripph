@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Modules\Dining\Emails\VoucherMail;
+use Modules\EmailTemplates\Events\HotelBooking;
 
 class BookingService
 {
@@ -146,6 +147,7 @@ class BookingService
 
             Mail::to($hotelEmail)->send(new HotelConfirmation($details));
             Mail::to([$customerEmail, $guestInformation['email']])->send(new CustomerConfirmation($details));
+            event(new HotelBooking(Auth::user(), $transaction, $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']));
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
