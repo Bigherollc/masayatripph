@@ -35,6 +35,10 @@ class StorageService
 
     public static function getTemporaryUrl(string $filePath, array $options = []): string
     {
+        if (empty($filePath)) {
+            return '';
+        }
+
         $storage = StorageSetting::where('default', 1)->first();
 
         // Apply Wasabi-specific options only if it's the default disk
@@ -48,6 +52,11 @@ class StorageService
             'region' => $diskOptions['region'] ?? $storage->region ?? null,
             'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
         ]);
+
+        // Check if file exists before generating URL
+        if (!Storage::disk($storage->disk)->exists($filePath)) {
+            return '';
+        }
 
         return Storage::disk($storage->disk)->temporaryUrl(
             $filePath,
