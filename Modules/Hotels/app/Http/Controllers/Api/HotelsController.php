@@ -525,7 +525,7 @@ class HotelsController extends Controller
 
 
                 $session_id = $paymentGatewayService->striperCheckoutSession($sessionData);
-                event(new HotelBooking(Auth::user(), $transaction)); // email on checkout
+                event(new HotelBooking(Auth::user(), $transaction, $hotel)); // email on checkout
 
                 return response()->json([
                     'status' => 'success',
