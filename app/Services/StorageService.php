@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
 use Modules\StorageSetting\Models\StorageSetting;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StorageService
 {
@@ -64,7 +65,7 @@ class StorageService
         );
     }
 
-    public static function download(string $filePath, string $fileName, array $options = []): \Symfony\Component\HttpFoundation\StreamedResponse
+    public static function download(string $filePath, array $options = []): StreamedResponse
     {
         $storage = StorageSetting::where('default', 1)->firstOrFail();
 
@@ -79,9 +80,13 @@ class StorageService
             'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
         ]);
 
-        $fileName = str_replace(' ','_', $fileName);
+        $disk = Storage::disk($storage->disk);
 
-        return Storage::disk($storage->disk)->download($filePath, "{$fileName}_Contract.pdf");
+        if (empty($filePath) || !$disk->exists($filePath)) {
+            abort(404, 'Requested file does not exist.');
+        }
+
+        return $disk->download($filePath);
     }
 
 }
