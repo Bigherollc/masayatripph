@@ -8,41 +8,47 @@ use Modules\StorageSetting\Models\StorageSetting;
 
 class StorageService
 {
-    public static function storeToMultipleDisk($filePath, $fileContent): string
+
+    public static function storeToMultipleDisk(string $filePath, string $fileContent, array $options = []): string
     {
-
         $activeDisks = StorageSetting::where('active', 1)->get();
-
+        $storedPath = '';
 
         foreach ($activeDisks as $storage) {
+            // Check if options exist for the specific disk (e.g., 'wasabi')
+            $diskOptions = $options[$storage->disk] ?? [];
+
             Config::set("filesystems.disks.{$storage->disk}", [
                 'driver' => $storage->driver,
                 'endpoint' => $storage->endpoint ?? null,
                 'key' => $storage->key ?? null,
                 'secret' => $storage->secret ?? null,
-                'region' => $storage->region ?? null,
-                'bucket' => $storage->bucket ?? null,
+                'region' => $diskOptions['region'] ?? $storage->region ?? null,
+                'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
             ]);
 
-            $filePath = Storage::disk($storage->disk)->put($filePath, $fileContent);
-
+            $storedPath = Storage::disk($storage->disk)->put($filePath, $fileContent);
         }
 
-        return $filePath;
+        return $storedPath;
     }
 
-    public static function getTemporaryUrl($filePath)
+    public static function getTemporaryUrl(string $filePath, array $options = []): string
     {
         $storage = StorageSetting::where('default', 1)->first();
+
+        // Apply Wasabi-specific options only if it's the default disk
+        $diskOptions = ($storage->disk === 'wasabi') ? ($options['wasabi'] ?? []) : [];
 
         Config::set("filesystems.disks.{$storage->disk}", [
             'driver' => $storage->driver,
             'endpoint' => $storage->endpoint ?? null,
             'key' => $storage->key ?? null,
             'secret' => $storage->secret ?? null,
-            'region' => $storage->region ?? null,
-            'bucket' => $storage->bucket ?? null,
+            'region' => $diskOptions['region'] ?? $storage->region ?? null,
+            'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
         ]);
+
         return Storage::disk($storage->disk)->temporaryUrl(
             $filePath,
             now()->addHour()
