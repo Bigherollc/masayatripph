@@ -91,28 +91,32 @@
                     <ul class="sub-menu {{ Request::is('hotel') || Request::is('hotel/*') ? 'show' : ''}}">
                         <div>
                             @if (Auth::user()->isSuperAdmin())
-                            <li><a class="{{ Request::is('hotel/*') && !Request::is('hotel/ratePlan/*')  && !Request::is('hotel/room/*') && !Request::is('hotel/discount/*')  && !Request::is('hotel/roomType/*') && !Request::is('hotel/bookings/*') && !Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel">Hotel Management</a></li>
-                            @if (!(!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin()))
-                            <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">Hotel User Reviews</a></li>
-                            @endif
+                                <li><a class="{{ Request::is('hotel/*') && !Request::is('hotel/ratePlan/*')  && !Request::is('hotel/room/*') && !Request::is('hotel/discount/*')  && !Request::is('hotel/roomType/*') && !Request::is('hotel/bookings/*') && !Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel">Hotel Management</a></li>
+                                @if (!(!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin()))
+                                    <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">Hotel User Reviews</a></li>
+                                @endif
                             @else
-                            <li><a class="{{ Request::is('myHotel/*') ||  Request::is('hotel/view/*') ? 'active mm-active' : '' }}" href="/myHotel">Hotel Management</a></li>
-                            <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Rate Plans</a></li>
-                            <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Room Types</a></li>
-                            <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Room Rates</a></li>
-                            <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Discount Rate Plans</a></li>
-                            <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
-                            <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
+                                <li><a class="{{ Request::is('myHotel/*') ||  Request::is('hotel/view/*') ? 'active mm-active' : '' }}" href="/myHotel">Hotel Management</a></li>
+                                <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Rate Plans</a></li>
+                                <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Room Types</a></li>
+                                <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Room Rates</a></li>
+                                <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Discount Rate Plans</a></li>
+                                <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
+                                <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
                             @endif
 
                             @if (!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin())
-                            <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
-                            <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
-                            <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{Crypt::encryptString($hotel['id'])}}">Room Rates</a></li>
-                            <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{Crypt::encryptString($hotel['id'])}}">Discount Rate Plans</a></li>
-                            <li><a class="{{ Request::is('hotelUserReview/hotel/*') ? 'active mm-active' : '' }}" href="/hotelUserReview/hotel/{{Crypt::encryptString($hotel['id'])}}">User Reviews</a></li>
-                            <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString($hotel['id'])}}">Bookings</a></li>
-                            <li><a class="{{ Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel/contract/{{Crypt::encryptString($hotel['id'])}}">Contract</a></li>
+                                @if (!$hotel)
+                                    <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/">Bookings</a></li>
+                                @else
+                                    <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
+                                    <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
+                                    <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{Crypt::encryptString($hotel['id'])}}">Room Rates</a></li>
+                                    <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{Crypt::encryptString($hotel['id'])}}">Discount Rate Plans</a></li>
+                                    <li><a class="{{ Request::is('hotelUserReview/hotel/*') ? 'active mm-active' : '' }}" href="/hotelUserReview/hotel/{{Crypt::encryptString($hotel['id'])}}">User Reviews</a></li>
+                                    <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString($hotel['id'])}}">Bookings</a></li>
+                                    <li><a class="{{ Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel/contract/{{Crypt::encryptString($hotel['id'])}}">Contract</a></li>
+                                @endif
                             @endif
                         </div>
                     </ul>

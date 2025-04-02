@@ -66,15 +66,6 @@ class CheckoutController extends Controller
                     'message' => 'Insufficient Masaya Points'
                 ], 402);
             }
-
-
-
-
-
-
-
-
-
         }catch (\Exception $exception){
             return response()->json([
                 'message' => 'An error occurred',
@@ -161,7 +152,8 @@ class CheckoutController extends Controller
 
     }
 
-    public function success($transactionId = null){
+    public function success($transactionId = null)
+    {
 
         $transaction = Transaction::query()
             ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')

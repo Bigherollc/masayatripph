@@ -6,9 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Modules\Dashboard\Repositories\DashboardRepository;
 
 class DashboardController extends Controller
 {
+    private $dashboardRepository;
+
+    public function __construct(DashboardRepository $dashboardRepository)
+    {
+        $this->dashboardRepository = $dashboardRepository;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -259,8 +267,6 @@ class DashboardController extends Controller
     {
         try {
             $hotelId = Crypt::decryptString($id);
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             if (empty($request->input('dates'))) {
                 $startDate = date('m/d/Y', strtotime('-7 days today'));
@@ -271,17 +277,7 @@ class DashboardController extends Controller
                 $endDate = $filter[1];
             }
 
-            $response = $client->request('GET', config('app.url').'/dashboard/hotels/'.$hotelId, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'startDate' => date('Y-m-d', strtotime($startDate)),
-                    'endDate' => date('Y-m-d', strtotime($endDate)),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $response = $this->dashboardRepository->getHotelRoomDataById($request, $hotelId);
 
             // return $response;
             return view('dashboard.hotelAdmin', [

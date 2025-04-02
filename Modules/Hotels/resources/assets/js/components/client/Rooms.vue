@@ -208,94 +208,30 @@
         </div>
 
         <div class="row px-2">
-            <div class="col-sm-12 col-lg-9 p-2" v-if="loadingSearchHotels">
+            <div class="col-12 p-2" v-if="loadingSearchHotels">
                 <div class="w-100 h-100 d-flex justify-content-center mt-5">
-                <div class="d-flex flex-column text-center align-items-center">
-                    <div class="spinner-border theme" role="status" style="width: 3rem; height: 3rem">
-                    <span class="visually-hidden">Loading...</span>
-                    </div>
-                    <div class="fs-5 lh-1 theme my-3">Searching rooms, please wait ....</div>
-                </div>
-                </div>
-            </div>
-
-            <div v-else v-for="room in sortedRooms" class="col-md-6 col-lg-4 p-1">
-                <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
-                    <div class="trend-image position-relative">
-                        <div class="card-bg-img" :style="{ 'background-image': 'url(' + room.image + ')' }"></div>
-                        <div class="color-overlay"></div>
-                    </div>
-                    <div class="trend-content p-3 position-relative">
-                        <div class=" d-flex flex-column">
-                            <small class="theme text-truncate"> {{ hotel.city }}, {{ hotel.country }} </small>
-                            <span class="text-truncate w-100 fs-5" style="font-weight:550;">
-                                {{ room.room_type.type }}
-                            </span>
+                    <div class="d-flex flex-column text-center align-items-center">
+                        <div class="spinner-border theme" role="status" style="width: 3rem; height: 3rem">
+                        <span class="visually-hidden">Loading...</span>
                         </div>
-                        <div class="d-flex align-items-center gap-2 mb-2">
-                            <div class="tooltip-main d-flex align-items-center">
-                                <div class="rating">
-                                    <span
-                                        v-for="index in 5"
-                                        :key="index"
-                                        class="fa fa-star"
-                                        :class="{ checked: room.userRating >= index + 1 }">
-                                    </span>
-                                </div>
-                                <div class="tooltip-content-auto border">
-                                    {{
-                                        room.userRating > 0 ? 'Received ' + room.userRating + ' ratings from guests.' : 'No reviews yet.'
-                                    }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mb-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="fas fa-user fa-fw text-dark"></i>
-                                <small class="me-2">{{ room.room_type.adultMax }} adults, {{ room.room_type.childMax }}
-                                    child/children</small>
-                            </div>
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="fas fa-bed fa-fw text-dark"></i>
-                                <small>{{ room.room_type.bedConfiguration }}</small>
-                            </div>
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="fas fa-check-circle fa-fw text-success"></i>
-                                <small> {{ room.availability }} rooms available</small>
-                            </div>
-                            <div class="d-flex align-items-center gap-2">
-                                <div v-for="(inclusion, index) in room.rate_plan.inclusion" :key="index">
-                                    <i :class="inclusion.amenity.icon + ' text-dark'" style="height: 1.2rem"
-                                       v-tooltip.top="inclusion.amenity.amenity"></i>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="fs-5 lh-1 theme my-3">Searching rooms, please wait ....</div>
                     </div>
-                    <div class="p-3 d-flex flex-column gap-1">
-                        <small style="font-size:12px">From</small>
-                        <div class="tooltip-main">
-                            <div class="fs-6 lh-1 fw-bold theme"> {{ room.converted_price }} / {{ room.masayaPoints }}
-                                pts
-                            </div>
-                            <div class="tooltip-content border">
-                                Use <b> {{ room.calculated_masaya_points }}</b> Masaya points to book this hotel!
-
-                                <a v-if="authenticated" href="/masayaPoints" class="fw-bold theme">Buy masaya points
-                                    here</a>
-                                <a v-else href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
-                                   class="fw-bold theme">Log in to purchase Masaya points!</a>
-                                .
-
-                            </div>
-                        </div>
-                        <small class="" style="font-size:12px">Per Night</small>
-                    </div>
-
-                    <Button v-if="authenticated" @click="bookNow(room)" :label="translations.booknow" :loading="processing" :disabled="processing" class="w-100" size="large" raised />
-                    <Button v-else :label="translations.booknow" data-bs-toggle="modal" data-bs-target="#loginModal" class="w-100" size="large" raised />
                 </div>
             </div>
+
+            <Room v-else v-for="(room, key) in sortedRooms"
+                :key="key"
+                :hotel="hotel"
+                :room="room"
+                :translations="translations"
+                :startDate="formatDate(dates[0])"
+                :endDate="formatDate(dates[1])"
+                :adults="adults"
+                :childrens="childrens"
+                :rooms="rooms"
+                :currency="currency"
+                :authenticated="authenticated"
+            />
         </div>
     </div>
 </template>
@@ -306,9 +242,8 @@ import {ref, computed, onMounted, onBeforeUnmount, watch, nextTick} from "vue"
 import GroupRatesDialog from "./dialogs/GroupRatesDialog";
 import axios from "axios"
 import {debounce, isEmpty} from "lodash"
-import { useToast } from 'primevue/usetoast';
+import Room from './ui/Room.vue'
 
-const toast = useToast();
 const props = defineProps({
     hotel: {
         type: Object,
@@ -619,41 +554,7 @@ const filteredHotels = computed(() => {
     return !isEmpty(hotels.value) ? hotels.value : defaultHotels.value
 })
 
-const bookNow = async (room) => {
-    processing.value = true;
 
-    try {
-        const response = await axios.get('/api/hotels/room/available', {
-            params: {
-                startDate: formatDate(dates.value[0]),
-                endDate: formatDate(dates.value[1]) ?? null,
-                ratePlanId: room.ratePlanId,
-                roomTypeId: room.roomTypeId,
-                currency: props.currency,
-                total_rooms: rooms.value
-            }
-        });
-
-        await axios.post('/api/hotels/book',
-            {
-                dates: [formatDate(dates.value[0]),formatDate(dates.value[1]) ?? null],
-                adults: adults.value,
-                children: childrens.value,
-                total_rooms: rooms.value,
-                total_nights: response.data.nights,
-                rooms: response.data.details.map(room => room.id),
-                original_sub_total: response.data.originalPrice
-            }
-        ).then(response => {
-            const { data } = response;
-            window.location.href = data.checkout_url;
-        })
-    } catch (error) {
-        toast.add({ severity: 'error', summary: 'Error', detail: error.response.data.message, life: 3000 });
-    } finally {
-        processing.value = false;
-    }
-};
 </script>
 
 <style scoped>
