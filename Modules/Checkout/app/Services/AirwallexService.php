@@ -16,8 +16,8 @@ class AirwallexService
     {
         $this->client = new Client();
         $this->apiUrl = 'https://api-demo.airwallex.com/api/v1';
-        $this->clientId = "9mJ_-5BwRTW4J1C7oXWM_w"; // Store in .env
-        $this->apiKey = "7c251ce27a3330963a7c63d9467348cf1013ab36551684d6bbefe75c800bb08d5d8f169f4e8e867cf8da861c197675e3"; // Store in .env
+        $this->clientId = config('airwallex.client_id'); // Store in .env
+        $this->apiKey = config('airwallex.api_key'); // Store in .env
     }
 
     /**
