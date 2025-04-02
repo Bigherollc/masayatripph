@@ -9,7 +9,14 @@ use Illuminate\Http\Request;
 
 class DestinationController extends Controller
 {
-    public function index(Request $request, CountryController $countryController)
+    private $countryController;
+
+    public function __construct(CountryController $countryController)
+    {
+        $this->countryController = $countryController;
+    }
+
+    public function index(Request $request)
     {
         $destinations = DestinationData::all();
 
@@ -25,7 +32,7 @@ class DestinationController extends Controller
         $request->merge([
             'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
         ]);
-        $destinationDetails = $countryController->getCountryStatistics($request);
+        $destinationDetails = $this->countryController->getCountryStatistics($request);
 
         return view('customer.destinations.listDestination', [
             'destinations' => $destinations,
@@ -36,17 +43,7 @@ class DestinationController extends Controller
     public function show($id, Request $request)
     {
         $destination = DestinationData::find($id);
-        $client = new \GuzzleHttp\Client;
-        $response = $client->request('GET', env('API_URL').'/public/getDestinationDetails', [
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'No Auth',
-            ],
-            'json' => [
-                'destination' => $request->input('destination'),
-            ],
-        ]);
-        $destinationDetail = json_decode($response->getBody()->getContents(), true);
+        $destinationDetail = $this->countryController->getDestinationDetails($request);
 
         // return $destinationDetail['hotels'];
         return view('customer.destinations.destinationDetail', [

@@ -191,7 +191,11 @@ class CountryController extends Controller
             // }
             $tours = $tours->limit(6)->get();
 
-            return response()->json(['message' => 'success', 'hotels' => $hotels, 'tours' => $tours], 200);
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'success', 'hotels' => $hotels, 'tours' => $tours], 200);
+            } else {
+                return ['hotels' => $hotels, 'tours' => $tours];
+            }
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
