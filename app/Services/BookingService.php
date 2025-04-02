@@ -111,7 +111,7 @@ class BookingService
             $hotelEmail = $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']['email'];
             $customerEmail = $transaction['user']['email'];
             $details = [
-                'subject' => '[TEST BOOKING ONLY] Masaya Trip: Confirmed Booking - '.$transactionNumber,
+                'subject' => 'Masaya Trip: Confirmed Booking - '.$transactionNumber,
                 'firstName' => $guestInformation['firstName'],
                 'lastName' => $guestInformation['lastName'],
                 'email' => $guestInformation['email'],
@@ -219,7 +219,7 @@ class BookingService
             }
 
             $emailBody = [
-                'subject' => '[TEST BOOKING ONLY] Masaya Trip: Confirm Voucher Booking - '.$transactionNumber,
+                'subject' => 'Masaya Trip: Confirm Voucher Booking - '.$transactionNumber,
                 'guestInformation' => $transaction['guestInformation'][0],
                 'voucherNos' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'],
                 'travelPackageDetails' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage'],

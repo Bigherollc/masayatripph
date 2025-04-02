@@ -251,7 +251,7 @@
 @endsection
 @section('content')
     <div class="hero">
-        <div class="hero-video">
+        <div class="hero-video" style="z-index: 1 !important;">
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
                     <video autoplay muted loop id="vid">
@@ -293,12 +293,11 @@
                 </div>
             </div>
         </div>
+        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
         <div  style="z-index: 2 !important;" class="md:tw-relative container tw-shadow">
-            <div
-
-                class="tw-bg-pink-50 md:tw-absolute tw-flex tw-p-8  md:tw-p-16 -tw-top-[25rem] tw-right-16 md:tw-w-[500px] tw-rounded  tw-flex-col tw-bg-[#F8F9FA]  tw-text-slate-600 ">
+            <div class="tw-bg-pink-50 md:tw-absolute tw-flex tw-p-8  md:tw-p-16 -tw-top-[25rem] tw-right-16 md:tw-w-[500px] tw-rounded  tw-flex-col tw-bg-[#F8F9FA]  tw-text-slate-600 ">
                 <div >
-                    <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}} {{auth()->user()->firstName}}</p>
+                    <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}}, {{auth()->user()->firstName}}</p>
                     <div class="d-flex align-items-center gx-2">
                         @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
                             {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
@@ -322,7 +321,7 @@
                 <div class="my-3 tw-grid tw-grid-cols-2">
                     {{--                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
                     <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
-                    {{-- <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a> --}}
+                    {{--<a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>--}}
                 </div>
                 <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
                     <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
@@ -330,11 +329,13 @@
                 </div>
             </div>
         </div>
+        @endif
     </div>
     <div class="container py-8 mb-11 mt-8">
 
 
         @php
+
             $links = [
                 ['link'=> '/membership/my-account#profile', 'label' => 'Profile', 'icon' => 'fa fa-user-circle'],
                 ['link'=> '/membership/my-account#masaya-points', 'label' => 'Masaya Points', 'icon' => 'fa fa-star'],
@@ -342,7 +343,14 @@
                 ['link'=> '/membership/my-account#membership', 'label' => 'Membership', 'icon' => 'fa fa-credit-card'],
                 ['link'=> '/membership/my-account#coupons', 'label' => 'Coupons', 'icon' => 'fa fa-tag'],
                 ['link'=> '/membership/my-account#coupons', 'label' => 'Dining Vouchers', 'icon' => 'fa fa-gift'],
-            ]
+            ];
+
+            if(! count(auth()->user()->membership_plan)) {
+                $links = array_filter($links, function($obj) {
+                    return $obj['label'] !== 'Masaya Points';
+                });
+            }
+
         @endphp
         <div class="row tw-pt-4">
             <div class="col-md-12">

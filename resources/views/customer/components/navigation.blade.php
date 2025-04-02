@@ -323,6 +323,7 @@
                                                     </div>
 
                                                     <div class="row">
+                                                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
                                                         <div class="col">
                                                             <div class="row mt-3">
                                                                 <div class="col-6">
@@ -342,6 +343,7 @@
                                                                 </div> --}}
                                                             </div>
                                                         </div>
+                                                        @endif
                                                         <div class="col">
                                                             <a style="text-decoration: underline !important;"
                                                                href="/membership/my-account"
@@ -354,6 +356,7 @@
                                                         <p class="tw-text-2xl fs-5 tw-text-slate-900">My account</p>
                                                     </div>
                                                     <div class="my-2 row p-0">
+                                                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
                                                         <div class="col-6">
 
                                                             <a style="text-decoration: underline !important;"
@@ -368,6 +371,7 @@
                                                                 Points</a> --}}
 
                                                         </div>
+                                                        @endif
                                                         <div class="col-12">
 
                                                             <a style="text-decoration: underline !important;"

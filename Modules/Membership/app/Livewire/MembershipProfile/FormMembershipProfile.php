@@ -35,6 +35,8 @@ class FormMembershipProfile extends Component
 
     #[Rule('required|max:255')]
     public $birthday = '';
+    
+    public $otp = true;
 
     public function mount()
     {
@@ -45,6 +47,7 @@ class FormMembershipProfile extends Component
             $this->lastName = auth()->user()->lastName;
             $this->email = auth()->user()->email;
             $this->mobileNumber = auth()->user()->mobileNumber;
+            $this->otp = auth()->user()->otp;
             $this->birthday = optional($user->profile)->birthday;
             $this->city = optional($user->profile)->city;
             $this->country = optional($user->profile)->country;
@@ -61,6 +64,7 @@ class FormMembershipProfile extends Component
             'lastName' => $this->lastName,
             'email' => $this->email,
             'mobileNumber' => $this->mobileNumber,
+            'otp' => $this->otp,
         ]);
 
         $profile = [

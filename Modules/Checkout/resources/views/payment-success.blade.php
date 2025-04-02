@@ -277,8 +277,8 @@
 
                 </div>
                 @php
-                    $checkIn = \Carbon\Carbon::parse($transaction->checkIn)->timezone(env('APP_TIMEZONE'));
-                    $checkOut = \Carbon\Carbon::parse($transaction->checkOut)->timezone(env('APP_TIMEZONE'));
+                    $checkIn = \Carbon\Carbon::parse($transaction->checkIn)->timezone(config('app.timezone'));
+                    $checkOut = \Carbon\Carbon::parse($transaction->checkOut)->timezone(config('app.timezone'));
                     $nights = max(1, $checkIn->diffInDays($checkOut));
                 @endphp
                 <div class="row mt-6">

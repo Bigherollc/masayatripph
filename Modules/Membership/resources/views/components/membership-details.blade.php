@@ -24,10 +24,10 @@
                 </div>
             @endforeach
         </div>
+        <hr>
     @endif
-
-    <hr>
     <div>
+        @if(count(auth()->user()->membership_plan))
         <div class="row tw-pt-24">
             @foreach($plans as $plan)
                 <div class="col-md-3 ">
@@ -61,7 +61,7 @@
                                     </button>
                                 </a>
                             @elseif(count(auth()->user()->membership_plan) &&(int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
-                                <a
+                                {{--<a
                                     onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
                                     href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
                                     <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
@@ -72,7 +72,9 @@
                                             Upgrade
                                         @endif
                                     </button>
-                                </a>
+                                </a>--}}
+                                <div class="py-2">
+                                </div>
                             @else
                                 <button class="btn btn-secondary  w-100" id="btnUpdateProfile">
                                     Current
@@ -107,6 +109,13 @@
 
             @endforeach
         </div>
+        @else
+        <div class="row">
+            <div class="col d-flex justify-content-center p-8 align-items-center">
+                No membership are currently available.
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 
