@@ -10,6 +10,8 @@ class MembershipPlan extends Model
     protected $fillable = [
         'name',
         'description',
+        'discount_rate',
+        'points_multiplier'
     ];
 
     public function privileges()

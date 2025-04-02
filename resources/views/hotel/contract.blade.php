@@ -86,12 +86,12 @@
                             </div>
                             <div class="card-body">
                                 <div class="float-right">
-                                    <a href="/hotel/download/contract/{{Crypt::encryptString($hotel['id'])}}" class="btn btn-primary px-4 mt-0 mb-3"><i class="fa fa-download"></i> Download</a>
+                                    <a href="/hotel/download/contract/{{Crypt::encryptString($hotel['id'])}}" class="btn btn-primary px-4 mt-0 mb-3" target="_blank"><i class="fa fa-download"></i> Download</a>
                                     {{-- <a href="/hotel/ratePlan/create/{{Crypt::encryptString($hotel['id'])}}" class="btn btn-success px-4 mt-0 mb-3"><i class="fa fa-upload"></i> Upload</a> --}}
                                 </div>
                                 <div class="mb-3">
                                     <label for="savedContract">Uploaded Contract</label>
-                                    <iframe src="{{ Storage::url($hotel['contract']) }}" frameborder="0" width="100%" height="500px" id="contractPreview"></iframe>
+                                    <iframe src="{{ getImageResource($hotel['contract']) }}" frameborder="0" width="100%" height="500px" id="contractPreview"></iframe>
                                 </div>
                             </div><!--end card-body-->
                         </div><!--end card-->

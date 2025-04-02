@@ -71,7 +71,7 @@
 <script setup>
 	import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
   import GroupRatesDialog from "../../dialogs/GroupRatesDialog"
-  import useState from '../../../store/useState';
+  import useState from '../../../../store/useState';
 
 	const occupancyWrapperRef = ref(null);
 	const showOccupancy = ref(false);

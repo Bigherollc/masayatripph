@@ -33,7 +33,7 @@
 <script setup>
 	import Pagination from './Pagination.vue';
   import ListItem from './ListItem.vue';
-  import useState from '../../../store/useState';
+  import useState from '../../../../store/useState';
 
 	const {
     hotels,

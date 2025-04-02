@@ -9,3 +9,13 @@ function getImageResource($imagePath): string
         return $imagePath;
     }
 }
+function getPdfResource($pdfPath): string
+{
+    $storage = \Modules\StorageSetting\Models\StorageSetting::where('default',1)->exists();
+    if($storage){
+        return \App\Services\StorageService::getTemporaryUrl($pdfPath);
+    }
+    else{
+        return $pdfPath;
+    }
+}

@@ -44,6 +44,10 @@ class Transaction extends Model
     {
         return $this->hasMany(TransactionDeal::class, 'transactionId', 'id');
     }
+    public function transactionType()
+    {
+        return $this->transactionDeal()->first();
+    }
 
     public function transactionStatus()
     {

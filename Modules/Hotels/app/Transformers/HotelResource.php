@@ -23,7 +23,8 @@ class HotelResource extends JsonResource
             'starRating' => $this->starRating,
             'image' => $this->image,
             'room_price' => (new MasayaServices)->convert($this->room_price)->format(),
-            'room_point' => number_format($this->room_point)
+            'room_point' => number_format($this->room_point),
+            'room' => $this->room[0]
         ];
     }
 }

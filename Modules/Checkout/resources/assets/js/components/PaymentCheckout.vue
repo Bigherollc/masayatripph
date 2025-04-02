@@ -343,6 +343,7 @@ const accounting = (amount) => {
             <Card class="mt-4">
                 <template #content>
                     <StripeCheckout
+                        :payment-method="paymentOption"
                         :transaction-id="transactionId"
                         :amount="amount"
                         :currency="currency"
