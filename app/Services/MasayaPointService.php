@@ -24,7 +24,6 @@ class MasayaPointService
     {
         $masayaPoints = MasayaPoints::firstOrNew(['user_id' => $user->id]);
 
-
         if ($masayaPoints->available_points < $points) {
             return false;
         }
@@ -37,5 +36,13 @@ class MasayaPointService
         return true;
     }
 
+    public static function revertPoints(User $user, int $points)
+    {
+        $masayaPoints = MasayaPoints::firstOrNew(['user_id' => $user->id]);
 
+        // Revert the deducted points
+        $masayaPoints->available_points += $points;
+        $masayaPoints->used_points = max(0, $masayaPoints->used_points - $points);
+        $masayaPoints->save();
+    }
 }

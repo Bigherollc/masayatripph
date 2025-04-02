@@ -49,7 +49,7 @@ class CheckoutController extends Controller
                 $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
                 $transaction->transactionStatusId = $status->id;
                 $transaction->transactionNumber = $this->generateTransactionNo();
-                $transaction->paymentMethod = 'Masaya Points';
+                $transaction->paymentMethod = \App\Enums\TransactionPaymentMethods::MASAYA_POINTS->value;
                 $transaction->amountPaid = $request['amount'];
                 $transaction->save();
 
@@ -232,8 +232,14 @@ class CheckoutController extends Controller
 
         $transaction = Transaction::query()->find($transactionId);
 
+        if ($transaction->paymentMethod == \App\Enums\TransactionPaymentMethods::MASAYA_POINTS->value && TransactionStatus::cancelled() != $transaction->transactionStatusId) {
+            $user = User::query()->findOrFail($transaction->userId);
+
+            MasayaPointService::revertPoints($user,(int)$transaction->amountPaid);
+        }
+
         $transaction->update([
-            'transactionStatusId' => 4,
+            'transactionStatusId' => TransactionStatus::cancelled(),
         ]);
 
         $transaction = Transaction::query()
