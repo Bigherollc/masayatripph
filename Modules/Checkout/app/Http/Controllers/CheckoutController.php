@@ -66,15 +66,6 @@ class CheckoutController extends Controller
                     'message' => 'Insufficient Masaya Points'
                 ], 402);
             }
-
-
-
-
-
-
-
-
-
         }catch (\Exception $exception){
             return response()->json([
                 'message' => 'An error occurred',

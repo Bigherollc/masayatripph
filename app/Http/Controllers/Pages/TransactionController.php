@@ -633,13 +633,13 @@ class TransactionController extends Controller
         }
     }
 
-    public function getHotelBookings(Request $request, $id)
+    public function getHotelBookings(Request $request, $id = null)
     {
-        $id = Crypt::decryptString($id);
+        $id = $id ? Crypt::decryptString($id) : null;
         $hotel = Hotel::find($id);
 
         // Get the status from the request
-        $status = $request->input('status');
+        $status = $request->input('status', 'all');
 
         $transaction = Transaction::query()
             ->leftJoin('transactionDeals', 'transactionDeals.transactionId', '=', 'transactions.id')
@@ -647,6 +647,7 @@ class TransactionController extends Controller
             ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
             ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
             ->leftJoin('ratePlans', 'ratePlans.id', '=', 'rooms.ratePlanId')
+            ->leftJoin('hotels', 'hotels.id', '=', 'rooms.hotelId')
             ->leftJoin('guestInformation', 'guestInformation.transactionId', '=', 'transactions.id')
             ->select([
                 'transactions.id',
@@ -657,9 +658,14 @@ class TransactionController extends Controller
                 'roomTypes.bedConfiguration as bedConfiguration',
                 'guestInformation.fullName as guestName',
                 'ratePlans.planName as roomPlanName',
-            ])
-            ->where('transactionHotelDetails.hotelId', $id)
-            ->where('transactions.transactionStatusId', 3)
+                'hotels.hotelName as hotelName',
+            ]);
+
+        if ($id) {
+            $transaction->where('transactionHotelDetails.hotelId', $id);
+        }
+            
+        $transaction->where('transactions.transactionStatusId', 3)
             ->groupBy('transactions.id');
 
         // Apply filters based on status
@@ -671,7 +677,7 @@ class TransactionController extends Controller
             $transaction->whereDate('transactionHotelDetails.checkOut', '<', now()->toDateString());
         }
 
-        $transaction = $transaction->paginate();
+        $transaction = $transaction->orderBy('transactions.created_at', 'desc')->paginate()->withQueryString();
 
         return view('bookings.index', [
             'pageType' => 'withHeader',

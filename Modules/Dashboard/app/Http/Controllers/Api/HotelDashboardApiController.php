@@ -22,10 +22,10 @@ class HotelDashboardApiController
                 'label' => 'Total Bookings',
                 'value' => Dashboard::getTotalBookings($request->input('filter_by'),$request->input('date_range'))
             ],
-            [
-                'label' => 'Total Room/Night',
-                'value' => 0
-            ],
+            // [
+            //     'label' => 'Total Room/Night',
+            //     'value' => 0
+            // ],
             [
                 'label' => 'Transactions',
                 'value' => Dashboard::getTotalTransactions($request->input('filter_by'),$request->input('date_range'))
