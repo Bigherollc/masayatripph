@@ -79,7 +79,7 @@ class FooterSetting extends Component
         $payload['contact_location'] = $this->contact_location;
         $payload['contact_email'] = $this->contact_email;
         $payload['contact_website'] = $this->contact_website;
-        $payload['credits_webpage'] = $this->social_linkedin;
+        $payload['credits_webpage'] = $this->credits_webpage;
         $payload['social_links'] = $this->social_links;
 
         $mailSetting->payload = $payload;
