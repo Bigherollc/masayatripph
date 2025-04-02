@@ -26,12 +26,12 @@
                     <label class="mb-0"><strong>Booking Status</strong></label>
                     <Select v-model="filters.status" @change="fetchBookings()"  optionValue="value" optionLabel="label" :options="statuses" placeholder="Select Booking Status" class="w-100" />
                 </div>
-                
+
             </div>
         </div>
         <div class="col-12">
             <DataTable :value="bookings" :loading="loading" stripedRows  paginator showGridlines :rows="10" dataKey="id" class="w-100">
-                <template  #empty> 
+                <template  #empty>
                     <p class="text-center theme p-3">No bookings found. </p>
                 </template>
                 <template #loading> Loading bookings data. Please wait. </template>
@@ -58,8 +58,8 @@
                             </div>
                         </div>
                         <div v-else class="d-flex align-items-center">
-                            
-                            
+
+
                             <div class="d-flex flex-column align-items-center justify-content-center text-center  p-1">
                                 <div class="w-4 surface-500 mb-2">
                                     <img :src="data.transaction.voucher.images[0].url" class="w-100">
@@ -94,11 +94,11 @@
                 </Column>
                 <Column header="Amount Charge"  class="text-center">
                     <template #body="{ data }">
-                        <span class="theme text-truncate" v-if="data.currency == 'MP'">
-                            {{ data.currency }} {{new Intl.NumberFormat().format(data.amount_paid) }}
+                        <span class="theme text-truncate" v-if="data.currency === 'MP' || data.currency === null">
+                              {{ data.masaya_points}} pts
                         </span>
                         <span class="theme text-truncate" v-else>
-                            {{ data.amount_paid}}
+                          {{ data.amount_paid}}
                         </span>
                     </template>
                 </Column>

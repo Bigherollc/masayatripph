@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Modules\GeneralSetting\Models\SocialLogin;
@@ -47,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
                 ]);
             }
         }
+        Paginator::useBootstrap();
     }
 
     public function overideDefaultMailConfig()

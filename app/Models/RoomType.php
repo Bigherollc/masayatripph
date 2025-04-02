@@ -45,7 +45,11 @@ class RoomType extends Model
     {
         $image = $this->roomImage()->latest()->first();
 
-        return $image ? getImageResource($image->imagePath) : null;
+        if ($image && !empty($image->imagePath)) {
+            return getImageResource($image->imagePath);
+        }
+
+        return null;
     }
 
     public function roomAmenity()

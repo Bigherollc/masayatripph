@@ -20,9 +20,12 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount,onMounted, ref } from "vue"
+import {onBeforeMount, onMounted, ref, watch} from "vue"
 import { loadStripe } from "@stripe/stripe-js"
 import { StripeElements, StripeElement } from "vue-stripe-js"
+import {useToast} from 'primevue/usetoast';
+
+const toast = useToast();
 
 import type {
     StripeElementsOptionsMode,
@@ -34,6 +37,7 @@ const props = defineProps({
     transactionId: {required: true, type: String},
     currency: {default: 'PHP', required: true, type: String},
     amount: {default: 0, required: true, type: String},
+    paymentMethod: {default: 0, type: String},
     userCoupons: {default: {}, required: true, type: Object},
 });
 
@@ -125,11 +129,18 @@ const handleSubmit = async () => {
         });
 
         if (error) {
-            console.log(error);
+            toast.add({severity: 'error', summary: 'Oops', detail: "Something went wrong", life: 3000});
         } else {
-            console.log("Payment successful!");
+            toast.add({severity: 'success', summary: 'Success', detail: "Payment successful!", life: 3000});
         }
     }
+
 };
+
+watch(()=>props.paymentMethod,()=>{
+    if(props.paymentMethod === "stripe"){
+        getSession()
+    }
+})
 
 </script>

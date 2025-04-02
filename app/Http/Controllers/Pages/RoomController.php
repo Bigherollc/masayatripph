@@ -13,13 +13,22 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Input\Input;
+use Modules\Room\Repositories\RoomRepository;
+use Modules\Hotels\Repositories\HotelRepository;
 
 class RoomController extends Controller
 {
+    protected $hotelRepository;
+    protected $roomRepository;
+
+    public function __construct(RoomRepository $roomRepository, HotelRepository $hotelRepository)
+    {
+        $this->hotelRepository = $hotelRepository;
+        $this->roomRepository = $roomRepository;
+    }
+
     public function index(Request $request, $id)
     {
-        $client = new \GuzzleHttp\Client;
-        $token = Auth::user()->createToken('auth_token')->plainTextToken;
         $hotelId = Crypt::decryptString($id);
 
         if (empty($request->input('dates'))) {
@@ -95,60 +104,20 @@ class RoomController extends Controller
 
         }
 
+        $hotel = $this->hotelRepository->fetchHotel($hotelId);
 
+        $roomTypes = $this->roomRepository->fetchAllHotelRoomType($hotelId);
 
-        $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'Bearer '.$token,
-            ],
-        ]);
-        $hotel = json_decode($response->getBody()->getContents(), true);
+        $discountRates = $this->roomRepository->fetchHotelRoomDiscountRates($hotelId);
 
-        $response = $client->request('GET', config('app.url').'/api/roomType/'.$hotelId, [
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'Bearer '.$token,
-            ],
-        ]);
-        $roomTypes = json_decode($response->getBody()->getContents(), true);
+        $activeDiscountRates = $this->roomRepository->getActiveDiscountRates($hotelId, $request);
 
-        $response = $client->request('GET', config('app.url').'/api/room/discount/'.$hotelId, [
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'Bearer '.$token,
-            ],
-        ]);
-        $discountRates = json_decode($response->getBody()->getContents(), true);
-
-        $response = $client->request('GET', config('app.url').'/api/room/discount/active/'.$hotelId, [
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'Bearer '.$token,
-            ],
-            'json' => [
-                'startDate' => $startDate,
-                'endDate' => $endDate,
-            ],
-        ]);
-        $activeDiscountRates = json_decode($response->getBody()->getContents(), true);
-
-        $response = $client->request('GET', config('app.url').'/api/actionHistory/room/'.$hotelId, [
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'Bearer '.$token,
-            ],
-            'json' => [
-                'startDate' => $startDate,
-                'endDate' => $endDate,
-                'ratePlanId' => $request->input('ratePlan'),
-            ],
-        ]);
-        $actionHistories = json_decode($response->getBody()->getContents(), true);
+        $actionHistories = $this->roomRepository->fetchHotelRoomActionHistory($hotelId, $request);
+        
         $roomActionHistory = [];
-        foreach ($roomTypes['roomTypes'] as $roomType) {
+        foreach ($roomTypes as $roomType) {
             $ctr = 0;
-            foreach ($actionHistories['actionHistories'] as $actionHistory) {
+            foreach ($actionHistories as $actionHistory) {
                 if ($roomType['id'] == $actionHistory['roomTypeId']) {
                     $roomActionHistory[$roomType['id']][$ctr] = $actionHistory['date'];
                     $ctr++;
@@ -156,19 +125,10 @@ class RoomController extends Controller
             }
         }
 
-        $response = $client->request('GET', config('app.url').'/api/ratePlan/active/'.$hotelId, [
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'Bearer '.$token,
-            ],
-            'json' => [
-                'startDate' => $startDate,
-                'endDate' => $endDate,
-            ],
-        ]);
-        $ratePlans = json_decode($response->getBody()->getContents(), true);
+        $ratePlans = $this->roomRepository->fetchActiveRatePlans($hotelId, $request);
+
         $months = [];
-        foreach ($roomTypes['roomTypes'] as $roomType) {
+        foreach ($roomTypes as $roomType) {
             $months[$roomType['id']] = [];
             if (! empty($roomActionHistory[$roomType['id']])) {
                 foreach ($roomActionHistory[$roomType['id']] as $actionHistory) {
@@ -180,7 +140,7 @@ class RoomController extends Controller
         }
 
         $thisRoomActionHistory = [];
-        foreach ($roomTypes['roomTypes'] as $roomType) {
+        foreach ($roomTypes as $roomType) {
             for ($y = 0; $y < count($months[$roomType['id']]); $y++) {
                 $count = -1;
                 for ($x = 0; $x < count($roomActionHistory[$roomType['id']]); $x++) {
@@ -198,14 +158,13 @@ class RoomController extends Controller
         }
 
         $errors = [];
-        if (count($roomTypes['roomTypes']) == 0) {
+        if (count($roomTypes) == 0) {
             array_push($errors, 'No Room Type available under this hotel.');
         }
 
-        if (count($ratePlans['ratePlans']) == 0) {
+        if (count($ratePlans) == 0) {
             array_push($errors, 'No Rate Plan available under this hotel.');
         }
-
 
         return view('roomDetails.index', [
             'pageType' => 'withHeader',
@@ -215,9 +174,9 @@ class RoomController extends Controller
             'noOfDays' => $noOfDays,
             'dates' => $datesArray,
             'roomRates' => $roomRates,
-            'roomTypes' => $roomTypes['roomTypes'],
+            'roomTypes' => $roomTypes,
             'price' => $price,
-            'hotel' => $hotel['hotel'],
+            'hotel' => $hotel,
             'availability' => $availability,
             'status' => $status,
             'discountRates' => $discountRates,
@@ -226,7 +185,7 @@ class RoomController extends Controller
             'discountedPrice' => $discountedPrice,
             'masayaPoints' => $masayaPoints,
             'roomActionHistory' => $roomActionHistory,
-            'ratePlans' => $ratePlans['ratePlans'],
+            'ratePlans' => $ratePlans,
             'hotelSubCategory' => true,
             'months' => $months,
             'actionHistory' => $thisRoomActionHistory,

@@ -293,7 +293,6 @@ class HotelAdminForm extends Component
             'checkOut' => $this->checkOut,
             'hotelFacility' => $this->hotelFacility,
         ];
-//        dd($data);
 
         if($this->id){
             $this->updateData($data);
@@ -310,13 +309,14 @@ class HotelAdminForm extends Component
         DB::transaction(function () use ($data) {
             $hotel = Hotel::create($data);
 
+            // Save contract into storage
+            StorageService::storeToMultipleDisk($data['contract'], $this->contract[0]->get());
+
             foreach ($this->featured_image as $image) {
                 $fileName = $image->getClientOriginalName();
                 $filePath = 'hotel_images/' . $fileName;
 
                 $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
-
-
 
                 HotelImage::create([
                     'hotelId' => $hotel->id,
@@ -386,6 +386,9 @@ class HotelAdminForm extends Component
         DB::transaction(function () use ($data) {
             $hotel = Hotel::find($this->id);
             $hotel->update($data);
+
+            // Save contract into storage
+            StorageService::storeToMultipleDisk($data['contract'], $this->contract[0]->get());
 
             HotelImage::whereIn('id', $this->removed_images)->delete();
 

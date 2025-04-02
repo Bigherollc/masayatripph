@@ -36,6 +36,7 @@ class GeneralSettingController extends Controller
             'header_light_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'footer_dark_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'footer_light_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'otp' => 'nullable',
         ]);
 
         $baseImgPath = 'general-setting/';
@@ -70,6 +71,7 @@ class GeneralSettingController extends Controller
         $payload['tagline'] = $request->tagline;
         $payload['meta_tags'] = $request->meta_tags;
         $payload['meta_description'] = $request->meta_description;
+        $payload['otp'] = $request->otp == "on" ? 1 : 0;
 
         $siteSetting->payload = $payload;
 

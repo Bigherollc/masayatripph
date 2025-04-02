@@ -43,6 +43,7 @@ class TransactionController extends Controller
 
     public function fetchAllTransactions(Request $request)
     {
+
         try {
             $query = Transaction::with('user')->with('transactionStatus');
             $type = $request->get('type') == 'room' ? 'Hotel' : 'Travel Package';

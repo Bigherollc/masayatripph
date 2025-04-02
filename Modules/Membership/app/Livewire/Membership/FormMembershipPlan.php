@@ -20,6 +20,12 @@ class FormMembershipPlan extends Component
     #[Rule('nullable')]
     public $privileges = [];
 
+    #[Rule('nullable|max:1000')]
+    public $discount_rate = [];
+
+    #[Rule('nullable|max:1000')]
+    public $points_multiplier = [];
+
     public function createMembershipPlan()
     {
         $this->validate();
@@ -68,6 +74,8 @@ class FormMembershipPlan extends Component
             $this->id = $plan->id;
             $this->name = $plan->name;
             $this->description = $plan->description;
+            $this->discount_rate = $plan->discount_rate;
+            $this->points_multiplier = $plan->points_multiplier;
             $this->privileges = $plan->privileges()->pluck('membership_privileges.id')->toArray();
         }
     }
