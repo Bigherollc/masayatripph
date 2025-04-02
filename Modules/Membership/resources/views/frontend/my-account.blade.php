@@ -251,7 +251,7 @@
 @endsection
 @section('content')
     <div class="hero">
-        <div class="hero-video">
+        <div class="hero-video" style="z-index: 1 !important;">
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
                     <video autoplay muted loop id="vid">
@@ -321,7 +321,7 @@
                 <div class="my-3 tw-grid tw-grid-cols-2">
                     {{--                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
                     <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
-                    <a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>
+                    {{--<a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>--}}
                 </div>
                 <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
                     <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
