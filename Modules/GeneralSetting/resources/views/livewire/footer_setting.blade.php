@@ -65,14 +65,13 @@
                                     </div>
 
                                     <div class="h5 pb-2">Social Media Links </div>
-                                    <div id="listWithHandle" class="list-group">
+                                    <div id="listWithHandle" class="list-group" wire:ignore>
                                         @foreach ($social_links as $index => $link)
                                             <div class="form-group d-flex align-items-center" wire:key="social-{{ $index }}" data-id="{{ $index }}">
 
                                                 <!-- Drag Handle -->
                                                 <div class="d-flex align-items-center px-2" style="min-width: 50px;">
-                                                    <i class="fa-solid fa-arrows-up-down-left-right" style="cursor: grab; margin-right: 5px;"></i>
-                                                    <span>{{ $loop->iteration }}.</span>
+                                                    <i class="fa-solid fa-arrows-up-down" style="cursor: grab; margin-right: 5px;"></i>
                                                 </div>
 
                                                 <!-- Platform -->
@@ -143,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isUpdating = false; // Flag to track if updateOrder is being called
 
     const sortable = Sortable.create(listWithHandle, {
-        handle: '.fa-arrows-up-down-left-right', // Drag handle
+        handle: '.fa-arrows-up-down', // Drag handle
         animation: 150,
         onStart: () => {
             if (isUpdating) {
@@ -163,8 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Re-enable dragging after the update is complete
                     isUpdating = false;
                     sortable.option('disabled', false); // Enable dragging
-
-                    window.location.reload();
                 }).catch(() => {
                     // Handle errors and re-enable dragging
                     isUpdating = false;
