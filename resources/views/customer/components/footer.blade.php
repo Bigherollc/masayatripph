@@ -100,10 +100,10 @@
         <div class="container">
             <div class="copyright-inner rounded p-3 d-md-flex align-items-center justify-content-between">
                 <div class="copyright-text">
-                    @if($footerSetting)
-                        <p class="m-0 white">{{ $footerSetting->payload['credits_webpage'] ?? null }}</p>
+                    @if($footerSetting && isset($footerSetting->payload['credits_webpage']))
+                        <p class="m-0 white">{{ $footerSetting->payload['credits_webpage'] }}</p>
                     @else
-                    <p class="m-0 white">2024 Masaya Trip Inc. All rights reserved.</p>
+                        <p class="m-0 white">2024 Masaya Trip Inc. All rights reserved.</p>
                     @endif
 
                 </div>
