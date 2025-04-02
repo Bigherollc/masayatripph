@@ -3,15 +3,13 @@
 namespace Modules\GeneralSetting\Livewire;
 
 use App\Models\GeneralSetting;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Crypt;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Modules\GeneralSetting\Http\Traits\MiscTrait;
 
 class FooterSetting extends Component
 {
-    use MiscTrait;
+    use MiscTrait, WithFileUploads;
     public $contact_phone, $contact_location, $contact_email, $contact_website, $credits_webpage;
     public $social_links = [];
 
@@ -30,11 +28,18 @@ class FooterSetting extends Component
         }
     }
 
+    /*
+     * This function is used to update the social media link.
+     */
     public function addSocialLink()
     {
-        $this->social_links[] = ['name' => '', 'url' => ''];
+        
+        $this->social_links[] = ['name' => '', 'url' => '', 'icon' => '']; // Add a new social link with empty values
     }
 
+    /*
+     * This function is used to update the social media link.
+     */
     public function removeSocialLink($index)
     {
         unset($this->social_links[$index]); // Remove the social link at the given index
@@ -46,7 +51,7 @@ class FooterSetting extends Component
     public function updateOrder($newOrder)
     {
         $reorderedLinks = [];
-    
+       
         foreach ($newOrder as $index) {
             $reorderedLinks[] = $this->social_links[$index];
         }
@@ -61,9 +66,11 @@ class FooterSetting extends Component
 
     }
 
+    /**
+     * This function is used to store the footer settings.
+     */
     public function store()
     {
-        
         $this->validate([
             'contact_phone' => 'required|string',
             'contact_location' => 'required|string',
@@ -71,6 +78,15 @@ class FooterSetting extends Component
             'contact_website' => 'required|string',
             'credits_webpage' => 'required|string',
         ]);
+       
+        // $custom_icons = $this->social_links;
+        // dd($custom_icons);
+        // StorageService::storeToMultipleDisk('footer_custom-icons', json_encode($this->social_links), [
+        //     'wasabi' => [
+        //         'region' => 'us-east-1',
+        //         'bucket' => 'your-bucket-name',
+        //     ],
+        // ]);
 
         $mailSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
         $payload = $mailSetting->payload ?? [];
@@ -86,10 +102,12 @@ class FooterSetting extends Component
 
         $mailSetting->save();
 
-        // dd(config('mail.mailers.smtp'));
         return redirect()->route('footer-setting')->with('success', 'Settings updated successfully.');
     }
 
+    /*
+     * This function is used to reset the form.
+     */
     public function render()
     {
         return view('generalsetting::livewire.footer_setting', [
