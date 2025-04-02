@@ -1,4 +1,3 @@
-
 @push('css')
 <style>
     select {
@@ -64,38 +63,58 @@
                                         @enderror
                                     </div>
 
-                                    <div class="h5 pb-2">Social Media Links </div>
-                                    <div id="listWithHandle" class="list-group" wire:ignore>
+                                    <div class="h5 pb-2">Social Media Links</div>
+                                    <div id="listWithHandle" class="list-group">
                                         @foreach ($social_links as $index => $link)
-                                            <div class="form-group d-flex align-items-center" wire:key="social-{{ $index }}" data-id="{{ $index }}">
-
+                                            <div class="form-group d-flex align-items-center flex-wrap" wire:key="{{ $index }}-{{ $link['name'] }}" data-id="{{ $index }}">
                                                 <!-- Drag Handle -->
-                                                <div class="d-flex align-items-center px-2" style="min-width: 50px;">
+                                                <div class="col-auto d-flex align-items-center px-2">
                                                     <i class="fa-solid fa-arrows-up-down" style="cursor: grab; margin-right: 5px;"></i>
                                                 </div>
-
+                                            
                                                 <!-- Platform -->
-                                                <input type="text" wire:model.defer="social_links.{{ $index }}.name" placeholder="Platform (e.g., Facebook)" class="form-control mx-2">
-
+                                                <div class="col-auto">
+                                                    <label for="social-platform-{{ $index }}">Platform</label>
+                                                    <input type="text" id="social-platform-{{ $index }}" wire:model.defer="social_links.{{ $index }}.name" placeholder="Platform (e.g., Facebook)" class="form-control">
+                                                </div>
+                                            
                                                 <!-- URL -->
-                                                <input type="text" wire:model.defer="social_links.{{ $index }}.url" placeholder="URL (e.g., https://www.facebook.com/masayatrip.ph)"
-                                                    class="form-control mx-2">
-
+                                                <div class="col-4">
+                                                    <label for="social-url-{{ $index }}">URL</label>
+                                                    <input type="text" id="social-url-{{ $index }}" wire:model.defer="social_links.{{ $index }}.url" placeholder="URL (e.g., https://www.facebook.com/masayatrip.ph)" class="form-control">
+                                                </div>
+                                            
                                                 <!-- Social Icon Select -->
-                                                <select wire:model.defer="social_links.{{ $index }}.icon" class="form-control mx-2">
-                                                    <option value="">None</option>
-                                                    <option value="fa-facebook">&#xf39e; </option> <!-- Unicode for Facebook -->
-                                                    <option value="fa-twitter">&#xf099; </option> <!-- Unicode for Twitter -->
-                                                    <option value="fa-instagram">&#xf16d; </option> <!-- Unicode for Instagram -->
-                                                    <option value="fa-linkedin">&#xf0e1; </option> <!-- Unicode for LinkedIn -->
-                                                    <option value="fa-youtube">&#xf167;  </option> <!-- Unicode for YouTube -->
-                                                </select>
-
+                                                <div class="col-auto">
+                                                    <label for="social-icon-{{ $index }}">Icon</label>
+                                                    <select id="social-icon-{{ $index }}" wire:model.defer="social_links.{{ $index }}.icon" class="form-control">
+                                                        <option value="">None</option>
+                                                        <option value="fa-facebook">&#xf39e; </option>
+                                                        <option value="fa-twitter">&#xf099; </option>
+                                                        <option value="fa-instagram">&#xf16d; </option>
+                                                        <option value="fa-linkedin">&#xf0e1; </option>
+                                                        <option value="fa-youtube">&#xf167; </option>
+                                                    </select>
+                                                </div>
+                                            
+                                                <!-- File Upload -->
+                                                {{-- <div class="col-2">
+                                                    <label for="social-custom-icon-{{ $index }}">Custom Icon</label>
+                                                    <label for="social-custom-icon-{{ $index }}" class="tw-border-2 tw-cursor-pointer tw-bg-gray-50 tw-text-gray-300 tw-border-dashed tw-rounded-md d-flex justify-content-center align-items-center" style="margin-bottom: 0;">
+                                                        <input type="file" wire:model="social_links.{{ $index }}.icon-custom" multiple id="social-custom-icon-{{ $index }}" class="d-none" accept=".svg,.jpg,.jpeg,.png,.webp">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 2rem; height: 2rem;">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                                        </svg>
+                                                    </label>
+                                                </div> --}}
+                                            
                                                 <!-- Delete Button -->
-                                                <button type="button" class="btn btn-danger btn-sm"
-                                                    wire:click="removeSocialLink({{ $index }})">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
+                                                <div class="col-1">
+                                                    <label for="delete-button-{{ $index }}"> &nbsp;</label>
+                                                    <button type="button" class="btn btn-danger btn-sm" id="delete-button-{{ $index }}" wire:click="removeSocialLink({{ $index }})">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
                                             </div>
 
                                             <!-- Validation Errors -->
@@ -119,7 +138,7 @@
                                         <label for="credits_webpage">Webpage Credits</label>
                                         <input type="text" wire:model.defer="credits_webpage" class="form-control">
                                         @error('credits_webpage')
-                                        <span class="text-danger">{{ $message }}</span>
+                                            <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
                                     <button type="submit" class="btn btn-primary">Save</button>
@@ -137,7 +156,7 @@
 <script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"></script>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', () => {
     const listWithHandle = document.getElementById('listWithHandle');
     let isUpdating = false; // Flag to track if updateOrder is being called
 
