@@ -4,7 +4,7 @@
     $firstMethod = optional($methods->first())->method;
     $paymentMethods = [
         'PayPal', 'Stripe', 'PayStack', 'RazorPay', 'PayTM', 'Instamojo', 'Midtrans', 'PayUMoney',
-        'JazzCash', 'Google Pay', 'FlutterWave', 'Bank', 'Bkash', 'SslCommerz', 'Mercado Pago'
+        'JazzCash', 'Google Pay', 'FlutterWave', 'Bank', 'Bkash', 'SslCommerz', 'Mercado Pago', 'Airwallex'
     ];
 @endphp
 

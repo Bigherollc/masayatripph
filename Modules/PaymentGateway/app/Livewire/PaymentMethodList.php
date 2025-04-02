@@ -18,7 +18,6 @@ class PaymentMethodList extends Component
         $this->activeGateways = $this->paymentGatewayService->gateway_activations()
             ->pluck('active_status', 'id')
             ->toArray();
-
     }
 
     private function getPaymentGatewayService(): PaymentGatewayService
