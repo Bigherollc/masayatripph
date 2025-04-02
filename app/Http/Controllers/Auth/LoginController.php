@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserType;
+use App\Models\GeneralSetting;
 use App\Services\OtpServices;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
@@ -47,8 +48,14 @@ class LoginController extends Controller
     public function sendOtp(Request $request)
     {
         $user = User::where('email', $request->email)->with('userType')->first();
-
-        if (config('app.enable_otp')) {
+        $generalSetting = GeneralSetting::where('category', 'site_settings')->first();
+        $otp = isset($generalSetting?->payload['otp']) && $generalSetting?->payload['otp'] == "0" ? 0 : 1;
+        if ($otp == 1) {
+            if ($user->otp == 0) {
+                $otp = 0;
+            }
+        }
+        if ($otp == 1) {
             $otpServices = new OtpServices;
             $this->validate($request, [
                 'email' => 'required',

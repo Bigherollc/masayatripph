@@ -115,6 +115,25 @@
                                                 <span class="text-danger">{{ $message }}</span>
                                             @enderror
                                         </div>
+                                        
+                                        <div class="form-group">
+                                            <div class="col-sm-12">
+                                                <div class="custom-control custom-switch switch-primary">
+                                                    <input 
+                                                        type="checkbox" 
+                                                        class="custom-control-input" 
+                                                        id="customSwitchSuccess" 
+                                                        name="otp" 
+                                                        {{ isset($generalSetting->payload['otp']) && $generalSetting->payload['otp'] == 1 ? 'checked' : '' }}
+                                                    >
+                                                    <label class="custom-control-label text-muted" for="customSwitchSuccess">OTP Auth</label>
+                                                    @error('otp')
+                                                        <span class="text-danger">{{ $message }}</span>
+                                                    @enderror
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <button type="submit" class="btn btn-primary">Save</button>
                                     </form>
                                 </div>
