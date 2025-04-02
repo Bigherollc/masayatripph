@@ -20,6 +20,12 @@
         <x-form.textareainput name="description" label="Description" placeholder="Enter description"/>
     </div>
     <div class="col-md-12">
+        <x-form.numberinput name="discount_rate" label="Discount Rate" placeholder="Enter discount rate"/>
+    </div>
+    <div class="col-md-12">
+        <x-form.numberinput name="points_multiplier" label="Points Multiplier" placeholder="Enter points multiplier"/>
+    </div>
+    <div class="col-md-12">
         <hr>
         <div class="mb-2">
             <h4>Privileges</h4>
