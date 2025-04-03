@@ -18,5 +18,6 @@
     "StorageSetting": true,
     "EmailTemplates": true,
     "Room": true,
-    "RoomType": true
+    "RoomType": true,
+    "UserChangePassword": true
 }
