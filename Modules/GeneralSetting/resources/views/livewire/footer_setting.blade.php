@@ -28,7 +28,7 @@
                                     {{ session('success') }}
                                 </div>
                                 @endif
-                                <form wire:submit.prevent="store">
+                                <form wire:submit.prevent="store" enctype="multipart/form-data">
                                     @csrf
                                     <div class="h5 pb-2">Contact Info</div>
                                     <div class="form-group">
@@ -66,7 +66,7 @@
                                     <div class="h5 pb-2">Social Media Links</div>
                                     <div id="listWithHandle" class="list-group">
                                         @foreach ($social_links as $index => $link)
-                                            <div class="form-group d-flex align-items-center flex-wrap" wire:key="{{ $index }}-{{ str_replace(' ', '', $link['name']) }}" data-id="{{ $index }}">
+                                            <div class="form-group d-flex align-items-center flex-wrap" wire:key="{{ $index }}-{{ str_replace(' ', '', $link['name']) }}-{{ Str::random(6) }}" data-id="{{ $index }}">
                                                 <!-- Drag Handle -->
                                                 <div class="col-auto d-flex align-items-center px-2">
                                                     <i class="fa-solid fa-arrows-up-down" style="cursor: grab; margin-right: 5px;"></i>
@@ -98,15 +98,46 @@
                                                 </div>
                                             
                                                 <!-- File Upload -->
-                                                {{-- <div class="col-2">
-                                                    <label for="social-custom-icon-{{ $index }}">Custom Icon</label>
-                                                    <label for="social-custom-icon-{{ $index }}" class="tw-border-2 tw-cursor-pointer tw-bg-gray-50 tw-text-gray-300 tw-border-dashed tw-rounded-md d-flex justify-content-center align-items-center" style="margin-bottom: 0;">
-                                                        <input type="file" wire:model="social_links.{{ $index }}.icon-custom" multiple id="social-custom-icon-{{ $index }}" class="d-none" accept=".svg,.jpg,.jpeg,.png,.webp">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 2rem; height: 2rem;">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                                                        </svg>
-                                                    </label>
-                                                </div> --}}
+                                                @if(!isset($social_links[$index]['custom']) || !$social_links[$index]['custom'])
+                                                    <div class="col-2">
+                                                        <label for="social-custom-{{ $index }}">Custom Icon</label>
+                                                        <label class="tw-border-2 tw-cursor-pointer tw-bg-gray-50 tw-text-gray-300 tw-border-dashed tw-rounded-md d-flex justify-content-center align-items-center" style="margin-bottom: 0;">
+                                                            <input type="file" wire:model="social_links.{{ $index }}.custom" id="social-custom-{{ $index }}" class="d-none" accept=".svg,.jpg,.jpeg,.png,.webp">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 2rem; height: 2rem;">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                                            </svg>
+                                                        </label>
+                                                    </div>
+                                                @endif
+
+                                                <!-- Display Uploaded Images -->
+                                                @if(isset($social_links[$index]['custom']))
+                                                    @if($social_links[$index]['custom'] instanceof \Livewire\TemporaryUploadedFile)
+                                                        @php
+                                                            $path = $social_links[$index]['custom']->getRealPath();
+                                                            $relativePath = strstr($path, "livewire-tmp");
+                                                        @endphp
+                                                        <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem] mt-2">
+                                                            <img style="object-fit: cover" src="{{ asset('storage/'.$relativePath) }}" 
+                                                                class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer">
+                                                            <button type="button" wire:key="new-{{ $index }}-{{ now() }}"
+                                                                    class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
+                                                                    wire:click="removeCustomIcon({{ $index }})">
+                                                                &times;
+                                                            </button>
+                                                        </div>
+                                                    @elseif(is_string($social_links[$index]['custom']))
+                                                        <div class="image-wrapper tw-relative tw-w-[8rem] tw-h-[8rem] mt-2">
+                                                            <img style="object-fit: cover" src="{{ asset('storage/'.$social_links[$index]['custom']) }}" 
+                                                                class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer">
+                                                            <button type="button" wire:key="new-{{ $index }}-{{ now() }}"
+                                                                    class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
+                                                                    wire:click="removeCustomIcon({{ $index }})">
+                                                                &times;
+                                                            </button>
+                                                        </div>
+                                                    @endif
+                                                @endif
                                             
                                                 <!-- Delete Button -->
                                                 <div class="col-1">

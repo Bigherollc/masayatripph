@@ -3,6 +3,7 @@
 namespace Modules\GeneralSetting\Livewire;
 
 use App\Models\GeneralSetting;
+use App\Services\StorageService;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Modules\GeneralSetting\Http\Traits\MiscTrait;
@@ -33,7 +34,7 @@ class FooterSetting extends Component
      */
     public function addSocialLink()
     {
-        
+
         $this->social_links[] = ['name' => '', 'url' => '', 'icon' => '']; // Add a new social link with empty values
     }
 
@@ -51,19 +52,34 @@ class FooterSetting extends Component
     public function updateOrder($newOrder)
     {
         $reorderedLinks = [];
-       
+
         foreach ($newOrder as $index) {
             $reorderedLinks[] = $this->social_links[$index];
         }
-    
+
         $this->social_links = $reorderedLinks;
-    
+
         $generalSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
         $payload = $generalSetting->payload ?? [];
         $payload['social_links'] = $this->social_links;
         $generalSetting->payload = $payload;
         $generalSetting->save();
+    }
 
+    /*
+     * This function is used to remove custom icon
+     */
+    public function removeCustomIcon($index)
+    {
+        if (isset($this->social_links[$index]['custom'])) {
+            // If the file is stored, delete it from storage
+            // if (is_string($this->social_links[$index]['custom'])) {
+            //     \Storage::disk('public')->delete($this->social_links[$index]['custom']);
+            // }
+
+            // Remove the custom icon from the array
+            unset($this->social_links[$index]['custom']);
+        }
     }
 
     /**
@@ -78,15 +94,20 @@ class FooterSetting extends Component
             'contact_website' => 'required|string',
             'credits_webpage' => 'required|string',
         ]);
-       
-        // $custom_icons = $this->social_links;
-        // dd($custom_icons);
-        // StorageService::storeToMultipleDisk('footer_custom-icons', json_encode($this->social_links), [
-        //     'wasabi' => [
-        //         'region' => 'us-east-1',
-        //         'bucket' => 'your-bucket-name',
-        //     ],
-        // ]);
+
+
+        // Process and store custom icons
+        foreach ($this->social_links as $index => $link) {
+            if (isset($link['custom']) && $link['custom']) {
+               
+                $fileName = $link['custom']->getClientOriginalName();
+                $filePath = 'footer_custom_icons/' . $fileName;
+                
+                $storedPath = StorageService::storeToMultipleDisk($filePath, $link['custom']->get());
+              
+                $this->social_links[$index]['custom'] = $storedPath;
+            }
+        }
 
         $mailSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
         $payload = $mailSetting->payload ?? [];
