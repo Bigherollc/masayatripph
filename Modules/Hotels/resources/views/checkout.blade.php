@@ -40,7 +40,15 @@
       <div class="row">
 
           <div class="col-lg-7 mb-4" id="app-hotels">
-              <checkout :hotel="{{ json_encode($hotel) }}" :transaction="{{ json_encode($transaction) }}" :total_rooms="{{ $noOfRooms }}" :total_adults="{{ $adults }}" :total_children="{{ $children }}" :room_type="{{ json_encode($room['room_type']) }}" :user_masaya_points="{{  !empty($profile['masaya_points']) ? $profile['masaya_points']['available_points'] : 0 }}" :masaya_points_payment="{{ $masayaPoints }}" :payment_gateways="{{ json_encode($payment_gateways) }}" >
+              <checkout :hotel="{{ json_encode($hotel) }}"
+                        :transaction="{{ json_encode($transaction) }}"
+                        :total_rooms="{{ $noOfRooms }}"
+                        :total_adults="{{ $adults }}"
+                        :total_children="{{ $children }}"
+                        :room_type="{{ json_encode($room['room_type']) }}"
+                        :user_masaya_points="{{  !empty($profile['masaya_points']) ? $profile['masaya_points']['available_points'] : 0 }}"
+                        :masaya_points_payment="{{ $masayaPoints }}"
+                        :payment_gateways="{{ $payment_gateways }}" >
                   <template #payment-option>
                       <div id="checkout-app">
 
@@ -52,6 +60,7 @@
                               :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                               :merchant-order-id="{{ json_encode(now()) }}"
                               :transaction-id="{{ json_encode($transaction['id']) }}"
+                              :payment-methods="{{ json_encode($payment_methods) }}"
                           />
                       </div>
                   </template>
