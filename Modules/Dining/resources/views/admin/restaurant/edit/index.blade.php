@@ -171,7 +171,12 @@
                     <div class="page-title-box">
                         <div class="float-right">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="javascript:void(0);">Restaurant Management</a></li>
+                                <li class="breadcrumb-item">
+                                    <a href="{{ Auth::user()->isSuperAdmin() ? route('restaurant.index') : (Auth::user()->isDiningAdmin() ? route('restaurant.management.show') : 'javascript:void(0);') }}">
+                                        Restaurant Management
+                                    </a>
+                                </li>
+                                <li class="breadcrumb-item active">Edit Restaurant</li>
                             </ol>
                         </div>
                     </div>
@@ -181,9 +186,9 @@
             <div class="row mb-2">
                 <div class="col-12">
                     <div class="mb-0 float-left">
-                        <a href="{{ route('restaurant.index') }}" class="btn btn-primary m-1">
+                        <a href="{{ Auth::user()->isSuperAdmin() ? route('restaurant.index') : (Auth::user()->isDiningAdmin() ? route('restaurant.management.show') : 'javascript:void(0);') }}" class="btn btn-primary m-1">
                             <i class="fa fa-arrow-left"></i>
-                            <span> Back to Restaurants list</span>
+                            <span>{{ Auth::user()->isSuperAdmin() ? 'Back to Restaurants list' : (Auth::user()->isDiningAdmin() ? 'Back to Restaurant Details' : 'Back to Restaurants list') }}</span>
                         </a>
                     </div>
                 </div>

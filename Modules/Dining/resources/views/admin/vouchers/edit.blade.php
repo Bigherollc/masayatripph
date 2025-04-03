@@ -46,7 +46,11 @@
                     <div class="page-title-box">
                         <div class="float-right">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="javascript:void(0);">Voucher Management</a></li>
+                                <li class="breadcrumb-item">
+                                    <a href="{{ Auth::user()->isSuperAdmin() ? route('restaurant.vouchers.index') : (Auth::user()->isDiningAdmin() ? route('restaurant.management.vouchers') : 'javascript:void(0);') }}">
+                                        Voucher Management
+                                    </a>
+                                </li>
                                 <li class="breadcrumb-item active">Voucher</li>
                             </ol>
                         </div>
@@ -58,9 +62,9 @@
             <div class="row mb-2">
                 <div class="col-12">
                     <div class="mb-0 float-left">
-                        <a href="{{ route('restaurant.vouchers.index') }}" class="btn btn-primary m-1">
+                        <a href="{{ Auth::user()->isSuperAdmin() ? route('restaurant.vouchers.index') : (Auth::user()->isDiningAdmin() ? route('restaurant.management.vouchers') : 'javascript:void(0);') }}" class="btn btn-primary m-1">
                             <i class="fa fa-arrow-left"></i>
-                            <span> Back to Vouchers list</span>
+                            <span>Back to Vouchers list</span>
                         </a>
                     </div>
                 </div>
