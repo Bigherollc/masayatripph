@@ -66,7 +66,7 @@
                                     <div class="h5 pb-2">Social Media Links</div>
                                     <div id="listWithHandle" class="list-group">
                                         @foreach ($social_links as $index => $link)
-                                            <div class="form-group d-flex align-items-center flex-wrap" wire:key="{{ $index }}-{{ $link['name'] }}" data-id="{{ $index }}">
+                                            <div class="form-group d-flex align-items-center flex-wrap" wire:key="{{ $index }}-{{ str_replace(' ', '', $link['name']) }}" data-id="{{ $index }}">
                                                 <!-- Drag Handle -->
                                                 <div class="col-auto d-flex align-items-center px-2">
                                                     <i class="fa-solid fa-arrows-up-down" style="cursor: grab; margin-right: 5px;"></i>
