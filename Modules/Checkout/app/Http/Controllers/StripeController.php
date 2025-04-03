@@ -118,7 +118,7 @@ class StripeController extends Controller
 
         $credentials = json_decode($stripe->credentials,true);
 
-        $stripe = new StripeClient($credentials['secret_key']);
+        $stripe = new StripeClient(env('STRIPE_SECRET'));
 
         $intent = PaymentIntent::create([
             'amount' => $request->amount,
@@ -231,7 +231,7 @@ class StripeController extends Controller
 
     public function getKey()
     {
-        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+        $stripe = env("stripe_key");
 
         return response()->json($stripe);
     }
