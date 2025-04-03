@@ -156,7 +156,7 @@ class CreatePaymentMethodsTable extends Migration
                 'updated_at' => now(),
             ],
             [
-                'id' => 14,
+                'id' => 15,
                 'method' => 'Airwallex',
                 'type' => 'System',
                 'active_status' => 0,
@@ -166,7 +166,7 @@ class CreatePaymentMethodsTable extends Migration
                 'updated_at' => now(),
             ],
             [
-                'id' => 14,
+                'id' => 16,
                 'method' => 'Masaya Points',
                 'type' => 'System',
                 'active_status' => 0,
