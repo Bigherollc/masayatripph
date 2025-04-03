@@ -504,7 +504,7 @@ Route::group(['middleware' => 'auth'], function () {
         | Bookings Routes
         |--------------------------------------------------------------------------
         */
-        Route::get('/bookings/{id}', [TransactionController::class, 'getHotelBookings']);
+        Route::get('/bookings/{id?}', [TransactionController::class, 'getHotelBookings']);
         Route::post('/updateBooking/{id}', [TransactionController::class, 'updateBooking']);
 
         /*

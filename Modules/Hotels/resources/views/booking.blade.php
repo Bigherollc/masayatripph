@@ -311,7 +311,7 @@
                                             @elseif($transaction['paymentMethod'] == 'Epic Points')
                                                 <div class="bg-dark custom-font-h7 text-white p-1">EP Epic Points</div>
                                             @elseif($transaction['paymentMethod'] == 'Stripe')
-                                            <div class="bg-dark custom-font-h7 text-white p-1">Stripe</div>
+                                                <div class="bg-dark custom-font-h7 text-white p-1">Stripe</div>
                                             @else
                                                 <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 148 43" fill="none">
                                                     <g clip-path="url(#clip0_471_16720)">
