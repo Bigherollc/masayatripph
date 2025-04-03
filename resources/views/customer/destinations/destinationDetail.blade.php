@@ -410,14 +410,13 @@
                     </div>
                 </div>
                 <div class="item-slider" id="hotels">
-
                     @foreach ($hotels as $hotel)
-                        @if ($hotel['country'] == Request::get('destination') || $hotel['city'] == Request::get('destination'))
+                        @if ($hotel->country == Request::get('destination') || $hotel->city == Request::get('destination'))
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}">
+                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel->id) }}">
                                         <div class="trend-image position-relative">
-                                            <div class="card-bg-img" style="background-image: url('{{ Storage::url($hotel['hotel_image'][0]['imagePath']) }}')">
+                                            <div class="card-bg-img" style="background-image: url('{{ Storage::url($hotel->hotelImage[0]->imagePath) }}')">
                                             </div>
                                             <div class="color-overlay">
                                             </div>
@@ -427,22 +426,22 @@
 
 
                                         <div class="d-flex flex-column">
-                                            <small class="theme text-truncate"> {{ $hotel['city'] }},
-                                                {{ $hotel['country'] }}</small>
-                                            <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}">
-                                                {{ $hotel['hotelName'] }} </a>
+                                            <small class="theme text-truncate"> {{ $hotel->city }},
+                                                {{ $hotel->country }}</small>
+                                            <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel->id) }}">
+                                                {{ $hotel->hotelName }} </a>
                                         </div>
 
                                         <div class="tooltip-main d-flex align-items-center mb-1">
                                             <div class="rating">
-                                                <span class="fa fa-star {{ $hotel['starRating'] >= 1 ? 'checked' : '' }}"></span>
-                                                <span class="fa fa-star {{ $hotel['starRating'] >= 2 ? 'checked' : '' }}"></span>
-                                                <span class="fa fa-star {{ $hotel['starRating'] >= 3 ? 'checked' : '' }}"></span>
-                                                <span class="fa fa-star {{ $hotel['starRating'] >= 4 ? 'checked' : '' }}"></span>
-                                                <span class="fa fa-star {{ $hotel['starRating'] >= 5 ? 'checked' : '' }}"></span>
+                                                <span class="fa fa-star {{ $hotel->starRating >= 1 ? 'checked' : '' }}"></span>
+                                                <span class="fa fa-star {{ $hotel->starRating >= 2 ? 'checked' : '' }}"></span>
+                                                <span class="fa fa-star {{ $hotel->starRating >= 3 ? 'checked' : '' }}"></span>
+                                                <span class="fa fa-star {{ $hotel->starRating >= 4 ? 'checked' : '' }}"></span>
+                                                <span class="fa fa-star {{ $hotel->starRating >= 5 ? 'checked' : '' }}"></span>
                                             </div>
                                             <div class="tooltip-content border">
-                                                {{ $hotel['starRating'] }}-star property.
+                                                {{ $hotel->starRating }}-star property.
                                             </div>
                                         </div>
 
@@ -450,9 +449,9 @@
                                             <small class="mt-3" style="font-size:12px">From</small>
                                             <div class="tooltip-main">
                                                 <div class="fs-6 lh-1 fw-bold theme">
-                                                    {{ $masaya->convert($hotel['room'][0]['price']) }} / {{ number_format($hotel['room'][0]['masayaPoints']) }} pts</div>
+                                                    {{ $masaya->convert($hotel->room[0]['price']) }} / {{ number_format($hotel->room[0]['masayaPoints']) }} pts</div>
                                                 <div class="tooltip-content border">
-                                                    Use <b>{{ number_format($hotel['room'][0]['masayaPoints']) }}</b> Masaya points to book this hotel!
+                                                    Use <b>{{ number_format($hotel->room[0]['masayaPoints']) }}</b> Masaya points to book this hotel!
                                                     @if (Auth::user())
                                                         <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
                                                     @else
@@ -514,10 +513,10 @@
                     @foreach ($tours as $voucher)
                         <div class="px-2">
                             <div class="trend-item rounded border box-shadow">
-                                <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($voucher['travel_package']['id']) }}">
+                                <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($voucher->travelPackage->id) }}">
                                     <div class="trend-image position-relative">
-                                        @if (count($voucher['voucher_image']) > 0)
-                                            <div class="card-bg-img" style="background-image: url('{{ Storage::url($voucher['voucher_image'][0]['imagePath']) }}')"></div>
+                                        @if (count($voucher->voucherImage) > 0)
+                                            <div class="card-bg-img" style="background-image: url('{{ Storage::url($voucher->voucherImage[0]->imagePath) }}')"></div>
                                         @else
                                             <div class="card-bg-img" style="background-image: url('/images/masaya-favicon.png')"></div>
                                         @endif
@@ -528,14 +527,14 @@
                                 <div class="trend-content p-3 position-relative">
 
                                     <div class="d-flex flex-column mb-1">
-                                        <small class="theme text-truncate"> {{ $voucher['city'] }},
-                                            {{ $voucher['country'] }}</small>
-                                        <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($voucher['travel_package']['id']) }}">
-                                            {{ $voucher['voucherName'] }}</a>
+                                        <small class="theme text-truncate"> {{ $voucher->city }},
+                                            {{ $voucher->country }}</small>
+                                        <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($voucher->travelPackage->id) }}">
+                                            {{ $voucher->voucherName }}</a>
                                     </div>
                                     <div class="d-flex flex-wrap gap-2 mb-2">
                                         <div class="custom-sm-card">
-                                            Valid until {{ date('F j, Y', strtotime($voucher['validUntil'])) }}
+                                            Valid until {{ date('F j, Y', strtotime($voucher->validUntil)) }}
                                         </div>
                                     </div>
 
@@ -543,9 +542,9 @@
                                         <small style="font-size:12px">From</small>
                                         <div class="tooltip-main">
                                             <div class="fs-6 lh-1 fw-bold theme">
-                                                {{ $masaya->convert($voucher['price']) }} / {{ number_format($voucher['masayaPoints']) }}</div>
+                                                {{ $masaya->convert($voucher->price) }} / {{ number_format($voucher->masayaPoints) }}</div>
                                             <div class="tooltip-content border">
-                                                Use <b>{{ number_format($voucher['masayaPoints']) }}</b> Masaya points to book this tour!
+                                                Use <b>{{ number_format($voucher->masayaPoints) }}</b> Masaya points to book this tour!
                                                 @if (Auth::user())
                                                     <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
                                                 @else

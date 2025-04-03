@@ -13,7 +13,6 @@ class HotelDashboardApiController
 {
     public function getStatData(Request $request)
     {
-
         return [
             [
                 'label' => 'Total Revenue',
@@ -23,10 +22,10 @@ class HotelDashboardApiController
                 'label' => 'Total Bookings',
                 'value' => Dashboard::getTotalBookings($request->input('filter_by'),$request->input('date_range'))
             ],
-            [
-                'label' => 'Total Room/Night',
-                'value' => 0
-            ],
+            // [
+            //     'label' => 'Total Room/Night',
+            //     'value' => 0
+            // ],
             [
                 'label' => 'Transactions',
                 'value' => Dashboard::getTotalTransactions($request->input('filter_by'),$request->input('date_range'))
@@ -35,11 +34,10 @@ class HotelDashboardApiController
                 'label' => 'Masaya Points Purchased',
                 'value' => number_format(Dashboard::getTotalMasayaPointPurchased($request->input('filter_by'),$request->input('date_range')))
             ],
-            [
-                'label' => 'Epic Points Purchased',
-                'value' => 0
-            ],
-
+            // [
+            //     'label' => 'Epic Points Purchased',
+            //     'value' => 0
+            // ],
         ];
     }
 

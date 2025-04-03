@@ -11,8 +11,8 @@ const stats = ref([
     { label: "-", value: 0 },
     { label: "-", value: 0 },
     { label: "-", value: 0 },
-    { label: "-", value: 0 },
-    { label: "-", value: 0 },
+    // { label: "-", value: 0 },
+    // { label: "-", value: 0 },
 ]);
 
 const filters = [
@@ -80,7 +80,7 @@ watch( date_range, ()=>{
         </div>
         <div class="row mt-4">
             <template v-for="stat in stats">
-                <div class="col-md-2 col-sm-4 d-flex align-items-stretch">
+                <div class="col-md-3 col-sm-6 d-flex align-items-stretch">
                     <StatCard class="w-full" :stat="stat"/>
                 </div>
             </template>

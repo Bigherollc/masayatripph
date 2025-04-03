@@ -49,7 +49,13 @@
                             <div class="float-right">
                                 <ol class="breadcrumb">
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Hotel Management</a></li>
-                                    <li class="breadcrumb-item"><a href="/hotel"></a>{{ $hotel['hotelName'] }}</li>
+                                    <li class="breadcrumb-item">
+                                        @if ($hotel) 
+                                            <a href="/hotel">{{ $hotel['hotelName'] }}</a>
+                                        @else
+                                            <a href="javascript:void(0);">All Hotels</a>
+                                        @endif
+                                    </li>
                                     <li class="breadcrumb-item active">Bookings</li>
                                 </ol>
                             </div>
@@ -85,36 +91,42 @@
                             @if(request('status') == 'today' || request('status') == null)
                                 <div class="card-header">
                                     <h5>Arriving Today</h5>
-                                    <small>Below are the list of bookings expected today for {{ $hotel['hotelName'] }}
-                                        .</small>
+                                    <small>Below are the list of bookings expected today for {{ $hotel ? $hotel['hotelName'] : 'all hotels' }}.</small>
                                 </div>
                             @elseif(request('status') == 'future')
                                 <div class="card-header">
                                     <h5>Future Bookings</h5>
-                                    <small>Below are the list of future bookings for {{ $hotel['hotelName'] }}.</small>
+                                    <small>Below are the list of future bookings for {{ $hotel ? $hotel['hotelName'] : 'all hotels' }}.</small>
                                 </div>
                             @elseif(request('status') == 'past')
                                 <div class="card-header">
                                     <h5>Past Bookings</h5>
-                                    <small>Below are the list of pst bookings for {{ $hotel['hotelName'] }}.</small>
+                                    <small>Below are the list of pst bookings for {{ $hotel ? $hotel['hotelName'] : 'all hotels' }}.</small>
                                 </div>
                             @endif
+
+                            @php
+                                $action = $hotel ? \Illuminate\Support\Facades\Crypt::encryptString($hotel['id']) : '';
+                            @endphp
+
                             <div class="card-body">
                                 <div class=" d-flex">
-                                    <form method="get"
-                                          action="/hotel/bookings/{{ \Illuminate\Support\Facades\Crypt::encryptString($hotel['id']) }}"
-                                          class="form-group d-flex mr-2">
+                                    <form method="get" action="/hotel/bookings/{{ $action }}" class="form-group d-flex mr-2">
+                                        <input type="hidden" name="status" value="all">
+                                        <button type="submit" class="btn  {{request('status') == 'all' || request('status') == null ? 'btn-primary' : 'btn-outline-primary'}} ml-2">All</button>
+                                    </form>
+                                    <form method="get" action="/hotel/bookings/{{ $action }}" class="form-group d-flex mr-2">
                                         <input type="hidden" name="status" value="today">
-                                        <button type="submit" class="btn  {{request('status') == 'today' || request('status') == null ? 'btn-primary' : 'btn-outline-primary'}} ml-2">Arriving Today</button>
+                                        <button type="submit" class="btn  {{request('status') == 'today' ? 'btn-primary' : 'btn-outline-primary'}} ml-2">Arriving Today</button>
                                     </form>
                                     <form method="get"
-                                          action="/hotel/bookings/{{ \Illuminate\Support\Facades\Crypt::encryptString($hotel['id']) }}"
+                                          action="/hotel/bookings/{{ $action }}"
                                           class="form-group d-flex mr-2">
                                         <input type="hidden" name="status" value="future">
                                         <button type="submit" class="btn  {{request('status') == 'future' ? 'btn-primary' : 'btn-outline-primary'}}  ml-2">Future Booking</button>
                                     </form>
                                     <form method="get"
-                                          action="/hotel/bookings/{{ \Illuminate\Support\Facades\Crypt::encryptString($hotel['id']) }}"
+                                          action="/hotel/bookings/{{ $action }}"
                                           class="form-group d-flex mr-2">
                                         <input type="hidden" name="status" value="past">
                                         <button type="submit" class="btn {{request('status') == 'past' ? 'btn-primary' : 'btn-outline-primary'}} ml-2">Past Booking</button>
@@ -125,6 +137,7 @@
                                         <thead class="thead-light">
                                         <tr>
                                             <th>Transaction No.</th>
+                                            @if (!$hotel) <th>Hotel</th> @endif
                                             <th>Guest Name</th>
                                             <th>Room</th>
                                             <th>Booked For</th>
@@ -139,6 +152,7 @@
                                             @foreach($bookings as $booking)
                                                 <tr>
                                                     <td>{{$booking->transactionNumber}}</td>
+                                                    @if (!$hotel) <td>{{$booking->hotelName}}</td> @endif
                                                     <td>{{$booking->guestName}}</td>
                                                     <td>{{$booking->roomType}}, {{$booking->bedConfiguration}}</td>
                                                     <td>{{\Carbon\Carbon::parse($booking->checkIn)->format('M d, Y')}}
@@ -171,8 +185,6 @@
                                     <div>
                                         {{$bookings->links()}}
                                     </div>
-
-
                                 </div>
                             </div><!--end card-body-->
                         </div><!--end card-->

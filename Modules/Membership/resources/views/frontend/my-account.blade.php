@@ -312,10 +312,10 @@
                         <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
                         <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">{{ number_format($masaya_points->available_points ?? 0) }}</p>
                     </div>
-                    <div>
+                    {{-- <div>
                         <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
                         <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
-                    </div>
+                    </div> --}}
                 </div>
                 <hr class="my-1">
                 <div class="my-3 tw-grid tw-grid-cols-2">
