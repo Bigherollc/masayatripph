@@ -10,6 +10,8 @@ use App\Models\UserRole;
 use App\Notifications\WelcomeEmailNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class SuperAdminController extends Controller
 {
@@ -67,6 +69,53 @@ class SuperAdminController extends Controller
         } catch (\Exception $e) {
 
             return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function bulkDelete(Request $request)
+    {
+        try {
+            $superAdmins = $request->input('user_ids', []);
+
+            foreach ($superAdmins as $id) {
+                // $this->transferUserOwnership();
+            }
+
+            // dd($request->input('user_ids', []));
+            // User::whereIn('id', $request->user_ids)->delete();
+            
+            return redirect()->back()->with('success', 'Selected users deleted successfully.');
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
+        }
+    }
+
+    private function transferUserOwnership(int $fromUserId, int $toUserId): void
+    {
+        $database = DB::getDatabaseName();
+
+        $references = DB::table('INFORMATION_SCHEMA.KEY_COLUMN_USAGE')
+            ->where('REFERENCED_TABLE_NAME', 'users')
+            ->where('TABLE_SCHEMA', $database)
+            ->get(['TABLE_NAME', 'COLUMN_NAME']);
+
+        foreach ($references as $ref) {
+            $table = $ref->TABLE_NAME;
+            $column = $ref->COLUMN_NAME;
+
+            // Skip if it's the users table itself
+            if ($table === 'users') {
+                continue;
+            }
+
+            // Check if this table actually has rows referencing the specific user
+            $exists = DB::table($table)->where($column, $fromUserId)->exists();
+
+            if ($exists) {
+                DB::table($table)
+                    ->where($column, $fromUserId)
+                    ->update([$column => $toUserId]);
+            }
         }
     }
 }

@@ -71,12 +71,16 @@
                             <div class="card-body">
                                 <div class="float-right">
                                     <a href="/superAdmin/create/1" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Create Masaya Admin User</a>
-                                    <!-- <a href="/importExcel" class="btn btn-primary px-4 mt-0 mb-3"><i class="fas fa-file-upload"></i> Batch Upload</a> --> 
+                                    <!-- <a href="/importExcel" class="btn btn-primary px-4 mt-0 mb-3"><i class="fas fa-file-upload"></i> Batch Upload</a> -->
+                                    <button type="submit" id="bulkDeleteBtn" class="btn btn-danger mb-2 ml-2">
+                                        <i class="fas fa-trash mr-1"></i> Delete Selected
+                                    </button>
                                 </div>
                                 <div class="table-responsive dash-social">
                                     <table id="usersTable" class="table">
                                         <thead class="thead-light">
                                         <tr>
+                                            <th><input type="checkbox" id="selectAll"></th>
                                             <th>ID</th>
                                             <th>Name</th>
                                             <th>Email</th>  
@@ -90,6 +94,7 @@
                                         <tbody>
                                             @foreach($users['users'] as $user)
                                                 <tr>
+                                                    <td><input type="checkbox" name="user_ids[]" value="{{ $user['id'] }}"></td>
                                                     <td>{{$user['id']}}</td>
                                                     <td>{{$user['firstName']}} {{$user['lastName']}}</td>
                                                     <td>{{$user['email']}}</td>
@@ -109,7 +114,7 @@
                                                             <a href="#" data-toggle="modal" data-target="#activateModal{{$user['id']}}" type="button" class="mr-2"><i class="fas fa-lock-open text-success font-16" title="Activate User"></i></a>
                                                         </div>
                                                         @endif
-                                                     
+                                                    
                                                         <div class="btn-group" role="group">
                                                             <a href="#" data-toggle="modal" data-target="#resetModal{{$user['id']}}" type="button" class="mr-2"><i class="fas fa-key text-info font-16" title="Reset User"></i></a>
                                                         </div>
@@ -132,7 +137,7 @@
                             </div><!--end card-body--> 
                         </div><!--end card--> 
                     </div> <!--end col-->                               
-                </div><!--end row--> 
+                </div><!--end row-->
             </div>
         </div>
     </div>
@@ -236,20 +241,54 @@
             } );
         </script>
         <script>
-          $('#btnDeactivateMany').on('click', function(){ 
-            $('#deactivateModal').modal('hide')
-            var sData = $('#data').val()
-        
-            $.ajax({
-        
-              type:'POST',
-              url:'/invites/sendMany', // change to deactivate categories url
-              data:{id:sData},
-              success:function(data){
-                alert("Users Deactivated");
-                console.log(data.success);
-              }
+            $('#btnDeactivateMany').on('click', function(){ 
+                $('#deactivateModal').modal('hide')
+                var sData = $('#data').val()
+            
+                $.ajax({            
+                    type:'POST',
+                    url:'/invites/sendMany', // change to deactivate categories url
+                    data:{id:sData},
+                    success:function(data){
+                        alert("Users Deactivated");
+                        console.log(data.success);
+                    }
+                });
+            })
+
+            $('#bulkDeleteBtn').on('click', function () {
+                const checkboxes = document.querySelectorAll('input[name="user_ids[]"]:checked');
+                const userIds = Array.from(checkboxes).map(cb => cb.value);
+
+                if (userIds.length === 0) {
+                    alert('Please select at least one user to delete.');
+                    return;
+                }
+
+                if (!confirm('Are you sure you want to delete the selected users?')) return;
+
+                $.ajax({
+                    type: 'DELETE',
+                    url: '/api/user/superadmin/bulk-delete',
+                    data: JSON.stringify({ user_ids: userIds }),
+                    contentType: 'application/json',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    success: function (data) {
+                        alert('Users deleted successfully');
+                        location.reload();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                        alert('An error occurred while deleting users.');
+                    }
+                });
             });
-          })
+
+            document.getElementById('selectAll').addEventListener('click', function () {
+                const checkboxes = document.querySelectorAll('input[name="user_ids[]"]');
+                checkboxes.forEach(checkbox => checkbox.checked = this.checked);
+            });
         </script>
 @endsection
