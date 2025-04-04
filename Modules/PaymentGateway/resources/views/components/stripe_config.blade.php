@@ -1,34 +1,21 @@
 <form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
-        <div class="col-lg-2 mt-20 mb-30">
-            <input type="hidden" name="types[]" value="STRIPE_MODE">
-            <div class="input-effect">
-                <div class="input-effect">
-                    <div class="text-left float-left">
-                        <input type="radio" name="STRIPE_MODE" @if (env("STRIPE_MODE")=="sandbox" ) checked @endif
-                        id="mode_check_1" value="sandbox" class="common-radio relationButton read-only-input">
-                        <label for="mode_check_1">Sandbox</label>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-2 mt-20 mb-30">
-            <div class="input-effect">
-                <div class="input-effect">
-                    <div class="text-left float-left">
-                        <input type="radio" name="STRIPE_MODE" id="live_mode_check_1" @if (env("STRIPE_MODE")=="live" ) checked @endif value="live" class="common-radio relationButton read-only-input">
-                        <label for="live_mode_check_1">Live</label>
-                    </div>
-                </div>
+        <div class="col-xl-12">
+            <div class="primary_input mb-25">
+                <input type="hidden" name="types[]" value="STRIPE_KEY">
+                <label class="primary_input_label" for="">Stripe Key</label>
+                <input name="STRIPE_KEY" class="primary_input_field" value="{{ env('STRIPE_KEY') }}"
+                       placeholder="Stripe Key" type="text">
+                <span class="text-danger" id="edit_name_error"></span>
             </div>
         </div>
         <div class="col-xl-12">
             <div class="primary_input mb-25">
-                <input type="hidden" name="types[]" value="STRIPE_KEY">
-                <label class="primary_input_label" for="">Stripe Public Key</label>
-                <input name="STRIPE_KEY" class="primary_input_field" value="{{ env('STRIPE_KEY') }}"
-                       placeholder="Stripe Key" type="text">
+                <input type="hidden" name="types[]" value="STRIPE_USER_NAME">
+                <label class="primary_input_label" for="">Stripe User Name</label>
+                <input name="STRIPE_USER_NAME" class="primary_input_field" value="{{ env('STRIPE_USER_NAME') }}"
+                       placeholder="Stripe User Name" type="text">
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
         </div>
@@ -38,15 +25,6 @@
                 <input type="hidden" name="types[]" value="STRIPE_SECRET">
                 <label class="primary_input_label" for="">Stripe Secret Key</label>
                 <input name="STRIPE_SECRET" class="primary_input_field" value="{{ env('STRIPE_SECRET') }}"
-                       placeholder="Stripe Secret Key" type="text">
-                <span class="text-danger" id="edit_name_error"></span>
-            </div>
-        </div>
-        <div class="col-xl-12">
-            <div class="primary_input mb-25">
-                <input type="hidden" name="types[]" value="STRIPE_WEB_HOOK">
-                <label class="primary_input_label" for="">Stripe Webhook</label>
-                <input name="STRIPE_WEB_HOOK" class="primary_input_field" value="{{ env('STRIPE_WEB_HOOK') }}"
                        placeholder="Stripe Secret Key" type="text">
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
