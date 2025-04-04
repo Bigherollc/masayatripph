@@ -39,7 +39,7 @@ class CreatePaymentMethodsTable extends Migration
                 'updated_at' => now(),
             ], [
                 'id' => 2,
-                'method' => 'Wallet',
+                'method' => 'Wallet - Masaya Points',
                 'type' => 'System',
                 'active_status' => 0,
                 'module_status' => 1,
@@ -165,16 +165,6 @@ class CreatePaymentMethodsTable extends Migration
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
-            [
-                'id' => 16,
-                'method' => 'Masaya Points',
-                'type' => 'System',
-                'active_status' => 0,
-                'module_status' => 1,
-                'logo' => '',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]
         ]);
     }
 
