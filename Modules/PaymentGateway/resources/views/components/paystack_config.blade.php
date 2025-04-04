@@ -20,7 +20,7 @@
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
         </div>
-        <input type="hidden" name="name" value="Paystack Configuration">
+        <input type="hidden" name="name" value="Paystack">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="PAYSTACK_SECRET">
