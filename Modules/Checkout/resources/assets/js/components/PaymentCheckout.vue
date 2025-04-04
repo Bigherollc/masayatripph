@@ -42,7 +42,7 @@ const activePaymentGateways = () => {
     let activePaymentMethods = props.paymentMethods.split(",");
 
    paymentGatewayOptions.value = activePaymentMethods.map((item) => {
-        if (item === 'Wallet - Masaya Points') {
+        if (item === 'Wallet') {
             return { label: 'Masaya Point', value: 'masaya_point' };
         }
         return {
