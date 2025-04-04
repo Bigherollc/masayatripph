@@ -19,33 +19,16 @@ class PaymentGatewayRepository
 
     public function update_gateway_credentials(array $data)
     {
+
         $gateway = PaymentMethod::find($data['id']);
-
-        if (!empty($data['logo']) && $data['logo'] instanceof \Illuminate\Http\UploadedFile) {
-            // Define upload path
-            $uploadPath = 'payment_gateway';
-
-            // Generate a unique filename
-            $fileName = time() . '_' . $data['logo']->getClientOriginalName();
-
-            // Store file in public/payment_gateway
-            $data['logo']->move(public_path($uploadPath), $fileName);
-
-            // Save relative path in database
-            $data['logo_src'] = "$uploadPath/$fileName";
-
-            // Optionally delete old logo file if it exists
-            if (!empty($gateway->logo) && file_exists(public_path($gateway->logo))) {
-                unlink(public_path($gateway->logo));
-            }
+        if (!empty($data['logo'])) {
+            $data = Arr::add($data, 'logo_src', '');
+//            $this->deleteImage($gateway->logo);
         }
-
         if (!empty($data['logo_src'])) {
             $gateway->logo = $data['logo_src'];
         }
-
         $gateway->save();
-
         foreach ($data['types'] as $key => $type) {
             $this->overWriteEnvFile($type, $data[$type]);
         }
