@@ -21,15 +21,11 @@ class SocialLoginController extends Controller
      */
     public function redirect($social)
     {
-        switch ($social) {
-            case 'google':
-                return Socialite::driver('google')->redirect();
-                break;
-
-            default:
-                return redirect()->route('login');
-                break;
-        }
+        match($social) {
+            'google' => Socialite::driver('google')->redirect(),
+            'facebook' => Socialite::driver('facebook')->redirect(),
+            default => redirect()->route('login'),
+        };
     }
 
     /**
@@ -76,5 +72,53 @@ class SocialLoginController extends Controller
 
         Auth::login($user);
         return redirect()->route('home');
+    }
+
+
+    /**
+     * Authenticate the user using Facebook.
+     * If account is existing overwrite the password
+     * 
+     * @return \Illuminate\Http\Response
+     */
+    public function facebookAuthentication()
+    {
+        $facebook = Socialite::driver('facebook')->user();
+        $user = null;
+
+        // Check if the user exists via email or facebook_id
+        $existingUser = User::where('email', $facebook->email)
+            ->orWhere('facebook_id', $facebook->id)
+            ->first();
+
+        if (!$existingUser) {
+            // Create a new account if user does not exist
+            $user = User::create([
+                'firstName' => $facebook->user['first_name'],
+                'lastName' => $facebook->user['last_name'],
+                'userTypeId' => 3, //customer
+                'email' => $facebook->email,
+                'subscribe' => 0,
+                'status' => 1,
+                'password' => bcrypt(Str::random(8)),
+                'facebook_id' => $facebook->id,
+            ]);
+
+            $this->saveAction($user->id, 'Register', "Registered using Facebook. Email: {$facebook->email}");
+
+        } else {
+            // Overwrite password and facebook_id if account is already existing
+            $existingUser->update([
+                'password' => bcrypt(Str::random(8)),
+                'facebook_id' => $facebook->id,
+            ]);
+            $user = $existingUser;
+
+            $this->saveAction($user->id, 'Login', "Logged in using Facebook. Email: {$facebook->email}");
+        }
+
+        Auth::login($user);
+        return redirect()->route('home');
+
     }
 }

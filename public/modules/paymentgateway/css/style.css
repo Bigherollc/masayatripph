@@ -1,0 +1,174 @@
+.logo_div {
+    display: flex;
+    height: 100px;
+    width: 200px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border_color);
+}
+.logo_div img{
+    max-width: 95%;
+    max-height: 95px;
+}
+.img_logo_div {
+    display: flex;
+    height: 85px;
+    width: 200px;
+    align-items: center;
+    justify-content: center;
+    margin-top: -25px;
+}
+.img_logo_div img {
+    max-width: 100%;
+    max-height: 85px;
+}
+@media (max-width: 1024px){
+    .nav_list{
+        justify-content: center;
+    }
+    .img_logo_div{
+        margin-top: 0px;
+    }
+}
+/* General Styles */
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Tab Navigation */
+.nav-pills {
+    display: flex;
+    gap: 10px;
+}
+
+.nav-pills .nav-link {
+    font-weight: bold;
+    border-radius: 20px;
+    padding: 10px 20px;
+    background-color: #F6F6F6;
+    color: #333;
+    transition: all 0.3s ease-in-out;
+    border: 1px solid transparent;
+}
+
+.nav-pills .nav-link.active {
+    background-color: #5A5DFF;
+    color: white;
+    border: 1px solid #5A5DFF;
+    box-shadow: 0px 4px 10px rgba(90, 93, 255, 0.3);
+}
+
+.nav-pills .nav-link:hover {
+    background-color: #ddd;
+}
+
+/* PayPal Configuration Box */
+form {
+    background: transparent;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+}
+
+/* PayPal Title */
+.main-title {
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.main-title img {
+    height: 40px;
+}
+
+/* Radio Buttons */
+.common-radio {
+    accent-color: #5A5DFF;
+    transform: scale(1.2);
+    margin-right: 6px;
+}
+
+input[type="radio"] + label {
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+}
+
+/* Input Fields */
+.primary_input_field {
+    width: 100%;
+    padding: 14px;
+    border-radius: 50px;  /* Fully rounded */
+    border: 1px solid #ccc;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.primary_input_label {
+    font-weight: 500;
+    margin-bottom: 6px;
+    display: block;
+}
+
+/* File Upload Section */
+.primary_file_uploader {
+    position: relative;
+    width: 100%;
+}
+
+.primary-input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 50px;
+    font-size: 14px;
+    padding-right: 80px; /* Space for button */
+}
+
+.primary-btn {
+    position: absolute;
+    right: 5px;
+    top: 35%;
+    transform: translateY(-50%);
+    background-color: #FFCC4D;
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    color: white;
+}
+
+.primary-btn:hover {
+    background-color: #E6B53B;
+}
+
+/* Submit Button */
+.primary_btn_2 {
+    background-color: #FFCC4D;
+    padding: 14px 30px;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    color: white;
+    transition: 0.3s;
+}
+
+.primary_btn_2:hover {
+    background-color: #E6B53B;
+}
+
+/* Logo Preview */
+.logo_div img {
+    max-height: 50px;
+    border-radius: 6px;
+    box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+

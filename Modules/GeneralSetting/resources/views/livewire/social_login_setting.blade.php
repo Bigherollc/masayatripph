@@ -36,8 +36,10 @@
                                     @csrf
                                     <div class="form-group">
                                         <label for="provider">Provider</label>
-                                        <select wire:model="provider" name="provider" class="form-control">
-                                            <option value="google" wire:key="google" selected>Google</option>
+                                        <select wire:model.change="provider" name="provider" class="form-control">
+                                            <option value="" selected>Select Provider</option>
+                                            <option value="google">Google</option>
+                                            <option value="facebook">Facebook</option>
                                         </select>
                                         @error('provider')
                                         <span class="text-danger">{{ $message }}</span>
@@ -45,44 +47,38 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label for="client_id">Client ID</label>
-                                        <input type="text" wire:model="client_id" class="form-control">
+                                        <label for="client_id">Client ID {{ $client_id }}</label>
+                                        <input type="text" wire:model="client_id"  class="form-control">
                                         @error('client_id')
                                         <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
-
+                                    
                                     <div class="form-group">
-                                        <label for="client_secret">Client Secret</label>
+                                        <label for="client_secret">Client Secret {{ $client_secret }} </label>
                                         <input type="text" wire:model="client_secret" class="form-control">
                                         @error('client_secret')
                                         <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
-
+                                    
                                     <div class="form-group">
-                                        <label for="redirect_url">Redirect URI</label>
+                                        <label for="redirect_url">Redirect URI {{ $redirect_url }} </label>
                                         <input type="text" wire:model="redirect_url" class="form-control">
                                         @error('redirect_url')
                                         <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
-
+                                    
                                     <div class="form-group">
                                         <label>Status</label>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" wire:model="status" id="active"
-                                                name="status" value="1">
-                                            <label class="form-check-label" for="active">
-                                                Active
-                                            </label>
+                                            <input class="form-check-input" type="radio" wire:model="status" id="active" name="status" value="1">
+                                            <label class="form-check-label" for="active">Active</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" wire:model="status"
-                                                id="inactive" name="status" value="0">
-                                            <label class="form-check-label" for="inactive">
-                                                Inactive
-                                            </label>
+                                            <input class="form-check-input" type="radio" wire:model="status" id="inactive" name="status" value="0">
+                                            <label class="form-check-label" for="inactive">Inactive</label>
                                         </div>
                                         @error('status')
                                         <span class="text-danger">{{ $message }}</span>

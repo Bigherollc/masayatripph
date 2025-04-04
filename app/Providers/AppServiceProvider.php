@@ -38,13 +38,13 @@ class AppServiceProvider extends ServiceProvider
 
         // Check if the social_logins table exists before trying to access it
         if (Schema::hasTable('social_logins')) {
-            $googleLogin = SocialLogin::where('provider', 'google')->first();
+            $socialLogins = SocialLogin::all();
 
-            if ($googleLogin) {
-                Config::set('services.google', [
-                    'client_id' => $googleLogin->client_id,
-                    'client_secret' => $googleLogin->client_secret,
-                    'redirect' => $googleLogin->redirect_url,
+            foreach ($socialLogins as $socialLogin) {
+                Config::set("services.{$socialLogin->provider}", [
+                    'client_id' => $socialLogin->client_id,
+                    'client_secret' => $socialLogin->client_secret,
+                    'redirect' => $socialLogin->redirect_url,
                 ]);
             }
         }

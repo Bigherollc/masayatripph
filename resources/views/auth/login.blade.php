@@ -20,12 +20,17 @@
                                 <p class="text-muted mb-0">Sign in to continue to Masaya Trip.</p>
                             </div>
                             <!--end auth-logo-text-->
+                            @if (session('success'))
+                                <div class="alert alert-success">
+                                    {{ session('success') }}
+                                </div>
+                            @endif
                             @if(session('error'))
                                 <div class="alert alert-danger" role="alert">
                                     {{session('error') }}
                                 </div>
                             @endif
-                            
+
                             <form class="form-horizontal auth-form my-4" method="POST"  action="/adminLogin/sendOtp">
                                 @csrf
                                 <div class="form-group">
@@ -34,7 +39,7 @@
                                         <span class="auth-form-icon">
                                             <i class="dripicons-user"></i>
                                         </span>
-                                       
+
                                         <x-input id="email" placeholder="Email" class="form-control" type="email" name="email" :value="old('email')" required autofocus />
 
                                     </div>

@@ -52,9 +52,9 @@
                     <form wire:submit.prevent="store">
                         @csrf
                         <div class="form-group">
-                            <label for="template_key">Template Key</label>
-                            <input type="text" wire:model.live="template_key"
-                                @if ($template) disabled @endif class="form-control">
+                            <label for="template_key">Email Template Key</label>
+                            <input type="text" wire:model.defer="template_key"class="form-control">
+                            {{-- @if ($template) disabled @endif > --}}
                             {{-- <select wire:model.change="template_key" @if ($template) disabled @endif
                                 wire:change="onTemplateKeyChange($event.target.value)" name="template_key"
                                 id="template_key" class="form-control">
@@ -70,7 +70,7 @@
 
                         <div class="form-group">
                             <label for="template_status">Status</label>
-                            <select wire:model="template_status" name="template_status" id="template_status"
+                            <select wire:model.defer="template_status" name="template_status" id="template_status"
                                 class="form-control">
                                 <option value="1" selected>Active</option>
                                 <option value="0">Inactive</option>
@@ -82,7 +82,7 @@
 
                         <div class="form-group">
                             <label for="template_name">Name</label>
-                            <input type="text" wire:model.live="template_name" class="form-control">
+                            <input type="text" wire:model.defer="template_name" class="form-control">
                             @error('template_name')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
@@ -90,14 +90,14 @@
 
                         <div class="form-group">
                             <label for="template_subject">Subject</label>
-                            <input type="text" wire:model.live="template_subject" class="form-control">
+                            <input type="text" wire:model.defer="template_subject" class="form-control">
                             @error('template_subject')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
                         </div>
 
                         <div class="form-group">
-                            <label for="template_tags">Tags</label>
+                            <label for="template_tags">Email Variables/Tags</label>
                             <div class="border border-info rounded p-2">
                                 {{ implode(', ', $template_tags) }}
                             </div>
@@ -130,7 +130,7 @@
                             </div>
                         </div>
 
-                        <input type="text" id="template_content" wire:model.live="template_content" hidden>
+                        <input type="text" id="template_content" wire:model.defer="template_content" hidden>
                         <div wire:loading.remove wire:target="store">
                             <button onclick="saveContent()" type="submit" class="btn btn-primary mt-3" wire:ignore>
                                 Save

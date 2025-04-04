@@ -250,8 +250,13 @@
                     </button>
                     <ul class="sub-menu {{ Request::is('dining') || Request::is('dining/*') ? 'show' : ''}}">
                       <div>
+                        @if (Auth::user()->isSuperAdmin())
                         <li><a class="{{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
-                        <li><a class="{{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="/dining/vouchers">Vouchers</a></li>
+                        <li><a class="{{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="/dining/vouchers">Vouchers</a></li> 
+                        @elseif (Auth::user()->isDiningAdmin())
+                        <li><a class="{{ Request::is('dining/myRestaurant/*') ? 'active mm-active' : '' }}" href="{{ route('restaurant.management.show') }}">Restaurant Management</a></li>
+                        <li><a class="{{ Request::is('dining/myRestaurant/vouchers*') ? 'active mm-active' : '' }}" href="{{ route('restaurant.management.vouchers') }}">Vouchers</a></li>
+                        @endif
                       </div>
                     </ul>
                 </li>
@@ -473,7 +478,7 @@
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
                             <li><a class="{{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
                             <li><a class="{{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
-                            <li><a class="{{ Request::is('payment-gateways') ? 'active mm-active' : '' }}" href="/payment-gateways">Payment Gateways</a></li>
+                            <li><a class="{{ Request::is('payment-gateway') ? 'active mm-active' : '' }}" href="/payment-gateway">Payment Gateways</a></li>
                             <li><a class="{{ Request::is('preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">Currency List</a></li>
                             <li><a class="{{ Request::is('preference/languages/*') ? 'active mm-active' : '' }}" href="/preference/languages">Language Settings</a></li>
                             {{--  <li><a class="{{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}

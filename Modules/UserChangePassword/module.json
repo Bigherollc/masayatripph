@@ -1,0 +1,11 @@
+{
+    "name": "UserChangePassword",
+    "alias": "userchangepassword",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\UserChangePassword\\Providers\\UserChangePasswordServiceProvider"
+    ],
+    "files": []
+}

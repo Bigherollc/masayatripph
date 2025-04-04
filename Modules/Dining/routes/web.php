@@ -93,6 +93,18 @@ Route::group(['middleware' => 'auth'], function () {
             Route::put('{id}', [VoucherRestaurantController::class, 'update'])->name('restaurant.vouchers.update');
             Route::delete('{id}', [VoucherRestaurantController::class, 'destroy'])->name('restaurant.vouchers.destroy');
         });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | My Dining Routes - only Dining Admin can access
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('myRestaurant')->group(function () {
+            Route::get('/', [RestaurantController::class, 'restaurantDetails'])->name('restaurant.management.show');
+            Route::get('/vouchers', [VoucherRestaurantController::class, 'voucherDetails'])->name('restaurant.management.vouchers');
+        });
+
     });
 });
 

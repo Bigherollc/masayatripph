@@ -24,6 +24,7 @@ const props = defineProps({
     successUrl: {default: 0, required: true, type: String},
     masayaPointBalance: {default: 0, required: true, type: String},
     userCoupons: {default: {}, required: true, type: Object},
+    paymentMethods: { required: true, type: Array}
 });
 
 
@@ -35,11 +36,22 @@ const coupons = ref([]);
 const paymentOption = ref('masaya_point');
 
 // Payment options list
-const paymentOptions = [
-    {label: 'Masaya Point', value: 'masaya_point'},
-    {label: 'Stripe', value: 'stripe'},
-    {label: 'Airwallex', value: 'secure_payment'}
-];
+const paymentGatewayOptions = ref();
+
+const activePaymentGateways = () => {
+    let activePaymentMethods = props.paymentMethods.split(",");
+
+   paymentGatewayOptions.value = activePaymentMethods.map((item) => {
+        if (item === 'Wallet') {
+            return { label: 'Masaya Point', value: 'masaya_point' };
+        }
+        return {
+            label: item,
+            value: item.toLowerCase().replace(/\s+/g, '_')
+        };
+    })
+
+}
 
 // Event handlers for Airwallex Drop-in
 const onReady = (event) => {
@@ -234,6 +246,8 @@ watch(coupon, async (val) => {
 
 
 onMounted(async () => {
+    activePaymentGateways();
+    console.log(paymentGatewayOptions.value)
     await makePaymentIntent()
     await getUserCoupons();
 });
@@ -257,7 +271,7 @@ const accounting = (amount) => {
                 <p>Payment Options</p>
             </template>
             <template #content>
-                <template v-for="option in paymentOptions" :key="option.value">
+                <template v-for="option in paymentGatewayOptions" :key="option.value">
                     <div class="flex items-center gap-2 py-2">
                         <RadioButton v-model="paymentOption" name="option" :value="option.value"/>
                         <label>{{ option.label }}</label>

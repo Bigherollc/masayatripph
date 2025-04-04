@@ -5,6 +5,7 @@ namespace Modules\Dining\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Modules\Dining\Models\Franchise;
 use Modules\Dining\Models\Restaurant;
 use Modules\Dining\Models\RestaurantImage;
@@ -20,6 +21,10 @@ class RestaurantController extends Controller
         $perPage = $request->get('perPage', 10);
         $query = Restaurant::query();
         $restaurants = $query->paginate($perPage);
+
+        if (Auth::user()->isDiningAdmin()) {
+            return redirect()->route('restaurant.management.show');
+        }
     
         return view('dining::admin.restaurant.demo', [
             'pageType' => 'withHeader',
@@ -237,6 +242,10 @@ class RestaurantController extends Controller
             }
         }
 
+        if (Auth::user()->isDiningAdmin()) {
+            return redirect()->route('restaurant.management.show');
+        }
+
         return redirect()->route('restaurant.index');
     }
 
@@ -270,5 +279,25 @@ class RestaurantController extends Controller
         $restaurant->deactivate();
 
         return redirect()->route('restaurant.index')->with('success', 'Restaurant deactivated successfully.');
+    }
+
+    public function restaurantDetails()
+    {
+        $id = Auth::user()->diningDetails()->restaurantId;
+
+        $restaurant = Restaurant::find($id);
+        $franchises = Franchise::get();
+        $countries = Country::get();
+        $schedules = $restaurant->schedules;
+        $restaurant_images = $restaurant->images;
+
+        return view('dining::admin.restaurant.myRestaurant', [
+            'pageType' => 'withHeader',
+            'restaurant' => $restaurant,
+            'franchises' => $franchises,
+            'countries' => $countries,
+            'schedules' => $schedules,
+            'restaurant_image' => $restaurant_images
+        ]);
     }
 }
