@@ -15,7 +15,6 @@ return new class extends Migration
         Schema::create('payment_method_credentials', function (Blueprint $table) {
             $table->id();
             $table->foreignId('payment_method_id');
-            $table->enum('environment', ['live', 'sandbox']);
             $table->json('credentials');
             $table->timestamps();
 
