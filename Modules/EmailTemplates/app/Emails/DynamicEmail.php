@@ -45,6 +45,13 @@ class DynamicEmail extends Mailable
         $predefinedTags = [
             '[Reset Password Link]' => 'reset_password_link',
             '[Voucher ID]' => 'transactionNumber',
+            '[Payment Reference No.]' => 'paymentReferenceNo',
+            '[Unit Price]' => 'unitPrice',
+            '[Total Price]' => 'totalPrice',
+            '[Currency]' => 'currency',
+            '[Amount Paid]' => 'amountPaid',
+            '[Payment Method]' => 'paymentMethod',
+            '[Receipt]' => 'receipt',
         ];
 
         foreach ($tags as $tag => $defaultValue) {
@@ -92,14 +99,13 @@ class DynamicEmail extends Mailable
 
             if ($footerSetting) {
                 $payload = $footerSetting->payload;
-                $fbLink = $payload['social_facebook'];
-                $instagramLink = $payload['social_instagram'];
-                $linkedinLink = $payload['social_linkedin'];
+                $fbLink = $payload['social_facebook'] ?? $fbLink;
+                $instagramLink = $payload['social_instagram'] ?? $instagramLink;
+                $linkedinLink = $payload['social_linkedin'] ?? $linkedinLink;
                 $credits = $payload['credits_webpage'];
             }
 
             $subject = $this->replaceTags($template->subject, $this->data, $emailTemplatesTags);
-            // $subject = "";
             $body = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
 
             $htmlContent = "

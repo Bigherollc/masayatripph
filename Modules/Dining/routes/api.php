@@ -21,7 +21,7 @@ use Modules\Dining\Http\Controllers\VoucherRestaurantController;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('dining')->group(function () {
-        Route::get('/restaurants', [RestaurantController::class, 'get'])->name('restaurant.get');        
+        Route::get('/restaurants', [RestaurantController::class, 'list'])->name('restaurant.list');        
 
         Route::group(['prefix' => 'partner', 'middleware' => ['auth:sanctum']], function () {    
             Route::get('/voucher/{code}', [DiningController::class, 'getUserVoucher'])->name('user-voucher.get');

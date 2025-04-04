@@ -3,10 +3,11 @@
 namespace App\Mail\Hotel;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class AdminCancellation extends Mailable
+class AdminCancellation extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 

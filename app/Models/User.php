@@ -35,6 +35,7 @@ class User extends Authenticatable
         'title',
         'membership_number',
         'google_id',
+        'otp',
     ];
 
     /**

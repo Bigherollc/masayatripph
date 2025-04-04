@@ -2,6 +2,8 @@
 
 namespace Modules\Hotels\Services;
 
+use App\Mail\Hotel\HotelCancellation;
+use App\Services\MasayaPointService;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -21,17 +23,17 @@ class BookingService
     public function paid($transaction,$payment_reference_no,$payment_mode,$amount_paid = 0,$currency = 'PHP')
     {
         try {
-            
+
             DB::beginTransaction();
 
             if($transaction->transactionNumber == null){
                 $transaction->transactionNumber = $this->generateTransactionNo();
-            } 
+            }
 
             $dates = [];
             foreach($transaction['transactionDeal'][0]['transactionHotelDetail'] as $transactionHotelDetail){
-                
-            
+
+
                 $room = Room::with('ratePlan.inclusion.amenity')->find($transactionHotelDetail['room']['id']);
                 $remainingAvailability = $room->availability - $transactionHotelDetail['count'];
 
@@ -118,7 +120,7 @@ class BookingService
                 'specialRequest' => $transaction->specialRequest,
                 'guests' => $transaction->guestInformation()->get()
             ];
-           
+
             Mail::to($transaction->user->email)->send(new CustomerConfirmation($details));
 
             TransactionActionHistory::create([
@@ -132,19 +134,19 @@ class BookingService
 
         } catch (\Throwable $th) {
             DB::rollBack();
-            
+
         }
     }
 
     public function cancel($transaction,$reason)
     {
         try {
-            
+
             DB::beginTransaction();
 
             $dates = [];
             foreach($transaction['transactionDeal'][0]['transactionHotelDetail'] as $transactionHotelDetail){
-                
+
                 $room = Room::with('ratePlan.inclusion.amenity')->find($transactionHotelDetail['room']['id']);
                 $totalAvailability = $room->availability + $transactionHotelDetail['count'];
 
@@ -170,6 +172,10 @@ class BookingService
             $transaction->cancelledDate = date('Y-m-d');
             $transaction->reasonForCancellation = $reason;
             $transaction->save();
+
+            if($transaction->paymentMethod === 'Masaya Points'){
+                MasayaPointService::setPoints(auth()->user(),$transaction->amountPaid);
+            }
 
             if ($cancellation) {
                 $daysToCancel = $cancellation->daysToCancel;
@@ -224,8 +230,8 @@ class BookingService
                 'reasonForCancellation' => $transaction->reasonForCancellation,
             ];
 
-            Mail::to($transaction->user->email)->send(new CustomerCancellation($details));
-
+            Mail::to($hotelEmail)->send(new HotelCancellation($details));
+            Mail::to([$transaction->user->email, $transaction['guestInformation'][0]['email']])->send(new \App\Mail\Hotel\CustomerCancellation($details));
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
                 'userId' => $transaction->userId,
@@ -237,7 +243,7 @@ class BookingService
 
         } catch (\Throwable $th) {
             DB::rollBack();
-            
+
         }
     }
 
@@ -250,6 +256,6 @@ class BookingService
                 ->get()->count();
 
         return 'MTI-'.$currentYear.'-'.sprintf('%04d', $count+1);
-       
+
     }
 }

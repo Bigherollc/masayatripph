@@ -248,7 +248,8 @@
                                                 </td>
                                                 <td>{{$transaction->paymentMethod ?? '-'}}</td>
                                                 <td>{{$transaction->roomType}}</td>
-                                                <td>{{number_format($transaction->totalPrice,2)}}</td>
+                                                <td>{{$transaction->paymentMethod === 'Masaya Points' ? $transaction->totalPrice.' pts' : number_format($transaction->totalPrice,2)}}
+                                                </td>
                                                 <td>
                                                     <span class="badge badge-{{$status[$transaction->status]}}">{{$transaction->status}}</span>
                                                 </td>

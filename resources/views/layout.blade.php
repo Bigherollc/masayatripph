@@ -20,10 +20,14 @@
     <link href="{{ URL::asset('assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ URL::asset('assets/css/metisMenu.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ URL::asset('assets/css/app.min.css') }}" rel="stylesheet" type="text/css" />
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @vite(['resources/css/navigation.css', 'resources/js/navigation.js'])
     {{-- Additional Page Specific CSS --}}
     @yield('customPageCSS')
+    @stack('css')
 
     <link href={{ asset('assets/css/app.css') }} rel="stylesheet" type="text/css" />
     <style>

@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use App\Services\MasayaServices;
+use Modules\EmailTemplates\Events\HotelBooking;
 use Modules\Hotels\Services\BookingService;
 use Modules\PaymentGateways\Services\PaymentGatewayService;
 use Modules\Hotels\Notifications\GroupRatesNotification;
@@ -89,25 +90,18 @@ class HotelsController extends Controller
                 now()->copy()->addDay()->format('Y-m-d'),
             ]);
         session(['startDate' => $dates[0], 'endDate' => $dates[1]]);
-        
+
         $hotelsQuery = Hotel::query();
 
-        // Filter by city if provided
-        $city = (string) strtolower($request->input('city', ''));
-        if (!empty($city)) {
-            $hotelsQuery->where(function ($query) use ($city) {
-                $query->whereRaw('LOWER(city) = ?', [$city])
-                    ->orWhereRaw('LOWER(city) = ?', ["$city city"])
-                    ->orWhereRaw('LOWER(city) = ?', ["city of $city"]);
-            });
-        }
-
-        // If destination is given, try matching it to hotel name or address
+        // If destination is given, try matching it to hotel name or address or city
         $destination = (string) strtolower($request->input('destination', ''));
         if (!empty($destination)) {
             $hotelsQuery->where(function ($query) use ($destination) {
                 $query->whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"])
-                    ->orWhereRaw('LOWER(address) LIKE ?', ["%{$destination}%"]);
+                    ->orWhereRaw('LOWER(address) LIKE ?', ["%{$destination}%"])
+                    ->orWhereRaw('LOWER(city) = ?', [$destination])
+                    ->orWhereRaw('LOWER(city) = ?', ["$destination city"])
+                    ->orWhereRaw('LOWER(city) = ?', ["city of $destination"]);
             });
         }
 
@@ -141,13 +135,40 @@ class HotelsController extends Controller
         $hotelsQuery
             ->facilities($facilities)
             ->propertyType($propertyTypes)
-            ->rating($ratings);
+            ->rating($ratings)
+            ->with(['room' => function ($query) use ($startDate, $endDate, $rooms, $adultPerRoom, $minPrice, $maxPrice) {
+                $query->select('hotelId', DB::raw('MIN(sellingPrice) as sellingPrice'), DB::raw('MIN(masayaPoints) as masayaPoints'))
+                    ->where('status', 1)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->availableWithin($startDate, $endDate, $rooms)
+                    ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
+                    ->where('masayaPoints', '>', 0)
+                    ->whereHas('ratePlan', fn ($q) => $q->where('status', 1))
+                    ->whereHas('roomType', function ($q) use ($adultPerRoom) {
+                        $q->where('adultMax', '>=', $adultPerRoom);
+                    })
+                    ->groupBy('hotelId');
+            }]);
+
+        // First, get the filtered hotel IDs (before pagination)
+        $hotelIds = $hotelsQuery->pluck('id');
 
         // Get paginated results
         $hotels = $hotelsQuery->paginate(12);
 
-        $propertyTypesData = HotelPropertyType::withCount('hotel')->get();
-        $facilitiesData = FacilityCategory::with(['facility'])->get();
+        // Property Types used by the filtered hotels
+        $propertyTypesData = HotelPropertyType::whereHas('hotel', function ($query) use ($hotelIds) {
+            $query->whereIn('id', $hotelIds);
+        })->withCount(['hotel' => function ($query) use ($hotelIds) {
+            $query->whereIn('id', $hotelIds);
+        }])->get();
+
+        // Facilities linked to the filtered hotels
+        $facilitiesData = FacilityCategory::with(['facility' => function ($query) use ($hotelIds) {
+            $query->withCount(['hotelFacility as hotel_count' => function ($q) use ($hotelIds) {
+                $q->whereIn('hotelId', $hotelIds);
+            }]);
+        }])->get();
 
         return response()->json([
             'message' => 'success',
@@ -524,6 +545,7 @@ class HotelsController extends Controller
 
 
                 $session_id = $paymentGatewayService->striperCheckoutSession($sessionData);
+                event(new HotelBooking(Auth::user(), $transaction, $hotel)); // email on checkout
 
                 return response()->json([
                     'status' => 'success',

@@ -3,16 +3,16 @@
 namespace Modules\GeneralSetting\Livewire;
 
 use App\Models\GeneralSetting;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Crypt;
+use App\Services\StorageService;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Modules\GeneralSetting\Http\Traits\MiscTrait;
 
 class FooterSetting extends Component
 {
-    use MiscTrait;
-    public $contact_phone, $contact_location, $contact_email, $contact_website, $social_facebook, $social_instagram, $social_linkedin, $credits_webpage;
+    use MiscTrait, WithFileUploads;
+    public $contact_phone, $contact_location, $contact_email, $contact_website, $credits_webpage;
+    public $social_links = [];
 
     public function mount()
     {
@@ -24,12 +24,67 @@ class FooterSetting extends Component
             $this->contact_location = $payload['contact_location'] ?? '';
             $this->contact_email = $payload['contact_email'] ?? '';
             $this->contact_website = $payload['contact_website'] ?? '';
-            $this->social_facebook = $payload['social_facebook'] ?? '';
-            $this->social_instagram = $payload['social_instagram'] ?? '';
-            $this->social_linkedin = $payload['social_linkedin'] ?? '';
             $this->credits_webpage = $payload['credits_webpage'] ?? '';
+            $this->social_links = $payload['social_links'] ?? [];
         }
     }
+
+    /*
+     * This function is used to update the social media link.
+     */
+    public function addSocialLink()
+    {
+
+        $this->social_links[] = ['name' => '', 'url' => '', 'icon' => '']; // Add a new social link with empty values
+    }
+
+    /*
+     * This function is used to update the social media link.
+     */
+    public function removeSocialLink($index)
+    {
+        unset($this->social_links[$index]); // Remove the social link at the given index
+    }
+
+    /*
+     * This function is used to update the order of the social media links.
+     */
+    public function updateOrder($newOrder)
+    {
+        $reorderedLinks = [];
+
+        foreach ($newOrder as $index) {
+            $reorderedLinks[] = $this->social_links[$index];
+        }
+
+        $this->social_links = $reorderedLinks;
+
+        $generalSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
+        $payload = $generalSetting->payload ?? [];
+        $payload['social_links'] = $this->social_links;
+        $generalSetting->payload = $payload;
+        $generalSetting->save();
+    }
+
+    /*
+     * This function is used to remove custom icon
+     */
+    public function removeCustomIcon($index)
+    {
+        if (isset($this->social_links[$index]['custom'])) {
+            // If the file is stored, delete it from storage
+            // if (is_string($this->social_links[$index]['custom'])) {
+            //     \Storage::disk('public')->delete($this->social_links[$index]['custom']);
+            // }
+
+            // Remove the custom icon from the array
+            unset($this->social_links[$index]['custom']);
+        }
+    }
+
+    /**
+     * This function is used to store the footer settings.
+     */
     public function store()
     {
         $this->validate([
@@ -37,11 +92,22 @@ class FooterSetting extends Component
             'contact_location' => 'required|string',
             'contact_email' => 'required|string',
             'contact_website' => 'required|string',
-            'social_facebook' => 'nullable|string',
-            'social_instagram' => 'required|string',
-            'social_linkedin' => 'required|string',
             'credits_webpage' => 'required|string',
         ]);
+
+
+        // Process and store custom icons
+        foreach ($this->social_links as $index => $link) {
+            if (isset($link['custom']) && $link['custom']) {
+               
+                $fileName = $link['custom']->getClientOriginalName();
+                $filePath = 'footer_custom_icons/' . $fileName;
+                
+                $storedPath = StorageService::storeToMultipleDisk($filePath, $link['custom']->get());
+              
+                $this->social_links[$index]['custom'] = $storedPath;
+            }
+        }
 
         $mailSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
         $payload = $mailSetting->payload ?? [];
@@ -50,19 +116,19 @@ class FooterSetting extends Component
         $payload['contact_location'] = $this->contact_location;
         $payload['contact_email'] = $this->contact_email;
         $payload['contact_website'] = $this->contact_website;
-        $payload['social_facebook'] = $this->social_facebook;
-        $payload['social_instagram'] = $this->social_instagram;
-        $payload['social_linkedin'] = $this->social_linkedin;
-        $payload['credits_webpage'] = $this->social_linkedin;
+        $payload['credits_webpage'] = $this->credits_webpage;
+        $payload['social_links'] = $this->social_links;
 
         $mailSetting->payload = $payload;
 
         $mailSetting->save();
 
-        // dd(config('mail.mailers.smtp'));
         return redirect()->route('footer-setting')->with('success', 'Settings updated successfully.');
     }
 
+    /*
+     * This function is used to reset the form.
+     */
     public function render()
     {
         return view('generalsetting::livewire.footer_setting', [

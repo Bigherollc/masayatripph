@@ -5,8 +5,6 @@ namespace Modules\Dashboard\Services;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
-use Modules\MasayaPoints\Models\MasayaPointsTransaction;
 
 class DashboardService
 {
@@ -48,12 +46,9 @@ class DashboardService
         return [$startDate, $endDate];
     }
 
-
     public function getTotalRevenue($filter, $dateRange)
     {
-
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
-
 
         return Transaction::whereHas('transactionDeal.transactionHotelDetail')
             ->whereNotNull('transactionNumber')
@@ -66,9 +61,8 @@ class DashboardService
             ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
                 return $query->whereBetween('updated_at', [$startDate, $endDate]);
             })
-            ->sum('totalPrice') ?? 0;
+            ->sum('amountPaid') ?? 0;
     }
-
 
     public function getDailyRevenue($dateRange = 'this_month', $paymentMethods = [])
     {
@@ -111,7 +105,7 @@ class DashboardService
             $dayIndex = $startDate->diffInDays(Carbon::parse($transaction->updated_at));
 
             if ($dayIndex >= 0 && $dayIndex < $daysInRange) {
-                $dailyRevenue[$dayIndex] += $transaction->totalPrice;
+                $dailyRevenue[$dayIndex] += $transaction->amountPaid;
             }
         }
 
@@ -133,6 +127,7 @@ class DashboardService
             })
             ->count();
     }
+
     public function getTotalTransactions($filter, $dateRange)
     {
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
@@ -143,16 +138,22 @@ class DashboardService
             })
             ->count();
     }
+
     public function getTotalMasayaPointPurchased($filter, $dateRange)
     {
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
 
-        return DB::table('masayaPointTransactions')
-            ->whereNotNull('transactionNo')
-            ->whereNotNull('paymentReferenceNo')
-            ->when($startDate, function ($query) use ($startDate, $endDate) {
+        return Transaction::whereHas('transactionDeal.transactionHotelDetail')
+            ->whereNotNull('transactionNumber')
+            ->whereIn('transactionStatusId', [
+                TransactionStatus::paid(),
+                TransactionStatus::used(),
+                TransactionStatus::earn()
+            ])
+            ->where('paymentMethod', '=', 'Masaya Points')
+            ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
                 return $query->whereBetween('updated_at', [$startDate, $endDate]);
             })
-            ->sum('masayaPoints');
+            ->sum('amountPaid') ?? 0;
     }
 }

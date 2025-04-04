@@ -18,7 +18,9 @@ class ListMembershipPlan extends Component
         ['field' => 'id', 'title' => 'ID'],
         ['field' => 'name', 'title' => 'Name'],
         ['field' => 'description', 'title' => 'Description'],
-        ['field' => 'privileges', 'title' => 'Privileges','type'=>'array','array_key' => 'name','array_icon' => 'icon','width' => '50%'],
+        ['field' => 'discount_rate', 'title' => 'Discount Rate'],
+        ['field' => 'points_multiplier', 'title' => 'Points Multiplier'],
+        ['field' => 'privileges', 'title' => 'Privileges','type'=>'array','array_key' => 'name','array_icon' => 'icon','width' => '40%'],
         ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '10%'],
         ['field' => 'updated_at', 'title' => 'Date Updated', 'type' => 'datetime', 'width' => '10%'],
     ];

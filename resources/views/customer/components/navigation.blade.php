@@ -323,6 +323,7 @@
                                                     </div>
 
                                                     <div class="row">
+                                                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
                                                         <div class="col">
                                                             <div class="row mt-3">
                                                                 <div class="col-6">
@@ -333,15 +334,16 @@
                                                                         {{number_format(auth()->user()->available_masaya_points ?? 0)}}
                                                                     </p>
                                                                 </div>
-                                                                <div class="col-6">
+                                                                {{-- <div class="col-6">
                                                                     <p class="tw-text-slate-900 fs-5  t tw-text-xl">Epic
                                                                         Points</p>
                                                                     <p style="color: black"
                                                                        class="tw-text-2xl bold tw-font-semibold fs-4 tw-text-slate-900">
                                                                         0</p>
-                                                                </div>
+                                                                </div> --}}
                                                             </div>
                                                         </div>
+                                                        @endif
                                                         <div class="col">
                                                             <a style="text-decoration: underline !important;"
                                                                href="/membership/my-account"
@@ -354,6 +356,7 @@
                                                         <p class="tw-text-2xl fs-5 tw-text-slate-900">My account</p>
                                                     </div>
                                                     <div class="my-2 row p-0">
+                                                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
                                                         <div class="col-6">
 
                                                             <a style="text-decoration: underline !important;"
@@ -363,11 +366,12 @@
                                                         </div>
                                                         <div class="col-6">
 
-                                                            <a style="text-decoration: underline !important;" href="#"
+                                                            {{-- <a style="text-decoration: underline !important;" href="#"
                                                                class="tw-text-pink-400 ">Epic
-                                                                Points</a>
+                                                                Points</a> --}}
 
                                                         </div>
+                                                        @endif
                                                         <div class="col-12">
 
                                                             <a style="text-decoration: underline !important;"
