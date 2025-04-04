@@ -29,7 +29,7 @@
                 <input name="GOOGLE_PAY_GATEWAY" class="primary_input_field" value="{{ env('GOOGLE_PAY_GATEWAY') }}" placeholder="Gateway Name" type="text">
             </div>
         </div>
-        <input type="hidden" name="name" value="Google Pay">
+        <input type="hidden" name="name" value="GOOGLE PAY Configuration">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="GOOGLE_PAY_MERCHANT_ID">

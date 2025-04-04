@@ -32,7 +32,7 @@
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
         </div>
-        <input type="hidden" name="name" value="Paypal">
+        <input type="hidden" name="name" value="Paypal Configuration">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="PAYPAL_CLIENT_SECRET">

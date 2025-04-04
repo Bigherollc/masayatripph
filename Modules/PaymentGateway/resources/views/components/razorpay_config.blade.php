@@ -10,7 +10,7 @@
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
         </div>
-        <input type="hidden" name="name" value="RazorPay">
+        <input type="hidden" name="name" value="RazorPay Configuration">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="RAZORPAY_SECRET">

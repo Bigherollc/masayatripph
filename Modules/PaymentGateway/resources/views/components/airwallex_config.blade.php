@@ -32,7 +32,7 @@
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
         </div>
-        <input type="hidden" name="name" value="Airwallex">
+        <input type="hidden" name="name" value="Airwallex Configuration">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="AIRWALLEX_CLIENT_SECRET">

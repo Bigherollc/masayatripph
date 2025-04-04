@@ -13,7 +13,7 @@
                 </select>
             </div>
         </div>
-        <input type="hidden" name="name" value="Paddle">
+        <input type="hidden" name="name" value="Paddle Configuration">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="PADDLE_VENDOR_ID">
