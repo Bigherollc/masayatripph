@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use App\Services\MasayaServices;
 use Modules\EmailTemplates\Events\HotelBooking;
+use Modules\PaymentGateway\Models\PaymentMethod;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use App\Models\TransactionStatus;
 use Modules\Hotels\Repositories\HotelRepository;
@@ -103,7 +104,6 @@ class HotelsController extends Controller
 
     public function checkout($id, Request $request)
     {
-
        // return $this->customerInformation($id);
 
         try
@@ -155,7 +155,8 @@ class HotelsController extends Controller
            // return $transaction['room'];
 
             $payment_gateways = PaymentGateway::select('gateway','active')->get();
-            event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction['hotel'])); // email on checkout
+            $paymentMethods = PaymentMethod::where('active_status', 1)->pluck('method');
+            event(new HotelBooking(Auth::user(), $transaction['transaction'])); // email on checkout
             return view('hotels::checkout', [
                 'profile' => $profile['profile'],
                 'transaction' => $transaction['transaction'],
@@ -169,6 +170,7 @@ class HotelsController extends Controller
                 'reviews' => $reviews,
                 'noOfReviews' => $noOfReviews,
                 'payment_gateways' => $payment_gateways,
+                'payment_methods' => $paymentMethods,
                 'coupons' => $request->user()->coupons
             ]);
 

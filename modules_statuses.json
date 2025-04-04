@@ -19,5 +19,6 @@
     "EmailTemplates": true,
     "Room": true,
     "RoomType": true,
+    "PaymentGateway": true
     "UserChangePassword": true
 }
