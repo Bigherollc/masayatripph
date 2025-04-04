@@ -15,9 +15,4 @@ class PaymentMethod extends Model
             get: fn() => asset($this->logo)
         );
     }
-
-    public function paymentMethodCredentials()
-    {
-        return $this->hasMany(PaymentMethodCredentials::class);
-    }
 }
