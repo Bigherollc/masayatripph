@@ -20,14 +20,14 @@ use Stripe\Webhook;
 use Stripe\Event;
 
 class StripeWebhookController extends Controller
-{
+{   
     public function handleWebhook(Request $request)
     {
         $stripe = PaymentGateway::where('gateway', 'stripe')->first();
         if($stripe){
 
             $credentials = json_decode($stripe->credentials);
-
+       
             // Get the raw payload
             $payload = $request->getContent();
             $sigHeader = $request->header('Stripe-Signature');
@@ -37,7 +37,7 @@ class StripeWebhookController extends Controller
                 $event = Webhook::constructEvent(
                     $payload,
                     $sigHeader,
-                    env("STRIPE_SECRET")
+                    $credentials->webhook_secret
                 );
 
                 // Handle the event
@@ -59,7 +59,7 @@ class StripeWebhookController extends Controller
                             $transaction = Transaction::with('user')->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')->with('guestInformation')->find($transactionId);
 
                             if($transaction){
-
+                                
                                 (new HotelBookingService)->paid($transaction, $transactionId, 'Stripe', $session->amount / 100,$session->currency);
 
                                 Log::info('Successfully Booked!', [
