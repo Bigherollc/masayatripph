@@ -32,7 +32,7 @@
                        placeholder="Merchant ID" type="text">
             </div>
         </div>
-        <input type="hidden" name="name" value="JazzCash Configuration">
+        <input type="hidden" name="name" value="JazzCash">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="JAZZ_PASSWORD">
