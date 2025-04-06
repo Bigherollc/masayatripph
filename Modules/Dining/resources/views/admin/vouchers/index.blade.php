@@ -96,39 +96,47 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="masaya_points">Masaya Points</label>
-                                                    <input type="number" class="form-control" id="masaya_points" name="masaya_points" readonly>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
                                                     <label for="name">Voucher Name</label>
                                                     <input type="text" class="form-control" id="name" name="name" required>
                                                 </div>
                                             </div>
+                                        </div>
+                                        <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label for="unique">Voucher Code</label>
                                                     <input type="text" class="form-control" id="unique" name="unique" value="{{$generated_voucher}}" readonly>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6">
+
+                                            <div class="col-md-3">
                                                 <div class="form-group">
                                                     <label for="validity_from">Validity From</label>
                                                     <input type="date" class="form-control" id="validity_from" name="validity_from" required>
                                                 </div>
                                             </div>
-                                        
-                                            <div class="col-md-6">
+
+                                            <div class="col-md-3">
                                                 <div class="form-group">
                                                     <label for="validity_to">Validity To</label>
                                                     <input type="date" class="form-control" id="validity_to" name="validity_to" required>
                                                 </div>
                                             </div>
+                                        </div>
+                                        <div class="row">
+                                            {{--   <div class="col-md-6">
+                                                   <div class="form-group">
+                                                       <label for="validity_from">Validity From</label>
+                                                       <input type="date" class="form-control" id="validity_from" name="validity_from" required>
+                                                   </div>
+                                               </div>
+
+                                               <div class="col-md-6">
+                                                   <div class="form-group">
+                                                       <label for="validity_to">Validity To</label>
+                                                       <input type="date" class="form-control" id="validity_to" name="validity_to" required>
+                                                   </div>
+                                               </div>--}}
                                         </div>
                                         <div class="row">
                                             <div class="col-md-6">
@@ -157,10 +165,16 @@
                                             </div>
                                         </div>
                                         <div class="row">
-                                            <div class="col-md-6">
+                                            <div class="col-md-3">
                                                 <div class="form-group">
                                                     <label for="selling_price">Selling Price</label>
                                                     <input type="number" step="0.01" class="form-control" id="selling_price" name="selling_price">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="masaya_points">Masaya Points</label>
+                                                    <input type="number" class="form-control" id="masaya_points" name="masaya_points" readonly>
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
@@ -176,42 +190,11 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        {{-- 
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="description">Description</label>
-                                                    <textarea class="form-control" id="description" name="description"></textarea>
-                                                </div>
-                                            </div>
-                                        </div> 
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="button_label">Button Label</label>
-                                                    <input type="text" class="form-control" id="button_label" name="button_label">
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="image_path">Image Path</label>
-                                                    <input type="text" class="form-control" id="image_path" name="image_path">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="image_name">Image Name</label>
-                                                    <input type="text" class="form-control" id="image_name" name="image_name">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        --}}
                                         <button type="submit" class="btn btn-primary">Add Voucher</button>
                                     </form>
 
                                     <hr />
+                                    
                                     <div id="travelPackagetable_filter" class="dataTables_filter">
                                         <label>
                                             Search:
@@ -268,7 +251,7 @@
                                                             </button>
                                                         </form>
                                                         @endif
-                                    
+
                                                         <form action="{{ route('restaurant.vouchers.edit', $voucher->id) }}"
                                                             method="GET" style="display:inline;">
                                                             @csrf
@@ -277,7 +260,7 @@
                                                                     title="Edit"></i>
                                                             </button>
                                                         </form>
-                                                        
+
                                                         <form action="{{ route('restaurant.vouchers.destroy', $voucher->id) }}"
                                                             method="POST" style="display:inline;">
                                                             @csrf
@@ -294,8 +277,8 @@
                                             </tr>
                                             @endforeach
                                         </tbody>
-                                    </table>        
-                                    
+                                    </table>
+
                                     <div class="dataTables_info mb-3 ml-3" id="voucherTable_info" role="status" aria-live="polite">
                                         Showing {{ $vouchers->firstItem() }} to {{ $vouchers->lastItem() }} of {{ $vouchers->total() }} entries
                                     </div>
@@ -315,7 +298,7 @@
                                             {{ $vouchers->links() }}
                                         </div>
                                     </div>
-                          
+
                                 </div>
                             </div>
                         </div>
@@ -330,11 +313,11 @@
 @push('js')
 <script type="text/javascript">
     let masayaPointsValue = JSON.parse('{!! json_encode($masaya_points) !!}');
-    
+
     document.getElementById('selling_price').addEventListener('input', function() {
         sellingPrice = this.value;
         let masayaPoints = Math.round(sellingPrice / masayaPointsValue);
         document.getElementById('masaya_points').value = masayaPoints;
     });
-</script> 
+</script>
 @endpush
