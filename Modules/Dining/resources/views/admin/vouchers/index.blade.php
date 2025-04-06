@@ -82,46 +82,6 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="name">Voucher Name</label>
-                                                    <input type="text" class="form-control" id="name" name="name" required>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="unique">Voucher Code</label>
-                                                    <input type="text" class="form-control" id="unique" name="unique" required>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="masaya_points">Masaya Points</label>
-                                                    <input type="number" class="form-control" id="masaya_points" name="masaya_points" required>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="form-group">
-                                                    <label for="validity_from">Validity From</label>
-                                                    <input type="date" class="form-control" id="validity_from" name="validity_from" required>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="form-group">
-                                                    <label for="validity_to">Validity To</label>
-                                                    <input type="date" class="form-control" id="validity_to" name="validity_to" required>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            {{-- <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="quantity">Quantity</label>
-                                                    <input type="number" class="form-control" id="quantity" name="quantity" required>
-                                                </div>
-                                            </div> --}}
-                                            <div class="col-md-6">
-                                                <div class="form-group">
                                                     <label for="restaurant_id">Restaurant</label>
                                                     <select class="form-control" id="restaurant_id" name="restaurant_id">
                                                         @if (Auth::user()->isDiningAdmin())
@@ -132,6 +92,41 @@
                                                             @endforeach
                                                         @endif
                                                     </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="masaya_points">Masaya Points</label>
+                                                    <input type="number" class="form-control" id="masaya_points" name="masaya_points" readonly>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="name">Voucher Name</label>
+                                                    <input type="text" class="form-control" id="name" name="name" required>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="unique">Voucher Code</label>
+                                                    <input type="text" class="form-control" id="unique" name="unique" value="{{$generated_voucher}}" readonly>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="validity_from">Validity From</label>
+                                                    <input type="date" class="form-control" id="validity_from" name="validity_from" required>
+                                                </div>
+                                            </div>
+                                        
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="validity_to">Validity To</label>
+                                                    <input type="date" class="form-control" id="validity_to" name="validity_to" required>
                                                 </div>
                                             </div>
                                         </div>
@@ -331,3 +326,15 @@
     </div>
 </div>
 @endsection
+
+@push('js')
+<script type="text/javascript">
+    let masayaPointsValue = JSON.parse('{!! json_encode($masaya_points) !!}');
+    
+    document.getElementById('selling_price').addEventListener('input', function() {
+        sellingPrice = this.value;
+        let masayaPoints = Math.round(sellingPrice / masayaPointsValue);
+        document.getElementById('masaya_points').value = masayaPoints;
+    });
+</script> 
+@endpush
