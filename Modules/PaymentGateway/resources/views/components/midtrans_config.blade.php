@@ -25,7 +25,7 @@
             </div>
         </div>
 
-        <input type="hidden" name="name" value="Midtrans Configuration">
+        <input type="hidden" name="name" value="Midtrans">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="MIDTRANS_MERCHANT_KEY">
