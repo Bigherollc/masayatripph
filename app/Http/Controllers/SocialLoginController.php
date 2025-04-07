@@ -15,23 +15,26 @@ class SocialLoginController extends Controller
 
     /**
      * Redirect the user to the Social authentication page.
-     * 
+     *
      * @param string $social
      * @return \Illuminate\Http\Response
      */
     public function redirect($social)
     {
-        match($social) {
-            'google' => Socialite::driver('google')->redirect(),
-            'facebook' => Socialite::driver('facebook')->redirect(),
-            default => redirect()->route('login'),
-        };
+        switch ($social) {
+            case 'google':
+                return Socialite::driver('google')->redirect();
+            case 'facebook':
+                return Socialite::driver('facebook')->redirect();
+            default:
+                return redirect()->route('login');
+        }
     }
 
     /**
      * Authenticate the user using Google.
      * If account is existing overwrite the password
-     * 
+     *
      * @return \Illuminate\Http\Response
      */
     public function googleAuthentication()
@@ -78,7 +81,7 @@ class SocialLoginController extends Controller
     /**
      * Authenticate the user using Facebook.
      * If account is existing overwrite the password
-     * 
+     *
      * @return \Illuminate\Http\Response
      */
     public function facebookAuthentication()
