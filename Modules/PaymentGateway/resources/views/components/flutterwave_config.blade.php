@@ -1,7 +1,7 @@
 <form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
-        <input type="hidden" name="name" value="FlutterWave Configuration">
+        <input type="hidden" name="name" value="FlutterWave">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="FLW_PUBLIC_KEY">
