@@ -18,8 +18,7 @@
                             <div class="container">
                                 @foreach ($socialLogins as $socialLogin)
                                     <div class="col col-md-4 mb-2">
-                                        <span
-                                            class="badge badge-{{ $socialLogin->status == 1  ? 'success' : 'danger'  }}">
+                                        <span class="badge badge-{{ $socialLogin->status == 1  ? 'success' : 'danger'  }}">
                                             {{ $socialLogin->status == 1 ? ucfirst($socialLogin->provider) : ucfirst($socialLogin->provider) }}
                                         </span>
                                     </div>
@@ -90,8 +89,7 @@
                                 >
                                     <div class="form-group">
                                         <label for="provider">Provider</label>
-                                        <select x-model="selectedProvider" name="provider" class="form-control"
-                                                @change="updateSelectedProvider(selectedProvider)">
+                                        <select x-model="selectedProvider" name="provider" class="form-control" @change="updateSelectedProvider(selectedProvider)">
                                             <option value="" selected>Select Provider</option>
                                             <option value="google">Google</option>
                                             <option value="facebook">Facebook</option>
@@ -128,13 +126,11 @@
                                     <div class="form-group">
                                         <label>Status</label>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" x-model.number="currentStatus"
-                                                   id="active" name="status" :value="1">
+                                            <input class="form-check-input" type="radio" x-model.number="currentStatus" id="active" name="status" :value="1">
                                             <label class="form-check-label" for="active">Active</label>
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" type="radio" x-model.number="currentStatus"
-                                                   id="inactive" name="status" value="0">
+                                            <input class="form-check-input" type="radio" x-model.number="currentStatus" id="inactive" name="status" value="0">
                                             <label class="form-check-label" for="inactive">Inactive</label>
                                         </div>
                                         @error('status')
@@ -142,8 +138,7 @@
                                         @enderror
                                     </div>
 
-                                    <button type="button" class="btn btn-primary" @click="saveChanges">Save Changes
-                                    </button>
+                                    <button type="button" class="btn btn-primary" @click="saveChanges">Save Changes</button>
                                 </div>
                             </div>
                         </div>
