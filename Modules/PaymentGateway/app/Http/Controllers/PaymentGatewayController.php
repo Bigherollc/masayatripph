@@ -77,7 +77,6 @@ class PaymentGatewayController extends Controller
         ]);
         try {
             $this->paymentGatewayService->update_activation($request->only('id', 'status'));
-            LogActivity::successLog('payment activate successful.');
             $data['gateway_activations'] = $this->paymentGatewayService->gateway_activations();
             return response()->json([
                 'status' => 1,
@@ -85,7 +84,6 @@ class PaymentGatewayController extends Controller
             ]);
         }catch(\Exception $e){
 
-            LogActivity::errorLog($e->getMessage());
             return response()->json([
                 'status' => 0
             ]);
