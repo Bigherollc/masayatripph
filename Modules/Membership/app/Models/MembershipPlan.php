@@ -11,7 +11,8 @@ class MembershipPlan extends Model
         'name',
         'description',
         'discount_rate',
-        'points_multiplier'
+        'points_multiplier',
+        'annual_threshold'
     ];
 
     public function privileges()
