@@ -124,21 +124,6 @@
                                             </div>
                                         </div>
                                         <div class="row">
-                                            {{--   <div class="col-md-6">
-                                                   <div class="form-group">
-                                                       <label for="validity_from">Validity From</label>
-                                                       <input type="date" class="form-control" id="validity_from" name="validity_from" required>
-                                                   </div>
-                                               </div>
-
-                                               <div class="col-md-6">
-                                                   <div class="form-group">
-                                                       <label for="validity_to">Validity To</label>
-                                                       <input type="date" class="form-control" id="validity_to" name="validity_to" required>
-                                                   </div>
-                                               </div>--}}
-                                        </div>
-                                        <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label for="status">Status</label>
@@ -257,38 +242,22 @@
                                                 <td>
                                                     <div class="btn-group btn-group-toggle" role="group" data-toggle="buttons">
                                                         @if($voucher->status)
-                                                            <form action="{{ route('vouchers.restaurant.vouchers.deactivate', $voucher->id) }}" method="POST">
-                                                                @csrf
-                                                                @method('PATCH')
-                                                                <button type="submit" onclick="return confirm('Are you sure you want to deactivate this voucher?')" style="cursor: pointer;">
-                                                                    <i class="fas fa-ban text-warning " title="Deactivate"></i>
-                                                                </button>
-                                                            </form>
+                                                            <button onclick="updateVoucherStatus('{{ route('restaurant.vouchers.deactivate', $voucher->id) }}', 'PATCH', 'Are you sure you want to deactivate this voucher?')" style="cursor: pointer;">
+                                                                <i class="fas fa-ban text-warning" title="Deactivate"></i>
+                                                            </button>
                                                         @else
-                                                            <form action="{{ route('vouchers.restaurant.vouchers.activate', $voucher->id) }}" method="POST">
-                                                                @csrf
-                                                                @method('PATCH')
-                                                                <button type="submit" onclick="return confirm('Are you sure you want to activate this voucher?')" style="cursor: pointer;">
-                                                                    <i class="fas fa-check text-success " title="Activate"></i>
-                                                                </button>
-                                                            </form>
+                                                            <button onclick="updateVoucherStatus('{{ route('restaurant.vouchers.activate', $voucher->id) }}', 'PATCH', 'Are you sure you want to activate this voucher?')" style="cursor: pointer;">
+                                                                <i class="fas fa-check text-success" title="Activate"></i>
+                                                            </button>
                                                         @endif
-
-                                                        <form action="{{ route('vouchers.restaurant.vouchers.edit', $voucher->id) }}" method="GET" style="display:inline;">
-                                                            @csrf
-                                                            <button type="submit" style="cursor: pointer;">
-                                                                <i class="fas fa-edit text-primary"
-                                                                    title="Edit"></i>
-                                                            </button>
-                                                        </form>
-
-                                                        <form action="{{ route('vouchers.restaurant.vouchers.destroy', $voucher->id) }}" method="POST" style="display:inline;">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" onclick="return confirm('Are you sure you want to delete this voucher?')" style="cursor: pointer;">
-                                                                <i class="fas fa-trash text-danger" title="Delete"></i>
-                                                            </button>
-                                                        </form>
+                                                
+                                                        <button onclick="redirectTo('{{ route('restaurant.vouchers.edit', $voucher->id) }}')" style="cursor: pointer;">
+                                                            <i class="fas fa-edit text-primary" title="Edit"></i>
+                                                        </button>
+                                                
+                                                        <button onclick="updateVoucherStatus('{{ route('restaurant.vouchers.destroy', $voucher->id) }}', 'DELETE', 'Are you sure you want to delete this voucher?')" style="cursor: pointer;">
+                                                            <i class="fas fa-trash text-danger" title="Delete"></i>
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -336,5 +305,40 @@
         let masayaPoints = Math.round(sellingPrice / masayaPointsValue);
         document.getElementById('masaya_points').value = masayaPoints;
     });
+
+    function updateVoucherStatus(url, method, confirmationMessage = null) {
+        if (confirmationMessage && !confirm(confirmationMessage)) {
+            return; // Exit if the user cancels the confirmation dialog
+        }
+
+        // Create a form dynamically
+        const form = document.createElement('form');
+        form.action = url;
+        form.method = 'POST';
+
+        // Add CSRF token for Laravel
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = '_token';
+        csrfToken.value = '{{ csrf_token() }}';
+        form.appendChild(csrfToken);
+
+        // Add method override for PATCH/DELETE
+        if (method !== 'POST') {
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = '_method';
+            methodInput.value = method;
+            form.appendChild(methodInput);
+        }
+
+        // Append the form to the body and submit it
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    function redirectTo(url) {
+        window.location.href = url;
+    }
 </script>
 @endpush
