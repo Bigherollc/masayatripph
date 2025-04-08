@@ -25,6 +25,17 @@
         background-color: #f1f1f1;
     }
 </style>
+
+@push('css')
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/tl_PH/sdk.js#xfbml=1&version=v22.0&appId=1047230347222219"></script>
+@endpush
+
+@php
+    use Modules\GeneralSetting\Models\SocialLogin;
+
+    // Fetch social login providers
+    $socialLogins = SocialLogin::where('status', 1)->get();
+@endphp
 {{-- Register --}}
 <div class="modal fade" id="registerModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
@@ -176,21 +187,25 @@
             <div class="modal-body px-4">
                 <div class="d-flex flex-column justify-content-center align-items-center mb-5">
                     <div class="fs-3 fw-bold text-center text-dark">Login</div>
-
                     <p>Don't have an account?
-{{--                        <a href="#" class="theme fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal" data-bs-dismiss="modal">Sign up now!</a>--}}
                         <a href="/register" class="theme fw-bold">Sign up now!</a>
                     </p>
-
-                    <p class="mt-3">Or sign in with</p>
-
-                    <br/>
-                    <div class="d-flex align-items-center">
-                        <button class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" onclick="window.location.href='{{ route('auth.social.redirect', ['social' => 'google']) }}'">
-                            <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
-                            <span class="">Sign-in Google</span>
-                        </button>
-                    </div>
+                    @foreach($socialLogins as $login)
+                        <div class="d-flex align-items-center">
+                            @if($login->status && $login->provider === 'google')
+                                <a class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" href="{{ route('auth.social.redirect', ['social' => 'google']) }}">
+                                    <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
+                                    <span class="">Sign-in Google</span>
+                                </a>
+                            @endif
+                            @if($login->status && $login->provider === 'facebook')
+                                <a href="{{ route('auth.social.redirect', ['social' => 'facebook']) }}" class="btn btn-primary btn-md d-flex align-items-center rounded-pill px-3 py-1 tw-bg-blue">
+                                    <img src="https://img.icons8.com/color/24/000000/facebook.png" alt="Facebook Logo" class="me-2" style="">
+                                    <span class="tw-text-white">Log-in to Facebook</span>
+                                </a>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
                 {{-- RESPONSE MESSAGE STARTS HERE --}}
                 @if (session('response') !== null)
