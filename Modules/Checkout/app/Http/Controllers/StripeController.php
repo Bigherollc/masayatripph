@@ -113,12 +113,11 @@ class StripeController extends Controller
     }
 
     public function createIntent(Request $request){
-        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+//        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+//
+//        abort_if(!$stripe,402);
 
-        abort_if(!$stripe,402);
-
-        $credentials = json_decode($stripe->credentials,true);
-
+//        $credentials = json_decode($stripe->credentials,true);
         $stripe = new StripeClient(env('STRIPE_SECRET'));
 
         $intent = PaymentIntent::create([
@@ -139,7 +138,6 @@ class StripeController extends Controller
             'amount' => $request->amount * 100,
             'currency' => strtolower($request->currency),
             'automatic_payment_methods' => ['enabled' => true],
-
         ]);
 
         return response()->json(collect($checkout)->merge(['url' => $url,'intentId' => $intent->id]));
@@ -232,7 +230,7 @@ class StripeController extends Controller
 
     public function getKey()
     {
-        $stripe = env("stripe_key");
+        $stripe = env("STRIPE_KEY");
 
         return response()->json($stripe);
     }

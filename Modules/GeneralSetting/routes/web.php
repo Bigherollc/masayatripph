@@ -29,6 +29,7 @@ Route::group([], function () {
         Mail::to('reydanjohnbelen@gmail.com')->send(new TestMail());
         return "Test email sent successfully!";
     })->name('send-test-email');
+    Route::get('social-login-setting', [GeneralSettingController::class, 'socialLoginSetting'])->name('social-login-setting');
 });
 
 

@@ -4,14 +4,20 @@ namespace Modules\GeneralSetting\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\GeneralSetting;
+use App\Traits\Actions;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Modules\GeneralSetting\Models\SocialLogin;
 use Spatie\Newsletter\Facades\Newsletter;
 use Throwable;
 
 class GeneralSettingController extends Controller
 {
+
+    use Actions;
+
     /**
      * Display a listing of the resource.
      */
@@ -216,6 +222,34 @@ class GeneralSettingController extends Controller
     {
         return view('generalsetting::footer_setting', [
             'pageType' => 'withHeader',
+        ]);
+    }
+
+    public function socialLoginSetting()
+    {
+        return view('generalsetting::social_login_setting', [
+            'pageType' => 'withHeader',
+        ]);
+    }
+
+    public function updateSocialLogin(Request $request)
+    {
+
+        SocialLogin::updateOrCreate(
+            ['provider' => $request->input('provider')],
+            [
+                'client_id' => $request->input('client_id'),
+                'client_secret' => $request->input('client_secret'),
+                'redirect_url' => $request->input('redirect_url'),
+                'status' => $request->input('status')
+            ]
+        );
+
+        $this->saveAction(auth()->user()->id, 'Social Logins', 'Updated social login settings.');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Social Logins updated successfully.'
         ]);
     }
 }

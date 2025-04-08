@@ -156,7 +156,7 @@ class HotelsController extends Controller
 
             $payment_gateways = PaymentGateway::select('gateway','active')->get();
             $paymentMethods = PaymentMethod::where('active_status', 1)->pluck('method');
-            event(new HotelBooking(Auth::user(), $transaction['transaction'])); // email on checkout
+            event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
             return view('hotels::checkout', [
                 'profile' => $profile['profile'],
                 'transaction' => $transaction['transaction'],

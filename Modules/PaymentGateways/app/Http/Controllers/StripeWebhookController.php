@@ -23,11 +23,10 @@ class StripeWebhookController extends Controller
 {
     public function handleWebhook(Request $request)
     {
-        $stripe = PaymentGateway::where('gateway', 'stripe')->first();
-        if($stripe){
-
-            $credentials = json_decode($stripe->credentials);
-
+//        $stripe = PaymentGateway::where('gateway', 'stripe')->first();
+//
+//            $credentials = json_decode($stripe->credentials);
+            $whSecret = env("STRIPE_WEB_HOOK_SECRET");
             // Get the raw payload
             $payload = $request->getContent();
             $sigHeader = $request->header('Stripe-Signature');
@@ -37,7 +36,7 @@ class StripeWebhookController extends Controller
                 $event = Webhook::constructEvent(
                     $payload,
                     $sigHeader,
-                    env("STRIPE_SECRET")
+                    $whSecret
                 );
 
                 // Handle the event
@@ -98,5 +97,4 @@ class StripeWebhookController extends Controller
                 return response()->json(['status' => 'error', 'message' =>$e->getMessage()], 400);
             }
         }
-    }
 }

@@ -124,6 +124,7 @@ Route::get('/insurances', function () {
 
 Route::get('/auth/{social}/redirect', [SocialLoginController::class, 'redirect'])->name('auth.social.redirect');
 Route::get('/auth/google/callback', [SocialLoginController::class, 'googleAuthentication']);
+Route::get('/auth/facebook/callback', [SocialLoginController::class, 'facebookAuthentication']);
 
 /*
 |--------------------------------------------------------------------------

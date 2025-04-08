@@ -62,6 +62,7 @@
                                         <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
+                                    
 
                                     <div class="h5 pb-2">Social Media Links</div>
                                     <div id="listWithHandle" class="list-group">

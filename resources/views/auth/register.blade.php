@@ -13,6 +13,37 @@
             border: 1px solid #f1f1f1 !important;
             border-radius: 10px !important;
         }
+
+        .btn-facebook {
+            color: #fff;
+            background-color: #3b5998;
+            border-color: rgba(0,0,0,0.2);
+        }
+
+        .btn-social {
+            position: relative;
+            padding-left: 44px;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-social:hover {
+            color: #eee;
+        }
+
+        .btn-social :first-child {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 40px;
+            padding: 7px;
+            font-size: 1.6em;
+            text-align: center;
+            border-right: 1px solid rgba(0,0,0,0.2);
+        }
     </style>
 @endsection
 
@@ -28,10 +59,20 @@
                     <div class="fs-3 fw-bold text-center text-dark">Register</div>
                     <p>Sign up to book all your services.</p>
                     <div class="d-flex align-items-center">
-                        <button class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" onclick="window.location.href='{{ route('auth.social.redirect', ['social' => 'google']) }}'">
-                            <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
-                            <span class="">Register using Google</span>
-                        </button>
+                        @foreach($socialLogin as $login)
+                            @if($login->status && $login->provider === 'google')
+                                <a class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" href="{{ route('auth.social.redirect', ['social' => 'google']) }}">
+                                    <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
+                                    <span class="">Sign-in Google</span>
+                                </a>
+                            @endif
+                            @if($login->status && $login->provider === 'facebook')
+                                <a href="{{ route('auth.social.redirect', ['social' => 'facebook']) }}" class="btn btn-primary btn-md d-flex align-items-center rounded-pill px-3 py-1 tw-bg-blue">
+                                    <img src="https://img.icons8.com/color/24/000000/facebook.png" alt="Facebook Logo" class="me-2" style="">
+                                    <span class="tw-text-white">Log-in to Facebook</span>
+                                </a>
+                            @endif
+                        @endforeach
                     </div>
                 </div>
                 {{-- RESPONSE MESSAGE STARTS HERE --}}
@@ -116,7 +157,7 @@
                         </div>
                         <div class="col-md-6 px-2">
                             {{-- Mobile --}}
-                            
+
                             <div class="form-group d-flex flex-column">
                                 <label for="mobileNumber" class="mb-0 text-dark" style="font-size: 14px;">
                                     Mobile No. <b class="text-danger">*</b>
@@ -893,7 +934,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                         </div>
                         <div class="col-md-6 px-2">
                             {{-- Birthday --}}
@@ -961,7 +1002,7 @@
                                 @endforeach
                             </div>
                         </div>
-                        
+
                         <div class="col-md-6 px-2">
                             <div class="form-group mb-2 d-flex">
                                 <input type="checkbox" class="custom-control-input" id="tncRegister" name="tnc" required>

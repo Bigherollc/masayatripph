@@ -445,7 +445,27 @@
                         </svg>
                     </button>
                     <ul class="sub-menu">
-                        <div>
+                        <div style="max-height: 500px; overflow-y: auto; background-color: transparent;">
+                            <style>
+                                /* Custom scrollbar design */
+                                div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar {
+                                    width: 8px;
+                                }
+                        
+                                div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar-track {
+                                    background: transparent;
+                                }
+                        
+                                div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar-thumb {
+                                    background-color: #ffffff;
+                                    border-radius: 4px;
+                                    border: 2px solid transparent;
+                                }
+                        
+                                div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar-thumb:hover {
+                                    background-color: #555;
+                                }
+                            </style>
                             <li><a class="{{ Request::is('banners/*') ? 'active mm-active' : '' }}" href="/banners">Banners</a></li>
                             <li><a class="{{ Request::is('facilities/*') ? 'active mm-active' : '' }}" href="/facilities">Facilities</a></li>
                             <li><a class="{{ Request::is('amenities/*') ? 'active mm-active' : '' }}" href="/amenities">Amenities</a></li>
@@ -468,6 +488,7 @@
                             <li><a class="{{ Request::is('brevo-setting/*') ? 'active mm-active' : '' }}" href="/brevo-setting">Brevo Settings</a></li>
                             <li><a class="{{ Request::is('storage-setting/*') ? 'active mm-active' : '' }}" href="/storage-setting">Storage Settings</a></li>
                             <li><a class="{{ Request::is('footer-setting/*') ? 'active mm-active' : '' }}" href="/footer-setting">Footer Settings</a></li>
+                            <li><a class="{{ Request::is('social-login-setting/*') ? 'active mm-active' : '' }}" href="/social-login-setting">Social Login Settings</a></li>
                             @endif
                         </div>
                     </ul>

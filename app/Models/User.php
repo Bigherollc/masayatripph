@@ -36,6 +36,7 @@ class User extends Authenticatable
         'title',
         'membership_number',
         'google_id',
+        'facebook_id',
         'otp',
     ];
 
@@ -258,7 +259,6 @@ class User extends Authenticatable
 
     public function getAnnualSpendingAttribute()
     {
-        return 750000;
         return $this->transactions()
             ->whereHas('transactionStatus', function($query) {
                 $query->where('transactionStatus', 'Paid');
