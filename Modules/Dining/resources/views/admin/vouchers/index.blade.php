@@ -190,27 +190,49 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <button type="submit" class="btn btn-primary">Add Voucher</button>
+                                        <button type="submit" class="btn btn-primary mb-4">Add Voucher</button>
                                     </form>
 
                                     <hr />
                                     
-                                    <div id="travelPackagetable_filter" class="dataTables_filter">
-                                        <label>
-                                            Search:
-                                            <input type="search" class="form-control form-control-sm" placeholder=""
-                                                aria-controls="travelPackagetable">
-                                        </label>
+                                    <div class="row my-4">
+                                        <div class="col-md-3">
+                                            <form action="{{ route('restaurant.vouchers.index') }}" method="GET" id="searchForm">
+                                                <div class="input-group">
+                                                    <select name="searchColumn" id="searchColumn" class="form-control" style="max-width: 200px;">
+                                                        <option value="name" {{ request('searchColumn') == 'name' ? 'selected' : '' }}>Voucher Name</option>
+                                                        <option value="unique" {{ request('searchColumn') == 'unique' ? 'selected' : '' }}>Unique Identifier</option>
+                                                        <option value="restaurant" {{ request('searchColumn') == 'restaurant' ? 'selected' : '' }}>Restaurant Name</option>
+                                                        <option value="status" {{ request('searchColumn') == 'status' ? 'selected' : '' }}>Status</option>
+                                                        <option value="selling_price" {{ request('searchColumn') == 'selling_price' ? 'selected' : '' }}>Selling Price</option>
+                                                    </select>
+                                                    <input type="text" name="search" id="search" class="form-control" placeholder="Search..." value="{{ request('search') }}">
+                                                    <div class="input-group-append">
+                                                        <button type="submit" class="btn btn-primary">Search</button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
                                     </div>
 
                                     <table id="voucherTable" class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
-                                                <th>Name</th>
+                                                <th>
+                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'name', 'direction' => $sortField === 'name' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
+                                                        Name
+                                                        <i class="fas fa-sort-{{ $sortField === 'name' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                                                    </a>
+                                                </th>
                                                 <th>Unique Identifier</th>
                                                 <th>Validity</th>
                                                 <th>Masaya Points</th>
-                                                <th>Restaurant</th>
+                                                <th>
+                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'restaurant', 'direction' => $sortField === 'restaurant' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
+                                                        Restaurant
+                                                        <i class="fas fa-sort-{{ $sortField === 'restaurant' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                                                    </a>
+                                                </th>
                                                 <th>Discount Type & Value</th>
                                                 <th>Usage Limit (Coupon)</th>
                                                 <th>Usage Limit (Person)</th>
@@ -233,27 +255,26 @@
                                                 <td>{{ $voucher->selling_price }}</td>
                                                 <td>{!! $voucher->status ? '<span style="color:green;">Active</span>' : '<span style="color:red;">Inactive</span>' !!}</td>
                                                 <td>
-                                                    <div class="btn-group" role="group">
+                                                    <div class="btn-group btn-group-toggle" role="group" data-toggle="buttons">
                                                         @if($voucher->status)
-                                                        <form action="{{ route('restaurant.vouchers.deactivate', $voucher->id) }}" method="POST">
-                                                            @csrf
-                                                            @method('PATCH')
-                                                            <button type="submit" onclick="return confirm('Are you sure you want to deactivate this voucher?')" style="cursor: pointer;">
-                                                                <i class="fas fa-ban text-warning " title="Deactivate"></i>
-                                                            </button>
-                                                        </form>
+                                                            <form action="{{ route('vouchers.restaurant.vouchers.deactivate', $voucher->id) }}" method="POST">
+                                                                @csrf
+                                                                @method('PATCH')
+                                                                <button type="submit" onclick="return confirm('Are you sure you want to deactivate this voucher?')" style="cursor: pointer;">
+                                                                    <i class="fas fa-ban text-warning " title="Deactivate"></i>
+                                                                </button>
+                                                            </form>
                                                         @else
-                                                        <form action="{{ route('restaurant.vouchers.activate', $voucher->id) }}" method="POST">
-                                                            @csrf
-                                                            @method('PATCH')
-                                                            <button type="submit" onclick="return confirm('Are you sure you want to activate this voucher?')" style="cursor: pointer;">
-                                                                <i class="fas fa-check text-success " title="Activate"></i>
-                                                            </button>
-                                                        </form>
+                                                            <form action="{{ route('vouchers.restaurant.vouchers.activate', $voucher->id) }}" method="POST">
+                                                                @csrf
+                                                                @method('PATCH')
+                                                                <button type="submit" onclick="return confirm('Are you sure you want to activate this voucher?')" style="cursor: pointer;">
+                                                                    <i class="fas fa-check text-success " title="Activate"></i>
+                                                                </button>
+                                                            </form>
                                                         @endif
 
-                                                        <form action="{{ route('restaurant.vouchers.edit', $voucher->id) }}"
-                                                            method="GET" style="display:inline;">
+                                                        <form action="{{ route('vouchers.restaurant.vouchers.edit', $voucher->id) }}" method="GET" style="display:inline;">
                                                             @csrf
                                                             <button type="submit" style="cursor: pointer;">
                                                                 <i class="fas fa-edit text-primary"
@@ -261,15 +282,11 @@
                                                             </button>
                                                         </form>
 
-                                                        <form action="{{ route('restaurant.vouchers.destroy', $voucher->id) }}"
-                                                            method="POST" style="display:inline;">
+                                                        <form action="{{ route('vouchers.restaurant.vouchers.destroy', $voucher->id) }}" method="POST" style="display:inline;">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button type="submit"
-                                                                onclick="return confirm('Are you sure you want to delete this voucher?')"
-                                                                style="cursor: pointer;">
-                                                                <i class="fas fa-trash text-danger "
-                                                                    title="Delete"></i>
+                                                            <button type="submit" onclick="return confirm('Are you sure you want to delete this voucher?')" style="cursor: pointer;">
+                                                                <i class="fas fa-trash text-danger" title="Delete"></i>
                                                             </button>
                                                         </form>
                                                     </div>
