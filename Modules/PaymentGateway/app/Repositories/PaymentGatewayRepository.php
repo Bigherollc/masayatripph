@@ -35,9 +35,9 @@ class PaymentGatewayRepository
             $data['logo_src'] = "$uploadPath/$fileName";
 
             // Optionally delete old logo file if it exists
-            if (!empty($gateway->logo) && file_exists(public_path($gateway->logo))) {
-                unlink(public_path($gateway->logo));
-            }
+//            if (!empty($gateway->logo) && file_exists(public_path($gateway->logo))) {
+//                unlink(public_path($gateway->logo));
+//            }
         }
 
         if (!empty($data['logo_src'])) {
@@ -45,10 +45,6 @@ class PaymentGatewayRepository
         }
 
         $gateway->save();
-
-        foreach ($data['types'] as $key => $type) {
-            $this->overWriteEnvFile($type, $data[$type]);
-        }
     }
 
     public function update_activation(array $data)

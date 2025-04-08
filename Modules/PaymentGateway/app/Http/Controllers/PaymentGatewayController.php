@@ -62,7 +62,7 @@ class PaymentGatewayController extends Controller
                'payment_method_id' => $request->id,
                 'credentials' => json_encode($request->except(['_token','types']))
             ]);
-//            $this->paymentGatewayService->update_gateway_credentials($request->except("_token"));
+            $this->paymentGatewayService->update_gateway_credentials($request->except("_token"));
             Log::info('payment gateway credential update successful.');
             Toastr::success('Configuration updated successfully');
             return redirect()->back();
