@@ -12,7 +12,7 @@
             <div class="input-effect">
                 <div class="input-effect">
                     <div class="text-left float-left">
-                        <input type="radio" name="STRIPE_MODE" @if ($config->STRIPE_MODE === "sandbox") checked @endif
+                        <input type="radio" name="STRIPE_MODE" @if (($config->STRIPE_MODE ?? '') === "sandbox") checked @endif
                         id="mode_check_1" value="sandbox" class="common-radio relationButton read-only-input">
                         <label for="mode_check_1">Sandbox</label>
                     </div>
@@ -23,7 +23,7 @@
             <div class="input-effect">
                 <div class="input-effect">
                     <div class="text-left float-left">
-                        <input type="radio" name="STRIPE_MODE" id="live_mode_check_1" @if ($config->STRIPE_MODE === "live") checked @endif value="live" class="common-radio relationButton read-only-input">
+                        <input type="radio" name="STRIPE_MODE" id="live_mode_check_1" @if (($config->STRIPE_MODE ?? '') === "live") checked @endif value="live" class="common-radio relationButton read-only-input">
                         <label for="live_mode_check_1">Live</label>
                     </div>
                 </div>
