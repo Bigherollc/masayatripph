@@ -6,6 +6,7 @@ import VueCreditCardValidation from 'vue-credit-card-validation';
 
 import Purchase from './components/Purchase';
 import StripeCheckout from "./components/StripeCheckout.vue";
+import EpicPoint from "./components/EpicPoint.vue";
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -29,6 +30,7 @@ import Accordion from 'primevue/accordion';
 import AccordionPanel from 'primevue/accordionpanel';
 import AccordionHeader from 'primevue/accordionheader';
 import AccordionContent from 'primevue/accordioncontent';
+import Dialog from 'primevue/dialog';
 
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
@@ -84,7 +86,9 @@ app.component('Accordion', Accordion);
 app.component('AccordionHeader', AccordionHeader);
 app.component('AccordionPanel', AccordionPanel);
 app.component('AccordionContent', AccordionContent);
+app.component('Dialog', Dialog);
 
+app.component('EpicPoint', EpicPoint)
 app.component('StripeCheckout', StripeCheckout)
 app.component('Purchase', Purchase)
 app.mount('#app-masaya-points')

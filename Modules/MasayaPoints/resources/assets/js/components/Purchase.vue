@@ -1,195 +1,202 @@
 <template>
     <Toast/>
-    <Stepper v-model:value="activeStep">
-        <StripeCheckout
-            ref="checkoutRef"
-            mode="payment"
-            :pk="publishableKey"
-            :session-id="session_id"
-        />
-        <StepPanels>
-            <StepPanel v-slot="{ activateCallback }" :value="1">
-                <div class="row">
-                    <div class="col-md-8">
-                        <Card>
-                            <template #title>
-                                <div>
-                                    <h4>Hi {{ user.firstName }} {{ user.lastName }}, how many points would you like to
-                                        buy?</h4>
-                                </div>
-                            </template>
-                            <template #content>
-                                <label>Select the amount to buy</label>
-                                <Select v-model="form.point_price" optionLabel="points" :options="point_prices"
-                                        placeholder="Points Selection" class="w-100">
-                                    <template #value="slotProps">
-                                        <div v-if="slotProps.value" class="flex items-center">
-                                            {{ slotProps.value.points }} points for {{ slotProps.value.price }}
-                                            <span v-if="slotProps.value.extra_points_granted_percentage > 0"
-                                                  class="text-success ml-2">
+    <div>
+        <Stepper v-model:value="activeStep">
+            <StripeCheckout
+                ref="checkoutRef"
+                mode="payment"
+                :pk="publishableKey"
+                :session-id="session_id"
+            />
+            <StepPanels>
+                <StepPanel v-slot="{ activateCallback }" :value="1">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <Card>
+                                <template #title>
+                                    <div>
+                                        <h4>Hi {{ user.firstName }} {{ user.lastName }}, how many points would you like to
+                                            buy?</h4>
+                                    </div>
+                                </template>
+                                <template #content>
+                                    <label>Select the amount to buy</label>
+                                    <Select v-model="form.point_price" optionLabel="points" :options="point_prices"
+                                            placeholder="Points Selection" class="w-100">
+                                        <template #value="slotProps">
+                                            <div v-if="slotProps.value" class="flex items-center">
+                                                {{ slotProps.value.points }} points for {{ slotProps.value.price }}
+                                                <span v-if="slotProps.value.extra_points_granted_percentage > 0"
+                                                      class="text-success ml-2">
                                                     ( + {{ slotProps.value?.additional_points }} Extra Points )
                                             </span>
-                                        </div>
-                                        <span v-else>
+                                            </div>
+                                            <span v-else>
                                             {{ slotProps.placeholder }}
                                         </span>
-                                    </template>
-                                    <template #option="slotProps">
-                                        <div class="flex items-center">
-                                            {{ slotProps.option.points }} points for {{ slotProps.option.price }}
-                                            <span v-if="slotProps.option.extra_points_granted_percentage > 0"
-                                                  class="text-success ml-2">
+                                        </template>
+                                        <template #option="slotProps">
+                                            <div class="flex items-center">
+                                                {{ slotProps.option.points }} points for {{ slotProps.option.price }}
+                                                <span v-if="slotProps.option.extra_points_granted_percentage > 0"
+                                                      class="text-success ml-2">
                                                     ( + {{ slotProps.option?.additional_points }} Extra Points )
                                             </span>
+                                            </div>
+                                        </template>
+                                    </Select>
+                                    <div class="d-flex flex-column md:flex-row  justify-content-between my-3">
+                                        <div>
+                                            <h6 class="mb-0">Current Points Balance: <span
+                                                class="theme">{{ user_points.available_points }} Points</span></h6>
                                         </div>
-                                    </template>
-                                </Select>
-                                <div class="d-flex flex-column md:flex-row  justify-content-between my-3">
+                                        <div v-if="form.point_price != null">
+                                            <h6 class="mb-0">Points Balance After Purchase: <span class="theme">{{
+                                                    user_points.available_points + (form.point_price.points + form.point_price?.additional_points)
+                                                }} Points</span></h6>
+                                        </div>
+                                    </div>
+                                    <div v-show="form.point_price != null" class="float-end">
+                                        <Button label="Buy Points" iconPos="right" @click="buyPoints"/>
+                                    </div>
+                                </template>
+                            </Card>
+                        </div>
+                        <div class="col-md-4">
+                            <Card>
+                                <template #title>
                                     <div>
-                                        <h6 class="mb-0">Current Points Balance: <span
-                                            class="theme">{{ user_points.available_points }} Points</span></h6>
+                                        <h4>Purchase Information</h4>
                                     </div>
-                                    <div v-if="form.point_price != null">
-                                        <h6 class="mb-0">Points Balance After Purchase: <span class="theme">{{
-                                                user_points.available_points + (form.point_price.points + form.point_price?.additional_points)
-                                            }} Points</span></h6>
+                                </template>
+                                <template #content>
+                                    <div>
+                                        <p>Please choose how many points you'd like to buy from the dropdown under Step
+                                            1.</p>
                                     </div>
-                                </div>
-                                <div v-show="form.point_price != null" class="float-end">
-                                    <Button label="Buy Points" iconPos="right" @click="buyPoints"/>
-                                </div>
-                            </template>
-                        </Card>
+                                </template>
+                            </Card>
+                        </div>
                     </div>
-                    <div class="col-md-4">
-                        <Card>
-                            <template #title>
-                                <div>
-                                    <h4>Purchase Information</h4>
-                                </div>
-                            </template>
-                            <template #content>
-                                <div>
-                                    <p>Please choose how many points you'd like to buy from the dropdown under Step
-                                        1.</p>
-                                </div>
-                            </template>
-                        </Card>
-                    </div>
-                </div>
-            </StepPanel>
-            <StepPanel v-slot="{ activateCallback }" :value="2">
-                <div class="row">
-                    <div class="col-md-8">
-                        <Card>
-                            <template #title>
-                                <div>
-                                    <h4>Hi {{ user.firstName }} {{ user.lastName }}, how many points would you like to
-                                        buy?</h4>
-                                </div>
-                            </template>
-                            <template #content>
-                                <label>Select the amount to buy</label>
-                                <Select v-model="form.point_price" @change="loading = true" optionLabel="points"
-                                        :options="point_prices" placeholder="Points Selection" class="w-100">
-                                    <template #value="slotProps">
-                                        <div v-if="slotProps.value" class="flex items-center">
-                                            {{ slotProps.value.points }} points for {{ slotProps.value.price }}
-                                            <span v-if="slotProps.value.extra_points_granted_percentage > 0"
-                                                  class="text-success ml-2">
+                </StepPanel>
+                <StepPanel v-slot="{ activateCallback }" :value="2">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <Card>
+                                <template #title>
+                                    <div>
+                                        <h4>Hi {{ user.firstName }} {{ user.lastName }}, how many points would you like to
+                                            buy?</h4>
+                                    </div>
+                                </template>
+                                <template #content>
+                                    <label>Select the amount to buy</label>
+                                    <Select v-model="form.point_price" @change="loading = true" optionLabel="points"
+                                            :options="point_prices" placeholder="Points Selection" class="w-100">
+                                        <template #value="slotProps">
+                                            <div v-if="slotProps.value" class="flex items-center">
+                                                {{ slotProps.value.points }} points for {{ slotProps.value.price }}
+                                                <span v-if="slotProps.value.extra_points_granted_percentage > 0"
+                                                      class="text-success ml-2">
                                                     ( + {{ slotProps.value?.additional_points }} Extra Points )
                                             </span>
-                                        </div>
-                                        <span v-else>
+                                            </div>
+                                            <span v-else>
                                             {{ slotProps.placeholder }}
                                         </span>
-                                    </template>
-                                    <template #option="slotProps">
-                                        <div class="flex items-center">
-                                            {{ slotProps.option.points }} points for {{ slotProps.option.price }}
-                                            <span v-if="slotProps.option.extra_points_granted_percentage > 0"
-                                                  class="text-success ml-2">
+                                        </template>
+                                        <template #option="slotProps">
+                                            <div class="flex items-center">
+                                                {{ slotProps.option.points }} points for {{ slotProps.option.price }}
+                                                <span v-if="slotProps.option.extra_points_granted_percentage > 0"
+                                                      class="text-success ml-2">
                                                     ( + {{ slotProps.option?.additional_points }} Extra Points )
                                             </span>
+                                            </div>
+                                        </template>
+                                    </Select>
+                                    <div class="d-flex flex-column md:flex-row  justify-content-between my-3">
+                                        <div>
+                                            <h6 class="mb-0">Current Points Balance: <span
+                                                class="theme">{{ user_points.available_points }} Points</span></h6>
                                         </div>
-                                    </template>
-                                </Select>
-                                <div class="d-flex flex-column md:flex-row  justify-content-between my-3">
+                                        <div v-if="form.point_price != null">
+                                            <h6 class="mb-0">Points Balance After Purchase: <span class="theme">{{
+                                                    user_points.available_points + (form.point_price.points + form.point_price?.additional_points)
+                                                }} Points</span></h6>
+                                        </div>
+                                    </div>
+
+                                </template>
+                            </Card>
+                        </div>
+                        <div class="col-md-4">
+                            <Card>
+                                <template #title>
                                     <div>
-                                        <h6 class="mb-0">Current Points Balance: <span
-                                            class="theme">{{ user_points.available_points }} Points</span></h6>
+                                        <h4>Payment Information</h4>
                                     </div>
-                                    <div v-if="form.point_price != null">
-                                        <h6 class="mb-0">Points Balance After Purchase: <span class="theme">{{
-                                                user_points.available_points + (form.point_price.points + form.point_price?.additional_points)
-                                            }} Points</span></h6>
+                                </template>
+                                <template #content>
+                                    <div v-if="loading" class="d-flex justify-content-center">
+                                        <div style="width: 50px">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+                                                <radialGradient id="a10" cx=".66" fx=".66" cy=".3125" fy=".3125"
+                                                                gradientTransform="scale(1.5)">
+                                                    <stop offset="0" stop-color="#FF3ED2"></stop>
+                                                    <stop offset=".3" stop-color="#FF3ED2" stop-opacity=".9"></stop>
+                                                    <stop offset=".6" stop-color="#FF3ED2" stop-opacity=".6"></stop>
+                                                    <stop offset=".8" stop-color="#FF3ED2" stop-opacity=".3"></stop>
+                                                    <stop offset="1" stop-color="#FF3ED2" stop-opacity="0"></stop>
+                                                </radialGradient>
+                                                <circle transform-origin="center" fill="none" stroke="url(#a10)"
+                                                        stroke-width="15" stroke-linecap="round" stroke-dasharray="200 1000"
+                                                        stroke-dashoffset="0" cx="100" cy="100" r="70">
+                                                    <animateTransform type="rotate" attributeName="transform"
+                                                                      calcMode="spline" dur="2" values="360;0"
+                                                                      keyTimes="0;1" keySplines="0 0 1 1"
+                                                                      repeatCount="indefinite"></animateTransform>
+                                                </circle>
+                                                <circle transform-origin="center" fill="none" opacity=".2" stroke="#FF3ED2"
+                                                        stroke-width="15" stroke-linecap="round" cx="100" cy="100"
+                                                        r="70"></circle>
+                                            </svg>
+                                        </div>
                                     </div>
-                                </div>
+                                    <div>
 
-                            </template>
-                        </Card>
-                    </div>
-                    <div class="col-md-4">
-                        <Card>
-                            <template #title>
-                                <div>
-                                    <h4>Payment Information</h4>
-                                </div>
-                            </template>
-                            <template #content>
-                                <div v-if="loading" class="d-flex justify-content-center">
-                                    <div style="width: 50px">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-                                            <radialGradient id="a10" cx=".66" fx=".66" cy=".3125" fy=".3125"
-                                                            gradientTransform="scale(1.5)">
-                                                <stop offset="0" stop-color="#FF3ED2"></stop>
-                                                <stop offset=".3" stop-color="#FF3ED2" stop-opacity=".9"></stop>
-                                                <stop offset=".6" stop-color="#FF3ED2" stop-opacity=".6"></stop>
-                                                <stop offset=".8" stop-color="#FF3ED2" stop-opacity=".3"></stop>
-                                                <stop offset="1" stop-color="#FF3ED2" stop-opacity="0"></stop>
-                                            </radialGradient>
-                                            <circle transform-origin="center" fill="none" stroke="url(#a10)"
-                                                    stroke-width="15" stroke-linecap="round" stroke-dasharray="200 1000"
-                                                    stroke-dashoffset="0" cx="100" cy="100" r="70">
-                                                <animateTransform type="rotate" attributeName="transform"
-                                                                  calcMode="spline" dur="2" values="360;0"
-                                                                  keyTimes="0;1" keySplines="0 0 1 1"
-                                                                  repeatCount="indefinite"></animateTransform>
-                                            </circle>
-                                            <circle transform-origin="center" fill="none" opacity=".2" stroke="#FF3ED2"
-                                                    stroke-width="15" stroke-linecap="round" cx="100" cy="100"
-                                                    r="70"></circle>
-                                        </svg>
                                     </div>
-                                </div>
-                                <div>
-
-                                </div>
-                                <div v-show="!loading">
-                                    <Accordion value="0">
-                                        <AccordionPanel value="0">
-                                            <AccordionHeader>Stripe</AccordionHeader>
-                                            <AccordionContent>
-                                                <Button class="w-100" @click="submit">Pay with Stripe
-                                                    ({{ form.point_price.price }})
-                                                </Button>
-                                            </AccordionContent>
-                                        </AccordionPanel>
-                                        <AccordionPanel value="1">
-                                            <AccordionHeader>Airwallex</AccordionHeader>
-                                            <AccordionContent>
-                                                <div id="drop-in"></div>
-                                            </AccordionContent>
-                                        </AccordionPanel>
-                                    </Accordion>
-                                </div>
-                            </template>
-                        </Card>
+                                    <div v-show="!loading">
+                                        <Accordion value="0">
+                                            <AccordionPanel value="0">
+                                                <AccordionHeader>Stripe</AccordionHeader>
+                                                <AccordionContent>
+                                                    <Button class="w-100" @click="submit">Pay with Stripe
+                                                        ({{ form.point_price.price }})
+                                                    </Button>
+                                                </AccordionContent>
+                                            </AccordionPanel>
+                                            <AccordionPanel value="1">
+                                                <AccordionHeader>Airwallex</AccordionHeader>
+                                                <AccordionContent>
+                                                    <div id="drop-in"></div>
+                                                </AccordionContent>
+                                            </AccordionPanel>
+                                        </Accordion>
+                                    </div>
+                                </template>
+                            </Card>
+                        </div>
                     </div>
-                </div>
-            </StepPanel>
-        </StepPanels>
-    </Stepper>
+                </StepPanel>
+            </StepPanels>
+        </Stepper>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+           <EpicPoint/>
+        </div>
+    </div>
 </template>
 <style scoped>
 

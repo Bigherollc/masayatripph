@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Tours\Http\Controllers\ToursController;
+use Modules\Tours\Http\Controllers\AdminToursController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,6 +15,14 @@ use Modules\Tours\Http\Controllers\ToursController;
 |
 */
 
+Route::group(['prefix' => 'admin'], function () {
+    Route::group(['prefix' => 'tours'], function () {
+        Route::get('/{category?}/{subCategory?}/{touristType?} ', [AdminToursController::class, 'index']);
+
+    });
+});
+
+
 Route::group(['prefix' => 'tours'], function () {
     Route::get('/', [ToursController::class, 'index']);
     Route::get('/{id}', [ToursController::class, 'details']);
@@ -25,3 +34,5 @@ Route::group(['prefix' => 'tours'], function () {
         // Route::get('/booking/confirmation/{id}', [HotelsController::class, 'confirmation']);
     });
 });
+
+
