@@ -11,9 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-
         Schema::table('users', function (Blueprint $table) {
-            if (!$table->hasColumn('users', 'facebook_id')) {
+            if (!Schema::hasColumn('users', 'facebook_id')) {
                 $table->string('facebook_id')->nullable()->after('google_id');
             }
         });

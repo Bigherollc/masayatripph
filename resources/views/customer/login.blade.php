@@ -25,6 +25,11 @@
         background-color: #f1f1f1;
     }
 </style>
+
+@push('css')
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/tl_PH/sdk.js#xfbml=1&version=v22.0&appId=1047230347222219"></script>
+@endpush
+
 @php
     use Modules\GeneralSetting\Models\SocialLogin;
 
@@ -188,10 +193,16 @@
                     @foreach($socialLogins as $login)
                         <div class="d-flex align-items-center">
                             @if($login->status && $login->provider === 'google')
-                                <button class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" onclick="window.location.href="{{ route('auth.social.redirect', ['social' => 'google']) }}">
+                                <a class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" href="{{ route('auth.social.redirect', ['social' => 'google']) }}">
                                     <img src="https://img.icons8.com/color/24/000000/google-logo.png" alt="Google Logo" class="me-2">
                                     <span class="">Sign-in Google</span>
-                                </button>
+                                </a>
+                            @endif
+                            @if($login->status && $login->provider === 'facebook')
+                                <a href="{{ route('auth.social.redirect', ['social' => 'facebook']) }}" class="btn btn-primary btn-md d-flex align-items-center rounded-pill px-3 py-1 tw-bg-blue">
+                                    <img src="https://img.icons8.com/color/24/000000/facebook.png" alt="Facebook Logo" class="me-2" style="">
+                                    <span class="tw-text-white">Log-in to Facebook</span>
+                                </a>
                             @endif
                         </div>
                     @endforeach

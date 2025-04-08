@@ -23,7 +23,7 @@ class SocialLoginSetting extends Component
 
     public function mount()
     {
-        
+        $this->loadProviderData();
     }
 
     public function updatedProvider()
@@ -34,7 +34,7 @@ class SocialLoginSetting extends Component
     public function loadProviderData()
     {
         $socialLogin = SocialLogin::where('provider', $this->provider)->first();
-        
+
         if ($socialLogin) {
             $this->client_id = $socialLogin->client_id;
             $this->client_secret = $socialLogin->client_secret;
@@ -48,7 +48,7 @@ class SocialLoginSetting extends Component
     public function store()
     {
         $this->validate();
-        
+
         SocialLogin::updateOrCreate(
             ['provider' => $this->provider],
             [
@@ -66,7 +66,7 @@ class SocialLoginSetting extends Component
     {
         return view('generalsetting::livewire.social_login_setting', [
             'pageType' => 'withHeader',
-            'socialLogins' => SocialLogin::select('id','provider','status')->get(),
+            'socialLogins' => SocialLogin::select(['client_id','client_secret','id','provider','redirect_url','status'])->get(),
         ]);
     }
 }
