@@ -55,6 +55,7 @@ class PaymentGatewayController extends Controller
 
     public function configuration(Request $request)
     {
+        dd($request->all());
         try {
             $this->paymentGatewayService->update_gateway_credentials($request->except("_token"));
             Log::info('payment gateway credential update successful.');

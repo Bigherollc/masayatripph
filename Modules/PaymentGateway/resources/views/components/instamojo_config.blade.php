@@ -3,6 +3,8 @@
     <div class="row">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
+                <input type="hidden" name="method_type" value="INSTAMOJO">
+
                 <input type="hidden" name="types[]" value="IM_API_KEY">
                 <label class="primary_input_label" for="">API Key</label>
                 <input name="IM_API_KEY" class="primary_input_field" value="{{ env('IM_API_KEY') }}"

@@ -3,6 +3,8 @@
     <div class="row">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
+                <input type="hidden" name="method_type" value="PADDLE">
+
                 <input type="hidden" name="types[]" value="PADDLE_SANDBOX">
                 <label class="primary_input_label" for="">Environment</label>
                 <select class="primary_select mb-25" name="PADDLE_SANDBOX" id="PADDLE_SANDBOX" required>

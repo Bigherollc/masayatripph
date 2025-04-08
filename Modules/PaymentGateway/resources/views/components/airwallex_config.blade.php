@@ -2,6 +2,8 @@
     @csrf
     <div class="row">
         <div class="col-lg-2 mt-20 mb-30">
+            <input type="hidden" name="method_type" value="AIRWALLEX">
+
             <input type="hidden" name="types[]" value="AIRWALLEX_MODE">
             <div class="input-effect">
                 <div class="input-effect">

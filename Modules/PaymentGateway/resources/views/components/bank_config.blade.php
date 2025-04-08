@@ -3,6 +3,8 @@
     <div class="row">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
+                <input type="hidden" name="method_type" value="BANK">
+
                 <input type="hidden" name="types[]" value="BANK_NAME">
                 <label class="primary_input_label" for="">Bank Name</label>
                 <input name="BANK_NAME" class="primary_input_field" value="{{ env('BANK_NAME') }}" placeholder="Bank Name" type="text">
