@@ -19,6 +19,7 @@ class MembershipPlansSeeder extends Seeder
             'description' => '',
             'discount_rate' => 5.00,
             'points_multiplier' => 1,
+            'annual_threshold' => 0
     	]);
 
     	$silver = MembershipPlan::create([
@@ -26,6 +27,7 @@ class MembershipPlansSeeder extends Seeder
     		'description' => '250,000',
 	        'discount_rate' => 10.00,
 	        'points_multiplier' => 2,
+            'annual_threshold' => 250000
     	]);
 
     	$gold = MembershipPlan::create([
@@ -33,6 +35,7 @@ class MembershipPlansSeeder extends Seeder
             'description' => '750,000',
             'discount_rate' => 15.00,
             'points_multiplier' => 3,
+            'annual_threshold' => 750000
     	]);
 
     	$platinum = MembershipPlan::create([
@@ -40,6 +43,7 @@ class MembershipPlansSeeder extends Seeder
             'description' => '1,750,000',
             'discount_rate' => 20.00,
             'points_multiplier' => 5,
+            'annual_threshold' => 1750000
     	]);
 
     	//Membership Privileges

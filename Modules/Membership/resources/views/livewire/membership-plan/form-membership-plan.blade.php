@@ -20,6 +20,9 @@
         <x-form.textareainput name="description" label="Description" placeholder="Enter description"/>
     </div>
     <div class="col-md-12">
+        <x-form.numberinput name="annual_threshold" label="Annual Spend Amount" placeholder="Enter Annual Spend Amount"/>
+    </div>
+    <div class="col-md-12">
         <x-form.numberinput name="discount_rate" label="Discount Rate" placeholder="Enter discount rate"/>
     </div>
     <div class="col-md-12">

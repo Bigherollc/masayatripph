@@ -21,10 +21,13 @@ class FormMembershipPlan extends Component
     public $privileges = [];
 
     #[Rule('nullable|max:1000')]
-    public $discount_rate = [];
+    public $discount_rate = '';
 
     #[Rule('nullable|max:1000')]
-    public $points_multiplier = [];
+    public $points_multiplier = '';
+
+    #[Rule('nullable|max:1000')]
+    public $annual_threshold = '';
 
     public function createMembershipPlan()
     {
@@ -76,6 +79,7 @@ class FormMembershipPlan extends Component
             $this->description = $plan->description;
             $this->discount_rate = $plan->discount_rate;
             $this->points_multiplier = $plan->points_multiplier;
+            $this->annual_threshold = $plan->annual_threshold;
             $this->privileges = $plan->privileges()->pluck('membership_privileges.id')->toArray();
         }
     }
