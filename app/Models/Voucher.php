@@ -9,6 +9,8 @@ class Voucher extends Model
 {
     use HasFactory;
 
+    const IMAGE_COLLECTION = 'voucher_images';
+
     protected $fillable = [
         'categoryId',
         'voucherName',

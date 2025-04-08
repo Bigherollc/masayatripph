@@ -28,10 +28,11 @@ class StorageService
                 'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
             ]);
 
+
             $storedPath = Storage::disk($storage->disk)->put($filePath, $fileContent);
         }
 
-        return $storedPath;
+        return $filePath;
     }
 
     public static function getTemporaryUrl(string $filePath, array $options = []): string

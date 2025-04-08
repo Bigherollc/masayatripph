@@ -6,7 +6,6 @@ use App\Models\TravelPackage;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Modules\Coupon\Models\Coupon;
 
 class TourList extends Component
 {
@@ -28,6 +27,19 @@ class TourList extends Component
         ['field' => 'country', 'title' => 'Country'],
     ];
 
+    public $category = null;
+
+    public $subCategory = null;
+
+    public $touristType = null;
+
+    public function mount($category = null, $subCategory = null, $touristType = null)
+    {
+        $this->category = $category;
+        $this->subCategory = $subCategory;
+        $this->touristType = $touristType;
+    }
+
     public function render()
     {
         $data = TravelPackage::query()
@@ -41,6 +53,15 @@ class TourList extends Component
                     ->orWhere('travelPackages.touristCategory', 'like', '%'.$this->search.'%')
                     ->orWhere('vouchers.city', 'like', '%'.$this->search.'%')
                     ->orWhere('vouchers.country', 'like', '%'.$this->search.'%');
+            })
+            ->when($this->category, function ($query) {
+                $query->where('travelPackages.tourCategory', $this->category);
+            })
+            ->when($this->subCategory, function ($query) {
+                $query->where('travelPackages.tourSubCategory', $this->subCategory);
+            })
+            ->when($this->touristType, function ($query) {
+                $query->where('travelPackages.touristCategory', $this->touristType);
             })
             ->select([
                 'travelPackages.id',
@@ -59,7 +80,7 @@ class TourList extends Component
                 'vouchers.noOfPax',
                 'vouchers.city',
                 'vouchers.country',
-                'merchants.merchantName'
+                'merchants.merchantName',
             ])
             ->paginate(10);
 

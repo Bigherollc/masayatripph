@@ -60,11 +60,11 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
-{{--                                <h5>List of {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }}  Travel Packages </h5>--}}
-{{--                                <small>Below are the list of  {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }} travel packages </small>--}}
+                                <h5>List of {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }}  Travel Packages </h5>
+                                <small>Below are the list of  {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }} travel packages </small>
                             </div>
                            <div class="card-body">
-                               <livewire:tours::tour-list/>
+                               <livewire:tours::tour-list :category="$category" :subCategory="$subCategory" :touristType="$touristType"/>
                            </div>
                         </div>
                     </div>

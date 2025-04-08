@@ -21,17 +21,15 @@
         </ul>
 
 
+        <div class="tab-content" id="pills-tabContent">
+            @foreach($tabs as $tab)
+                <div class="tab-pane fade {{ $activeTab === $tab['value']? 'active show' : '' }}"
+                     id="pills-{{$tab['value']}}"
+                     role="tabpanel" aria-labelledby="pills-{{$tab['value']}}-tab">
+                    @include('hotels::components.'.$tab['value'])
 
-
-<div class="tab-content" id="pills-tabContent">
-   @foreach($tabs as $tab)
-       <div class="tab-pane fade {{ $activeTab === $tab['value']? 'active show' : '' }}"
-            id="pills-{{$tab['value']}}"
-            role="tabpanel" aria-labelledby="pills-{{$tab['value']}}-tab">
-           @include('hotels::components.'.$tab['value'])
-
-       </div>
-   @endforeach
-</div>
-</div>
+                </div>
+            @endforeach
+        </div>
+    </div>
 </div>

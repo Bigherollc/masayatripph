@@ -31,4 +31,14 @@ class Merchant extends Model
     {
         return $this->belongsTo(MerchantType::class, 'merchantTypeId', 'id');
     }
+
+    public function scopeOptions($query)
+    {
+        return $query->orderBy('merchantName')->get()->map(function ($merchant) {
+            return [
+                'title' => $merchant->merchantName,
+                'value' => $merchant->id,
+            ];
+        });
+    }
 }
