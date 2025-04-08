@@ -324,7 +324,7 @@ const accounting = (amount) => {
             </template>
         </Card>
         <!-- Secure Payment Section -->
-        <div v-show="paymentOption === 'secure_payment'">
+        <div v-if="paymentOption === 'secure_payment'">
             <Card class="mt-4">
                 <template #content>
                     <div id="drop-in"></div>
@@ -346,14 +346,14 @@ const accounting = (amount) => {
         </div>
 
         <!-- Masaya Point Payment Section -->
-        <div v-show="paymentOption === 'masaya_point'">
+        <div v-if="paymentOption === 'masaya_point'">
             <Card class="mt-4">
                 <template #content>
                     <Button :disabled="loading" class="w-full" :label="`Pay ${masayaAmount} Masaya Points`" @click="payWithMasaya"/>
                 </template>
             </Card>
         </div>
-        <div v-show="paymentOption === 'stripe'">
+        <div v-if="paymentOption === 'stripe'">
             <Card class="mt-4">
                 <template #content>
                     <StripeCheckout

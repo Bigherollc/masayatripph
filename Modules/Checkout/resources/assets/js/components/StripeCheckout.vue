@@ -83,6 +83,7 @@ const getSession = async () =>{
         amount: props.amount,
         userCoupons: props.userCoupons,
     }).then(res =>{
+        console.table(res.data)
         clientSecret.value = res.data.client_secret;
         successUrl.value = res.data.url;
     }).catch(err=>{
@@ -91,22 +92,23 @@ const getSession = async () =>{
 }
 const getStripeDetails = async () =>{
     await axios.get('/api/v1/stripe/get-key').then(res =>{
-        let credentials = res.data?.credentials;
+        let credentials = res.data;
         if(credentials){
-            let stripe_cred = JSON.parse(credentials)
-            stripeKey.value = stripe_cred?.publishable_key;
+            stripeKey.value = credentials;
+
         }
 
 
     })
 }
 
-onBeforeMount(() => {
-    loadStripe(stripeKey.value).then(() => {
-        stripeLoaded.value = true
-    })
-    getSession()
-    getStripeDetails()
+onBeforeMount(async () => {
+
+    await getSession()
+   await getStripeDetails()
+
+    const stripe = await loadStripe(stripeKey.value);
+    stripeLoaded.value = !!stripe;
 })
 
 onMounted(()=>{
@@ -115,7 +117,7 @@ onMounted(()=>{
 const handleSubmit = async () => {
     const stripeInstance = elementsComponent.value?.instance;
     const elements = elementsComponent.value?.elements;
-
+console.log(stripeKey.value)
     if (stripeInstance && elements) {
         // Submit the elements before confirming payment
         await elements.submit();
@@ -129,6 +131,7 @@ const handleSubmit = async () => {
         });
 
         if (error) {
+            console.error(error)
             toast.add({severity: 'error', summary: 'Oops', detail: "Something went wrong", life: 3000});
         } else {
             toast.add({severity: 'success', summary: 'Success', detail: "Payment successful!", life: 3000});
