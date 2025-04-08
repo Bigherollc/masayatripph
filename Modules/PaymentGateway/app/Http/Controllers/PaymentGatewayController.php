@@ -57,11 +57,6 @@ class PaymentGatewayController extends Controller
 
     public function configuration(Request $request)
     {
-        $req = $request->except("_token");
-        $method_type = $req['method_type']; // This will be "PAYPAL"
-        $mode_key = $method_type . '_MODE'; // This will result in "PAYPAL_MODE"
-        $mode = isset($data[$mode_key]) ? $data[$mode_key] : null;
-
         try {
             PaymentMethodCredentials::create([
                'payment_method_id' => $request->id,
