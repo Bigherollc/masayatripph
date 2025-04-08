@@ -18,6 +18,7 @@ use App\Models\TransactionActionHistory;
 use App\Models\TransactionDeal;
 use App\Models\TransactionStatus;
 use App\Models\TransactionHotelDetail;
+use Maatwebsite\Excel\Facades\Excel;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 
 class VoucherRestaurantController extends Controller
@@ -258,5 +259,12 @@ class VoucherRestaurantController extends Controller
             'restaurants' => $restaurants,
             'perPage' => $perPage,
         ]);
+    }
+
+    public function import(Request $request)
+    {
+        Excel::import(new VoucherRestaurantImport, $request->file('file'));
+
+        return redirect()->route('restaurant.vouchers.index');
     }
 }
