@@ -43,7 +43,7 @@ const activePaymentGateways = () => {
 
    paymentGatewayOptions.value = activePaymentMethods.map((item) => {
         if (item === 'Wallet - Masaya Points') {
-            return { label: 'Masaya Point', value: 'masaya_point' };
+            return {label: 'Masaya Point', value: 'masaya_point'};
         }
         return {
             label: item,
@@ -59,13 +59,13 @@ const onReady = (event) => {
 };
 
 const onSuccess = (event) => {
-    console.log('Payment successful:', event.detail);
-    alert('Payment Successful!');
+    console.log(event.detail)
+    window.location.href = event.detail.intent.return_url
 };
 
 const onError = (event) => {
     console.error('Payment error:', event.detail);
-    alert(`Error: ${event.detail.message || 'Something went wrong'}`);
+    // alert(`Error: ${event.detail.message || 'Something went wrong'}`);
 };
 
 // Function to create a payment intent
@@ -82,7 +82,7 @@ const makePaymentIntent = async () => {
         });
 
         intentData.value = response.data;
-        attachIntentIdToTransaction(props.transactionId,intentData.value.id)
+        await attachIntentIdToTransaction(props.transactionId,intentData.value.id)
 
 
         await loadDropInElement({
@@ -214,17 +214,12 @@ const loadDropInElement = async (data) => {
         });
 
         await nextTick();
-        const element = await dropInInstance?.mount('drop-in');
 
+        dropInInstance.mount('drop-in');
+        dropInInstance.on('ready', onReady);
+        dropInInstance.on('success', onSuccess);
+        dropInInstance.on('error', onError);
 
-
-        if (element) {
-            element.addEventListener('ready', onReady);
-            element.addEventListener('success', onSuccess);
-            element.addEventListener('error', onError);
-        } else {
-            console.error('DropIn mount failed: Element is null');
-        }
 
     } catch (error) {
         console.error('Error loading drop-in:', error);
@@ -247,7 +242,6 @@ watch(coupon, async (val) => {
 
 onMounted(async () => {
     activePaymentGateways();
-    console.log(paymentGatewayOptions.value)
     await makePaymentIntent()
     await getUserCoupons();
 });
@@ -324,7 +318,7 @@ const accounting = (amount) => {
             </template>
         </Card>
         <!-- Secure Payment Section -->
-        <div v-if="paymentOption === 'secure_payment'">
+        <div v-show="paymentOption === 'airwallex'">
             <Card class="mt-4">
                 <template #content>
                     <div id="drop-in"></div>
