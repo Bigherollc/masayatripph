@@ -26,7 +26,7 @@ class StripeWebhookController extends Controller
 //        $stripe = PaymentGateway::where('gateway', 'stripe')->first();
 //
 //            $credentials = json_decode($stripe->credentials);
-
+            $whSecret = env("STRIPE_WEB_HOOK_SECRET");
             // Get the raw payload
             $payload = $request->getContent();
             $sigHeader = $request->header('Stripe-Signature');
@@ -36,7 +36,7 @@ class StripeWebhookController extends Controller
                 $event = Webhook::constructEvent(
                     $payload,
                     $sigHeader,
-                    'whsec_6d685b938d342e993d2a12995e773fc9e83cbeb85181b675255620724df4e601'
+                    $whSecret
                 );
 
                 // Handle the event

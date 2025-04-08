@@ -51,6 +51,15 @@
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
         </div>
+        <div class="col-xl-12">
+            <div class="primary_input mb-25">
+                <input type="hidden" name="types[]" value="STRIPE_WEB_HOOK_SECRET">
+                <label class="primary_input_label" for="">Stripe Webhook Secret</label>
+                <input name="STRIPE_WEB_HOOK_SECRET" class="primary_input_field" value="{{ env('STRIPE_WEB_HOOK_SECRET') }}"
+                       placeholder="Stripe Webhook Secret" type="text">
+                <span class="text-danger" id="edit_name_error"></span>
+            </div>
+        </div>
         <div class="col-xl-8">
             <div class="primary_input mb-25">
                 <label class="primary_input_label" for="">Gateway Logo (400x166)PX</label>
