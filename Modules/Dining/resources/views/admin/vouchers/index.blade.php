@@ -198,6 +198,17 @@
                                                 </div>
                                             </form>
                                         </div>
+                                        <div class="col-md-6">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <form action="{{ route('restaurant.vouchers.import') }}" method="POST" enctype="multipart/form-data">
+                                                @csrf
+                                                <div class="input-group">
+                                                    <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+                                                    <button type="submit" class="btn btn-primary">Import CSV</button>
+                                                </div>
+                                            </form>
+                                        </div>
                                     </div>
 
                                     <table id="voucherTable" class="table table-striped table-bordered">
