@@ -45,14 +45,12 @@ class VoucherRestaurant extends Model
         return \Modules\Dining\Database\Factories\VoucherRestaurantFactory::new();
     }
 
+    /**
+     * Relationships
+     */
     public function restaurant()
     {
         return $this->belongsTo(Restaurant::class);
-    }
-
-    public function scopeIsActive($query)
-    {
-        return $query->where('status', 1);
     }
 
     public function userVouchers()
@@ -60,4 +58,11 @@ class VoucherRestaurant extends Model
         return $this->hasMany(UserVoucher::class);
     }
 
+    /**
+     * Scopes
+     */
+    public function scopeIsActive($query)
+    {
+        return $query->where('status', 1);
+    }
 }
