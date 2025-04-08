@@ -92,6 +92,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('{id}/edit', [VoucherRestaurantController::class, 'edit'])->name('restaurant.vouchers.edit');
             Route::put('{id}', [VoucherRestaurantController::class, 'update'])->name('restaurant.vouchers.update');
             Route::delete('{id}', [VoucherRestaurantController::class, 'destroy'])->name('restaurant.vouchers.destroy');
+            Route::post('/import', [VoucherRestaurantController::class, 'import'])->name('restaurant.vouchers.import');
         });
 
 
