@@ -11,6 +11,7 @@ use Modules\Coupon\Models\Coupon;
 use Modules\Membership\Models\MembershipPlan;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipUser;
+use App\Models\Transaction;
 
 class User extends Authenticatable
 {
@@ -58,7 +59,7 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    protected $appends = ['name'];
+    protected $appends = ['name', 'annual_spending'];
 
     public function getNameAttribute()
     {
@@ -249,5 +250,20 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Coupon::class, 'user_coupons', 'user_id', 'coupon_id')
             ->where('isRedeemed',false);
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class, 'userId', 'id');
+    }
+
+    public function getAnnualSpendingAttribute()
+    {
+        return 750000;
+        return $this->transactions()
+            ->whereHas('transactionStatus', function($query) {
+                $query->where('transactionStatus', 'Paid');
+            })->where('created_at', '>=', now()->subYear())
+            ->sum('amountPaid') ?? 0;
     }
 }

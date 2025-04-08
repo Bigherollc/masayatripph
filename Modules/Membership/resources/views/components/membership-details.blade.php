@@ -38,11 +38,11 @@
                             <h4 class="text-center">{{$plan['name']}}</h4>
                             <img style="height: 100px; object-fit: contain"
                                  src="{{asset('/assets/images/plans/'.trim(strtolower($plan['name'])).'.png')}}">
-                            @if($plan['description'])
+                            @if($plan['annual_threshold'])
                                 <div class="tw-mt-10 tw-h-100 tw-w-100">
                                     <div
                                         class="d-flex justify-content-center align-bottom align-content-end align-items-end">
-                                        <p class="text-center  tw-text-3xl ">{{$plan['description']}}</p>
+                                        <p class="text-center  tw-text-3xl ">{{number_format($plan['annual_threshold'], 2)}}</p>
                                         <span style="margin-bottom: 10px; margin-left: 5px">Php</span>
                                     </div>
                                     <p class="text-center ">Minimum spend</p>
@@ -50,18 +50,11 @@
                             @endif
                         </div>
                     </div>
-                    @if( (int)$plan['id'] >(int) auth()->user()->membership_plan[0]->id)
-                        <div class="px-6">
-                            @if( !count(auth()->user()->membership_plan))
+                    @if(count(auth()->user()->membership_plan))
+                        @if(count(auth()->user()->membership_plan) && (int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
+                            @if(auth()->user()->annual_spending >= $plan['annual_threshold'])
+                            <div class="px-6">
                                 <a
-                                    onclick="return confirmBuyPlan(event, 'buy');"
-                                    href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/buy-plan">
-                                    <button class="btn btn-primary  w-100" id="btnUpdateProfile">
-                                        Buy
-                                    </button>
-                                </a>
-                            @elseif(count(auth()->user()->membership_plan) &&(int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
-                                {{--<a
                                     onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
                                     href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
                                     <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
@@ -72,7 +65,44 @@
                                             Upgrade
                                         @endif
                                     </button>
-                                </a>--}}
+                                </a>
+                            </div>
+                            @else
+                                <button style="background-color: #f614cd !important;border-color:  #f614cd !important;" class="btn btn-primary disabled w-100">
+                                    Upgrade
+                                </button>
+                            @endif
+                        @else
+                            <button class="btn btn-secondary  w-100" id="btnUpdateProfile">
+                                Current
+                            </button>
+                        @endif
+                    @else
+                        <div class="px-6 py-3"></div>
+                    @endif
+                    {{--@if( (int)$plan['id'] >(int) auth()->user()->membership_plan[0]->id)
+                        <div class="px-6">
+                            @if( !count(auth()->user()->membership_plan))
+                                <a
+                                    onclick="return confirmBuyPlan(event, 'buy');"
+                                    href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/buy-plan">
+                                    <button class="btn btn-primary  w-100" id="btnUpdateProfile">
+                                        Buy
+                                    </button>
+                                </a>
+                            @elseif(count(auth()->user()->membership_plan) &&(int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
+                                <a
+                                    onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
+                                    href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
+                                    <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
+                                            class="btn btn-primary w-100" id="btnUpdateProfile">
+                                        @if( (int) auth()->user()->membership_plan[0]->id > (int)$plan['id'])
+                                            Downgrade
+                                        @else
+                                            Upgrade
+                                        @endif
+                                    </button>
+                                </a>
                                 <div class="py-2">
                                 </div>
                             @else
@@ -90,6 +120,7 @@
                     @else
                         <div class="px-6 py-3"></div>
                     @endif
+                    --}}
 
                     <div style="" class="md:tw-mt-10 text-left text-black">
                         @foreach($plan['privileges'] as $feature)

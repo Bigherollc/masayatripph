@@ -18,6 +18,7 @@ use App\Models\TransactionActionHistory;
 use App\Models\TransactionDeal;
 use App\Models\TransactionStatus;
 use App\Models\TransactionHotelDetail;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
 
 class VoucherRestaurantController extends Controller
 {
@@ -26,20 +27,26 @@ class VoucherRestaurantController extends Controller
      */
     public function index(Request $request)
     {
+        if (Auth::user()->isDiningAdmin()) {
+            return redirect()->route('restaurant.management.vouchers');
+        }
+
         $perPage = $request->get('perPage', 10);
         $data = VoucherRestaurant::query();
         $vouchers = $data->paginate($perPage);
         $restaurants = Restaurant::get();
+        $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
 
-        if (Auth::user()->isDiningAdmin()) {
-            return redirect()->route('restaurant.management.vouchers');
-        }
+        $uuid = Str::uuid()->toString();
+        $generated_voucher = strtoupper(substr($uuid, 0, 13));
 
         return view('dining::admin.vouchers.index', [
             'pageType' => 'withHeader',
             'vouchers' => $vouchers,
             'restaurants' => $restaurants,
             'perPage' => $perPage,
+            'masaya_points' => $masaya_points,
+            'generated_voucher' => $generated_voucher,
         ]);
     }
 
@@ -157,11 +164,11 @@ class VoucherRestaurantController extends Controller
             DB::beginTransaction();
 
             $voucher = VoucherRestaurant::find($request->voucherId);
-            if(!$voucher){
+            if (!$voucher) {
                 return response()->json([
-                    'status' => 'error', 
+                    'status' => 'error',
                     'message' => 'Voucher not found!'
-                ],404);
+                ], 404);
             }
 
             $addToCart = TransactionStatus::cart();
@@ -178,9 +185,9 @@ class VoucherRestaurantController extends Controller
                 'transactionId' => $transaction->id,
                 'transactionTypeId' => $transactionTypeId,
             ]);
-            
+
             UserVoucher::create([
-                'user_id'=> auth()->user()->id,
+                'user_id' => auth()->user()->id,
                 'voucher_restaurant_id' => $voucher->id,
                 'unique_identifier' => Str::uuid()->toString(),
                 'transaction_id' => $transaction->id,
@@ -198,13 +205,13 @@ class VoucherRestaurantController extends Controller
                 'status' => 'success',
                 'message' => 'Successfully Booked!',
                 'checkout_url' => url('/dining/checkout/' . Crypt::encryptString($transaction->id))
-            ],200);            
-        } catch (\Exception $e) { 
+            ], 200);
+        } catch (\Exception $e) {
             DB::rollBack();
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage()
-            ],500);
+            ], 500);
         }
     }
 
