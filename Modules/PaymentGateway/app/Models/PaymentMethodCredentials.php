@@ -13,12 +13,17 @@ class PaymentMethodCredentials extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected $fillable = [];
+    protected $fillable = ['credentials','payment_method_id'];
 
-    // protected static function newFactory(): CreatePaymentMethodCredentialsTableFactory
-    // {
-    //     // return CreatePaymentMethodCredentialsTableFactory::new();
-    // }
+
+    protected function casts(): array
+    {
+        return [
+            'credentials' => 'array'
+        ];
+    }
+
+
 
     public function paymentMethod()
     {

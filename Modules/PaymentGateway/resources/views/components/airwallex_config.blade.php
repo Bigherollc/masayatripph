@@ -1,3 +1,7 @@
+@php
+    $config = json_decode($activeGateways[$method]->paymentMethodCredentials->last()->credentials ?? '{}');
+
+@endphp
 <form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
@@ -8,7 +12,7 @@
             <div class="input-effect">
                 <div class="input-effect">
                     <div class="text-left float-left">
-                        <input type="radio" name="AIRWALLEX_MODE" @if (env("AIRWALLEX_MODE")=="sandbox" ) checked @endif
+                        <input type="radio" name="AIRWALLEX_MODE" @if (($config->AIRWALLEX_MODE ?? '') === "sandbox" ) checked @endif
                         id="mode_check_1" value="sandbox" class="common-radio relationButton read-only-input">
                         <label for="mode_check_1">Sandbox</label>
                     </div>
@@ -19,7 +23,7 @@
             <div class="input-effect">
                 <div class="input-effect">
                     <div class="text-left float-left">
-                        <input type="radio" name="AIRWALLEX_MODE" id="live_mode_check_1" @if (env("AIRWALLEX_MODE")=="live" ) checked @endif value="live" class="common-radio relationButton read-only-input">
+                        <input type="radio" name="AIRWALLEX_MODE" id="live_mode_check_1" @if (($config->AIRWALLEX_MODE ?? '') === "live" ) checked @endif value="live" class="common-radio relationButton read-only-input">
                         <label for="live_mode_check_1">Live</label>
                     </div>
                 </div>
@@ -29,7 +33,7 @@
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="AIRWALLEX_CLIENT_ID">
                 <label class="primary_input_label" for="">Airwallex Client ID</label>
-                <input name="AIRWALLEX_CLIENT_ID" class="primary_input_field" value="{{ env('AIRWALLEX_CLIENT_ID') }}"
+                <input name="AIRWALLEX_CLIENT_ID" class="primary_input_field" value="{{ $config->AIRWALLEX_CLIENT_ID ?? ''  }}"
                        placeholder="Airwallex Client ID" type="text">
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
@@ -39,7 +43,7 @@
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="AIRWALLEX_CLIENT_SECRET">
                 <label class="primary_input_label" for="">Airwallex API Key</label>
-                <input name="AIRWALLEX_CLIENT_SECRET" class="primary_input_field" value="{{ env('AIRWALLEX_CLIENT_SECRET') }}"
+                <input name="AIRWALLEX_CLIENT_SECRET" class="primary_input_field" value="{{ $config->AIRWALLEX_CLIENT_SECRET ?? '' }}"
                        placeholder="Airwallex Client Secret" type="text">
                 <span class="text-danger" id="edit_name_error"></span>
             </div>

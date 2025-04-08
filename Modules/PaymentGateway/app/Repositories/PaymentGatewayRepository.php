@@ -9,7 +9,7 @@ class PaymentGatewayRepository
 {
     public function gateway_activations()
     {
-        return PaymentMethod::all();
+        return PaymentMethod::with('paymentMethodCredentials')->get();
     }
 
     public function gateway_active()
