@@ -18,9 +18,20 @@
     </div>
     <div class="col-md-12">
         <x-form.textareainput name="description" label="Description" placeholder="Enter description"/>
-    </div>
+    </div>    
     <div class="col-md-12">
         <x-form.numberinput name="annual_threshold" label="Annual Spend Amount" placeholder="Enter Annual Spend Amount"/>
+    </div>
+    <div class="col-md-12">
+        <div class="form-check form-switch">
+            <input wire:click="toggle" class="form-check-input" type="checkbox" @if($is_range) checked @endif>
+            <label class="form-check-label" for="is_range">
+                Enable Range
+            </label>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <x-form.numberinput name="to_annual_threshold" label="" placeholder="Enter Annual Spend Amount" :disabled="$is_range"/>
     </div>
     <div class="col-md-12">
         <x-form.numberinput name="discount_rate" label="Discount Rate" placeholder="Enter discount rate"/>

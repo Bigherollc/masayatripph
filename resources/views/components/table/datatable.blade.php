@@ -22,9 +22,9 @@
                                 foreach ($field as $key) {
                                     $value = $value->$key ?? null;
 
-                                    if(is_numeric($value)) {
-                                        $value = number_format($value, 2);
-                                    }
+                                    //if(is_numeric($value)) {
+                                    //    $value = number_format($value, 2);
+                                    //}
                                 }
                             @endphp
                             @if(isset($column['type']) && $column['type'] === 'datetime')

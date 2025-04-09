@@ -936,11 +936,12 @@
                             </div>
                         </div>
                         @php
-                            $bronzeMembership = Modules\Membership\Models\MembershipPlan::where('slug', 'bronze')->first();
+                            $bronzeMembership = Modules\Membership\Models\MembershipPlan::where('slug', 'member')->first();
                         @endphp
                         <div class="col-12 px-2 pt-4">
                             <div class="form-group mb-2 d-flex">
                                 <input type="checkbox" class="custom-control-input" name="is_member">
+                                <input type="hidden" name="plan_id" value="{{ $bronzeMembership->id }}">
                                 <label class="custom-control-label mb-0 ms-1 lh-1" for="is_member" style="font-size: 14px;">
                                     Sign up as a member?
                                 </label>

@@ -19,7 +19,7 @@ class ListMembershipPlan extends Component
         ['field' => 'name', 'title' => 'Name'],
         ['field' => 'description', 'title' => 'Description'],
         ['field' => 'discount_rate', 'title' => 'Discount Rate'],
-        ['field' => 'annual_threshold', 'title' => 'Annual Spend Amount'],
+        ['field' => 'annual_spending_amount_display', 'title' => 'Annual Spend Amount'],
         ['field' => 'points_multiplier', 'title' => 'Points Multiplier'],
         ['field' => 'privileges', 'title' => 'Privileges','type'=>'array','array_key' => 'name','array_icon' => 'icon','width' => '40%'],
         ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '10%'],
