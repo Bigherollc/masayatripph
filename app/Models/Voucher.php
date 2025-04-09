@@ -9,6 +9,8 @@ class Voucher extends Model
 {
     use HasFactory;
 
+    const IMAGE_COLLECTION = 'voucher_images';
+
     protected $fillable = [
         'categoryId',
         'voucherName',
@@ -72,5 +74,19 @@ class Voucher extends Model
     public function travelPackage()
     {
         return $this->hasOne(TravelPackage::class, 'voucherId', 'id');
+    }
+
+    public function featured_image()
+    {
+        return $this->hasMany(VoucherImage::class, 'voucherId', 'id')
+            ->where('isPrimary',1)
+            ->select(['id','voucherId','imagePath','isPrimary']);
+    }
+
+    public function additional_images()
+    {
+        return $this->hasMany(VoucherImage::class, 'voucherId', 'id')
+            ->where('isPrimary',0)
+            ->select(['id','voucherId','imagePath','isPrimary']);
     }
 }

@@ -132,42 +132,42 @@
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
-                    <ul class="sub-menu {{ Request::is('travelPackage/') || Request::is('travelPackage/*') || Request::is('travelPackage') ? 'show' : ''}}">
+                    <ul class="sub-menu {{ Request::is('admin/tours/') || Request::is('admin/tours/*') || Request::is('admin/tours') ? 'show' : ''}}">
                         <div>
-                            <li ><a class="{{ Request::is('travelPackage/') ? 'active mm-active ' : '' }}" href="/travelPackage">All</a></li>
+                            <li ><a class="{{ Request::is('admin/tours/') ? 'active mm-active ' : '' }}" href="/admin/tours">All</a></li>
                         {{-- Domestic --}}
                         <li>
-                            <a class="{{ Request::is('travelPackage/domestic/*') ? 'active mm-active' : '' }}" href="#domesticElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticElements">Domestic</a>
-                            <div class="collapse {{ Request::is('travelPackage/domestic/*') ? 'show' : '' }}" id="domesticElements" style="">
+                            <a class="{{ Request::is('admin/tours/domestic/*') ? 'active mm-active' : '' }}" href="#domesticElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticElements">Domestic</a>
+                            <div class="collapse {{ Request::is('admin/tours/domestic/*') ? 'show' : '' }}" id="domesticElements" style="">
                                 <ul class="flex-column" style="text-indent: 20px;">
                                     <li>
-                                        <a class="{{ Request::is('travelPackage/domestic/full/*') ? 'active mm-active' : '' }}" href="#domesticFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticFullElements">Full</a>
-                                            <div class="collapse {{ Request::is('travelPackage/domestic/full/*') ? 'show' : '' }}" id="domesticFullElements" style="">
+                                        <a class="{{ Request::is('admin/tours/domestic/full/*') ? 'active mm-active' : '' }}" href="#domesticFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticFullElements">Full</a>
+                                            <div class="collapse {{ Request::is('admin/tours/domestic/full/*') ? 'show' : '' }}" id="domesticFullElements" style="">
                                                 <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
                                                     <li>
-                                                        <a class="{{ Request::is('travelPackage/domestic/full/git*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/full/git">GIT</a>
+                                                        <a class="{{ Request::is('admin/tours/domestic/full/git*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/full/git">GIT</a>
                                                     </li>
                                                     <li>
-                                                        <a class="{{ Request::is('travelPackage/domestic/full/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/full/fit">FIT</a>
+                                                        <a class="{{ Request::is('admin/tours/domestic/full/fit*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/full/fit">FIT</a>
                                                     </li>
                                                 </ul>
                                             </div>
                                     </li><!--end nav-item-->
                                     <li class="nav-item sub-nav">
                                         <a class="nav-link" href="#domesticLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticLandElements">Land</a>
-                                            <div class="collapse {{ Request::is('travelPackage/domestic/land/*') ? 'show' : '' }}" id="domesticLandElements" style="">
+                                            <div class="collapse {{ Request::is('admin/tours/domestic/land/*') ? 'show' : '' }}" id="domesticLandElements" style="">
                                                 <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
                                                     <li class="nav-item">
-                                                        <a class="{{ Request::is('travelPackage/domestic/land/git*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/land/git">GIT</a>
+                                                        <a class="{{ Request::is('admin/tours/domestic/land/git*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/land/git">GIT</a>
                                                     </li>
                                                     <li class="nav-item">
-                                                        <a class="{{ Request::is('travelPackage/domestic/land/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/land/fit">FIT</a>
+                                                        <a class="{{ Request::is('admin/tours/domestic/land/fit*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/land/fit">FIT</a>
                                                     </li>
                                                 </ul>
                                             </div>
                                     </li><!--end nav-item-->
                                     <li class="nav-item sub-nav">
-                                        <a class="{{ Request::is('travelPackage/domestic/tours/ind*') ? 'active mm-active' : '' }}" href="/travelPackage/domestic/tours/ind">Tours</a>
+                                        <a class="{{ Request::is('admin/tours/domestic/tours/ind*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/tours/ind">Tours</a>
                                     </li><!--end nav-item-->
                                 </ul><!--end nav-->
                             </div><!--end sidebarElements-->
@@ -175,42 +175,42 @@
 
                         {{-- International --}}
                         <li class="nav-item">
-                            <a class="{{ Request::is('travelPackage/international/*') ? 'active mm-active' : '' }}" href="#internationalElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalElements">International</a>
-                            <div class="collapse {{ Request::is('travelPackage/international/*') ? 'show' : '' }}" id="internationalElements" style="">
+                            <a class="{{ Request::is('admin/tours/international/*') ? 'active mm-active' : '' }}" href="#internationalElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalElements">International</a>
+                            <div class="collapse {{ Request::is('admin/tours/international/*') ? 'show' : '' }}" id="internationalElements" style="">
                                 <ul class="flex-column" style="text-indent: 20px;">
                                     <li class="nav-item">
-                                        <a class="{{ Request::is('travelPackage/international/full/*') ? 'active mm-active' : '' }}" href="#internationalFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalFullElements">Full</a>
-                                            <div class="collapse {{ Request::is('travelPackage/international/full/*') ? 'show' : '' }}" id="internationalFullElements" style="">
+                                        <a class="{{ Request::is('admin/tours/international/full/*') ? 'active mm-active' : '' }}" href="#internationalFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalFullElements">Full</a>
+                                            <div class="collapse {{ Request::is('admin/tours/international/full/*') ? 'show' : '' }}" id="internationalFullElements" style="">
                                                 <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
                                                     <li class="nav-item">
-                                                        <a class="{{ Request::is('travelPackage/international/full/git*') ? 'active mm-active' : '' }}" href="/travelPackage/international/full/git">GIT</a>
+                                                        <a class="{{ Request::is('admin/tours/international/full/git*') ? 'active mm-active' : '' }}" href="/admin/tours/international/full/git">GIT</a>
                                                     </li>
                                                     <li class="nav-item">
-                                                        <a class="{{ Request::is('travelPackage/international/full/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/international/full/fit">FIT</a>
+                                                        <a class="{{ Request::is('admin/tours/international/full/fit*') ? 'active mm-active' : '' }}" href="/admin/tours/international/full/fit">FIT</a>
                                                     </li>
                                                 </ul>
                                             </div>
                                     </li><!--end nav-item-->
                                     <li class="nav-item sub-nav">
-                                        <a class="{{ Request::is('travelPackage/international/land/*') ? 'active mm-active' : '' }}" href="#internationalLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalLandElements">Land</a>
-                                            <div class="collapse {{ Request::is('travelPackage/international/land/*') ? 'show' : '' }}" id="internationalLandElements" style="">
+                                        <a class="{{ Request::is('admin/tours/international/land/*') ? 'active mm-active' : '' }}" href="#internationalLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalLandElements">Land</a>
+                                            <div class="collapse {{ Request::is('admin/tours/international/land/*') ? 'show' : '' }}" id="internationalLandElements" style="">
                                                 <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
                                                     <li class="nav-item">
-                                                        <a class="{{ Request::is('travelPackage/international/land/git*') ? 'active mm-active' : '' }}" href="/travelPackage/international/land/git">GIT</a>
+                                                        <a class="{{ Request::is('admin/tours/international/land/git*') ? 'active mm-active' : '' }}" href="/admin/tours/international/land/git">GIT</a>
                                                     </li>
                                                     <li class="nav-item">
-                                                        <a class="{{ Request::is('travelPackage/international/land/fit*') ? 'active mm-active' : '' }}" href="/travelPackage/international/land/fit">FIT</a>
+                                                        <a class="{{ Request::is('admin/tours/international/land/fit*') ? 'active mm-active' : '' }}" href="/admin/tours/international/land/fit">FIT</a>
                                                     </li>
                                                 </ul>
                                             </div>
                                     </li><!--end nav-item-->
                                     <li class="nav-item sub-nav">
-                                        <a class="{{ Request::is('travelPackage/international/tours/ind*') ? 'active mm-active' : '' }}" href="/travelPackage/international/tours/ind">Tours</a>
+                                        <a class="{{ Request::is('admin/tours/international/tours/ind*') ? 'active mm-active' : '' }}" href="/admin/tours/international/tours/ind">Tours</a>
                                     </li><!--end nav-item-->
                                 </ul><!--end nav-->
                             </div><!--end sidebarElements-->
                         </li>
-                        <li class="nav-item"><a class="{{ Request::is('travelPackage/customized/tours/ind*') ? 'active mm-active' : '' }}" href="/travelPackage/customized/tours/ind" >Customized</a></li>
+                        <li class="nav-item"><a class="{{ Request::is('admin/tours/customized/tours/ind*') ? 'active mm-active' : '' }}" href="/admin/tours/customized/tours/ind" >Customized</a></li>
 
 
                         {{-- Sales --}}

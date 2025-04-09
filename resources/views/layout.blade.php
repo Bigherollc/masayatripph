@@ -25,6 +25,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @vite(['resources/css/navigation.css', 'resources/js/navigation.js'])
+
     {{-- Additional Page Specific CSS --}}
     @yield('customPageCSS')
     @stack('css')

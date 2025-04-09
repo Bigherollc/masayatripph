@@ -4,6 +4,12 @@ namespace Modules\Tours\Providers;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\Coupon\Livewire\Coupons\CouponList;
+use Modules\Tours\Livewire\Admin\Domestic\DomesticTouList;
+use Modules\Tours\Livewire\Admin\Domestic\DomesticTourForm;
+use Modules\Tours\Livewire\Admin\TourList;
+use Modules\Tours\Livewire\Admin\TourForm;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -27,6 +33,13 @@ class ToursServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
+        $this->registerLivewireComponent();
+    }
+
+    public function registerLivewireComponent()
+    {
+        Livewire::component('tours::tour-list', TourList::class);
+        Livewire::component('tours::tour-form', TourForm::class);
     }
 
     /**
