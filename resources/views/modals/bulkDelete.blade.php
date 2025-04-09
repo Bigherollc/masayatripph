@@ -1,5 +1,5 @@
 <!-- Modal -->
-<div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+<div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-labelledby="bulkDeleteModal" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-md">
         <div class="modal-content">
             <div class="modal-header">
@@ -11,6 +11,10 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
+
+            @php
+            dd($superAdmins);
+            @endphp
 
             <div class="modal-body">
                 <p>Are you sure you want to delete the selected super admins?</p>

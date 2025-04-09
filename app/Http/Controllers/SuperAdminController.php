@@ -72,19 +72,18 @@ class SuperAdminController extends Controller
         }
     }
 
-    public function bulkDelete(Request $request)
+    public function bulkDelete(Request $request, $id)
     {
         try {
             $superAdmins = $request->input('user_ids', []);
 
-            foreach ($superAdmins as $id) {
-                // $this->transferUserOwnership();
+            foreach ($superAdmins as $fromUserId) {
+                $this->transferUserOwnership($fromUserId, $id);
             }
-
-            // dd($request->input('user_ids', []));
-            // User::whereIn('id', $request->user_ids)->delete();
             
-            return redirect()->back()->with('success', 'Selected users deleted successfully.');
+            User::whereIn('id', $request->user_ids)->delete();
+            
+            return response()->json(['message' => 'Selected super admins deleted successfully!'], 200);
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -102,9 +101,16 @@ class SuperAdminController extends Controller
         foreach ($references as $ref) {
             $table = $ref->TABLE_NAME;
             $column = $ref->COLUMN_NAME;
-
+            
             // Skip if it's the users table itself
-            if ($table === 'users') {
+            if (
+                $table === 'users' || 
+                $table === 'actionHistories' || 
+                $table === 'customerSetPasswords' || 
+                $table === 'roomActionHistories' || 
+                $table === 'set_passwords' || 
+                $table === 'transactionActionHistories'
+            ) {
                 continue;
             }
 
