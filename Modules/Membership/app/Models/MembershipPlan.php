@@ -12,8 +12,18 @@ class MembershipPlan extends Model
         'description',
         'discount_rate',
         'points_multiplier',
-        'annual_threshold'
+        'annual_threshold',
+        'is_range',
+        'to_annual_threshold'
     ];
+
+    protected $casts = [
+        'discount_rate' => 'integer'
+    ];
+
+    protected $decimalPlaces = 2;
+
+    protected $appends = ['annual_spending_amount_display'];
 
     public function privileges()
     {
@@ -53,5 +63,14 @@ class MembershipPlan extends Model
         }
 
         return $slug;
+    }
+
+    public function getAnnualSpendingAmountDisplayAttribute()
+    {
+        if ($this->is_range) {
+            return number_format($this->annual_threshold, $this->decimalPlaces) . ' - ' . number_format($this->to_annual_threshold, $this->decimalPlaces);
+        }
+
+        return number_format($this->annual_threshold, $this->decimalPlaces);
     }
 }
