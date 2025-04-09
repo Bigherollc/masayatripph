@@ -4,7 +4,7 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "build:all": "npm-run-all --parallel build:Membership build:PaymentGateways build:Hotels build:MasayaPoints build:Preference build:Tours build:Bookings build:Dashboard build:Transaction build:GiftVoucher build:Dining build:Checkout build:Room",
+        "build:all": "npm-run-all --parallel build:Membership build:PaymentGateways build:Hotels build:MasayaPoints build:Preference build:Tours build:Bookings build:Dashboard build:Transaction build:GiftVoucher build:Dining build:Checkout build:Room build:SuperAdmins",
         "build:Membership": "cd Modules/Membership && npm install && npm run build",
         "build:PaymentGateways": "cd Modules/PaymentGateways && npm install && npm run build",
         "build:Hotels": "cd Modules/Hotels && npm install && npm run build",
@@ -17,7 +17,8 @@
         "build:GiftVoucher": "cd Modules/GiftVoucher && npm install && npm run build",
         "build:Dining": "cd Modules/Dining && npm install && npm run build",
         "build:Checkout": "cd Modules/Checkout && npm install && npm run build",
-        "build:Room": "cd Modules/Room && npm install && npm run build"
+        "build:Room": "cd Modules/Room && npm install && npm run build",
+        "build:SuperAdmins": "cd Modules/SuperAdmins && npm install && npm run build"
     },
     "devDependencies": {
         "@vitejs/plugin-react": "^4.3.4",

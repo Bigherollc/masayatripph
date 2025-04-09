@@ -286,6 +286,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::prefix('superadmin')->group(function () {
             Route::get('/all', [SuperAdminController::class, 'fetchAllSuperAdmin']);
             Route::post('/store', [SuperAdminController::class, 'storeSuperAdmin']);
+            Route::delete('/bulk-delete/{id}', [SuperAdminController::class, 'bulkDelete'])->name('bulkDelete');
         });
 
         Route::prefix('hoteladmin')->group(function () {

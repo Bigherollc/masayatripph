@@ -83,7 +83,6 @@ class UserController extends Controller
     public function deactivateUser(Request $request, $id)
     {
         try {
-
             $user = User::find($id);
             $user->status = 0;
             $user->save();

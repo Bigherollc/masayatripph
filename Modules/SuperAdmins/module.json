@@ -1,0 +1,11 @@
+{
+    "name": "SuperAdmins",
+    "alias": "superadmins",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SuperAdmins\\Providers\\SuperAdminsServiceProvider"
+    ],
+    "files": []
+}

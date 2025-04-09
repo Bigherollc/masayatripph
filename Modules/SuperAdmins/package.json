@@ -1,0 +1,22 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "watch-dev": "vite build --mode=development --watch",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "axios": "^1.1.2",
+    "laravel-vite-plugin": "^1.0",
+    "sass": "^1.69.5",
+    "vite": "^5.0"
+  },
+  "dependencies": {
+    "@primevue/themes": "^4.2.5",
+    "primeicons": "^7.0.0",
+    "primevue": "^4.3.3",
+    "vue": "^3.5.13"
+  }
+}
