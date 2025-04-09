@@ -1,4 +1,4 @@
-<form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data">
+<form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data" class="payment_method_form">
     @csrf
     <div class="row">
         <input type="hidden" name="name" value="PayUMoney">

@@ -16,6 +16,8 @@ use Modules\Checkout\Models\PaymentIntent;
 use Modules\Checkout\Services\AirwallexService;
 use Modules\Coupon\Models\UserCoupon;
 use Modules\Dining\Emails\VoucherMail;
+use Modules\PaymentGateway\Models\PaymentMethod;
+use Modules\PaymentGateway\Models\PaymentMethodCredentials;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use Stripe\Stripe as StripeGateway;
 use Stripe\StripeClient;
@@ -118,7 +120,10 @@ class StripeController extends Controller
 //        abort_if(!$stripe,402);
 
 //        $credentials = json_decode($stripe->credentials,true);
-        $stripe = new StripeClient(env('STRIPE_SECRET'));
+        $pm = PaymentMethod::with('paymentMethodCredentials')->where('method', 'Stripe')->first();
+        $pmc = PaymentMethodCredentials::where('payment_method_id', $pm->id)->latest()->first();
+        $credentials = json_decode($pmc?->credentials);
+        $stripe = new StripeClient($credentials->STRIPE_SECRET);
 
         $intent = PaymentIntent::create([
             'amount' => $request->amount,
@@ -230,7 +235,10 @@ class StripeController extends Controller
 
     public function getKey()
     {
-        $stripe = env("STRIPE_KEY");
+        $pm = PaymentMethod::with('paymentMethodCredentials')->where('method', 'Stripe')->first();
+        $pmc = PaymentMethodCredentials::where('payment_method_id', $pm->id)->latest()->first();
+        $credentials = json_decode($pmc?->credentials);
+        $stripe = $credentials->STRIPE_KEY;
 
         return response()->json($stripe);
     }

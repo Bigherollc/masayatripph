@@ -63,13 +63,7 @@ body {
 }
 
 /* PayPal Configuration Box */
-form {
-    background: transparent;
-    padding: 20px;
-    border-radius: 16px;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-    margin-top: 20px;
-}
+
 
 /* PayPal Title */
 .main-title {
