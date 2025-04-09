@@ -64,7 +64,7 @@ class TourList extends Component
                 $query->where('travelPackages.touristCategory', $this->touristType);
             })
             ->select([
-                'travelPackages.id',
+                'vouchers.id',
                 'vouchers.voucherName as travelName',
                 DB::raw('CONCAT(
                         UPPER(LEFT(travelPackages.tourCategory, 1)), LOWER(SUBSTRING(travelPackages.tourCategory, 2)), " ",

@@ -172,6 +172,7 @@
             margin-bottom: 10px;
         }
     </style>
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/trix@1.2.3/dist/trix.css">
 
 @endsection
 
@@ -208,8 +209,8 @@
 @section('customPageJS')
     {{-- Required datatable js --}}
     {{-- <script src={{ asset('iconpicker/js/jquery-2.2.1.min.js') }}></script> --}}
-    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>
-    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>
+
+    <script src="https://unpkg.com/trix@1.2.3/dist/trix.js"></script>
 
 
 @endsection

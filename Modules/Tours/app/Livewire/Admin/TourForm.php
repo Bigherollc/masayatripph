@@ -2,7 +2,6 @@
 
 namespace Modules\Tours\Livewire\Admin;
 
-use App\Models\HotelImage;
 use App\Models\Merchant;
 use App\Models\TravelPackage;
 use App\Models\Voucher;
@@ -13,6 +12,7 @@ use App\Services\StorageService;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Spatie\LaravelPackageTools\Package;
 
 class TourForm extends Component
 {
@@ -93,14 +93,59 @@ class TourForm extends Component
 
     public $additional_images_temp;
 
-    public function mount($category = null, $subCategory = null, $touristType = null)
+    public $voucher;
+    public $package;
+
+    public function mount($category = null, $subCategory = null, $touristType = null, $id = null)
     {
         $this->category = $category;
         $this->subCategory = $subCategory;
         $this->touristType = $touristType;
 
+        if ($id) {
+            $this->id = $id;
+            $this->loadData();
+        }
+
         $this->loadInclusions();
         $this->loadExclusions();
+    }
+
+    public function loadData()
+    {
+        $this->voucher = Voucher::find($this->id);
+
+        if ($this->voucher) {
+            $this->quantity = $this->voucher->quantity;
+            $this->city = $this->voucher->city;
+            $this->country = $this->voucher->country;
+            $this->validFrom = $this->voucher->validFrom;
+            $this->validTo = $this->voucher->validUntil;
+            $this->pax = $this->voucher->noOfPax;
+            $this->price = $this->voucher->price;
+            $this->masaya_points = $this->voucher->masayaPoints;
+            $this->package_name = $this->voucher->voucherName;
+            $this->description = $this->voucher->description;
+
+            $this->higherActiveTab = 3;
+        }
+
+        $this->package = TravelPackage::where('voucherId', $this->voucher->id)->first();
+
+        if ( $this->package) {
+            $this->merchant =  $this->package->merchantId;
+            $this->touristType =  $this->package->touristCategory;
+            $this->category =  $this->package->tourCategory;
+            $this->subCategory =  $this->package->tourSubCategory;
+            $this->accommodation =  $this->package->accommodation;
+            $this->transportation =  $this->package->transportation;
+            $this->itinerary =  $this->package->itinerary;
+            $this->latitude =  $this->package->latitude;
+            $this->longitude =  $this->package->longitude;
+        }
+
+        $this->featured_image_url = $this->voucher->featured_image ?? [];
+        $this->additional_images_url = $this->voucher->additional_images ?? [];
     }
 
     public function setTab($tab)
@@ -130,6 +175,10 @@ class TourForm extends Component
         }
     }
 
+    public function updated($property, $value)
+    {
+      //dd("Updated: {$property} => {$value}");
+    }
     public function back()
     {
         $currentPos = $this->getTabIndex();
@@ -233,11 +282,12 @@ class TourForm extends Component
 
     public function validateStep($tab)
     {
+
         switch ($tab) {
             case 'general':
 
                 $rules = [
-                    'merchant' => 'required|string|max:255',
+                    'merchant' => 'required|max:255',
                     'package_name' => 'required|string|max:255',
                     'pax' => 'required|integer|min:1',
                     'validFrom' => 'required',
@@ -247,19 +297,36 @@ class TourForm extends Component
                     'quantity' => 'required|integer|min:0',
                     'description' => 'required|string|max:1000',
                     'itinerary' => 'required|string|max:1000',
-                    'featured_image' => ['array', 'max:1', 'required_if:id,null', 'required'],
-                    'featured_image.*' => ['image', 'max:2048'],
-                    'additional_images.*' => ['image', 'max:2048'],
-                    'additional_images' => ['array', 'required_if:id,null', 'required'],
                 ];
 
+
+                if (is_null($this->id)) {
+                    $rules['featured_image'] = ['required', 'array', 'max:1'];
+                    $rules['featured_image.*'] = ['image', 'max:2048'];
+
+                    $rules['additional_images'] = ['required', 'array'];
+                    $rules['additional_images.*'] = ['image', 'max:2048'];
+                } else {
+
+                    $rules['featured_image'] = ['nullable', 'array', 'max:1'];
+                    $rules['featured_image.*'] = ['image', 'max:2048'];
+
+                    $rules['additional_images'] = ['nullable', 'array'];
+                    $rules['additional_images.*'] = ['image', 'max:2048'];
+                }
+
                 $this->validate($rules);
+
 
                 break;
 
             case 'demographic':
                 $rules = [
                     'address' => 'required|string|max:255',
+                    'city' => 'required|string|max:255',
+                    'country' => 'required|string|max:255',
+                    'latitude' => 'required|',
+                    'longitude' => 'required',
                 ];
 
                 $this->validate($rules);
@@ -289,7 +356,23 @@ class TourForm extends Component
 
     public function submit()
     {
-        DB::transaction(function () {
+        if($this->id){
+            $this->update();
+        }else{
+            $this->store();
+        }
+
+    }
+
+    public function store()
+    {
+
+        $link = '/admin/tours' .
+            ($this->category ? '/' . $this->category : '') .
+            ($this->subCategory ? '/' . $this->subCategory : '') .
+            ($this->touristType ? '/' . $this->touristType : '');
+
+        DB::transaction(function () use ($link) {
 
 
 
@@ -322,7 +405,7 @@ class TourForm extends Component
 
             foreach ($this->exclusions as $exclusionId) {
                 $voucher->packageExclusion()->create([
-                    'voucherExclusionId' => $exclusionId
+                    'voucherExclusionId' => $exclusionId,
                 ]);
             }
 
@@ -342,16 +425,16 @@ class TourForm extends Component
 
             $package = TravelPackage::create($packageData);
 
-            if(count($this->featured_image) > 0) {
-                VoucherImage::where(  'voucherId', $voucher->id)->delete();
+            if (count($this->featured_image) > 0) {
+                VoucherImage::where('voucherId', $voucher->id)->delete();
             }
-            if(count($this->additional_images) > 0) {
-                VoucherImage::where(  'voucherId', $voucher->id)->delete();
+            if (count($this->additional_images) > 0) {
+                VoucherImage::where('voucherId', $voucher->id)->delete();
             }
 
             foreach ($this->featured_image as $image) {
                 $fileName = $image->getClientOriginalName();
-                $filePath = Voucher::IMAGE_COLLECTION.'/' . $fileName;
+                $filePath = Voucher::IMAGE_COLLECTION.'/'.$fileName;
 
                 $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
 
@@ -364,7 +447,7 @@ class TourForm extends Component
 
             foreach ($this->additional_images as $image) {
                 $fileName = $image->getClientOriginalName();
-                $filePath = Voucher::IMAGE_COLLECTION.'/' . $fileName;
+                $filePath = Voucher::IMAGE_COLLECTION.'/'.$fileName;
 
                 $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
 
@@ -376,9 +459,114 @@ class TourForm extends Component
             }
 
             session()->flash('success', 'Tour Package successfully created.!');
+            return $this->redirect($link);
         });
+    }
+    public function update()
+    {
+        $link = '/admin/tours' .
+            ($this->category ? '/' . $this->category : '') .
+            ($this->subCategory ? '/' . $this->subCategory : '') .
+            ($this->touristType ? '/' . $this->touristType : '');
+
+        DB::transaction(function () use ($link) {
+
+            $voucherData = [
+                'categoryId' => 2,
+                'quantity' => $this->quantity,
+                'city' => $this->city,
+                'country' => $this->country,
+                'validFrom' => $this->validFrom,
+                'validUntil' => $this->validTo,
+                'noOfPax' => $this->pax,
+                'price' => $this->price,
+                'masayaPoints' => $this->masaya_points,
+                'voucherName' => $this->package_name,
+                'description' => $this->description,
+                'status' => 1,
+            ];
+
+            $voucher = Voucher::find($this->id);
+            if($voucher){
+                $voucher->update($voucherData);
+
+                $voucher->packageInclusion()->delete();
+
+                foreach ($this->inclusions as $inclusionId) {
+                    $voucher->packageInclusion()->create([
+                        'voucherInclusionId' => $inclusionId,
+                    ]);
+                }
+
+                $voucher->packageExclusion()->delete();
+
+                foreach ($this->exclusions as $exclusionId) {
+                    $voucher->packageExclusion()->create([
+                        'voucherExclusionId' => $exclusionId,
+                    ]);
+                }
+            }
 
 
+            $packageData = [
+                'voucherId' => $this->id,
+                'merchantId' => $this->merchant,
+                'type' => 'package',
+                'touristCategory' => $this->touristType,
+                'tourCategory' => $this->category,
+                'tourSubCategory' => $this->subCategory,
+                'accommodation' => $this->accommodation,
+                'transportation' => $this->transportation,
+                'itinerary' => $this->itinerary,
+                'latitude' => $this->latitude,
+                'longitude' => $this->longitude,
+            ];
+
+            $package = TravelPackage::find($this->package->id);
+
+            if($package){
+                $package->update($packageData);
+
+                if (count($this->featured_image) > 0) {
+                    VoucherImage::where('voucherId', $voucher->id)->delete();
+                }
+                if (count($this->additional_images) > 0) {
+                    VoucherImage::where('voucherId', $voucher->id)->delete();
+                }
+
+                foreach ($this->featured_image as $image) {
+                    $fileName = $image->getClientOriginalName();
+                    $filePath = Voucher::IMAGE_COLLECTION.'/'.$fileName;
+
+                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+
+                    VoucherImage::create([
+                        'voucherId' => $voucher->id,
+                        'imagePath' => $savedPath,
+                        'isPrimary' => 1,
+                    ]);
+                }
+
+                foreach ($this->additional_images as $image) {
+                    $fileName = $image->getClientOriginalName();
+                    $filePath = Voucher::IMAGE_COLLECTION.'/'.$fileName;
+
+                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+
+                    VoucherImage::create([
+                        'voucherId' => $voucher->id,
+                        'imagePath' => $savedPath,
+                        'isPrimary' => 0,
+                    ]);
+                }
+            }
+
+
+
+            session()->flash('success', 'Tour Package successfully updated.!');
+
+            return redirect($link);
+        });
     }
 
     public function render()

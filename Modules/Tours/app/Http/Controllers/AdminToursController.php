@@ -27,7 +27,7 @@ class AdminToursController extends Controller
             'touristType' => $touristType,
         ];
 
-        return view('tours::admin.form', $data);
+        return view('tours::admin.create', $data);
     }
 
     public function edit($category, $subCategory, $touristType, $id)
@@ -37,8 +37,9 @@ class AdminToursController extends Controller
             'category' => $category,
             'subCategory' => $subCategory,
             'touristType' => $touristType,
+            'id' => $id,
         ];
 
-        return view('tours::admin.index', $data);
+        return view('tours::admin.edit', $data);
     }
 }

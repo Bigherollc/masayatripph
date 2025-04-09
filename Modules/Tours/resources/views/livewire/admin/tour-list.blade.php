@@ -11,9 +11,17 @@
             </div>
         @endif
     </div>
+    @php
+        $edit = '/admin/tours' .
+            ($category ? '/' . $category : '') .
+            ($subCategory ? '/' . $subCategory : '') .
+            ($touristType ? '/' . $touristType : '');
+    @endphp
+
+
     <div class="col-12">
         <x-table.datatable
-            edit="/admin/tours"
+            :edit="$edit.'/'"
             :delete="true"
             :columns="$columns"
             :data="$data"/>

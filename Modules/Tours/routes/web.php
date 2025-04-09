@@ -19,7 +19,7 @@ Route::group(['prefix' => 'admin'], function () {
     Route::group(['prefix' => 'tours'], function () {
         Route::get('/{category?}/{subCategory?}/{touristType?}', [AdminToursController::class, 'index']);
         Route::get('/{category?}/{subCategory?}/{touristType?}/create', [AdminToursController::class, 'create']);
-        Route::get('/{category?}/{subCategory?}/{touristType?}/edit/{id}', [AdminToursController::class, 'edit']);
+        Route::get('/{category?}/{subCategory?}/{touristType?}/{id}/edit', [AdminToursController::class, 'edit']);
 
     });
 });

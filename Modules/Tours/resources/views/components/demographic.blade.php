@@ -93,31 +93,55 @@
     });
 </script>
 <script>
+    (g => {
+        var h, a, k, p = "The Google Maps JavaScript API",
+            c = "google",
+            l = "importLibrary",
+            q = "__ib__",
+            m = document,
+            b = window;
+        b = b[c] || (b[c] = {});
+        var d = b.maps || (b.maps = {}),
+            r = new Set,
+            e = new URLSearchParams,
+            u = () => h || (h = new Promise(async (f, n) => {
+                await (a = m.createElement("script"));
+                e.set("libraries", "places"); // Add "places" library for autocomplete
+                for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                e.set("callback", "initMap");
+                a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+                d[q] = f;
+                a.onerror = () => h = n(Error(p + " could not load."));
+                a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                m.head.append(a);
+            }));
+        d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() =>
+            d[l](f, ...n))
+    })({
+        key: "AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI",
+        v: "weekly",
+    });
+</script>
 
-
+<script>
     let map;
     let marker;
 
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
         initMap();
-
         Livewire.hook('message.processed', (message, component) => {
             initMap();
         });
     });
 
     async function initMap() {
-
-        const {Map} = await google.maps.importLibrary("maps");
+        const { Map } = await google.maps.importLibrary("maps");
 
         let lat = parseFloat(document.getElementById("latitude").value) || 14.5995;
         let lng = parseFloat(document.getElementById("longitude").value) || 120.9842;
 
         map = new Map(document.getElementById("demographicMap"), {
-            center: {
-                lat: lat,
-                lng: lng
-            },
+            center: { lat, lng },
             zoom: 12,
         });
 
@@ -127,10 +151,17 @@
             draggable: true
         });
 
-        google.maps.event.addListener(marker, 'dragend', function(event) {
+        // 🔁 Update hidden lat/lng fields when marker is dragged
+        google.maps.event.addListener(marker, 'dragend', function (event) {
             document.getElementById('latitude').value = event.latLng.lat();
             document.getElementById('longitude').value = event.latLng.lng();
         });
+
+        // ✅ NEW: Reverse geocode lat/lng if not default
+        if (lat !== 14.5995 || lng !== 120.9842) {
+            reverseGeocode(lat, lng);
+        }
+
         initAutocomplete();
     }
 
@@ -138,7 +169,7 @@
         let inputAddress = document.getElementById('address');
         let autocomplete = new google.maps.places.Autocomplete(inputAddress);
 
-        autocomplete.addListener('place_changed', function() {
+        autocomplete.addListener('place_changed', function () {
             let place = autocomplete.getPlace();
             if (!place.geometry) {
                 return;
@@ -147,10 +178,8 @@
             let lat = place.geometry.location.lat();
             let lng = place.geometry.location.lng();
 
-            console.log('PLACE',place)
             inputAddress.value = place.formatted_address;
             inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
-            // window.Livewire.dispatch('test',  place.formatted_address );
 
             let latInput = document.getElementById("latitude");
             let lngInput = document.getElementById("longitude");
@@ -163,19 +192,19 @@
 
             place.address_components.forEach((component) => {
                 if (component.types.includes("locality")) {
-                    document.getElementById("city").value = component.long_name; // City
+                    document.getElementById("city").value = component.long_name;
                     document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
                 }
                 if (component.types.includes("country")) {
-                    document.getElementById("country").value = component.long_name; // Country
+                    document.getElementById("country").value = component.long_name;
                     document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
                 }
-            })
+            });
+
             google.maps.event.trigger(inputAddress, 'blur');
             setTimeout(() => autocomplete.close(), 100);
-            // Update map with new location
-            updateMap(lat, lng);
 
+            updateMap(lat, lng);
         });
     }
 
@@ -185,4 +214,38 @@
         marker.setPosition(location);
     }
 
+    // ✅ NEW: Reverse Geocode Function - Converts Lat/Lng to Address, City, Country
+    function reverseGeocode(lat, lng) {
+        const geocoder = new google.maps.Geocoder();
+        const latlng = { lat: parseFloat(lat), lng: parseFloat(lng) };
+
+        geocoder.geocode({ location: latlng }, function (results, status) {
+            if (status === 'OK' && results[0]) {
+                const place = results[0];
+
+                const addressInput = document.getElementById('address');
+                const cityInput = document.getElementById('city');
+                const countryInput = document.getElementById('country');
+
+                addressInput.value = place.formatted_address;
+                addressInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+                // Show hidden fields if needed
+                cityInput.closest('.mb-3').hidden = false;
+                countryInput.closest('.mb-3').hidden = false;
+
+                place.address_components.forEach(component => {
+                    if (component.types.includes("locality")) {
+                        cityInput.value = component.long_name;
+                        cityInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                    if (component.types.includes("country")) {
+                        countryInput.value = component.long_name;
+                        countryInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                });
+            }
+        });
+    }
 </script>
+

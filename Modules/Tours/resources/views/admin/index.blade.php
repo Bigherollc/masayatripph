@@ -56,12 +56,28 @@
                     </div><!--end col-->
                 </div>
 
+                @php
+                    $link = '/admin/tours' .
+                        ($category ? '/' . $category : '') .
+                        ($subCategory ? '/' . $subCategory : '') .
+                        ($touristType ? '/' . $touristType : '');
+                @endphp
                 <div class="row">
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
-                                <h5>List of {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }}  Travel Packages </h5>
-                                <small>Below are the list of  {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }} travel packages </small>
+                               <div class="d-flex justify-content-between w-100">
+                                   <div>
+                                       <h5>List of {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }}  Travel Packages </h5>
+                                       <small>Below are the list of  {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }} travel packages </small>
+                                   </div>
+                                   <div class="text-right">
+                                       @if($category && $subCategory && $touristType)
+                                           <a href="{{$link.'/create'}}" class="btn btn-primary text-white">Add New</a>
+                                       @endif
+
+                                   </div>
+                               </div>
                             </div>
                            <div class="card-body">
                                <livewire:tours::tour-list :category="$category" :subCategory="$subCategory" :touristType="$touristType"/>

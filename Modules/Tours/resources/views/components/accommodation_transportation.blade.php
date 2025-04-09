@@ -11,37 +11,30 @@
 <div class="card">
     <div class="card-body">
         <div class="row py-3">
+            <!-- Accommodation -->
+            <div class="col-md-12 pb-3">
+                <div class="col-md-12 pb-3">
+                    <x-form.tinymce
+                        wire:model.lazy="accommodation"
+                        id="accommodation"
+                        :value="$accommodation"
+                        label="Accommodation"
+                        />
+                </div>
+            </div>
 
+            <!-- Transportation -->
             <div class="col-md-12 pb-3">
-                <label for="accommodation">Accommodation <small><i>(leave blank if not applicable)</i></small></label>
-                <div wire:ignore>
-                    <trix-editor
-                        x-on:trix-change="$dispatch('input', event.target.value)"
-                        class="formatted-content"
-                        x-data
-                        wire:model.debounce.300ms="accommodation"
-                        wire:key="{{now().'-accommodation'}}"
-                    ></trix-editor>
+                <div class="col-md-12 pb-3">
+                    <x-form.tinymce
+                        wire:model.lazy="transportation"
+                        id="transportation"
+                        :value="$transportation"
+                        label="Transportation"
+                    />
                 </div>
-                @error('accommodation')
-                <small style="color:red">{{ $message }}</small>
-                @enderror
             </div>
-            <div class="col-md-12 pb-3">
-                <label for="transportation">Tranportation <small><i>(leave blank if not applicable)</i></small></label>
-                <div wire:ignore>
-                    <trix-editor
-                        x-on:trix-change="$dispatch('input', event.target.value)"v
-                        class="formatted-content"
-                        x-data
-                        wire:model.debounce.300ms="transportation"
-                        wire:key="{{now().'-transportation'}}"
-                    ></trix-editor>
-                </div>
-                @error('transportation')
-                <small style="color:red">{{ $message }}</small>
-                @enderror
-            </div>
+
         </div>
     </div>
     <div class="card-footer">

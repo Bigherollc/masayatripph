@@ -157,49 +157,36 @@
                 </div>
             </div>
             <div class="col-md-12 pb-3">
-                <label for="" class="form-label required">Description</label>
-                <div wire:ignore>
-                    <trix-editor
-                        x-on:trix-change="$dispatch('input', event.target.value)"
-                        class="formatted-content"
-                        x-data
-                        wire:model.debounce.300ms="description"
-                        wire:key="{{now().'-description'}}"
-                    ></trix-editor>
-                </div>
-                @error('description')
-                <small style="color:red">{{ $message }}</small>
-                @enderror
+                <x-form.tinymce
+                    wire:model.lazy="description"
+                    id="description"
+                    :value="$description"
+                    label="Description"
+                    required/>
             </div>
             <div class="col-md-12 pb-3">
-                <label for="" class="form-label required">Itinerary</label>
-                <div wire:ignore>
-                    <trix-editor
-                        x-on:trix-change="$dispatch('input', event.target.value)"
-                        class="formatted-content"
-                        x-data
-                        wire:model.debounce.300ms="itinerary"
-                        wire:key="{{now().'-itinerary'}}"
-                    ></trix-editor>
-                </div>
-                @error('itinerary')
-                <small style="color:red">{{ $message }}</small>
-                @enderror
+                <x-form.tinymce
+                    wire:model.lazy="itinerary"
+                    id="itinerary"
+                    :value="$itinerary"
+                    label="Itinerary"
+                    required/>
             </div>
         </div>
     </div>
     <div class="card-footer w-100">
         <div class="mb-0 text-right">
-            <button  wire:loading.attr="disabled"  wire:click="next" class="btn btn-success m-1"><span>Next</span><i
+            <button wire:loading.attr="disabled" wire:click="next" class="btn btn-success m-1"><span>Next</span><i
                     class="fa fa-arrow-right ml-2"></i></button>
         </div>
     </div>
 </div>
 <style>
-    trix-editor{
+    trix-editor {
         max-height: 300px;
         overflow-y: scroll;
     }
+
     trix-editor > ul {
         list-style: circle;
     }

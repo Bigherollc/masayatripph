@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col-12">
-        <div class="card">
+        <div class="card" wire:ignore>
             <div class="card-header">
                 <h5>Demographic Information</h5>
                 <small>Items with (<span style="color:red">*</span>) are required.</small>
