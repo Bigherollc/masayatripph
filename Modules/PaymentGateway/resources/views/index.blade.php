@@ -1,10 +1,25 @@
 @extends('layout')
 @section('customPageCSS')
 
-<link rel="stylesheet" href="{{asset('modules/paymentgateway/css/style.css')}}" />
-<link rel="stylesheet" href="{{asset('modules/paymentgateway/scss/_payment_settings.scss')}}">
+<link rel="stylesheet" type="text/css" href="{{asset('modules/paymentgateway/scss/_payment_settings.scss')}}">
+<link rel="stylesheet" type="text/css" href="{{asset('modules/paymentgateway/css/payment-gateway.css')}}" />
+
         <style>
+            .payment_method_form {
+                background: transparent;
+                padding: 20px;
+                border-radius: 16px;
+                /*box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);*/
+                /*margin-top: 20px;*/
+            }
             /* The switch container */
+            @-moz-document url-prefix() {
+                label.primary-btn {
+                    display: inline-block;
+                    margin-bottom: .5rem;
+                    margin-top: .5rem;
+                }
+            }
         .switch {
             position: relative;
             display: inline-block;

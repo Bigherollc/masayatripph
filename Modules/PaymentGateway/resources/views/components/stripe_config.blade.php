@@ -2,7 +2,7 @@
     $config = json_decode($activeGateways[$method]->paymentMethodCredentials->last()?->credentials);
 @endphp
 
-<form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data">
+<form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data" class="payment_method_form">
     @csrf
     <div class="row">
         <div class="col-lg-2 mt-20 mb-30">
