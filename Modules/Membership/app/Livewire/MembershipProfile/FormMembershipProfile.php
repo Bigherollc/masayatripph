@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
+use App\Events\MessageSent;
+use Illuminate\Support\Facades\Log;
 
 class FormMembershipProfile extends Component
 {
@@ -57,10 +59,18 @@ class FormMembershipProfile extends Component
 
     public function submit()
     {
+        $resultMessage = event(new MessageSent($this->firstName));
+        Log::info($resultMessage);
+        if (is_array($resultMessage) && count($resultMessage) > 0) {
+            session()->flash('success', $resultMessage[0]);
+        } else {
+            session()->flash('success', 'No messages found.');
+        }
+        
         $user = User::find(Auth::id());
 
         $user->update([
-            'firstName' => $this->firstName,
+            // 'firstName' => $this->firstName,
             'lastName' => $this->lastName,
             'email' => $this->email,
             'mobileNumber' => $this->mobileNumber,
@@ -80,7 +90,8 @@ class FormMembershipProfile extends Component
             $user->profile()->create($profile);
         }
 
-        session()->flash('success', 'Profile successfully updated.');
+        // session()->flash('success', 'Profile successfully updated.');
+        // session()->flash('success', $getMessage);
     }
 
     public function render()
