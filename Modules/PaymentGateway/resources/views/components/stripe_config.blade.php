@@ -1,5 +1,5 @@
 @php
-    $config = json_decode($activeGateways[$method]->paymentMethodCredentials->last()->credentials);
+    $config = json_decode($activeGateways[$method]->paymentMethodCredentials->last()?->credentials);
 @endphp
 
 <form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data">
