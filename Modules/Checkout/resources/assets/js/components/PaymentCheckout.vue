@@ -340,7 +340,7 @@ const accounting = (amount) => {
         </div>
 
         <!-- Masaya Point Payment Section -->
-        <div v-if="paymentOption === 'masaya_point'">
+        <div v-if="paymentOption === 'masaya_point' || paymentOption === 'masaya_points'">
             <Card class="mt-4">
                 <template #content>
                     <Button :disabled="loading" class="w-full" :label="`Pay ${masayaAmount} Masaya Points`" @click="payWithMasaya"/>
