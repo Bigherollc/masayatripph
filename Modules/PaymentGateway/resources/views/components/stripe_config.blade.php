@@ -1,12 +1,18 @@
+@php
+    $config = json_decode($activeGateways[$method]->paymentMethodCredentials->last()->credentials);
+@endphp
+
 <form action="{{ route('payment_gateway.configuration') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
         <div class="col-lg-2 mt-20 mb-30">
+            <input type="hidden" name="method_type" value="STRIPE">
+
             <input type="hidden" name="types[]" value="STRIPE_MODE">
             <div class="input-effect">
                 <div class="input-effect">
                     <div class="text-left float-left">
-                        <input type="radio" name="STRIPE_MODE" @if (env("STRIPE_MODE")=="sandbox" ) checked @endif
+                        <input type="radio" name="STRIPE_MODE" @if (($config->STRIPE_MODE ?? '') === "sandbox") checked @endif
                         id="mode_check_1" value="sandbox" class="common-radio relationButton read-only-input">
                         <label for="mode_check_1">Sandbox</label>
                     </div>
@@ -17,7 +23,7 @@
             <div class="input-effect">
                 <div class="input-effect">
                     <div class="text-left float-left">
-                        <input type="radio" name="STRIPE_MODE" id="live_mode_check_1" @if (env("STRIPE_MODE")=="live" ) checked @endif value="live" class="common-radio relationButton read-only-input">
+                        <input type="radio" name="STRIPE_MODE" id="live_mode_check_1" @if (($config->STRIPE_MODE ?? '') === "live") checked @endif value="live" class="common-radio relationButton read-only-input">
                         <label for="live_mode_check_1">Live</label>
                     </div>
                 </div>
@@ -27,7 +33,7 @@
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="STRIPE_KEY">
                 <label class="primary_input_label" for="">Stripe Public Key</label>
-                <input name="STRIPE_KEY" class="primary_input_field" value="{{ env('STRIPE_KEY') }}"
+                <input name="STRIPE_KEY" class="primary_input_field" value="{{ ($config->STRIPE_KEY ?? '') }}"
                        placeholder="Stripe Key" type="text">
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
@@ -37,7 +43,7 @@
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="STRIPE_SECRET">
                 <label class="primary_input_label" for="">Stripe Secret Key</label>
-                <input name="STRIPE_SECRET" class="primary_input_field" value="{{ env('STRIPE_SECRET') }}"
+                <input name="STRIPE_SECRET" class="primary_input_field" value="{{ ($config->STRIPE_SECRET ?? '') }}"
                        placeholder="Stripe Secret Key" type="text">
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
@@ -46,7 +52,7 @@
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="STRIPE_WEB_HOOK">
                 <label class="primary_input_label" for="">Stripe Webhook</label>
-                <input name="STRIPE_WEB_HOOK" class="primary_input_field" value="{{ env('STRIPE_WEB_HOOK') }}"
+                <input name="STRIPE_WEB_HOOK" class="primary_input_field" value="{{ ($config->STRIPE_WEB_HOOK ?? '') }}"
                        placeholder="Stripe Secret Key" type="text">
                 <span class="text-danger" id="edit_name_error"></span>
             </div>
@@ -55,7 +61,7 @@
             <div class="primary_input mb-25">
                 <input type="hidden" name="types[]" value="STRIPE_WEB_HOOK_SECRET">
                 <label class="primary_input_label" for="">Stripe Webhook Secret</label>
-                <input name="STRIPE_WEB_HOOK_SECRET" class="primary_input_field" value="{{ env('STRIPE_WEB_HOOK_SECRET') }}"
+                <input name="STRIPE_WEB_HOOK_SECRET" class="primary_input_field" value="{{ ($config->STRIPE_WEB_HOOK_SECRET ?? '') }}"
                        placeholder="Stripe Webhook Secret" type="text">
                 <span class="text-danger" id="edit_name_error"></span>
             </div>

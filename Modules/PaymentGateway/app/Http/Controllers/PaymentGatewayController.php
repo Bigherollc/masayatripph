@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Modules\PaymentGateway\Models\PaymentMethod;
+use Modules\PaymentGateway\Models\PaymentMethodCredentials;
 use Modules\PaymentGateway\Services\PaymentGatewayService;
 
 class PaymentGatewayController extends Controller
@@ -56,6 +58,10 @@ class PaymentGatewayController extends Controller
     public function configuration(Request $request)
     {
         try {
+            PaymentMethodCredentials::create([
+               'payment_method_id' => $request->id,
+                'credentials' => json_encode($request->except(['_token','types']))
+            ]);
             $this->paymentGatewayService->update_gateway_credentials($request->except("_token"));
             Log::info('payment gateway credential update successful.');
             Toastr::success('Configuration updated successfully');

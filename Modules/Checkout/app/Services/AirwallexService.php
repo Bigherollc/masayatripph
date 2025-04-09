@@ -4,6 +4,8 @@ namespace Modules\Checkout\Services;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
+use Modules\PaymentGateway\Models\PaymentMethod;
+use Modules\PaymentGateway\Models\PaymentMethodCredentials;
 
 class AirwallexService
 {
@@ -14,10 +16,13 @@ class AirwallexService
 
     public function __construct()
     {
+        $paymentMethod = PaymentMethod::where('method', 'Airwallex')->first();
+        $pmc = PaymentMethodCredentials::where('payment_method_id', $paymentMethod->id)->latest()->first();
+        $credentials = json_decode($pmc->credentials);
         $this->client = new Client();
         $this->apiUrl = 'https://api-demo.airwallex.com/api/v1';
-        $this->clientId = config('airwallex.client_id'); // Store in .env
-        $this->apiKey = config('airwallex.api_key'); // Store in .env
+        $this->clientId = $credentials->AIRWALLEX_CLIENT_ID ?? ''; // Store in .env
+        $this->apiKey = $credentials->AIRWALLEX_CLIENT_SECRET ?? ''; // Store in .env
     }
 
     /**

@@ -3,6 +3,8 @@
     <div class="row">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
+                <input type="hidden" name="method_type" value="PAYTM">
+
                 <input type="hidden" name="types[]" value="PAYTM_ENVIRONMENT">
                 <label class="primary_input_label" for="">Paytm Environment</label>
                 <input name="PAYTM_ENVIRONMENT" class="primary_input_field" value="{{ env('PAYTM_ENVIRONMENT') }}"

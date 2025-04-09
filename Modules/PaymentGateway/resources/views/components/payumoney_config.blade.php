@@ -4,6 +4,8 @@
         <input type="hidden" name="name" value="PayUMoney">
 
         <div class="col-lg-2 mt-20 mb-30">
+            <input type="hidden" name="method_type" value="PAYU_MONEY">
+
             <input type="hidden" name="types[]" value="PAYU_MONEY_MODE">
             <div class="input-effect">
                 <div class="text-left float-left">

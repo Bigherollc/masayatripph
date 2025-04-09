@@ -3,6 +3,8 @@
     <div class="row">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
+                <input type="hidden" name="method_type" value="PAYSTACK">
+
                 <input type="hidden" name="types[]" value="PAYSTACK_MERCHANT_EMAIL">
                 <label class="primary_input_label" for="">Paystack Merchant Email</label>
                 <input name="PAYSTACK_MERCHANT_EMAIL" class="primary_input_field"

@@ -3,6 +3,8 @@
     <div class="row">
         <div class="col-xl-12">
             <div class="primary_input mb-25">
+                <input type="hidden" name="method_type" value="RAZOR">
+
                 <input type="hidden" name="types[]" value="RAZOR_KEY">
                 <label class="primary_input_label" for="">Razorpay Key</label>
                 <input name="RAZOR_KEY" class="primary_input_field" value="{{ env('RAZOR_KEY') }}"

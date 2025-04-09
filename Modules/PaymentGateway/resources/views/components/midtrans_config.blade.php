@@ -3,6 +3,8 @@
     <div class="row">
 
         <div class="col-lg-2 mt-20 mb-30">
+            <input type="hidden" name="method_type" value="MIDTRANS">
+
             <input type="hidden" name="types[]" value="MIDTRANS_ENVIRONMENT">
             <div class="input-effect">
                 <div class="input-effect">
