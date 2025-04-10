@@ -28,14 +28,17 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import InputText from "primevue/inputtext";
 
 // Props and Emits
+const props = defineProps({
+    initialLocation: String, // Initial location passed from parent
+});
 const emit = defineEmits(["citySelected"]);
 
 // Hardcoded list of cities
-const cities = [
+const cities = ref([
     "Manila",
     "Cebu",
     "Davao",
@@ -46,22 +49,35 @@ const cities = [
     "Baguio",
     "Iloilo",
     "Zamboanga",
-];
+]);
 
 // Reactive variables
-const destination = ref("");
+const destination = ref(""); // Input field value
 const showDropdown = ref(false);
 const filteredLocations = ref([]);
+
+// Watch for changes to the initial location and update the input field
+watch(
+    () => props.initialLocation,
+    (newLocation) => {
+        if (newLocation) {
+            destination.value = newLocation; // Set the input field value
+            if (!cities.value.includes(newLocation)) {
+                cities.value.unshift(newLocation); // Add the geocoded location to the dropdown list
+            }
+        }
+    },
+    { immediate: true }
+);
 
 // Show dropdown when input is focused
 const handleInputFocus = () => {
     showDropdown.value = true;
-    filteredLocations.value = cities; // Show all cities initially
+    filteredLocations.value = cities.value; // Show all cities initially
 };
 
 // Hide dropdown when input loses focus
-const handleInputBlur = (event) => {
-    // Delay hiding to allow click events to register
+const handleInputBlur = () => {
     setTimeout(() => {
         showDropdown.value = false;
     }, 200);
@@ -70,9 +86,9 @@ const handleInputBlur = (event) => {
 // Filter locations based on user input
 const filterLocations = () => {
     if (!destination.value) {
-        filteredLocations.value = cities; // Show all cities if input is empty
+        filteredLocations.value = cities.value; // Show all cities if input is empty
     } else {
-        filteredLocations.value = cities.filter((city) =>
+        filteredLocations.value = cities.value.filter((city) =>
             city.toLowerCase().includes(destination.value.toLowerCase())
         );
     }

@@ -6,26 +6,33 @@
             >
                 <div class="search-container p-3 shadow rounded">
                     <div class="row px-0 px-md-2 g-2 g-md-5 customSearch">
+                        <!-- Location Field -->
                         <div class="col-lg-2">
-                            <LocationField />
+                            <LocationField
+                                @citySelected="updateLocation"
+                                :initialLocation="location.name"
+                            />
                         </div>
+
+                        <!-- Restaurant Search Field -->
                         <div class="col-md-7 col-sm-12">
                             <InputText
-                                id="autocomplete"
+                                id="restaurantSearch"
                                 type="text"
                                 class="form-control w-100"
-                                v-model="location.name"
+                                v-model="searchQuery"
                                 :placeholder="`Search restaurants at ${location.name || 'your location'}`"
                             />
                         </div>
 
+                        <!-- Search Button -->
                         <div class="col-md-3 col-sm-12">
                             <Button
                                 @click="handleSearch"
                                 label="Search"
                                 icon="pi pi-search"
                                 :loading="loading"
-                                :disabled="loading || !location"
+                                :disabled="loading || !searchQuery"
                                 class="w-100"
                                 size="large"
                                 raised
@@ -40,27 +47,41 @@
 
 <script setup>
 import LocationField from './LocationField.vue';
-import { onBeforeMount, onMounted, ref, nextTick } from "vue";
+import { ref, onMounted, nextTick } from "vue";
 import InputText from "primevue/inputtext";
 import axios from "axios";
 
 const emit = defineEmits(["onSearch"]);
+
+// Reactive variables
 const location = ref({
-    name: "",
+    name: "", // Selected location
     lat: null,
     long: null,
     city: "",
     country: "",
 });
+const searchQuery = ref(""); // Restaurant search query
+const loading = ref(false);
 
-const handleSearch = () => {
-    const { name, ...filteredValues } = location.value;
-    emit("onSearch", filteredValues);
+// Update location when a city is selected
+const updateLocation = (city) => {
+    location.value.name = city; // Update only the location name
 };
 
+// Handle search button click
+const handleSearch = () => {
+    const searchParams = {
+        query: searchQuery.value, // Restaurant name
+        location: location.value.name, // Selected location
+    };
+    emit("onSearch", searchParams); // Emit search parameters to parent
+};
+
+// Initialize Google Places Autocomplete
 const initAutocomplete = () => {
     nextTick(() => {
-        const input = document.getElementById("autocomplete");
+        const input = document.getElementById("restaurantSearch");
         if (!input) return;
 
         const autocomplete = new google.maps.places.Autocomplete(input, {
@@ -96,6 +117,7 @@ const initAutocomplete = () => {
     });
 };
 
+// Get user's current location using geolocation
 const getLocation = () => {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
@@ -105,7 +127,7 @@ const getLocation = () => {
                 reverseGeocode(latitude, longitude);
             },
             (error) => {
-                handleLocationError(error);
+                console.error("Geolocation error:", error);
             }
         );
     } else {
@@ -113,6 +135,7 @@ const getLocation = () => {
     }
 };
 
+// Reverse geocode to get the city name from latitude and longitude
 const reverseGeocode = async (latitude, longitude) => {
     try {
         const response = await axios.get(
@@ -121,48 +144,20 @@ const reverseGeocode = async (latitude, longitude) => {
 
         const { data } = response;
 
-        if (data.address) {
-            // Extract country from address response
-            const country = data.address.country;
-
-            // Update location object with only the country on initial load
-            location.value = {
-                name: country, // Only country name
-                lat: latitude,
-                lng: longitude,
-                city: "",
-                country,
-            };
-
-            handleSearch();
+        if (data.address && data.address.city) {
+            location.value.name = data.address.city; // Set the city name
+        } else {
+            location.value.name = "your location"; // Fallback if city is not found
         }
     } catch (error) {
-        console.error("Failed to get address.");
+        console.error("Failed to reverse geocode:", error);
+        location.value.name = "your location"; // Fallback in case of error
     }
 };
 
-// Handle Location Errors
-const handleLocationError = (error) => {
-    switch (error.code) {
-        case error.PERMISSION_DENIED:
-            console.error("User denied the request for Geolocation.");
-            break;
-        case error.POSITION_UNAVAILABLE:
-            console.error("Location information is unavailable.");
-            break;
-        case error.TIMEOUT:
-            console.error("The request to get user location timed out.");
-            break;
-        default:
-            console.error("An unknown error occurred.");
-    }
-};
-
-onBeforeMount(() => {
-    getLocation();
-});
-
+// Initialize geolocation on component mount
 onMounted(() => {
+    getLocation();
     initAutocomplete();
 });
 </script>
