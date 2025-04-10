@@ -99,7 +99,8 @@
   const handleSeach = (query) => {
     filters.value = {
       ...filters.value,
-      ...query
+      ...query,
+      page: 1,
     };
   };
 
