@@ -38,16 +38,15 @@ const emit = defineEmits(["citySelected"]);
 
 // Hardcoded list of cities
 const cities = ref([
+    "Singapore",
+    "Hong Kong",
+    "Kuala Lumpur",
+    "Bangkok",
     "Manila",
     "Cebu",
     "Davao",
-    "Quezon",
-    "Taguig",
-    "Pasig",
-    "Makati",
     "Baguio",
-    "Iloilo",
-    "Zamboanga",
+    "Pattaya",
 ]);
 
 // Reactive variables
@@ -69,15 +68,15 @@ watch(
     { immediate: true }
 );
 
-// Set default location to "Manila" if no location is selected
-onMounted(() => {
-    if (!props.initialLocation) {
-        location.value = "Manila"; // Default to Manila
-        if (!cities.value.includes("Manila")) {
-            cities.value.unshift("Manila"); // Ensure Manila is in the dropdown list
-        }
-    }
-});
+// // Set default location to "Manila" if no location is selected
+// onMounted(() => {
+//     if (!props.initialLocation) {
+//         location.value = "Manila"; // Default to Manila
+//         if (!cities.value.includes("Manila")) {
+//             cities.value.unshift("Manila"); // Ensure Manila is in the dropdown list
+//         }
+//     }
+// });
 
 // Show dropdown when input is focused
 const handleInputFocus = () => {

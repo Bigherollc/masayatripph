@@ -256,6 +256,7 @@ watch(
 
 // Initialize geolocation on component mount
 onMounted(() => {
+    location.value.name = "Manila"; // Default location
     preloadAllRestaurants(); // Preload all restaurants
     getLocation();
 });
