@@ -23,7 +23,7 @@
                                 class="form-control w-100"
                                 v-model="searchQuery"
                                 @focus="toggleDropdown"
-                                @input="fetchRestaurants"
+                                @input="filterRestaurantsByKeyword"
                                 @blur="closeDropdown"
                                 :placeholder="`Search restaurants at ${location.name || 'your location'}`"
                             />
@@ -31,7 +31,7 @@
                             <div v-if="showDropdown" class="popper-destination">
                                 <div class="row">
                                     <div class="col-md-12 d-flex flex-column gap-2">
-                                        <label>Popular Restaurants in {{ location.name || 'your location' }}</label>
+                                        <label>Popular Restaurants near you</label>
                                         <div v-if="loading" class="d-flex justify-content-center">
                                             <i class="fa-solid fa-spinner spinner"></i>
                                         </div>
@@ -53,7 +53,7 @@
                                                 </div>
                                             </div>
                                             <div v-else class="text-center text-muted">
-                                                No restaurants near you
+                                                No restaurants match.
                                             </div>
                                         </div>
                                     </div>
@@ -98,6 +98,7 @@ const location = ref({
     country: "",
 });
 const searchQuery = ref(""); // Restaurant search query
+const allRestaurants = ref([]); // Preloaded list of all restaurants
 const filteredRestaurants = ref([]); // Dropdown restaurant suggestions
 const showDropdown = ref(false); // Dropdown visibility
 const loading = ref(false);
@@ -117,17 +118,43 @@ const fetchRestaurants = async () => {
     }
 
     try {
-        const { data } = await axios.get("/api/v1/dining/restaurants", {
+        const { data } = await axios.get("/api/v1/dining/restaurants/all", {
             params: {
                 query: searchQuery.value,
                 city:  location.value.name, // Hardcoded city for testing
                 limit: 6, // Limit the number of suggestions
             },
         });
-        filteredRestaurants.value = data.data; // Assuming API returns a `data` array
+
+        filteredRestaurants.value = data; // Assuming API returns a `data` array
     } catch (error) {
         console.error("Error fetching restaurants:", error);
     }
+};
+
+// Fetch all restaurants on mount
+const preloadAllRestaurants = async () => {
+    try {
+        loading.value = true;
+        const { data } = await axios.get("/api/v1/dining/restaurants/all"); // Endpoint to fetch all restaurants
+        allRestaurants.value = data; // Assuming API returns a list of restaurants
+    } catch (error) {
+        console.error("Error preloading restaurants:", error);
+    } finally {
+        loading.value = false;
+    }
+};
+
+// Filter restaurants dynamically based on the search query
+const filterRestaurantsByKeyword = () => {
+    if (!searchQuery.value) {
+        filteredRestaurants.value = [];
+        return;
+    }
+
+    filteredRestaurants.value = allRestaurants.value.filter((restaurant) =>
+        restaurant.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+    );
 };
 
 // Handle dropdown visibility
@@ -227,6 +254,7 @@ watch(
 
 // Initialize geolocation on component mount
 onMounted(() => {
+    preloadAllRestaurants(); // Preload all restaurants
     getLocation();
 });
 </script>
@@ -276,6 +304,8 @@ onMounted(() => {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
     z-index: 999;
     top: 55px;
+    max-height: 300px; /* Set a maximum height for the dropdown */
+    overflow-y: auto; /* Make the dropdown scrollable */
   }
   .custom-image {
     width: 48px;
