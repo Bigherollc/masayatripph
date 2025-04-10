@@ -6,13 +6,16 @@
             >
                 <div class="search-container p-3 shadow rounded">
                     <div class="row px-0 px-md-2 g-2 g-md-5 customSearch">
-                        <div class="col-md-9 col-sm-12">
+                        <div class="col-lg-2">
+                            <LocationField />
+                        </div>
+                        <div class="col-md-7 col-sm-12">
                             <InputText
                                 id="autocomplete"
                                 type="text"
                                 class="form-control w-100"
                                 v-model="location.name"
-                                placeholder="Where To?"
+                                :placeholder="`Search restaurants at ${location.name || 'your location'}`"
                             />
                         </div>
 
@@ -36,6 +39,7 @@
 </template>
 
 <script setup>
+import LocationField from './LocationField.vue';
 import { onBeforeMount, onMounted, ref, nextTick } from "vue";
 import InputText from "primevue/inputtext";
 import axios from "axios";

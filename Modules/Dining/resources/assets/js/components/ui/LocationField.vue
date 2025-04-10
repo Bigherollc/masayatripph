@@ -31,18 +31,21 @@
 import { ref } from "vue";
 import InputText from "primevue/inputtext";
 
+// Props and Emits
+const emit = defineEmits(["citySelected"]);
+
 // Hardcoded list of cities
 const cities = [
     "Manila",
-    "Cebu City",
-    "Davao City",
-    "Quezon City",
+    "Cebu",
+    "Davao",
+    "Quezon",
     "Taguig",
     "Pasig",
     "Makati",
     "Baguio",
-    "Iloilo City",
-    "Zamboanga City",
+    "Iloilo",
+    "Zamboanga",
 ];
 
 // Reactive variables
@@ -79,6 +82,7 @@ const filterLocations = () => {
 const selectLocation = (location) => {
     destination.value = location; // Set the selected location
     showDropdown.value = false; // Hide the dropdown
+    emit("citySelected", location); // Emit the selected city
 };
 </script>
 
