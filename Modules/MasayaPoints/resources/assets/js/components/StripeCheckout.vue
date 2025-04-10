@@ -83,24 +83,26 @@ const getSession = async () => {
         console.log('ERROR GET SESSION', err)
     })
 }
-const getStripeDetails = async () => {
-    await axios.get('/api/v1/stripe/get-key').then(res => {
-        let credentials = res.data?.credentials;
-        if (credentials) {
-            let stripe_cred = JSON.parse(credentials)
-            stripeKey.value = stripe_cred?.publishable_key;
+const getStripeDetails = async () =>{
+    await axios.get('/api/v1/stripe/get-key').then(res =>{
+        let credentials = res.data;
+        console.log(credentials, 'credentials')
+        if(credentials){
+            stripeKey.value = credentials;
+
         }
 
 
     })
 }
 
-onBeforeMount(() => {
-    loadStripe(stripeKey.value).then(() => {
-        stripeLoaded.value = true
-    })
-    getSession()
-    getStripeDetails()
+onBeforeMount(async () => {
+    await getSession()
+    await getStripeDetails()
+
+    const stripe = await loadStripe(stripeKey.value);
+    stripeLoaded.value = !!stripe;
+    console.log(stripeLoaded.value, 'Stripe LOADED')
 })
 
 onMounted(() => {

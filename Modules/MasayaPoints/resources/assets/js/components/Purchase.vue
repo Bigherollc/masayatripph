@@ -283,12 +283,11 @@ const getSession = async () => {
         session_id.value = res.data.id;
     })
 }
-const getStripeDetails = async () => {
-    await axios.get('/api/v1/stripe/get-key').then(res => {
-        let credentials = res.data?.credentials;
-        if (credentials) {
-            let stripe_cred = JSON.parse(credentials)
-            publishableKey.value = stripe_cred?.publishable_key;
+const getStripeDetails = async () =>{
+    await axios.get('/api/v1/stripe/get-key').then(res =>{
+        let credentials = res.data;
+        if(credentials){
+            publishableKey.value = credentials;
         }
 
 
