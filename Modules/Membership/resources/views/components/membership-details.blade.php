@@ -90,7 +90,9 @@
                                     </button>
                                 @endif
                             @else--}}
-                                @if(auth()->user()->annual_spending >= $plan['annual_threshold'])
+                                @if($plan['slug'] === 'member')
+                                    <div class="px-6 py-3"></div>
+                                @elseif(auth()->user()->annual_spending >= $plan['annual_threshold'])
                                     <div class="px-6">
                                         <a
                                             onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
