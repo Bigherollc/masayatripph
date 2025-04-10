@@ -299,12 +299,11 @@ const onReady = (event) => {
 
 const onSuccess = (event) => {
     console.log('Payment successful:', event.detail);
-    alert('Payment Successful!');
+    window.location.href = event.detail.intent.return_url
 };
 
 const onError = (event) => {
     console.error('Payment error:', event.detail);
-    alert(`Error: ${event.detail.message || 'Something went wrong'}`);
 };
 const makePaymentIntent = async () => {
     try {
@@ -387,13 +386,12 @@ const loadDropInElement = async (data) => {
         const element = await dropInInstance?.mount('drop-in');
 
 
-        if (element) {
-            element.addEventListener('ready', onReady);
-            element.addEventListener('success', onSuccess);
-            element.addEventListener('error', onError);
-        } else {
-            console.error('DropIn mount failed: Element is null');
-        }
+        await nextTick();
+
+        dropInInstance.mount('drop-in');
+        dropInInstance.on('ready', onReady);
+        dropInInstance.on('success', onSuccess);
+        dropInInstance.on('error', onError);
 
     } catch (error) {
         console.error('Error loading drop-in:', error);
