@@ -35,20 +35,25 @@
                                         <div v-if="loading" class="d-flex justify-content-center">
                                             <i class="fa-solid fa-spinner spinner"></i>
                                         </div>
-                                        <div class="d-flex gap-2 flex-wrap" v-else>
-                                            <div
-                                                class="d-flex gap-2 align-items-center"
-                                                v-for="restaurant in filteredRestaurants"
-                                                :key="restaurant.id"
-                                                :style="getItemStyles(mouseOveredRestaurant.id === restaurant.id)"
-                                                @mouseover="handleRestaurantMouseover(restaurant)"
-                                                @mouseleave="handleRestaurantMouseleave"
-                                                @click="selectRestaurant(restaurant)"
-                                            >
-                                                <img :src="restaurant.image" alt="" class="custom-image" />
-                                                <div class="d-flex flex-column gap-1 text-left">
-                                                    <p class="m-0 fw-semibold fs-6">{{ restaurant.name }}</p>
+                                        <div v-else>
+                                            <div v-if="filteredRestaurants.length" class="d-flex gap-2 flex-wrap">
+                                                <div
+                                                    class="d-flex gap-2 align-items-center"
+                                                    v-for="restaurant in filteredRestaurants"
+                                                    :key="restaurant.id"
+                                                    :style="getItemStyles(mouseOveredRestaurant.id === restaurant.id)"
+                                                    @mouseover="handleRestaurantMouseover(restaurant)"
+                                                    @mouseleave="handleRestaurantMouseleave"
+                                                    @click="selectRestaurant(restaurant)"
+                                                >
+                                                    <img :src="restaurant.image" alt="" class="custom-image" />
+                                                    <div class="d-flex flex-column gap-1 text-left">
+                                                        <p class="m-0 fw-semibold fs-6">{{ restaurant.name }}</p>
+                                                    </div>
                                                 </div>
+                                            </div>
+                                            <div v-else class="text-center text-muted">
+                                                No restaurants near you
                                             </div>
                                         </div>
                                     </div>
@@ -115,8 +120,8 @@ const fetchRestaurants = async () => {
         const { data } = await axios.get("/api/v1/dining/restaurants", {
             params: {
                 query: searchQuery.value,
-                city: 'Baguio', // Hardcoded city for testing
-                limit: 5, // Limit the number of suggestions
+                city:  location.value.name, // Hardcoded city for testing
+                limit: 6, // Limit the number of suggestions
             },
         });
         filteredRestaurants.value = data.data; // Assuming API returns a `data` array
