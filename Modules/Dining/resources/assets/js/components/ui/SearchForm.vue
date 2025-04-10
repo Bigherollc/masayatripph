@@ -1,28 +1,59 @@
 <template>
+
     <div id="searchForm">
         <div style="z-index: 8" class="container-fluid px-2 headerBg">
             <div
                 class="container w-100 position-absolute top-50 start-50 translate-middle p-2"
             >
+                <!-- Location Field -->
+                <div class="col-lg-2 p-1 shadow rounded mb-3">
+                    <LocationField
+                        @citySelected="updateLocation"
+                        :initialLocation="location.name"
+                    />
+                </div>
                 <div class="search-container p-3 shadow rounded">
                     <div class="row px-0 px-md-2 g-2 g-md-5 customSearch">
-                        <!-- Location Field -->
-                        <div class="col-lg-2">
-                            <LocationField
-                                @citySelected="updateLocation"
-                                :initialLocation="location.name"
-                            />
-                        </div>
 
                         <!-- Restaurant Search Field -->
-                        <div class="col-md-7 col-sm-12">
+                        <div class="col-md-9 col-sm-12 position-relative">
                             <InputText
                                 id="restaurantSearch"
                                 type="text"
                                 class="form-control w-100"
                                 v-model="searchQuery"
+                                @focus="toggleDropdown"
+                                @input="fetchRestaurants"
+                                @blur="closeDropdown"
                                 :placeholder="`Search restaurants at ${location.name || 'your location'}`"
                             />
+                            <!-- Updated Dropdown Suggestions -->
+                            <div v-if="showDropdown" class="popper-destination">
+                                <div class="row">
+                                    <div class="col-md-12 d-flex flex-column gap-2">
+                                        <label>Popular Restaurants in {{ location.name || 'your location' }}</label>
+                                        <div v-if="loading" class="d-flex justify-content-center">
+                                            <i class="fa-solid fa-spinner spinner"></i>
+                                        </div>
+                                        <div class="d-flex gap-2 flex-wrap" v-else>
+                                            <div
+                                                class="d-flex gap-2 align-items-center"
+                                                v-for="restaurant in filteredRestaurants"
+                                                :key="restaurant.id"
+                                                :style="getItemStyles(mouseOveredRestaurant.id === restaurant.id)"
+                                                @mouseover="handleRestaurantMouseover(restaurant)"
+                                                @mouseleave="handleRestaurantMouseleave"
+                                                @click="selectRestaurant(restaurant)"
+                                            >
+                                                <img :src="restaurant.image" alt="" class="custom-image" />
+                                                <div class="d-flex flex-column gap-1 text-left">
+                                                    <p class="m-0 fw-semibold fs-6">{{ restaurant.name }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Search Button -->
@@ -47,7 +78,7 @@
 
 <script setup>
 import LocationField from './LocationField.vue';
-import { ref, onMounted, nextTick } from "vue";
+import { ref, onMounted, watch } from "vue";
 import InputText from "primevue/inputtext";
 import axios from "axios";
 
@@ -62,11 +93,53 @@ const location = ref({
     country: "",
 });
 const searchQuery = ref(""); // Restaurant search query
+const filteredRestaurants = ref([]); // Dropdown restaurant suggestions
+const showDropdown = ref(false); // Dropdown visibility
 const loading = ref(false);
+const mouseOveredRestaurant = ref({});
 
 // Update location when a city is selected
 const updateLocation = (city) => {
     location.value.name = city; // Update only the location name
+    fetchRestaurants(); // Fetch restaurants for the selected location
+};
+
+// Fetch restaurants for the dropdown
+const fetchRestaurants = async () => {
+    if (!location.value.name) {
+        filteredRestaurants.value = [];
+        return;
+    }
+
+    try {
+        const { data } = await axios.get("/api/v1/dining/restaurants", {
+            params: {
+                query: searchQuery.value,
+                city: 'Baguio', // Hardcoded city for testing
+                limit: 5, // Limit the number of suggestions
+            },
+        });
+        filteredRestaurants.value = data.data; // Assuming API returns a `data` array
+    } catch (error) {
+        console.error("Error fetching restaurants:", error);
+    }
+};
+
+// Handle dropdown visibility
+const toggleDropdown = () => {
+    showDropdown.value = true;
+};
+
+const closeDropdown = () => {
+    setTimeout(() => {
+        showDropdown.value = false;
+    }, 200); // Delay to allow click events to register
+};
+
+// Select a restaurant from the dropdown
+const selectRestaurant = (restaurant) => {
+    searchQuery.value = restaurant.name; // Set the selected restaurant name
+    showDropdown.value = false; // Hide the dropdown
 };
 
 // Handle search button click
@@ -76,45 +149,6 @@ const handleSearch = () => {
         location: location.value.name, // Selected location
     };
     emit("onSearch", searchParams); // Emit search parameters to parent
-};
-
-// Initialize Google Places Autocomplete
-const initAutocomplete = () => {
-    nextTick(() => {
-        const input = document.getElementById("restaurantSearch");
-        if (!input) return;
-
-        const autocomplete = new google.maps.places.Autocomplete(input, {
-            componentRestrictions: { country: "PH" }, // Restrict to the Philippines
-        });
-
-        autocomplete.addListener("place_changed", () => {
-            const place = autocomplete.getPlace();
-            if (!place.geometry) return;
-
-            let country = "";
-            let city = "";
-
-            // Extract country and city from address components
-            place.address_components.forEach((component) => {
-                if (component.types.includes("country")) {
-                    country = component.long_name;
-                }
-                if (component.types.includes("locality")) {
-                    city = component.long_name;
-                }
-            });
-
-            // Update location with full address after user selection
-            location.value = {
-                name: place.formatted_address, // Full address
-                lat: place.geometry.location.lat(),
-                lng: place.geometry.location.lng(),
-                city,
-                country,
-            };
-        });
-    });
 };
 
 // Get user's current location using geolocation
@@ -146,6 +180,7 @@ const reverseGeocode = async (latitude, longitude) => {
 
         if (data.address && data.address.city) {
             location.value.name = data.address.city; // Set the city name
+            fetchRestaurants(); // Fetch restaurants immediately after geolocation
         } else {
             location.value.name = "your location"; // Fallback if city is not found
         }
@@ -155,9 +190,106 @@ const reverseGeocode = async (latitude, longitude) => {
     }
 };
 
+const handleRestaurantMouseover = (restaurant) => {
+    mouseOveredRestaurant.value = restaurant;
+};
+
+const handleRestaurantMouseleave = () => {
+    mouseOveredRestaurant.value = {};
+};
+
+const getItemStyles = (isHover) => `
+    background-color: ${isHover ? "#F614CD" : "white"};
+    flex: 0 0 calc(50% - 4px); /* Each item takes up 50% of the row */
+    box-sizing: border-box;
+    padding: 10px;
+    text-align: center;
+    color: ${isHover ? "white" : "#777777"};
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 300ms;
+`;
+
+// Watch for changes to location.name
+watch(
+    () => location.value.name,
+    (newName) => {
+        if (newName && newName !== "your location") {
+            fetchRestaurants(); // Fetch restaurants when location.name changes
+        }
+    }
+);
+
 // Initialize geolocation on component mount
 onMounted(() => {
     getLocation();
-    initAutocomplete();
 });
 </script>
+
+<style scoped>
+.position-relative {
+    position: relative;
+}
+
+.dropdown-options {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-top: 5px;
+    z-index: 10;
+    list-style: none;
+    padding: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-option {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    color: #333;
+    transition: background-color 0.2s;
+}
+
+.dropdown-option:hover {
+    background-color: #f0f0f0;
+}
+
+.popper-destination {
+    position: absolute;
+    background-color: white;
+    width: 100%;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+    z-index: 999;
+    top: 55px;
+  }
+  .custom-image {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+  }
+  .spinner {
+      animation: spin 1s linear infinite;
+      font-size: 36px;
+      width: 36px;
+      height: 36px;
+  }
+
+  @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+  }
+</style>

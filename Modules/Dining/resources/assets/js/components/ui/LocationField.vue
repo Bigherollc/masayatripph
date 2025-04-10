@@ -4,8 +4,7 @@
         <div class="input-with-icon">
             <i class="pi pi-map-marker input-icon"></i>
             <InputText
-                v-model="destination"
-                placeholder="Where to?"
+                v-model="location"
                 @focus="handleInputFocus"
                 @input="filterLocations"
                 @blur="handleInputBlur"
@@ -16,19 +15,19 @@
         <!-- Dropdown Suggestions -->
         <div v-if="showDropdown && filteredLocations.length" class="dropdown-options">
             <div
-                v-for="location in filteredLocations"
-                :key="location"
+                v-for="locationItem in filteredLocations"
+                :key="locationItem"
                 class="dropdown-option"
-                @click="selectLocation(location)"
+                @click="selectLocation(locationItem)"
             >
-                <span>{{ location }}</span>
+                <span>{{ locationItem }}</span>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
+import { ref, watch, onMounted } from "vue";
 import InputText from "primevue/inputtext";
 
 // Props and Emits
@@ -52,7 +51,7 @@ const cities = ref([
 ]);
 
 // Reactive variables
-const destination = ref(""); // Input field value
+const location = ref(""); // Input field value
 const showDropdown = ref(false);
 const filteredLocations = ref([]);
 
@@ -61,7 +60,7 @@ watch(
     () => props.initialLocation,
     (newLocation) => {
         if (newLocation) {
-            destination.value = newLocation; // Set the input field value
+            location.value = newLocation; // Set the input field value
             if (!cities.value.includes(newLocation)) {
                 cities.value.unshift(newLocation); // Add the geocoded location to the dropdown list
             }
@@ -69,6 +68,16 @@ watch(
     },
     { immediate: true }
 );
+
+// Set default location to "Manila" if no location is selected
+onMounted(() => {
+    if (!props.initialLocation) {
+        location.value = "Manila"; // Default to Manila
+        if (!cities.value.includes("Manila")) {
+            cities.value.unshift("Manila"); // Ensure Manila is in the dropdown list
+        }
+    }
+});
 
 // Show dropdown when input is focused
 const handleInputFocus = () => {
@@ -85,20 +94,20 @@ const handleInputBlur = () => {
 
 // Filter locations based on user input
 const filterLocations = () => {
-    if (!destination.value) {
+    if (!location.value) {
         filteredLocations.value = cities.value; // Show all cities if input is empty
     } else {
         filteredLocations.value = cities.value.filter((city) =>
-            city.toLowerCase().includes(destination.value.toLowerCase())
+            city.toLowerCase().includes(location.value.toLowerCase())
         );
     }
 };
 
 // Select a location from the dropdown
-const selectLocation = (location) => {
-    destination.value = location; // Set the selected location
+const selectLocation = (locationItem) => {
+    location.value = locationItem; // Set the selected location
     showDropdown.value = false; // Hide the dropdown
-    emit("citySelected", location); // Emit the selected city
+    emit("citySelected", locationItem); // Emit the selected city
 };
 </script>
 
