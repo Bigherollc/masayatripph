@@ -12,6 +12,7 @@ use Modules\Membership\Models\MembershipUser;
 
 class MembershipFrontendController extends Controller
 {
+    protected $defaultSlug = 'member';
 
     public function __construct()
     {
