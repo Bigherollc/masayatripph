@@ -99,6 +99,7 @@ const location = ref({
 });
 const searchQuery = ref(""); // Restaurant search query
 const allRestaurants = ref([]); // Preloaded list of all restaurants
+const cityRestaurants = ref([]); // Restaurants fetched for the selected city
 const filteredRestaurants = ref([]); // Dropdown restaurant suggestions
 const showDropdown = ref(false); // Dropdown visibility
 const loading = ref(false);
@@ -107,12 +108,12 @@ const mouseOveredRestaurant = ref({});
 // Update location when a city is selected
 const updateLocation = (city) => {
     location.value.name = city; // Update only the location name
-    fetchRestaurants(); // Fetch restaurants for the selected location
 };
 
 // Fetch restaurants for the dropdown
 const fetchRestaurants = async () => {
     if (!location.value.name) {
+        cityRestaurants.value = [];
         filteredRestaurants.value = [];
         return;
     }
@@ -126,7 +127,8 @@ const fetchRestaurants = async () => {
             },
         });
 
-        filteredRestaurants.value = data; // Assuming API returns a `data` array
+        cityRestaurants.value = data; // Store fetched restaurants in cityRestaurants
+        filteredRestaurants.value = cityRestaurants.value; // Initially populate filteredRestaurants
     } catch (error) {
         console.error("Error fetching restaurants:", error);
     }
@@ -148,7 +150,7 @@ const preloadAllRestaurants = async () => {
 // Filter restaurants dynamically based on the search query
 const filterRestaurantsByKeyword = () => {
     if (!searchQuery.value) {
-        filteredRestaurants.value = [];
+        filteredRestaurants.value = cityRestaurants.value;
         return;
     }
 
@@ -178,7 +180,7 @@ const selectRestaurant = (restaurant) => {
 const handleSearch = () => {
     const searchParams = {
         query: searchQuery.value, // Restaurant name
-        location: location.value.name, // Selected location
+        // city: location.value.name, // Selected location
     };
     emit("onSearch", searchParams); // Emit search parameters to parent
 };
