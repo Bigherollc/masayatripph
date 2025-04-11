@@ -113,8 +113,7 @@ class BookingService
             $customerEmail = $transaction['user']['email'];
             $details = [
                 'subject' => 'Masaya Trip: Confirmed Booking - '.$transactionNumber,
-                'firstName' => $guestInformation['firstName'],
-                'lastName' => $guestInformation['lastName'],
+                'guestName' => $guestInformation['fullName'],
                 'email' => $guestInformation['email'],
                 'mobileNo' => $guestInformation['mobileNo'],
                 'roomType' => $roomType,
@@ -147,7 +146,10 @@ class BookingService
 
             Mail::to($hotelEmail)->send(new HotelConfirmation($details));
             Mail::to([$customerEmail, $guestInformation['email']])->send(new CustomerConfirmation($details));
+            info('Mail Sent');
+
             event(new HotelBooking(Auth::user(), $transaction, $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']));
+
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
