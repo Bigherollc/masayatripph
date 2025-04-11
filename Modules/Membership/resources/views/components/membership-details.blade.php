@@ -12,7 +12,7 @@
         @endif
         <div class="mt-4">
             <h3>
-                {{ strtolower(auth()->user()->membership_plan[0]->name) === 'member' ? 'Member' : ucfirst(strtolower(auth()->user()->membership_plan[0]->name)) . ' Member'}}
+                {{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display)) }}
             </h3>
         </div>
         <div>
@@ -90,12 +90,12 @@
                                     </button>
                                 @endif
                             @else--}}
-                                @if($plan['slug'] === 'member')
+                                @if(($plan['id'] === config('GeneralSetting.settings.default_plan')) || ($plan['annual_threshold'] == 0 && $plan['is_range'] == 0))
                                     <div class="px-6 py-3"></div>
                                 @elseif(auth()->user()->annual_spending >= $plan['annual_threshold'])
                                     <div class="px-6">
                                         <a
-                                            onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
+                                            onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->annual_threshold > (int) $plan['annual_threshold'] ? 'downgrade' : 'upgrade' }}');"
                                             href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
                                             <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
                                                     class="btn btn-primary w-100" id="btnUpdateProfile">

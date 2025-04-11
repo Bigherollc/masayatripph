@@ -4,9 +4,12 @@ namespace Modules\Membership\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MembershipPlan extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'name',
         'description',
@@ -21,9 +24,11 @@ class MembershipPlan extends Model
         'discount_rate' => 'integer'
     ];
 
+    protected $dates = ['deleted_at'];
+
     protected $decimalPlaces = 2;
 
-    protected $appends = ['annual_spending_amount_display'];
+    protected $appends = ['annual_spending_amount_display', 'label_display'];
 
     public function privileges()
     {
@@ -72,5 +77,14 @@ class MembershipPlan extends Model
         }
 
         return number_format($this->annual_threshold, $this->decimalPlaces);
+    }
+
+    public function getLabelDisplayAttribute()
+    {
+        if ($this->slug === 'member') {
+            return $this->name;
+        }
+
+        return $this->name . ' Member';
     }
 }
