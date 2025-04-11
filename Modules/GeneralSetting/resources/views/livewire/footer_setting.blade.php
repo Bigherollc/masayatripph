@@ -161,15 +161,47 @@
                                             @enderror
                                         @endforeach
                                     </div>
-                                    <button type="button" class="btn btn-success mt-3" wire:click="addSocialLink">
+                                    <button type="button" class="btn btn-success my-4" wire:click="addSocialLink">
                                         <i class="fas fa-plus"></i> Add Social Link
                                     </button>
+
+                                    <hr />
 
                                     <div class="h5 pb-2">Credits</div>
                                     <div class="form-group">
                                         <label for="credits_webpage">Webpage Credits</label>
                                         <input type="text" wire:model.defer="credits_webpage" class="form-control">
                                         @error('credits_webpage')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                    <hr/>
+                                    
+                                    <div class="h5 pb-2">Footer Custom Code</div>
+                                    <!-- Footer Custom CSS -->
+                                    <div class="form-group">
+                                        <label for="footer_custom_css">Footer Custom CSS</label>
+                                        <textarea id="footer_custom_css" wire:model.defer="footer_custom_css" class="form-control" rows="5" placeholder="Enter custom CSS for the footer"></textarea>
+                                        @error('footer_custom_css')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Footer Custom Javascript -->
+                                    <div class="form-group">
+                                        <label for="footer_custom_js">Footer Custom Javascript</label>
+                                        <textarea id="footer_custom_js" wire:model.defer="footer_custom_js" class="form-control" rows="5" placeholder="Enter custom Javascript for the footer"></textarea>
+                                        @error('footer_custom_js')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Footer Custom HTML -->
+                                    <div class="form-group">
+                                        <label for="footer_custom_html">Footer Custom HTML</label>
+                                        <textarea id="footer_custom_html" wire:model.defer="footer_custom_html" class="form-control" rows="5" placeholder="Enter custom HTML for the footer"></textarea>
+                                        @error('footer_custom_html')
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
