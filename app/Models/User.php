@@ -14,10 +14,11 @@ use Modules\Membership\Models\MembershipPlan;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipUser;
 use App\Models\Transaction;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes, HasRoles;;
 
     /**
      * The attributes that are mass assignable.

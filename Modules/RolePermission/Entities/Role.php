@@ -2,19 +2,9 @@
 
 namespace Modules\RolePermission\Entities;
 
-use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
+use Spatie\Permission\Models\Role as SpatieRole;
 
 class Role extends Model
 {
-    protected $guarded = ['id'];
-
-    public function permissions()
-    {
-        return $this->belongsToMany(Permission::class,'role_permission','role_id','permission_id');
-    }
-
-    public function users(){
-        return $this->hasMany(User::class,'role_id','id');
-    }
+    protected $fillable = ['name', 'guard_name'];
 }
