@@ -425,7 +425,7 @@
                         <li><a class="{{ Request::is('admin/membership/plan') || Request::is('admin/membership/plan/*') ? 'active mm-active' : '' }}" href="/admin/membership/plan">Membership Plans</a></li>
                         <li><a class="{{ Request::is('admin/membership/privileges') || Request::is('admin/membership/privileges/*') ? 'active mm-active' : '' }}" href="/admin/membership/privileges">Membership Privileges </a></li>
                         <li><a class="{{ Request::is('admin/membership/users') || Request::is('admin/membership/users/*') ? 'active mm-active' : '' }}" href="/admin/membership/users">Membership Users</a></li>
-    {{--                    <li><a class="{{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>--}}
+                        <li><a class="{{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>
                       </div>
                     </ul>
                 </li>

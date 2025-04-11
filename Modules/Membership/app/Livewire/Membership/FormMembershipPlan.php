@@ -94,8 +94,8 @@ class FormMembershipPlan extends Component
             $this->id = $plan->id;
             $this->name = $plan->name;
             $this->description = $plan->description;
-            $this->discount_rate = $plan->discount_rate;
-            $this->points_multiplier = $plan->points_multiplier;
+            // $this->discount_rate = $plan->discount_rate;
+            // $this->points_multiplier = $plan->points_multiplier;
             $this->annual_threshold = $plan->annual_threshold;
             $this->is_range = $plan->is_range;
             $this->to_annual_threshold = $plan->to_annual_threshold;
