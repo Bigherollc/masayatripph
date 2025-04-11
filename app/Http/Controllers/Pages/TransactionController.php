@@ -69,12 +69,13 @@ class TransactionController extends Controller
                     'hotels.hotelName',
                     'roomTypes.type as roomType',
                     'rooms.date as stayDate',
+                    'rooms.contractPrice',
+                    'rooms.sellingPrice',
                     DB::raw('CONCAT(users.firstName, " ", users.lastName) AS guestName'),
                 ]);
         } else {
             $query->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher');
         }
-
 
         //return $query->paginate(10);
         return view('transaction.' . $type . '.index', [
