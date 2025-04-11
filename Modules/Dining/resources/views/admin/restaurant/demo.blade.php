@@ -181,7 +181,7 @@
                                                     <form action="{{ route('restaurant.destroy', $restaurant->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" onclick="return confirm('Are you sure you want to delete this restaurant?')" style="cursor: pointer;">
+                                                        <button class="ml-2" type="submit" onclick="return confirm('Are you sure you want to delete this restaurant?')" style="cursor: pointer;">
                                                             <i class="fas fa-trash text-danger font-16" title="Delete"></i>
                                                         </button>
                                                     </form>

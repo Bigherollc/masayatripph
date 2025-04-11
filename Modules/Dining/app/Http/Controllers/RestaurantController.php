@@ -289,7 +289,7 @@ class RestaurantController extends Controller
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->activate();
 
-        return redirect()->route('restaurant.index')->with('success', 'Restaurant activated successfully.');
+        return redirect()->back();
     }
 
     /**
@@ -300,7 +300,7 @@ class RestaurantController extends Controller
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->deactivate();
 
-        return redirect()->route('restaurant.index')->with('success', 'Restaurant deactivated successfully.');
+        return redirect()->back();
     }
 
     public function restaurantDetails()
