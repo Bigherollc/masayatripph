@@ -2,12 +2,7 @@
     <Toast/>
     <div>
         <Stepper v-model:value="activeStep">
-            <StripeCheckout
-                ref="checkoutRef"
-                mode="payment"
-                :pk="publishableKey"
-                :session-id="session_id"
-            />
+
             <StepPanels>
                 <StepPanel v-slot="{ activateCallback }" :value="1">
                     <div class="row">
@@ -115,17 +110,40 @@
                                             </div>
                                         </template>
                                     </Select>
-                                    <div class="d-flex flex-column md:flex-row  justify-content-between my-3">
-                                        <div>
-                                            <h6 class="mb-0">Current Points Balance: <span
-                                                class="theme">{{ user_points.available_points }} Points</span></h6>
+                                        <div class="d-flex flex-column md:flex-row  justify-content-between my-3">
+                                            <div>
+                                                <h6 class="mb-0">Current Points Balance: <span
+                                                    class="theme">{{ user_points.available_points }} Points</span></h6>
+                                            </div>
+                                            <div v-if="form.point_price != null">
+                                                <h6 class="mb-0">Points Balance After Purchase: <span class="theme">{{
+                                                        user_points.available_points + (form.point_price.points + form.point_price?.additional_points)
+                                                    }} Points</span></h6>
+                                            </div>
+
+
                                         </div>
-                                        <div v-if="form.point_price != null">
-                                            <h6 class="mb-0">Points Balance After Purchase: <span class="theme">{{
-                                                    user_points.available_points + (form.point_price.points + form.point_price?.additional_points)
-                                                }} Points</span></h6>
-                                        </div>
-                                    </div>
+                                    <Accordion value="0">
+                                        <AccordionPanel value="0">
+                                            <AccordionHeader>Stripe</AccordionHeader>
+                                            <AccordionContent>
+                                                <StripeCheckout
+                                                    payment-method="stripe"
+                                                    :transaction-id="null"
+                                                    :amount="extractFloat(form.point_price?.price ?? 0)"
+                                                    :currency="currency"
+                                                    :user-coupons="{}"
+                                                />
+                                            </AccordionContent>
+                                        </AccordionPanel>
+                                        <AccordionPanel value="1">
+                                            <AccordionHeader>Airwallex</AccordionHeader>
+                                            <AccordionContent>
+                                                <div id="drop-in"></div>
+                                            </AccordionContent>
+                                        </AccordionPanel>
+                                    </Accordion>
+
 
                                 </template>
                             </Card>
@@ -167,22 +185,48 @@
 
                                     </div>
                                     <div v-show="!loading">
-                                        <Accordion value="0">
-                                            <AccordionPanel value="0">
-                                                <AccordionHeader>Stripe</AccordionHeader>
-                                                <AccordionContent>
-                                                    <Button class="w-100" @click="submit">Pay with Stripe
-                                                        ({{ form.point_price.price }})
-                                                    </Button>
-                                                </AccordionContent>
-                                            </AccordionPanel>
-                                            <AccordionPanel value="1">
-                                                <AccordionHeader>Airwallex</AccordionHeader>
-                                                <AccordionContent>
-                                                    <div id="drop-in"></div>
-                                                </AccordionContent>
-                                            </AccordionPanel>
-                                        </Accordion>
+                                        <Panel header="Purchase Information" class="mb-3">
+                                            <div class="grid">
+                                                <div class="col-6">
+                                                    <p class="text-lg">Number of Points</p>
+                                                </div>
+                                                <div class="col-6 text-right">
+                                                    <p class="text-lg font-semibold">{{form.point_price.points + form.point_price?.additional_points}}</p>
+                                                </div>
+
+                                                <div class="col-6">
+                                                    <p class="text-lg">Cost of Points</p>
+                                                </div>
+                                                <div class="col-6 text-right">
+                                                    <p class="text-lg font-semibold">{{form.point_price.price}}</p>
+                                                </div>
+
+                                                <div class="col-12">
+                                                    <Divider />
+                                                </div>
+
+                                                <div class="col-6">
+                                                    <p class="text-lg font-bold">Total Charge</p>
+                                                </div>
+                                                <div class="col-6 text-right">
+                                                    <p class="text-lg font-bold">{{form.point_price.price}}</p>
+                                                </div>
+
+                                                <div class="col-12 mt-3">
+                                                    <div class="field-checkbox">
+                                                        <Checkbox v-model="termsAccepted" :binary="true" inputId="terms" />
+                                                        <label for="terms" class="ml-2">
+                                                            I have read the terms and conditions. Transactions are non-refundable.
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 mt-4">
+                                                    <Button label="Pay now" class="p-button-primary w-full" :disabled="!termsAccepted" />
+                                                </div>
+                                            </div>
+                                        </Panel>
+
                                     </div>
                                 </template>
                             </Card>
@@ -217,7 +261,6 @@ import {ref, reactive, defineProps, onMounted, nextTick, watch} from 'vue';
 import {useToast} from 'primevue/usetoast';
 import axios from 'axios';
 import {init, createElement} from '@airwallex/components-sdk';
-import {StripeCheckout} from '@vue-stripe/vue-stripe';
 
 
 const toast = useToast();
@@ -270,29 +313,6 @@ const cancelURL = 'your-cancel-url'
 const submit = () => {
     checkoutRef.value.redirectToCheckout();
 }
-const getSession = async () => {
-    await axios.post('/api/v1/stripe/get-session', {
-        transactionId: props.transactionId ?? null,
-        currency: props.currency ?? 'PHP',
-        success_url: successURL,
-        masaya_points: form.value.point_price?.points ?? 0,
-        amount: extractFloat(form.value.point_price?.price ?? 0),
-        userCoupons: null,
-    }).then(res => {
-        console.log(res.data.id)
-        session_id.value = res.data.id;
-    })
-}
-const getStripeDetails = async () =>{
-    await axios.get('/api/v1/stripe/get-key').then(res =>{
-        let credentials = res.data;
-        if(credentials){
-            publishableKey.value = credentials;
-        }
-
-
-    })
-}
 const onReady = (event) => {
     console.log('Drop-in ready:', event.detail);
 };
@@ -303,7 +323,7 @@ const onSuccess = (event) => {
 };
 
 const onError = (event) => {
-    console.error('Payment error:', event.detail);
+    console.error('Payment error:', event);
 };
 const makePaymentIntent = async () => {
     try {
@@ -320,7 +340,6 @@ const makePaymentIntent = async () => {
         });
 
         intentData.value = response.data;
-        console.log('intent', intentData.value)
 
         await loadDropInElement({
             intent_id: intentData.value.id,
@@ -352,7 +371,6 @@ const updatePaymentIntent = async () => {
 
         intentData.value = updateResponse.data;
 
-        console.log('intent', intentData.value)
 
         await loadDropInElement({
             intent_id: intentData.value.id,
@@ -402,8 +420,6 @@ onMounted(() => {
     fetchPoints();
     fetchPointsPrices();
     makePaymentIntent();
-    getSession();
-    getStripeDetails();
 
 });
 
@@ -494,8 +510,8 @@ const processPurchase = async () => {
 };
 
 watch(() => form.value.point_price, () => {
+    console.log('called')
     updatePaymentIntent()
-    getSession()
 })
 
 
