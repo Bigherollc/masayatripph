@@ -36,7 +36,7 @@ class RestaurantController extends Controller
     /**
      *  Show the list of resources.
      */
-    public function list(Request $request)
+    public function listBak(Request $request)
     {
         // Get input values and conver to lowercase
         $city = strtolower($request->get('city'));
@@ -77,6 +77,57 @@ class RestaurantController extends Controller
                 ->with(['vouchers', 'country:id,name'])
                 ->paginate($limit);
         }
+
+        // Transform vouchers for each restaurant
+        $restaurants->getCollection()->transform(function ($restaurant) {
+            $restaurant->setRelation('vouchers', $restaurant->vouchers->map(function ($voucher) {
+                return [
+                    "discount_type" => $voucher->discount_type,
+                    "discount_value" => $voucher->discount_value,
+                ];
+            }));
+            return $restaurant;
+        });
+
+        return response()->json($restaurants);
+    }
+
+    public function list(Request $request)
+    {
+        // Get input values
+        // $city = strtolower($request->get('city', ''));
+        // $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
+        $queryParam = strtolower($request->get('query', '')); // Use 'query' instead of 'city'
+        $limit = $request->get('limit', 12);
+
+        // Base query for active restaurants
+        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])
+            ->with(['vouchers', 'country:id,name'])
+            ->isActive();
+
+        // Apply filters based on the query parameter
+        if ($queryParam) {
+            $query->where(function ($subQuery) use ($queryParam) {
+                // 1. Exact match by name
+                $subQuery->whereRaw("LOWER(name) = ?", [$queryParam])
+                    // 2. Partial match by name using LIKE
+                    ->orWhereRaw("LOWER(name) LIKE ?", ["%{$queryParam}%"])
+                    // 3. Match by city using LIKE
+                    ->orWhereRaw("LOWER(city) LIKE ?", ["%{$queryParam}%"]);
+            });
+        }
+
+        // Paginate result and set return columns
+        $restaurants = $query->paginate($limit);
+
+        // If no results, fetch featured restaurants
+        // if ($restaurants->isEmpty() && !empty($city)) {
+        //     $restaurants = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])
+        //         ->where('is_featured', 1)
+        //         ->where('is_active', true)
+        //         ->with(['vouchers', 'country:id,name'])
+        //         ->paginate($limit);
+        // }
 
         // Transform vouchers for each restaurant
         $restaurants->getCollection()->transform(function ($restaurant) {
@@ -299,5 +350,42 @@ class RestaurantController extends Controller
             'schedules' => $schedules,
             'restaurant_image' => $restaurant_images
         ]);
+    }
+
+    public function restaurantResource(Request $request)
+    {
+        // Get input values and convert to lowercase
+        $city = strtolower($request->get('city'));
+        $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
+        $limit = $request->get('limit', null);
+        $isFeatured = $request->get('featured') == 'true';
+    
+        // Base query for active restaurants
+        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])
+            ->isActive();
+    
+        // Apply filter on city if it is provided
+        if ($city) {
+            $query->where(function ($subQuery) use ($city, $cityStripped) {
+                $subQuery->whereRaw("LOWER(city) LIKE ?", [$city])
+                    ->orWhereRaw("LOWER(city) LIKE ?", [$cityStripped])
+                    ->orWhereRaw("LOWER(city) LIKE ?", ["%{$city} city%"])
+                    ->orWhereRaw("LOWER(city) LIKE ?", ["%city of {$city}%"]);
+            });
+        }
+    
+        $restaurants = $limit ? $query->limit($limit)->get() : $query->get();
+        \Log::debug('Restaurants:', ['restaurants' => $restaurants]);
+    
+        // If no results and 'featured' is requested, fetch featured restaurants
+        if ($restaurants->isEmpty() && $isFeatured) {
+            $featuredQuery = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])
+                ->where('is_featured', 1)
+                ->isActive();
+    
+            $restaurants = $limit ? $featuredQuery->limit($limit)->get() : $featuredQuery->get();
+        }
+    
+        return response()->json($restaurants);
     }
 }
