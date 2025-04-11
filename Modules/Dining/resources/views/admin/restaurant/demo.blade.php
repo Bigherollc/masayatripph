@@ -107,7 +107,21 @@
                             <small>Below are the list of restaurants.</small>
                         </div>
                         <div class="card-body">
+                            <div class="float-left">
+                                <form action="/dining/restaurant" method="GET" class="form-inline float-left">
+                                    <div class="form-group">
+                                        <input
+                                            type="search"
+                                            name="search"
+                                            class="form-control mr-2"
+                                            style="width: 300px;"
+                                            placeholder="Search"
+                                            value="{{ request('search') }}">
+                                        <button type="submit" class="btn btn-primary">Search</button>
+                                    </div>
+                                </form>
 
+                            </div>
                             @if (Auth::user()->userType->userPermission->isNotEmpty() &&
                             Auth::user()->userType->userPermission[0]->hotelCreate == 1)
                             <div class="float-right">

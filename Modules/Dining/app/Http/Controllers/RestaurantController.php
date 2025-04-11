@@ -4,6 +4,7 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Services\StorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\Dining\Models\Franchise;
@@ -19,13 +20,25 @@ class RestaurantController extends Controller
     public function index(Request $request)
     {
         $perPage = $request->get('perPage', 10);
-        $query = Restaurant::query();
+        $query = Restaurant::query()
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = $request->get('search');
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%$search%")
+                        ->orWhere('street_address', 'like', "%$search%")
+                        ->orWhere('city', 'like', "%$search%")
+                        ->orWhereHas('country', function ($q2) use ($search) {
+                            $q2->where('name', 'like', "%$search%");
+                        });
+                });
+            });
+
         $restaurants = $query->paginate($perPage);
 
         if (Auth::user()->isDiningAdmin()) {
             return redirect()->route('restaurant.management.show');
         }
-    
+
         return view('dining::admin.restaurant.demo', [
             'pageType' => 'withHeader',
             'restaurants' => $restaurants,
@@ -124,7 +137,7 @@ class RestaurantController extends Controller
                 $timestamp = now()->format('Y-m-d-H-i-s');
                 $uniqueIdentifier = uniqid();
                 $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
-                $path = $file->storeAs('restaurants', $filename, 'public');
+                $path = StorageService::storeToMultipleDisk('restaurants/'.$filename, $file->get());
 
                 // Store the image in the database
                 RestaurantImage::create([
@@ -183,7 +196,10 @@ class RestaurantController extends Controller
         $countries = Country::get();
         $schedules = $restaurant->schedules;
 
-        $restaurant_images = $restaurant->images;
+        $restaurant_images = $restaurant->images->map(function ($image) {
+            $image->imagePath = $image->path;
+            return $image;
+        });
 
         return view('dining::admin.restaurant.edit.index', [
             'pageType' => 'withHeader',
@@ -204,6 +220,12 @@ class RestaurantController extends Controller
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->update($data);
 
+        $removed_images = json_decode($data['remove_image'], true);
+
+        if (json_last_error() === JSON_ERROR_NONE && is_array($removed_images)) {
+            RestaurantImage::whereIn('id', $removed_images)->delete();
+        }
+
         // Handle image uploads
         if ($request->hasFile('images')) {
             // Delete existing images
@@ -216,7 +238,7 @@ class RestaurantController extends Controller
                 $timestamp = now()->format('Y-m-d-H-i-s');
                 $uniqueIdentifier = uniqid();
                 $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
-                $path = $file->storeAs('restaurants', $filename, 'public');
+                $path = StorageService::storeToMultipleDisk('restaurants/'.$filename, $file->get());
 
                 // Store the image in the database
                 RestaurantImage::create([
