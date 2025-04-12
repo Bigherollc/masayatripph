@@ -69,7 +69,6 @@ const elementsComponent = ref()
 const paymentComponent = ref()
 
 const getSession = async () =>{
-alert("get Session ran")
     elementsOptions.value = {
         mode: "payment",
         amount: parseFloat(props.amount),
@@ -92,7 +91,6 @@ alert("get Session ran")
     })
 }
 const getStripeDetails = async () =>{
-    alert("getstripedetails ran")
     await axios.get('/api/v1/stripe/get-key').then(res =>{
         let credentials = res.data;
         if(credentials){
@@ -116,7 +114,6 @@ onBeforeMount(async () => {
 })
 
 onMounted(()=>{
-alert(1)
 })
 const handleSubmit = async () => {
     const stripeInstance = elementsComponent.value?.instance;
