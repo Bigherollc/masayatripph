@@ -54,7 +54,7 @@
 </template>
 
 <script setup>
-	import { ref, computed, onMounted, defineProps } from 'vue';
+	import { ref, computed, onMounted } from 'vue';
     import { useToast } from 'primevue/usetoast';
     import axios from 'axios';
 

@@ -2,10 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -17,7 +15,7 @@ use App\Models\Transaction;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -61,7 +59,7 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    protected $appends = ['name', 'annual_spending', 'encrypted_id'];
+    protected $appends = ['name', 'annual_spending'];
 
     public function getNameAttribute()
     {
@@ -266,10 +264,5 @@ class User extends Authenticatable
                 $query->where('transactionStatus', 'Paid');
             })->where('created_at', '>=', now()->subYear())
             ->sum('amountPaid') ?? 0;
-    }
-
-    public function getEncryptedIdAttribute()
-    {
-        return Crypt::encryptString($this->id);
     }
 }

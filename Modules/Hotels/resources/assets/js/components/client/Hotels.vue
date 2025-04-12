@@ -27,7 +27,7 @@
 </template>
 
 <script setup>
-  import { onMounted, defineProps } from 'vue';
+  import { onMounted } from 'vue';
   import Search from './ui/search';
   import Filter from './ui/filter';
   import Listings from './ui/listings';

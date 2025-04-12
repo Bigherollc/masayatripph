@@ -97,7 +97,7 @@
     </div>
 </template>
 <script setup>
-	import { ref, reactive, onMounted, defineProps } from 'vue';
+	import { ref, reactive, onMounted } from 'vue';
     import { useToast } from 'primevue/usetoast';
     import { loadStripe } from '@stripe/stripe-js';
     import axios from 'axios';

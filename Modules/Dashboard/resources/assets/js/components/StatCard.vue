@@ -1,10 +1,10 @@
 <script setup>
-    import { ref, defineProps } from 'vue';
 
     defineProps({
         stat: Object
     })
-
+    import { ref } from 'vue';
+    
     const linkLabels = ref([
         'Total Bookings',
         'Transactions'

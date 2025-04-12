@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Storage;
 use Modules\GeneralSetting\Models\SocialLogin;
 use Spatie\Newsletter\Facades\Newsletter;
 use Throwable;
-use Modules\Membership\Models\MembershipPlan;
 
 class GeneralSettingController extends Controller
 {
@@ -25,12 +24,9 @@ class GeneralSettingController extends Controller
     public function index()
     {
         $generalSetting = GeneralSetting::where('category', 'site_settings')->first();
-        $membershipPlans = MembershipPlan::orderBy('annual_threshold')->orderBy('to_annual_threshold')->get();
-
         return view('generalsetting::index', [
             'pageType' => 'withHeader',
             'generalSetting' => $generalSetting,
-            'membershipPlans' => $membershipPlans
         ]);
     }
 
@@ -40,7 +36,6 @@ class GeneralSettingController extends Controller
             'site_name' => 'nullable|string|max:255',
             'tagline' => 'nullable|string|max:255',
             'meta_tags' => 'nullable|string',
-            'plan_id' => 'nullable|numeric|exists:membership_plans,id',
             'meta_description' => 'nullable|string',
             'favicon' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'header_dark_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -83,7 +78,6 @@ class GeneralSettingController extends Controller
         $payload['meta_tags'] = $request->meta_tags;
         $payload['meta_description'] = $request->meta_description;
         $payload['otp'] = $request->otp == "on" ? 1 : 0;
-        $payload['default_plan'] = $request->plan_id ?? '';
 
         $siteSetting->payload = $payload;
 

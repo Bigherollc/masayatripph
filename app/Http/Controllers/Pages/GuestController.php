@@ -164,7 +164,7 @@ class GuestController extends Controller
 
             for($i=0;$i<count($fields['fields']);$i++)
             {
-                    $formValue[str_replace(' ', '', $fields['fieldIds'][$i])] = $request->inputstr_replace(' ', '', $fields['fieldIds'][$i]));
+                $formValue[str_replace(' ', '', $fields['fieldIds'][$i])] = $request->input(str_replace(' ', '', $fields['fieldIds'][$i]));
             }
                  
 
@@ -269,7 +269,7 @@ class GuestController extends Controller
             {
                 $x = $i + 1;
                 $tmp = 'field' . $x;
-                $formValue[$tmp] = $request->input$tmp);
+                $formValue[$tmp] = $request->input($tmp);
             }
 
 

@@ -147,16 +147,6 @@ class GeneralSettingServiceProvider extends ServiceProvider
     {
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RouteServiceProvider::class);
-
-        $configPath = module_path('GeneralSetting') . '/config/config.php';
-
-        if (file_exists($configPath)) {
-            $this->mergeConfigFrom($configPath, 'GeneralSetting');
-        } else {
-            throw new \RuntimeException("GeneralSetting config file not found at: {$configPath}");
-        }
-
-
     }
 
     /**

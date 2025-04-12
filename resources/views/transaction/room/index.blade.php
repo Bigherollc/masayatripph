@@ -195,24 +195,46 @@
                                         </div>
                                     @endif
                                 @endif
+                                {{-- ENDS HERE --}}
+{{--                                @if (Auth::user()->userPermission[0]->transactionCreate == 1)--}}
+{{--                                    <div class="float-right">--}}
+{{--                                        <a href="/transaction/room/create" class="btn btn-primary px-4 mt-0 mb-3"><i--}}
+{{--                                                class="mdi mdi-plus-circle-outline mr-2"></i>Add Transaction</a>--}}
+{{--                                    </div>--}}
+{{--                                @endif--}}
                                 <div style="overflow-x: auto" class="table-responsive dash-social">
                                     <table id="hotelTable" class="table" style="width: 100%">
                                         <thead class="thead-light">
                                         <tr>
+                                            {{--                                            <th>ID</th>--}}
+                                            {{--                                            <th>Transaction No.</th>--}}
+                                            {{--                                            <th>Property</th>--}}
+                                            {{--                                            <th>Guest Name</th>--}}
+                                            {{--                                            <th>Check In Date</th>--}}
+                                            {{--                                            <th>Check Out Date</th>--}}
+                                            {{--                                            <th>Rate Plan</th>--}}
+                                            {{--                                            <th>Room Type</th>--}}
+                                            {{--                                            <th>Payment Method</th>--}}
+                                            {{--                                            <th>Amount Paid</th>--}}
+                                            {{--                                            <th>Booked At</th>--}}
+                                            {{--                                            <th>Canceled At</th>--}}
+                                            {{--                                            <th>Status</th>--}}
+                                            {{--                                            @if (Auth::user()->userPermission[0]->transactionDelete == 1 || Auth::user()->userPermission[0]->transactionUpdate == 1)--}}
+                                            {{--                                                <th width="10%">Actions</th>--}}
+                                            {{--                                            @endif--}}
                                             <th>Transaction Date</th>
                                             <th>Guest Name</th>
                                             <th>Property Hotel</th>
                                             <th>Stay Date</th>
                                             <th>Mode of Payment</th>
                                             <th>Room Type</th>
-                                            <th>Total Price</th>
-                                            <th>Contract Price</th>
-                                            <th>Selling Price</th>
+                                            <th>Price</th>
                                             <th>Transaction Status</th>
                                             <th>Remarks for the Special Request</th>
                                             <th class="text-right">Action</th>
                                         </tr>
                                         </thead>
+
                                         <tbody>
                                         @foreach($transactions as $transaction)
                                             <tr class="border-danger">
@@ -226,14 +248,7 @@
                                                 </td>
                                                 <td>{{$transaction->paymentMethod ?? '-'}}</td>
                                                 <td>{{$transaction->roomType}}</td>
-                                                <td>
-                                                    {{$transaction->paymentMethod === 'Masaya Points' ? $transaction->totalPrice.' pts' : number_format($transaction->totalPrice,2)}}
-                                                </td>
-                                                <td>
-                                                    {{$transaction->paymentMethod === 'Masaya Points' ? $transaction->contractPrice.' pts' : number_format($transaction->contractPrice,2)}}
-                                                </td>
-                                                <td>
-                                                    {{$transaction->paymentMethod === 'Masaya Points' ? $transaction->sellingPrice.' pts' : number_format($transaction->sellingPrice,2)}}
+                                                <td>{{$transaction->paymentMethod === 'Masaya Points' ? $transaction->totalPrice.' pts' : number_format($transaction->totalPrice,2)}}
                                                 </td>
                                                 <td>
                                                     <span class="badge badge-{{$status[$transaction->status]}}">{{$transaction->status}}</span>
@@ -243,23 +258,30 @@
                                                     <span class="btn-group" role="group">
                                                         @if(\Carbon\Carbon::parse($transaction->created_at)->isToday())
                                                             <div class="mr-2">
-                                                                <span class="badge  badge-success">New</span>
-                                                            </div>
+                                                             <span class="badge  badge-success">New</span>
+                                                        </div>
                                                         @endif
-                                                        <a
-                                                            href="{{route('transaction-action.confirm',$transaction->id)}}"
-                                                            class="mr-2 {{ in_array($transaction->transactionStatusId, [34,4,8,1,2]) ? 'disabled-link' : '' }}"
-                                                            onclick="return confirm('Are you sure you want to confirm this transaction?')"
 
-                                                        >
-                                                            <i class="fas fa-check-circle text-success font-16" title="Confirm"></i>
-                                                        </a>
-                                                        <a href="/transaction/room/view/{{\Illuminate\Support\Facades\Crypt::encryptString($transaction->id)}}" class="mr-2">
-                                                            <i class="fas fa-eye text-primary font-16" title="View"></i>
-                                                        </a>
-                                                        <a href="{{route('transaction-action.cancel',$transaction->id)}}" class="mr-2 {{ in_array($transaction->transactionStatusId, [4,8,33,34]) ? 'disabled-link' : '' }}" onclick="return confirm('Are you sure you want to cancel this transaction?')">
-                                                            <i class="fas fa-times-circle text-danger font-16" title="Cancel"></i>
-                                                        </a>
+
+                                                            <a
+                                                               href="{{route('transaction-action.confirm',$transaction->id)}}"
+                                                               class="mr-2 {{ in_array($transaction->transactionStatusId, [34,4,8,1,2]) ? 'disabled-link' : '' }}"
+                                                               onclick="return confirm('Are you sure you want to confirm this transaction?')"
+
+                                                            ><i
+                                                                    class="fas fa-check-circle text-success font-16"
+                                                                    title="Confirm"></i></a>
+                                                        <a href="/transaction/room/view/{{\Illuminate\Support\Facades\Crypt::encryptString($transaction->id)}}" class="mr-2"><i
+                                                                class="fas fa-eye text-primary font-16"
+                                                                title="View"></i></a>
+
+                                                            <a
+                                                               href="{{route('transaction-action.cancel',$transaction->id)}}"
+                                                               class="mr-2 {{ in_array($transaction->transactionStatusId, [4,8,33,34]) ? 'disabled-link' : '' }}"
+                                                               onclick="return confirm('Are you sure you want to cancel this transaction?')"
+                                                               ><i
+                                                                    class="fas fa-times-circle text-danger font-16"
+                                                                    title="Cancel"></i></a>
                                                     </span>
                                                 </td>
 

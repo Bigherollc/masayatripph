@@ -9,6 +9,14 @@
     <meta content="" name="author" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
+    <!-- CSRF Token -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    <!-- Auth Token -->
+    @auth
+    <meta name="auth-token" content="{{ auth()->user()->createToken('auth-token')->plainTextToken }}">
+    @endauth
+
     <!-- App favicon -->
     {{-- <link rel="shortcut icon" href="{{ URL::asset('assets/images/favicon.ico') }}"> --}}
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('images/masaya-favicon.png') }}">
@@ -25,6 +33,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @vite(['resources/css/navigation.css', 'resources/js/navigation.js'])
+    @vite(['Modules/Dashboard/resources/assets/js/app.js'])
 
     {{-- Additional Page Specific CSS --}}
     @yield('customPageCSS')

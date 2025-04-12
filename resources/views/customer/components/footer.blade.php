@@ -127,29 +127,10 @@
                             <li><a href="https://www.linkedin.com/company/masaya-trip-inc" target="_blank" aria-label="linkedin"><i class="fab fa-linkedin" aria-hidden="true"></i></a></li>
                         </ul>
                     @endif
+
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Custom CSS -->
-    @if($footerSetting && $footerSetting->footer_custom_css)
-        <style>
-            {!! $footerSetting->footer_custom_css !!}
-        </style>
-    @endif
-
-    <!-- Custom HTML -->
-    @if($footerSetting && $footerSetting->footer_custom_html)
-        {!! $footerSetting->footer_custom_html !!}
-    @endif
-
-    <!-- Custom JavaScript -->
-    @if($footerSetting && $footerSetting->footer_custom_js)
-        <script>
-            {!! $footerSetting->footer_custom_js !!}
-        </script>
-    @endif
-
     <div id="particles-js"></div>
 </footer>

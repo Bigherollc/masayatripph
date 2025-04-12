@@ -301,7 +301,7 @@
                     <div class="d-flex align-items-center gx-2">
                         @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
                             {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
-                            <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display)) }} </span>  |
+                            <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>  |
                         @endif
                         <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
                     </div>

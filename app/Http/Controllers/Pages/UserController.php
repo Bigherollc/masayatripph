@@ -421,6 +421,7 @@ class UserController extends Controller
     public function deactivate(Request $request, $id)
     {
         try {
+
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];

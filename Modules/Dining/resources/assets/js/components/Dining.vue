@@ -5,9 +5,7 @@
 
     <!-- Restaurant Grid -->
     <div class="row container mx-auto px-0 py-4" style="z-index: 1">
-      <!-- Popular Heading -->
-      <h5 v-if="!loading && restaurants.total > 0">Popular</h5>
-      
+      <h5>Popular</h5>
       <div class="col-sm-12" v-if="loading">
         <div class="w-100 h-100 d-flex justify-content-center mt-5">
           <div class="d-flex flex-column text-center align-items-center">
@@ -24,18 +22,6 @@
           </div>
         </div>
       </div>
-
-
-      <!-- No Results -->
-      <div class="col-lg-12 p-2" v-if="!loading && restaurants.total === 0">
-        <div class="w-100 h-100 d-flex justify-content-center mt-5">
-          <div class="d-flex flex-column text-center align-items-center">
-            <i class="fas fa-times-circle fa-3x text-danger"></i>
-            <div class="fs-5 lh-1 theme my-3">No restaurant match.</div>
-          </div>
-        </div>
-      </div>
-
       <Listings
         v-for="restaurant in restaurants.data"
         :key="restaurant.id"
@@ -99,8 +85,7 @@
   const handleSeach = (query) => {
     filters.value = {
       ...filters.value,
-      ...query,
-      page: 1,
+      ...query
     };
   };
 
@@ -121,7 +106,6 @@
 
     try {
       loading.value = true;
-      console.log('dining search parameters', filters.value);
       const { data } = await axios.get("/api/v1/dining/restaurants", {
         params: filters.value,
         signal,

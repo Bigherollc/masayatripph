@@ -1,18 +1,10 @@
 <div>
     @if(count(auth()->user()->membership_plan))
-        @php
-            $fileLocation = asset('/assets/images/plans/'.trim(strtolower(auth()->user()->membership_plan[0]->name)).'.png');
-            $headers = @get_headers($fileLocation);
-        @endphp
-        @if($headers && strpos($headers[0], '200'))
         <img style="height: 100px;"
              src="{{asset('/assets/images/plans/'.trim(strtolower(auth()->user()->membership_plan[0]->name)).'.png')}}">
-        @else
-            <div style="height: 100px;"></div>
-        @endif
         <div class="mt-4">
             <h3>
-                {{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display)) }}
+                {{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} Member
             </h3>
         </div>
         <div>
@@ -44,21 +36,13 @@
                             style="height: 320px"
                             class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden  text-center">
                             <h4 class="text-center">{{$plan['name']}}</h4>
-                            @php
-                                $fileLocation = asset('/assets/images/plans/'.trim(strtolower($plan['name'])).'.png');
-                                $headers = @get_headers($fileLocation);
-                            @endphp
-                            @if($headers && strpos($headers[0], '200'))
                             <img style="height: 100px; object-fit: contain"
                                  src="{{asset('/assets/images/plans/'.trim(strtolower($plan['name'])).'.png')}}">
-                            @else
-                                <div style="height: 100px;"></div>
-                            @endif
                             @if($plan['annual_threshold'])
                                 <div class="tw-mt-10 tw-h-100 tw-w-100">
                                     <div
                                         class="d-flex justify-content-center align-bottom align-content-end align-items-end">
-                                        <p class="text-center  tw-text-3xl ">{{ $plan['annual_spending_amount_display'] }}</p>
+                                        <p class="text-center  tw-text-3xl ">{{number_format($plan['annual_threshold'], 2)}}</p>
                                         <span style="margin-bottom: 10px; margin-left: 5px">Php</span>
                                     </div>
                                     <p class="text-center ">Minimum spend</p>
@@ -68,51 +52,26 @@
                     </div>
                     @if(count(auth()->user()->membership_plan))
                         @if(count(auth()->user()->membership_plan) && (int) auth()->user()->membership_plan[0]->id != (int)$plan['id'])
-                            {{--@if($plan['is_range'])
-                                @if($plan['annual_threshold'] >= auth()->user()->annual_spending && $plan['to_annual_threshold'] >= auth()->user()->annual_spending)
-                                    <div class="px-6">
-                                        <a
-                                            onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
-                                            href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
-                                            <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
-                                                    class="btn btn-primary w-100" id="btnUpdateProfile">
-                                                @if( (int) auth()->user()->membership_plan[0]->annual_threshold > (int)$plan['annual_threshold'])
-                                                    Downgrade
-                                                @else
-                                                    Upgrade
-                                                @endif
-                                            </button>
-                                        </a>
-                                    </div>
-                                @else
-                                    <button style="background-color: #f614cd !important;border-color:  #f614cd !important;" class="btn btn-primary disabled w-100">
-                                        Upgrade
+                            @if(auth()->user()->annual_spending >= $plan['annual_threshold'])
+                            <div class="px-6">
+                                <a
+                                    onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->id > (int) $plan['id'] ? 'downgrade' : 'upgrade' }}');"
+                                    href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
+                                    <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
+                                            class="btn btn-primary w-100" id="btnUpdateProfile">
+                                        @if( (int) auth()->user()->membership_plan[0]->id > (int)$plan['id'])
+                                            Downgrade
+                                        @else
+                                            Upgrade
+                                        @endif
                                     </button>
-                                @endif
-                            @else--}}
-                                @if(($plan['id'] === config('GeneralSetting.settings.default_plan')) || ($plan['annual_threshold'] == 0 && $plan['is_range'] == 0))
-                                    <div class="px-6 py-3"></div>
-                                @elseif(auth()->user()->annual_spending >= $plan['annual_threshold'])
-                                    <div class="px-6">
-                                        <a
-                                            onclick="return confirmChangePlan(event, '{{ (int) auth()->user()->membership_plan[0]->annual_threshold > (int) $plan['annual_threshold'] ? 'downgrade' : 'upgrade' }}');"
-                                            href="/membership/my-account/{{\Illuminate\Support\Facades\Crypt::encryptString($plan['id'])}}/change-plan">
-                                            <button style="background-color: #f614cd !important;border-color:  #f614cd !important;"
-                                                    class="btn btn-primary w-100" id="btnUpdateProfile">
-                                                @if( (int) auth()->user()->membership_plan[0]->annual_threshold > (int)$plan['annual_threshold'])
-                                                    Downgrade
-                                                @else
-                                                    Upgrade
-                                                @endif
-                                            </button>
-                                        </a>
-                                    </div>
-                                @else
-                                    <button style="background-color: #f614cd !important;border-color:  #f614cd !important;" class="btn btn-primary disabled w-100">
-                                        Upgrade
-                                    </button>
-                                @endif
-                            {{--@endif --}}
+                                </a>
+                            </div>
+                            @else
+                                <button style="background-color: #f614cd !important;border-color:  #f614cd !important;" class="btn btn-primary disabled w-100">
+                                    Upgrade
+                                </button>
+                            @endif
                         @else
                             <button class="btn btn-secondary  w-100" id="btnUpdateProfile">
                                 Current

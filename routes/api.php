@@ -77,6 +77,7 @@ use App\Http\Controllers\VoucherPackageInclusionController;
 use App\Http\Controllers\VoucherSalesController;
 use App\Http\Controllers\VoucherUserReviewController;
 use App\Http\Controllers\WebhookController;
+use App\Http\Controllers\ReportExportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -286,7 +287,6 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::prefix('superadmin')->group(function () {
             Route::get('/all', [SuperAdminController::class, 'fetchAllSuperAdmin']);
             Route::post('/store', [SuperAdminController::class, 'storeSuperAdmin']);
-            Route::delete('/bulk-delete/{id}', [SuperAdminController::class, 'bulkDelete'])->name('bulkDelete');
         });
 
         Route::prefix('hoteladmin')->group(function () {
@@ -1171,3 +1171,5 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::get('/unapprove/{id}', [VoucherUserReviewController::class, 'unapprove']);
     });
 });
+
+Route::get('/export-report', [ReportExportController::class, 'export']);

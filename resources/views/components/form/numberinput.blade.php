@@ -10,7 +10,6 @@
         type="number"
         id="{{$name}}"
         @if(isset($readonly)) readonly @endif
-        @if(isset($disabled) && (! $disabled)) disabled @endif
         value="{{isset($value) ? $value : ''}}"
         wire:model="{{ $name }}">
         @if(isset($link))

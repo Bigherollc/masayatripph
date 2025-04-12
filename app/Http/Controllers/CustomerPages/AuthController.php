@@ -42,7 +42,6 @@ class AuthController extends Controller
             'password' => bcrypt($request->input('password')),
             'userTypeId' => $customerId,
             'status' => 1,
-            'membership_number' => $request->has('is_member') ? $this->generateUniqueMembershipNumber() : ''
         ]);
         $user->save();
 
@@ -64,7 +63,7 @@ class AuthController extends Controller
 
             MembershipUser::create([
                 'user_id' => $user->id,
-                'plan_id' => $request->input('plan_id')
+                'plan_id' => 1
             ]);
         }   
         event(new UserRegistered($user));
@@ -210,14 +209,5 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
-    }
-
-    public function generateUniqueMembershipNumber()
-    {
-        do {
-            $number = random_int(1000000000, 9999999999);
-        } while (User::where('membership_number', $number)->exists());
-
-        return $number;
     }
 }

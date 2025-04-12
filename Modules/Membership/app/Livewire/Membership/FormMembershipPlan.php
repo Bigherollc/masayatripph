@@ -29,12 +29,6 @@ class FormMembershipPlan extends Component
     #[Rule('nullable|max:1000')]
     public $annual_threshold = '';
 
-    #[Rule('boolean')]
-    public $is_range = 0;
-
-    #[Rule('nullable|max:1000')]
-    public $to_annual_threshold = '';
-
     public function createMembershipPlan()
     {
         $this->validate();
@@ -44,9 +38,6 @@ class FormMembershipPlan extends Component
             $plan->update([
                 'name' => $this->name,
                 'description' => $this->description,
-                'annual_threshold' => $this->annual_threshold,
-                'is_range' => $this->is_range,
-                'to_annual_threshold' => $this->to_annual_threshold
             ]);
             $plan->privileges()->sync($this->privileges);
             session()->flash('success', 'Membership plan updated successfully.');
@@ -54,9 +45,6 @@ class FormMembershipPlan extends Component
             $plan = MembershipPlan::create([
                 'name' => $this->name,
                 'description' => $this->description,
-                'annual_threshold' => $this->annual_threshold,
-                'is_range' => $this->is_range,
-                'to_annual_threshold' => $this->to_annual_threshold
             ]);
             $plan->privileges()->sync($this->privileges);
             session()->flash('success', 'Membership plan created successfully.');
@@ -82,11 +70,6 @@ class FormMembershipPlan extends Component
         $this->reset();
     }
 
-    public function toggle()
-    {
-        $this->is_range = $this->is_range ? 0 : 1;
-    }
-
     public function mount($id = null)
     {
         if ($id) {
@@ -94,11 +77,9 @@ class FormMembershipPlan extends Component
             $this->id = $plan->id;
             $this->name = $plan->name;
             $this->description = $plan->description;
-            // $this->discount_rate = $plan->discount_rate;
-            // $this->points_multiplier = $plan->points_multiplier;
+            $this->discount_rate = $plan->discount_rate;
+            $this->points_multiplier = $plan->points_multiplier;
             $this->annual_threshold = $plan->annual_threshold;
-            $this->is_range = $plan->is_range;
-            $this->to_annual_threshold = $plan->to_annual_threshold;
             $this->privileges = $plan->privileges()->pluck('membership_privileges.id')->toArray();
         }
     }

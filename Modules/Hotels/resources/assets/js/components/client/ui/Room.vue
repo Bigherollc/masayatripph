@@ -79,7 +79,7 @@
 </template>
 
 <script setup>
-    import { ref, defineProps } from 'vue';
+    import { ref } from 'vue';
     import { useToast } from 'primevue/usetoast';
 
     const toast = useToast();

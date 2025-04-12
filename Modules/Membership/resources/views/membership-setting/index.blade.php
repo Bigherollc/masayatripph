@@ -33,39 +33,7 @@
                               </div>
                             </div>
                             <div class="card-body">
-                                <form action="{{ route('admin.membership.settings.store') }}" method="POST"
-                                        enctype="multipart/form-data">
-                                    @csrf
-                                    @foreach($membershipPlans as $plan) 
-                                        @php
-                                            $discountName = $plan['slug'] . '_discount';
-                                            $multiplierName = $plan['slug'] . '_multiplier';
 
-                                        @endphp
-                                        <div class="form-group">
-                                            <label for="{{ $discountName }}">{{$plan['label_display']}}</label>
-                                            <div class="row">
-                                                <div class="form-group col-6">
-                                                    <label for="{{ $discountName }}">Discount</label>
-                                                    <input type="number" name="{{ $discountName }}" class="form-control"
-                                                        value="{{ $generalSetting->payload[$discountName] ?? 0 }}">
-                                                    @error($discountName)
-                                                        <span class="text-danger">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
-                                                <div class="form-group col-6">
-                                                    <label for="{{ $multiplierName }}">Multiplier</label>
-                                                    <input type="number" name="{{ $multiplierName }}" class="form-control"
-                                                        value="{{ $generalSetting->payload[$multiplierName] ?? 0 }}">
-                                                    @error($multiplierName)
-                                                        <span class="text-danger">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                    <button type="submit" class="btn btn-primary">Save</button>
-                                </form>
                             </div>
                         </div>
                     </div>

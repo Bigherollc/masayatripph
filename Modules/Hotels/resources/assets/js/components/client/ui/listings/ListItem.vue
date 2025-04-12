@@ -31,7 +31,6 @@
 </template>
 
 <script setup>
-  import { defineProps } from 'vue';
   import useState from '../../../../store/useState';
 
   defineProps({

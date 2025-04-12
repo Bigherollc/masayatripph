@@ -67,3 +67,37 @@
         overflow: hidden;
     }
 }
+.report-export {
+    background-color: #fff;
+    color: white;
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.report-export > select, .report-export > input, .report-export > button {
+    background-color: #0ea5e9;
+    margin-right: 10px;
+    border: 1px white solid;
+    border-radius: 5px;
+} 
+.report-export > select > option{
+    background-color: white;
+    color: #000;
+}
+
+.export-btn {
+    background-color: #0ea5e9;
+    color: #fff;
+    border-radius: 5px;
+    width: 100%;
+    height: 35px;
+    border: 1px white solid;
+    cursor: pointer;
+}
+
+.export-menu {
+    z-index: 1000000;
+    border: 1px solid #ddd;
+}

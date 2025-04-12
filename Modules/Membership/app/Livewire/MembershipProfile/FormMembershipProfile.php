@@ -5,7 +5,6 @@ namespace Modules\Membership\Livewire\MembershipProfile;
 
 use App\Models\Country;
 use App\Models\User;
-use Modules\Membership\Models\MembershipPlan;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
@@ -84,30 +83,6 @@ class FormMembershipProfile extends Component
         session()->flash('success', 'Profile successfully updated.');
     }
 
-    public function updateMembership()
-    {
-        $memberPlan = MembershipPlan::where('slug', 'member')->first();
-
-        $user = User::find(Auth::id());
-
-        $user->update([
-            'membership_number' => $this->generateUniqueMembershipNumber()
-        ]);
-
-        $user->customer()->create([
-            'birthday' => $this->birthday
-        ]);
-
-        if($memberPlan) {
-            $user->membershipPlan()->create([
-                'user_id' => $user->id,
-                'plan_id' => $memberPlan->id
-            ]);
-        }
-
-        return redirect()->route('membership.my-account');
-    }
-
     public function render()
     {
         $countries = Country::orderBy('name')->get();
@@ -116,15 +91,6 @@ class FormMembershipProfile extends Component
         });
 
         return view('membership::livewire.membership-profile.form-membership-profile', compact('countries'));
-    }
-
-    private function generateUniqueMembershipNumber()
-    {
-        do {
-            $number = random_int(1000000000, 9999999999);
-        } while (User::where('membership_number', $number)->exists());
-
-        return $number;
     }
 
 }

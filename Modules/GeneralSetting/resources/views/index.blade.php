@@ -133,19 +133,6 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="form-group">
-                                            <label for="default_plan">Default Plan</label>
-                                            <select name="plan_id" class="form-control">
-                                                @foreach($membershipPlans as $plan)
-                                                    <option value="{{ $plan->id }}" {{ old('plan_id', $generalSetting->payload['default_plan'] ?? '') == $plan->id ? 'selected' : '' }}>
-                                                        {{ $plan->name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @error('default_plan')
-                                                <span class="text-danger">{{ $message }}</span>
-                                            @enderror
-                                        </div>
 
                                         <button type="submit" class="btn btn-primary">Save</button>
                                     </form>

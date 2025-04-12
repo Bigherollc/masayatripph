@@ -18,7 +18,7 @@
         <link href="{{ URL::asset('assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
         <link href="{{ URL::asset('assets/css/metisMenu.min.css') }}" rel="stylesheet" type="text/css" />
         <link href="{{ URL::asset('assets/css/app.css')}}" rel="stylesheet" type="text/css" />
-
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         @yield('headerStyle')
     </head>
 @section('body')

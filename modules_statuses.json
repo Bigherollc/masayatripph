@@ -20,6 +20,5 @@
     "Room": true,
     "RoomType": true,
     "PaymentGateway": true,
-    "UserChangePassword": true,
-    "SuperAdmins": true
+    "UserChangePassword": true
 }

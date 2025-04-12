@@ -288,11 +288,6 @@
                                                     <div
                                                         style="display: flex; border: 1px solid #f614cd; border-radius: 4px"
                                                         class="tw-flex tw-gap-x-1 tw-items-center tw-border   tw-rounded  tw-border-[#f614cd]">
-                                                        @php
-                                                            $fileLocation = asset('/assets/images/plans/'.trim(strtolower(auth()->user()->membership_plan[0]->name)).'.png');
-                                                            $headers = @get_headers($fileLocation);
-                                                        @endphp
-                                                        @if($headers && strpos($headers[0], '200'))
                                                         <div style="padding-left: 5px; padding-right: 5px" class="tw-px-1">
                                                             <img style="height: 15px;"
                                                                  src="{{asset('/assets/images/plans/'.strtolower(trim(ucfirst(strtolower(auth()->user()->membership_plan[0]->name)))).'.png')}}">
@@ -300,15 +295,9 @@
                                                         <div
                                                             style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%); background-color: #f614cd; color: white; padding-left: 15px; padding-right: 10px"
                                                             class="tw-bg-[] tw-text-white tw-pl-4 tw-px-2">
-                                                            <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display)) }}</small>
+                                                            <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}}
+                                                                member</small>
                                                         </div>
-                                                        @else
-                                                        <div
-                                                            style="background-color: #f614cd; color: white; padding-left: 15px; padding-right: 10px"
-                                                            class="tw-bg-[] tw-text-white tw-pl-4 tw-px-2">
-                                                            <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display))}}</small>
-                                                        </div>
-                                                        @endif
                                                     </div>
                                                 </div>
                                             @endif
@@ -325,7 +314,7 @@
                                                         <div class="d-flex align-items-center fs-6 gx-2">
                                                             @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
                                                                 {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
-                                                                <span class="me-1">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display)) }}</span>
+                                                                <span class="me-1">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}} member</span>
                                                                 |
                                                             @endif
                                                             <span class="ms-1">{{auth()->user()->membership_number}}</span>

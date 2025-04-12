@@ -12,7 +12,6 @@ class FooterSetting extends Component
 {
     use MiscTrait, WithFileUploads;
     public $contact_phone, $contact_location, $contact_email, $contact_website, $credits_webpage;
-    public $footer_custom_css, $footer_custom_js, $footer_custom_html;
     public $social_links = [];
 
     public function mount()
@@ -27,10 +26,6 @@ class FooterSetting extends Component
             $this->contact_website = $payload['contact_website'] ?? '';
             $this->credits_webpage = $payload['credits_webpage'] ?? '';
             $this->social_links = $payload['social_links'] ?? [];
-
-            $this->footer_custom_css = $generalSetting->footer_custom_css ?? '';
-            $this->footer_custom_js = $generalSetting->footer_custom_js ?? '';
-            $this->footer_custom_html = $generalSetting->footer_custom_html ?? '';
         }
     }
 
@@ -114,8 +109,8 @@ class FooterSetting extends Component
             }
         }
 
-        $generalSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
-        $payload = $generalSetting->payload ?? [];
+        $mailSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
+        $payload = $mailSetting->payload ?? [];
 
         $payload['contact_phone'] = $this->contact_phone;
         $payload['contact_location'] = $this->contact_location;
@@ -124,12 +119,9 @@ class FooterSetting extends Component
         $payload['credits_webpage'] = $this->credits_webpage;
         $payload['social_links'] = $this->social_links;
 
-        $generalSetting->payload = $payload;
-        $generalSetting->footer_custom_css = $this->footer_custom_css;
-        $generalSetting->footer_custom_js = $this->footer_custom_js;
-        $generalSetting->footer_custom_html = $this->footer_custom_html;
+        $mailSetting->payload = $payload;
 
-        $generalSetting->save();
+        $mailSetting->save();
 
         return redirect()->route('footer-setting')->with('success', 'Settings updated successfully.');
     }
