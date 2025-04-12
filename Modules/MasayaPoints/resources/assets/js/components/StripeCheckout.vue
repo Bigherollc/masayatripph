@@ -1,6 +1,6 @@
 <template>
     <form
-        v-if="stripeLoaded"
+        v-if="stripeLoaded && clientSecret"
         @submit.prevent="handleSubmit"
     >
         <StripeElements
@@ -83,9 +83,11 @@ const getSession = async () =>{
         currency: props.currency.toLowerCase(),
         amount: props.amount,
         userCoupons: props.userCoupons,
+        success_url: 'masaya-points/stripe/purchase'
     }).then(res =>{
         clientSecret.value = res.data.client_secret;
         successUrl.value = res.data.url;
+        console.log('stripe secret',clientSecret.value)
     }).catch(err=>{
         console.log('ERROR GET SESSION', err)
     })
@@ -102,23 +104,23 @@ const getStripeDetails = async () =>{
     })
 }
 
-onBeforeMount(async () => {
-
-    await getSession()
+onBeforeMount(async ()=>{
     await getStripeDetails()
+    await getSession()
+    // window.Stripe(stripeKey.value)
+    loadStripe(stripeKey.value).then(() => {
+        stripeLoaded.value = true;
 
-    const stripe = await loadStripe(stripeKey.value);
-    stripeLoaded.value = !!stripe;
-
-    console.log(stripeKey.value)
+    }).catch((e) => {
+    });
 })
 
-onMounted(()=>{
+onMounted(() => {
+    console.log("stripe mounted")
 })
 const handleSubmit = async () => {
     const stripeInstance = elementsComponent.value?.instance;
     const elements = elementsComponent.value?.elements;
-    console.log(stripeKey.value)
     if (stripeInstance && elements) {
         // Submit the elements before confirming payment
         await elements.submit();
@@ -140,15 +142,4 @@ const handleSubmit = async () => {
     }
 
 };
-
-watch(()=>props.paymentMethod,()=>{
-    if(props.paymentMethod === "stripe"){
-        getSession()
-    }
-})
-
-watch(() => stripeLoaded.value, () => {
-    console.log(stripeLoaded.value)
-})
-
 </script>

@@ -130,7 +130,7 @@
                                                     :currency="currency"
                                                     :user-coupons="{}"
                                                 />
-                                                <div id="drop-in" v-if="activeGateway.method === 'Airwallex'"></div>
+                                                <div id="drop-in" v-else-if="activeGateway.method === 'Airwallex'"></div>
 
                                             </AccordionContent>
                                         </AccordionPanel>
@@ -214,7 +214,7 @@
                                                 </div>
 
                                                 <div class="col-12 mt-4">
-                                                    <Button label="Pay now" class="p-button-primary w-full" :disabled="!termsAccepted" />
+                                                    <Button id="submit-payment" label="Pay now" class="p-button-primary w-full" :disabled="!termsAccepted" />
                                                 </div>
                                             </div>
                                         </Panel>
@@ -266,6 +266,7 @@ const props = defineProps({
         required: true,
     },
 });
+const termsAccepted = ref(false)
 
 const paymentSelected = ref('Stripe');
 const activeStep = ref(1);
@@ -323,10 +324,10 @@ const onError = (event) => {
 
 const getActivePaymentGateways = async () => {
     try {
-         await axios.get('/api/payment-gateway').then((res) => {
+         await axios.get('/api/payment-gateway').then(async (res) => {
             activeGateways.value = Object.values(res.data);
             paymentGatewaysLoaded.value = true
-             makePaymentIntent();
+             await makePaymentIntent();
              console.log(activeGateways.value,'active gateways')
         })
     } catch (e) {
@@ -350,7 +351,7 @@ const makePaymentIntent = async () => {
         });
 
         intentData.value = response.data;
-
+        console.log('intent data',intentData.value)
         await loadDropInElement({
             intent_id: intentData.value.id,
             client_secret: intentData.value.client_secret,
@@ -380,7 +381,7 @@ const updatePaymentIntent = async () => {
         });
 
         intentData.value = updateResponse.data;
-
+        console.log('updated intent', intentData.value);
 
         await loadDropInElement({
             intent_id: intentData.value.id,
@@ -421,6 +422,12 @@ const loadDropInElement = async (data) => {
         dropInInstance.on('success', onSuccess);
         dropInInstance.on('error', onError);
 
+        // document.querySelector('#my-custom-button').addEventListener('click', () => {
+        //     if (dropInInstance) {
+        //         dropInInstance.submit();
+        //     }
+        // });
+
     } catch (error) {
         console.error('Error loading drop-in:', error);
     }
@@ -438,10 +445,10 @@ function extractFloat(currency) {
 
 const buyPoints = async () => {
     //console.log('Buy points')
+    await getActivePaymentGateways()
    await  updatePaymentIntent()
     console.log(form.value.point_price?.points)
     activeStep.value = 2
-    await getActivePaymentGateways()
 }
 const fetchPoints = async () => {
     try {
@@ -520,9 +527,16 @@ const processPurchase = async () => {
 };
 
 watch(() => form.value.point_price, () => {
-    console.log('called')
-    updatePaymentIntent()
+    if(intentData.value)
+    {
+        updatePaymentIntent()
+    }
 })
+
+watch(() => activeStep.value, () => {
+    console.log('active Step', activeStep.value)
+})
+
 
 
 </script>
