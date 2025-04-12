@@ -16,7 +16,7 @@
                                 </template>
                                 <template #content>
                                     <label>Select the amount to buy</label>
-                                    <Select v-model="form.point_price" optionLabel="points" :options="point_prices"
+                                    <Select v-model="form.point_price" optionLabel="points" @change="buyPoints" :options="point_prices"
                                             placeholder="Points Selection" class="w-100">
                                         <template #value="slotProps">
                                             <div v-if="slotProps.value" class="flex items-center">
@@ -51,9 +51,6 @@
                                                 }} Points</span></h6>
                                         </div>
                                     </div>
-                                    <div v-show="form.point_price != null" class="float-end">
-                                        <Button label="Buy Points" iconPos="right" @click="buyPoints"/>
-                                    </div>
                                 </template>
                             </Card>
                         </div>
@@ -86,7 +83,7 @@
                                 </template>
                                 <template #content>
                                     <label>Select the amount to buy</label>
-                                    <Select v-model="form.point_price" @change="loading = true" optionLabel="points"
+                                    <Select v-model="form.point_price" @change="buyPoints" optionLabel="points"
                                             :options="point_prices" placeholder="Points Selection" class="w-100">
                                         <template #value="slotProps">
                                             <div v-if="slotProps.value" class="flex items-center">
@@ -120,26 +117,21 @@
                                                         user_points.available_points + (form.point_price.points + form.point_price?.additional_points)
                                                     }} Points</span></h6>
                                             </div>
-
-
                                         </div>
-                                    <Accordion value="0">
-                                        <AccordionPanel value="0">
-                                            <AccordionHeader>Stripe</AccordionHeader>
+                                    <Accordion model:value="paymentSelected" v-if="paymentGatewaysLoaded">
+                                        <AccordionPanel v-for="activeGateway in activeGateways" :key="activeGateway.id" :value="activeGateway.method">
+                                            <AccordionHeader>{{activeGateway.method}}</AccordionHeader>
                                             <AccordionContent>
                                                 <StripeCheckout
+                                                    v-if="activeGateway.method === 'Stripe'"
                                                     payment-method="stripe"
                                                     :transaction-id="null"
                                                     :amount="extractFloat(form.point_price?.price ?? 0)"
                                                     :currency="currency"
                                                     :user-coupons="{}"
                                                 />
-                                            </AccordionContent>
-                                        </AccordionPanel>
-                                        <AccordionPanel value="1">
-                                            <AccordionHeader>Airwallex</AccordionHeader>
-                                            <AccordionContent>
-                                                <div id="drop-in"></div>
+                                                <div id="drop-in" v-if="activeGateway.method === 'Airwallex'"></div>
+
                                             </AccordionContent>
                                         </AccordionPanel>
                                     </Accordion>
@@ -275,6 +267,7 @@ const props = defineProps({
     },
 });
 
+const paymentSelected = ref('Stripe');
 const activeStep = ref(1);
 const user_points = ref({
     total_points: 0,
@@ -309,6 +302,8 @@ const lineItems = [
 ]
 const successURL = 'masaya-points/stripe/purchase'
 const cancelURL = 'your-cancel-url'
+const activeGateways = ref()
+const paymentGatewaysLoaded = ref(false)
 
 const submit = () => {
     checkoutRef.value.redirectToCheckout();
@@ -325,6 +320,21 @@ const onSuccess = (event) => {
 const onError = (event) => {
     console.error('Payment error:', event);
 };
+
+const getActivePaymentGateways = async () => {
+    try {
+         await axios.get('/api/payment-gateway').then((res) => {
+            activeGateways.value = Object.values(res.data);
+            paymentGatewaysLoaded.value = true
+             makePaymentIntent();
+             console.log(activeGateways.value,'active gateways')
+        })
+    } catch (e) {
+        console.error("Error fetching active payment gateways", e)
+    }
+
+
+}
 const makePaymentIntent = async () => {
     try {
         const response = await axios.post('/api/v1/checkout/create-intent', {
@@ -419,7 +429,6 @@ const loadDropInElement = async (data) => {
 onMounted(() => {
     fetchPoints();
     fetchPointsPrices();
-    makePaymentIntent();
 
 });
 
@@ -427,11 +436,12 @@ function extractFloat(currency) {
     return parseFloat(currency.replace(/[^\d.]/g, ''));
 }
 
-const buyPoints = () => {
+const buyPoints = async () => {
     //console.log('Buy points')
-    updatePaymentIntent()
+   await  updatePaymentIntent()
     console.log(form.value.point_price?.points)
     activeStep.value = 2
+    await getActivePaymentGateways()
 }
 const fetchPoints = async () => {
     try {
