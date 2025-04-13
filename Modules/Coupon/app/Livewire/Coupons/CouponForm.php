@@ -2,6 +2,7 @@
 
 namespace Modules\Coupon\Livewire\Coupons;
 
+use App\Services\StorageService;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Modules\Coupon\Models\Coupon;
@@ -29,6 +30,10 @@ class CouponForm extends Component
     public $category_list;
 
     public $product_list;
+
+    public $featured_image = [];
+    public $removed_images = [];
+    public $featured_image_url = [];
 
     public function rules()
     {
@@ -84,6 +89,7 @@ class CouponForm extends Component
             $this->description = $coupon->description;
             $this->products = $coupon->products;
             $this->image_url = $coupon->image;
+            $this->featured_image_url = [$coupon->image];
         }
     }
 
@@ -116,12 +122,24 @@ class CouponForm extends Component
             'is_dining' => $this->products == 'dining' ? true : false,
         ];
 
-        if ($this->id) {
-            $this->coupon->update($couponData);
-            session()->flash('success', 'Coupon updated successfully.');
-        } else {
-            Coupon::create($couponData);
-            session()->flash('success', 'Coupon created successfully.');
+        // Create or update coupon
+        $coupon = $this->id
+            ? tap($this->coupon)->update($couponData)
+            : Coupon::create($couponData);
+
+        // Save featured images (assuming it's multiple)
+        if (!empty($this->featured_image)) {
+            foreach ($this->featured_image as $image) {
+                $fileName = $image->getClientOriginalName();
+                $filePath = 'coupon_images/' . $fileName;
+
+                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+
+                // Update the coupon's image path — you might want to store as JSON/array if multiple
+                $coupon->update([
+                    'image' => $savedPath,
+                ]);
+            }
         }
 
         return redirect()->to('/coupons');
@@ -137,5 +155,11 @@ class CouponForm extends Component
     public function cancel()
     {
         $this->reset();
+    }
+
+    public function removeFeaturedImage()
+    {
+
+        $this->featured_image = [];
     }
 }

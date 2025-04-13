@@ -17,7 +17,7 @@ class CouponList extends Component
     public $search;
 
     public $columns = [
-        ['field' => 'image', 'title' => 'Image', 'type' => 'image'],
+        ['field' => 'image', 'title' => 'Image', 'type' => 'imageResource'],
         ['field' => 'name', 'title' => 'Name'],
         ['field' => 'coupon_code', 'title' => 'Code'],
         ['field' => 'type', 'title' => 'Type'],
