@@ -36,7 +36,7 @@
                             <li class="text-white"><strong>Phone Number:</strong> {{ $footerSetting->payload['contact_phone'] ?? null}}</li>
                             <li class="text-white"><strong>Location:</strong> {{ $footerSetting->payload['contact_location'] ?? null }}</li>
                             <li class="text-white"><strong>Email:</strong> <a href="mailto:{{ $footerSetting->payload['contact_email'] ?? null }}" class="text-white">{{ $footerSetting->payload['contact_email'] ?? null }}</a></li>
-                            <li class="text-white"><strong>Website:</strong> 
+                            <li class="text-white"><strong>Website:</strong>
                                 <a href="{{ isset($footerSetting->payload['contact_website']) && Str::startsWith($footerSetting->payload['contact_website'], ['http://', 'https://']) ? $footerSetting->payload['contact_website'] : 'https://' . ($footerSetting->payload['contact_website'] ?? '') }}" class="text-white">
                                     {{ $footerSetting->payload['contact_website'] ?? 'N/A' }}
                                 </a>
@@ -56,38 +56,32 @@
                 <div class="col-xl-4 col-lg-3 col-md-6 col-sm-12 mb-5 pt-5">
                     <h3 class="text-white">Quick link</h3>
 
+                    @php
+                        $footerLinks = $footerSetting->payload;
+                        $quickLinks = $footerLinks['quick_links'] ?? [];
+                        $totalLinks = count($quickLinks);
+                        $columnsCount = 2;
+                    @endphp
+
                     <div class="row ">
-                        <div class="col-md-4 mb-3">
-                            <ul class="d-flex flex-column gap-4">
-                                <li>
-                                    <a class="footer-link" href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">
-                                        <span></span>
-                                        Hotel
-                                    </a>
-                                </li>
-                                <li><a class="footer-link" href="/listDestination"> <span></span>Destination</a></li>
-                                <li><a class="footer-link" href="/listVisa"><span></span>Visa</a></li>
-                                <li><a class="footer-link" href="/dining"><span></span>Dining</a></li>
+                        @php
+                            $chunkedLinks = collect($quickLinks)->chunk(ceil(count($quickLinks) / 2));
+                        @endphp
+                        @foreach ($chunkedLinks as $chunk)
+                            <div class="col-md-{{ 12 / $chunkedLinks->count() }} mb-3">
+                                <ul class="d-flex flex-column gap-4">
+                                    @foreach ($chunk as $link)
+                                        <li>
+                                            <a href="{{ $link['url'] }}" class="footer-link"><span></span>{{ $link['name'] }}</a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endforeach
 
-                            </ul>
-                        </div>
-                        <div class="col-md-8 mb-3">
-                            <ul class="d-flex flex-column gap-4">
-                                <li><a class="footer-link" href="/community"><span></span>Community</a></li>
-                                <li><a class="footer-link" href="/privacy-policy"><span></span>Privacy Policy</a></li>
-                                <li><a class="footer-link" href="/terms-and-conditions"><span></span>Terms &amp; Conditions</a></li>
-                                <li>
-                                    @if (Auth::user())
-                                        <a class="footer-link text-white" href="/membership/my-account#masaya-points"><span></span>Buy Masaya Point</a>
-                                    @else
-                                        <a class="footer-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><span></span>Buy Masaya Point</a>
-                                    @endif
-
-                                </li>
-                            </ul>
-                        </div>
                     </div>
                 </div>
+
                 <div class="col-xl-4 col-lg-5 col-md-12 col-sm-12 mb-4">
                     @include('customer.components.subscriptionForm')
                 </div>
@@ -112,8 +106,8 @@
                         <ul class="d-flex gap-3">
                             @foreach($footerSetting->payload['social_links'] as $socialLink)
                                 <li>
-                                    <a href="{{ Str::startsWith($socialLink['url'], ['http://', 'https://']) ? $socialLink['url'] : 'https://' . $socialLink['url'] }}" 
-                                    target="_blank" 
+                                    <a href="{{ Str::startsWith($socialLink['url'], ['http://', 'https://']) ? $socialLink['url'] : 'https://' . $socialLink['url'] }}"
+                                    target="_blank"
                                     aria-label="{{ $socialLink['name'] }}">
                                         <i class="fab {{ $socialLink['icon'] }}" aria-hidden="true"></i>
                                     </a>
