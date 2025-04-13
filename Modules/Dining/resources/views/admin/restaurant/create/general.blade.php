@@ -61,11 +61,7 @@
                         </div>
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="images" class="form-label required">Restaurant Images</label>
-                                <div class="file-loading">
-                                    <input id="kv-explorer" name="images[]" type="file" class="file" multiple data-show-upload="false" data-show-caption="true" data-msg-placeholder="Select {files} for upload...">
-                                </div>
-                                <div id="preview-images" class="mt-3 d-flex flex-wrap"></div>
+                                <x-form.file-picker label="Restaurant Images" required name="images" multiple />
                             </div>
                         </div>
                     </div>

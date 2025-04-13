@@ -96,30 +96,26 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="name">Voucher Name</label>
-                                                    <input type="text" class="form-control" id="name" name="name" required>
+                                                    <x-form.textinput label="Voucher Name" name="name" required/>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <label for="unique">Voucher Code</label>
-                                                    <input type="text" class="form-control" id="unique" name="unique" value="{{$generated_voucher}}" readonly>
+                                                    <x-form.textinput label="Voucher Code" name="unique" required readonly value="{{$generated_voucher}}"/>
                                                 </div>
                                             </div>
 
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="validity_from">Validity From</label>
-                                                    <input type="date" class="form-control" id="validity_from" name="validity_from" required>
+                                                    <x-form.dateinput label="Validity From" name="validity_from" required/>
                                                 </div>
                                             </div>
 
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="validity_to">Validity To</label>
-                                                    <input type="date" class="form-control" id="validity_to" name="validity_to" required>
+                                                    <x-form.dateinput label="Validity To" name="validity_to" required/>
                                                 </div>
                                             </div>
                                         </div>
@@ -159,16 +155,14 @@
                                             </div>
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="discount_value">Discount Value</label>
-                                                    <input type="number" step="0.01" class="form-control" id="discount_value" name="discount_value">
+                                                    <x-form.numberinput label="Discount Value" name="discount_value" required/>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="selling_price">Selling Price</label>
-                                                    <input type="number" step="0.01" class="form-control" id="selling_price" name="selling_price">
+                                                    <x-form.numberinput label="Discount Value" name="selling_price" required/>
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
@@ -179,14 +173,12 @@
                                             </div>
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="usage_limit_coupon">Usage Limit (Coupon)</label>
-                                                    <input type="number" class="form-control" id="usage_limit_coupon" name="usage_limit_coupon">
+                                                    <x-form.numberinput label="Usage Limit (Coupon)" name="usage_limit_coupon" required/>
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="usage_limit_person">Usage Limit (Person)</label>
-                                                    <input type="number" class="form-control" id="usage_limit_person" name="usage_limit_person">
+                                                    <x-form.numberinput label="Usage Limit (Person)" name="usage_limit_person" required/>
                                                 </div>
                                             </div>
                                         </div>
@@ -194,7 +186,7 @@
                                     </form>
 
                                     <hr />
-                                    
+
                                     <div id="travelPackagetable_filter" class="dataTables_filter">
                                         <label>
                                             Search:
@@ -255,7 +247,7 @@
                                                         <form action="{{ route('restaurant.vouchers.edit', $voucher->id) }}"
                                                             method="GET" style="display:inline;">
                                                             @csrf
-                                                            <button type="submit" style="cursor: pointer;">
+                                                            <button type="submit" style="cursor: pointer;" class="ml-2">
                                                                 <i class="fas fa-edit text-primary"
                                                                     title="Edit"></i>
                                                             </button>
@@ -265,7 +257,7 @@
                                                             method="POST" style="display:inline;">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button type="submit"
+                                                            <button type="submit" class="ml-2"
                                                                 onclick="return confirm('Are you sure you want to delete this voucher?')"
                                                                 style="cursor: pointer;">
                                                                 <i class="fas fa-trash text-danger "

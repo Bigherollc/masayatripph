@@ -230,6 +230,7 @@
                 :childrens="childrens"
                 :rooms="rooms"
                 :currency="currency"
+                  v-model="processBooking"
                 :authenticated="authenticated"
             />
         </div>
@@ -290,6 +291,7 @@ const props = defineProps({
 });
 
 const mouseOveredDestination = ref({})
+const processBooking = ref(false)
 const destination = ref("")
 const dates = ref([
   props.start_date ? new Date(props.start_date) : new Date(),
