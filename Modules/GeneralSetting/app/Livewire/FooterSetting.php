@@ -14,6 +14,7 @@ class FooterSetting extends Component
     public $contact_phone, $contact_location, $contact_email, $contact_website, $credits_webpage;
     public $footer_custom_css, $footer_custom_js, $footer_custom_html;
     public $social_links = [];
+    public $quick_links = [];
 
     public function mount()
     {
@@ -27,6 +28,7 @@ class FooterSetting extends Component
             $this->contact_website = $payload['contact_website'] ?? '';
             $this->credits_webpage = $payload['credits_webpage'] ?? '';
             $this->social_links = $payload['social_links'] ?? [];
+            $this->quick_links = $payload['quick_links'] ?? [];
 
             $this->footer_custom_css = $generalSetting->footer_custom_css ?? '';
             $this->footer_custom_js = $generalSetting->footer_custom_js ?? '';
@@ -40,7 +42,15 @@ class FooterSetting extends Component
     public function addSocialLink()
     {
 
-        $this->social_links[] = ['name' => '', 'url' => '', 'icon' => '']; // Add a new social link with empty values
+        $this->social_links[] = ['name' => '', 'url' => '', 'icon' => ''];
+    }
+
+    /*
+     * Add quick links input field
+     */
+    public function addQuickLink()
+    {
+        $this->quick_links[] = ['name' => '', 'url' => ''];
     }
 
     /*
@@ -48,7 +58,15 @@ class FooterSetting extends Component
      */
     public function removeSocialLink($index)
     {
-        unset($this->social_links[$index]); // Remove the social link at the given index
+        unset($this->social_links[$index]);
+    }
+
+    /*
+     * Remove quick link field
+     */
+    public function removeQuickLink($index)
+    {
+        unset($this->quick_links[$index]);
     }
 
     /*
@@ -67,6 +85,26 @@ class FooterSetting extends Component
         $generalSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
         $payload = $generalSetting->payload ?? [];
         $payload['social_links'] = $this->social_links;
+        $generalSetting->payload = $payload;
+        $generalSetting->save();
+    }
+
+    /*
+     * This will update the order of quick links
+     */
+    public function updateQuickLinksOrder($newOrder)
+    {
+        $reorderedLinks = [];
+
+        foreach ($newOrder as $index) {
+            $reorderedLinks[] = $this->quick_links[$index];
+        }
+
+        $this->quick_links = $reorderedLinks;
+
+        $generalSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
+        $payload = $generalSetting->payload ?? [];
+        $payload['quick_links'] = $this->quick_links;
         $generalSetting->payload = $payload;
         $generalSetting->save();
     }
@@ -104,15 +142,16 @@ class FooterSetting extends Component
         // Process and store custom icons
         foreach ($this->social_links as $index => $link) {
             if (isset($link['custom']) && $link['custom']) {
-               
+
                 $fileName = $link['custom']->getClientOriginalName();
                 $filePath = 'footer_custom_icons/' . $fileName;
-                
+
                 $storedPath = StorageService::storeToMultipleDisk($filePath, $link['custom']->get());
-              
+
                 $this->social_links[$index]['custom'] = $storedPath;
             }
         }
+
 
         $generalSetting = GeneralSetting::firstOrNew(['category' => 'footer_setting']);
         $payload = $generalSetting->payload ?? [];
@@ -123,6 +162,7 @@ class FooterSetting extends Component
         $payload['contact_website'] = $this->contact_website;
         $payload['credits_webpage'] = $this->credits_webpage;
         $payload['social_links'] = $this->social_links;
+        $payload['quick_links'] = $this->quick_links;
 
         $generalSetting->payload = $payload;
         $generalSetting->footer_custom_css = $this->footer_custom_css;
