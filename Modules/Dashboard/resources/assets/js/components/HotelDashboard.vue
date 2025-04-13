@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, ref, watch } from "vue";
-import axios from "axios";
+import axios from "../axios";
 import StatCard from "./StatCard.vue";
 import GraphStat from "./GraphStat.vue";
 
@@ -54,6 +54,30 @@ watch( date_range, ()=>{
         getStatData();
     }
 });
+
+// ⬇️ NEW: Export Logic
+const reportType = ref("booking");
+const granularity = ref("monthly");
+const startDate = ref("");
+const endDate = ref("");
+const showExportMenu = ref(false);
+
+const toggleExportMenu = () => {
+    showExportMenu.value = !showExportMenu.value;
+};
+
+const exportFile = (format) => {
+    const params = new URLSearchParams({
+        report_type: reportType.value,
+        granularity: granularity.value,
+        start_date: startDate.value,
+        end_date: endDate.value,
+        format,
+    });
+
+    // trigger file download via backend
+    window.open(`/api/export-report?${params.toString()}`, "_blank");
+};
 </script>
 
 
@@ -75,6 +99,41 @@ watch( date_range, ()=>{
                                 :raised="filter_by === filter.value" />
                         </template>
                     </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="col-12 report-export">
+                    
+                    <select v-model="reportType" class="col-3">
+                        <option value="booking">Booking Financial Report</option>
+                        <option value="masaya">Masaya Financial Report</option>
+                    </select>
+
+                    <select v-model="granularity" class="col-2">
+                        <option value="daily">Daily</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="yearly">Yearly</option>
+                    </select>
+
+                    <input type="date" v-model="startDate" class="col-2" />
+                    <input type="date" v-model="endDate" class="col-2" />
+
+                    <div class="col-2 export-dropdown relative inline-block text-left">
+                        <button @click="toggleExportMenu" class="export-btn">
+                            Export ▼
+                        </button>
+                        <div v-if="showExportMenu" class="export-menu absolute z-10 bg-white border mt-1 w-40 rounded shadow">
+                            <ul class="py-1 text-sm">
+                                <li>
+                                    <a @click="exportFile('excel')" href="#" class="block px-4 py-2 hover:bg-gray-100">Export Excel</a>
+                                </li>
+                                <li>
+                                    <a @click="exportFile('csv')" href="#" class="block px-4 py-2 hover:bg-gray-100">Export CSV</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
                 </div>
             </div>
         </div>
