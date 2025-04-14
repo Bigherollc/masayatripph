@@ -214,7 +214,6 @@ const reverseGeocode = async (latitude, longitude) => {
 
         if (data.address && data.address.city) {
             location.value.name = data.address.city; // Set the city name
-            fetchRestaurants(); // Fetch restaurants immediately after geolocation
         } else {
             location.value.name = "your location"; // Fallback if city is not found
         }
