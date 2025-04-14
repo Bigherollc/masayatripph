@@ -130,15 +130,17 @@
                                             </AccordionContent>
                                         </AccordionPanel>
                                     </Accordion>
-                                    <StripeCheckout
-                                        v-show="paymentSelected === 'Stripe'"
-                                        payment-method="stripe"
-                                        :transaction-id="null"
-                                        :amount="extractFloat(form.point_price?.price ?? 0)"
-                                        :currency="currency"
-                                        :user-coupons="{}"
-                                    />
-                                    <div id="drop-in" v-show="paymentSelected === 'Airwallex'"></div>
+                                        <StripeCheckout
+                                            ref="stripeComponentRef"
+                                            v-show="paymentSelected === 'Stripe'"
+                                            payment-method="stripe"
+                                            :transaction-id="null"
+                                            :amount="extractFloat(form.point_price?.price ?? 0)"
+                                            :currency="currency"
+                                            :user-coupons="{}"
+                                        />
+                                        <div id="drop-in" v-show="paymentSelected === 'Airwallex'"></div>
+
 
                                 </template>
                             </Card>
@@ -217,7 +219,7 @@
                                                 </div>
 
                                                 <div class="col-12 mt-4">
-                                                    <Button id="submit-payment" label="Pay now" class="p-button-primary w-full" :disabled="!termsAccepted" />
+                                                    <Button id="submit-payment" label="Pay now" class="p-button-primary w-full" :disabled="!termsAccepted" @click="submitForm" />
                                                 </div>
                                             </div>
                                         </Panel>
@@ -267,6 +269,13 @@ import {init, createElement} from '@airwallex/components-sdk';
 
 
 const toast = useToast();
+const stripeComponentRef = ref()
+
+const submitForm = () => {
+    if(paymentSelected.value === 'Stripe') {
+        stripeComponentRef.value.handleSubmit();
+    }
+}
 const props = defineProps({
     user: {
         type: Object,
@@ -454,11 +463,13 @@ function extractFloat(currency) {
 }
 
 const buyPoints = async () => {
+    loading.value = true
     //console.log('Buy points')
     await getActivePaymentGateways()
    await  updatePaymentIntent()
     console.log(form.value.point_price?.points)
     activeStep.value = 2
+    loading.value = false
 }
 const fetchPoints = async () => {
     try {
