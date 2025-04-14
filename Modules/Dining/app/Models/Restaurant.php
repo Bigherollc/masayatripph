@@ -53,8 +53,7 @@ class Restaurant extends Model
      * @var array
      */
     protected $appends = [
-        'restaurant_image',
-        'restaurant_images'
+        'restaurant_image'
     ];
 
     
@@ -126,22 +125,9 @@ class Restaurant extends Model
 
     public function getRestaurantImageAttribute()
     {
-        $featuredImage = optional($this->featuredImage())->path;
+        $featuredImage = optional($this->featuredImage()->first())->path;
         $image = $featuredImage ?? $this->image;
     
         return $image ? getImageResource($image) : null;
-    }
-
-    public function getRestaurantImagesAttribute()
-    {
-        $images = $this->images()->get();
-    
-        return $images ? $images->map(function ($image) {
-            return [
-                'id' => $image->id,
-                'path' => getImageResource($image->path),
-                'is_featured' => $image->is_featured,
-            ];
-        }) : []; 
     }
 }

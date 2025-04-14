@@ -89,7 +89,7 @@
                         </div>
                         <div class="row mb-3">
                             <div class="mb-3 col-12">
-                                <x-form.file-picker label="Featured Image" required name="featured_image" :urls="$featured_image"/>
+                                <x-form.file-picker label="Featured Image" required name="featured_image" :urls="$restaurant_image"/>
                             </div>
                             <div class="mb-3 col-12">
                                 <x-form.file-picker label="Additional Images" required name="additional_images" multiple :urls="$restaurant_images"/>

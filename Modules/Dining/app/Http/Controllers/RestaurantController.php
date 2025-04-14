@@ -210,7 +210,6 @@ class RestaurantController extends Controller
                 ]);
             }
         }
-        
 
         // Insert schedules
         if (isset($data['days'])) {
@@ -234,6 +233,16 @@ class RestaurantController extends Controller
     {
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->load(['menu.categories', 'images', 'vouchers', 'schedules', 'country']);
+        $restaurantImages = $restaurant->images->map(function ($image) {
+            return [
+                'id' => $image->id,
+                'path' => getImageResource($image->path),
+                'is_featured' => $image->is_featured,
+            ];
+        });
+
+        // Add restaurantImages as restaurant_image inside $restaurant
+        $restaurant->setRelation('restaurant_images', $restaurantImages);
 
         $restaurant->menu->transform(function ($menu) {
             return [
@@ -260,7 +269,7 @@ class RestaurantController extends Controller
         $countries = Country::get();
         $schedules = $restaurant->schedules;
 
-        $featured_image = $restaurant->featuredImage->map(function ($image) {
+        $restaurant_image = $restaurant->featuredImage->map(function ($image) {
             $image->imagePath = $image->path;
             return $image;
         });
@@ -270,15 +279,13 @@ class RestaurantController extends Controller
             return $image;
         });
 
-        \Log::debug('Restaurant Images:', ['restaurant_images' => $restaurant_images]);
-
         return view('dining::admin.restaurant.edit.index', [
             'pageType' => 'withHeader',
             'restaurant' => $restaurant,
             'franchises' => $franchises,
             'countries' => $countries,
             'schedules' => $schedules,
-            'featured_image' => $featured_image,
+            'restaurant_image' => $restaurant_image,
             'restaurant_images' => $restaurant_images
         ]);
     }
@@ -298,29 +305,19 @@ class RestaurantController extends Controller
             RestaurantImage::whereIn('id', $removed_images)->delete();
         }
 
-        // Handle featured image upload
+        // Handle featured image uploads
         if ($request->hasFile('featured_image')) {
-            // Get the current featured image
-            $currentFeaturedImage = $restaurant->featuredImage();
-
-            // Store the new featured image
             $file = $request->file('featured_image');
             $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
             $path = StorageService::storeToMultipleDisk($fileName, $file->get());
 
             // Store the image in the database
-            RestaurantImage::updateOrCreate(
-                [
-                    'id' => optional($currentFeaturedImage)->id, // Match by the current featured image's ID
-                    'restaurant_id' => $restaurant->id, // Ensure it matches the restaurant ID
-                ],
-                [
-                    'path' => $path,
-                    'file_name' => basename($fileName),
-                    'is_featured' => 1, // Ensure it is marked as featured
-                ]
-            );
-        
+            RestaurantImage::create([
+                'restaurant_id' => $restaurant->id,
+                'path' => $path,
+                'file_name' => basename($fileName), // Extract the file name without the directory
+                'is_featured' => 1, // Additional images are not featured
+            ]);
         }
 
         // Handle additional image uploads
@@ -436,7 +433,6 @@ class RestaurantController extends Controller
         }
     
         $restaurants = $limit ? $query->limit($limit)->get() : $query->get();
-        \Log::debug('Restaurants:', ['restaurants' => $restaurants]);
     
         // If no results and 'featured' is requested, fetch featured restaurants
         if ($restaurants->isEmpty() && $isFeatured) {
