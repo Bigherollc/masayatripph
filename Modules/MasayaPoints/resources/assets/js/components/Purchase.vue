@@ -118,8 +118,8 @@
                                                     }} Points</span></h6>
                                             </div>
                                         </div>
-                                    <Accordion model:value="paymentSelected" v-if="paymentGatewaysLoaded">
-                                        <AccordionPanel v-for="activeGateway in activeGateways" :key="activeGateway.id" :value="activeGateway.method">
+                                    <Accordion expand-icon="pi pi-circle" collapse-icon="pi pi-circle-fill" model:value="paymentSelected" v-if="paymentGatewaysLoaded">
+                                        <AccordionPanel v-for="activeGateway in activeGateways" :key="activeGateway.id" :value="activeGateway.method" @click="triggerStepper(activeGateway.method)">
                                             <AccordionHeader>{{activeGateway.method}}</AccordionHeader>
                                             <AccordionContent>
                                                 <StripeCheckout
@@ -235,7 +235,15 @@
     </div>
 </template>
 <style scoped>
+/* Target collapsed state icon (filled) */
+.pi.pi-circle-fill {
+    color: red !important;
+}
 
+/* Optional: Target expanded state icon */
+.pi.pi-circle {
+    color: gray;
+}
 .p-select {
     font-size: 15px !important;
     font-weight: 300;
@@ -269,6 +277,9 @@ const props = defineProps({
 const termsAccepted = ref(false)
 
 const paymentSelected = ref('Stripe');
+const triggerStepper = (method) => {
+    paymentSelected.value = method
+}
 const activeStep = ref(1);
 const user_points = ref({
     total_points: 0,
@@ -537,6 +548,8 @@ watch(() => activeStep.value, () => {
     console.log('active Step', activeStep.value)
 })
 
-
+watch(() => paymentSelected.value, (a,b) => {
+    console.log('stepper', a,b)
+})
 
 </script>
