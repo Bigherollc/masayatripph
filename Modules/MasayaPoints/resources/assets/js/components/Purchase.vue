@@ -266,6 +266,7 @@ import {ref, reactive, defineProps, onMounted, nextTick, watch} from 'vue';
 import {useToast} from 'primevue/usetoast';
 import axios from 'axios';
 import {init, createElement} from '@airwallex/components-sdk';
+import { loadStripe } from "@stripe/stripe-js"
 
 
 const toast = useToast();
@@ -452,6 +453,8 @@ const loadDropInElement = async (data) => {
     }
 };
 
+const stripeKey = ref()
+
 onMounted(() => {
     fetchPoints();
     fetchPointsPrices();
@@ -466,7 +469,7 @@ const buyPoints = async () => {
     loading.value = true
     //console.log('Buy points')
     await getActivePaymentGateways()
-   await  updatePaymentIntent()
+    await  updatePaymentIntent()
     console.log(form.value.point_price?.points)
     activeStep.value = 2
     loading.value = false

@@ -4,7 +4,7 @@
     >
         <StripeElements
             v-if="stripeLoaded"
-            :stripe-key="stripeKey"
+            :stripe-key="publishableKey"
             :instance-options="stripeOptions"
             :elements-options="elementsOptions"
             ref="elementsComponent"
@@ -111,7 +111,6 @@ const getStripeDetails = async () =>{
         let credentials = res.data;
         if(credentials){
             stripeKey.value = credentials;
-
         }
 
 
@@ -163,6 +162,6 @@ const handleSubmit = async () => {
 
 };
 defineExpose({
-    handleSubmit
+    handleSubmit,
 })
 </script>
