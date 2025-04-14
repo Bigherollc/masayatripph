@@ -104,6 +104,9 @@ const updateIntent = async () => {
 
         intentData.value = updateIntent.data;
         console.log('updates stripe intent', intentData.value);
+    } catch (e)
+    {
+        console.log('stripe error')
     }
 }
 const getStripeDetails = async () =>{
@@ -131,6 +134,12 @@ onBeforeMount(async ()=>{
 
 onMounted(() => {
     console.log("stripe mounted")
+})
+
+watch(() => props.amount, () => {
+    if(intentData.value){
+        updateIntent()
+    }
 })
 const handleSubmit = async () => {
     const stripeInstance = elementsComponent.value?.instance;
