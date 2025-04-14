@@ -254,7 +254,7 @@ class DashboardController extends Controller
 //                'pageType' => 'withHeader',
 //            ]);
 
-            return view('dashboard.hotel', [
+            return view('dashboard::hotel', [
                 'pageType' => 'withHeader',
             ]);
 

@@ -23,8 +23,6 @@ export default defineConfig({
                 "resources/sass/app.scss",
                 "resources/css/app.css",
                 "resources/css/navigation.css",
-                "Modules/Dashboard/Resources/assets/js/app.js",
-                "Modules/Dashboard/Resources/assets/sass/app.scss",
             ],
             refresh: true,
             buildDirectory: "build-dashboards",
