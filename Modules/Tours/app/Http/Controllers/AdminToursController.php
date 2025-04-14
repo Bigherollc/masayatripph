@@ -34,9 +34,9 @@ class AdminToursController extends Controller
     {
         $data = [
             'pageType' => 'withHeader',
-            'category' => $category,
-            'subCategory' => $subCategory,
-            'touristType' => $touristType,
+            'category' => $category !== 'all-type' ? $category : null,
+            'subCategory' => $subCategory !== 'all-subtype' ? $subCategory : null,
+            'touristType' => $touristType !== 'all-tourist-type' ? $touristType : null,
             'id' => $id,
         ];
 
