@@ -30,7 +30,7 @@ const selectFilter = (value) => {
 
 const getStatData = async () => {
     try {
-        const response = await axios.get("/api/v1/hotel-dashboard/get-stat-data", {params:{
+        const response = await axios.get("/hotel-dashboard/get-stat-data", {params:{
                 filter_by: filter_by.value,
                 date_range: date_range.value,
             }});
