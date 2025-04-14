@@ -180,24 +180,37 @@ class RestaurantController extends Controller
         $data = $request->all();
         $restaurant = Restaurant::create($data);
 
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $file) {
-                // Store the image in the storage-setting
-                $restaurantName = str_replace(' ', '_', $data['name']);
-                $restaurantName = strtolower($restaurantName);
-                $timestamp = now()->format('Y-m-d-H-i-s');
-                $uniqueIdentifier = uniqid();
-                $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
-                $path = StorageService::storeToMultipleDisk('restaurants/'.$filename, $file->get());
+        // Handle featured image upload
+        if ($request->hasFile('featured_image')) {
+            $file = $request->file('featured_image');
+            $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
+            $path = StorageService::storeToMultipleDisk($fileName, $file->get());
+
+            // Store the image in the database
+            RestaurantImage::create([
+                'restaurant_id' => $restaurant->id,
+                'path' => $path,
+                'file_name' => basename($fileName), // Extract the file name without the directory
+                'is_featured' => 1, // Additional images are not featured
+            ]);
+        }
+
+        // Handle additional image uploads
+        if ($request->hasFile('additional_images')) {
+            foreach ($request->file('additional_images') as $file) {
+                $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
+                $path = StorageService::storeToMultipleDisk($fileName, $file->get());
 
                 // Store the image in the database
                 RestaurantImage::create([
                     'restaurant_id' => $restaurant->id,
                     'path' => $path,
-                    'file_name' => $filename,
+                    'file_name' => basename($fileName), // Extract the file name without the directory
+                    'is_featured' => 0, // Additional images are not featured
                 ]);
             }
         }
+        
 
         // Insert schedules
         if (isset($data['days'])) {
@@ -247,10 +260,17 @@ class RestaurantController extends Controller
         $countries = Country::get();
         $schedules = $restaurant->schedules;
 
-        $restaurant_images = $restaurant->images->map(function ($image) {
+        $featured_image = $restaurant->featuredImage->map(function ($image) {
             $image->imagePath = $image->path;
             return $image;
         });
+
+        $restaurant_images = $restaurant->additionalImages->map(function ($image) {
+            $image->imagePath = $image->path;
+            return $image;
+        });
+
+        \Log::debug('Restaurant Images:', ['restaurant_images' => $restaurant_images]);
 
         return view('dining::admin.restaurant.edit.index', [
             'pageType' => 'withHeader',
@@ -258,6 +278,7 @@ class RestaurantController extends Controller
             'franchises' => $franchises,
             'countries' => $countries,
             'schedules' => $schedules,
+            'featured_image' => $featured_image,
             'restaurant_images' => $restaurant_images
         ]);
     }
@@ -277,25 +298,43 @@ class RestaurantController extends Controller
             RestaurantImage::whereIn('id', $removed_images)->delete();
         }
 
-        // Handle image uploads
-        if ($request->hasFile('images')) {
-            // Delete existing images
-            $restaurant->images()->delete();
+        // Handle featured image upload
+        if ($request->hasFile('featured_image')) {
+            // Get the current featured image
+            $currentFeaturedImage = $restaurant->featuredImage();
 
-            // Store new images
-            foreach ($request->file('images') as $file) {
-                $restaurantName = str_replace(' ', '_', $data['name']);
-                $restaurantName = strtolower($restaurantName);
-                $timestamp = now()->format('Y-m-d-H-i-s');
-                $uniqueIdentifier = uniqid();
-                $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
-                $path = StorageService::storeToMultipleDisk('restaurants/'.$filename, $file->get());
+            // Store the new featured image
+            $file = $request->file('featured_image');
+            $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
+            $path = StorageService::storeToMultipleDisk($fileName, $file->get());
+
+            // Store the image in the database
+            RestaurantImage::updateOrCreate(
+                [
+                    'id' => optional($currentFeaturedImage)->id, // Match by the current featured image's ID
+                    'restaurant_id' => $restaurant->id, // Ensure it matches the restaurant ID
+                ],
+                [
+                    'path' => $path,
+                    'file_name' => basename($fileName),
+                    'is_featured' => 1, // Ensure it is marked as featured
+                ]
+            );
+        
+        }
+
+        // Handle additional image uploads
+        if ($request->hasFile('additional_images')) {
+            foreach ($request->file('additional_images') as $file) {
+                $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
+                $path = StorageService::storeToMultipleDisk($fileName, $file->get());
 
                 // Store the image in the database
                 RestaurantImage::create([
                     'restaurant_id' => $restaurant->id,
                     'path' => $path,
-                    'file_name' => $filename,
+                    'file_name' => basename($fileName), // Extract the file name without the directory
+                    'is_featured' => 0, // Additional images are not featured
                 ]);
             }
         }
@@ -409,5 +448,18 @@ class RestaurantController extends Controller
         }
     
         return response()->json($restaurants);
+    }
+
+    private function generateRestaurantFileName($restaurantName, $fileExtension)
+    {
+        // Sanitize and format the restaurant name
+        $restaurantName = str_replace(' ', '_', strtolower($restaurantName));
+    
+        // Generate a unique file name
+        $timestamp = now()->format('Y-m-d-H-i-s');
+        $uniqueIdentifier = uniqid();
+    
+        // Add 'restaurants' as a prefix to the file name
+        return "restaurants/{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$fileExtension}";
     }
 }

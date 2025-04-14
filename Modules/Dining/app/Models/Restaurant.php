@@ -48,6 +48,18 @@ class Restaurant extends Model
     }
 
     /**
+     * The attributes that should be cast to native types.
+     *
+     * @var array
+     */
+    protected $appends = [
+        'restaurant_image',
+        'restaurant_images'
+    ];
+
+    
+
+    /**
      *  Custom Methods
      */
 
@@ -97,8 +109,39 @@ class Restaurant extends Model
         return $this->hasMany(RestaurantImage::class);
     }
 
+    public function featuredImage()
+    {
+        return $this->hasMany(RestaurantImage::class)->where('is_featured', 1);
+    }
+
+    public function additionalImages()
+    {
+        return $this->hasMany(RestaurantImage::class)->where('is_featured', 0);
+    }
+
     public function scopeIsActive($query)
     {
         return $query->where('is_active', 1);
+    }
+
+    public function getRestaurantImageAttribute()
+    {
+        $featuredImage = optional($this->featuredImage())->path;
+        $image = $featuredImage ?? $this->image;
+    
+        return $image ? getImageResource($image) : null;
+    }
+
+    public function getRestaurantImagesAttribute()
+    {
+        $images = $this->images()->get();
+    
+        return $images ? $images->map(function ($image) {
+            return [
+                'id' => $image->id,
+                'path' => getImageResource($image->path),
+                'is_featured' => $image->is_featured,
+            ];
+        }) : []; 
     }
 }
