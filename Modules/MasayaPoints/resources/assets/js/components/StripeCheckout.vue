@@ -1,6 +1,6 @@
 <template>
     <form
-        v-if="stripeLoaded && clientSecret"
+        v-if="stripeLoaded"
         @submit.prevent="handleSubmit"
     >
         <StripeElements
@@ -11,7 +11,6 @@
         >
             <StripeElement
                 type="payment"
-                :options="paymentElementOptions"
                 ref="paymentComponent"
             />
         </StripeElements>
@@ -88,7 +87,6 @@ const getSession = async () =>{
         intentData.value = res.data
         clientSecret.value = res.data.client_secret;
         successUrl.value = res.data.url;
-        console.log('stripe secret',clientSecret.value)
     }).catch(err=>{
         console.log('ERROR GET SESSION', err)
     })
@@ -122,18 +120,18 @@ const getStripeDetails = async () =>{
 }
 
 onBeforeMount(async ()=>{
-    await getStripeDetails()
-    await getSession()
-    // window.Stripe(stripeKey.value)
-    loadStripe(stripeKey.value).then(() => {
-        stripeLoaded.value = true;
+    try {
+        await getStripeDetails()
+        await getSession()
+        // window.Stripe(stripeKey.value)
+        const stripe = await loadStripe(stripeKey.value);
+        console.log("load stripe",stripe)
+        stripeLoaded.value = !!stripe;
 
-    }).catch((e) => {
-    });
-})
+    } catch (error) {
+        alert("error mouting component" + error)
+    }
 
-onMounted(() => {
-    console.log("stripe mounted")
 })
 
 watch(() => props.amount, () => {

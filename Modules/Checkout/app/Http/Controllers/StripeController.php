@@ -137,7 +137,10 @@ class StripeController extends Controller
             ],
         ]);
 
-        $url = url("/masaya-points/stripe/purchase/{$intent->id}");
+        $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+        if($request->has('success_url')){
+            $url = url($request->success_url.'/'.$intent->id);
+        }
 
 
         $checkout = $stripe->paymentIntents->create([
@@ -170,7 +173,10 @@ class StripeController extends Controller
             ],
         ]);
 
-        $url = url("/masaya-points/stripe/purchase/{$intent->id}");
+        $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+        if($request->has('success_url')){
+            $url = url($request->success_url.'/'.$intent->id);
+        }
 
         $checkout = $stripe->paymentIntents->update($id,[
             'amount' => $request->amount * 100,

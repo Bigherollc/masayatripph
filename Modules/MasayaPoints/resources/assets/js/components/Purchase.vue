@@ -118,24 +118,27 @@
                                                     }} Points</span></h6>
                                             </div>
                                         </div>
-                                    <Accordion expand-icon="pi pi-circle" collapse-icon="pi pi-circle-fill" model:value="paymentSelected" v-if="paymentGatewaysLoaded">
-                                        <AccordionPanel v-for="activeGateway in activeGateways" :key="activeGateway.id" :value="activeGateway.method" @click="triggerStepper(activeGateway.method)">
+                                    <Accordion expand-icon="pi pi-circle" collapse-icon="pi pi-circle-fill" value="0" v-if="paymentGatewaysLoaded">
+                                        <AccordionPanel v-for="(activeGateway,index) in activeGateways"
+                                                        :key="activeGateway.id"
+                                                        :value="index.toString()"
+                                                        @click="triggerStepper(activeGateway.method)">
                                             <AccordionHeader>{{activeGateway.method}}</AccordionHeader>
                                             <AccordionContent>
-                                                <StripeCheckout
-                                                    v-if="activeGateway.method === 'Stripe'"
-                                                    payment-method="stripe"
-                                                    :transaction-id="null"
-                                                    :amount="extractFloat(form.point_price?.price ?? 0)"
-                                                    :currency="currency"
-                                                    :user-coupons="{}"
-                                                />
-                                                <div id="drop-in" v-else-if="activeGateway.method === 'Airwallex'"></div>
+
 
                                             </AccordionContent>
                                         </AccordionPanel>
                                     </Accordion>
-
+                                    <StripeCheckout
+                                        v-show="paymentSelected === 'Stripe'"
+                                        payment-method="stripe"
+                                        :transaction-id="null"
+                                        :amount="extractFloat(form.point_price?.price ?? 0)"
+                                        :currency="currency"
+                                        :user-coupons="{}"
+                                    />
+                                    <div id="drop-in" v-show="paymentSelected === 'Airwallex'"></div>
 
                                 </template>
                             </Card>
@@ -421,10 +424,6 @@ const loadDropInElement = async (data) => {
                 palette: {primary: '#f614cd'}
             }
         });
-
-        await nextTick();
-        const element = await dropInInstance?.mount('drop-in');
-
 
         await nextTick();
 
