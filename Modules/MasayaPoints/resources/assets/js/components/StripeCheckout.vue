@@ -63,7 +63,7 @@ const paymentElementOptions = ref<StripePaymentElementOptions>({
 })
 const stripeLoaded = ref(false)
 const clientSecret = ref("")
-
+const intentData = ref()
 // Define component refs
 const elementsComponent = ref()
 const paymentComponent = ref()
@@ -85,12 +85,26 @@ const getSession = async () =>{
         userCoupons: props.userCoupons,
         success_url: 'masaya-points/stripe/purchase'
     }).then(res =>{
+        intentData.value = res.data
         clientSecret.value = res.data.client_secret;
         successUrl.value = res.data.url;
         console.log('stripe secret',clientSecret.value)
     }).catch(err=>{
         console.log('ERROR GET SESSION', err)
     })
+}
+const updateIntent = async () => {
+    try {
+        const updateIntent = await axios.put('/api/v1/stripe/update-intent/' + intentData.value.id, {
+            intent_id: intentData.value.id,
+            amount: props.amount,
+            currency: props.currency.toLowerCase(),
+            userCoupons: props.userCoupons,
+        })
+
+        intentData.value = updateIntent.data;
+        console.log('updates stripe intent', intentData.value);
+    }
 }
 const getStripeDetails = async () =>{
     await axios.get('/api/v1/stripe/get-key').then(res =>{

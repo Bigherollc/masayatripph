@@ -137,7 +137,8 @@ class StripeController extends Controller
             ],
         ]);
 
-        $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+        $url = url("/masaya-points/stripe/purchase/{$intent->id}");
+
 
         $checkout = $stripe->paymentIntents->create([
             'amount' => $request->amount * 100,
@@ -148,13 +149,13 @@ class StripeController extends Controller
         return response()->json(collect($checkout)->merge(['url' => $url,'intentId' => $intent->id]));
     }
     public function updateIntent(Request $request,$id){
-        $stripe = PaymentGateway::where('gateway', 'stripe')->latest()->first();
+        $pm = PaymentMethod::with('paymentMethodCredentials')
+            ->where('method', 'Stripe')->first();
+        $pmc = PaymentMethodCredentials::where('payment_method_id', $pm->id)->latest()->first();
+        $credentials = json_decode($pmc?->credentials);
+        $stripe = new StripeClient($credentials->STRIPE_SECRET);
 
-        abort_if(!$stripe,402);
 
-        $credentials = json_decode($stripe->credentials,true);
-
-        $stripe = new StripeClient($credentials['secret_key']);
 
         $intent = PaymentIntent::find($request['intent_id']);
         $intent->update([
@@ -169,7 +170,7 @@ class StripeController extends Controller
             ],
         ]);
 
-        $url = url("/stripe/{$intent->id}/checkout/{$request->transactionId}/success");
+        $url = url("/masaya-points/stripe/purchase/{$intent->id}");
 
         $checkout = $stripe->paymentIntents->update($id,[
             'amount' => $request->amount * 100,
