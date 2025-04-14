@@ -88,25 +88,13 @@
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-12">
-                                <x-form.file-picker label="Restaurant Images" required name="images" multiple :urls="$restaurant_images"/>
+                            <div class="mb-3 col-12">
+                                <x-form.file-picker label="Featured Image" required name="featured_image" :urls="$restaurant_image"/>
+                            </div>
+                            <div class="mb-3 col-12">
+                                <x-form.file-picker label="Additional Images" required name="additional_images" multiple :urls="$restaurant_images"/>
                             </div>
                         </div>
-{{--                        <div class="row mb-3">--}}
-{{--                            <div class="col-12">--}}
-{{--                                <label for="images" class="form-label required">Restaurant Images</label>--}}
-{{--                                <div class="file-loading">--}}
-{{--                                    <input id="kv-explorer" name="images[]" type="file" class="file" multiple data-show-upload="false" data-show-caption="true" data-msg-placeholder="Select {files} for upload...">--}}
-{{--                                </div>--}}
-{{--                                <div id="preview-images" class="mt-3 d-flex flex-wrap">--}}
-{{--                                    @foreach($restaurant_images as $image)--}}
-{{--                                        <div class="file-preview-frame krajee-default kv-preview-thumb" style="width: auto; height: 160px;">--}}
-{{--                                            <img src="{{ asset('storage-setting/' . $image->path) }}" class="file-preview-image" style="width: auto; height: 100%;">--}}
-{{--                                        </div>--}}
-{{--                                    @endforeach--}}
-{{--                                </div>--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
                     </div>
                 </div>
             </div>

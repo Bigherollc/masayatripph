@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        if (!$this->hasIsFeatured()) {
+            Schema::table('restaurant_images', function (Blueprint $table) {
+                $table->boolean('is_featured')->default(0)->after('file_name');
+            });
+        }
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        if ($this->hasIsFeatured()) {
+            Schema::table('restaurant_images', function (Blueprint $table) {
+                $table->dropColumn('is_featured');
+            });
+        }
+    }
+
+    private function hasIsFeatured(): bool
+    {
+        return Schema::hasColumn('restaurant_images', 'is_featured');
+    }
+};

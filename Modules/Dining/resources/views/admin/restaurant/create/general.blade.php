@@ -60,8 +60,11 @@
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-12">
-                                <x-form.file-picker label="Restaurant Images" required name="images" multiple />
+                            <div class="mb-3 col-12">
+                                <x-form.file-picker label="Featured Image" required name="featured_image"/>
+                            </div>
+                            <div class="mb-3 col-12">
+                                <x-form.file-picker label="Additional Images" required name="additional_images" multiple/>
                             </div>
                         </div>
                     </div>
