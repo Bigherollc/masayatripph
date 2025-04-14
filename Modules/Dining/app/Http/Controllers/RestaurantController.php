@@ -106,17 +106,16 @@ class RestaurantController extends Controller
     }
 
     public function list(Request $request)
-    {
-        // Get input values
-        // $city = strtolower($request->get('city', ''));
-        // $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
-        $queryParam = strtolower($request->get('query', '')); // Use 'query' instead of 'city'
+    {   
+        $queryParam = strtolower($request->get('query', ''));
         $limit = $request->get('limit', 12);
+        $isPreferred = $request->get('preferred', false);
 
         // Base query for active restaurants
-        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])
-            ->with(['vouchers', 'country:id,name'])
-            ->isActive();
+        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])->isActive();
+
+        // Ensure the restaurant has vouchers
+        if ($isPreferred) $query->whereHas('vouchers');
 
         // Apply filters based on the query parameter
         if ($queryParam) {
@@ -129,18 +128,9 @@ class RestaurantController extends Controller
                     ->orWhereRaw("LOWER(city) LIKE ?", ["%{$queryParam}%"]);
             });
         }
-
+        
         // Paginate result and set return columns
-        $restaurants = $query->paginate($limit);
-
-        // If no results, fetch featured restaurants
-        // if ($restaurants->isEmpty() && !empty($city)) {
-        //     $restaurants = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])
-        //         ->where('is_featured', 1)
-        //         ->where('is_active', true)
-        //         ->with(['vouchers', 'country:id,name'])
-        //         ->paginate($limit);
-        // }
+        $restaurants = $query->with(['vouchers', 'country:id,name'])->paginate($limit);
 
         // Transform vouchers for each restaurant
         $restaurants->getCollection()->transform(function ($restaurant) {
@@ -412,15 +402,13 @@ class RestaurantController extends Controller
 
     public function restaurantResource(Request $request)
     {
-        // Get input values and convert to lowercase
-        $city = strtolower($request->get('city'));
+        $city = strtolower($request->get('city', null));
         $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
         $limit = $request->get('limit', null);
-        $isFeatured = $request->get('featured') == 'true';
+        // $isFeatured = $request->get('featured') == 'true'; // Commented out
     
         // Base query for active restaurants
-        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])
-            ->isActive();
+        $query = Restaurant::select(['id', 'name', 'city'])->isActive();
     
         // Apply filter on city if it is provided
         if ($city) {
@@ -432,16 +420,47 @@ class RestaurantController extends Controller
             });
         }
     
-        $restaurants = $limit ? $query->limit($limit)->get() : $query->get();
+        // Fetch restaurants with featuredImage relationship
+        $restaurants = $limit 
+            ? $query->limit($limit)->with(['featuredImage'])->get() 
+            : $query->with(['featuredImage'])->get();
+    
+        // Transform restaurants to include restaurant_image
+        $restaurants->transform(function ($restaurant) {
+            // Access the first featured image from the collection
+            $featuredImage = $restaurant->featuredImage->first(); // Get the first item if it's a collection
+    
+            // Set the restaurant_image field
+            $restaurant->restaurant_image = $featuredImage 
+                ? getImageResource($featuredImage->path) 
+                : null;
+    
+            // Optionally remove the featuredImage relationship
+            unset($restaurant->featuredImage);
+    
+            return $restaurant;
+        });
     
         // If no results and 'featured' is requested, fetch featured restaurants
-        if ($restaurants->isEmpty() && $isFeatured) {
-            $featuredQuery = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])
-                ->where('is_featured', 1)
-                ->isActive();
+        // if ($restaurants->isEmpty() && $isFeatured) { // Commented out
+        //     $featuredQuery = Restaurant::select(['id', 'name', 'city'])
+        //         ->where('is_featured', 1)
+        //         ->isActive();
     
-            $restaurants = $limit ? $featuredQuery->limit($limit)->get() : $featuredQuery->get();
-        }
+        //     $restaurants = $limit 
+        //         ? $featuredQuery->limit($limit)->with(['featuredImage:path'])->get() 
+        //         : $featuredQuery->with(['featuredImage:path'])->get();
+    
+        //     // Transform featured restaurants to include restaurant_image
+        //     $restaurants->transform(function ($restaurant) {
+        //         $featuredImage = $restaurant->featuredImage->first(); // Get the first item if it's a collection
+        //         $restaurant->restaurant_image = $featuredImage 
+        //             ? getImageResource($featuredImage->path) 
+        //             : null;
+        //         unset($restaurant->featuredImage); // Optionally remove the featuredImage relationship
+        //         return $restaurant;
+        //     });
+        // }
     
         return response()->json($restaurants);
     }

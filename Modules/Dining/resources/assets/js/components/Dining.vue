@@ -94,6 +94,7 @@
     long: null,
     page: 1,
     limit: 12,
+    preferred: true,
   });  
 
   const handleSeach = (query) => {
@@ -134,7 +135,13 @@
       } else {
         console.error("API error:", error);
       }
+    } finally {
       loading.value = false;
+
+      // Set preferred to false after the first successful fetch
+      if (filters.value.preferred) {
+        filters.value.preferred = false;
+      }
     }
   });
 </script>
