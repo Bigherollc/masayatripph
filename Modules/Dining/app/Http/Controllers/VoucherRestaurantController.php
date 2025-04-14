@@ -142,7 +142,7 @@ class VoucherRestaurantController extends Controller
             return redirect()->route('restaurant.management.vouchers');
         }
 
-        return redirect()->route('restaurant.vouchers.index');
+        return redirect()->back();
     }
 
     public function deactivate($id)
@@ -151,11 +151,7 @@ class VoucherRestaurantController extends Controller
         $voucher->status = 0;
         $voucher->save();
 
-        if (Auth::user()->isDiningAdmin()) {
-            return redirect()->route('restaurant.management.vouchers');
-        }
-
-        return redirect()->route('restaurant.vouchers.index');
+        return redirect()->back();
     }
 
     public function buy(Request $request)

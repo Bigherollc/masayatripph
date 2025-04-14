@@ -273,7 +273,7 @@ const accounting = (amount) => {
                 </template>
             </template>
         </Card>
-        <Card class="mt-4">
+        <Card v-show="paymentOption !== 'masaya_points'" class="mt-4">
             <template #title>
                 <p>Apply Coupon</p>
             </template>

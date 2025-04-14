@@ -6,12 +6,12 @@
                 <small>Items with (<span style="color:red">*</span>) are required.</small>
             </div>
             <div class="card-body" id="cardContactPerson">
-                <div class="card" id="contacts">
-                    <div class="card-body">
+                <div class="" id="contacts">
+                    <div class="">
                         <div class="row mb-3">
                             <div class="col-12 d-flex align-items-center">
                                 <input type="checkbox" name="is_24_7" id="is_24_7" class="mr-2" {{ $restaurant->is_24_7 ? 'checked' : '' }}>
-                                <label for="is_24_7" class="form-label">Open 24/7</label> 
+                                <label for="is_24_7" class="form-label">Open 24/7</label>
                             </div>
                         </div>
                         @php
@@ -41,7 +41,7 @@
             </div>
             {{-- <div class="card-footer">
                 <div class="mb-0 float-left">
-                    <a href="#" id="contactBack" class="btn btn-primary m-1"> 
+                    <a href="#" id="contactBack" class="btn btn-primary m-1">
                         <i class="fa fa-arrow-left"></i>
                         <span>Back</span>
                     </a>
@@ -56,7 +56,7 @@
     document.getElementById('is_24_7').addEventListener('change', function() {
         var isChecked = this.checked;
         var dayRows = document.querySelectorAll('.day-row');
-        
+
         // Enable or disable all day checkboxes based on the "Open 24/7" checkbox state
         dayRows.forEach(function(row) {
             var checkBox = row.querySelector('input[type="checkbox"]');
@@ -69,7 +69,7 @@
         checkbox.addEventListener('change', function() {
             var row = this.closest('.day-row');
             var timeInputs = row.querySelectorAll('.time-input');
-            
+
             // Enable or disable time inputs based on the day checkbox state
             timeInputs.forEach(function(input) {
                 input.disabled = !checkbox.checked;
