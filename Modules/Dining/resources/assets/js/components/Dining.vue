@@ -94,14 +94,15 @@
     long: null,
     page: 1,
     limit: 12,
-    preferred: true,
-  });  
+    preferred: 1,
+  });
 
   const handleSeach = (query) => {
     filters.value = {
       ...filters.value,
       ...query,
       page: 1,
+      preferred: null,
     };
   };
 
@@ -128,7 +129,6 @@
         signal,
       });
       restaurants.value = data;
-      loading.value = false;
     } catch (error) {
       if (axios.isCancel(error)) {
         console.log("Request canceled:", error.message);
@@ -137,11 +137,6 @@
       }
     } finally {
       loading.value = false;
-
-      // Set preferred to false after the first successful fetch
-      if (filters.value.preferred) {
-        filters.value.preferred = false;
-      }
     }
   });
 </script>

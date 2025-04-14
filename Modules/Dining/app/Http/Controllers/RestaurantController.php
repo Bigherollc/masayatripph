@@ -107,30 +107,29 @@ class RestaurantController extends Controller
 
     public function list(Request $request)
     {   
-        $queryParam = strtolower($request->get('query', ''));
+        $queryParam = strtolower($request->get('query', '')); // Use 'query' instead of 'city'
         $limit = $request->get('limit', 12);
-        $isPreferred = $request->get('preferred', false);
+        $isPreferred = $request->get('preferred', null);
 
         // Base query for active restaurants
-        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'image', 'country_id'])->isActive();
+        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'country_id'])->isActive();
 
-        // Ensure the restaurant has vouchers
-        if ($isPreferred) $query->whereHas('vouchers');
+        if (!empty($isPreferred)) $query->whereHas('vouchers');;
 
         // Apply filters based on the query parameter
         if ($queryParam) {
             $query->where(function ($subQuery) use ($queryParam) {
-                // 1. Exact match by name
                 $subQuery->whereRaw("LOWER(name) = ?", [$queryParam])
-                    // 2. Partial match by name using LIKE
                     ->orWhereRaw("LOWER(name) LIKE ?", ["%{$queryParam}%"])
-                    // 3. Match by city using LIKE
                     ->orWhereRaw("LOWER(city) LIKE ?", ["%{$queryParam}%"]);
             });
         }
-        
+
         // Paginate result and set return columns
-        $restaurants = $query->with(['vouchers', 'country:id,name'])->paginate($limit);
+        $restaurants = $query->with([
+            'vouchers:id,restaurant_id,discount_type,discount_value', // Limit voucher columns
+            'country:id,name' // Limit country columns
+        ])->paginate($limit);
 
         // Transform vouchers for each restaurant
         $restaurants->getCollection()->transform(function ($restaurant) {
