@@ -46,7 +46,7 @@
                                                     @mouseleave="handleRestaurantMouseleave"
                                                     @click="selectRestaurant(restaurant)"
                                                 >
-                                                    <img :src="restaurant.image" alt="" class="custom-image" />
+                                                    <img :src="restaurant?.restaurant_image || 'https://picsum.photos/id/42/300/200'" alt="" class="custom-image" />
                                                     <div class="d-flex flex-column gap-1 text-left">
                                                         <p class="m-0 fw-semibold fs-6">{{ restaurant.name }}</p>
                                                     </div>
@@ -214,7 +214,6 @@ const reverseGeocode = async (latitude, longitude) => {
 
         if (data.address && data.address.city) {
             location.value.name = data.address.city; // Set the city name
-            fetchRestaurants(); // Fetch restaurants immediately after geolocation
         } else {
             location.value.name = "your location"; // Fallback if city is not found
         }

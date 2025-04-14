@@ -4,7 +4,7 @@
       <!-- Left Side: Restaurant Images & Details -->
       <div class="col-md-8">
         <!-- Image Gallery -->
-        <ImageSlider :images="restaurant.images.length > 0 ? restaurant.images : [restaurant.image]" />
+        <ImageSlider :images="Array.isArray(restaurant.restaurant_images) && restaurant.restaurant_images.length > 0 ? restaurant.restaurant_images : []" />
 
         <div class="bg-white p-4 mt-3">
           <!-- About Section -->

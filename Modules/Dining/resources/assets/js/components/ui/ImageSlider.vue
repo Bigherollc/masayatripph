@@ -9,7 +9,7 @@
     <div class="thumbnail-gallery">
       <img
         v-for="(image, index) in images"
-        :key="index"
+        :key="image.id"
         :src="image.path"
         :class="{ 'selected': selectedImage === image }"
         @click="selectedImage = image"
@@ -20,13 +20,16 @@
 </template>
 
 <script setup>
-  import { ref } from "vue";
+  import { ref, computed } from "vue";
 
   const { images } = defineProps({
-    images: Array,
+    images: Array, // Array of images with id, path, and is_featured
   });
 
-  const selectedImage = ref(images[0]); // Default to the first image
+  // Find the featured image or default to the first image
+  const selectedImage = ref(
+    images.find((image) => image.is_featured) || images[0]
+  );
 </script>
 
 <style scoped>
