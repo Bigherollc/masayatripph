@@ -7,7 +7,7 @@ import VueCreditCardValidation from 'vue-credit-card-validation';
 import Purchase from './components/Purchase';
 import StripeCheckout from "./components/StripeCheckout.vue";
 import EpicPoint from "./components/EpicPoint.vue";
-
+import StripeTest from "./components/StripeTest.vue"
 // PrimeVue Components
 import Button from 'primevue/button';
 import InputText from 'primevue/inputtext';
@@ -91,4 +91,5 @@ app.component('Dialog', Dialog);
 app.component('EpicPoint', EpicPoint)
 app.component('StripeCheckout', StripeCheckout)
 app.component('Purchase', Purchase)
+app.component('StripeTest', StripeTest)
 app.mount('#app-masaya-points')

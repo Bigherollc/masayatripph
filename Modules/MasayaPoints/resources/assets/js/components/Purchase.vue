@@ -130,18 +130,6 @@
                                             </AccordionContent>
                                         </AccordionPanel>
                                     </Accordion>
-                                        <StripeCheckout
-                                            ref="stripeComponentRef"
-                                            v-if="paymentSelected === 'Stripe'"
-                                            payment-method="stripe"
-                                            :transaction-id="null"
-                                            :amount="extractFloat(form.point_price?.price ?? 0)"
-                                            :currency="currency"
-                                            :user-coupons="{}"
-                                        />
-                                        <div id="drop-in" v-show="paymentSelected === 'Airwallex'"></div>
-
-
                                 </template>
                             </Card>
                         </div>
@@ -235,6 +223,19 @@
     </div>
     <div class="row">
         <div class="col-md-8">
+            <StripeCheckout
+                ref="stripeComponentRef"
+                v-if="paymentSelected==='Stripe'"
+                :transaction-id="null"
+                :amount="extractFloat(form.point_price?.price ?? 0)"
+                :currency="currency"
+                :user-coupons="{}"
+            />
+            <div id="drop-in" v-show="paymentSelected === 'Airwallex'"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
            <EpicPoint/>
         </div>
     </div>
@@ -289,7 +290,7 @@ const props = defineProps({
 });
 const termsAccepted = ref(false)
 
-const paymentSelected = ref('Stripe');
+const paymentSelected = ref('');
 const triggerStepper = (method) => {
     paymentSelected.value = method
 }
@@ -441,13 +442,6 @@ const loadDropInElement = async (data) => {
         dropInInstance.on('ready', onReady);
         dropInInstance.on('success', onSuccess);
         dropInInstance.on('error', onError);
-
-        // document.querySelector('#my-custom-button').addEventListener('click', () => {
-        //     if (dropInInstance) {
-        //         dropInInstance.submit();
-        //     }
-        // });
-
     } catch (error) {
         console.error('Error loading drop-in:', error);
     }
@@ -468,11 +462,15 @@ function extractFloat(currency) {
 const buyPoints = async () => {
     loading.value = true
     //console.log('Buy points')
+    console.log('current selected', paymentSelected.value)
     await getActivePaymentGateways()
     await  updatePaymentIntent()
     console.log(form.value.point_price?.points)
     activeStep.value = 2
     loading.value = false
+    paymentSelected.value = 'Stripe'
+    console.log('current selected', paymentSelected.value)
+
 }
 const fetchPoints = async () => {
     try {
