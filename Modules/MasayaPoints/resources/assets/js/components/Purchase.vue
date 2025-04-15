@@ -132,7 +132,7 @@
                                     </Accordion>
                                         <StripeCheckout
                                             ref="stripeComponentRef"
-                                            v-show="paymentSelected === 'Stripe'"
+                                            v-if="paymentSelected === 'Stripe'"
                                             payment-method="stripe"
                                             :transaction-id="null"
                                             :amount="extractFloat(form.point_price?.price ?? 0)"

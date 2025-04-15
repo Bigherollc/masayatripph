@@ -1,10 +1,11 @@
 <template>
     <form
         @submit.prevent="handleSubmit"
+        v-if="stripeLoaded"
     >
         <StripeElements
             v-if="stripeLoaded"
-            :stripe-key="publishableKey"
+            :stripe-key="stripeKey"
             :instance-options="stripeOptions"
             :elements-options="elementsOptions"
             ref="elementsComponent"
@@ -25,7 +26,6 @@ import { StripeElements, StripeElement } from "vue-stripe-js"
 import {useToast} from 'primevue/usetoast';
 
 const toast = useToast();
-const stripeReady = ref(false)
 import type {
     StripeElementsOptionsMode,
     StripePaymentElementOptions,
@@ -124,8 +124,7 @@ onBeforeMount(async ()=>{
         // window.Stripe(stripeKey.value)
         const stripe = await loadStripe(stripeKey.value);
         console.log("load stripe",stripe)
-        stripeLoaded.value = !!stripe;
-        stripeReady.value = true
+        stripeLoaded.value = true;
     } catch (error) {
         alert("error mouting component" + error)
     }
