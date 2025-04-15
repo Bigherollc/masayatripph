@@ -60,24 +60,6 @@ class RoomTypeController extends Controller
             ]);
             $roomType->save();
 
-            for ($i = 0; $i < count($request->input('image')); $i++) {
-                $isPrimary = $request->input('primaryImageIndex') == $i ? 1 : 0;
-                $roomImage = new RoomImage([
-                    'roomTypeId' => $roomType->id,
-                    'imagePath' => $request->input('image')[$i],
-                    'status' => 1,
-                    'isPrimary' => $isPrimary,
-                ]);
-
-                $roomImage->save();
-
-                ActionHistory::create([
-                    'userId' => auth()->id(),
-                    'action' => 'Add Room Type Image',
-                    'description' => 'Added '.$request->input('type').' in Room Type Images',
-                ]);
-            }
-
             ActionHistory::create([
                 'userId' => auth()->id(),
                 'action' => 'Add Room Type',
