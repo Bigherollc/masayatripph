@@ -28,7 +28,7 @@ const weekDays = [
 const editable = ref(false)
 const cellUpdates = ref([])
 const ratePlans = ref([])
-const selectedRatePlan = ref([])
+const selectedRatePlan = ref(null)
 const roomTypes = ref([])
 const dates = ref([]);
 const selectedDate = ref([]);
@@ -43,8 +43,8 @@ const form = ref({
     endDate: null,
     hotelId: props.hotel?.id,
 });
-
-const roomTypeForms = ref([])
+const roomTypeForms = ref([]);
+const isLoading = ref(false);
 
 
 const handleDateSelect = () => {
@@ -54,6 +54,7 @@ const handleDateSelect = () => {
 }
 
 const getRoomTypes = async (data) => {
+    isLoading.value = true;
     try {
         await axios.post(`/api/v1/hotel/${props.hotel?.id}/room/room-types`, data).then(res => {
             roomTypes.value = res.data.roomTypes
@@ -68,6 +69,8 @@ const getRoomTypes = async (data) => {
 
     } catch (error) {
         console.error('Error getting room types:', error.response?.data || error.message);
+    } finally {
+        isLoading.value = false;
     }
 };
 
@@ -86,6 +89,7 @@ const getRatePlan = async (data) => {
 const updateCellData = async (data, id, roomId, date, hotelId,type) => {
     cellUpdates.value.push({data, id, roomId, date, hotelId,type})
 }
+
 const saveUpdates = () => {
     if (cellUpdates.value.length > 0) {
         availabilityConfirm.require({
@@ -101,7 +105,10 @@ const saveUpdates = () => {
                 label: 'Yes'
             },
             accept: async () => {
-                const response = await axios.post(`/api/v1/room/room-types/bulk-update`, {data: cellUpdates.value}).then(res => {
+                await axios.post(`/api/v1/room/room-types/bulk-update`, {
+                    data: cellUpdates.value, 
+                    ratePlan: selectedRatePlan.value
+                }).then(res => {
                     toast.add({
                         severity: 'success',
                         summary: 'Success',
@@ -135,6 +142,7 @@ const updateRoomDate = async () => {
                 startDate: selectedDate.value[0],
                 endDate: selectedDate.value[1],
                 selectedDay: selectedDays.value,
+                selectedRatePlan: selectedRatePlan.value,
             })
             .then(response => {
                 getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
@@ -283,13 +291,22 @@ onMounted(() => {
                                 selectionMode="range"
                                 dateFormat="dd MM yy"
                                 :manualInput="false"
+                                :disabled="isLoading"
                             />
-                            <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
+                            <Button :disabled="isLoading || selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
                         </div>
                     </div>
                     <div class="col">
-                        <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
-                                placeholder="Select Rate Plan" option-label="planName" option-value="id" class="w-100"/>
+                        <Select
+                            :options="ratePlans"
+                            v-model="selectedRatePlan"
+                            @change="filterByRatePlan"
+                            placeholder="Select Rate Plan"
+                            option-label="planName"
+                            option-value="id"
+                            class="w-100"
+                            :disabled="isLoading"
+                        />
                     </div>
                 </div>
             </template>
@@ -299,9 +316,13 @@ onMounted(() => {
                 <div class="row mb-3">
                     <template v-for="day in weekDays">
                         <div size="small" class="col">
-                            <Button :variant="!selectedDays.includes(day.value) ? 'outlined' : ''"
-                                    @click="handleSelectDay(day.value)" :label="day.label" class="w-100"
-                                    severity="success"/>
+                            <Button 
+                                :variant="!selectedDays.includes(day.value) ? 'outlined' : ''"
+                                @click="handleSelectDay(day.value)"
+                                :label="day.label" class="w-100"
+                                severity="success"
+                                :disabled="isLoading"
+                            />
                         </div>
                     </template>
                 </div>
@@ -329,7 +350,7 @@ onMounted(() => {
                                         </div>
                                     </td>
                                     <td style="width: 16%" class="col">
-                                        <InputText :disabled="!selectedRoomType.includes(data.id)"  v-model="data.availability" type="number" class="w-100"/>
+                                        <InputText :disabled="isLoading || !selectedRoomType.includes(data.id)"  v-model="data.availability" type="number" class="w-100"/>
                                     </td>
                                 </tr>
                             </template>
@@ -338,7 +359,7 @@ onMounted(() => {
                 </div>
                 <div class="row">
                     <div class="col text-right">
-                        <Button :disabled="!isFormValid" @click="updateRoomDate" :label="selectedRoomType.length > 1 ? 'Bulk Update' : 'Update'"/>
+                        <Button :disabled="isLoading || !isFormValid" @click="updateRoomDate" :label="selectedRoomType.length > 1 ? 'Bulk Update' : 'Update'"/>
                     </div>
                 </div>
             </template>
@@ -366,22 +387,49 @@ onMounted(() => {
                                 selectionMode="range"
                                 dateFormat="dd MM yy"
                                 :manualInput="false"
+                                :disabled="isLoading"
                             />
-                            <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
+                            <Button
+                                :disabled="isLoading || selectedDate.length < 2"
+                                label="Apply"
+                                @click="handleDateSelect"
+                            />
                         </div>
                     </div>
                     <div class="col">
                         <div class="d-flex">
-                            <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
-                                    placeholder="Select Rate Plan" option-label="planName" option-value="id"
-                                    class="w-100 mr-4"/>
+                            <Select 
+                                :options="ratePlans"
+                                v-model="selectedRatePlan"
+                                @change="filterByRatePlan"
+                                placeholder="Select Rate Plan"
+                                option-label="planName"
+                                option-value="id"
+                                class="w-100 mr-4"
+                                :disabled="isLoading"
+                            />
                             <div class="d-dlex" style="width: 15rem">
                                 <Button v-if="editable"
-                                        :label="cellUpdates.length > 0 ? 'Apply' : 'Done'"
-                                        :severity="cellUpdates.length > 0 ? 'success' : ''"
-                                        @click="saveUpdates"/>
-                                <Button    class="w-100" v-else label="Edit" @click="editable =! editable"/>
-                                <Button  v-if="editable"  class="ml-2"  severity="danger" label="Cancel" @click="cancelEdit"/>
+                                    :label="cellUpdates.length > 0 ? 'Apply' : 'Done'"
+                                    :severity="cellUpdates.length > 0 ? 'success' : ''"
+                                    @click="saveUpdates"
+                                    :disabled="isLoading"
+                                />
+                                <Button 
+                                    class="w-100" 
+                                    v-else 
+                                    label="Edit"
+                                    @click="editable =! editable"
+                                    :disabled="isLoading"
+                                />
+                                <Button
+                                    v-if="editable"
+                                    class="ml-2"
+                                    severity="danger"
+                                    label="Cancel"
+                                    @click="cancelEdit"
+                                    :disabled="isLoading"
+                                />
                             </div>
                         </div>
                     </div>

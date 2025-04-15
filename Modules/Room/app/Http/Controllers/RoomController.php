@@ -85,6 +85,13 @@ class RoomController extends Controller
                     'availability' => 0,
                 ]);
             }
+
+            if ($request->has('ratePlan')) {
+                $roomType->update([
+                    'ratePlanId' => $request->get('ratePlan'),
+                ]);
+            }
+
             $roomType->update([
                 $data['type'] => $data['data'] ?? 0,
             ]);
@@ -99,6 +106,7 @@ class RoomController extends Controller
         $startDate = Carbon::parse($request->startDate)->utc();
         $endDate = Carbon::parse($request->endDate)->utc();
         $selectedDays = $request->selectedDay ?? [];
+        $selectedRatePlan = $request->selectedRatePlan ?? null;
 
         foreach ($request->roomTypes as $data) {
             $currentDate = clone $startDate;
@@ -139,6 +147,7 @@ class RoomController extends Controller
                                 'hotelId' => $data['hotelId'],
                                 'roomTypeId' => $data['id'],
                                 'date' => $currentDate->format('Y-m-d'),
+                                'ratePlanId' => $selectedRatePlan,
                             ],
                             $updateData
                         );
