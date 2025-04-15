@@ -106,7 +106,7 @@ class RoomController extends Controller
         $startDate = Carbon::parse($request->startDate)->utc();
         $endDate = Carbon::parse($request->endDate)->utc();
         $selectedDays = $request->selectedDay ?? [];
-        $selectedRatePlan = $request->selectedRatePlan ?? null;
+        $ratePlan = $request->ratePlan ?? null;
 
         foreach ($request->roomTypes as $data) {
             $currentDate = clone $startDate;
@@ -147,7 +147,7 @@ class RoomController extends Controller
                                 'hotelId' => $data['hotelId'],
                                 'roomTypeId' => $data['id'],
                                 'date' => $currentDate->format('Y-m-d'),
-                                'ratePlanId' => $selectedRatePlan,
+                                'ratePlanId' => $ratePlan,
                             ],
                             $updateData
                         );

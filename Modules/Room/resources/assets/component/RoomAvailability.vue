@@ -142,7 +142,7 @@ const updateRoomDate = async () => {
                 startDate: selectedDate.value[0],
                 endDate: selectedDate.value[1],
                 selectedDay: selectedDays.value,
-                selectedRatePlan: selectedRatePlan.value,
+                ratePlan: selectedRatePlan.value,
             })
             .then(response => {
                 getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
