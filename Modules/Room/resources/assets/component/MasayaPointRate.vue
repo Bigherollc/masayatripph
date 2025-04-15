@@ -54,9 +54,10 @@ const handleDateSelect = () => {
 }
 
 const getRoomTypes = async (data) => {
+    isLoading.value = true;
     try {
         await axios.post(`/api/v1/hotel/${props.hotel?.id}/room/room-types`, data).then(res => {
-            roomTypes.value = res.data.roomTypes
+            roomTypes.value = res.data.roomTypes;
             dates.value = res.data.dates
             selectedDate.value = [
                 dayjs(res.data.selectedDate[0]).toDate(),
@@ -68,6 +69,8 @@ const getRoomTypes = async (data) => {
 
     } catch (error) {
         console.error('Error getting room types:', error.response?.data || error.message);
+    } finally {
+        isLoading.value = false;
     }
 };
 
@@ -244,6 +247,9 @@ const cancelEdit = () =>{
     getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
 }
 
+const getMasayaPoint = (masayaPoint) => {
+    return masayaPoint ?? 'N/A'
+}
 
 onMounted(() => {
     getRoomTypes();
@@ -435,8 +441,8 @@ onMounted(() => {
                                 <template v-for="rate in room.dates">
                                     <td class="text-center">
                                         <template v-if="rate.id">
-                                            <p v-if="!editable">{{ parseFloat(rate.masayaPoints) }}</p>
-                                            <input v-else type="number"
+                                            <p v-if="!editable">{{ rate.masayaPoints ? parseFloat(rate.masayaPoints) : 'N/A' }}</p>
+                                            <input :disabled="isLoading" v-else type="number"
                                                    style="border: solid 1px grey;padding: 4px; border-radius: 4px"
                                                    @blur="updateCellData(rate.masayaPoints,rate.id,room.id,room.date,hotel?.id,'masayaPoints')"
                                                    class="w-100 bg-transparent" v-model="rate.masayaPoints">
