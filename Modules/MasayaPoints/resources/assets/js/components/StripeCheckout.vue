@@ -21,6 +21,7 @@ const props = defineProps({
     amount: {default: 0, required: true, type: String},
     paymentMethod: {default: 0, type: String},
     userCoupons: {default: {}, required: true, type: Object},
+    count: {default: 0,required:true}
 });
 
 const initData = ref()
@@ -33,6 +34,7 @@ onMounted(async () => {
         amount: props.amount,
         success_url: 'masaya-points/stripe/purchase',
         userCoupons: {},
+        count: props.count
     });
 
     clientSecret.value = sessionRes.data.client_secret;
@@ -42,7 +44,6 @@ onMounted(async () => {
 
     stripeInstance.value = await loadStripe(stripeKey.value);
     elementsInstance.value = stripeInstance.value.elements({ clientSecret: clientSecret.value });
-
     const paymentElement = elementsInstance.value.create('payment');
     paymentElement.mount('#payment-element');
 
@@ -51,17 +52,14 @@ onMounted(async () => {
 
 
 const handleSubmit = async () => {
-    const stripeInstance = elementsComponent.value?.instance;
-    const elements = elementsComponent.value?.elements;
-    if (stripeInstance && elements) {
         // Submit the elements before confirming payment
-        await elements.submit();
+        await elementsInstance.value.submit();
 
-        const { error } = await stripeInstance.confirmPayment({
-            elements,
+        const { error } = await stripeInstance.value.confirmPayment({
+             elements:   elementsInstance.value,
             clientSecret: clientSecret.value,
             confirmParams: {
-                return_url: successUrl.value,
+                return_url: initData.value.url,
             },
         });
 
@@ -71,7 +69,9 @@ const handleSubmit = async () => {
         } else {
             toast.add({severity: 'success', summary: 'Success', detail: "Payment successful!", life: 3000});
         }
-    }
-
 };
+
+defineExpose({
+    handleSubmit,
+})
 </script>

@@ -31,7 +31,7 @@ import AccordionPanel from 'primevue/accordionpanel';
 import AccordionHeader from 'primevue/accordionheader';
 import AccordionContent from 'primevue/accordioncontent';
 import Dialog from 'primevue/dialog';
-
+import Panel from 'primevue/panel';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 
@@ -66,6 +66,7 @@ app.use(ToastService);
 app.use(VueCreditCardValidation);
 
 // Register PrimeVue components globally
+app.component('Panel', Panel);
 app.component('Toast', Toast);
 app.component('Button', Button);
 app.component('InputText', InputText);

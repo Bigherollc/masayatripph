@@ -126,11 +126,21 @@
                                             <AccordionHeader>{{activeGateway.method}}</AccordionHeader>
                                             <AccordionContent>
 
-
                                             </AccordionContent>
                                         </AccordionPanel>
                                     </Accordion>
+                                    <StripeCheckout
+                                        ref="stripeComponentRef"
+                                        v-if="paymentSelected==='Stripe'"
+                                        :transaction-id="null"
+                                        :amount="extractFloat(form.point_price?.price ?? 0)"
+                                        :currency="currency"
+                                        :user-coupons="{}"
+                                        :count="masayaPoints"
+                                    />
+                                    <div id="drop-in" v-show="paymentSelected === 'Airwallex'"></div>
                                 </template>
+
                             </Card>
                         </div>
                         <div class="col-md-4">
@@ -220,19 +230,6 @@
                 </StepPanel>
             </StepPanels>
         </Stepper>
-    </div>
-    <div class="row">
-        <div class="col-md-8">
-            <StripeCheckout
-                ref="stripeComponentRef"
-                v-if="paymentSelected==='Stripe'"
-                :transaction-id="null"
-                :amount="extractFloat(form.point_price?.price ?? 0)"
-                :currency="currency"
-                :user-coupons="{}"
-            />
-            <div id="drop-in" v-show="paymentSelected === 'Airwallex'"></div>
-        </div>
     </div>
     <div class="row">
         <div class="col-md-8">
@@ -458,8 +455,10 @@ onMounted(() => {
 function extractFloat(currency) {
     return parseFloat(currency.replace(/[^\d.]/g, ''));
 }
-
+const masayaPoints = ref(0)
 const buyPoints = async () => {
+    masayaPoints.value = form.value.point_price?.points
+    console.log('masaya points', masayaPoints.value)
     loading.value = true
     //console.log('Buy points')
     console.log('current selected', paymentSelected.value)
