@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class PaymentMethod extends Model
 {
     protected $guarded = ['id'];
+    protected $appends = ['payment_method_logo'];
 
     protected function paymentMethodLogo(): Attribute
     {
