@@ -126,23 +126,21 @@
                                             <AccordionHeader>{{activeGateway.method}}</AccordionHeader>
                                             <AccordionContent>
 
-
                                             </AccordionContent>
                                         </AccordionPanel>
                                     </Accordion>
-                                        <StripeCheckout
-                                            ref="stripeComponentRef"
-                                            v-show="paymentSelected === 'Stripe'"
-                                            payment-method="stripe"
-                                            :transaction-id="null"
-                                            :amount="extractFloat(form.point_price?.price ?? 0)"
-                                            :currency="currency"
-                                            :user-coupons="{}"
-                                        />
-                                        <div id="drop-in" v-show="paymentSelected === 'Airwallex'"></div>
-
-
+                                    <StripeCheckout
+                                        ref="stripeComponentRef"
+                                        v-if="paymentSelected==='Stripe'"
+                                        :transaction-id="null"
+                                        :amount="extractFloat(form.point_price?.price ?? 0)"
+                                        :currency="currency"
+                                        :user-coupons="{}"
+                                        :count="masayaPoints"
+                                    />
+                                    <div id="drop-in" v-show="paymentSelected === 'Airwallex'"></div>
                                 </template>
+
                             </Card>
                         </div>
                         <div class="col-md-4">
@@ -266,6 +264,7 @@ import {ref, reactive, defineProps, onMounted, nextTick, watch} from 'vue';
 import {useToast} from 'primevue/usetoast';
 import axios from 'axios';
 import {init, createElement} from '@airwallex/components-sdk';
+import { loadStripe } from "@stripe/stripe-js"
 
 
 const toast = useToast();
@@ -288,7 +287,7 @@ const props = defineProps({
 });
 const termsAccepted = ref(false)
 
-const paymentSelected = ref('Stripe');
+const paymentSelected = ref('');
 const triggerStepper = (method) => {
     paymentSelected.value = method
 }
@@ -440,17 +439,12 @@ const loadDropInElement = async (data) => {
         dropInInstance.on('ready', onReady);
         dropInInstance.on('success', onSuccess);
         dropInInstance.on('error', onError);
-
-        // document.querySelector('#my-custom-button').addEventListener('click', () => {
-        //     if (dropInInstance) {
-        //         dropInInstance.submit();
-        //     }
-        // });
-
     } catch (error) {
         console.error('Error loading drop-in:', error);
     }
 };
+
+const stripeKey = ref()
 
 onMounted(() => {
     fetchPoints();
@@ -461,15 +455,21 @@ onMounted(() => {
 function extractFloat(currency) {
     return parseFloat(currency.replace(/[^\d.]/g, ''));
 }
-
+const masayaPoints = ref(0)
 const buyPoints = async () => {
+    masayaPoints.value = form.value.point_price?.points
+    console.log('masaya points', masayaPoints.value)
     loading.value = true
     //console.log('Buy points')
+    console.log('current selected', paymentSelected.value)
     await getActivePaymentGateways()
-   await  updatePaymentIntent()
+    await  updatePaymentIntent()
     console.log(form.value.point_price?.points)
     activeStep.value = 2
     loading.value = false
+    paymentSelected.value = 'Stripe'
+    console.log('current selected', paymentSelected.value)
+
 }
 const fetchPoints = async () => {
     try {

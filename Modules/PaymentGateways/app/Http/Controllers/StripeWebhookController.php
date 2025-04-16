@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Modules\PaymentGateway\Models\PaymentMethod;
+use Modules\PaymentGateway\Models\PaymentMethodCredentials;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use Modules\Hotels\Services\BookingService as HotelBookingService;
 use Modules\Tours\Services\BookingService as TourBookingService;
@@ -16,6 +18,7 @@ use App\Models\CancellationPolicy;
 use App\Models\Room;
 
 use Stripe\Stripe;
+use Stripe\StripeClient;
 use Stripe\Webhook;
 use Stripe\Event;
 
@@ -26,7 +29,10 @@ class StripeWebhookController extends Controller
 //        $stripe = PaymentGateway::where('gateway', 'stripe')->first();
 //
 //            $credentials = json_decode($stripe->credentials);
-            $whSecret = env("STRIPE_WEB_HOOK_SECRET");
+        $pm = PaymentMethod::with('paymentMethodCredentials')->where('method', 'Stripe')->first();
+        $pmc = PaymentMethodCredentials::where('payment_method_id', $pm->id)->latest()->first();
+        $credentials = json_decode($pmc?->credentials);
+            $whSecret = $credentials->STRIPE_WEB_HOOK_SECRET;
             // Get the raw payload
             $payload = $request->getContent();
             $sigHeader = $request->header('Stripe-Signature');
