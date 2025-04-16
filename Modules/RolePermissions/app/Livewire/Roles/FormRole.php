@@ -23,11 +23,15 @@ class FormRole extends Component
     #[Rule('nullable')]
     public $permissions = [];
 
+    #[Rule('nullable')]
+    public $selectedPermissions = [];
+
     #[Rule('boolean')]
     public $is_default = 0;
 
     public function createRole()
     {
+        dd($this->selectedPermissions);
         $this->validate();
 
         if ($this->id) {
@@ -76,6 +80,22 @@ class FormRole extends Component
         $this->is_default = $this->is_default ? 0 : 1;
     }
 
+    public function togglePermission($permissionId)
+    {
+        if ($permissionId == '*') {
+            $this->selectedPermissions = $this->permissions;
+        } else {
+            if (in_array($permissionId, $this->selectedPermissions)) {
+                $this->selectedPermissions = array_diff($this->selectedPermissions, [$permissionId]);
+            } else {
+                $this->selectedPermissions[] = $permissionId;
+            }
+        }
+
+        dd($this->selectedPermissions);
+
+    }
+
     public function mount($id = null)
     {
         if ($id) {
@@ -93,6 +113,7 @@ class FormRole extends Component
     {
         $modules = Permission::select('module')->distinct()->get();
         $permission_list = Permission::select(['id', 'name', 'module'])->get();
+        $this->permissions = $permission_list->pluck('id')->toArray();
         $result = [];
 
         if($modules) {

@@ -15,14 +15,14 @@
     <div class="col-md-12">
         <x-form.textinput name="guard_name" label="Guard Name" placeholder="Enter guard name"/>
     </div>
-    <div class="col-md-12 mb-2">
+    {{--<div class="col-md-12 mb-2">
         <div class="custom-control custom-switch">
             <input class="custom-control-input" type="checkbox" id="is-default" value="{{ $is_default }}" @if($is_default) checked @endif>
             <label class="custom-control-label" for="is_default">
                 Default
             </label>
         </div>
-    </div>
+    </div>--}}
     <div class="col-md-12 mt-2">
         <hr>
         <div class="mb-2">
@@ -32,7 +32,13 @@
                 </div>
                 <div class="col-4">
                     <div class="custom-control custom-switch" style="margin: 10px 0">
-                        <input class="custom-control-input" type="checkbox" value="0" id="select-all-permissions">
+                        <input 
+                            wire:click="togglePermission('*')" 
+                            role="switch" 
+                            class="custom-control-input" 
+                            type="checkbox" 
+                            id="select-all-permissions"
+                        >
                         <label class="custom-control-label" for="select-all-permissions">
                             Select All
                         </label>
@@ -48,8 +54,8 @@
                 @foreach($module['permissions'] as $permission)
                     <div class="col-4 mb-2">
                         <div class="custom-control custom-switch">
-                            <input wire:model="permissions" class="custom-control-input" type="checkbox" value="{{$permission->id}}" id="{{'permission-'.$permission->id}}">
-                            <label class="custom-control-label" for="{{'permission-'.$permission->id}}">
+                            <input wire:model="selectedPermissions.{{ $permission->id }}" class="custom-control-input permissions_checkbox" type="checkbox" value="{{$permission->id}}" id="{{'permission-'.$permission->id}}">
+                            <label class="custom-control-label item" for="{{'permission-'.$permission->id}}">
                                 {{$permission->name}}
                             </label>
                         </div>
@@ -66,3 +72,29 @@
         <a href="{{route('role-permissions.roles.index')}}" class="btn btn-outline-primary" wire:click="cancel">Cancel</a>
     </div>
 </div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // When "Select All" checkbox is clicked
+        $('#select-all-permissions').click(function() {
+            // Get all checkboxes except "Select All"
+            var checkboxes = $('.permissions_checkbox');
+            
+            // Set all checkboxes to match "Select All" state
+            checkboxes.prop('checked', $(this).prop('checked'));
+        });
+        
+        // Optional: Uncheck "Select All" if any item checkbox is unchecked
+        $('.permissions_checkbox').click(function() {
+            if (!$(this).prop('checked')) {
+                $('#select-all-permissions').prop('checked', false);
+            }
+        });
+        
+        // Optional: Check "Select All" if all checkboxes are checked
+        $('.permissions_checkbox').click(function() {
+            var allChecked = $('.permissions_checkbox').length === $('.permissions_checkbox:checked').length;
+            $('#select-all-permissions').prop('checked', allChecked);
+        });
+    });
+</script>
