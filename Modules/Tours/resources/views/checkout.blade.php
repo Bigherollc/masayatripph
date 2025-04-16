@@ -40,7 +40,14 @@
             <div class="row">
 
                 <div class="col-lg-7 mb-4" >
-                    <tour-checkout :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}" :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') ?? 'PHP' }}'" >
+                    <tour-checkout
+                    :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
+                    :id="'{{ $id }}'"
+                    :authenticated="{{ auth()->check() ? 1 : 0 }}"
+                    :translations="{{ json_encode($translations) }}"
+                    :currency="'{{ session('currency') ?? 'PHP' }}'"
+                    :user="{{ json_encode(auth()->user()) }}"
+                    >
                         <template #payment-option>
                             <div id="checkout-app">
                                 <payment-checkout
