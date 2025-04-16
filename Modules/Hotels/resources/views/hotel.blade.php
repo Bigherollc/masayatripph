@@ -333,7 +333,7 @@
         .btn-circular .fa-share-nodes {
             font-size: 20px;
         }
-        
+
     </style>
 @endsection
 @section('content')
@@ -606,7 +606,7 @@
             @endphp
 
             <rooms
-                :hotel-id="{{ $hotel['id'] }}" 
+                :hotel-id="{{ $hotel['id'] }}"
                 :hotel="{{ json_encode($hotel) }}"
                 :rooms="{{ json_encode($rooms) }}"
                 :authenticated="{{ auth()->check() ? 1 : 0 }}"
@@ -680,7 +680,7 @@
                                 {!! $hotel['cancellation'][0]['policy'] !!}
 
                             </div>
-                            <button id="cancellation-policy-btn" class="bg-transparent mt-2 theme custom-font-h6"> {{ $masaya->translate('See More +') }}</button>
+{{--                            <button id="cancellation-policy-btn" class="bg-transparent mt-2 theme custom-font-h6"> {{ $masaya->translate('See More +') }}</button>--}}
                         </div>
                     </div>
                 </li>
@@ -822,56 +822,181 @@
     </script> --}}
 
 
-    <script src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-/bQdsTh/da6pkI1MST/rWKFNjaCP5gBSY4sEBT38Q/9RBh9AH40zEOg7Hlq2THRZ" crossorigin="anonymous"></script>   
+{{--    <script src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}"></script>--}}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-/bQdsTh/da6pkI1MST/rWKFNjaCP5gBSY4sEBT38Q/9RBh9AH40zEOg7Hlq2THRZ" crossorigin="anonymous"></script>
+{{--    <script>--}}
+{{--        let map;--}}
+{{--        let marker;--}}
+{{--        let latitude = parseFloat("<?php echo $hotel['latitude']; ?>")--}}
+{{--        let longitude = parseFloat("<?php echo $hotel['longitude']; ?>")--}}
+{{--        console.log('latitude',latitude)--}}
+
+{{--        function initMap() {--}}
+{{--            map = new google.maps.Map(document.getElementById('map'), {--}}
+{{--                center: {--}}
+{{--                    lat: latitude,--}}
+{{--                    lng: longitude--}}
+{{--                },--}}
+{{--                zoom: 20--}}
+{{--            });--}}
+{{--            marker = new google.maps.Marker({--}}
+{{--                map: map,--}}
+{{--                position: map.getCenter(),--}}
+{{--                draggable: false--}}
+{{--            });--}}
+{{--        }--}}
+
+{{--        function copyLink() {--}}
+{{--            const url = "{{ Request::fullUrl() }}";--}}
+{{--            navigator.clipboard.writeText(url).then(() => {--}}
+{{--            const popoverContent = document.createElement('div');--}}
+{{--            popoverContent.innerHTML = 'Link copied!';--}}
+{{--            const popover = new bootstrap.Popover(document.getElementById('copyLink'), {--}}
+{{--                container: 'body',--}}
+{{--                html: true,--}}
+{{--                content: popoverContent,--}}
+{{--                trigger: 'manual'--}}
+{{--            });--}}
+{{--            popover.show();--}}
+{{--            setTimeout(() => {--}}
+{{--                popover.hide();--}}
+{{--            }, 2000);--}}
+{{--            });--}}
+{{--        }--}}
+
+
+{{--        let popover = new bootstrap.Popover(document.querySelector('.example-popover'), {--}}
+{{--            container: 'body',--}}
+{{--            html: true,--}}
+{{--            content: document.getElementById('mypopover-content'),--}}
+{{--        });--}}
+
+{{--        window.onload = initMap;--}}
+
+
+{{--    </script>--}}
     <script>
+        (g => {
+            var h, a, k, p = "The Google Maps JavaScript API",
+                c = "google",
+                l = "importLibrary",
+                q = "__ib__",
+                m = document,
+                b = window;
+            b = b[c] || (b[c] = {});
+            var d = b.maps || (b.maps = {}),
+                r = new Set,
+                e = new URLSearchParams,
+                u = () => h || (h = new Promise(async (f, n) => {
+                    await (a = m.createElement("script"));
+                    e.set("libraries", "places"); // Add "places" library for autocomplete
+                    for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                    e.set("callback", "initMap");
+                    a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+                    d[q] = f;
+                    a.onerror = () => h = n(Error(p + " could not load."));
+                    a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                    m.head.append(a);
+                }));
+            d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() =>
+                d[l](f, ...n))
+        })({
+            key: "AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI",
+            v: "weekly",
+        });
+    </script>
+    <script>
+
+
         let map;
         let marker;
-        let latitude = parseFloat("<?php echo $hotel['latitude']; ?>")
-        let longitude = parseFloat("<?php echo $hotel['longitude']; ?>")
 
-        function initMap() {
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: {
-                    lat: latitude,
-                    lng: longitude
-                },
-                zoom: 20
+        document.addEventListener("DOMContentLoaded", function() {
+            initMap();
+
+            Livewire.hook('message.processed', (message, component) => {
+                initMap();
             });
+        });
+
+        async function initMap() {
+
+            const {Map} = await google.maps.importLibrary("maps");
+
+            let lat = parseFloat("<?php echo $hotel['latitude']; ?>")
+            let lng =  parseFloat("<?php echo $hotel['longitude']; ?>")
+
+
+            map = new Map(document.getElementById("map"), {
+                center: {
+                    lat: lat,
+                    lng: lng
+                },
+                zoom: 12,
+            });
+
             marker = new google.maps.Marker({
                 map: map,
                 position: map.getCenter(),
-                draggable: false
+                draggable: true
+            });
+
+            google.maps.event.addListener(marker, 'dragend', function(event) {
+                document.getElementById('latitude').value = event.latLng.lat();
+                document.getElementById('longitude').value = event.latLng.lng();
+            });
+            initAutocomplete();
+        }
+
+        function initAutocomplete() {
+            let inputAddress = document.getElementById('address');
+            let autocomplete = new google.maps.places.Autocomplete(inputAddress);
+
+            autocomplete.addListener('place_changed', function() {
+                let place = autocomplete.getPlace();
+                if (!place.geometry) {
+                    return;
+                }
+
+                let lat = place.geometry.location.lat();
+                let lng = place.geometry.location.lng();
+
+                inputAddress.value = place.name;
+                inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
+                // window.Livewire.dispatch('test',  place.formatted_address );
+
+                let latInput = document.getElementById("latitude");
+                let lngInput = document.getElementById("longitude");
+
+                latInput.value = lat;
+                lngInput.value = lng;
+
+                latInput.dispatchEvent(new Event('input', { bubbles: true }));
+                lngInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+                place.address_components.forEach((component) => {
+                    if (component.types.includes("locality")) {
+                        document.getElementById("city").value = component.long_name; // City
+                        document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                    if (component.types.includes("country")) {
+                        document.getElementById("country").value = component.long_name; // Country
+                        document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                })
+                google.maps.event.trigger(inputAddress, 'blur');
+                setTimeout(() => autocomplete.close(), 100);
+                // Update map with new location
+                updateMap(lat, lng);
+
             });
         }
 
-        function copyLink() {
-            const url = "{{ Request::fullUrl() }}";
-            navigator.clipboard.writeText(url).then(() => {
-            const popoverContent = document.createElement('div');
-            popoverContent.innerHTML = 'Link copied!';
-            const popover = new bootstrap.Popover(document.getElementById('copyLink'), {
-                container: 'body',
-                html: true,
-                content: popoverContent,
-                trigger: 'manual'
-            });
-            popover.show();
-            setTimeout(() => {
-                popover.hide();
-            }, 2000);
-            });
+        function updateMap(lat, lng) {
+            let location = new google.maps.LatLng(lat, lng);
+            map.setCenter(location);
+            marker.setPosition(location);
         }
-
-
-        let popover = new bootstrap.Popover(document.querySelector('.example-popover'), {
-            container: 'body',
-            html: true,
-            content: document.getElementById('mypopover-content'),
-        });
-
-        window.onload = initMap;
-
 
     </script>
 @endsection

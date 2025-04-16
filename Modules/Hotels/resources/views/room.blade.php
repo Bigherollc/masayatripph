@@ -153,7 +153,7 @@
             background-size: cover;
         }
 
-        .breadcrumb .breadcrumb-item+.breadcrumb-item:before {
+        .breadcrumb .breadcrumb-item + .breadcrumb-item:before {
             content: '|';
             color: #6c757d;
         }
@@ -243,9 +243,11 @@
         <div class="container">
             <nav aria-label="breadcrumb" class="d-block mt-3 mb-2">
                 <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="/hotels/{{ Crypt::encryptString($room[0]['hotelId']) }}{{ '?' . http_build_query(request()->query())}}">{{ $room[0]['room_type']['hotel']['hotelName'] }}</a>
+                    <li class="breadcrumb-item"><a
+                            href="/hotels/{{ Crypt::encryptString($room[0]['hotelId']) }}{{ '?' . http_build_query(request()->query())}}">{{ $room[0]['room_type']['hotel']['hotelName'] }}</a>
                     </li>
-                    <li class="breadcrumb-item active text-muted" aria-current="page">{{ $room[0]['room_type']['type'] }}</li>
+                    <li class="breadcrumb-item active text-muted"
+                        aria-current="page">{{ $room[0]['room_type']['type'] }}</li>
                 </ul>
             </nav>
 
@@ -256,16 +258,19 @@
                             <div class="carousel-inner">
                                 @for ($x = 0; $x < count($room[0]['room_type']['room_image']); $x++)
                                     <div class="carousel-item @if ($x == 0) {{ 'active' }} @endif">
-                                        <div class="cover-image-main rounded" style="background-image: url('{{ Storage::url($room[0]['room_type']['room_image'][$x]['imagePath']) }}');">
+                                        <div class="cover-image-main rounded"
+                                             style="background-image: url('{{ Storage::url($room[0]['room_type']['room_image'][$x]['imagePath']) }}');">
                                         </div>
                                     </div>
                                 @endfor
                             </div>
-                            <button class="carousel-control-prev" type="button" data-bs-target="#hotelroomCarousel" data-bs-slide="prev">
+                            <button class="carousel-control-prev" type="button" data-bs-target="#hotelroomCarousel"
+                                    data-bs-slide="prev">
                                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                                 <span class="visually-hidden">Previous</span>
                             </button>
-                            <button class="carousel-control-next" type="button" data-bs-target="#hotelroomCarousel" data-bs-slide="next">
+                            <button class="carousel-control-next" type="button" data-bs-target="#hotelroomCarousel"
+                                    data-bs-slide="next">
                                 <span class="carousel-control-next-icon" aria-hidden="true"></span>
                                 <span class="visually-hidden">Next</span>
                             </button>
@@ -283,7 +288,9 @@
                                     <div class="custom-tooltip-content right">
                                         @if (Auth::user())
                                             <p>
-                                                You can book this hotel for as low as {{ number_format($room[0]['masayaPoints']) }} Masaya Points! If you don't have enough points, visit the
+                                                You can book this hotel for as low
+                                                as {{ number_format($room[0]['masayaPoints']) }} Masaya Points! If you
+                                                don't have enough points, visit the
                                                 <a href="/masayaPoints" class="fw-bold theme">
                                                     Masaya store
                                                 </a>
@@ -295,8 +302,10 @@
                                             </p>
                                         @else
                                             <p>
-                                                You can book this hotel for as low as {{ number_format($room[0]['masayaPoints']) }} Masaya Points!
-                                                <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">
+                                                You can book this hotel for as low
+                                                as {{ number_format($room[0]['masayaPoints']) }} Masaya Points!
+                                                <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
+                                                   class="fw-bold theme">
                                                     Log in to purchase Masaya points!
                                                 </a>
                                             </p>
@@ -308,7 +317,8 @@
 
                         <div class="fs-4 lh-1 fw-bold mt-2 text-dark">{{ $room[0]['room_type']['type'] }}</div>
                         <div class="mt-1 d-flex align-items-center gap-3">
-                            <div class="custom-font-h6">{{ $room[0]['room_type']['type'] }} | {{ $room[0]['room_type']['bedConfiguration'] }}</div>
+                            <div class="custom-font-h6">{{ $room[0]['room_type']['type'] }}
+                                | {{ $room[0]['room_type']['bedConfiguration'] }}</div>
                         </div>
 
                         <div class="d-flex align-items-center gap-2 mt-1">
@@ -330,12 +340,15 @@
                                 <div>Max Guest: <b>3</b></div>
                             </div> --}}
                             <div class="d-flex align-items-center gap-2">
-                                <img src="{{ asset('images/hotelsvg/single bed.svg') }}" style="height: 2rem" alt="single bed">
+                                <img src="{{ asset('images/hotelsvg/single bed.svg') }}" style="height: 2rem"
+                                     alt="single bed">
                                 <div class="text-dark">{{ $room[0]['room_type']['bedConfiguration'] }}</div>
                             </div>
                             <div class="d-flex align-items-center gap-2">
-                                <img src="{{ asset('images/hotelsvg/ring bell.svg') }}" style="height: 2rem" alt="ring bell">
-                                <div class="text-dark">{{ $masaya->translate('From') }} <b>{{ date('g:i A', strtotime($room[0]['room_type']['hotel']['checkIn'])) }}</b> -
+                                <img src="{{ asset('images/hotelsvg/ring bell.svg') }}" style="height: 2rem"
+                                     alt="ring bell">
+                                <div class="text-dark">{{ $masaya->translate('From') }}
+                                    <b>{{ date('g:i A', strtotime($room[0]['room_type']['hotel']['checkIn'])) }}</b> -
                                     {{ $masaya->translate('Until') }}
                                     <b>{{ date('g:i A', strtotime($room[0]['room_type']['hotel']['checkOut'])) }}</b>
                                 </div>
@@ -344,7 +357,8 @@
                         </div>
 
 
-                        <div class="custom-font-h2 theme mt-5 pt-3 mb-2">{{ $masaya->translate('Price Includes') }}</div>
+                        <div
+                            class="custom-font-h2 theme mt-5 pt-3 mb-2">{{ $masaya->translate('Price Includes') }}</div>
                         <div class="d-flex gap-4 flex-wrap">
                             {{-- List Amenities --}}
                             @foreach ($room[0]['rate_plan']['inclusion'] as $inclusion)
@@ -362,9 +376,10 @@
                             <li class="list-group-item ">
                                 <div class="row p-2 g-2">
                                     <div class="col-md-4 p-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"height="20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                             stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+                                                  d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/>
                                         </svg>
                                         {{ $masaya->translate('Check-in') }}
                                     </div>
@@ -376,9 +391,10 @@
                             <li class="list-group-item ">
                                 <div class="row p-2 g-2">
                                     <div class="col-md-4 p-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                             stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
+                                                  d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15"/>
                                         </svg>
                                         {{ $masaya->translate('Check-out') }}
                                     </div>
@@ -391,9 +407,10 @@
                                 <div class="row p-2 g-2">
                                     <div class="col-md-4 p-0">
 
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                             stroke-width="1.5" stroke="currentColor" height="20">
                                             <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                                  d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>
                                         </svg>
 
                                         {{ $masaya->translate('Cancellation / prepayment') }}
@@ -407,18 +424,21 @@
                                                 {{ $hotel['cancellation'][0]['daysToCancel'] > 0 ? 'Cancellation is allowed ' . $hotel['cancellation'][0]['daysToCancel'] . ' days prior to your booked date.' : '' }}
                                             </p>
                                         @endif
-                                        <div class="custom-font-h6 text-dark cancellation-policy" id="cancellation-policy">
+                                        <div class="custom-font-h6 text-dark cancellation-policy"
+                                             id="cancellation-policy">
                                             {!! $hotel['cancellation'][0]['policy'] !!}
 
                                         </div>
-                                        <button id="cancellation-policy-btn" class="bg-transparent mt-2 theme custom-font-h6"> {{ $masaya->translate('See More +') }}</button>
+                                        <button id="cancellation-policy-btn"
+                                                class="bg-transparent mt-2 theme custom-font-h6"> {{ $masaya->translate('See More +') }}</button>
                                     </div>
                                 </div>
                             </li>
                         </ul>
                         {{-- Term and Condition --}}
                         @if (!empty($hotel['terms_and_conditions']))
-                            <div class="custom-font-h2 theme mt-5 pt-3 mb-2">{{ $masaya->translate('Terms and Conditions') }}</div>
+                            <div
+                                class="custom-font-h2 theme mt-5 pt-3 mb-2">{{ $masaya->translate('Terms and Conditions') }}</div>
 
                             <div class="border rounded p-3">
                                 <div id="term-condition" class="term-condition text-dark custom-font-h6">
@@ -445,11 +465,15 @@
                                 <div class="">
                                     <div class="mb-1 fs-5 theme">{{ $masaya->translate('Address') }}</div>
                                     <div>
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                             stroke-width="1.5" stroke="currentColor" height="20">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
                                         </svg>
-                                        {{ $room[0]['room_type']['hotel']['address'] }} {{ $room[0]['room_type']['hotel']['city'] }},
+                                        {{ $room[0]['room_type']['hotel']['address'] }} {{ $room[0]['room_type']['hotel']['city'] }}
+                                        ,
                                         {{ $room[0]['room_type']['hotel']['country'] }}</d>
                                     </div>
                                 </div>
@@ -484,7 +508,9 @@
                             <div class="row d-flex align-items-center">
                                 <div class="col-lg-4 col-md-4">
                                     <div class="review-box bg-title text-center py-4 p-2 rounded">
-                                        <div class="mb-1 white fs-2 fw-bold"><span>{{ number_format($reviews['average'], 2) }}</span>/5</div>
+                                        <div class="mb-1 white fs-2 fw-bold">
+                                            <span>{{ number_format($reviews['average'], 2) }}</span>/5
+                                        </div>
                                         <h4 class="white mb-1"></h4>
                                         <p class="mb-0 white font-italic">{{ $noOfReviews > 0 ? 'From ' . $noOfReviews . ' Reviews' : 'No Reviews Yet' }}
                                         </p>
@@ -493,28 +519,37 @@
                                 <div class="col-lg-8 col-md-8">
                                     <div class="review-progress">
                                         <div class="progress-item mb-1">
-                                            <p class="mb-0" id="cleanliness-label">{{ $masaya->translate('Cleanliness') }}</p>
+                                            <p class="mb-0"
+                                               id="cleanliness-label">{{ $masaya->translate('Cleanliness') }}</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-labelledby="cleanliness-label"
-                                                    style="width:{{ $cleanliness }}%">
+                                                <div class="progress-bar bg-theme" role="progressbar"
+                                                     aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
+                                                     aria-labelledby="cleanliness-label"
+                                                     style="width:{{ $cleanliness }}%">
                                                     <span class="sr-only">{{ $cleanliness }}% Complete</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="progress-item mb-1">
-                                            <p class="mb-0" id="facilities-label">{{ $masaya->translate('Facilities') }}</p>
+                                            <p class="mb-0"
+                                               id="facilities-label">{{ $masaya->translate('Facilities') }}</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-labelledby="facilities-label"
-                                                    style="width:{{ $facilities }}%">
+                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80"
+                                                     aria-valuemin="0" aria-valuemax="100"
+                                                     aria-labelledby="facilities-label"
+                                                     style="width:{{ $facilities }}%">
                                                     <span class="sr-only">{{ $facilities }}% Complete</span>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="progress-item mb-1">
-                                            <p class="mb-0" id="value-money-label">{{ $masaya->translate('Value for money') }}</p>
+                                            <p class="mb-0"
+                                               id="value-money-label">{{ $masaya->translate('Value for money') }}</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-labelledby="value-money-label"
-                                                    style="width:{{ $valueForMoney }}%">
+                                                <div class="progress-bar bg-theme" role="progressbar"
+                                                     aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
+                                                     aria-labelledby="value-money-label"
+                                                     style="width:{{ $valueForMoney }}%">
                                                     <span class="sr-only">{{ $valueForMoney }}% Complete</span>
                                                 </div>
                                             </div>
@@ -522,8 +557,10 @@
                                         <div class="progress-item mb-1">
                                             <p class="mb-0" id="service-label">{{ $masaya->translate('Service') }}</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-labelledby="service-label"
-                                                    style="width:{{ $service }}%">
+                                                <div class="progress-bar bg-theme" role="progressbar"
+                                                     aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
+                                                     aria-labelledby="service-label"
+                                                     style="width:{{ $service }}%">
                                                     <span class="sr-only">{{ $service }}% Complete</span>
                                                 </div>
                                             </div>
@@ -531,8 +568,10 @@
                                         <div class="progress-item">
                                             <p class="mb-0" id="location-label">{{ $masaya->translate('Location') }}</p>
                                             <div class="progress rounded">
-                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-labelledby="location-label"
-                                                    style="width:{{ $location }}%">
+                                                <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80"
+                                                     aria-valuemin="0" aria-valuemax="100"
+                                                     aria-labelledby="location-label"
+                                                     style="width:{{ $location }}%">
                                                     <span class="sr-only">{{ $location }}% Complete</span>
                                                 </div>
                                             </div>
@@ -544,30 +583,40 @@
                         </div>
                         <!-- comment list -->
                         @if (!empty($reviews['hotelUserReviews']) && count($reviews['hotelUserReviews']) > 0)
-                            <div class="custom-font-h2 theme mt-5 pt-3 mb-2">{{ $masaya->translate('Showing ' . $noOfReviews . ' guest comments') }}</div>
+                            <div
+                                class="custom-font-h2 theme mt-5 pt-3 mb-2">{{ $masaya->translate('Showing ' . $noOfReviews . ' guest comments') }}</div>
                             <div class="row g-3" id="review-container">
                                 @foreach ($reviews['hotelUserReviews'] as $hotelUserReviews)
                                     <div class="col-12 review-item d-none">
                                         <div class="border rounded p-3">
                                             <div class="d-flex gap-2">
-                                                <div class="d-flex align-items-center justify-content-center rounded-circle bg-theme p-1 bg-profile">
+                                                <div
+                                                    class="d-flex align-items-center justify-content-center rounded-circle bg-theme p-1 bg-profile">
 
                                                 </div>
 
                                                 <div>
-                                                    <div class="text-black fs-6">{{ $hotelUserReviews['user']['firstName'] }}
-                                                        {{ substr($hotelUserReviews['user']['lastName'], 0, 1) }}.</div>
+                                                    <div
+                                                        class="text-black fs-6">{{ $hotelUserReviews['user']['firstName'] }}
+                                                        {{ substr($hotelUserReviews['user']['lastName'], 0, 1) }}.
+                                                    </div>
                                                     <div class="rating" id="hotelDetails">
-                                                        <span class="fa fa-star @if ($hotelUserReviews['average'] >= 1) {{ 'checked' }} @endif"></span>
-                                                        <span class="fa fa-star @if ($hotelUserReviews['average'] >= 2) {{ 'checked' }} @endif"></span>
-                                                        <span class="fa fa-star @if ($hotelUserReviews['average'] >= 3) {{ 'checked' }} @endif"></span>
-                                                        <span class="fa fa-star @if ($hotelUserReviews['average'] >= 4) {{ 'checked' }} @endif"></span>
-                                                        <span class="fa fa-star @if ($hotelUserReviews['average'] >= 5) {{ 'checked' }} @endif"></span>
+                                                        <span
+                                                            class="fa fa-star @if ($hotelUserReviews['average'] >= 1) {{ 'checked' }} @endif"></span>
+                                                        <span
+                                                            class="fa fa-star @if ($hotelUserReviews['average'] >= 2) {{ 'checked' }} @endif"></span>
+                                                        <span
+                                                            class="fa fa-star @if ($hotelUserReviews['average'] >= 3) {{ 'checked' }} @endif"></span>
+                                                        <span
+                                                            class="fa fa-star @if ($hotelUserReviews['average'] >= 4) {{ 'checked' }} @endif"></span>
+                                                        <span
+                                                            class="fa fa-star @if ($hotelUserReviews['average'] >= 5) {{ 'checked' }} @endif"></span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <p class="custom-font-h6 mt-2">{{ $hotelUserReviews['review'] }}</p>
-                                            <small class=" mt-3" style="font-size: 12px">{{ date('F j, Y g:i A', strtotime($hotelUserReviews['created_at'])) }}</small>
+                                            <small class=" mt-3"
+                                                   style="font-size: 12px">{{ date('F j, Y g:i A', strtotime($hotelUserReviews['created_at'])) }}</small>
                                         </div>
                                     </div>
                                 @endforeach
@@ -576,8 +625,10 @@
                             <div class="float-end p-3">
                                 <a href="javascript:void(0)" id="see-more-btn">
                                     {{ $masaya->translate('See More') }}
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                         stroke-width="1.5" stroke="currentColor" width="20">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3"/>
                                     </svg>
                                 </a>
                             </div>
@@ -620,7 +671,7 @@
                 <div class="col-lg-5 col-xl-4 mb-3">
                     <div class="sidebar-sticky">
 
-                        <div class="list-sidebar" id="app-hotels" >
+                        <div class="list-sidebar" id="app-hotels">
                             @php
                                 $translations = [
                                     'makeabooking' => $masaya->translateVue('MAKE A BOOKING'),
@@ -642,7 +693,16 @@
                                     'booknow' => $masaya->translateVue('Book Now')
                                 ];
                             @endphp
-                            <booking :rate_plan_id={{ $room[0]['ratePlanId'] }} :room_type_id={{ $room[0]['roomTypeId'] }} :computation="{{ json_encode($computation) }}" :translations="{{ json_encode($translations) }}" :start_date="'{{ request()->input('startDate') }}'" :end_date="'{{ request()->input('endDate') }}'" :room_dates="{{ json_encode($dates['data']) }}" :currency="'{{ session('currency') }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :adults="'{{ request()->input('adults') }}'" :children="'{{ request()->input('children') }}'" :rooms="'{{ request()->input('rooms') }}'" />
+                            <booking
+                                :rate_plan_id={{ $room[0]['ratePlanId'] }} :room_type_id={{ $room[0]['roomTypeId'] }} :computation="{{ json_encode($computation) }}"
+                                :translations="{{ json_encode($translations) }}"
+                                :start_date="'{{ request()->input('startDate') }}'"
+                                :end_date="'{{ request()->input('endDate') }}'"
+                                :room_dates="{{ json_encode($dates['data']) }}" :currency="'{{ session('currency') }}'"
+                                :authenticated="{{ auth()->check() ? 1 : 0 }}"
+                                :adults="'{{ request()->input('adults') }}'"
+                                :children="'{{ request()->input('children') }}'"
+                                :rooms="'{{ request()->input('rooms') }}'"/>
                         </div>
                         {{-- Mobile Average Review --}}
                         <div class="d-block d-lg-none">
@@ -651,7 +711,9 @@
                                 <div class="row d-flex align-items-center">
                                     <div class="col-lg-4 col-md-4">
                                         <div class="review-box bg-title text-center py-4 p-2 rounded">
-                                            <div class="mb-1 white fs-2 fw-bold"><span>{{ number_format($reviews['average'], 2) }}</span>/5</div>
+                                            <div class="mb-1 white fs-2 fw-bold">
+                                                <span>{{ number_format($reviews['average'], 2) }}</span>/5
+                                            </div>
                                             <h4 class="white mb-1"></h4>
                                             <p class="mb-0 white font-italic">{{ $noOfReviews > 0 ? 'From ' . $noOfReviews . ' Reviews' : 'No Reviews Yet' }}
                                             </p>
@@ -660,46 +722,61 @@
                                     <div class="col-lg-8 col-md-8">
                                         <div class="review-progress">
                                             <div class="progress-item mb-1">
-                                                <p class="mb-0" id="cleanliness-label">{{ $masaya->translate('Cleanliness') }}</p>
+                                                <p class="mb-0"
+                                                   id="cleanliness-label">{{ $masaya->translate('Cleanliness') }}</p>
                                                 <div class="progress rounded">
-                                                    <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-                                                        aria-labelledby="cleanliness-label" style="width:{{ $cleanliness }}%">
+                                                    <div class="progress-bar bg-theme" role="progressbar"
+                                                         aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
+                                                         aria-labelledby="cleanliness-label"
+                                                         style="width:{{ $cleanliness }}%">
                                                         <span class="sr-only">{{ $cleanliness }}% Complete</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="progress-item mb-1">
-                                                <p class="mb-0" id="facilities-label">{{ $masaya->translate('Facilities') }}</p>
+                                                <p class="mb-0"
+                                                   id="facilities-label">{{ $masaya->translate('Facilities') }}</p>
                                                 <div class="progress rounded">
-                                                    <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-labelledby="facilities-label"
-                                                        style="width:{{ $facilities }}%">
+                                                    <div class="progress-bar bg-theme" role="progressbar"
+                                                         aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"
+                                                         aria-labelledby="facilities-label"
+                                                         style="width:{{ $facilities }}%">
                                                         <span class="sr-only">{{ $facilities }}% Complete</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="progress-item mb-1">
-                                                <p class="mb-0" id="value-money-label">{{ $masaya->translate('Value for money') }}</p>
+                                                <p class="mb-0"
+                                                   id="value-money-label">{{ $masaya->translate('Value for money') }}</p>
                                                 <div class="progress rounded">
-                                                    <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
-                                                        aria-labelledby="value-money-label" style="width:{{ $valueForMoney }}%">
+                                                    <div class="progress-bar bg-theme" role="progressbar"
+                                                         aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
+                                                         aria-labelledby="value-money-label"
+                                                         style="width:{{ $valueForMoney }}%">
                                                         <span class="sr-only">{{ $valueForMoney }}% Complete</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="progress-item mb-1">
-                                                <p class="mb-0" id="service-label">{{ $masaya->translate('Service') }}</p>
+                                                <p class="mb-0"
+                                                   id="service-label">{{ $masaya->translate('Service') }}</p>
                                                 <div class="progress rounded">
-                                                    <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-labelledby="service-label"
-                                                        style="width:{{ $service }}%">
+                                                    <div class="progress-bar bg-theme" role="progressbar"
+                                                         aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
+                                                         aria-labelledby="service-label"
+                                                         style="width:{{ $service }}%">
                                                         <span class="sr-only">{{ $service }}% Complete</span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="progress-item">
-                                                <p class="mb-0" id="location-label">{{ $masaya->translate('Location') }}</p>
+                                                <p class="mb-0"
+                                                   id="location-label">{{ $masaya->translate('Location') }}</p>
                                                 <div class="progress rounded">
-                                                    <div class="progress-bar bg-theme" role="progressbar" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100" aria-labelledby="location-label"
-                                                        style="width:{{ $location }}%">
+                                                    <div class="progress-bar bg-theme" role="progressbar"
+                                                         aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"
+                                                         aria-labelledby="location-label"
+                                                         style="width:{{ $location }}%">
                                                         <span class="sr-only">{{ $location }}% Complete</span>
                                                     </div>
                                                 </div>
@@ -711,30 +788,40 @@
                             </div>
                             <!-- comment list -->
                             @if (!empty($reviews['hotelUserReviews']) && count($reviews['hotelUserReviews']) > 0)
-                                <div class="custom-font-h2 theme mt-5 pt-3 mb-2">{{ $masaya->translate('Showing ' . $noOfReviews . ' guest comments') }}</div>
+                                <div
+                                    class="custom-font-h2 theme mt-5 pt-3 mb-2">{{ $masaya->translate('Showing ' . $noOfReviews . ' guest comments') }}</div>
                                 <div class="row g-3" id="review-container">
                                     @foreach ($reviews['hotelUserReviews'] as $hotelUserReviews)
                                         <div class="col-12 review-item d-none">
                                             <div class="border rounded p-3">
                                                 <div class="d-flex gap-2">
-                                                    <div class="d-flex align-items-center justify-content-center rounded-circle bg-theme p-1 bg-profile">
+                                                    <div
+                                                        class="d-flex align-items-center justify-content-center rounded-circle bg-theme p-1 bg-profile">
 
                                                     </div>
 
                                                     <div>
-                                                        <div class="text-black fs-6">{{ $hotelUserReviews['user']['firstName'] }}
-                                                            {{ substr($hotelUserReviews['user']['lastName'], 0, 1) }}.</div>
+                                                        <div
+                                                            class="text-black fs-6">{{ $hotelUserReviews['user']['firstName'] }}
+                                                            {{ substr($hotelUserReviews['user']['lastName'], 0, 1) }}.
+                                                        </div>
                                                         <div class="rating" id="hotelDetails">
-                                                            <span class="fa fa-star @if ($hotelUserReviews['average'] >= 1) {{ 'checked' }} @endif"></span>
-                                                            <span class="fa fa-star @if ($hotelUserReviews['average'] >= 2) {{ 'checked' }} @endif"></span>
-                                                            <span class="fa fa-star @if ($hotelUserReviews['average'] >= 3) {{ 'checked' }} @endif"></span>
-                                                            <span class="fa fa-star @if ($hotelUserReviews['average'] >= 4) {{ 'checked' }} @endif"></span>
-                                                            <span class="fa fa-star @if ($hotelUserReviews['average'] >= 5) {{ 'checked' }} @endif"></span>
+                                                            <span
+                                                                class="fa fa-star @if ($hotelUserReviews['average'] >= 1) {{ 'checked' }} @endif"></span>
+                                                            <span
+                                                                class="fa fa-star @if ($hotelUserReviews['average'] >= 2) {{ 'checked' }} @endif"></span>
+                                                            <span
+                                                                class="fa fa-star @if ($hotelUserReviews['average'] >= 3) {{ 'checked' }} @endif"></span>
+                                                            <span
+                                                                class="fa fa-star @if ($hotelUserReviews['average'] >= 4) {{ 'checked' }} @endif"></span>
+                                                            <span
+                                                                class="fa fa-star @if ($hotelUserReviews['average'] >= 5) {{ 'checked' }} @endif"></span>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <p class="custom-font-h6 mt-2">{{ $hotelUserReviews['review'] }}</p>
-                                                <small class=" mt-3" style="font-size: 12px">{{ date('F j, Y g:i A', strtotime($hotelUserReviews['created_at'])) }}</small>
+                                                <small class=" mt-3"
+                                                       style="font-size: 12px">{{ date('F j, Y g:i A', strtotime($hotelUserReviews['created_at'])) }}</small>
                                             </div>
                                         </div>
                                     @endforeach
@@ -743,8 +830,10 @@
                                 <div class="float-end p-3">
                                     <a href="javascript:void(0)" id="see-more-btn">
                                         {{ $masaya->translate('See More') }}
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                             stroke-width="1.5" stroke="currentColor" width="20">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                  d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3"/>
                                         </svg>
                                     </a>
                                 </div>
@@ -782,22 +871,21 @@
                             @endif
                         </div>
                     </div>
-
-
                 </div>
             </div>
+        </div>
     </section>
 @endsection
 
 
 @section('customPageJS')
 
-   {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
+    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 
 
     {{-- Review --}}
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             let currentCount = 5;
             const incrementCount = 5;
             const reviews = document.querySelectorAll('.review-item');
@@ -810,7 +898,7 @@
             if (reviews.length <= currentCount) {
                 seeMoreBtn.style.display = 'none';
             }
-            document.getElementById('see-more-btn').addEventListener('click', function() {
+            document.getElementById('see-more-btn').addEventListener('click', function () {
 
                 for (let i = currentCount; i < currentCount + incrementCount && i < reviews.length; i++) {
                     reviews[i].classList.remove('d-none');

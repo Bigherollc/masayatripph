@@ -35,7 +35,7 @@
     <table role="presentation" style="margin: auto; width: 600px; padding: 42px 0 0 0;">
         <tr>
             <td colspan="2">
-                <h1 style="padding-top: 32px;">Thanks, {{ $details['firstName'] }}! Your booking in {{ $details['hotelName'] }} is confirmed.</h1>
+                <h1 style="padding-top: 32px;">Thanks, {{ $details['guestName'] }}! Your booking in {{ $details['hotelName'] }} is confirmed.</h1>
             </td>
         </tr>
 
@@ -285,7 +285,7 @@
                 <b>Guest Name</b>
             </td>
             <td style="padding-right: 16px;">
-                <p>{{ $details['firstName'] }} {{ $details['lastName'] }}</p>
+                <p>{{ $details['guestName'] }}</p>
             </td>
         </tr>
         <tr>

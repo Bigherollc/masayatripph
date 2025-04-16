@@ -18,16 +18,21 @@ class PaymentMethodController extends Controller
 
 //    protected $paymentGatewayService;
 //
-//    public function __construct(PaymentGatewayService $paymentGatewayService)
-//    {
-//        $this->paymentGatewayService = $paymentGatewayService;
-//    }
-//
-//    // Pament Gateway List
-//    public function index(){
-//        $gateway_activations = $this->paymentGatewayService->gateway_activations();
-//        return PaymentMethodResource::collection($gateway_activations);
-//    }
+    public function __construct(PaymentGatewayService $paymentGatewayService)
+    {
+        $this->paymentGatewayService = $paymentGatewayService;
+    }
+
+    // Pament Gateway List
+    public function index(){
+        $gateway_activations = $this->paymentGatewayService->gateway_activations();
+        $excludedMethods = ['Wallet - Masaya Points', 'Masaya Points'];
+
+        $filtered = $gateway_activations->filter(function ($item) use ($excludedMethods) {
+            return $item->active_status == 1 && !in_array($item->method, $excludedMethods);
+        });
+        return response()->json($filtered->toArray(),200);
+    }
 //
 //    // Single Payment Gateway
 //

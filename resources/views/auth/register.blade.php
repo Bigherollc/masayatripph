@@ -977,19 +977,19 @@
                             </div>
                         </div>
                         @php
-                            $bronzeMembership = Modules\Membership\Models\MembershipPlan::where('slug', 'member')->first();
+                            $defaultMembership = Modules\Membership\Models\MembershipPlan::findOrFail(config('GeneralSetting.settings.default_plan'));
                         @endphp
                         <div class="col-12 px-2 pt-4">
                             <div class="form-group mb-2 d-flex">
                                 <input type="checkbox" class="custom-control-input" name="is_member">
-                                <input type="hidden" name="plan_id" value="{{ $bronzeMembership->id }}">
+                                <input type="hidden" name="plan_id" value="{{ $defaultMembership->id }}">
                                 <label class="custom-control-label mb-0 ms-1 lh-1" for="is_member" style="font-size: 14px;">
                                     Sign up as a member?
                                 </label>
                             </div>
                             <div class="form-group mb-2 mr-2">
-                                {{ $bronzeMembership->name }} Membership
-                                @foreach($bronzeMembership->privileges as $feature)
+                                {{ $defaultMembership->name }} Membership
+                                @foreach($defaultMembership->privileges as $feature)
                                 <div class="d-flex mt-2 mb-1">
                                     @if($feature->icon)
                                         <span style="font-size: 15px;margin-right: 15px; margin-top: 4px"

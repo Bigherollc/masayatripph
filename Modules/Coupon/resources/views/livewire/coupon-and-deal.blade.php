@@ -45,7 +45,7 @@
                     <div class="col-md-4">
                         <div style="overflow: hidden" class="card mb-4">
                             <img style="height: 13rem; width: 100%; object-fit: cover"
-                                 src="{{ asset('storage-setting/'.$item['image']) }}" alt="">
+                                 src="{{ getImageResource($item['image'])}}" alt="">
                             <div class="card-body">
                                 <h3 class="custom-font-h2 text-start">{{ $item['name'] }}</h3>
                                 <div class="mt-2">

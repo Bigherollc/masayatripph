@@ -28,7 +28,7 @@ const weekDays = [
 const editable = ref(false)
 const cellUpdates = ref([])
 const ratePlans = ref([])
-const selectedRatePlan = ref([])
+const selectedRatePlan = ref(null)
 const roomTypes = ref([])
 const dates = ref([]);
 const selectedDate = ref([]);
@@ -43,9 +43,8 @@ const form = ref({
     endDate: null,
     hotelId: props.hotel?.id,
 });
-
-const roomTypeForms = ref([])
-
+const roomTypeForms = ref([]);
+const isLoading = ref(false);
 
 const handleDateSelect = () => {
     form.value.startDate = selectedDate.value[0]
@@ -54,6 +53,7 @@ const handleDateSelect = () => {
 }
 
 const getRoomTypes = async (data) => {
+    isLoading.value = true;
     try {
         await axios.post(`/api/v1/hotel/${props.hotel?.id}/room/room-types`, data).then(res => {
             roomTypes.value = res.data.roomTypes
@@ -68,6 +68,8 @@ const getRoomTypes = async (data) => {
 
     } catch (error) {
         console.error('Error getting room types:', error.response?.data || error.message);
+    } finally {
+        isLoading.value = false;
     }
 };
 
@@ -101,7 +103,10 @@ const saveUpdates = () => {
                 label: 'Yes'
             },
             accept: async () => {
-                const response = await axios.post(`/api/v1/room/room-types/bulk-update`, {data: cellUpdates.value}).then(res => {
+                const response = await axios.post(`/api/v1/room/room-types/bulk-update`, {
+                    data: cellUpdates.value,
+                    ratePlan: selectedRatePlan.value
+                }).then(res => {
                     toast.add({
                         severity: 'success',
                         summary: 'Success',
@@ -135,6 +140,7 @@ const updateRoomDate = async () => {
                 startDate: selectedDate.value[0],
                 endDate: selectedDate.value[1],
                 selectedDay: selectedDays.value,
+                ratePlan: selectedRatePlan.value,
             })
             .then(response => {
                 getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
@@ -278,18 +284,19 @@ onMounted(() => {
                                 selectionMode="range"
                                 dateFormat="dd MM yy"
                                 :manualInput="false"
+                                :disabled="isLoading"
                             />
-                            <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
+                            <Button :disabled="isLoading || selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
                         </div>
                     </div>
                     <div class="col">
                         <div class="d-flex">
-                            <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
+                            <Select :disabled="isLoading" :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
                                     placeholder="Select Rate Plan" option-label="planName" option-value="id"
                                     class="w-100"/>
                             <div v-if="cellUpdates.length > 0" class="d-flex ml-4" style="width: 15rem">
-                                <Button label="Apply" class="mr-2" :severity="cellUpdates.length > 0 ? 'success' : ''" @click="saveUpdates"/>
-                                <Button label="Cancel" severity="danger" @click="cancelEdit"/>
+                                <Button :disabled="isLoading" label="Apply" class="mr-2" :severity="cellUpdates.length > 0 ? 'success' : ''" @click="saveUpdates"/>
+                                <Button :disabled="isLoading" label="Cancel" severity="danger" @click="cancelEdit"/>
 
                             </div>
                         </div>
@@ -299,15 +306,15 @@ onMounted(() => {
                     <table class="table table-striped table-bordered">
                         <thead>
                         <th style="width: 15%;min-width: 15rem" class="text-center">
-                            <button type="button" @click="updateCalendar('prev', $event)" class="btn btn-default"
+                            <button :disabled="isLoading" type="button" @click="updateCalendar('prev', $event)" class="btn btn-default"
                                     title="Previous">
                                 <i class="fa fa-angle-left"></i>
                             </button>
-                            <button type="button" @click="updateCalendar('reset', $event)" class="btn btn-default"
+                            <button :disabled="isLoading" type="button" @click="updateCalendar('reset', $event)" class="btn btn-default"
                                     title="Date">
                                 <i class="fa fa-calendar"></i>
                             </button>
-                            <button type="button" @click="updateCalendar('next', $event)" class="btn btn-default"
+                            <button :disabled="isLoading" type="button" @click="updateCalendar('next', $event)" class="btn btn-default"
                                     title="Next">
                                 <i class="fa fa-angle-right"></i>
                             </button>
@@ -342,6 +349,7 @@ onMounted(() => {
                                             :checked="rate.status === 1"
                                             :value="rate.status"
                                             @change="updateCellData(rate.status = !rate.status, rate.id, room.id, rate.date, hotel?.id, 'status')"
+                                            :disabled="isLoading"
                                         >
                                     </td>
 

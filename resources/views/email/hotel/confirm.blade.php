@@ -117,14 +117,14 @@
             </tr>
             <tr>
                 <td class="body">
-                    <h2>Hello, {{ $details['hotelName'] }}! {{ $details['firstName'] }} {{ $details['lastName'] }} confirmed a booking.</h2>
+                    <h2>Hello, {{ $details['hotelName'] }}! {{ $details['guestName'] }}  confirmed a booking.</h2>
 
                     <span class="body-span">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
                             width="20" style="color: green;">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
                         </svg>
-                        <p>This is to inform that {{ $details['firstName'] }} {{ $details['lastName'] }} confirmed a booking to  {{ $details['hotelName'] }}.</p>
+                        <p>This is to inform that {{ $details['guestName'] }} confirmed a booking to  {{ $details['hotelName'] }}.</p>
                     </span>
 
                     <h3>Booking Details</h3>
@@ -311,10 +311,10 @@
                                 <p>Guest Name</p>
                             </td>
                             <td style="border: none;">
-                                <p>{{ $details['firstName'] }} {{ $details['lastName'] }}</p>
+                                <p>{{ $details['guestName'] }} \</p>
                             </td>
                         </tr>
-                        {{-- <tr>
+                         <tr>
                             <td class="body-first-col" style="border: none;">
                                 <p>Email</p>
                             </td>
@@ -329,7 +329,7 @@
                             <td style="border: none;">
                                 <p>{{ $details['mobileNo'] }}</p>
                             </td>
-                        </tr> --}}
+                        </tr>
                         <tr>
                             <td class="body-first-col" style="border: none;">
                                 <p>Special Request(s):</p>

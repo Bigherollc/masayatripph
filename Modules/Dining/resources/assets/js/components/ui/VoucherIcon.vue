@@ -1,6 +1,6 @@
 <template>
   <div class="voucher-icon">
-    <span class="text">{{ voucher.discount_type == 'fixed' ? `₱` : `%` }}{{ voucher.discount_value }}</span>
+    <span class="text">{{ voucher.discount_type === 'fixed' ? `₱${voucher.discount_value}` : `${voucher.discount_value}%` }}</span>
   </div>
 </template>
 

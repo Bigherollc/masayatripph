@@ -61,6 +61,7 @@ class CouponCategoryForm extends Component
     }
 
 
+
     public function cancel()
     {
         $this->reset();
