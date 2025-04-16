@@ -16,8 +16,8 @@ use Modules\Dashboard\Http\Controllers\Api\HotelDashboardApiController;
 */
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('dashboard', DashboardController::class)->names('dashboard');
-
-    Route::get('hotel-dashboard/get-stat-data',[HotelDashboardApiController::class,'getStatData'])->name('dashboard.getStatData');
-    Route::get('hotel-dashboard/get-graph-data',[HotelDashboardApiController::class,'getGraphData'])->name('dashboard.getGraphData');
+    Route::prefix('dashboard')->group(function () {
+        Route::get('{type}/get-stat-data',[HotelDashboardApiController::class,'getStatData'])->name('dashboard.getStatData');
+        Route::get('get-graph-data',[HotelDashboardApiController::class,'getGraphData'])->name('dashboard.getGraphData');
+    });
 });
