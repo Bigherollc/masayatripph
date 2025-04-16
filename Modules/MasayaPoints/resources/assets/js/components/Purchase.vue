@@ -118,17 +118,27 @@
                                                     }} Points</span></h6>
                                             </div>
                                         </div>
-                                    <Accordion expand-icon="pi pi-circle" collapse-icon="pi pi-circle-fill" value="0" v-if="paymentGatewaysLoaded">
-                                        <AccordionPanel v-for="(activeGateway,index) in activeGateways"
-                                                        :key="activeGateway.id"
-                                                        :value="index.toString()"
-                                                        @click="triggerStepper(activeGateway.method)">
-                                            <AccordionHeader>{{activeGateway.method}}</AccordionHeader>
-                                            <AccordionContent>
 
-                                            </AccordionContent>
-                                        </AccordionPanel>
-                                    </Accordion>
+                                    <div class="row">
+                                        <div class="col-12 mb-3" v-for="(activeGateway) in activeGateways">
+                                            <Card
+                                                style="height: 80px"
+                                                class="cursor-pointer"
+                                                @click="triggerStepper(activeGateway.method)"
+                                                :key="activeGateway.id"
+                                            >
+                                                <template #content>
+                                                    <div class="d-flex align-items-center justify-content-start h-100 ps-3 gap-2">
+
+                                                        <i class="pi pi-circle-fill" style="color: black !important" v-if="paymentSelected === activeGateway.method"></i>
+                                                        <i class="pi pi-circle" v-else></i>
+
+                                                        <Image :src="activeGateway.payment_method_logo" alt="Image" width="80" />
+                                                    </div>
+                                                </template>
+                                            </Card>
+                                        </div>
+                                    </div>
                                     <StripeCheckout
                                         ref="stripeComponentRef"
                                         v-if="paymentSelected==='Stripe'"

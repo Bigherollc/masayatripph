@@ -9,6 +9,8 @@ import StripeCheckout from "./components/StripeCheckout.vue";
 import EpicPoint from "./components/EpicPoint.vue";
 // PrimeVue Components
 import Button from 'primevue/button';
+import Image from 'primevue/image';
+import RadioButton from 'primevue/radiobutton';
 import InputText from 'primevue/inputtext';
 import InputNumber from 'primevue/inputnumber';
 import Select from 'primevue/select';
@@ -29,10 +31,13 @@ import Accordion from 'primevue/accordion';
 import AccordionPanel from 'primevue/accordionpanel';
 import AccordionHeader from 'primevue/accordionheader';
 import AccordionContent from 'primevue/accordioncontent';
+import Splitter from 'primevue/splitter';
+import SplitterPanel from 'primevue/splitterpanel';
 import Dialog from 'primevue/dialog';
 import Panel from 'primevue/panel';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
+
 
 const app = createApp({});
 
@@ -86,8 +91,11 @@ app.component('Accordion', Accordion);
 app.component('AccordionHeader', AccordionHeader);
 app.component('AccordionPanel', AccordionPanel);
 app.component('AccordionContent', AccordionContent);
+app.component('Splitter', Splitter);
+app.component('SplitterPanel', SplitterPanel);
+app.component('RadioButton', RadioButton);
+app.component('Image', Image)
 app.component('Dialog', Dialog);
-
 app.component('EpicPoint', EpicPoint)
 app.component('StripeCheckout', StripeCheckout)
 app.component('Purchase', Purchase)
