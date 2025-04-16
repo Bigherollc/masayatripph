@@ -51,6 +51,7 @@
                                     :merchant-order-id="{{ json_encode(now()) }}"
                                     :success-url="/membership/my-account"
                                     :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
+                                    :payment-methods="{{ json_encode($payment_methods) }}"
                                 />
                             </div>
                         </template>

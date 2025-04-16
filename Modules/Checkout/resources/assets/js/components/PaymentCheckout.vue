@@ -256,6 +256,7 @@ const accounting = (amount) => {
 </script>
 
 <template>
+   <div>
     <Toast />
     <ConfirmDialog></ConfirmDialog>
     <div>
@@ -361,6 +362,7 @@ const accounting = (amount) => {
             </Card>
         </div>
     </div>
+   </div>
 </template>
 
 <style scoped>
