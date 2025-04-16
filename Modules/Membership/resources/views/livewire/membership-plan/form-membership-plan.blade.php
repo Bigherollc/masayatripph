@@ -33,12 +33,12 @@
     <div class="col-md-12">
         <x-form.numberinput name="to_annual_threshold" label="" placeholder="Enter Annual Spend Amount" :disabled="$is_range"/>
     </div>
-    <div class="col-md-12">
+    {{--<div class="col-md-12">
         <x-form.numberinput name="discount_rate" label="Discount Rate" placeholder="Enter discount rate"/>
     </div>
     <div class="col-md-12">
         <x-form.numberinput name="points_multiplier" label="Points Multiplier" placeholder="Enter points multiplier"/>
-    </div>
+    </div>--}}
     <div class="col-md-12">
         <hr>
         <div class="mb-2">

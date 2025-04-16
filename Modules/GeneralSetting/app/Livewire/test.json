@@ -1,0 +1,53 @@
+{
+    "quick_links": [
+        {
+            "url": "/hotel",
+            "name": "Hotel"
+        },
+        {
+            "url": "/listDestination",
+            "name": "Destination"
+        },
+        {
+            "url": "/listVisa",
+            "name": "Visa"
+        },
+        {
+            "url": "/dining",
+            "name": "Dining"
+        },
+        {
+            "url": "/community",
+            "name": "Community"
+        },
+        {
+            "url": "/privacy-policy",
+            "name": "Privacy Policy"
+        },
+        {
+            "url": "/terms-and-conditions",
+            "name": "Terms & Conditions"
+        },
+        {
+            "url": "/membership/my-account#masaya-points",
+            "name": "Buy Masaya Point"
+        }
+    ],
+    "social_links": [
+        {
+            "url": "www.facebook.com/masayatrip.ph",
+            "icon": "fa-facebook",
+            "name": "facebook"
+        },
+        {
+            "url": "instagram.com/masayatrip.ph",
+            "icon": "fa-instagram",
+            "name": "instagram"
+        }
+    ],
+    "contact_email": "masayatripph@gmail.com",
+    "contact_phone": "09171921999",
+    "contact_website": "masayatrip.ph",
+    "credits_webpage": "2024 Masaya Trip Inc. All rights reserved.",
+    "contact_location": "Davao City"
+}

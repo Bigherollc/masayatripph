@@ -13,9 +13,9 @@
     </div>
     @php
         $edit = '/admin/tours' .
-            ($category ? '/' . $category : '') .
-            ($subCategory ? '/' . $subCategory : '') .
-            ($touristType ? '/' . $touristType : '');
+            ($category ? '/' . $category : '/all-type') .
+            ($subCategory ? '/' . $subCategory : '/all-subtype') .
+            ($touristType ? '/' . $touristType : '/all-tourist-type');
     @endphp
 
 

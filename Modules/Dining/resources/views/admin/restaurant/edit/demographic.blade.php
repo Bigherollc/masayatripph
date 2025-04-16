@@ -35,8 +35,8 @@
                 <small>Items with (<span style="color:red">*</span>) are required.</small>
             </div>
             <div class="card-body" id="cardContactPerson">
-                <div class="card" id="contacts">
-                    <div class="card-body">
+                <div class="" id="contacts">
+                    <div class="">
                         <div class="row mb-3">
                             <div class="col-12">
                                 <label for="street_address" class="form-label required">Street Address</label>
@@ -166,7 +166,7 @@
 
                         document.getElementById('latitude').value = parseFloat(data.lat);
                         document.getElementById('longitude').value = parseFloat(data.lng);
-                    } 
+                    }
                     // else {
                     //     alert('Property not found. Please pin your location manually on the map.');
                     // }

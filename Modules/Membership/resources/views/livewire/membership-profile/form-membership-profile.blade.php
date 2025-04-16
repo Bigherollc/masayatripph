@@ -23,12 +23,19 @@
         @endif
     </div>
 
-    <div class="col-12 mb-8">
+    <div class="col-6 mb-8">
         <div class="fs-5  text-dark">
             Personal and account information
         </div>
         <p style="max-width: 40rem">Keep us posted by managing your profile here.</p>
     </div>
+    @if(! count(auth()->user()->membership_plan))
+    <div class="col-6 mb-8">
+        <div class="col-md-6">
+            <button wire:confirm="Are you sure you want to upgrade to member?" wire:click="updateMembership" class="nir-btn w-100" id="btnUpdateMembership">Upgrade to Member</button>
+        </div>
+    </div>
+    @endif
     
     <div class="col-md-12 pb-2">
         <x-form.toggleinput

@@ -88,7 +88,7 @@ class MembershipFrontendController extends Controller
     public function myAccount()
     {
         $masaya_points = MasayaPoints::firstOrCreate(['user_id' =>  auth()->user()->id]);
-        $plans = MembershipPlan::with(['privileges'])->orderBy('annual_threshold')->get();
+        $plans = MembershipPlan::with(['privileges'])->orderBy('annual_threshold')->orderBy('to_annual_threshold')->get();
         $bg_color = [
             'BRONZE'   => 'tw-from-cyan-400 tw-to-cyan-600',
             'SILVER'   => 'tw-from-gray-300 tw-to-gray-500',

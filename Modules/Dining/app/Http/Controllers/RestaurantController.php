@@ -4,6 +4,7 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Services\StorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\Dining\Models\Franchise;
@@ -19,13 +20,25 @@ class RestaurantController extends Controller
     public function index(Request $request)
     {
         $perPage = $request->get('perPage', 10);
-        $query = Restaurant::query();
+        $query = Restaurant::query()
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = $request->get('search');
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%$search%")
+                        ->orWhere('street_address', 'like', "%$search%")
+                        ->orWhere('city', 'like', "%$search%")
+                        ->orWhereHas('country', function ($q2) use ($search) {
+                            $q2->where('name', 'like', "%$search%");
+                        });
+                });
+            });
+
         $restaurants = $query->paginate($perPage);
 
         if (Auth::user()->isDiningAdmin()) {
             return redirect()->route('restaurant.management.show');
         }
-    
+
         return view('dining::admin.restaurant.demo', [
             'pageType' => 'withHeader',
             'restaurants' => $restaurants,
@@ -36,7 +49,7 @@ class RestaurantController extends Controller
     /**
      *  Show the list of resources.
      */
-    public function list(Request $request)
+    public function listBak(Request $request)
     {
         // Get input values and conver to lowercase
         $city = strtolower($request->get('city'));
@@ -92,6 +105,46 @@ class RestaurantController extends Controller
         return response()->json($restaurants);
     }
 
+    public function list(Request $request)
+    {   
+        $queryParam = strtolower($request->get('query', '')); // Use 'query' instead of 'city'
+        $limit = $request->get('limit', 12);
+        $isPreferred = $request->get('preferred', null);
+
+        // Base query for active restaurants
+        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'country_id'])->isActive();
+
+        if (!empty($isPreferred)) $query->whereHas('vouchers');;
+
+        // Apply filters based on the query parameter
+        if ($queryParam) {
+            $query->where(function ($subQuery) use ($queryParam) {
+                $subQuery->whereRaw("LOWER(name) = ?", [$queryParam])
+                    ->orWhereRaw("LOWER(name) LIKE ?", ["%{$queryParam}%"])
+                    ->orWhereRaw("LOWER(city) LIKE ?", ["%{$queryParam}%"]);
+            });
+        }
+
+        // Paginate result and set return columns
+        $restaurants = $query->with([
+            'vouchers:id,restaurant_id,discount_type,discount_value', // Limit voucher columns
+            'country:id,name' // Limit country columns
+        ])->paginate($limit);
+
+        // Transform vouchers for each restaurant
+        $restaurants->getCollection()->transform(function ($restaurant) {
+            $restaurant->setRelation('vouchers', $restaurant->vouchers->map(function ($voucher) {
+                return [
+                    "discount_type" => $voucher->discount_type,
+                    "discount_value" => $voucher->discount_value,
+                ];
+            }));
+            return $restaurant;
+        });
+
+        return response()->json($restaurants);
+    }
+
 
     /**
      * Show the form for creating a new resource.
@@ -116,21 +169,33 @@ class RestaurantController extends Controller
         $data = $request->all();
         $restaurant = Restaurant::create($data);
 
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $file) {
-                // Store the image in the storage-setting
-                $restaurantName = str_replace(' ', '_', $data['name']);
-                $restaurantName = strtolower($restaurantName);
-                $timestamp = now()->format('Y-m-d-H-i-s');
-                $uniqueIdentifier = uniqid();
-                $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
-                $path = $file->storeAs('restaurants', $filename, 'public');
+        // Handle featured image upload
+        if ($request->hasFile('featured_image')) {
+            $file = $request->file('featured_image');
+            $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
+            $path = StorageService::storeToMultipleDisk($fileName, $file->get());
+
+            // Store the image in the database
+            RestaurantImage::create([
+                'restaurant_id' => $restaurant->id,
+                'path' => $path,
+                'file_name' => basename($fileName), // Extract the file name without the directory
+                'is_featured' => 1, // Additional images are not featured
+            ]);
+        }
+
+        // Handle additional image uploads
+        if ($request->hasFile('additional_images')) {
+            foreach ($request->file('additional_images') as $file) {
+                $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
+                $path = StorageService::storeToMultipleDisk($fileName, $file->get());
 
                 // Store the image in the database
                 RestaurantImage::create([
                     'restaurant_id' => $restaurant->id,
                     'path' => $path,
-                    'file_name' => $filename,
+                    'file_name' => basename($fileName), // Extract the file name without the directory
+                    'is_featured' => 0, // Additional images are not featured
                 ]);
             }
         }
@@ -157,6 +222,16 @@ class RestaurantController extends Controller
     {
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->load(['menu.categories', 'images', 'vouchers', 'schedules', 'country']);
+        $restaurantImages = $restaurant->images->map(function ($image) {
+            return [
+                'id' => $image->id,
+                'path' => getImageResource($image->path),
+                'is_featured' => $image->is_featured,
+            ];
+        });
+
+        // Add restaurantImages as restaurant_image inside $restaurant
+        $restaurant->setRelation('restaurant_images', $restaurantImages);
 
         $restaurant->menu->transform(function ($menu) {
             return [
@@ -183,7 +258,15 @@ class RestaurantController extends Controller
         $countries = Country::get();
         $schedules = $restaurant->schedules;
 
-        $restaurant_images = $restaurant->images;
+        $restaurant_image = $restaurant->featuredImage->map(function ($image) {
+            $image->imagePath = $image->path;
+            return $image;
+        });
+
+        $restaurant_images = $restaurant->additionalImages->map(function ($image) {
+            $image->imagePath = $image->path;
+            return $image;
+        });
 
         return view('dining::admin.restaurant.edit.index', [
             'pageType' => 'withHeader',
@@ -191,6 +274,7 @@ class RestaurantController extends Controller
             'franchises' => $franchises,
             'countries' => $countries,
             'schedules' => $schedules,
+            'restaurant_image' => $restaurant_image,
             'restaurant_images' => $restaurant_images
         ]);
     }
@@ -204,25 +288,39 @@ class RestaurantController extends Controller
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->update($data);
 
-        // Handle image uploads
-        if ($request->hasFile('images')) {
-            // Delete existing images
-            $restaurant->images()->delete();
+        $removed_images = json_decode($data['remove_image'], true);
 
-            // Store new images
-            foreach ($request->file('images') as $file) {
-                $restaurantName = str_replace(' ', '_', $data['name']);
-                $restaurantName = strtolower($restaurantName);
-                $timestamp = now()->format('Y-m-d-H-i-s');
-                $uniqueIdentifier = uniqid();
-                $filename = "{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$file->getClientOriginalExtension()}";
-                $path = $file->storeAs('restaurants', $filename, 'public');
+        if (json_last_error() === JSON_ERROR_NONE && is_array($removed_images)) {
+            RestaurantImage::whereIn('id', $removed_images)->delete();
+        }
+
+        // Handle featured image uploads
+        if ($request->hasFile('featured_image')) {
+            $file = $request->file('featured_image');
+            $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
+            $path = StorageService::storeToMultipleDisk($fileName, $file->get());
+
+            // Store the image in the database
+            RestaurantImage::create([
+                'restaurant_id' => $restaurant->id,
+                'path' => $path,
+                'file_name' => basename($fileName), // Extract the file name without the directory
+                'is_featured' => 1, // Additional images are not featured
+            ]);
+        }
+
+        // Handle additional image uploads
+        if ($request->hasFile('additional_images')) {
+            foreach ($request->file('additional_images') as $file) {
+                $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
+                $path = StorageService::storeToMultipleDisk($fileName, $file->get());
 
                 // Store the image in the database
                 RestaurantImage::create([
                     'restaurant_id' => $restaurant->id,
                     'path' => $path,
-                    'file_name' => $filename,
+                    'file_name' => basename($fileName), // Extract the file name without the directory
+                    'is_featured' => 0, // Additional images are not featured
                 ]);
             }
         }
@@ -267,7 +365,7 @@ class RestaurantController extends Controller
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->activate();
 
-        return redirect()->route('restaurant.index')->with('success', 'Restaurant activated successfully.');
+        return redirect()->back();
     }
 
     /**
@@ -278,7 +376,7 @@ class RestaurantController extends Controller
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->deactivate();
 
-        return redirect()->route('restaurant.index')->with('success', 'Restaurant deactivated successfully.');
+        return redirect()->back();
     }
 
     public function restaurantDetails()
@@ -299,5 +397,83 @@ class RestaurantController extends Controller
             'schedules' => $schedules,
             'restaurant_image' => $restaurant_images
         ]);
+    }
+
+    public function restaurantResource(Request $request)
+    {
+        $city = strtolower($request->get('city', null));
+        $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
+        $limit = $request->get('limit', null);
+        // $isFeatured = $request->get('featured') == 'true'; // Commented out
+    
+        // Base query for active restaurants
+        $query = Restaurant::select(['id', 'name', 'city'])->isActive();
+    
+        // Apply filter on city if it is provided
+        if ($city) {
+            $query->where(function ($subQuery) use ($city, $cityStripped) {
+                $subQuery->whereRaw("LOWER(city) LIKE ?", [$city])
+                    ->orWhereRaw("LOWER(city) LIKE ?", [$cityStripped])
+                    ->orWhereRaw("LOWER(city) LIKE ?", ["%{$city} city%"])
+                    ->orWhereRaw("LOWER(city) LIKE ?", ["%city of {$city}%"]);
+            });
+        }
+    
+        // Fetch restaurants with featuredImage relationship
+        $restaurants = $limit 
+            ? $query->limit($limit)->with(['featuredImage'])->get() 
+            : $query->with(['featuredImage'])->get();
+    
+        // Transform restaurants to include restaurant_image
+        $restaurants->transform(function ($restaurant) {
+            // Access the first featured image from the collection
+            $featuredImage = $restaurant->featuredImage->first(); // Get the first item if it's a collection
+    
+            // Set the restaurant_image field
+            $restaurant->restaurant_image = $featuredImage 
+                ? getImageResource($featuredImage->path) 
+                : null;
+    
+            // Optionally remove the featuredImage relationship
+            unset($restaurant->featuredImage);
+    
+            return $restaurant;
+        });
+    
+        // If no results and 'featured' is requested, fetch featured restaurants
+        // if ($restaurants->isEmpty() && $isFeatured) { // Commented out
+        //     $featuredQuery = Restaurant::select(['id', 'name', 'city'])
+        //         ->where('is_featured', 1)
+        //         ->isActive();
+    
+        //     $restaurants = $limit 
+        //         ? $featuredQuery->limit($limit)->with(['featuredImage:path'])->get() 
+        //         : $featuredQuery->with(['featuredImage:path'])->get();
+    
+        //     // Transform featured restaurants to include restaurant_image
+        //     $restaurants->transform(function ($restaurant) {
+        //         $featuredImage = $restaurant->featuredImage->first(); // Get the first item if it's a collection
+        //         $restaurant->restaurant_image = $featuredImage 
+        //             ? getImageResource($featuredImage->path) 
+        //             : null;
+        //         unset($restaurant->featuredImage); // Optionally remove the featuredImage relationship
+        //         return $restaurant;
+        //     });
+        // }
+    
+        return response()->json($restaurants);
+    }
+
+    private function generateRestaurantFileName($restaurantName, $fileExtension)
+    {
+        // Sanitize and format the restaurant name
+        $restaurantName = str_replace(' ', '_', strtolower($restaurantName));
+    
+        // Generate a unique file name
+        $timestamp = now()->format('Y-m-d-H-i-s');
+        $uniqueIdentifier = uniqid();
+    
+        // Add 'restaurants' as a prefix to the file name
+        return "restaurants/{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$fileExtension}";
     }
 }

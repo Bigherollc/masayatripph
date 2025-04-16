@@ -1,7 +1,7 @@
 <script setup>
 import {onMounted, ref, watch} from "vue";
 import Chart from "primevue/chart";
-import axios from "axios";
+import axios from "../axios";
 
 const chartData = ref({
     labels: ["January", "February", "March", "April", "May", "June", "July"],
@@ -41,9 +41,10 @@ const selectFilter = (value) => {
 
 const getStatData = async () => {
     try {
-        const response = await axios.get("/api/v1/hotel-dashboard/get-graph-data", {params:{
+        const response = await axios.get("/hotel-dashboard/get-graph-data", {params:{
                 filter_by: filter_by.value,
             }});
+            console.log(response)
         chartData.value.labels = response.data.labels
         chartData.value.datasets[0].data = response.data.data.revenue;
     } catch (error) {

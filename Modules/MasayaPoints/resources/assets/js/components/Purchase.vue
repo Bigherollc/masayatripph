@@ -139,6 +139,7 @@
                                             </Card>
                                         </div>
                                     </div>
+
                                     <StripeCheckout
                                         ref="stripeComponentRef"
                                         v-if="paymentSelected==='Stripe'"

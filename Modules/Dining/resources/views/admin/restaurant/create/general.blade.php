@@ -60,12 +60,11 @@
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <div class="col-12">
-                                <label for="images" class="form-label required">Restaurant Images</label>
-                                <div class="file-loading">
-                                    <input id="kv-explorer" name="images[]" type="file" class="file" multiple data-show-upload="false" data-show-caption="true" data-msg-placeholder="Select {files} for upload...">
-                                </div>
-                                <div id="preview-images" class="mt-3 d-flex flex-wrap"></div>
+                            <div class="mb-3 col-12">
+                                <x-form.file-picker label="Featured Image" required name="featured_image"/>
+                            </div>
+                            <div class="mb-3 col-12">
+                                <x-form.file-picker label="Additional Images" required name="additional_images" multiple/>
                             </div>
                         </div>
                     </div>

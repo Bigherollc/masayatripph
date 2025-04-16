@@ -117,7 +117,6 @@ onMounted(()=>{
 const handleSubmit = async () => {
     const stripeInstance = elementsComponent.value?.instance;
     const elements = elementsComponent.value?.elements;
-console.log(stripeKey.value)
     if (stripeInstance && elements) {
         // Submit the elements before confirming payment
         await elements.submit();

@@ -28,7 +28,7 @@ const weekDays = [
 const editable = ref(false)
 const cellUpdates = ref([])
 const ratePlans = ref([])
-const selectedRatePlan = ref([])
+const selectedRatePlan = ref(null)
 const roomTypes = ref([])
 const dates = ref([]);
 const selectedDate = ref([]);
@@ -47,9 +47,8 @@ const form = ref({
     endDate: null,
     hotelId: props.hotel?.id,
 });
-
 const roomTypeForms = ref([])
-
+const isLoading = ref(false);
 
 const handleDateSelect = () => {
     form.value.startDate = selectedDate.value[0]
@@ -58,6 +57,7 @@ const handleDateSelect = () => {
 }
 
 const getRoomTypes = async (data) => {
+    isLoading.value = true;
     try {
         await axios.post(`/api/v1/hotel/${props.hotel?.id}/room/room-types`, data).then(res => {
             roomTypes.value = res.data.roomTypes
@@ -72,6 +72,8 @@ const getRoomTypes = async (data) => {
 
     } catch (error) {
         console.error('Error getting room types:', error.response?.data || error.message);
+    } finally {
+        isLoading.value = false;
     }
 };
 
@@ -105,7 +107,10 @@ const saveUpdates = () => {
                 label: 'Yes'
             },
             accept: async () => {
-                const response = await axios.post(`/api/v1/room/room-types/bulk-update`, {data: cellUpdates.value}).then(res => {
+                const response = await axios.post(`/api/v1/room/room-types/bulk-update`, {
+                    data: cellUpdates.value,
+                    ratePlan: selectedRatePlan.value
+                }).then(res => {
                     toast.add({
                         severity: 'success',
                         summary: 'Success',
@@ -139,6 +144,7 @@ const updateRoomDate = async () => {
                 startDate: selectedDate.value[0],
                 endDate: selectedDate.value[1],
                 selectedDay: selectedDays.value,
+                ratePlan: selectedRatePlan.value,
             })
             .then(response => {
                 getRoomTypes({startDate: selectedDate.value[0], endDate: selectedDate.value[1], ratePlan: selectedRatePlan.value})
@@ -299,12 +305,13 @@ onMounted(() => {
                                 selectionMode="range"
                                 dateFormat="dd MM yy"
                                 :manualInput="false"
+                                :disabled="isLoading"
                             />
-                            <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
+                            <Button :disabled="isLoading || selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
                         </div>
                     </div>
                     <div class="col">
-                        <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
+                        <Select :disabled="isLoading" :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
                                 placeholder="Select Rate Plan" option-label="planName" option-value="id" class="w-100"/>
                     </div>
                 </div>
@@ -315,7 +322,7 @@ onMounted(() => {
                 <div class="row mb-3">
                     <template v-for="day in weekDays">
                         <div size="small" class="col">
-                            <Button :variant="!selectedDays.includes(day.value) ? 'outlined' : ''"
+                            <Button :disabled="isLoading" :variant="!selectedDays.includes(day.value) ? 'outlined' : ''"
                                     @click="handleSelectDay(day.value)" :label="day.label" class="w-100"
                                     severity="success"/>
                         </div>
@@ -349,25 +356,25 @@ onMounted(() => {
                                         </div>
                                     </td>
                                     <td style="width: 16%" class="col">
-                                        <Select :disabled="!selectedRoomType.includes(data.id)" :options="currencies"
+                                        <Select :disabled="isLoading || !selectedRoomType.includes(data.id)" :options="currencies"
                                                 v-model="data.currency" option-value="code" option-label="code"
                                                 class="w-100"/>
                                     </td>
                                     <td style="width: 16%" class="col">
                                         <InputText
-                                            :disabled="!selectedRoomType.includes(data.id)"
+                                            :disabled="isLoading || !selectedRoomType.includes(data.id)"
                                             @keyup="updateSellingPrice(index)" v-model="data.contractPrice"
                                             type="number" class="w-100"/>
                                     </td>
                                     <td style="width: 16%" class="col">
 
-                                        <InputText :disabled="!selectedRoomType.includes(data.id)"
+                                        <InputText :disabled="isLoading || !selectedRoomType.includes(data.id)"
                                                    @keyup="updateSellingPrice(index)"
                                                    v-model="data.markupPercentage" type="number" class="w-100"/>
                                     </td>
                                     <td style="width: 16%" class="col">
 
-                                        <InputText :disabled="!selectedRoomType.includes(data.id)"
+                                        <InputText :disabled="isLoading || !selectedRoomType.includes(data.id)"
                                                    v-model="data.sellingPrice" type="number" class="w-100"/>
                                     </td>
                                     <td style="width: 16%" class="col">
@@ -380,7 +387,7 @@ onMounted(() => {
                 </div>
                 <div class="row">
                     <div class="col text-right">
-                        <Button :disabled="!isFormValid" @click="updateRoomDate" :label="selectedRoomType.length > 1 ? 'Bulk Update' : 'Update'"/>
+                        <Button :disabled="isLoading || !isFormValid" @click="updateRoomDate" :label="selectedRoomType.length > 1 ? 'Bulk Update' : 'Update'"/>
                     </div>
                 </div>
             </template>
@@ -413,21 +420,22 @@ onMounted(() => {
                                 selectionMode="range"
                                 dateFormat="dd MM yy"
                                 :manualInput="false"
+                                :disabled="isLoading"
                             />
-                            <Button :disabled="selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
+                            <Button :disabled="isLoading || selectedDate.length < 2" label="Apply" @click="handleDateSelect"/>
                         </div>
                     </div>
                     <div class="col">
                         <div class="d-flex">
-                            <Select :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
+                            <Select :disabled="isLoading" :options="ratePlans" v-model="selectedRatePlan" @change="filterByRatePlan"
                                     placeholder="Select Rate Plan" option-label="planName" option-value="id"
                                     class="w-100 mr-4"/>
                             <div class="d-dlex" style="width: 15rem">
-                                <Button v-if="editable"
+                                <Button :disabled="isLoading" v-if="editable"
                                         :label="cellUpdates.length > 0 ? 'Apply' : 'Done'"
                                         :severity="cellUpdates.length > 0 ? 'success' : ''"
                                         @click="saveUpdates"/>
-                                <Button    class="w-100" v-else label="Edit" @click="editable =! editable"/>
+                                <Button :disabled="isLoading" class="w-100" v-else label="Edit" @click="editable =! editable"/>
                                 <Button  v-if="editable"  class="ml-2"  severity="danger" label="Cancel" @click="cancelEdit"/>
                             </div>
                         </div>
@@ -437,15 +445,15 @@ onMounted(() => {
                     <table class="table table-striped table-bordered">
                         <thead>
                         <th style="width: 15%;min-width: 15rem" class="text-center">
-                            <button type="button" @click="updateCalendar('prev', $event)" class="btn btn-default"
+                            <button :disabled="isLoading" type="button" @click="updateCalendar('prev', $event)" class="btn btn-default"
                                     title="Previous">
                                 <i class="fa fa-angle-left"></i>
                             </button>
-                            <button type="button" @click="updateCalendar('reset', $event)" class="btn btn-default"
+                            <button :disabled="isLoading" type="button" @click="updateCalendar('reset', $event)" class="btn btn-default"
                                     title="Date">
                                 <i class="fa fa-calendar"></i>
                             </button>
-                            <button type="button" @click="updateCalendar('next', $event)" class="btn btn-default"
+                            <button :disabled="isLoading" type="button" @click="updateCalendar('next', $event)" class="btn btn-default"
                                     title="Next">
                                 <i class="fa fa-angle-right"></i>
                             </button>

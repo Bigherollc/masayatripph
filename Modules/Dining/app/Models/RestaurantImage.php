@@ -12,7 +12,7 @@ class RestaurantImage extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected $fillable = ['restaurant_id', 'path', 'file_name'];
+    protected $fillable = ['restaurant_id', 'path', 'file_name', 'is_featured'];
 
     /**
      * Create a new factory instance for the model.
