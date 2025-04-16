@@ -56,8 +56,9 @@
                                                     <h6 class="mb-1">Primary Guest</h6>
                                                     <div class="my-2 flex gap-2">
                                                         <div class="w-100">
-                                                            <InputText v-model="guest.full_name"
+                                                            <InputText v-model="guest_name"
                                                                        :id="'full_name' + guestIndex"
+                                                                       @change="guest.full_name = guest_name"
                                                                        placeholder="Full Name"
                                                                        :class="{ 'p-invalid': getValidationError(roomIndex, guestIndex, 'full_name') }"
                                                                        @blur="validateField(roomIndex, guestIndex, 'full_name')"
@@ -70,8 +71,9 @@
                                                         </div>
                                                         <div class="w-100">
                                                             <InputText
-                                                                v-model="guest.email"
+                                                                v-model="guest_email"
                                                                 :id="'email' + guest_index"
+                                                                @change="guest.email = guest_email"
                                                                 placeholder="Email"
                                                                 :class="{ 'p-invalid': getValidationError(roomIndex, guestIndex, 'email') }"
                                                                 @blur="validateField(roomIndex, guestIndex, 'email')"
@@ -196,9 +198,12 @@ const props = defineProps({
         type: Object,
         required: true,
     },
+    auth: { required: true, type: Object}
 });
 
 const activeStep = ref(1);
+const guest_email = ref(props.auth?.email ?? null);
+const guest_name = ref(props.auth?.name ?? null);
 const agree = ref(false);
 const guestRooms = ref([]);
 const payment_mode = ref(null);

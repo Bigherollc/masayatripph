@@ -99,4 +99,5 @@ app.component('Dialog', Dialog);
 app.component('EpicPoint', EpicPoint)
 app.component('StripeCheckout', StripeCheckout)
 app.component('Purchase', Purchase)
+// app.component('StripeTest', StripeTest)
 app.mount('#app-masaya-points')

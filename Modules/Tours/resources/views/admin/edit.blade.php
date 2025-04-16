@@ -191,7 +191,7 @@
                                     <li class="breadcrumb-item active">Create </li>
                                 </ol>
                             </div>
-                            <h4 class="page-title">Create {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }} Travel Package </h4>
+                            <h4 class="page-title">Edit {{ ucfirst($category) }} {{ ucfirst($subCategory) }} - {{ strtoupper($touristType) }} Travel Package </h4>
                         </div>
                     </div>
                 </div>

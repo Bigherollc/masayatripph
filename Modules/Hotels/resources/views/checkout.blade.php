@@ -21,6 +21,51 @@
             background-position: center;
             background-size: cover;
         }
+        .booking-container {
+            width: 400px;
+            font-family: sans-serif;
+            position: relative;
+        }
+
+        .booking-content {
+            overflow: hidden;
+            max-height: 5.2em;
+            line-height: 1.8em;
+            transition: max-height 0.3s ease;
+        }
+
+        input[type="checkbox"].booking-toggle {
+            display: none;
+        }
+
+        .booking-toggle-label {
+            display: inline-block;
+            color: blue;
+            cursor: pointer;
+            margin-top: 5px;
+            user-select: none;
+        }
+
+        input[type="checkbox"].booking-toggle:checked ~ .booking-content {
+            max-height: 1000px;
+        }
+
+        input[type="checkbox"].booking-toggle:checked ~ .booking-toggle-label::after {
+            content: " See less";
+        }
+
+        .booking-toggle-label::after {
+            content: " See more";
+        }
+
+        /* Hide by default, shown only if JS detects overflow */
+        .booking-toggle-label-wrapper {
+            display: none;
+        }
+
+        .booking-toggle-label-wrapper.show {
+            display: inline;
+        }
     </style>
   {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
     @vite(['resources/assets/sass/app.scss'], 'build-checkout')
@@ -152,6 +197,24 @@
                       </div>
 
                   </div>
+                  @if($cancellationPolicy)
+                      <div class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4">
+                          <h4>How much will it cost to cancel?</h4>
+                          <div class="booking-container">
+                              <input type="checkbox" id="booking-toggle" class="booking-toggle" />
+                              <div class="booking-content" id="booking-content">
+                                  @if($cancellationPolicy->daysToCancel > 0 && !$cancellationPolicy->isWithCancellationFee)
+                                      <span class="text-success">Risk free booking!</span>
+                                      Cancel before {{now()->addDays($cancellationPolicy->daysToCancel > 0 ? $cancellationPolicy->daysToCancel : 5 )->format('d M Y')}} and you'll pay nothing. You can easily cancel or change your booking online for free!
+                                  @endif
+                                  {!! $cancellationPolicy->policy !!}
+                              </div>
+                              <span class="booking-toggle-label-wrapper" id="booking-toggle-label-wrapper">
+                              <label for="booking-toggle" class="booking-toggle-label"></label>
+                            </span>
+                          </div>
+                      </div>
+                  @endif
                   <div class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4">
                         <h4>Your Price Summary</h4>
 
@@ -198,7 +261,16 @@
 @section('customPageJS')
 {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 @vite(['resources/assets/js/app.js'], 'build-checkout')
+<script>
+    window.addEventListener('DOMContentLoaded', function () {
+        const content = document.getElementById('booking-content');
+        const labelWrapper = document.getElementById('booking-toggle-label-wrapper');
 
+        if (content.scrollHeight > content.clientHeight) {
+            labelWrapper.classList.add('show');
+        }
+    });
+</script>
 
 @endsection
 

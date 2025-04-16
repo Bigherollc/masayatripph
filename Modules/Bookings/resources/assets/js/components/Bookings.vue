@@ -50,7 +50,7 @@
                                     <img :src="data.transaction.hotel.image"  class="w-100 shadow-sm">
                                 </div>
                                 <a class="text-truncate w-100 fs-6" style="font-weight:550;"
-                                    :href="`/booking/details/${data.id}`">{{data.transaction.hotel.name }}
+                                    :href="`/bookings/details/${data.id}`">{{data.transaction.hotel.name }}
                                 </a>
                                 <small class="theme one-truncated">
                                     {{data.transaction.hotel.city }}, {{ data.transaction.hotel.country }}

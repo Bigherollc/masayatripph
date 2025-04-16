@@ -8,7 +8,7 @@
         <div class="trend-image position-relative">
           <div
             class="card-bg-img"
-            :style="{ backgroundImage: `url(${restaurant.image})` }"
+            :style="{ backgroundImage: `url(${ restaurant?.restaurant_image || 'https://picsum.photos/id/42/300/200' })` }"
           ></div>
           <div class="color-overlay"></div>
         </div>

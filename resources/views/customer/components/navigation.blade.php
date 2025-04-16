@@ -300,13 +300,13 @@
                                                         <div
                                                             style="clip-path: polygon(10% 0%, 100% 0%, 100% 100%, 0% 100%); background-color: #f614cd; color: white; padding-left: 15px; padding-right: 10px"
                                                             class="tw-bg-[] tw-text-white tw-pl-4 tw-px-2">
-                                                            <small>{{ strtolower(auth()->user()->membership_plan[0]->name) === 'member' ? 'Member' : ucfirst(strtolower(auth()->user()->membership_plan[0]->name)) . ' member'}}</small>
+                                                            <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display)) }}</small>
                                                         </div>
                                                         @else
                                                         <div
                                                             style="background-color: #f614cd; color: white; padding-left: 15px; padding-right: 10px"
                                                             class="tw-bg-[] tw-text-white tw-pl-4 tw-px-2">
-                                                            <small>{{ strtolower(auth()->user()->membership_plan[0]->name) === 'member' ? 'Member' : ucfirst(strtolower(auth()->user()->membership_plan[0]->name)) . ' member'}}</small>
+                                                            <small>{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display))}}</small>
                                                         </div>
                                                         @endif
                                                     </div>
@@ -325,7 +325,7 @@
                                                         <div class="d-flex align-items-center fs-6 gx-2">
                                                             @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
                                                                 {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
-                                                                <span class="me-1">{{ strtolower(auth()->user()->membership_plan[0]->name) === 'member' ? 'Member' : ucfirst(strtolower(auth()->user()->membership_plan[0]->name)) . ' member'}}</span>
+                                                                <span class="me-1">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display)) }}</span>
                                                                 |
                                                             @endif
                                                             <span class="ms-1">{{auth()->user()->membership_number}}</span>

@@ -49,7 +49,7 @@
                                 <div id="checkout-app">
                                     <payment-checkout
                                         :amount="{{ json_encode($trans->totalPrice) }}"
-                                        :masaya-amount="{{json_encode($trans->totalPrice * $voucher->masaya_points) }}"
+                                        :masaya-amount="{{json_encode($voucher->masaya_points) }}"
                                         :currency="{{ session('currency') ?? 'PHP' }}"
                                         :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                                         :merchant-order-id="{{ json_encode(now()) }}"

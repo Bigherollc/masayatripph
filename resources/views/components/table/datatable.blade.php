@@ -36,6 +36,10 @@
                                 <td>
                                     <img style="width: 6rem;" src="{{ asset('storage-setting/'.$value) }}" alt="">
                                 </td>
+                            @elseif(isset($column['type']) && $column['type'] === 'imageResource')
+                                <td>
+                                    <img style="width: 6rem;" src="{{ getImageResource($value) }}" alt="">
+                                </td>
                             @elseif(isset($column['type']) && $column['type'] === 'chips')
                                 <td><span class="text-uppercase badge badge-primary">{{$value}}</span></td>
                             @elseif(isset($column['type']) && $column['type'] === 'activate')
