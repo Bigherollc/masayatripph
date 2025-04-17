@@ -118,7 +118,6 @@
                                                     }} Points</span></h6>
                                             </div>
                                         </div>
-
                                     <div class="row">
                                         <div class="col-12 mb-3" v-for="(activeGateway) in activeGateways">
                                             <Card

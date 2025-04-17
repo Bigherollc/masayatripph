@@ -1,14 +1,12 @@
 <?php
-
 namespace Modules\Tours\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
-use App\Models\TransactionStatus;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Modules\EmailTemplates\Events\TourBooking;
+use Modules\PaymentGateway\Models\PaymentMethod;
 use Modules\Tours\Transformers\TransactionResource;
 
 class ToursController extends Controller
@@ -34,12 +32,9 @@ class ToursController extends Controller
     {
         try {
 
-            if(Auth::check() && !Auth::user()->isCustomer())
-            {
+            if (Auth::check() && ! Auth::user()->isCustomer()) {
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
-
-
 
             $data = Transaction::with([
                 'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage',
@@ -48,17 +43,18 @@ class ToursController extends Controller
                 'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion',
                 'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion',
                 'guestInformation',
-                'user'
+                'user',
             ])->find(Crypt::decryptString($id));
 
-
-            $transaction =  TransactionResource::make($data)->toJson();
+            $transaction = TransactionResource::make($data)->toJson();
             event(new TourBooking(Auth::user(), $transaction)); // email on checkout
-            //return json_decode($transaction);
-
-            return view('tours::checkout', compact('transaction','id'));
-
-
+                                                                //return json_decode($transaction);
+            $paymentMethods = PaymentMethod::where('active_status', 1)->pluck('method');
+            return view('tours::checkout', [
+                'transaction'     => $transaction,
+                'id'              => $id,
+                'payment_methods' => $paymentMethods,
+            ]);
 
         } catch (\Throwable $th) {
             return redirect('/tours');
