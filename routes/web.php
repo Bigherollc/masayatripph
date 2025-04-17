@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CustomerPages\AuthController;
 use App\Http\Controllers\CustomerPages\BookingController;
 use App\Http\Controllers\CustomerPages\CartController;
