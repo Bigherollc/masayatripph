@@ -414,11 +414,11 @@ Route::group(['middleware' => 'auth'], function () {
     | Dashboard Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('dashboard')->group(function () {
-        Route::get('/hotels', [DashboardController::class, 'hotelDashboard'])->name('dashboard');
-        Route::get('/hotels/{id}', [DashboardController::class, 'hotelDashboardById'])->name('hotel.dashboard');
-        Route::get('/tours', [DashboardController::class, 'tourDashboard'])->name('tours.dashboard');
-    });
+    // Route::prefix('dashboard')->group(function () {
+    //     Route::get('/hotels', [DashboardController::class, 'hotelDashboard'])->name('dashboard');
+    //     Route::get('/hotels/{id}', [DashboardController::class, 'hotelDashboardById'])->name('hotel.dashboard');
+    //     Route::get('/tours', [DashboardController::class, 'tourDashboard'])->name('tours.dashboard');
+    // });
 
     /*
     |--------------------------------------------------------------------------

@@ -3,6 +3,9 @@ import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
 
+import store from './store';
+import Dashboard from './components/Dashboard.vue';
+import Filters from './components/Filters.vue';
 import HotelDashboard from './components/HotelDashboard.vue';
 import TourDashboard from './components/TourDashboard.vue';
 
@@ -18,7 +21,7 @@ import Chart from 'primevue/chart';
 
 const app = createApp({});
 
-
+app.use(store);
 app.use(PrimeVue, {
     ripple: true,
     theme: {
@@ -55,6 +58,8 @@ app.component('DatePicker', DatePicker);
 app.component('Chart', Chart);
 
 
+app.component('dashboard', Dashboard)
+app.component('filters', Filters)
 app.component('hotel-dashboard', HotelDashboard)
 app.component('tour-dashboard', TourDashboard)
 

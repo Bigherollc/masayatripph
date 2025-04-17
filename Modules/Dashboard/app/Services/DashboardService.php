@@ -14,25 +14,27 @@ class DashboardService
         $endDate = Carbon::now();
 
         if ($filter == 'custom' && is_array($dateRange)) {
-
             [$start, $end] =  $dateRange;
             $startDate = Carbon::parse($start)->startOfDay();
             $endDate = $end ? Carbon::parse($end)->endOfDay() : now()->endOfDay();
-
         } else {
             $dateRange = null;
             switch ($filter) {
                 case 'daily':
                     $startDate = Carbon::now()->startOfDay();
+                    $endDate = $endDate->endOfDay();
                     break;
                 case 'weekly':
                     $startDate = Carbon::now()->startOfWeek();
+                    $endDate = $endDate->endOfWeek();
                     break;
                 case 'monthly':
                     $startDate = Carbon::now()->startOfMonth();
+                    $endDate = $endDate->endOfMonth();
                     break;
                 case 'yearly':
                     $startDate = Carbon::now()->startOfYear();
+                    $endDate = $endDate->endOfYear();
                     break;
                 case 'all':
                     $startDate = null;
@@ -46,11 +48,15 @@ class DashboardService
         return [$startDate, $endDate];
     }
 
-    public function getTotalRevenue($filter, $dateRange)
+    public function getTotalRevenue($filter, $dateRange, $type = 'hotel')
     {
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
 
-        return Transaction::whereHas('transactionDeal.transactionHotelDetail')
+        return Transaction::whereHas(
+                $type === 'hotel' 
+                    ? 'transactionDeal.transactionHotelDetail'
+                    : 'transactionDeal.transactionTravelPackageDetail'
+            )
             ->whereNotNull('transactionNumber')
             ->whereIn('transactionStatusId', [
                 TransactionStatus::paid(),
@@ -60,8 +66,7 @@ class DashboardService
             ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
             ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
                 return $query->whereBetween('updated_at', [$startDate, $endDate]);
-            })
-            ->sum('amountPaid') ?? 0;
+            })->sum('amountPaid') ?? 0;
     }
 
     public function getDailyRevenue($dateRange = 'this_month', $paymentMethods = [])
@@ -112,11 +117,15 @@ class DashboardService
         return $dailyRevenue;
     }
 
-    public function getTotalBookings($filter, $dateRange)
+    public function getTotalBookings($filter, $dateRange, $type = 'hotel')
     {
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
 
-        return Transaction::whereHas('transactionDeal.transactionHotelDetail')
+        return Transaction::whereHas(
+                $type === 'hotel' 
+                    ? 'transactionDeal.transactionHotelDetail' 
+                    : 'transactionDeal.transactionTravelPackageDetail'
+            )
             ->whereIn('transactionStatusId', [
                 TransactionStatus::paid(),
                 TransactionStatus::used(),
@@ -139,11 +148,15 @@ class DashboardService
             ->count();
     }
 
-    public function getTotalMasayaPointPurchased($filter, $dateRange)
+    public function getTotalMasayaPointPurchased($filter, $dateRange, $type = 'hotel')
     {
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
 
-        return Transaction::whereHas('transactionDeal.transactionHotelDetail')
+        return Transaction::whereHas(
+                $type === 'hotel' 
+                    ? 'transactionDeal.transactionHotelDetail' 
+                    : 'transactionDeal.transactionTravelPackageDetail'
+            )
             ->whereNotNull('transactionNumber')
             ->whereIn('transactionStatusId', [
                 TransactionStatus::paid(),

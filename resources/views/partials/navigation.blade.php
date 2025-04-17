@@ -52,29 +52,12 @@
                     </button>
                 </li>
                 @if(!Auth::user()->isDiningAdmin())
-                <li class="">
-                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
-                        <a href="#dashboard">
+                    <li>
+                        <a class="ml-2 {{ Request::is('dashboard/*') ? 'active mm-active' : '' }}" href="/dashboard">
                             <i data-feather="monitor" class="align-self-center menu-icon icon-dual"></i>
                             <span>Dashboard</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
-                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
-                        </svg>
-                    </button>
-                    <ul class="sub-menu {{ Request::is('dashboard/hotels') || Request::is('dashboard/hotels/*') || Request::is('dashboard/tours/*') ? 'show' : ''}}">
-                        <div>
-                            @if (Auth::user()->isSuperAdmin())
-                            <li><a class="{{ Request::is('dashboard/hotels/*') ? 'active mm-active show' : '' }} " href="/dashboard/hotels">Hotels</a></li>
-                            <li><a class="{{ Request::is('dashboard/tours/*') ? 'active mm-active show' : '' }}" href="/dashboard/tours">Tour Packages</a></li>
-        {{--                    <li><a class="" href="#">Restaurants</a></li>--}}
-        {{--                    <li><a class="" href="#">Transportation</a></li>--}}
-                            @elseif (Auth::user()->isHotelAdmin())
-                            <li><a class="{{ Request::is('dashboard/hotels/*') ? 'active mm-active show' : '' }} " href="/dashboard/hotels/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Hotel</a></li>
-                            @endif
-                        </div>
-                    </ul>
-                </li>
+                    </li>
                 @endif
 
                 @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelRead == 1)
