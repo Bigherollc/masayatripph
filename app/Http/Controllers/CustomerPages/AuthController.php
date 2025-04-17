@@ -91,7 +91,7 @@ class AuthController extends Controller
                     if($otp == 0){
                         Auth::login($user);
                         if (Auth::user()->isSuperAdmin()) {
-                            return redirect('dashboard/hotels');
+                            return redirect('dashboard');
                         } elseif (Auth::user()->isDiningAdmin()) {
                             return redirect('dining/partner');
                         } else {
@@ -112,7 +112,7 @@ class AuthController extends Controller
                     }
                     Auth::login($user);
                     if (Auth::user()->isSuperAdmin()) {
-                        return redirect('dashboard/hotels');
+                        return redirect('dashboard');
                     } elseif (Auth::user()->isDiningAdmin()) {
                         return redirect('dining/partner');
                     } else {

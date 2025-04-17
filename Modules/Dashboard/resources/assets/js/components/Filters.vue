@@ -13,7 +13,7 @@
     </div>
 
     <!-- Filter Buttons -->
-    <div class="d-flex gap-2 flex-wrap">
+    <div class="d-flex gap-1 flex-wrap">
       <template v-for="filter in filters" :key="filter.value">
         <Button
           :severity="filter_by === filter.value ? 'info' : 'secondary'"
