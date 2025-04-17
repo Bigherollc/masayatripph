@@ -41,7 +41,7 @@ const selectFilter = (value) => {
 
 const getStatData = async () => {
     try {
-        const response = await axios.get("/dashboard/get-graph-data", {params:{
+        const response = await axios.get("/hotel-dashboard/get-graph-data", {params:{
                 filter_by: filter_by.value,
             }});
             console.log(response)
