@@ -57,7 +57,8 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "app/Helpers/StorageHelper.php"
+            "app/Helpers/StorageHelper.php",
+            "app/Helpers/GeneralSettingsHelper.php"
         ]
     },
     "autoload-dev": {

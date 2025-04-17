@@ -977,7 +977,7 @@
                             </div>
                         </div>
                         @php
-                            $defaultMembership = Modules\Membership\Models\MembershipPlan::findOrFail(config('GeneralSetting.settings.default_plan'));
+                            $defaultMembership = Modules\Membership\Models\MembershipPlan::findOrFail(getGeneralSetting('default_plan'));
                         @endphp
                         <div class="col-12 px-2 pt-4">
                             <div class="form-group mb-2 d-flex">
