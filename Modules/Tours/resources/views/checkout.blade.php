@@ -53,7 +53,7 @@
                                 <payment-checkout
                                     ref="paymentCheckout"
                                     :amount="{{ json_encode($trans->total_price) }}"
-                                    :masaya-amount="{{ json_encode(optional($trans->tour->details)->masaya_points * ($trans->total_voucher ?? 0)) }}"
+                                    :masaya-amount="{{ (int) $masayaPoints }}"
                                     :currency="{{ session('currency') ?? 'PHP' }}"
                                     :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                                     :merchant-order-id="{{ json_encode(now()) }}"
