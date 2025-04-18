@@ -140,8 +140,33 @@
     const processing = ref(false);
     let stripePromise = null;
 
+    const totalVoucher = ref(0)
+    const totalDiscount = ref(0)
+
+    const onStorageChange = (event) => {
+        console.log(event, 'event')
+      if (event.detail.key === 'totalDiscount' || event.detail.key === 'totalVoucher') {
+        updateStateFromLocalStorage();
+      }
+    };
+
+    const updateStateFromLocalStorage = () => {
+      if (localStorage.getItem('totalDiscount')) {
+        totalDiscount.value = parseFloat(localStorage.getItem('totalDiscount')) ?? 0;
+      }
+      if (localStorage.getItem('totalVoucher')) {
+        totalVoucher.value = parseFloat(localStorage.getItem('totalVoucher')) ?? 0;
+      }
+
+    };
+
 
     onMounted(() => {
+        localStorage.removeItem('totalDiscount')
+        localStorage.removeItem('totalVoucher')
+        updateStateFromLocalStorage();
+        // Add event listener for storage changes
+        window.addEventListener('checkoutUpdated', onStorageChange);
         console.log('Details mounted')
         fetchMasayaPoints();
         fetchTransactionDetails();

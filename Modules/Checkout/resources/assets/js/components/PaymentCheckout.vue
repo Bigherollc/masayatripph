@@ -33,16 +33,6 @@ const coupon = ref();
 const discount = ref(0);
 const intentData = ref(null);
 const coupons = ref([]);
-
-const selectedCities = ref();
-const cities = ref([
-    { name: 'New York', code: 'NY' },
-    { name: 'Rome', code: 'RM' },
-    { name: 'London', code: 'LDN' },
-    { name: 'Istanbul', code: 'IST' },
-    { name: 'Paris', code: 'PRS' }
-]);
-
 const paymentOption = ref('masaya_point');
 
 // Payment options list
@@ -92,6 +82,7 @@ const makePaymentIntent = async () => {
         });
 
         intentData.value = response.data;
+        console.log(intentData.value, 'intentData')
         await attachIntentIdToTransaction(props.transactionId,intentData.value.id)
 
 
@@ -106,13 +97,14 @@ const makePaymentIntent = async () => {
     }
 };
 const updatePaymentIntent = async (val) => {
+    console.log('update payment intent', val)
     try {
         const updateResponse = await axios.put('/api/v1/checkout/update-intent/' + intentData.value.id, {
             id: intentData.value.id,
             amount: parseFloat(props.amount.toString()) - parseFloat(discount.value),
             orderId: props.orderId,
             metadata: {
-              coupon: coupon.value.id
+              coupon: JSON.stringify(coupon.value)
             },
             merchantOrderId: props.merchantOrderId,
             returnUrl: '/airwallex/checkout/' + props.transactionId
@@ -235,40 +227,32 @@ const loadDropInElement = async (data) => {
     }
 };
 
-watch(coupon, async (coupons) => {
-    console.log('Selected coupons:', coupons);
-
-    if (!coupons || !coupons.length) {
-        discount.value = 0;
-        return;
-    }
-
-    const originalAmount = parseFloat(props.amount);
-    let totalPercent = 0;
-    let totalFixed = 0;
-
-    for (const c of coupons) {
-        const value = parseFloat(c.value);
-        if (c.type === 'percentage') {
-            totalPercent += value;
-        } else if (c.type === 'fixed') {
-            totalFixed += value;
+watch(coupon, async (val) => {
+    if (val) {
+        if (val.type === 'percentage') {
+            discount.value = (parseFloat(val.value) / 100) * parseFloat(props.amount);
+        } else if (val.type === 'fixed') {
+            discount.value = parseFloat(val.value);
         }
+      await  updatePaymentIntent(val)
+    } else {
+        discount.value = 0;
     }
 
-    // Cap total percent to 100 just in case
-    totalPercent = Math.min(totalPercent, 100);
+    const updateLocalStorage = (key, value) => {
+        localStorage.setItem(key, value);
 
-    const percentageDiscount = (totalPercent / 100) * originalAmount;
-    const totalDiscountValue = percentageDiscount + totalFixed;
+        const event = new CustomEvent('checkoutUpdated', {
+            detail: {key,value}
+        })
 
-    discount.value = totalDiscountValue;
-    // totalVoucher.value = coupon.value.length
-    // totalDiscount.value = totalDiscountValue
+        window.dispatchEvent(event)
+    }
+   updateLocalStorage('totalDiscount', discount.value)
+   updateLocalStorage('totalVoucher', coupon.value.length)
+   await updatePaymentIntent(val);
 
-
-    await updatePaymentIntent(coupons);
-}, { deep: true });
+});
 
 
 onMounted(async () => {
@@ -309,7 +293,7 @@ const accounting = (amount) => {
                 <p>Apply Coupon</p>
             </template>
             <template #content>
-                <multi-select placeholder="Select coupon" :options="coupons" v-model="coupon" class="w-full z-5"
+                <select placeholder="Select coupon" :options="coupons" v-model="coupon" class="w-full z-5"
                         option-label="name">
                     <template #option="slotProps">
                         <div class="flex items-center">
@@ -324,7 +308,7 @@ const accounting = (amount) => {
 
                         </div>
                     </template>
-                </multi-select>
+                </Select>
             </template>
         </Card>
         <Card class="mt-4">
