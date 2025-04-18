@@ -128,6 +128,7 @@ class HotelsController extends Controller
             ]);
 
             $transaction = json_decode($response->getBody()->getContents(), true);
+            // dd($transaction);
 
             if ($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()) {
 
@@ -164,6 +165,7 @@ class HotelsController extends Controller
                 'payment_methods'    => $paymentMethods,
                 'coupons'            => $request->user()->coupons,
                 'cancellationPolicy' => CancellationPolicy::where('hotelId', $transaction['hotel']['id'])->first(),
+                'user'               => auth()->user(),
             ]);
 
         } catch (ClientException $e) {
