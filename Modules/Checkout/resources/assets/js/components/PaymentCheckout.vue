@@ -296,8 +296,8 @@ const accounting = (amount) => {
                 <p>Payment Options</p>
             </template>
             <template #content>
-                <template v-for="option in paymentGatewayOptions" >
-                    <div class="flex items-center gap-2 py-2" :key="option.value">
+                <template v-for="option in paymentGatewayOptions" :key="option.value">
+                    <div class="flex items-center gap-2 py-2" >
                         <RadioButton v-model="paymentOption" name="option" :value="option.value"/>
                         <label>{{ option.label }}</label>
                     </div>
