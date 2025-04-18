@@ -112,9 +112,10 @@ class CheckoutController extends Controller
                         ->where('user_id', Auth::id())
                         ->first();
 
-                    $coupon->update([
-                        'isRedeemed' => true
-                    ]);
+                    if ($coupon)
+                        $coupon->update([
+                            'isRedeemed' => true
+                        ]);
                 }
 
                 if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
