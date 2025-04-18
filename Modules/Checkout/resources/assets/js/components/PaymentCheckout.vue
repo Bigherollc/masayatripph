@@ -362,10 +362,7 @@ const accounting = (amount) => {
               <p>
                 {{
                   accounting(
-                    parseFloat(discount).toFixed(2) != 0
-                      ? parseFloat(discount).toFixed(2) -
-                          parseFloat(membershipDiscountAmount).toFixed(2)
-                      : parseFloat(discount).toFixed(2)
+                    parseFloat(discount).toFixed(2)
                   )
                 }}
               </p>
