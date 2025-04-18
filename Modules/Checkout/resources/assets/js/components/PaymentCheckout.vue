@@ -249,7 +249,7 @@ watch(coupon, async (val) => {
         window.dispatchEvent(event)
     }
    updateLocalStorage('totalDiscount', discount.value)
-   updateLocalStorage('totalVoucher', coupon.value.length)
+   updateLocalStorage('totalVoucher', 1)
    await updatePaymentIntent(val);
 
 });
@@ -293,7 +293,7 @@ const accounting = (amount) => {
                 <p>Apply Coupon</p>
             </template>
             <template #content>
-                <select placeholder="Select coupon" :options="coupons" v-model="coupon" class="w-full z-5"
+                <Select placeholder="Select coupon" :options="coupons" v-model="coupon" class="w-full z-5"
                         option-label="name">
                     <template #option="slotProps">
                         <div class="flex items-center">
@@ -309,6 +309,7 @@ const accounting = (amount) => {
                         </div>
                     </template>
                 </Select>
+
             </template>
         </Card>
         <Card class="mt-4">
@@ -368,7 +369,7 @@ const accounting = (amount) => {
                     <StripeCheckout
                         :payment-method="paymentOption"
                         :transaction-id="transactionId"
-                        :amount="amount"
+                        :amount="(amount - discount)"
                         :currency="currency"
                         :user-coupons="userCoupons"
                     />

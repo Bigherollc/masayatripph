@@ -93,7 +93,10 @@
                         :room_type="{{ json_encode($room['room_type']) }}"
                         :user_masaya_points="{{  !empty($profile['masaya_points']) ? $profile['masaya_points']['available_points'] : 0 }}"
                         :masaya_points_payment="{{ $masayaPoints }}"
-                        :payment_gateways="{{ $payment_gateways }}" >
+                        :payment_gateways="{{ $payment_gateways }}"
+                        :auth="{{ json_encode($user) }}"
+                        >
+
                   <template #payment-option>
                       <div id="checkout-app">
 
@@ -241,7 +244,7 @@
                           <tfoot class="bg-title">
                               <tr>
                                   <th class="font-weight-bold white">Total</th>
-                                  <th class="font-weight-bold white">{{ $masaya->convert($transaction['totalPrice']) }}</th>
+                                  <th class="font-weight-bold white"  id="total_price">{{ $masaya->convert($transaction['totalPrice']) }}</th>
                               </tr>
                           </tfoot>
                       </table>
@@ -262,6 +265,10 @@
 {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
 @vite(['resources/assets/js/app.js'], 'build-checkout')
 <script>
+   window.addEventListener("load", (e) => {
+    localStorage.removeItem('totalDiscount')
+    localStorage.removeItem('totalVoucher')
+   })
     window.addEventListener('DOMContentLoaded', function () {
         const content = document.getElementById('booking-content');
         const labelWrapper = document.getElementById('booking-toggle-label-wrapper');
@@ -270,6 +277,25 @@
             labelWrapper.classList.add('show');
         }
     });
+
+    let hasAppliedDiscount = false;
+
+window.addEventListener('checkoutUpdated', function(event) {
+    if (hasAppliedDiscount || event.detail.key !== 'totalDiscount') return;
+
+    const element = document.getElementById("total_price");
+        const rawText = element.textContent || '';
+        const numericValue = parseFloat(rawText.replace(/[^\d.-]/g, ''));
+
+        const discount = parseFloat(localStorage.getItem('totalDiscount'));
+        const currencyMatch = rawText.match(/[^0-9.,\s-]+/);
+        const currencySymbol = currencyMatch ? currencyMatch[0] : '';
+
+        if (!isNaN(discount)) {
+            element.textContent = currencySymbol + '' +(numericValue - discount).toFixed(2);
+            hasAppliedDiscount = true;
+        }
+});
 </script>
 
 @endsection
