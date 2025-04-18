@@ -51,6 +51,7 @@
                         <template #payment-option>
                             <div id="checkout-app">
                                 <payment-checkout
+                                    ref="paymentCheckout"
                                     :amount="{{ json_encode($trans->total_price) }}"
                                     :masaya-amount="{{ json_encode(optional($trans->tour->details)->masaya_points * ($trans->total_voucher ?? 0)) }}"
                                     :currency="{{ session('currency') ?? 'PHP' }}"

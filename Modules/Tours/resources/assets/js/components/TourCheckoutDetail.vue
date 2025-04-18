@@ -8,7 +8,7 @@
                         <div id="hotelroomCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
                             <div class="carousel-inner">
 
-                                <div  v-for="(image, index) in transaction.tour.details.images"  :class="['carousel-item', { active: index == 0 }]">
+                                <div  v-for="(image, index) in transaction.tour.details.images"  :class="['carousel-item', { active: index == 0 }]" :key="index">
                                     <div class="cover-image-main " v-bind:style="{ backgroundImage: 'url(' + image.url + ')', height: '10rem' }">
                                     </div>
                                 </div>
@@ -71,7 +71,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="22">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46"></path>
                 </svg>
-                You can book this using <b class="theme">{{ transaction.tour.details.masaya_points * transaction.total_voucher }} Masaya Points</b>.
+                You can book this using <b class="theme">{{ transaction.tour.details.masaya_points * totalVoucher }} Masaya Points</b>.
 
             </div>
 
@@ -79,7 +79,7 @@
                 <tbody>
                 <tr>
                     <td>No. Of Vouchers</td>
-                    <td class="theme2">{{ transaction.total_voucher }} Voucher</td>
+                    <td class="theme2">{{ totalVoucher }} Voucher</td>
                 </tr>
                 <tr>
                     <td>Unit Price</td>
@@ -89,7 +89,7 @@
                 <tfoot class="bg-title">
                 <tr>
                     <th class="font-weight-bold white">Total</th>
-                    <th class="font-weight-bold white">{{ currency }} {{new Intl.NumberFormat().format(transaction.total_price) }}</th>
+                    <th class="font-weight-bold white">{{ currency }} {{new Intl.NumberFormat().format(transaction.unit_price - totalDiscount) }}</th>
                 </tr>
                 </tfoot>
             </table>
@@ -97,10 +97,11 @@
     </div>
 </template>
 <script setup>
-	import { ref, reactive, onMounted, defineProps } from 'vue';
+	import { ref, reactive, onMounted, defineProps, watch } from 'vue';
     import { useToast } from 'primevue/usetoast';
     import { loadStripe } from '@stripe/stripe-js';
     import axios from 'axios';
+
 
     const toast = useToast();
     const props = defineProps({
@@ -128,6 +129,7 @@
         available_points: 0,
         used_points: 0,
     });
+    const paymentCheckout = ref()
     const activeStep = ref(1);
     const payment_mode_options = ref([]);
     const payment_mode = ref(null);
@@ -225,6 +227,8 @@
         }
     }
 
+
+
     function isValidEmail(email) {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return emailRegex.test(email);
@@ -250,4 +254,6 @@
             validationErrors[guestIndex]?.[field] || null
         );
     }
+
+    watch(totalDiscount, (a) => alert(a))
 </script>

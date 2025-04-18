@@ -1,12 +1,13 @@
 <script setup>
-import {ref, onMounted, watch, nextTick} from 'vue';
+import {ref, onMounted, watch, nextTick, computed} from 'vue';
 import { useConfirm } from "primevue/useconfirm";
 import { useToast } from "primevue/usetoast";
 import StripeCheckout from "./StripeCheckout.vue";
 
-
 import axios from 'axios';
 import {init, createElement} from '@airwallex/components-sdk';
+
+
 
 const confirm = useConfirm();
 const toast = useToast();
@@ -28,10 +29,19 @@ const props = defineProps({
 });
 
 
-const coupon = ref({id: 0});
+const coupon = ref();
 const discount = ref(0);
 const intentData = ref(null);
 const coupons = ref([]);
+
+const selectedCities = ref();
+const cities = ref([
+    { name: 'New York', code: 'NY' },
+    { name: 'Rome', code: 'RM' },
+    { name: 'London', code: 'LDN' },
+    { name: 'Istanbul', code: 'IST' },
+    { name: 'Paris', code: 'PRS' }
+]);
 
 const paymentOption = ref('masaya_point');
 
@@ -142,7 +152,6 @@ const attachIntentIdToTransaction = async (trans_id,intent_id) => {
     }
 };
 
-
 const payWithMasaya =  () =>{
    loading.value = true;
     confirm.require({
@@ -226,18 +235,40 @@ const loadDropInElement = async (data) => {
     }
 };
 
-watch(coupon, async (val) => {
-    if (val) {
-        if (val.type === 'percentage') {
-            discount.value = (parseFloat(val.value) / 100) * parseFloat(props.amount);
-        } else if (val.type === 'fixed') {
-            discount.value = parseFloat(val.value);
-        }
-      await  updatePaymentIntent(val)
-    } else {
+watch(coupon, async (coupons) => {
+    console.log('Selected coupons:', coupons);
+
+    if (!coupons || !coupons.length) {
         discount.value = 0;
+        return;
     }
-});
+
+    const originalAmount = parseFloat(props.amount);
+    let totalPercent = 0;
+    let totalFixed = 0;
+
+    for (const c of coupons) {
+        const value = parseFloat(c.value);
+        if (c.type === 'percentage') {
+            totalPercent += value;
+        } else if (c.type === 'fixed') {
+            totalFixed += value;
+        }
+    }
+
+    // Cap total percent to 100 just in case
+    totalPercent = Math.min(totalPercent, 100);
+
+    const percentageDiscount = (totalPercent / 100) * originalAmount;
+    const totalDiscountValue = percentageDiscount + totalFixed;
+
+    discount.value = totalDiscountValue;
+    // totalVoucher.value = coupon.value.length
+    // totalDiscount.value = totalDiscountValue
+
+
+    await updatePaymentIntent(coupons);
+}, { deep: true });
 
 
 onMounted(async () => {
@@ -252,7 +283,6 @@ const accounting = (amount) => {
     }).format(amount);
 }
 
-
 </script>
 
 <template>
@@ -266,8 +296,8 @@ const accounting = (amount) => {
                 <p>Payment Options</p>
             </template>
             <template #content>
-                <template v-for="option in paymentGatewayOptions" :key="option.value">
-                    <div class="flex items-center gap-2 py-2">
+                <template v-for="option in paymentGatewayOptions" >
+                    <div class="flex items-center gap-2 py-2" :key="option.value">
                         <RadioButton v-model="paymentOption" name="option" :value="option.value"/>
                         <label>{{ option.label }}</label>
                     </div>
@@ -279,7 +309,7 @@ const accounting = (amount) => {
                 <p>Apply Coupon</p>
             </template>
             <template #content>
-                <Select placeholder="Select coupon" :options="coupons" v-model="coupon" class="w-full z-5"
+                <multi-select placeholder="Select coupon" :options="coupons" v-model="coupon" class="w-full z-5"
                         option-label="name">
                     <template #option="slotProps">
                         <div class="flex items-center">
@@ -294,7 +324,7 @@ const accounting = (amount) => {
 
                         </div>
                     </template>
-                </Select>
+                </multi-select>
             </template>
         </Card>
         <Card class="mt-4">

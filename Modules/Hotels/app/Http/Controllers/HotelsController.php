@@ -1,23 +1,18 @@
 <?php
-
 namespace Modules\Hotels\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\CancellationPolicy;
+use App\Models\TransactionStatus;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Auth;
-use App\Services\MasayaServices;
-use Illuminate\Validation\Rules\Can;
 use Modules\EmailTemplates\Events\HotelBooking;
-use Modules\PaymentGateway\Models\PaymentMethod;
-use Modules\PaymentGateways\Models\PaymentGateway;
-use App\Models\TransactionStatus;
 use Modules\Hotels\Repositories\HotelRepository;
-use Carbon\Carbon;
-
+use Modules\PaymentGateways\Models\PaymentGateway;
+use Modules\PaymentGateway\Models\PaymentMethod;
 
 class HotelsController extends Controller
 {
@@ -31,76 +26,75 @@ class HotelsController extends Controller
     public function index(Request $request)
     {
         $startDate = $request->input('startDate') ?: Carbon::today()->format('Y-m-d');
-        $endDate = $request->input('endDate') ?: Carbon::parse($startDate)->addDay()->format('Y-m-d');
+        $endDate   = $request->input('endDate') ?: Carbon::parse($startDate)->addDay()->format('Y-m-d');
 
         $data = [
             "destination" => $request->input('destination', ''),
-            "startDate" => $startDate,
-            "endDate" => $endDate,
-            "adults" => (int) $request->input('adults', 2),
-            "children" => (int) $request->input('children', 0),
-            "rooms" => (int) $request->input('rooms', 1),
+            "startDate"   => $startDate,
+            "endDate"     => $endDate,
+            "adults"      => (int) $request->input('adults', 2),
+            "children"    => (int) $request->input('children', 0),
+            "rooms"       => (int) $request->input('rooms', 1),
         ];
         return view('hotels::index', compact('data'));
     }
-
 
     public function booking($id)
     {
 
         $token = Auth::user()->createToken('auth_token')->plainTextToken;
-        $id = Crypt::decryptString($id);
+        $id    = Crypt::decryptString($id);
 
-        $client = new \GuzzleHttp\Client();
-        $response = $client->request('GET', config('app.url'). '/api/customer/book/hotel/details/' . $id,[
+        $client   = new \GuzzleHttp\Client();
+        $response = $client->request('GET', config('app.url') . '/api/customer/book/hotel/details/' . $id, [
             'headers' => [
-                'Accept' => 'application/json',
+                'Accept'        => 'application/json',
                 'Authorization' => 'Bearer ' . $token,
-            ]
+            ],
         ]);
 
-        $transaction = json_decode($response->getBody()->getContents(),true);
+        $transaction = json_decode($response->getBody()->getContents(), true);
 
-        $response = $client->request('GET', config('app.url'). '/api/public/room/reviews/' . $transaction['room']['roomTypeId'] ,[
+        $response = $client->request('GET', config('app.url') . '/api/public/room/reviews/' . $transaction['room']['roomTypeId'], [
             'headers' => [
-                'Accept' => 'application/json',
+                'Accept'        => 'application/json',
                 'Authorization' => 'No Auth',
-            ]
+            ],
         ]);
-        $reviews = json_decode($response->getBody()->getContents(),true);
+        $reviews = json_decode($response->getBody()->getContents(), true);
 
-        $cleanliness = ($reviews['reviews'][0]['cleanliness'] / 5) * 100;
-        $facilities = ($reviews['reviews'][0]['facilities'] / 5) * 100;
+        $cleanliness   = ($reviews['reviews'][0]['cleanliness'] / 5) * 100;
+        $facilities    = ($reviews['reviews'][0]['facilities'] / 5) * 100;
         $valueForMoney = ($reviews['reviews'][0]['valueForMoney'] / 5) * 100;
-        $service = ($reviews['reviews'][0]['service'] / 5) * 100;
-        $location = ($reviews['reviews'][0]['location'] / 5) * 100;
-        $noOfReviews = count($reviews['hotelUserReviews']);
+        $service       = ($reviews['reviews'][0]['service'] / 5) * 100;
+        $location      = ($reviews['reviews'][0]['location'] / 5) * 100;
+        $noOfReviews   = count($reviews['hotelUserReviews']);
 
-        $paid = TransactionStatus::paid();
-        $used = TransactionStatus::used();
-        $earn = TransactionStatus::earn();
-        $cancelled = TransactionStatus::cancelled();
+        $paid              = TransactionStatus::paid();
+        $used              = TransactionStatus::used();
+        $earn              = TransactionStatus::earn();
+        $cancelled         = TransactionStatus::cancelled();
         $cancelledByMasaya = TransactionStatus::cancelledByMasaya();
 
         return view('hotels::booking', [
-            'transaction' => $transaction['transaction'],
-            'masayaPoints' => $transaction['masayaPoints'],
-            'nights' => $transaction['nights'],
-            'noOfRooms' => $transaction['noOfRooms'],
-            'hotel' => $transaction['hotel'],
-            'room' => $transaction['room'],
-            'reviews' => $reviews,
-            'noOfReviews' => $noOfReviews,
-            'paid' => $paid,
-            'used' => $used,
-            'earn' => $earn,
-            'cancelled' => $cancelled,
+            'transaction'       => $transaction['transaction'],
+            'masayaPoints'      => $transaction['masayaPoints'],
+            'nights'            => $transaction['nights'],
+            'noOfRooms'         => $transaction['noOfRooms'],
+            'hotel'             => $transaction['hotel'],
+            'room'              => $transaction['room'],
+            'reviews'           => $reviews,
+            'noOfReviews'       => $noOfReviews,
+            'paid'              => $paid,
+            'used'              => $used,
+            'earn'              => $earn,
+            'cancelled'         => $cancelled,
             'cancelledByMasaya' => $cancelledByMasaya,
-            'cleanliness' => $cleanliness,
-            'facilities' => $facilities,
-            'valueForMoney' => $valueForMoney,
-            'service' => $service,
-            'location' => $location,
+            'cleanliness'       => $cleanliness,
+            'facilities'        => $facilities,
+            'valueForMoney'     => $valueForMoney,
+            'service'           => $service,
+            'location'          => $location,
         ]);
     }
 
@@ -109,82 +103,76 @@ class HotelsController extends Controller
 
         try
         {
-            if(Auth::check() && !Auth::user()->isCustomer())
-            {
+            if (Auth::check() && ! Auth::user()->isCustomer()) {
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
 
-
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $token      = Auth::user()->createToken('auth_token')->plainTextToken;
             $customerId = Auth::user()->id;
-            $id = Crypt::decryptString($id);
-
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url'). '/api/customer/profile/' . $customerId,[
+            $id         = Crypt::decryptString($id);
+            $client     = new \GuzzleHttp\Client();
+            $response   = $client->request('GET', config('app.url') . '/api/customer/profile/' . $customerId, [
                 'headers' => [
-                    'Accept' => 'application/json',
+                    'Accept'        => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ]
+                ],
             ]);
 
-            $profile = json_decode($response->getBody()->getContents(),true);
+            $profile = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url'). '/api/hotels/transaction/' . $id,[
+            $response = $client->request('GET', config('app.url') . '/api/hotels/transaction/' . $id, [
                 'headers' => [
-                    'Accept' => 'application/json',
+                    'Accept'        => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ]
+                ],
             ]);
 
-            $transaction = json_decode($response->getBody()->getContents(),true);
+            $transaction = json_decode($response->getBody()->getContents(), true);
 
+            if ($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()) {
 
-            if($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()){
-
-                return redirect()->to('/hotels/booking/details/'.Crypt::encryptString($transaction['transaction']['id']));
+                return redirect()->to('/hotels/booking/details/' . Crypt::encryptString($transaction['transaction']['id']));
             }
 
-            $response = $client->request('GET', config('app.url'). '/api/public/room/reviews/' . $transaction['roomTypeId'] ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/room/reviews/' . $transaction['roomTypeId'], [
                 'headers' => [
-                    'Accept' => 'application/json',
+                    'Accept'        => 'application/json',
                     'Authorization' => 'No Auth',
-                ]
+                ],
             ]);
-            $reviews = json_decode($response->getBody()->getContents(),true);
+            $reviews     = json_decode($response->getBody()->getContents(), true);
             $noOfReviews = count($reviews['hotelUserReviews']);
 
-           // return $transaction['room'];
+            // return $transaction['room'];
 
-
-
-            $payment_gateways = PaymentGateway::select('gateway','active')->get();
-            $paymentMethods = PaymentMethod::where('active_status', 1)->pluck('method');
+            $payment_gateways = PaymentGateway::select('gateway', 'active')->get();
+            $paymentMethods   = PaymentMethod::where('active_status', 1)->pluck('method');
             event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
             return view('hotels::checkout', [
-                'profile' => $profile['profile'],
-                'transaction' => $transaction['transaction'],
-                'masayaPoints' => $transaction['masayaPoints'],
-                'nights' => $transaction['nights'],
-                'adults' => $transaction['adults'],
-                'children' => $transaction['children'],
-                'noOfRooms' => $transaction['noOfRooms'],
-                'hotel' => $transaction['hotel'],
-                'room' => $transaction['room'],
-                'reviews' => $reviews,
-                'noOfReviews' => $noOfReviews,
-                'payment_gateways' => $payment_gateways,
-                'payment_methods' => $paymentMethods,
-                'coupons' => $request->user()->coupons,
+                'profile'            => $profile['profile'],
+                'transaction'        => $transaction['transaction'],
+                'masayaPoints'       => $transaction['masayaPoints'],
+                'nights'             => $transaction['nights'],
+                'adults'             => $transaction['adults'],
+                'children'           => $transaction['children'],
+                'noOfRooms'          => $transaction['noOfRooms'],
+                'hotel'              => $transaction['hotel'],
+                'room'               => $transaction['room'],
+                'reviews'            => $reviews,
+                'noOfReviews'        => $noOfReviews,
+                'payment_gateways'   => $payment_gateways,
+                'payment_methods'    => $paymentMethods,
+                'coupons'            => $request->user()->coupons,
                 'cancellationPolicy' => CancellationPolicy::where('hotelId', $transaction['hotel']['id'])->first(),
             ]);
 
         } catch (ClientException $e) {
+            dd($e);
             throw new \Exception($e->getMessage());
         }
 
         return view('hotels::checkout');
     }
-
 
     public function show($id, Request $request)
     {
@@ -194,12 +182,12 @@ class HotelsController extends Controller
 
             // Fetch hotel details and reviews using repository
             $hotelData = $this->hotelRepository->getHotelDetails($id, $request);
-            $reviews = $this->hotelRepository->getHotelReviews($id);
+            $reviews   = $this->hotelRepository->getHotelReviews($id);
 
             // Process each room
             foreach ($hotelData['rooms'] as $index => $room) {
                 $hotelData['rooms'][$index]['userRating'] = 0;
-                $hotelData['rooms'][$index]['image'] = getImageResource($room->roomType->roomImage[0]->imagePath ?? '');
+                $hotelData['rooms'][$index]['image']      = getImageResource($room->roomType->roomImage[0]->imagePath ?? '');
 
                 // Assign user rating if roomTypeId matches
                 foreach ($reviews['roomReviews'] as $roomReview) {
@@ -212,17 +200,16 @@ class HotelsController extends Controller
 
             // Return the view with hotel details
             return view('hotels::hotel', [
-                'hotel' => $hotelData['hotel'],
-                'rooms' => $hotelData['rooms'],
+                'hotel'      => $hotelData['hotel'],
+                'rooms'      => $hotelData['rooms'],
                 'categories' => $hotelData['categories'],
-                'reviews' => $reviews
+                'reviews'    => $reviews,
             ]);
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
     }
-
 
     public function room($id, Request $request)
     {
@@ -231,62 +218,62 @@ class HotelsController extends Controller
 
             // Fetch Room Details
             $room = $this->fetchFromApi('/api/public/room/details/' . $id, [
-                'dates' => $request->input('dates') ?? null
+                'dates' => $request->input('dates') ?? null,
             ]);
 
-            if (!$room || empty($room['room'])) {
+            if (! $room || empty($room['room'])) {
                 throw new \Exception('Room details not found.');
             }
 
             // Fetch Room Reviews
             $roomTypeId = $room['room'][0]['roomTypeId'];
-            $reviews = $this->fetchFromApi('/api/public/room/reviews/' . $roomTypeId);
+            $reviews    = $this->fetchFromApi('/api/public/room/reviews/' . $roomTypeId);
 
             // Calculate Ratings (Handle cases where values may not exist)
-            $cleanliness = isset($reviews['reviews'][0]['cleanliness']) ? ($reviews['reviews'][0]['cleanliness'] / 5) * 100 : 0;
-            $facilities = isset($reviews['reviews'][0]['facilities']) ? ($reviews['reviews'][0]['facilities'] / 5) * 100 : 0;
+            $cleanliness   = isset($reviews['reviews'][0]['cleanliness']) ? ($reviews['reviews'][0]['cleanliness'] / 5) * 100 : 0;
+            $facilities    = isset($reviews['reviews'][0]['facilities']) ? ($reviews['reviews'][0]['facilities'] / 5) * 100 : 0;
             $valueForMoney = isset($reviews['reviews'][0]['valueForMoney']) ? ($reviews['reviews'][0]['valueForMoney'] / 5) * 100 : 0;
-            $service = isset($reviews['reviews'][0]['service']) ? ($reviews['reviews'][0]['service'] / 5) * 100 : 0;
-            $location = isset($reviews['reviews'][0]['location']) ? ($reviews['reviews'][0]['location'] / 5) * 100 : 0;
-            $noOfReviews = isset($reviews['hotelUserReviews']) ? count($reviews['hotelUserReviews']) : 0;
+            $service       = isset($reviews['reviews'][0]['service']) ? ($reviews['reviews'][0]['service'] / 5) * 100 : 0;
+            $location      = isset($reviews['reviews'][0]['location']) ? ($reviews['reviews'][0]['location'] / 5) * 100 : 0;
+            $noOfReviews   = isset($reviews['hotelUserReviews']) ? count($reviews['hotelUserReviews']) : 0;
 
             // Fetch Available Dates for Room
             $ratePlanId = $room['room'][0]['ratePlanId'];
-            $dates = $this->fetchFromApi("/api/public/room/dates/{$roomTypeId}/{$ratePlanId}", [
-                'currency' => session()->get('currency', 'PHP')
+            $dates      = $this->fetchFromApi("/api/public/room/dates/{$roomTypeId}/{$ratePlanId}", [
+                'currency' => session()->get('currency', 'PHP'),
             ]);
 
             // Fetch Room Availability Computation
             $computation = $this->fetchFromApi('/api/hotels/room/available', [
-                'startDate' => session('startDate'),
-                'endDate' => session('endDate'),
+                'startDate'  => session('startDate'),
+                'endDate'    => session('endDate'),
                 'roomTypeId' => $roomTypeId,
                 'ratePlanId' => $ratePlanId,
-                'currency' => session()->get('currency', 'PHP'),
-                'noOfRooms' => 1,
+                'currency'   => session()->get('currency', 'PHP'),
+                'noOfRooms'  => 1,
             ]);
 
             // Compute Points Using Formula
-            $contractPrice = optional($room['room'][0])['contractPrice'] ?? 0;
+            $contractPrice    = optional($room['room'][0])['contractPrice'] ?? 0;
             $markupPercentage = optional($room['room'][0])['markupPercentage'] ?? 0;
-            $markupValue = ($markupPercentage / 100) * $contractPrice;
-            $points = ($contractPrice + $markupValue) / 1.2;
+            $markupValue      = ($markupPercentage / 100) * $contractPrice;
+            $points           = ($contractPrice + $markupValue) / 1.2;
 
             return view('hotels::room', [
-                'room' => $room['room'],
-                'reviews' => $reviews,
-                'cleanliness' => $cleanliness,
-                'facilities' => $facilities,
-                'valueForMoney' => $valueForMoney,
-                'service' => $service,
-                'location' => $location,
-                'isAuthor' => 0,
-                'noOfReviews' => $noOfReviews,
-                'dates' => $dates,
-                'computation' => $computation,
-                'hotel' => $room['room'][0]['hotel'],
-                'minPrice' => $room['minPrice'] ?? 0,
-                'minMasayaPoints' => round($points)
+                'room'            => $room['room'],
+                'reviews'         => $reviews,
+                'cleanliness'     => $cleanliness,
+                'facilities'      => $facilities,
+                'valueForMoney'   => $valueForMoney,
+                'service'         => $service,
+                'location'        => $location,
+                'isAuthor'        => 0,
+                'noOfReviews'     => $noOfReviews,
+                'dates'           => $dates,
+                'computation'     => $computation,
+                'hotel'           => $room['room'][0]['hotel'],
+                'minPrice'        => $room['minPrice'] ?? 0,
+                'minMasayaPoints' => round($points),
             ]);
 
         } catch (\Exception $e) {
@@ -298,65 +285,61 @@ class HotelsController extends Controller
     {
         try
         {
-            if(Auth::check() && !Auth::user()->isCustomer())
-            {
+            if (Auth::check() && ! Auth::user()->isCustomer()) {
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
 
-
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $token      = Auth::user()->createToken('auth_token')->plainTextToken;
             $customerId = Auth::user()->id;
-            $id = Crypt::decryptString($id);
+            $id         = Crypt::decryptString($id);
 
-            $client = new \GuzzleHttp\Client();
-            $response = $client->request('GET', config('app.url'). '/api/customer/profile/' . $customerId,[
+            $client   = new \GuzzleHttp\Client();
+            $response = $client->request('GET', config('app.url') . '/api/customer/profile/' . $customerId, [
                 'headers' => [
-                    'Accept' => 'application/json',
+                    'Accept'        => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ]
+                ],
             ]);
 
-            $profile = json_decode($response->getBody()->getContents(),true);
+            $profile = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url'). '/api/hotels/transaction/' . $id,[
+            $response = $client->request('GET', config('app.url') . '/api/hotels/transaction/' . $id, [
                 'headers' => [
-                    'Accept' => 'application/json',
+                    'Accept'        => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
-                ]
+                ],
             ]);
 
-            $transaction = json_decode($response->getBody()->getContents(),true);
+            $transaction = json_decode($response->getBody()->getContents(), true);
 
-
-            if($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()){
-                return redirect()->to('/hotels/booking/details/'.Crypt::encryptString($transaction['transaction']['id']));
+            if ($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()) {
+                return redirect()->to('/hotels/booking/details/' . Crypt::encryptString($transaction['transaction']['id']));
             }
 
-            $response = $client->request('GET', config('app.url'). '/api/public/room/reviews/' . $transaction['roomTypeId'] ,[
+            $response = $client->request('GET', config('app.url') . '/api/public/room/reviews/' . $transaction['roomTypeId'], [
                 'headers' => [
-                    'Accept' => 'application/json',
+                    'Accept'        => 'application/json',
                     'Authorization' => 'No Auth',
-                ]
+                ],
             ]);
-            $reviews = json_decode($response->getBody()->getContents(),true);
+            $reviews     = json_decode($response->getBody()->getContents(), true);
             $noOfReviews = count($reviews['hotelUserReviews']);
 
-
-            $payment_gateways = PaymentGateway::select('gateway','active')->get();
+            $payment_gateways = PaymentGateway::select('gateway', 'active')->get();
 
             return view('hotels::checkout.customer-information', [
-                'profile' => $profile['profile'],
-                'transaction' => $transaction['transaction'],
-                'masayaPoints' => $transaction['masayaPoints'],
-                'nights' => $transaction['nights'],
-                'adults' => $transaction['adults'],
-                'children' => $transaction['children'],
-                'noOfRooms' => $transaction['noOfRooms'],
-                'hotel' => $transaction['hotel'],
-                'room' => $transaction['room'],
-                'reviews' => $reviews,
-                'noOfReviews' => $noOfReviews,
-                'payment_gateways' => $payment_gateways
+                'profile'          => $profile['profile'],
+                'transaction'      => $transaction['transaction'],
+                'masayaPoints'     => $transaction['masayaPoints'],
+                'nights'           => $transaction['nights'],
+                'adults'           => $transaction['adults'],
+                'children'         => $transaction['children'],
+                'noOfRooms'        => $transaction['noOfRooms'],
+                'hotel'            => $transaction['hotel'],
+                'room'             => $transaction['room'],
+                'reviews'          => $reviews,
+                'noOfReviews'      => $noOfReviews,
+                'payment_gateways' => $payment_gateways,
             ]);
 
         } catch (ClientException $e) {
@@ -372,13 +355,13 @@ class HotelsController extends Controller
     private function fetchFromApi(string $endpoint, array $query = []): array
     {
         try {
-            $client = new \GuzzleHttp\Client();
+            $client   = new \GuzzleHttp\Client();
             $response = $client->request('GET', config('app.url') . $endpoint, [
                 'headers' => [
-                    'Accept' => 'application/json',
+                    'Accept'        => 'application/json',
                     'Authorization' => 'No Auth',
                 ],
-                'query' => $query
+                'query'   => $query,
             ]);
 
             return json_decode($response->getBody()->getContents(), true);
