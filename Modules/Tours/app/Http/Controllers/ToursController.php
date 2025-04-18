@@ -6,6 +6,7 @@ use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Modules\EmailTemplates\Events\TourBooking;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\PaymentGateway\Models\PaymentMethod;
 use Modules\Tours\Transformers\TransactionResource;
 
@@ -45,15 +46,21 @@ class ToursController extends Controller
                 'guestInformation',
                 'user',
             ])->find(Crypt::decryptString($id));
+            $userPlan           = Auth::user()->plan->name;
+            $membershipDiscount = config("membership.settings.{$userPlan}.discount") ?? 0;
+            $masayaSettings     = MasayaPointsSetting::first()->purchase_ratio;
+            $masayaPoints       = $data->totalPrice / $masayaSettings;
+            $transaction        = TransactionResource::make($data)->toJson();
 
-            $transaction = TransactionResource::make($data)->toJson();
             event(new TourBooking(Auth::user(), $transaction)); // email on checkout
                                                                 //return json_decode($transaction);
             $paymentMethods = PaymentMethod::where('active_status', 1)->pluck('method');
             return view('tours::checkout', [
-                'transaction'     => $transaction,
-                'id'              => $id,
-                'payment_methods' => $paymentMethods,
+                'transaction'        => $transaction,
+                'id'                 => $id,
+                'payment_methods'    => $paymentMethods,
+                'masayaPoints'       => $masayaPoints,
+                'membershipDiscount' => $membershipDiscount,
             ]);
 
         } catch (\Throwable $th) {

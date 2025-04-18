@@ -80,7 +80,7 @@
                                     <i  :class="`${exclusion.details.icon != null ? exclusion.details.icon : 'fa fa-check'} fa-fw fs-5`"></i>
                                     <div>{{ exclusion.details.label }}</div>
                                 </div>
-                                
+
                             </div>
                         </TabPanel>
                         <TabPanel value="3" as="p" class="m-0">
@@ -182,6 +182,8 @@
     });
 
 
+
+
     const fetchTourDetails = async () => {
         try {
             const response = await axios.get('/api/tours/'+props.id);
@@ -190,7 +192,7 @@
             maxDate.value = new Date(tour.value.details.valid_until);
         } catch (error) {
             console.error('Error fetching locations:', error);
-        } 
+        }
     };
 
     const checkoutDisabled = computed(() => {
@@ -208,7 +210,7 @@
     };
 
     const checkoutVoucher = async () => {
-       
+
         if(desiredDate.value == null){
             toast.add({ severity: 'error', summary: 'Error', detail: 'Please select the desired date!', life: 3000 });
             return;
@@ -216,9 +218,9 @@
 
         processing.value = true;
 
-        await axios.post('/api/tours/checkout', 
+        await axios.post('/api/tours/checkout',
             {
-                desired_date: formatDate(desiredDate.value),  
+                desired_date: formatDate(desiredDate.value),
                 pax: pax.value,
                 total_voucher: total_voucher.value,
                 tour_id: tour.value.id
@@ -232,7 +234,7 @@
             } else {
                 toast.add({ severity: 'error', summary: 'Error', detail: data.message, life: 3000 });
             }
-            
+
         }).catch(error => {
             const { response } = error;
             const { status, data } = response;
@@ -243,7 +245,7 @@
             else {
                 toast.add({ severity: 'error', summary: 'Error', detail: data.message, life: 3000 });
             }
-            
+
             processing.value = false;
         });
     };
