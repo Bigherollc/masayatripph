@@ -46,18 +46,21 @@ class ToursController extends Controller
                 'guestInformation',
                 'user',
             ])->find(Crypt::decryptString($id));
-            $masayaSettings = MasayaPointsSetting::first()->purchase_ratio;
-            $masayaPoints   = $data->totalPrice / $masayaSettings;
-            $transaction    = TransactionResource::make($data)->toJson();
+            $userPlan           = Auth::user()->plan->name;
+            $membershipDiscount = config("membership.settings.{$userPlan}.discount") ?? 0;
+            $masayaSettings     = MasayaPointsSetting::first()->purchase_ratio;
+            $masayaPoints       = $data->totalPrice / $masayaSettings;
+            $transaction        = TransactionResource::make($data)->toJson();
 
             event(new TourBooking(Auth::user(), $transaction)); // email on checkout
                                                                 //return json_decode($transaction);
             $paymentMethods = PaymentMethod::where('active_status', 1)->pluck('method');
             return view('tours::checkout', [
-                'transaction'     => $transaction,
-                'id'              => $id,
-                'payment_methods' => $paymentMethods,
-                'masayaPoints'    => $masayaPoints,
+                'transaction'        => $transaction,
+                'id'                 => $id,
+                'payment_methods'    => $paymentMethods,
+                'masayaPoints'       => $masayaPoints,
+                'membershipDiscount' => $membershipDiscount,
             ]);
 
         } catch (\Throwable $th) {

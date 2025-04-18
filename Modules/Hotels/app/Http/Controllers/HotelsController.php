@@ -143,8 +143,10 @@ class HotelsController extends Controller
             $noOfReviews = count($reviews['hotelUserReviews']);
             // return $transaction['room'];
 
-            $payment_gateways = PaymentGateway::select('gateway', 'active')->get();
-            $paymentMethods   = PaymentMethod::where('active_status', 1)->pluck('method');
+            $payment_gateways   = PaymentGateway::select('gateway', 'active')->get();
+            $paymentMethods     = PaymentMethod::where('active_status', 1)->pluck('method');
+            $userPlan           = Auth::user()->plan->name;
+            $membershipDiscount = config("membership.settings.{$userPlan}.discount") ?? 0;
             event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
             return view('hotels::checkout', [
                 'profile'             => $profile['profile'],
@@ -164,6 +166,7 @@ class HotelsController extends Controller
                 'cancellationPolicy'  => CancellationPolicy::where('hotelId', $transaction['hotel']['id'])->first(),
                 'user'                => auth()->user(),
                 'masayaPurchaseRatio' => $transaction["masayaPurchaseRatio"],
+                'membershipDiscount'  => $membershipDiscount,
             ]);
 
         } catch (ClientException $e) {

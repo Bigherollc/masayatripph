@@ -34,6 +34,7 @@
             'non_cancelation_policy'  =>  $masaya->translateVue('Vouchers are non-cancellable and non-refundable. Please ensure that all details are correct before completing your purchase.'),
         ];
         $trans =  json_decode($transaction)
+
     @endphp
     <section class="trending pt-4 pb-0 bg-grey">
         <div class="container" id="app-tours">
@@ -60,6 +61,7 @@
                                     :success-url="/membership/my-account"
                                     :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
                                     :payment-methods="{{ json_encode($payment_methods) }}"
+                                    :membership-discount={{ $membershipDiscount }}
                                 />
                             </div>
                         </template>

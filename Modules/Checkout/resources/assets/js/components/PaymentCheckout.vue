@@ -25,6 +25,7 @@ const props = defineProps({
   userCoupons: { default: {}, required: true, type: Object },
   paymentMethods: { required: true, type: Array },
   masayaPurchaseRatio: { required: true, default: 1.35 },
+  membershipDiscount: { default: 0 },
 });
 
 const coupon = ref();
@@ -69,7 +70,10 @@ const onError = (event) => {
 const makePaymentIntent = async () => {
   try {
     const response = await axios.post("/api/v1/checkout/create-intent", {
-      amount: parseFloat(props.amount.toString()) - parseFloat(discount.value),
+      amount:
+        parseFloat(props.amount.toString()) -
+        (parseFloat(discount.value) +
+          parseFloat(membershipDiscountAmount.value)),
       currency: props.currency,
       orderId: props.orderId,
       merchantOrderId: props.merchantOrderId,
@@ -229,19 +233,20 @@ const loadDropInElement = async (data) => {
 };
 
 const discountedMasayaAmount = ref(props.masayaAmount);
-
+const membershipDiscountAmount = ref(0);
 watch(coupon, async (val) => {
   if (val) {
     if (val.type === "percentage") {
-      discount.value = (parseFloat(val.value) / 100) * parseFloat(props.amount);
+      let percentage = parseInt(val.value) + parseInt(props.membershipDiscount);
+      discount.value = parseFloat(percentage / 100) * parseFloat(props.amount);
     } else if (val.type === "fixed") {
       discount.value = parseFloat(val.value);
     }
+    console.log(discount.value, "discount.value");
     await updatePaymentIntent(val);
   } else {
     discount.value = 0;
   }
-
   const updateLocalStorage = (key, value) => {
     localStorage.setItem(key, value);
 
@@ -251,9 +256,6 @@ watch(coupon, async (val) => {
 
     window.dispatchEvent(event);
   };
-  discountedMasayaAmount.value = parseInt(
-    (props.amount - discount.value) * props.masayaPurchaseRatio
-  );
 
   updateLocalStorage("totalDiscount", discount.value);
   updateLocalStorage("totalVoucher", 1);
@@ -263,6 +265,13 @@ watch(coupon, async (val) => {
 });
 
 onMounted(async () => {
+  membershipDiscountAmount.value =
+    parseFloat(props.membershipDiscount / 100) * parseFloat(props.amount);
+  console.log(
+    membershipDiscountAmount.value,
+    "membership.value",
+    parseFloat(props.amount).toFixed(2)
+  );
   activePaymentGateways();
   await makePaymentIntent();
   await getUserCoupons();
@@ -350,7 +359,27 @@ const accounting = (amount) => {
                     : ""
                 }}
               </p>
-              <p>{{ accounting(parseFloat(discount).toFixed(2)) }}</p>
+              <p>
+                {{
+                  accounting(
+                    parseFloat(discount).toFixed(2) != 0
+                      ? parseFloat(discount).toFixed(2) -
+                          parseFloat(membershipDiscountAmount).toFixed(2)
+                      : parseFloat(discount).toFixed(2)
+                  )
+                }}
+              </p>
+            </div>
+            <div class="flex justify-content-between">
+              <p>
+                Membership Discount
+                {{ `(${props.membershipDiscount}%)` }}
+              </p>
+              <p>
+                {{
+                  accounting(parseFloat(membershipDiscountAmount).toFixed(2))
+                }}
+              </p>
             </div>
             <hr />
             <div class="flex justify-content-between">
@@ -358,8 +387,9 @@ const accounting = (amount) => {
               <p class="font-bold text-lg">
                 {{
                   accounting(
-                    parseFloat(amount).toFixed(2) -
-                      parseFloat(discount).toFixed(2)
+                    Number(parseFloat(amount).toFixed(2)) -
+                      (Number(parseFloat(discount).toFixed(2)) +
+                        Number(parseFloat(membershipDiscountAmount).toFixed(2)))
                   )
                 }}
               </p>
