@@ -128,8 +128,6 @@ class HotelsController extends Controller
             ]);
 
             $transaction = json_decode($response->getBody()->getContents(), true);
-            // dd($transaction);
-
             if ($transaction['transaction']['transactionStatusId'] == TransactionStatus::paid()) {
 
                 return redirect()->to('/hotels/booking/details/' . Crypt::encryptString($transaction['transaction']['id']));
@@ -143,29 +141,29 @@ class HotelsController extends Controller
             ]);
             $reviews     = json_decode($response->getBody()->getContents(), true);
             $noOfReviews = count($reviews['hotelUserReviews']);
-
             // return $transaction['room'];
 
             $payment_gateways = PaymentGateway::select('gateway', 'active')->get();
             $paymentMethods   = PaymentMethod::where('active_status', 1)->pluck('method');
             event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
             return view('hotels::checkout', [
-                'profile'            => $profile['profile'],
-                'transaction'        => $transaction['transaction'],
-                'masayaPoints'       => $transaction['masayaPoints'],
-                'nights'             => $transaction['nights'],
-                'adults'             => $transaction['adults'],
-                'children'           => $transaction['children'],
-                'noOfRooms'          => $transaction['noOfRooms'],
-                'hotel'              => $transaction['hotel'],
-                'room'               => $transaction['room'],
-                'reviews'            => $reviews,
-                'noOfReviews'        => $noOfReviews,
-                'payment_gateways'   => $payment_gateways,
-                'payment_methods'    => $paymentMethods,
-                'coupons'            => $request->user()->coupons,
-                'cancellationPolicy' => CancellationPolicy::where('hotelId', $transaction['hotel']['id'])->first(),
-                'user'               => auth()->user(),
+                'profile'             => $profile['profile'],
+                'transaction'         => $transaction['transaction'],
+                'masayaPoints'        => $transaction['masayaPoints'],
+                'nights'              => $transaction['nights'],
+                'adults'              => $transaction['adults'],
+                'children'            => $transaction['children'],
+                'noOfRooms'           => $transaction['noOfRooms'],
+                'hotel'               => $transaction['hotel'],
+                'room'                => $transaction['room'],
+                'reviews'             => $reviews,
+                'noOfReviews'         => $noOfReviews,
+                'payment_gateways'    => $payment_gateways,
+                'payment_methods'     => $paymentMethods,
+                'coupons'             => $request->user()->coupons,
+                'cancellationPolicy'  => CancellationPolicy::where('hotelId', $transaction['hotel']['id'])->first(),
+                'user'                => auth()->user(),
+                'masayaPurchaseRatio' => $transaction["masayaPurchaseRatio"],
             ]);
 
         } catch (ClientException $e) {
