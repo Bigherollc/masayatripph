@@ -255,5 +255,4 @@
         );
     }
 
-    watch(totalDiscount, (a) => alert(a))
 </script>
