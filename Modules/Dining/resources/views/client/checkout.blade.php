@@ -70,6 +70,7 @@
                             :user_voucher="{{ json_encode($user_voucher) }}"
                             :voucher_restaurant="{{ json_encode($voucher_restaurant) }}"
                             :restaurant="{{ json_encode($restaurant) }}"
+                            :restaurant_images="{{ json_encode($restaurant->restaurantImages()) }}"
                             :masaya_points="{{ json_encode($masaya_points) }}"
                             :translations="{{ json_encode($translations) }}" 
                             :currency="{{ session('currency') ?? 'PHP' }}"
