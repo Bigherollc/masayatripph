@@ -278,4 +278,11 @@ class User extends Authenticatable
     {
         return $this->getRoleNames();
     }
+
+    public function hasMembership(): bool
+    {
+        return $this->hasMany(MembershipUser::class, 'user_id', 'id')->exists();
+    }
+
+
 }

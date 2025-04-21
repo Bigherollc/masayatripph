@@ -179,11 +179,12 @@ const payWithMasaya = () => {
             life: 3000,
           });
           setTimeout(function () {
-            if (props.successUrl) {
-              window.location.href = props.successUrl;
-            } else {
               window.location.href = `/pay/${props.transactionId}/masaya-point-success`;
-            }
+            // if (props.successUrl) {
+            //   window.location.href = props.successUrl;
+            // } else {
+            //   window.location.href = `/pay/${props.transactionId}/masaya-point-success`;
+            // }
           }, 2000);
         })
         .catch((err) => {

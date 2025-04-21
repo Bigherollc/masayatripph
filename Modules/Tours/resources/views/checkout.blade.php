@@ -39,6 +39,9 @@
     <section class="trending pt-4 pb-0 bg-grey">
         <div class="container" id="app-tours">
             <div class="row">
+                @php
+                    $membershipDiscount = Auth::check() && Auth::user()->hasMembership() ?  config('membership.membership_discount', 0) : 0
+                @endphp
 
                 <div class="col-lg-7 mb-4" >
                     <tour-checkout
@@ -53,6 +56,7 @@
                             <div id="checkout-app">
                                 <payment-checkout
                                     ref="paymentCheckout"
+                                    :membership-discount="{{json_encode($membershipDiscount)}}"
                                     :amount="{{ json_encode($trans->total_price) }}"
                                     :masaya-amount="{{ (int) $masayaPoints }}"
                                     :currency="{{ session('currency') ?? 'PHP' }}"
