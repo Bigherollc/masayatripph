@@ -12,7 +12,9 @@ class PermissionController extends Controller
      */
     public function index()
     {
-        return view('rolepermissions::index');
+        return view('rolepermissions::permissions.index', [
+            'pageType' => 'withHeader'
+        ]);
     }
 
     /**

@@ -9,12 +9,12 @@
     <div class="col-md-12">
         <x-form.textinput name="name" label="Name" placeholder="Enter name"/>
     </div>
-    <div class="col-md-12">
+    {{--<div class="col-md-12">
         <x-form.textareainput name="description" label="Description" placeholder="Enter description"/>
-    </div>    
+    </div>  
     <div class="col-md-12">
         <x-form.textinput name="guard_name" label="Guard Name" placeholder="Enter guard name"/>
-    </div>
+    </div>--}}
     {{--<div class="col-md-12 mb-2">
         <div class="custom-control custom-switch">
             <input class="custom-control-input" type="checkbox" id="is-default" value="{{ $is_default }}" @if($is_default) checked @endif>
@@ -33,11 +33,11 @@
                 <div class="col-4">
                     <div class="custom-control custom-switch" style="margin: 10px 0">
                         <input 
-                            wire:click="togglePermission('*')" 
-                            role="switch" 
-                            class="custom-control-input" 
+                            wire:click="toggle"
+                            class="custom-control-input sr-only peer" 
                             type="checkbox" 
                             id="select-all-permissions"
+                            @checked($hasAllPermission)
                         >
                         <label class="custom-control-label" for="select-all-permissions">
                             Select All
@@ -54,9 +54,16 @@
                 @foreach($module['permissions'] as $permission)
                     <div class="col-4 mb-2">
                         <div class="custom-control custom-switch">
-                            <input wire:model="selectedPermissions.{{ $permission->id }}" class="custom-control-input permissions_checkbox" type="checkbox" value="{{$permission->id}}" id="{{'permission-'.$permission->id}}">
-                            <label class="custom-control-label item" for="{{'permission-'.$permission->id}}">
-                                {{$permission->name}}
+                            <input 
+                                wire:model="selectedPermissions" 
+                                class="custom-control-input permissions_checkbox sr-only peer" 
+                                type="checkbox" 
+                                value="{{$permission}}" 
+                                id="{{'permission-'.$permission}}"
+                                @checked(in_array($permission, $selectedPermissions))
+                            >
+                            <label class="custom-control-label item" for="{{'permission-'.$permission}}">
+                                {{$permission}}
                             </label>
                         </div>
                     </div>

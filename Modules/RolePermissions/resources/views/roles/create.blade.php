@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', config('app.name').' - Create Role')
+@section('title', config('app.name').' - Users Management')
 
 
 @section('content')

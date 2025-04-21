@@ -19,7 +19,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        (new \Modules\Preference\Database\Seeders\LanguageSeeder())->run();
+        // (new \Modules\Preference\Database\Seeders\LanguageSeeder())->run();
     }
 
     /**

@@ -14,45 +14,45 @@ class FormRole extends Component
     #[Rule('required|max:255')]
     public $name = '';
 
-    #[Rule('nullable|max:1000')]
-    public $description = '';
-
-    #[Rule('nullable|max:1000')]
-    public $guard_name = '';
-
     #[Rule('nullable')]
     public $permissions = [];
 
     #[Rule('nullable')]
     public $selectedPermissions = [];
 
-    #[Rule('boolean')]
-    public $is_default = 0;
+    public $permissionList = [];
+
+    public $hasAllPermission = false;
+
 
     public function createRole()
     {
-        dd($this->selectedPermissions);
         $this->validate();
+
+        // if (in_array('*', $this->selectedPermissions)) {
+        //     $this->selectedPermissions = $this->permissions;
+        // }
 
         if ($this->id) {
             $role = Role::findOrFail($this->id);
             $role->update([
                 'name' => $this->name,
-                'description' => $this->description,
-                'guard_name' => $this->guard_name,
-                'is_default' => $this->is_default
+                // 'description' => $this->description,
+                // 'guard_name' => $this->guard_name,
+                // 'is_default' => $this->is_default
             ]);
-            // $role->privileges()->sync($this->privileges);
-            // session()->flash('success', 'Role updated successfully.');
+
+            $role->syncPermissions($this->selectedPermissions);
+            session()->flash('success', 'Role updated successfully.');
         } else {
-            $plan = Role::create([
+            $role = Role::create([
                 'name' => $this->name,
-                'description' => $this->description,
-                'guard_name' => $this->guard_name,
-                'is_default' => $this->is_default
+                // 'description' => $this->description,
+                // 'guard_name' => $this->guard_name,
+                // 'is_default' => $this->is_default
             ]);
-            // $plan->privileges()->sync($this->privileges);
-            // session()->flash('success', 'Membership plan created successfully.');
+            $role->syncPermissions($this->selectedPermissions);
+            session()->flash('success', 'Role created successfully.');
         }
 
         $this->reset();
@@ -62,7 +62,7 @@ class FormRole extends Component
     {
         $this->createRole();
 
-        return redirect()->to('/role-permissions/roles');
+        return redirect()->to('/admin/role-permissions/roles');
     }
 
     public function createAnother()
@@ -77,58 +77,75 @@ class FormRole extends Component
 
     public function toggle()
     {
-        $this->is_default = $this->is_default ? 0 : 1;
-    }
+        $this->hasAllPermission = $this->hasAllPermission ? false : true;
 
-    public function togglePermission($permissionId)
-    {
-        if ($permissionId == '*') {
+        if($this->hasAllPermission) {
             $this->selectedPermissions = $this->permissions;
         } else {
-            if (in_array($permissionId, $this->selectedPermissions)) {
-                $this->selectedPermissions = array_diff($this->selectedPermissions, [$permissionId]);
-            } else {
-                $this->selectedPermissions[] = $permissionId;
-            }
+            $this->selectedPermissions = [];
         }
-
-        dd($this->selectedPermissions);
-
     }
+
+    // public function togglePermission($permissionId)
+    // {
+    //     if ($permissionId == '*') {
+    //         $this->selectedPermissions = $this->permissions;
+    //     } else {
+    //         if (in_array($permissionId, $this->selectedPermissions)) {
+    //             $this->selectedPermissions = array_diff($this->selectedPermissions, [$permissionId]);
+    //         } else {
+    //             $this->selectedPermissions[] = $permissionId;
+    //         }
+    //     }
+    // }
 
     public function mount($id = null)
     {
+        $this->permissionList = $this->getPermissionsWithModule();
+
         if ($id) {
             $role = Role::findOrFail($id);
             $this->id = $role->id;
             $this->name = $role->name;
-            $this->description = $role->description;
-            $this->guard_name = $role->guard_name;
-            $this->is_default = $role->is_default;
-            $this->permissions = $role->permissions()->pluck('role_id')->toArray();
+            // $this->description = $role->description;
+            // $this->guard_name = $role->guard_name;
+            // $this->is_default = $role->is_default;
+            $this->selectedPermissions = $role->permissions()->pluck('name')->toArray();
+            // dd($role->getAllPermissions());
+
+            if(count($this->selectedPermissions) === count($this->permissions)) {
+                $this->hasAllPermission = true;
+            } 
         }
     }
 
-    public function render()
+    public function getPermissionsWithModule()
     {
         $modules = Permission::select('module')->distinct()->get();
         $permission_list = Permission::select(['id', 'name', 'module'])->get();
-        $this->permissions = $permission_list->pluck('id')->toArray();
+        $this->permissions = $permission_list->pluck('name')->toArray();
         $result = [];
 
         if($modules) {
             foreach ($modules as $value) {
-                $filtered = $permission_list->filter(function ($permission) use ($value) {
+                $filteredPermissions = $permission_list->filter(function ($permission) use ($value) {
                     return $value->module == $permission->module;
                 });
 
+                $permissionNames = $filteredPermissions->pluck('name')->toArray();
+
                 $result[] = [
                     'module' => $value->module,
-                    'permissions' => $filtered
+                    'permissions' => $permissionNames
                 ];
             }
         }
 
-        return view('rolepermissions::livewire.role.form-role', ['permission_list' => $result]);
+        return $result;
+    }
+
+    public function render()
+    {
+        return view('rolepermissions::livewire.role.form-role', ['permission_list' => $this->permissionList]);
     }
 }

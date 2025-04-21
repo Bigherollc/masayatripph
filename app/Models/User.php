@@ -62,7 +62,7 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    protected $appends = ['name', 'annual_spending', 'encrypted_id'];
+    protected $appends = ['name', 'annual_spending', 'encrypted_id', 'role_names'];
 
     public function getNameAttribute()
     {
@@ -272,5 +272,10 @@ class User extends Authenticatable
     public function getEncryptedIdAttribute()
     {
         return Crypt::encryptString($this->id);
+    }
+
+    public function getRoleNamesAttribute()
+    {
+        return $this->getRoleNames();
     }
 }

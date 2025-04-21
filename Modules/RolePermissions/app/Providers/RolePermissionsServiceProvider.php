@@ -10,6 +10,9 @@ use RecursiveIteratorIterator;
 use Livewire\Livewire;
 use Modules\RolePermissions\Livewire\Roles\ListRole;
 use Modules\RolePermissions\Livewire\Roles\FormRole;
+use Modules\RolePermissions\Livewire\Permissions\ListPermission;
+use Modules\RolePermissions\Livewire\Users\ListUser;
+use Modules\RolePermissions\Livewire\Users\FormUser;
 
 class RolePermissionsServiceProvider extends ServiceProvider
 {
@@ -54,8 +57,14 @@ class RolePermissionsServiceProvider extends ServiceProvider
 
     private function registerLivewireComponent()
     {
+        //Roles
         Livewire::component('rolepermissions::list-role', ListRole::class);
         Livewire::component('rolepermissions::form-role', FormRole::class);
+        //Permissions
+        Livewire::component('rolepermissions::list-permission', ListPermission::class);
+        //Users
+        Livewire::component('rolepermissions::list-user', ListUser::class);
+        Livewire::component('rolepermissions::form-user', FormUser::class);
     }
 
     /**

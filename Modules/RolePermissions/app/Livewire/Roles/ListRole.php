@@ -17,8 +17,8 @@ class ListRole extends Component
     public $columns = [
         ['field' => 'id', 'title' => 'ID'],
         ['field' => 'name', 'title' => 'Name'],
-        ['field' => 'guard_name', 'title' => 'Guard Name'],
-        ['field' => 'description', 'title' => 'Description'],
+        // ['field' => 'guard_name', 'title' => 'Guard Name'],
+        // ['field' => 'description', 'title' => 'Description'],
         ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '10%'],
         ['field' => 'updated_at', 'title' => 'Date Updated', 'type' => 'datetime', 'width' => '10%'],
     ];
@@ -27,9 +27,7 @@ class ListRole extends Component
     {
         $data = Role::query()
             ->where(function ($query) {
-                $query->where('name', 'like', '%'.$this->search.'%')
-                    ->orWhere('description', 'like', '%'.$this->search.'%')
-                    ->orWhere('guard_name', 'like', '%'.$this->search.'%');
+                $query->where('name', 'like', '%'.$this->search.'%');
             })
             ->paginate(10);
 

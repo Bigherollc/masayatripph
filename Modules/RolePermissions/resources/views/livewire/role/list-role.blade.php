@@ -13,7 +13,7 @@
     </div>
     <div class="col-12">
         <x-table.datatable
-            edit="/role-permissions/roles/"
+            edit="/admin/role-permissions/roles/"
             id_key="role.id"
             :delete="true"
             :columns="$columns"

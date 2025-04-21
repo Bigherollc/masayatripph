@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\RolePermissions\Http\Controllers\RoleController;
 use Modules\RolePermissions\Http\Controllers\PermissionController;
+use Modules\RolePermissions\Http\Controllers\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,9 +16,10 @@ use Modules\RolePermissions\Http\Controllers\PermissionController;
 |
 */
 
-Route::prefix('role-permissions')->group(function() {
+Route::prefix('admin/role-permissions')->group(function() {
 	Route::name('role-permissions.')->group(function() {
 		Route::resource('roles', RoleController::class)->except('destroy');
 		Route::resource('permissions', PermissionController::class);
+		Route::resource('users', UserController::class);
 	});
 });

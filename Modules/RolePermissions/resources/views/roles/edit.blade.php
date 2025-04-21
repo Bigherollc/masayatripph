@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', config('app.name').' - Edit Roles')
+@section('title', config('app.name').' - Users Management')
 
 
 @section('content')
@@ -14,7 +14,7 @@
                         <div class="page-title-box">
                             <div class="float-right">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Roles & Permissions</a></li>
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Users Management</a></li>
                                     <li class="breadcrumb-item"><a href="{{route('role-permissions.roles.index')}}">Roles</a></li>
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Edit Roles</a></li>
                                 </ol>
