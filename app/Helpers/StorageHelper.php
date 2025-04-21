@@ -3,7 +3,11 @@ function getImageResource($imagePath): string
 {
     $storage = \Modules\StorageSetting\Models\StorageSetting::where('default',1)->exists();
     if($storage){
-        return \App\Services\StorageService::getTemporaryUrl($imagePath);
+        if($imagePath){
+            return \App\Services\StorageService::getTemporaryUrl($imagePath);
+        }
+        return '';
+
     }
     else{
         return $imagePath;
