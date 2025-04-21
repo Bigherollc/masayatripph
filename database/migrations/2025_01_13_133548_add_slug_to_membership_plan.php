@@ -16,11 +16,11 @@ return new class extends Migration
             $table->string('slug')->unique()->nullable();
         });
 
-        $plans = MembershipPlan::all();
-        foreach ($plans as $plan) {
-            $plan->slug = \Illuminate\Support\Str::slug($plan->name);
-            $plan->save();
-        }
+        // $plans = MembershipPlan::all();
+        // foreach ($plans as $plan) {
+        //     $plan->slug = \Illuminate\Support\Str::slug($plan->name);
+        //     $plan->save();
+        // }
     }
 
     /**

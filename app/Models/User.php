@@ -14,10 +14,11 @@ use Modules\Membership\Models\MembershipPlan;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipUser;
 use App\Models\Transaction;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes, HasRoles;
 
     /**
      * The attributes that are mass assignable.
@@ -61,7 +62,7 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    protected $appends = ['name', 'annual_spending', 'encrypted_id'];
+    protected $appends = ['name', 'annual_spending', 'encrypted_id', 'role_names'];
 
     public function getNameAttribute()
     {
@@ -271,5 +272,10 @@ class User extends Authenticatable
     public function getEncryptedIdAttribute()
     {
         return Crypt::encryptString($this->id);
+    }
+
+    public function getRoleNamesAttribute()
+    {
+        return $this->getRoleNames();
     }
 }

@@ -1,6 +1,12 @@
 <?php
 
-$settings = App\Models\GeneralSetting::where('category', 'site_settings')->first();
+use Illuminate\Support\Facades\Schema;
+
+$settings = [];
+
+if (Schema::hasTable('general_settings')) {
+	$settings = App\Models\GeneralSetting::where('category', 'site_settings')->first();
+}
 
 return [
     'name' => 'GeneralSetting',

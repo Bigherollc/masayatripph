@@ -57,7 +57,7 @@
                     <h3 class="text-white">Quick link</h3>
 
                     @php
-                        // $footerLinks = $footerSetting->payload;
+                        $footerLinks = $footerSetting->payload ?? [];
                         $quickLinks = $footerLinks['quick_links'] ?? [];
                         $totalLinks = count($quickLinks);
                         $columnsCount = 2;
