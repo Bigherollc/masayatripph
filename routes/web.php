@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CustomerPages\AuthController;
 use App\Http\Controllers\CustomerPages\BookingController;
 use App\Http\Controllers\CustomerPages\CartController;
@@ -414,11 +415,11 @@ Route::group(['middleware' => 'auth'], function () {
     | Dashboard Routes
     |--------------------------------------------------------------------------
     */
-    Route::prefix('dashboard')->group(function () {
-        Route::get('/hotels', [DashboardController::class, 'hotelDashboard'])->name('dashboard');
-        Route::get('/hotels/{id}', [DashboardController::class, 'hotelDashboardById'])->name('hotel.dashboard');
-        Route::get('/tours', [DashboardController::class, 'tourDashboard'])->name('tours.dashboard');
-    });
+    // Route::prefix('dashboard')->group(function () {
+    //     Route::get('/hotels', [DashboardController::class, 'hotelDashboard'])->name('dashboard');
+    //     Route::get('/hotels/{id}', [DashboardController::class, 'hotelDashboardById'])->name('hotel.dashboard');
+    //     Route::get('/tours', [DashboardController::class, 'tourDashboard'])->name('tours.dashboard');
+    // });
 
     /*
     |--------------------------------------------------------------------------

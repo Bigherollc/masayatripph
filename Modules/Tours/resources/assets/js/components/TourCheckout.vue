@@ -1,6 +1,6 @@
 <template>
-    <Toast />
   <div>
+    <Toast />
       <Stepper v-model:value="activeStep" class="my-4">
           <StepList>
               <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="1">
@@ -39,7 +39,7 @@
                   <div class="mt-4">
                       <Card>
                           <template #content>
-                              <div class="custom-font-h2 mb-1 theme  text-lg text-center">Guest Information</div>
+                              <div class="custom-font-h2 mb-1 theme  text-lg text-center">Guest Information </div>
                               <p class="custom-font-h6 text-center">Guest names must match the valid ID which will be used at check-in.</p>
 
                               <div v-for="(guest, guestIndex) in guestInfo" :key="guestIndex" class="mb-1">
@@ -113,6 +113,9 @@ const props = defineProps({
     currency: {
         type: Object,
         required: true,
+    },
+    user: {
+        required: true,
     }
 });
 
@@ -160,6 +163,12 @@ const fetchTransactionDetails = async () => {
                 email: null
             });
         }
+        guestInfo.value[0] = {
+            full_name: props.user.firstName + ' ' + props.user.lastName,
+            email: props.user.email
+        }
+
+        console.log(guestInfo.value[0], 'guest info')
     } catch (error) {
         console.error('Error fetching transaction details:', error);
     }

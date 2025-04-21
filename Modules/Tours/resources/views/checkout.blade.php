@@ -34,23 +34,34 @@
             'non_cancelation_policy'  =>  $masaya->translateVue('Vouchers are non-cancellable and non-refundable. Please ensure that all details are correct before completing your purchase.'),
         ];
         $trans =  json_decode($transaction)
+
     @endphp
     <section class="trending pt-4 pb-0 bg-grey">
         <div class="container" id="app-tours">
             <div class="row">
 
                 <div class="col-lg-7 mb-4" >
-                    <tour-checkout :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}" :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') ?? 'PHP' }}'" >
+                    <tour-checkout
+                    :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
+                    :id="'{{ $id }}'"
+                    :authenticated="{{ auth()->check() ? 1 : 0 }}"
+                    :translations="{{ json_encode($translations) }}"
+                    :currency="'{{ session('currency') ?? 'PHP' }}'"
+                    :user="{{ json_encode(auth()->user()) }}"
+                    >
                         <template #payment-option>
                             <div id="checkout-app">
                                 <payment-checkout
+                                    ref="paymentCheckout"
                                     :amount="{{ json_encode($trans->total_price) }}"
-                                    :masaya-amount="{{ json_encode(optional($trans->tour->details)->masaya_points * ($trans->total_voucher ?? 0)) }}"
+                                    :masaya-amount="{{ (int) $masayaPoints }}"
                                     :currency="{{ session('currency') ?? 'PHP' }}"
                                     :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                                     :merchant-order-id="{{ json_encode(now()) }}"
                                     :success-url="/membership/my-account"
                                     :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
+                                    :payment-methods="{{ json_encode($payment_methods) }}"
+                                    :membership-discount={{ $membershipDiscount }}
                                 />
                             </div>
                         </template>
@@ -59,7 +70,7 @@
 
                 <div class="col-lg-5 mb-4 ps-ld-4">
 
-                    <tour-checkout-detail :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') ?? 'PHP' }}'" />
+                    <tour-checkout-detail :masayaPrice="{{ (int) $masayaPoints }}" :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') ?? 'PHP' }}'" />
 
                 </div>
             </div>

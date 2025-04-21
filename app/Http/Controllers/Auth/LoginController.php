@@ -33,7 +33,7 @@ class LoginController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/dashboard/hotels';
+    protected $redirectTo = '/dashboard';
 
     /**
      * Create a new controller instance.
@@ -95,7 +95,7 @@ class LoginController extends Controller
         } else {
             Auth::login($user);
             if (Auth::user()->isSuperAdmin()) {
-                return redirect('dashboard/hotels');
+                return redirect($this->redirectTo);
             } elseif (Auth::user()->isDiningAdmin()) {
                 return redirect()->route('restaurant.management.show');
             } else {
@@ -126,7 +126,7 @@ class LoginController extends Controller
                 } else {
 
                     if (Auth::user()->isSuperAdmin()) {
-                        return redirect('dashboard/hotels');
+                        return redirect($this->redirectTo);
                     } elseif (Auth::user()->isDiningAdmin()) {
                         return redirect()->route('restaurant.management.show');
                     } else {
@@ -162,7 +162,7 @@ class LoginController extends Controller
         if ($otpLogin == 'OK') {
             Auth::login($user);
             if (Auth::user()->isSuperAdmin()) {
-                return redirect('dashboard/hotels');
+                return redirect($this->redirectTo);
             } else {
                 return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)]);
             }

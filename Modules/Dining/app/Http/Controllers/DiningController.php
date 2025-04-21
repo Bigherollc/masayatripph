@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use App\Services\MasayaServices;
 use Modules\EmailTemplates\Events\DiningBooking;
+use Modules\PaymentGateway\Models\PaymentMethod;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use App\Models\TransactionStatus;
 
@@ -37,24 +38,24 @@ class DiningController extends Controller
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
 
-            $transaction = Transaction::with(['userVouchers.voucherRestaurant.restaurant.images', 'user.masayaPoints'])->find(Crypt::decryptString($transactionId));
-            $user_voucher = $transaction->userVouchers->first();
-            $voucher_restaurant = $user_voucher->voucherRestaurant->first();
-            $restaurant = $user_voucher->voucherRestaurant->restaurant->first();
-            $masaya_points = $transaction->user->masayaPoints->first();
-            $profile = $transaction->user->profile->first();
-
-            $payment_gateways = PaymentGateway::select('gateway','active')->get();
+            $transaction        = Transaction::with(['userVouchers.voucherRestaurant.restaurant.images', 'user.masayaPoints'])->find(Crypt::decryptString($transactionId));
+            $user_voucher       = $transaction->userVouchers->first();
+            $userPlan           = strTolower(Auth::user()->plan->name);
+            $membershipDiscount = config("membership.settings.{$userPlan}.discount") ?? 0;
             event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
-            return view('dining::client.checkout', compact(
-                'transaction',
-                'user_voucher',
-                'voucher_restaurant',
-                'restaurant',
-                'masaya_points',
-                'profile',
-                'payment_gateways',
-            ));
+            return view('dining::client.checkout', [
+                'transaction'           => $transaction,
+                'user_voucher'          => $user_voucher,
+                'voucher_restaurant'    => $user_voucher->voucherRestaurant->first(),
+                'restaurant'            => $user_voucher->voucherRestaurant->restaurant->first(),
+                'masaya_points'         => $transaction->user->masayaPoints->first(),
+                'profile'               => $transaction->user->profile->first(),
+                'payment_gateways'      => PaymentGateway::select('gateway','active')->get(),
+                'payment_methods'       => PaymentMethod::where('active_status', 1)->pluck('method'),
+                'user'                  => auth()->user(),
+                'masayaPurchaseRatio'   => $transaction["masayaPurchaseRatio"],
+                'membershipDiscount'    => $membershipDiscount,
+            ]);
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }

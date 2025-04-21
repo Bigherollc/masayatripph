@@ -3,7 +3,7 @@
 namespace Modules\Dashboard\Http\Controllers\Api;
 
 use App\Services\MasayaServices;
-
+use App\Models\Voucher;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
@@ -11,34 +11,28 @@ use Modules\Dashboard\Facades\Dashboard;
 
 class HotelDashboardApiController
 {
-    public function getStatData(Request $request)
+    public function getStatData(Request $request, $type)
     {
-        return [
+        return response()->json([
             [
-                'label' => 'Total Revenue',
-                'value' => number_format(Dashboard::getTotalRevenue($request->input('filter_by'),$request->input('date_range')),2),
+                'key' => 'total_revenue',
+                'value' => number_format(Dashboard::getTotalRevenue($request->input('filter_by'), $request->input('date_range'), $type), 2),
             ],
             [
-                'label' => 'Total Bookings',
-                'value' => Dashboard::getTotalBookings($request->input('filter_by'),$request->input('date_range'))
-            ],
-            // [
-            //     'label' => 'Total Room/Night',
-            //     'value' => 0
-            // ],
-            [
-                'label' => 'Transactions',
-                'value' => Dashboard::getTotalTransactions($request->input('filter_by'),$request->input('date_range'))
+                'key' => 'total_bookings',
+                'value' => Dashboard::getTotalBookings($request->input('filter_by'), $request->input('date_range'), $type)
             ],
             [
-                'label' => 'Masaya Points Purchased',
-                'value' => number_format(Dashboard::getTotalMasayaPointPurchased($request->input('filter_by'),$request->input('date_range')))
+                'key' => 'masaya_points_revenue',
+                'value' => number_format(Dashboard::getTotalMasayaPointPurchased($request->input('filter_by'), $request->input('date_range'), $type))
             ],
-            // [
-            //     'label' => 'Epic Points Purchased',
-            //     'value' => 0
-            // ],
-        ];
+            [
+                'key' => $type === 'hotel' ? 'total_transactions' : 'active_bookings',
+                'value' => $type === 'hotel' 
+                    ? Dashboard::getTotalTransactions($request->input('filter_by'), $request->input('date_range')) 
+                    : Voucher::whereHas('travelPackage')->where('status', 1)->get()->count()
+            ]
+        ]);
     }
 
     public function getGraphData(Request $request)

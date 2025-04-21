@@ -134,6 +134,7 @@ class StripeController extends Controller
             'stripe_payment_intent_id' => Str::uuid(),
             'metadata' => [
                 'coupon' => $request->userCoupons,
+                'masaya_points' => $request->count ?? 0
             ],
         ]);
 

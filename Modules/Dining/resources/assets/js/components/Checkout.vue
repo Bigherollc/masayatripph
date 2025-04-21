@@ -31,12 +31,8 @@
   </div>
 </template>
 <script setup>
-  import { ref, reactive, onMounted, defineProps } from 'vue';
-  import { useToast } from 'primevue/usetoast';
-  import { loadStripe } from '@stripe/stripe-js';
-  import axios from 'axios';
+  import { ref, onMounted, defineProps } from 'vue';
 
-  const toast = useToast();
   const props = defineProps({
     transaction: {
         type: Boolean,
@@ -53,186 +49,39 @@
     currency: {
         type: Object,
         required: true,
-    }
+    },
+    payment_gateways: {
+        type: Object,
+        required: true,
+    },
+    auth: { required: true, type: Object },
   });
 
-  // const transaction = ref(null);
-  const masaya_points = ref({
-    total_points: 0,
-    available_points: 0,
-    used_points: 0,
-  });
   const activeStep = ref(1);
   const payment_mode_options = ref([]);
-  const payment_mode = ref(null);
-  const special_request = ref(null);
-  const agree = ref(false);
-  const guestInfo = ref([]);
-  const validationErrors = reactive({});
-  const processing = ref(false);
-  let stripePromise = null;
-
-
-  onMounted(() => {
-    fetchMasayaPoints();
-    // fetchTransactionDetails();
-    fetchPaymentGateways();
-  });
-
-  const fetchMasayaPoints = async () => {
-    try {
-        const response = await axios.get('/api/masaya-points');
-        masaya_points.value = response.data;
-    } catch (error) {
-        console.error('Error fetching transaction details:', error);
-    }
-  };
-
-  const fetchPaymentGateways = async () => {
-    try {
-      const response = await axios.get('/api/payment-gateways');
-      response.data.payment_gateways.forEach(payment_gateway => {
-        if(payment_gateway.gateway == 'stripe' && payment_gateway.active){
-          stripePromise = loadStripe(payment_gateway.key);
-        }
-
+  
+  onMounted(() => {    
+    props.payment_gateways.forEach(payment_gateway => {
         payment_mode_options.value.push({
-          label: payment_gateway.label,
-          icon: payment_gateway.logo,
-          value: payment_gateway.gateway,
-          active: payment_gateway.active
+            label: payment_gateway.gateway,
+            icon: payment_gateway.gateway == 'stripe' ? `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-stripe" viewBox="0 0 16 16">
+            <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm6.226 5.385c-.584 0-.937.164-.937.593 0 .468.607.674 1.36.93 1.228.415 2.844.963 2.851 2.993C11.5 11.868 9.924 13 7.63 13a7.7 7.7 0 0 1-3.009-.626V9.758c.926.506 2.095.88 3.01.88.617 0 1.058-.165 1.058-.671 0-.518-.658-.755-1.453-1.041C6.026 8.49 4.5 7.94 4.5 6.11 4.5 4.165 5.988 3 8.226 3a7.3 7.3 0 0 1 2.734.505v2.583c-.838-.45-1.896-.703-2.734-.703"/>
+            </svg>` : `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-alipay" viewBox="0 0 16 16">
+            <path d="M2.541 0H13.5a2.55 2.55 0 0 1 2.54 2.563v8.297c-.006 0-.531-.046-2.978-.813-.412-.14-.916-.327-1.479-.536q-.456-.17-.957-.353a13 13 0 0 0 1.325-3.373H8.822V4.649h3.831v-.634h-3.83V2.121H7.26c-.274 0-.274.273-.274.273v1.621H3.11v.634h3.875v1.136h-3.2v.634H9.99c-.227.789-.532 1.53-.894 2.202-2.013-.67-4.161-1.212-5.51-.878-.864.214-1.42.597-1.746.998-1.499 1.84-.424 4.633 2.741 4.633 1.872 0 3.675-1.053 5.072-2.787 2.08 1.008 6.37 2.738 6.387 2.745v.105A2.55 2.55 0 0 1 13.5 16H2.541A2.55 2.55 0 0 1 0 13.437V2.563A2.55 2.55 0 0 1 2.541 0"/>
+            <path d="M2.309 9.27c-1.22 1.073-.49 3.034 1.978 3.034 1.434 0 2.868-.925 3.994-2.406-1.602-.789-2.959-1.353-4.425-1.207-.397.04-1.14.217-1.547.58Z"/>
+            </svg>`,
+            value: payment_gateway.gateway,
+            active: payment_gateway.active
         });
-      });
+    });
 
-      payment_mode_options.value.push({
+    payment_mode_options.value.push({
         label: 'Masaya Points',
         icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z"></path>
-                </svg>`,
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z"></path>
+            </svg>`,
         value: 'masaya_points',
         active: true
-      });
-    } catch (error) {
-        console.error('Error fetching transaction details:', error);
-    }
-  };
-
-  // const processBooking = async () => {
-  //   try {
-
-  //       if(agree.value == false){
-  //           toast.add({ severity: 'error', summary: 'Error', detail: 'Please agree to the Terms and Conditions!', life: 3000 });
-  //           return;
-  //       }
-
-  //       processing.value = true;
-
-  //       const response = await axios.post('/api/tours/process-booking', {
-  //           transaction_id: props.id,
-  //           guest_info:  guestInfo.value,
-  //           payment_mode : payment_mode.value,
-  //           special_request: special_request.value
-  //       });
-
-  //       if(payment_mode.value == 'masaya_points'){
-
-  //           toast.add({ severity: 'success', summary: 'Success', detail: 'Book Successfully!', life: 3000 });
-  //           window.location.href = '/membership/my-account#bookings';
-
-  //       } else if(payment_mode.value == 'stripe'){
-
-  //           const sessionId = response.data.session_id;
-
-  //           // Redirect to Stripe Checkout
-  //           const stripe = await stripePromise;
-  //           const result = await stripe.redirectToCheckout({ sessionId });
-
-  //           if (result.error) {
-  //               console.error(result.error.message);
-  //           }
-  //       }
-
-  //   } catch (error) {
-  //       console.error('Error during checkout:', error.message);
-  //   } finally {
-  //       processing.value = false;
-  //   }
-  // };
-
-  const nextStep = (step) => {
-    if(step ==2){
-        let isValid = true;
-        guestInfo.value.forEach((guest, guestIndex) => {
-            validateField(guestIndex, "full_name");
-            validateField(guestIndex, "email");
-            if (isObject(validationErrors[guestIndex]) && Object.keys(validationErrors[guestIndex]).length !== 0) {
-                isValid = false;
-            }
-        });
-
-        if (isValid) {
-            console.log("Form submitted successfully!", guestInfo.value);
-        } else {
-            console.log("Validation errors detected!", validationErrors);
-            return;
-        }
-    }
-
-    if(step == 3 && payment_mode.value == null){
-        toast.add({ severity: 'error', summary: 'Error', detail: 'Please select payment method!', life: 3000 });
-        return;
-    }
-
-    activeStep.value = step;
-  };
-
-  const selectPaymentMode = (value) => {
-    payment_mode.value = value;
-  };
-
-
-  const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-
-  function validateField(guestIndex, field) {
-    const guest = guestInfo.value[guestIndex];
-    if (field === "full_name") {
-        if (!guest.full_name || guest.full_name.trim() === "") {
-            setValidationError(guestIndex, field, "Full Name is required.");
-        } else {
-            clearValidationError(guestIndex, field);
-        }
-    } else if (field === "email") {
-        if (!guest.email || !isValidEmail(guest.email)) {
-            setValidationError(guestIndex, field, "A valid email is required.");
-        } else {
-            clearValidationError(guestIndex, field);
-        }
-    }
-  }
-
-  function isValidEmail(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  }
-
-  function setValidationError(guestIndex, field, message) {
-    if (!validationErrors[guestIndex]) validationErrors[guestIndex] = {};
-    validationErrors[guestIndex][field] = message;
-  }
-
-  function clearValidationError(guestIndex, field) {
-    if (
-        validationErrors &&
-        validationErrors[guestIndex] &&
-        validationErrors[guestIndex][field]
-    ) {
-        delete validationErrors[guestIndex][field];
-    }
-  }
-
-  function getValidationError(guestIndex, field) {
-    return (
-        validationErrors[guestIndex]?.[field] || null
-    );
-  }
+    });
+  })
 </script>

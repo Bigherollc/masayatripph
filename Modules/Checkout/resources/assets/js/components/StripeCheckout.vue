@@ -1,20 +1,10 @@
 <template>
     <form
-        v-if="stripeLoaded"
+        v-show="stripeLoaded"
         @submit.prevent="handleSubmit"
     >
-        <StripeElements
-            :stripe-key="stripeKey"
-            :instance-options="stripeOptions"
-            :elements-options="elementsOptions"
-            ref="elementsComponent"
-        >
-            <StripeElement
-                type="payment"
-                :options="paymentElementOptions"
-                ref="paymentComponent"
-            />
-        </StripeElements>
+    <div id="payment-element" style="min-height: 300px;"></div>
+
         <Button class="w-100 mt-3" type="submit">Pay with Stripe</Button>
     </form>
 </template>
@@ -102,27 +92,27 @@ const getStripeDetails = async () =>{
     })
 }
 
-onBeforeMount(async () => {
+const stripeInstance = ref();
+const elementsInstance = ref();
 
+onMounted(async ()=>{
     await getSession()
    await getStripeDetails()
 
-    const stripe = await loadStripe(stripeKey.value);
-    stripeLoaded.value = !!stripe;
-})
-
-onMounted(()=>{
+   stripeInstance.value = await loadStripe(stripeKey.value);
+    elementsInstance.value = stripeInstance.value.elements({ clientSecret: clientSecret.value });
+    const paymentElement = elementsInstance.value.create('payment');
+    stripeLoaded.value = true;
+    paymentElement.mount('#payment-element');
 
 })
 const handleSubmit = async () => {
-    const stripeInstance = elementsComponent.value?.instance;
-    const elements = elementsComponent.value?.elements;
-    if (stripeInstance && elements) {
-        // Submit the elements before confirming payment
-        await elements.submit();
 
-        const { error } = await stripeInstance.confirmPayment({
-            elements,
+    await elementsInstance.value.submit();
+
+
+        const { error } = await stripeInstance.value.confirmPayment({
+            elements: elementsInstance.value,
             clientSecret: clientSecret.value,
             confirmParams: {
                 return_url: successUrl.value,
@@ -135,7 +125,6 @@ const handleSubmit = async () => {
         } else {
             toast.add({severity: 'success', summary: 'Success', detail: "Payment successful!", life: 3000});
         }
-    }
 
 };
 

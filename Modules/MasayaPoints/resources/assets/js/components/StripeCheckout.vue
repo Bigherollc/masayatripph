@@ -1,37 +1,19 @@
 <template>
-    <form
-        @submit.prevent="handleSubmit"
-    >
-        <StripeElements
-            v-if="stripeLoaded"
-            :stripe-key="stripeKey"
-            :instance-options="stripeOptions"
-            :elements-options="elementsOptions"
-            ref="elementsComponent"
-        >
-            <StripeElement
-                type="payment"
-                ref="paymentComponent"
-            />
-        </StripeElements>
-
+    <form @submit.prevent="handleSubmit" v-show="stripeReady">
+        <div id="payment-element" style="min-height: 300px;"></div>
     </form>
 </template>
 
 <script setup lang="ts">
-import {onBeforeMount, onMounted, ref, watch} from "vue"
-import { loadStripe } from "@stripe/stripe-js"
-import { StripeElements, StripeElement } from "vue-stripe-js"
-import {useToast} from 'primevue/usetoast';
-
-const toast = useToast();
-const stripeReady = ref(false)
-import type {
-    StripeElementsOptionsMode,
-    StripePaymentElementOptions,
-} from "@stripe/stripe-js"
+import { ref, onMounted, nextTick } from "vue";
+import { loadStripe } from "@stripe/stripe-js";
 import axios from "axios";
 
+const stripeKey = ref('');
+const clientSecret = ref('');
+const stripeInstance = ref();
+const elementsInstance = ref();
+const stripeReady = ref(false);
 
 const props = defineProps({
     transactionId: {required: true, type: String},
@@ -39,117 +21,45 @@ const props = defineProps({
     amount: {default: 0, required: true, type: String},
     paymentMethod: {default: 0, type: String},
     userCoupons: {default: {}, required: true, type: Object},
+    count: {default: 0,required:true}
 });
 
-const successUrl = ref("")
+const initData = ref()
 
-const stripeKey = ref('pk_test_518MxceHsh9y4DIA4WQdBDPwqdaQgW3cryuXBmICVEtbCFVzw4YL2BGPFmZyymeUnLWXk491lQAAZaNukqQKFqFih00R3Bu0anh')
-const stripeOptions = ref({
-
-})
-const elementsOptions = ref<StripeElementsOptionsMode>({
-
-    mode: "payment",
-    amount: parseFloat(props.amount),
-    currency: "usd",
-    appearance: {
-        theme: "flat",
-    },
-})
-const paymentElementOptions = ref<StripePaymentElementOptions>({
-    // https://docs.stripe.com/js/elements_object/create_payment_element#payment_element_create-options
-})
-const stripeLoaded = ref(false)
-const clientSecret = ref("")
-const intentData = ref()
-// Define component refs
-const elementsComponent = ref()
-const paymentComponent = ref()
-
-const getSession = async () =>{
-    elementsOptions.value = {
-        mode: "payment",
-        amount: parseFloat(props.amount),
-        currency: props.currency.toLowerCase(),
-        appearance: {
-            theme: "flat",
-        },
-    }
-
-    await axios.post('/api/v1/stripe/create-intent',{
-        transactionId: props.transactionId ?? null,
+onMounted(async () => {
+    stripeKey.value = (await axios.get('/api/v1/stripe/get-key')).data;
+    const sessionRes = await axios.post('/api/v1/stripe/create-intent', {
+        transactionId: null,
         currency: props.currency.toLowerCase(),
         amount: props.amount,
-        userCoupons: props.userCoupons,
-        success_url: 'masaya-points/stripe/purchase'
-    }).then(res =>{
-        intentData.value = res.data
-        clientSecret.value = res.data.client_secret;
-        successUrl.value = res.data.url;
-    }).catch(err=>{
-        console.log('ERROR GET SESSION', err)
-    })
-}
-const updateIntent = async () => {
-    try {
-        const updateIntent = await axios.put('/api/v1/stripe/update-intent/' + intentData.value.id, {
-            intent_id: intentData.value.id,
-            amount: props.amount,
-            currency: props.currency.toLowerCase(),
-            userCoupons: props.userCoupons,
-        })
+        success_url: 'masaya-points/stripe/purchase',
+        userCoupons: {},
+        count: props.count
+    });
 
-        intentData.value = updateIntent.data;
-        console.log('updates stripe intent', intentData.value);
-    } catch (e)
-    {
-        console.log('stripe error')
-    }
-}
-const getStripeDetails = async () =>{
-    await axios.get('/api/v1/stripe/get-key').then(res =>{
-        let credentials = res.data;
-        if(credentials){
-            stripeKey.value = credentials;
+    clientSecret.value = sessionRes.data.client_secret;
+    initData.value = sessionRes.data;
 
-        }
+    console.log(initData.value);
+
+    stripeInstance.value = await loadStripe(stripeKey.value);
+    elementsInstance.value = stripeInstance.value.elements({ clientSecret: clientSecret.value });
+    const paymentElement = elementsInstance.value.create('payment');
+    paymentElement.mount('#payment-element');
+
+    stripeReady.value = true;
+});
 
 
-    })
-}
-
-onBeforeMount(async ()=>{
-    try {
-        await getStripeDetails()
-        await getSession()
-        // window.Stripe(stripeKey.value)
-        const stripe = await loadStripe(stripeKey.value);
-        console.log("load stripe",stripe)
-        stripeLoaded.value = !!stripe;
-        stripeReady.value = true
-    } catch (error) {
-        alert("error mouting component" + error)
-    }
-
-})
-
-watch(() => props.amount, () => {
-    if(intentData.value){
-        updateIntent()
-    }
-})
 const handleSubmit = async () => {
-    const stripeInstance = elementsComponent.value?.instance;
-    const elements = elementsComponent.value?.elements;
-    if (stripeInstance && elements) {
         // Submit the elements before confirming payment
-        await elements.submit();
+        await elementsInstance.value.submit();
 
-        const { error } = await stripeInstance.confirmPayment({
-            elements,
+        const { error } = await stripeInstance.value.confirmPayment({
+             elements:   elementsInstance.value,
             clientSecret: clientSecret.value,
             confirmParams: {
-                return_url: successUrl.value,
+                return_url: initData.value.url,
             },
         });
 
@@ -159,10 +69,9 @@ const handleSubmit = async () => {
         } else {
             toast.add({severity: 'success', summary: 'Success', detail: "Payment successful!", life: 3000});
         }
-    }
-
 };
+
 defineExpose({
-    handleSubmit
+    handleSubmit,
 })
 </script>

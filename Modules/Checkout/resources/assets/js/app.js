@@ -12,6 +12,7 @@ import StripeCheckout from "./components/StripeCheckout.vue";
 // PrimeVue Components
 import Button from 'primevue/button';
 import Tooltip from 'primevue/tooltip';
+import MultiSelect from 'primevue/multiselect';
 import DatePicker from 'primevue/datepicker';
 import InputText from 'primevue/inputtext';
 import InputNumber from 'primevue/inputnumber';
@@ -101,6 +102,8 @@ app.component('RadioButton', RadioButton);
 app.component('Card', Card);
 app.component('Select', Select);
 app.component('ConfirmDialog', ConfirmDialog);
+app.component('MultiSelect', MultiSelect)
+
 
 app.component("checkout-button", CheckoutButton);
 app.component("payment-checkout", PaymentCheckout);
