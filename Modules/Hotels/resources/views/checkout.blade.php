@@ -84,7 +84,7 @@
       </nav>
       <div class="row">
           @php
-              $membershipDiscount = Auth::check() && Auth::user()->hasMembership() ?  Auth::user()->getMembershipDiscount() : 0;
+              $membershipDiscount = Auth::check() && Auth::user()->hasMembership() ?  getMembershipDiscount('member_discount') : 0
           @endphp
           <div class="col-lg-7 mb-4" id="app-hotels">
               <checkout :hotel="{{ json_encode($hotel) }}"
