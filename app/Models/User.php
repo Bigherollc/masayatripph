@@ -283,7 +283,7 @@ class User extends Authenticatable
     {
         return $this->hasMany(MembershipUser::class, 'user_id', 'id')->exists();
     }
-    public function getMembershipDiscount(): bool
+    public function getMembershipDiscount()
     {
         $setting = \App\Models\GeneralSetting::where('category', 'membership_settings')->first();
         return $setting?->payload['member_discount'] ?? 0;
