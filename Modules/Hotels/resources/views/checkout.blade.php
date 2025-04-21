@@ -83,7 +83,9 @@
         </ul>
       </nav>
       <div class="row">
-
+          @php
+              $membershipDiscount = Auth::check() && Auth::user()->hasMembership() ?  getMembershipDiscount('member_discount') : 0
+          @endphp
           <div class="col-lg-7 mb-4" id="app-hotels">
               <checkout :hotel="{{ json_encode($hotel) }}"
                         :transaction="{{ json_encode($transaction) }}"
@@ -101,6 +103,7 @@
                       <div id="checkout-app">
 
                           <payment-checkout
+                              :membership-discount="{{json_encode($membershipDiscount)}}"
                               :masaya-purchase-ratio="{{ json_encode($masayaPurchaseRatio) }}"
                               :amount="{{ json_encode($transaction['totalPrice']) }}"
                               :masaya-amount="{{ $masayaPoints }}"

@@ -233,36 +233,65 @@ const loadDropInElement = async (data) => {
   }
 };
 
-const discountedMasayaAmount = ref(props.masayaAmount);
+const discountedMasayaAmount = computed(() => {
+    const discountDecimal = parseFloat(props.membershipDiscount) / 100;
+    let discounted = 0;
+    if (discountDecimal > 0) {
+        const discountPoints = discountDecimal * parseFloat(props.masayaAmount);
+        discounted = parseFloat(props.masayaAmount - discountPoints).toFixed();
+    }
+    if(coupon.value){
+        let val = coupon.value;
+        if (val.type === "percentage") {
+            let discountPercentage = parseInt(val.value) * parseFloat(props.masayaAmount);
+            discounted = parseFloat(props.masayaAmount - discountPercentage).toFixed();
+        } else if (val.type === "fixed") {
+            discounted = parseFloat(discounted - val.value).toFixed();
+        }
+    }
+
+    return discounted > 0 ? discounted :  parseFloat(props.masayaAmount).toFixed();
+});
+
 const membershipDiscountAmount = ref(0);
 watch(coupon, async (val) => {
-  if (val) {
-    if (val.type === "percentage") {
-      let percentage = parseInt(val.value) + parseInt(props.membershipDiscount);
-      discount.value = parseFloat(percentage / 100) * parseFloat(props.amount);
-    } else if (val.type === "fixed") {
-      discount.value = parseFloat(val.value);
-    }
-    console.log(discount.value, "discount.value");
-    await updatePaymentIntent(val);
-  } else {
-    discount.value = 0;
-  }
-  const updateLocalStorage = (key, value) => {
-    localStorage.setItem(key, value);
+    let baseAmount = parseFloat(props.amount); // Original amount
+    let membershipDiscount = parseFloat(props.membershipDiscount || 0);
+    let membershipDiscountValue = (membershipDiscount / 100) * baseAmount;
 
-    const event = new CustomEvent("checkoutUpdated", {
-      detail: { key, value },
+    let amountAfterMembership = baseAmount - membershipDiscountValue;
+    let couponDiscountValue = 0;
+
+    if (val) {
+        if (val.type === "percentage") {
+            let couponPercentage = parseFloat(val.value || 0);
+            couponDiscountValue = (couponPercentage / 100) * amountAfterMembership;
+        } else if (val.type === "fixed") {
+            couponDiscountValue = parseFloat(val.value || 0);
+        }
+    }
+
+    discount.value = membershipDiscountValue + couponDiscountValue;
+
+    console.log({
+        membershipDiscountValue,
+        couponDiscountValue,
+        totalDiscount: discount.value,
     });
 
-    window.dispatchEvent(event);
-  };
+    const updateLocalStorage = (key, value) => {
+        localStorage.setItem(key, value);
+        const event = new CustomEvent("checkoutUpdated", {
+            detail: { key, value },
+        });
+        window.dispatchEvent(event);
+    };
 
-  updateLocalStorage("totalDiscount", discount.value);
-  updateLocalStorage("totalVoucher", 1);
-  updateLocalStorage("discountedMasaya", discountedMasayaAmount.value);
+    updateLocalStorage("totalDiscount", discount.value);
+    updateLocalStorage("totalVoucher", val ? 1 : 0);
+    updateLocalStorage("discountedMasaya", discountedMasayaAmount.value);
 
-  await updatePaymentIntent(val);
+    await updatePaymentIntent(val);
 });
 
 onMounted(async () => {
