@@ -276,6 +276,6 @@ class User extends Authenticatable
 
     public function getRoleNamesAttribute()
     {
-        return $this->getRoleNames();
+        return $this->getRoleNames()->first();
     }
 }

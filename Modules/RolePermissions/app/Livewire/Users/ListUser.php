@@ -19,7 +19,7 @@ class ListUser extends Component
         ['field' => 'name', 'title' => 'Name'],
         ['field' => 'email', 'title' => 'Email'],
         ['field' => 'mobileNumber', 'title' => 'Mobile #'],
-        ['field' => 'role_names', 'title' => 'Roles'],
+        ['field' => 'role_names', 'title' => 'Role'],
         ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '10%'],
         ['field' => 'updated_at', 'title' => 'Date Updated', 'type' => 'datetime', 'width' => '10%'],
     ];
@@ -33,7 +33,7 @@ class ListUser extends Component
                 ->where('email', 'like', '%'.$this->search.'%')
                 ->where('mobileNumber', 'like', '%'.$this->search.'%');
             })
-            ->whereHas('roles')
+            // ->whereHas('roles')
             ->paginate(10);
 
         return view('rolepermissions::livewire.user.list-user', ['data' => $data]);
