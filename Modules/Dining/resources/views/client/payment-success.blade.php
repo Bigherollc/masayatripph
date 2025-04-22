@@ -121,7 +121,7 @@
                                 <span class="font-medium">{{$transactionDetails->transactionNumber}}</span>
                             </div>
                         </div>
-                        <a href="#" class="button">View Vouchers</a>
+                        <a href="/membership/my-account#dining-vouchers" class="button">View Vouchers</a>
                     </main>
                 </div>
             </div>
