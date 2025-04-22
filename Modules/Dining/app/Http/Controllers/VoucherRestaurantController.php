@@ -218,12 +218,18 @@ class VoucherRestaurantController extends Controller
         $data = VoucherRestaurant::query()->where('restaurant_id', $id);
         $vouchers = $data->paginate($perPage);
         $restaurants = Restaurant::find($id);
+        $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
+
+        $uuid = Str::uuid()->toString();
+        $generated_voucher = strtoupper(substr($uuid, 0, 13));
 
         return view('dining::admin.vouchers.index', [
             'pageType' => 'withHeader',
             'vouchers' => $vouchers,
             'restaurants' => $restaurants,
             'perPage' => $perPage,
+            'masaya_points' => $masaya_points,
+            'generated_voucher' => $generated_voucher,
         ]);
     }
 }

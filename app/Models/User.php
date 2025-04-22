@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\Coupon\Models\Coupon;
+use Modules\Dining\Models\UserVoucher;
 use Modules\Membership\Models\MembershipPlan;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipUser;
@@ -253,6 +254,12 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Coupon::class, 'user_coupons', 'user_id', 'coupon_id')
             ->where('isRedeemed',false);
+    }
+
+    public function diningVouchers()
+    {
+        return $this->hasMany(UserVoucher::class, 'user_id', 'id')
+            ->where('is_redeem',false);
     }
 
     public function transactions()
