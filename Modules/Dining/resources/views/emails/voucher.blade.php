@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Voucher</title>
+    <title>Thank you for your purchase!</title>
 </head>
-<body>
-    <h1>Thank you for your purchase!</h1>
-    
-    <p>Here is your 
+<body> 
+    <p>Dear {{ $transaction->userVouchers->first()->user->name ?? 'User' }},</p><br>
+
+    <p>Thank you for your purchase!</p>
+    <p>Here is your
         <strong>
             {{ $transaction->userVouchers->first()->voucherRestaurant->name }} 
             {{ $transaction->userVouchers->first()->voucherRestaurant->discount_type == 'fixed' 
@@ -20,12 +21,16 @@
         voucher for <strong>{{ $transaction->userVouchers->first()->voucherRestaurant->restaurant->name }}</strong>.
     </p>
 
-    <p>Please present the QR code below at the restaurant.</p>
+    <p>Please present the QR code below at the restaurant.</p><br>
 
-    <h1>Your QR Code:</h1>
+    <p><strong>Here are your voucher details:</strong></p>
+    <p><strong>QR Code: </strong>{{ $transaction->userVouchers->first()->unique_identifier ?? 'n/a'}}</p>
+    <div><img src="data:image/png;base64,{{ $qrCode }}" alt="QR Code" /></div>
+    <p><strong>Restaruant Name: </strong>{{ $transaction->userVouchers->first()->voucherRestaurant->restaurant->name ?? 'n/a' }}</p><br>
 
-    <img src="data:image/png;base64,{{ $qrCode }}" alt="QR Code" />
-
+    <p>For any changes or inquiries, please contact us at {{ $supportEmail }} or call us at {{ $supportPhoneNumber }}.</p>
     <p>Enjoy your meal! 🍽️</p>
+    <p>Best regards,</p>
+    <p><strong>The Masaya Team</strong></p>
 </body>
 </html>

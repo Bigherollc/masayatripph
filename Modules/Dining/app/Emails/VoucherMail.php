@@ -3,6 +3,7 @@
 namespace Modules\Dining\Emails;
 
 use App\Models\Transaction;
+use App\Models\GeneralSetting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -22,7 +23,10 @@ class VoucherMail extends Mailable
      */
     public function __construct(Transaction $transaction)
     {
-        $this->transaction = $transaction->load('userVouchers.voucherRestaurant.restaurant');
+        $this->transaction = $transaction->load([
+            'userVouchers.voucherRestaurant.restaurant',                  // Another relationship
+            'user',
+        ]);
     }
 
     /**
@@ -37,11 +41,18 @@ class VoucherMail extends Mailable
             ->generate($this->transaction->userVouchers->first()->unique_identifier)
         );
 
+        $footerSettings = GeneralSetting::where('category', 'footer_setting')->first();
+        $supportPhoneNumber= !empty($footerSettings) ? $footerSettings->payload['contact_phone'] : '+63 2 88019702';
+        $supportEmail = !empty($footerSettings) ? $footerSettings->payload['contact_email'] : 'booking@masayatrip.com';
+   
+
         return $this->subject('Your Masaya Voucher')
             ->view('dining::emails.voucher')
             ->with([
                 'transaction' => $this->transaction,
                 'qrCode' => $qrCode,
+                'supportEmail' => $supportEmail,
+                'supportPhoneNumber' => $supportPhoneNumber,
             ]);
     }
 }
