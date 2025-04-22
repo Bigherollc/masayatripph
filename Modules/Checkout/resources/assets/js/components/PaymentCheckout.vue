@@ -179,7 +179,7 @@ const payWithMasaya = () => {
             life: 3000,
           });
           setTimeout(function () {
-              window.location.href = `/pay/${props.transactionId}/masaya-point-success`;
+            window.location.href = `/pay/${props.transactionId}/masaya-point-success`;
             // if (props.successUrl) {
             //   window.location.href = props.successUrl;
             // } else {
@@ -234,64 +234,77 @@ const loadDropInElement = async (data) => {
 };
 
 const discountedMasayaAmount = computed(() => {
-    const discountDecimal = parseFloat(props.membershipDiscount) / 100;
-    let discounted = 0;
-    if (discountDecimal > 0) {
-        const discountPoints = discountDecimal * parseFloat(props.masayaAmount);
-        discounted = parseFloat(props.masayaAmount - discountPoints).toFixed();
-    }
-    if(coupon.value){
-        let val = coupon.value;
-        if (val.type === "percentage") {
-            let discountPercentage = parseInt(val.value) * parseFloat(props.masayaAmount);
-            discounted = parseFloat(props.masayaAmount - discountPercentage).toFixed();
-        } else if (val.type === "fixed") {
-            discounted = parseFloat(discounted - val.value).toFixed();
-        }
-    }
+  let discounted = parseFloat(props.masayaAmount);
 
-    return discounted > 0 ? discounted :  parseFloat(props.masayaAmount).toFixed();
+  // Apply membership discount first
+  const membershipDiscountDecimal = parseFloat(props.membershipDiscount) / 100;
+  if (membershipDiscountDecimal > 0) {
+    const membershipDiscountPoints = membershipDiscountDecimal * discounted;
+    discounted = discounted - membershipDiscountPoints;
+  }
+
+  // Then apply coupon discount
+  if (coupon.value) {
+    const val = coupon.value;
+    if (val.type === "percentage") {
+      const couponDiscountDecimal = parseFloat(val.value) / 100;
+      const couponDiscountPoints = couponDiscountDecimal * discounted;
+      discounted = discounted - couponDiscountPoints;
+    } else if (val.type === "fixed") {
+      discounted = discounted - parseFloat(val.value);
+    }
+  }
+
+  updateLocalStorage(
+    "discountedMasaya",
+    discounted > 0
+      ? discounted.toFixed()
+      : parseFloat(props.masayaAmount).toFixed()
+  );
+
+  return discounted > 0
+    ? discounted.toFixed()
+    : parseFloat(props.masayaAmount).toFixed();
 });
 
 const membershipDiscountAmount = ref(0);
+const updateLocalStorage = (key, value) => {
+  localStorage.setItem(key, value);
+  const event = new CustomEvent("checkoutUpdated", {
+    detail: { key, value },
+  });
+  window.dispatchEvent(event);
+};
 watch(coupon, async (val) => {
-    let baseAmount = parseFloat(props.amount); // Original amount
-    let membershipDiscount = parseFloat(props.membershipDiscount || 0);
-    let membershipDiscountValue = (membershipDiscount / 100) * baseAmount;
+  let baseAmount = parseFloat(props.amount); // Original amount
+  let membershipDiscount = parseFloat(props.membershipDiscount || 0);
+  let membershipDiscountValue = (membershipDiscount / 100) * baseAmount;
 
-    let amountAfterMembership = baseAmount - membershipDiscountValue;
-    let couponDiscountValue = 0;
+  let amountAfterMembership = baseAmount - membershipDiscountValue;
+  let couponDiscountValue = 0;
 
-    if (val) {
-        if (val.type === "percentage") {
-            let couponPercentage = parseFloat(val.value || 0);
-            couponDiscountValue = (couponPercentage / 100) * amountAfterMembership;
-        } else if (val.type === "fixed") {
-            couponDiscountValue = parseFloat(val.value || 0);
-        }
+  if (val) {
+    if (val.type === "percentage") {
+      let couponPercentage = parseFloat(val.value || 0);
+      couponDiscountValue = (couponPercentage / 100) * amountAfterMembership;
+    } else if (val.type === "fixed") {
+      couponDiscountValue = parseFloat(val.value || 0);
     }
+  }
 
-    discount.value = membershipDiscountValue + couponDiscountValue;
+  discount.value = membershipDiscountValue + couponDiscountValue;
 
-    console.log({
-        membershipDiscountValue,
-        couponDiscountValue,
-        totalDiscount: discount.value,
-    });
+  console.log({
+    membershipDiscountValue,
+    couponDiscountValue,
+    totalDiscount: discount.value,
+  });
 
-    const updateLocalStorage = (key, value) => {
-        localStorage.setItem(key, value);
-        const event = new CustomEvent("checkoutUpdated", {
-            detail: { key, value },
-        });
-        window.dispatchEvent(event);
-    };
+  updateLocalStorage("totalDiscount", discount.value);
+  updateLocalStorage("totalVoucher", val ? 1 : 0);
+  updateLocalStorage("discountedMasaya", discountedMasayaAmount.value);
 
-    updateLocalStorage("totalDiscount", discount.value);
-    updateLocalStorage("totalVoucher", val ? 1 : 0);
-    updateLocalStorage("discountedMasaya", discountedMasayaAmount.value);
-
-    await updatePaymentIntent(val);
+  await updatePaymentIntent(val);
 });
 
 onMounted(async () => {
@@ -390,11 +403,7 @@ const accounting = (amount) => {
                 }}
               </p>
               <p>
-                {{
-                  accounting(
-                    parseFloat(discount).toFixed(2)
-                  )
-                }}
+                {{ accounting(parseFloat(discount).toFixed(2)) }}
               </p>
             </div>
             <div class="flex justify-content-between">
@@ -438,7 +447,7 @@ const accounting = (amount) => {
               <!--                        </div>-->
               <div class="mt-4">
                 <p>
-                  By proceeding with this booking, I agree to Masaya’s
+                  By proceeding with this booking, I agree to Masaya's
                   <a href="" class="tw-text-primary-500">Terms of Use</a> and
                   <a href="" class="tw-text-primary-500">Privacy Policy</a>.
                 </p>
