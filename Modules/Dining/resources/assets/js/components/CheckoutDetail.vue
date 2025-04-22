@@ -8,7 +8,7 @@
                         <div id="hotelroomCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
                             <div class="carousel-inner">
 
-                                <div  v-for="(image, index) in user_voucher.voucher_restaurant.restaurant.images" :class="['carousel-item', { active: index == 0 }]">
+                                <div  v-for="(image, index) in restaurant_images" :class="['carousel-item', { active: index == 0 }]">
                                     <div class="cover-image-main " v-bind:style="{ backgroundImage: 'url(' + image.path + ')', height: '10rem' }">
                                     </div>
                                 </div>
@@ -26,14 +26,14 @@
                     </div>
                     <div class="col-lg-7 col-md-8 ps-0">
                         <div class="trend-content position-relative">
-                            <h5 class="mb-0"><a href="/dining/">{{ user_voucher.voucher_restaurant.restaurant.name }}</a></h5>
+                            <h5 class="mb-0"><a href="/dining/">{{ restaurant.name }}</a></h5>
 
                             <div class="d-flex gap-2 text-dark">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="25">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                                 </svg>
-                                <small>{{ user_voucher.voucher_restaurant.restaurant.street_address }}, {{ user_voucher.voucher_restaurant.restaurant.city }}</small>
+                                <small>{{ restaurant.street_address }}, {{ restaurant.city }}</small>
                             </div>
                         </div>
                     </div>
@@ -115,6 +115,14 @@
             required: true,
         },
         currency: {
+            type: Object,
+            required: true,
+        },
+        restaurant: {
+            type: Object,
+            required: true,
+        },
+        restaurant_images: {
             type: Object,
             required: true,
         }

@@ -92,7 +92,7 @@
       <!-- Right Side: Restaurant Info & Booking -->
       <div class="col-md-4">
         <div class="card shadow-sm p-3">
-          <img :src="restaurant.image" class="card-img-top rounded" alt="Restaurant Image" />
+          <img :src="restaurant.restaurant_image" class="card-img-top rounded" alt="Restaurant Image" />
 
           <div class="card-body">
             <h4 class="fw-bold">{{ restaurant.name }}</h4>

@@ -1,11 +1,8 @@
 <?php
-
 namespace Modules\EmailTemplates\Listeners;
 
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Modules\EmailTemplates\Emails\DynamicEmail;
@@ -26,17 +23,17 @@ class SendResetPasswordEmail
     public function handle($event): void
     {
         $user = User::where("email", $event->email)->first();
-
-        if (!$user) {
+        if (! $user) {
             \Log::info('Password reset failed: User not found', ['email' => $event->email]);
             return; // Exit the function if the user is not found
         }
 
         $token = Password::broker()->createToken($user);
+
         $data = [
-            "user_name" => $user->firstName,
+            "user_name"           => $user->firstName,
             "reset_password_link" => route('password.reset', ['token' => $token]),
-            "request_date_time" => Carbon::now()->format('m/d/Y h:i A'),
+            "request_date_time"   => Carbon::now()->format('m/d/Y h:i A'),
         ];
 
         try {

@@ -228,7 +228,7 @@ class RestaurantController extends Controller
                 'path' => getImageResource($image->path),
                 'is_featured' => $image->is_featured,
             ];
-        });
+        })->sortByDesc('is_featured')->values();
 
         // Add restaurantImages as restaurant_image inside $restaurant
         $restaurant->setRelation('restaurant_images', $restaurantImages);

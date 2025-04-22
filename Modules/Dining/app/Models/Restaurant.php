@@ -130,4 +130,17 @@ class Restaurant extends Model
     
         return $image ? getImageResource($image) : null;
     }
+
+    public function restaurantImages()
+    {
+        return $this->images()
+            ->get()
+            ->sortByDesc('is_featured')
+            ->values()
+            ->map(function ($image) {
+                $image->path = getImageResource($image->path);
+                return $image;
+            });
+    }
+
 }

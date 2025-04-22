@@ -55,6 +55,10 @@ class CheckoutController extends Controller
 
                 $deals = TransactionDeal::where('transactionId', $transaction->id)->first();
 
+                if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                    Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                }
+
                 if($deals && $deals->transactionTypeId === 2){
                     return response()->json(['message' => 'Success'], 200);
                 }else{
@@ -158,6 +162,16 @@ class CheckoutController extends Controller
 
         $transaction = Transaction::query()
             ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')
+            ->leftJoin('transactionTypes', 'transactionTypes.id', '=', 'transactionDeals.transactionTypeId')
+            ->leftJoin('transactionTravelPackageDetails', 'transactionTravelPackageDetails.transactionDealsId', '=', 'transactionDeals.id')
+            ->leftJoin('travelPackages', 'travelPackages.id', '=', 'transactionTravelPackageDetails.travelPackageId')
+            ->leftJoin('vouchers', 'travelPackages.voucherId', '=', 'vouchers.id')
+            ->leftJoin('voucherImages', function ($join) {
+                $join->on('voucherImages.voucherId', '=', 'vouchers.id')
+                    ->where('voucherImages.isPrimary', 1)
+                    ->orderBy('voucherImages.created_at', 'desc');
+
+            })
             ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
             ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
             ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
@@ -176,6 +190,13 @@ class CheckoutController extends Controller
                 'hotels.latitude',
                 'hotels.longitude',
                 'hotels.contactNumber',
+                'transactionTypes.transactionType',
+                'transactionTravelPackageDetails.desiredDate',
+                'transactionTravelPackageDetails.pax',
+                'vouchers.city  as tourCity',
+                'vouchers.country  as tourCountry',
+                'vouchers.voucherName  as tourName',
+                'voucherImages.imagePath  as tourImage',
                 'hotels.email',
                 'roomTypes.bedConfiguration',
                 'roomTypes.type',
@@ -188,6 +209,10 @@ class CheckoutController extends Controller
 
         BookingService::sendMail($transactionId);
 
+        if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+            $transactionDetails = Transaction::where('id', $transactionId)->first();
+            return view('dining::client.payment-success', compact('transaction', 'transactionDetails'));
+        }
 
         return view('checkout::payment-success', compact('transaction'));
     }

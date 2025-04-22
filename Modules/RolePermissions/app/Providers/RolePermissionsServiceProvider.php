@@ -48,7 +48,7 @@ class RolePermissionsServiceProvider extends ServiceProvider
             \Spatie\Permission\Contracts\Role::class,
             \Modules\RolePermissions\Models\Role::class
         );
-        
+
         $this->app->bind(
             \Spatie\Permission\Contracts\Permission::class,
             \Modules\RolePermissions\Models\Permission::class
@@ -94,7 +94,7 @@ class RolePermissionsServiceProvider extends ServiceProvider
         $langPath = resource_path('lang/modules/'.$this->nameLower);
 
         $this->mergeConfigFrom(
-            __DIR__ . '/../../Config/permission.php', 'permission'
+            __DIR__ . '/../../config/permission.php', 'permission'
         );
 
         if (is_dir($langPath)) {

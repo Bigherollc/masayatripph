@@ -9,7 +9,7 @@
     <div class="thumbnail-gallery">
       <img
         v-for="(image, index) in images"
-        :key="image.id"
+        :key="index"
         :src="image.path"
         :class="{ 'selected': selectedImage === image }"
         @click="selectedImage = image"
