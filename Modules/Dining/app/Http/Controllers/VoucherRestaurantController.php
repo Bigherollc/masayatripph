@@ -30,23 +30,49 @@ class VoucherRestaurantController extends Controller
         if (Auth::user()->isDiningAdmin()) {
             return redirect()->route('restaurant.management.vouchers');
         }
-
         $perPage = $request->get('perPage', 10);
-        $data = VoucherRestaurant::query();
-        $vouchers = $data->paginate($perPage);
+        $sortField = $request->get('sort', 'created_at'); // Default sort by 'created_at'
+        $sortDirection = $request->get('direction', 'asc'); // Default direction 'asc'
+        $searchColumn = $request->get('searchColumn', 'name'); // Selected option of search
+        $search = $request->get('search', ''); // Search value
+        // Vouchers table
+        $vouchers = VoucherRestaurant::select('*')
+            ->with(['restaurant'])
+            // Sort by voucher_restaurant table
+            ->when($sortField !== 'restaurant', function ($query) use ($sortField, $sortDirection) {
+                return $query->orderBy($sortField, $sortDirection);
+            })
+            // Sort by restaurant name
+            ->when($sortField === 'restaurant', function ($query) use ($sortDirection) {
+                return $query->orderBy(Restaurant::select('name')->whereColumn('restaurant.id', 'voucher_restaurant.restaurant_id'), $sortDirection);
+            })
+            ->when($search, function ($query) use ($searchColumn, $search) {
+                if ($searchColumn === 'restaurant') {  
+                    return $query->whereHas('restaurant', function ($q) use ($search) {
+                        $q->where('name', 'like', '%' . $search . '%');
+                    });
+                } else {  // VoucherRestaurant column search
+                    return $query->where($searchColumn, 'like', '%' . $search . '%');
+                }
+            })
+            ->paginate($perPage);    
+       
         $restaurants = Restaurant::get();
         $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
-
         $uuid = Str::uuid()->toString();
         $generated_voucher = strtoupper(substr($uuid, 0, 13));
-
         return view('dining::admin.vouchers.index', [
             'pageType' => 'withHeader',
-            'vouchers' => $vouchers,
+            // Dropdown
             'restaurants' => $restaurants,
-            'perPage' => $perPage,
             'masaya_points' => $masaya_points,
             'generated_voucher' => $generated_voucher,
+            // Pagination
+            'perPage' => $perPage,
+            'sortField' => $sortField, 
+            'sortDirection' => $sortDirection,
+            // Table
+            'vouchers' => $vouchers,
         ]);
     }
 
