@@ -156,13 +156,24 @@
               {{ new Intl.NumberFormat().format(transaction.unitPrice) }}
             </td>
           </tr>
+          <tr>
+            <td>Discount</td>
+            <td class="theme2">
+              {{ currency }}
+              {{ new Intl.NumberFormat().format(transaction.unitPrice) }}
+            </td>
+          </tr>
         </tbody>
         <tfoot class="bg-title">
           <tr>
             <th class="font-weight-bold white">Total</th>
             <th class="font-weight-bold white">
               {{ currency }}
-              {{ new Intl.NumberFormat().format(transaction.totalPrice) }}
+              {{
+                new Intl.NumberFormat().format(
+                  transaction.totalPrice - totalDiscount
+                )
+              }}
             </th>
           </tr>
         </tfoot>
@@ -171,7 +182,14 @@
   </div>
 </template>
 <script setup>
-import { ref, reactive, onMounted, defineProps } from "vue";
+import {
+  ref,
+  reactive,
+  onMounted,
+  defineProps,
+  computed,
+  onUnmounted,
+} from "vue";
 import { useToast } from "primevue/usetoast";
 import { loadStripe } from "@stripe/stripe-js";
 import axios from "axios";
@@ -207,6 +225,65 @@ const props = defineProps({
   },
 });
 console.log(props.user_voucher);
+const discountedMasayaAmount = ref(props.masaya_points);
+
+const totalPrice = computed(() => {
+  return props.transaction.totalPrice;
+});
+
+const totalVoucher = ref(0);
+const totalDiscount = ref(0);
+
+const updateStateFromLocalStorage = () => {
+  console.log(
+    "Updating state from localStorage",
+    localStorage.getItem("discountedMasaya")
+  );
+  if (localStorage.getItem("totalDiscount")) {
+    totalDiscount.value =
+      parseFloat(localStorage.getItem("totalDiscount")) ?? 0;
+  }
+  if (localStorage.getItem("totalVoucher")) {
+    totalVoucher.value = parseFloat(localStorage.getItem("totalVoucher")) ?? 0;
+  }
+  if (localStorage.getItem("discountedMasaya")) {
+    const discountedMasayaValue = localStorage.getItem("discountedMasaya");
+    console.log(
+      "Found discountedMasaya in localStorage:",
+      discountedMasayaValue
+    );
+    discountedMasayaAmount.value = parseInt(discountedMasayaValue) ?? 0;
+  }
+};
+
+const onStorageChange = (event) => {
+  console.log("Updating state for key:", event.detail.key);
+  updateStateFromLocalStorage();
+};
+
+onMounted(() => {
+  // Clear any existing values first
+  localStorage.removeItem("discountedMasaya");
+  localStorage.removeItem("totalDiscount");
+  localStorage.removeItem("totalVoucher");
+
+  // Add event listener for when new values are set
+  window.addEventListener("checkoutUpdated", onStorageChange);
+
+  // Initial check in case values were set before the event listener
+  updateStateFromLocalStorage();
+
+  console.log(
+    "Details mounted, current discountedMasayaAmount:",
+    discountedMasayaAmount.value
+  );
+});
+
+// Clean up event listener when component is unmounted
+onUnmounted(() => {
+  window.removeEventListener("checkoutUpdated", onStorageChange);
+});
+
 const processing = ref(false);
 </script>
 
