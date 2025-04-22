@@ -301,7 +301,6 @@
                                             @endforeach
                                         </tbody>
                                     </table>
-19
                                     <div class="dataTables_info mb-3 ml-3" id="voucherTable_info" role="status" aria-live="polite">
                                         Showing {{ $vouchers->firstItem() }} to {{ $vouchers->lastItem() }} of {{ $vouchers->total() }} entries
                                     </div>
