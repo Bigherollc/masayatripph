@@ -38,109 +38,202 @@
                         </div>
                     </div>
                 </div>
+              </div>
+              <button
+                class="carousel-control-prev"
+                type="button"
+                data-bs-target="#hotelroomCarousel"
+                data-bs-slide="prev"
+              >
+                <span
+                  class="carousel-control-prev-icon"
+                  aria-hidden="true"
+                ></span>
+                <span class="visually-hidden">Previous</span>
+              </button>
+              <button
+                class="carousel-control-next"
+                type="button"
+                data-bs-target="#hotelroomCarousel"
+                data-bs-slide="next"
+              >
+                <span
+                  class="carousel-control-next-icon"
+                  aria-hidden="true"
+                ></span>
+                <span class="visually-hidden">Next</span>
+              </button>
             </div>
-            <div class="trend-check border-b pb-1">
-                <div class="row">
-                    <div class="col">
-                        <div class="voucher-item">
-                            <span>{{ user_voucher.voucher_restaurant.name }}</span> 
-                            <span class="discount">
-                                <strong>{{ user_voucher.voucher_restaurant.discount_type === 'percentage' ? `${user_voucher.voucher_restaurant.discount_value}% OFF` : `₱${user_voucher.voucher_restaurant.discount_value} OFF` }}</strong>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4">
-            <h4>{{ translations.non_cancelation }}</h4>
+          </div>
+          <div class="col-lg-7 col-md-8 ps-0">
+            <div class="trend-content position-relative">
+              <h5 class="mb-0">
+                <a href="/dining/">{{
+                  user_voucher.voucher_restaurant.restaurant.name
+                }}</a>
+              </h5>
 
-            <div class="mb-1 text-dark custom-font-h2 pb-3">
-                {{ translations.non_cancelation_policy }}
-            </div>
-        </div>
-
-        <div class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4">
-            <h4>Your Price Summary</h4>
-
-            <div class="mb-1 text-dark custom-font-h2 pb-3">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="22">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46"></path>
+              <div class="d-flex gap-2 text-dark">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  height="25"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"
+                  />
                 </svg>
-                You can buy this using <b class="theme">{{ user_voucher.voucher_restaurant.masaya_points * transaction.user_vouchers.length }} Masaya Points</b>.
+                <small
+                  >{{
+                    user_voucher.voucher_restaurant.restaurant.street_address
+                  }},
+                  {{ user_voucher.voucher_restaurant.restaurant.city }}</small
+                >
+              </div>
             </div>
-
-            <table>
-                <tbody>
-                <tr>
-                    <td>No. Of Vouchers</td>
-                    <td class="theme2">{{ transaction.user_vouchers.length }} Voucher</td>
-                </tr>
-                <tr>
-                    <td>Unit Price</td>
-                    <td class="theme2">{{ currency }} {{new Intl.NumberFormat().format(transaction.unitPrice) }} </td>
-                </tr>
-                </tbody>
-                <tfoot class="bg-title">
-                <tr>
-                    <th class="font-weight-bold white">Total</th>
-                    <th class="font-weight-bold white">{{ currency }} {{new Intl.NumberFormat().format(transaction.totalPrice) }}</th>
-                </tr>
-                </tfoot>
-            </table>
+          </div>
         </div>
+      </div>
+      <div class="trend-check border-b pb-1">
+        <div class="row">
+          <div class="col">
+            <div class="voucher-item">
+              <span>{{ user_voucher.voucher_restaurant.name }}</span>
+              <span class="discount">
+                <strong>{{
+                  user_voucher.voucher_restaurant.discount_type === "percentage"
+                    ? `${user_voucher.voucher_restaurant.discount_value}% OFF`
+                    : `₱${user_voucher.voucher_restaurant.discount_value} OFF`
+                }}</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+    <div
+      class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4"
+    >
+      <h4>{{ translations.non_cancelation }}</h4>
+
+      <div class="mb-1 text-dark custom-font-h2 pb-3">
+        {{ translations.non_cancelation_policy }}
+      </div>
+    </div>
+
+    <div
+      class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4"
+    >
+      <h4>Your Price Summary</h4>
+
+      <div class="mb-1 text-dark custom-font-h2 pb-3">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          height="22"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46"
+          ></path>
+        </svg>
+        You can buy this using
+        <b class="theme">{{ discountedMasayaAmount }} Masaya Points</b>.
+      </div>
+
+      <table>
+        <tbody>
+          <tr>
+            <td>No. Of Vouchers</td>
+            <td class="theme2">
+              {{ transaction.user_vouchers.length }} Voucher
+            </td>
+          </tr>
+          <tr>
+            <td>Unit Price</td>
+            <td class="theme2">
+              {{ currency }}
+              {{ new Intl.NumberFormat().format(transaction.unitPrice) }}
+            </td>
+          </tr>
+        </tbody>
+        <tfoot class="bg-title">
+          <tr>
+            <th class="font-weight-bold white">Total</th>
+            <th class="font-weight-bold white">
+              {{ currency }}
+              {{ new Intl.NumberFormat().format(transaction.totalPrice) }}
+            </th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
 </template>
 <script setup>
-	import { ref, reactive, onMounted, defineProps } from 'vue';
-    import { useToast } from 'primevue/usetoast';
-    import { loadStripe } from '@stripe/stripe-js';
-    import axios from 'axios';
+import { ref, reactive, onMounted, defineProps } from "vue";
+import { useToast } from "primevue/usetoast";
+import { loadStripe } from "@stripe/stripe-js";
+import axios from "axios";
 
-    const props = defineProps({
-        transaction: {
-            type: Object,
-            required: true,
-        },
-        user_voucher: {
-            type: Object,
-            required: true,
-        },
-        masaya_points: {
-            type: Object,
-            required: true,
-        },
-        translations: {
-            type: String,
-            required: true,
-        },
-        currency: {
-            type: Object,
-            required: true,
-        },
-        restaurant: {
-            type: Object,
-            required: true,
-        },
-        restaurant_images: {
-            type: Object,
-            required: true,
-        }
-    });
-    console.log(props.user_voucher)
-    const processing = ref(false);
+const props = defineProps({
+  transaction: {
+    type: Object,
+    required: true,
+  },
+  user_voucher: {
+    type: Object,
+    required: true,
+  },
+  masaya_points: {
+    type: Object,
+    required: true,
+  },
+  translations: {
+    type: String,
+    required: true,
+  },
+  currency: {
+    type: Object,
+    required: true,
+  },
+  restaurant: {
+    type: Object,
+    required: true,
+  },
+  restaurant_images: {
+    type: Object,
+    required: true,
+  },
+});
+console.log(props.user_voucher);
+const processing = ref(false);
 </script>
 
 <style scoped>
-    .voucher-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 15px;
-        border-radius: 10px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        margin-bottom: 5px;
-        background-color: #f0f3f9;
-    }
+.voucher-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 5px;
+  background-color: #f0f3f9;
+}
 </style>
