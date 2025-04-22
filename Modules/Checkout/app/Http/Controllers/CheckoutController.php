@@ -188,6 +188,10 @@ class CheckoutController extends Controller
 
         BookingService::sendMail($transactionId);
 
+        if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+            $transactionDetails = Transaction::where('id', $transactionId)->first();
+            return view('dining::client.payment-success', compact('transaction', 'transactionDetails'));
+        }
 
         return view('checkout::payment-success', compact('transaction'));
     }
