@@ -3,6 +3,7 @@
 namespace Modules\Dining\Models;
 
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -33,6 +34,15 @@ class UserVoucher extends Model
         return \Modules\Dining\Database\Factories\UserVoucherFactory::new();   
     }
 
+    /**
+     * The attributes that should be cast to native types.
+     *
+     * @var array
+     */
+    protected $appends = [
+        'restaurant_name', 'discount_type', 'discount_value', 'voucher_image', 'discount'
+    ];
+
     public function voucherRestaurant()
     {
         return $this->belongsTo(VoucherRestaurant::class, 'voucher_restaurant_id', 'id');
@@ -48,5 +58,66 @@ class UserVoucher extends Model
     public function transaction()
     {
         return $this->belongsTo(Transaction::class,'transaction_id','id');
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function getRestaurantNameAttribute()
+    {
+        $voucherRestaurant = $this->voucherRestaurant()->first();
+        if (!$voucherRestaurant) {
+            return null;
+        }
+    
+        $restaurant = $voucherRestaurant->restaurant()->first();
+        return $restaurant ? $restaurant->name : null;
+    }
+
+    public function getDiscountTypeAttribute()
+    {
+        $voucherRestaurant = $this->voucherRestaurant()->first();
+        return $voucherRestaurant ? $voucherRestaurant->discount_type : null;
+    }
+
+    public function getDiscountValueAttribute()
+    {
+        $voucherRestaurant = $this->voucherRestaurant()->first();
+        return $voucherRestaurant ? $voucherRestaurant->discount_value : null;
+    }
+
+    public function getVoucherImageAttribute()
+    {
+        $voucherRestaurant = $this->voucherRestaurant()->first();
+
+        // Check if voucher restaurant image exists
+        if ($voucherRestaurant && $voucherRestaurant->image_path) {
+            // return $voucherRestaurant->image_path;
+        }
+    
+        // Fallback to restaurant image if voucher restaurant image is not available
+        $restaurant = $voucherRestaurant ? $voucherRestaurant->restaurant()->first() : null;
+        return $restaurant ? $restaurant->restaurant_image : null;
+    }
+
+    public function getDiscountAttribute()
+    {
+        $voucherRestaurant = $this->voucherRestaurant()->first();
+        if (!$voucherRestaurant) {
+            return null;
+        }
+
+        $discountType = $voucherRestaurant->discount_type;
+        $discountValue = $voucherRestaurant->discount_value;
+
+        if ($discountType === 'percentage') {
+            return $discountValue . '%' . ' OFF';
+        } elseif ($discountType === 'fixed') {
+            return '₱' . number_format($discountValue, 2) . ' OFF';
+        }
+
+        return null;
     }
 }

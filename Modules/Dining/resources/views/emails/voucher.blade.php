@@ -8,7 +8,6 @@
 </head>
 <body> 
     <p>Dear {{ $transaction->userVouchers->first()->user->name ?? 'User' }},</p><br>
-
     <p>Thank you for your purchase!</p>
     <p>Here is your
         <strong>
@@ -20,14 +19,12 @@
         </strong> 
         voucher for <strong>{{ $transaction->userVouchers->first()->voucherRestaurant->restaurant->name }}</strong>.
     </p>
-
     <p>Please present the QR code below at the restaurant.</p><br>
-
     <p><strong>Here are your voucher details:</strong></p>
-    <p><strong>QR Code: </strong>{{ $transaction->userVouchers->first()->unique_identifier ?? 'n/a'}}</p>
-    <div><img src="data:image/png;base64,{{ $qrCode }}" alt="QR Code" /></div>
-    <p><strong>Restaruant Name: </strong>{{ $transaction->userVouchers->first()->voucherRestaurant->restaurant->name ?? 'n/a' }}</p><br>
-
+    <p><strong>Voucher Code: </strong>{{ $transaction->userVouchers->first()->unique_identifier ?? 'n/a'}}</p>
+    <p><strong>Restaurant Name: </strong>{{ $transaction->userVouchers->first()->voucherRestaurant->restaurant->name ?? 'n/a' }}</p>
+    <p><strong>QR Code:</strong></p>
+    <div><img src="{{ $qrCodeUrl }}" alt="QR Code" /></div><br>
     <p>For any changes or inquiries, please contact us at {{ $supportEmail }} or call us at {{ $supportPhoneNumber }}.</p>
     <p>Enjoy your meal! 🍽️</p>
     <p>Best regards,</p>
