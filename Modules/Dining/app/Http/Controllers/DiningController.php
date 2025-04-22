@@ -34,13 +34,12 @@ class DiningController extends Controller
             $userPlan           = strTolower(Auth::user()->plan->name);
             $membershipDiscount = config("membership.settings.{$userPlan}.discount") ?? 0;
             event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
-
             return view('dining::client.checkout', [
                 'transaction'         => $transaction,
                 'user_voucher'        => $user_voucher,
-                'voucher_restaurant'  => $user_voucher->voucherRestaurant->first(),
+                'voucher_restaurant'  => $user_voucher->voucherRestaurant->latest()->first(),
                 'restaurant'          => $user_voucher->voucherRestaurant->restaurant->first(),
-                'masaya_points'       => $transaction->user->masayaPoints->first(),
+                'masaya_points'       => $user_voucher->voucherRestaurant->latest()->first()->masaya_points,
                 'profile'             => $transaction->user->profile->first(),
                 'payment_gateways'    => PaymentGateway::select('gateway', 'active')->get(),
                 'payment_methods'     => PaymentMethod::where('active_status', 1)->pluck('method'),
