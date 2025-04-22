@@ -55,6 +55,10 @@ class CheckoutController extends Controller
 
                 $deals = TransactionDeal::where('transactionId', $transaction->id)->first();
 
+                if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                    Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                }
+
                 if($deals && $deals->transactionTypeId === 2){
                     return response()->json(['message' => 'Success'], 200);
                 }else{

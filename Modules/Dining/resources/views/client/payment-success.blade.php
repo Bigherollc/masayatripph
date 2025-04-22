@@ -83,6 +83,11 @@
 @section('content')
     @php
         $transactionDate = \Carbon\Carbon::parse($transactionDetails->updated_at)->format('F d, Y h:i A');
+        $amountPaid = strtolower($transactionDetails->paymentMethod) === 'masaya points'
+        ? $transactionDetails->amountPaid . ' masaya points'
+        : (strtolower($transactionDetails->currency) === 'php'
+            ? '₱' . number_format($transactionDetails->amountPaid, 2)
+            : $transactionDetails->currency . ' ' . number_format($transactionDetails->amountPaid, 2));
     @endphp
     <section class="trending pt-4 pb-0">
         <div class="container">
@@ -110,7 +115,7 @@
                             </div>
                             <div>
                                 <span>Amount Paid:</span>
-                                <span class="font-medium">₱{{$transactionDetails->amountPaid}}</span>
+                                <span class="font-medium">{{$amountPaid ?? '-'}}</span>
                             </div>
                             <div>
                                 <span>Date & Time:</span>
