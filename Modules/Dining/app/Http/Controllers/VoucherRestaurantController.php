@@ -92,11 +92,13 @@ class VoucherRestaurantController extends Controller
     {
         $restaurants = Restaurant::get();
         $voucher = VoucherRestaurant::find($id);
+        $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
 
         return view('dining::admin.vouchers.edit', [
             'voucher' => $voucher,
             'restaurants' => $restaurants,
-            'pageType' => 'withHeader'
+            'pageType' => 'withHeader',
+            'masaya_points' => $masaya_points,
         ]);
     }
 

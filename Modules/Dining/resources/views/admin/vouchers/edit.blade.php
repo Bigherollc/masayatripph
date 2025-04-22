@@ -168,16 +168,14 @@
                                         <div class="row">
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="masaya_points">Masaya Points</label>
-                                                    <input type="number" class="form-control" id="masaya_points"
-                                                        name="masaya_points" value="{{ $voucher->masaya_points }}"
-                                                        required>
+                                                    <label for="selling_price">Selling Price</label>
+                                                    <input type="number" class="form-control" id="selling_price" name="selling_price" value="{{ $voucher->selling_price }}" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <label for="selling_price">Selling Price</label>
-                                                    <input type="number" class="form-control" id="selling_price" name="selling_price" value="{{ $voucher->selling_price }}" required>
+                                                    <label for="masaya_points">Masaya Points</label>
+                                                    <input type="number" class="form-control" id="masaya_points" name="masaya_points" value="{{ $voucher->masaya_points }}" readonly>
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
@@ -205,3 +203,15 @@
     </div>
 </div>
 @endsection
+
+@push('js')
+<script type="text/javascript">
+    let masayaPointsValue = JSON.parse('{!! json_encode($masaya_points) !!}');
+
+    document.getElementById('selling_price').addEventListener('input', function() {
+        sellingPrice = this.value;
+        let masayaPoints = Math.round(sellingPrice / masayaPointsValue);
+        document.getElementById('masaya_points').value = masayaPoints;
+    });
+</script>
+@endpush

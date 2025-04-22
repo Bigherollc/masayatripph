@@ -162,7 +162,7 @@
                                         <div class="row">
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <x-form.numberinput label="Selling Price" name="selling_price" required/>
+                                                    <x-form.numberinput label="Selling Price" id="selling_price" name="selling_price" required/>
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
