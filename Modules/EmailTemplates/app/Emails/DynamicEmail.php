@@ -1,5 +1,4 @@
 <?php
-
 namespace Modules\EmailTemplates\Emails;
 
 use App\Models\EmailTemplate;
@@ -8,7 +7,7 @@ use App\Models\GeneralSetting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class DynamicEmail extends Mailable
@@ -21,37 +20,23 @@ class DynamicEmail extends Mailable
     public function __construct($template_key, $data, $user)
     {
         $this->template_key = $template_key;
-        $this->data = $data;
-        $this->user = $user;
+        $this->data         = $data;
+        $this->user         = $user;
     }
 
-    // public static function replaceTags($content, $data)
-    // {
-    //     $predefined_tags = [
-    //         '[Client Name]',
-    //         '[Reset Password Link]',
-    //         '[Voucher ID]',
-
-    //     ];
-    //     foreach ($data as $key => $value) {
-    //         $content = str_replace($key, $value, $content);
-    //     }
-
-    //     return $content;
-    // }
     public static function replaceTags($content, $data, $tags)
     {
         // Predefined tag mappings
         $predefinedTags = [
-            '[Reset Password Link]' => 'reset_password_link',
-            '[Voucher ID]' => 'transactionNumber',
+            '[Reset Password Link]'   => 'reset_password_link',
+            '[Voucher ID]'            => 'transactionNumber',
             '[Payment Reference No.]' => 'paymentReferenceNo',
-            '[Unit Price]' => 'unitPrice',
-            '[Total Price]' => 'totalPrice',
-            '[Currency]' => 'currency',
-            '[Amount Paid]' => 'amountPaid',
-            '[Payment Method]' => 'paymentMethod',
-            '[Receipt]' => 'receipt',
+            '[Unit Price]'            => 'unitPrice',
+            '[Total Price]'           => 'totalPrice',
+            '[Currency]'              => 'currency',
+            '[Amount Paid]'           => 'amountPaid',
+            '[Payment Method]'        => 'paymentMethod',
+            '[Receipt]'               => 'receipt',
         ];
 
         foreach ($tags as $tag => $defaultValue) {
@@ -81,32 +66,32 @@ class DynamicEmail extends Mailable
 
             $emailTemplatesTags['[Client Name]'] = $this->user->firstName;
 
-            $template = EmailTemplate::where("template_key", $this->template_key)->first();
+            $template      = EmailTemplate::where("template_key", $this->template_key)->first();
             $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
-            $siteSetting = GeneralSetting::where('category', 'site_settings')->first();
+            $siteSetting   = GeneralSetting::where('category', 'site_settings')->first();
 
-            $fbLink = "https://www.facebook.com/";
+            $fbLink        = "https://www.facebook.com/";
             $instagramLink = "https://www.instagram.com/";
-            $linkedinLink = "https://www.linkedin.com/";
-            $credits = "&copy; " . date('Y') . " Masaya Trip PH. All Rights Reserved.";
-            $companyLogo = "";
-            $companyName = "Masaya Trip PH";
+            $linkedinLink  = "https://www.linkedin.com/";
+            $credits       = "&copy; " . date('Y') . " Masaya Trip PH. All Rights Reserved.";
+            $companyLogo   = "";
+            $companyName   = "Masaya Trip PH";
 
-            if ($siteSetting) {
+            if ($siteSetting && $siteSetting->payload['header_light_logo'] !== null) {
                 $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
                 $companyName = $siteSetting?->payload['site_name'] ?? "Masaya Trip PH";
             }
 
             if ($footerSetting) {
-                $payload = $footerSetting->payload;
-                $fbLink = $payload['social_facebook'] ?? $fbLink;
+                $payload       = $footerSetting->payload;
+                $fbLink        = $payload['social_facebook'] ?? $fbLink;
                 $instagramLink = $payload['social_instagram'] ?? $instagramLink;
-                $linkedinLink = $payload['social_linkedin'] ?? $linkedinLink;
-                $credits = $payload['credits_webpage'];
+                $linkedinLink  = $payload['social_linkedin'] ?? $linkedinLink;
+                $credits       = $payload['credits_webpage'];
             }
 
             $subject = $this->replaceTags($template->subject, $this->data, $emailTemplatesTags);
-            $body = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
+            $body    = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
 
             $htmlContent = "
         <div style='font-family: Arial, sans-serif; max-width: 800px; margin: auto;'>
@@ -130,6 +115,7 @@ class DynamicEmail extends Mailable
                 ->html($htmlContent);
         } catch (\Throwable $th) {
             \Debugbar::addMessage("dynamic email:" . $th->getMessage());
+            Log::error("dynamic email:" . $th->getMessage());
             return null;
         }
 

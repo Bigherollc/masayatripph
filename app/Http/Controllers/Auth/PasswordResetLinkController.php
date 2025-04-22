@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
@@ -39,10 +38,6 @@ class PasswordResetLinkController extends Controller
         //     $request->only('email')
         // );
 
-        // return $status == Password::RESET_LINK_SENT
-        //     ? back()->with('status', __($status))
-        //     : back()->withInput($request->only('email'))
-        //         ->withErrors(['email' => __($status)]);
         event(new RequestResetPassword($request->get('email')));
         return back()->with('status', __(Password::RESET_LINK_SENT));
     }
@@ -64,18 +59,7 @@ class PasswordResetLinkController extends Controller
         // $status = Password::sendResetLink(
         //     $request->only('email')
         // );
-
-        // return $status == Password::RESET_LINK_SENT
-        //             ? back()->with('status', __($status))
-        //             : back()->withInput($request->only('email'))
-        //                 ->withErrors(['email' => __($status)]);
-
         event(new RequestResetPassword($request->get('email')));
         return back()->with('status', __(Password::RESET_LINK_SENT));
     }
-
-    // public function broker()
-    // {
-    //     return Password::broker('customers');
-    // }
 }
