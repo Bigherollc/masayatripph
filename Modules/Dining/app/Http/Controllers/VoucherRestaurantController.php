@@ -58,7 +58,7 @@ class VoucherRestaurantController extends Controller
             })
             ->paginate($perPage);    
        
-        $restaurants = Restaurant::get();
+        $restaurants = Restaurant::orderBy('name')->get();
         $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
         $uuid = Str::uuid()->toString();
         $generated_voucher = strtoupper(substr($uuid, 0, 13));
