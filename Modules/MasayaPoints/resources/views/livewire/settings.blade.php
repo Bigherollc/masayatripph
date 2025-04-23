@@ -135,6 +135,17 @@
             <button wire:click="submitForm" class="btn btn-success m-1"><span>Save </span></button>
         </div>
     </div>
+
+    <!-- Add New Card for Email Template Fields Below -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>Marketing and emails</h5>
+            <small>Manage dynamic fields and shortcodes for email templates</small>
+        </div>
+        <div class="card-body">
+            @livewire('masaya-points::email-template-fields')
+        </div>
+    </div>
 </div>
 <!--end card-->
 

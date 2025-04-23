@@ -8,6 +8,7 @@ use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Livewire\Livewire;
+use Modules\MasayaPoints\Livewire\EmailTemplateFields;
 use Modules\MasayaPoints\Livewire\Settings;
 use Modules\MasayaPoints\Livewire\PricesList;
 use Modules\MasayaPoints\Livewire\PricesForm;
@@ -45,6 +46,7 @@ class MasayaPointsServiceProvider extends ServiceProvider
         Livewire::component('masaya-points::orders-list', OrdersList::class);
         Livewire::component('masaya-points::orders-form', OrdersForm::class);
         Livewire::component('masaya-points::transactions-list', TransactionsList::class);
+        Livewire::component('masaya-points::email-template-fields', EmailTemplateFields::class);
     }
 
     /**
