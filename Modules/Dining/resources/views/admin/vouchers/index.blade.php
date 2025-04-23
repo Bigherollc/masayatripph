@@ -238,7 +238,12 @@
                                                     </a>
                                                 </th>
                                                 <th>Unique Identifier</th>
-                                                <th>Validity</th>
+                                                <th>
+                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'validity_from', 'direction' => $sortField === 'validity_from' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
+                                                        Validity
+                                                        <i class="fas fa-sort-{{ $sortField === 'validity_from' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                                                    </a>
+                                                </th>
                                                 <th>Masaya Points</th>
                                                 <th>
                                                     <a href="{{ route('restaurant.vouchers.index', ['sort' => 'restaurant', 'direction' => $sortField === 'restaurant' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
