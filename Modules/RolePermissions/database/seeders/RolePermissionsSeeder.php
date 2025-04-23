@@ -14,725 +14,1436 @@ class RolePermissionsSeeder extends Seeder
     public function run(): void
     {
     	//Roles
-    	$superAdmin = Role::create([
-    		'name' => 'Super Admin'
-    	]);
+    	$superAdmin = Role::updateOrCreate(
+            [
+    		  'name' => 'Super Admin'
+    	    ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-    	$admin = Role::create([
-    		'name' => 'Admin'
-    	]);
+    	$admin = Role::updateOrCreate(
+            [
+                'name' => 'Admin'
+    	    ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-    	$staff = Role::create([
-    		'name' => 'Staff'
-    	]);
+    	$staff = Role::updateOrCreate(
+            [
+                'name' => 'Staff',
+    	    ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-    	$contributor  = Role::create([
-    		'name' => 'Contributor'
-    	]);
+    	$contributor  = Role::updateOrCreate(
+            [
+                'name' => 'Contributor'
+    	    ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-    	$moderator  = Role::create([
-    		'name' => 'Moderator'
-    	]);
+    	$moderator  = Role::updateOrCreate(
+            [
+                'name' => 'Moderator'
+    	    ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Permissions
         //Dashboard
-        $dashboardHotelsReport = Permission::create([
-            'name' => 'hotels report',
-            'module' => 'dashboard'
-        ]);
+        $dashboardHotelsReport = Permission::updateOrCreate(
+            [
+                'name' => 'hotels report',
+                'module' => 'dashboard'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $dashboardHotelsGenerateReport = Permission::create([
-            'name' => 'hotels generate report',
-            'module' => 'dashboard'
-        ]);
+        $dashboardHotelsGenerateReport = Permission::updateOrCreate(
+            [
+                'name' => 'hotels generate report',
+                'module' => 'dashboard'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $dashboardTourPackagesReport = Permission::create([
-            'name' => 'tour packages report',
-            'module' => 'dashboard'
-        ]);
+        $dashboardTourPackagesReport = Permission::updateOrCreate(
+            [
+                'name' => 'tour packages report',
+                'module' => 'dashboard'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Hotel Management
-        $hotelManagementList = Permission::create([
-            'name' => 'hotel management list',
-            'module' => 'hotel management'
-        ]);
+        $hotelManagementList = Permission::updateOrCreate(
+            [
+                'name' => 'hotel management list',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelManagementCreate = Permission::create([
-            'name' => 'hotel management create',
-            'module' => 'hotel management'
-        ]);
+        $hotelManagementCreate = Permission::updateOrCreate(
+            [
+                'name' => 'hotel management create',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelManagementUpdate = Permission::create([
-            'name' => 'hotel management update',
-            'module' => 'hotel management'
-        ]);
+        $hotelManagementUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'hotel management update',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelManagementUpdateStatus = Permission::create([
-            'name' => 'hotel management update status',
-            'module' => 'hotel management'
-        ]);
+        $hotelManagementUpdateStatus = Permission::updateOrCreate(
+            [
+                'name' => 'hotel management update status',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelManagementDelete = Permission::create([
-            'name' => 'hotel management delete',
-            'module' => 'hotel management'
-        ]);
+        $hotelManagementDelete = Permission::updateOrCreate(
+            [
+                'name' => 'hotel management delete',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelUserList = Permission::create([
-            'name' => 'hotel user list',
-            'module' => 'hotel management'
-        ]);
+        $hotelUserList = Permission::updateOrCreate(
+            [
+                'name' => 'hotel user list',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelUserCreate = Permission::create([
-            'name' => 'hotel user create',
-            'module' => 'hotel management'
-        ]);
+        $hotelUserCreate = Permission::updateOrCreate(
+            [
+                'name' => 'hotel user create',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelUserUpdate = Permission::create([
-            'name' => 'hotel user update',
-            'module' => 'hotel management'
-        ]);
+        $hotelUserUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'hotel user update',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelUserApproval = Permission::create([
-            'name' => 'hotel user approval',
-            'module' => 'hotel management'
-        ]);
+        $hotelUserApproval = Permission::updateOrCreate(
+            [
+                'name' => 'hotel user approval',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelBookingsList = Permission::create([
-            'name' => 'hotel booking list',
-            'module' => 'hotel management'
-        ]);
+        $hotelBookingsList = Permission::updateOrCreate(
+            [
+                'name' => 'hotel booking list',
+                'module' => 'hotel management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Tours
-        $toursList = Permission::create([
-            'name' => 'tours list',
-            'module' => 'tours'
-        ]);
+        $toursList = Permission::updateOrCreate(
+            [
+                'name' => 'tours list',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $toursCreate = Permission::create([
-            'name' => 'tours create',
-            'module' => 'tours'
-        ]);
+        $toursCreate = Permission::updateOrCreate(
+            [
+                'name' => 'tours create',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $toursUpdate = Permission::create([
-            'name' => 'tours update',
-            'module' => 'tours'
-        ]);
+        $toursUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'tours update',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $toursDelete = Permission::create([
-            'name' => 'tours delete',
-            'module' => 'tours'
-        ]);
+        $toursDelete = Permission::updateOrCreate(
+            [
+                'name' => 'tours delete',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $voucherSalesList = Permission::create([
-            'name' => 'voucher sales list',
-            'module' => 'tours'
-        ]);
+        $voucherSalesList = Permission::updateOrCreate(
+            [
+                'name' => 'voucher sales list',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $voucherSalesManageStatus = Permission::create([
-            'name' => 'voucher sales manage status',
-            'module' => 'tours'
-        ]);
+        $voucherSalesManageStatus = Permission::updateOrCreate(
+            [
+                'name' => 'voucher sales manage status',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $tourVoucherUserReviewsList = Permission::create([
-            'name' => 'tour voucher user reviews list',
-            'module' => 'tours'
-        ]);
+        $tourVoucherUserReviewsList = Permission::updateOrCreate(
+            [
+                'name' => 'tour voucher user reviews list',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $tourVoucherUserReviewsCreate = Permission::create([
-            'name' => 'tour voucher user reviews create',
-            'module' => 'tours'
-        ]);
+        $tourVoucherUserReviewsCreate = Permission::updateOrCreate(
+            [
+                'name' => 'tour voucher user reviews create',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Dining
-        $restaurantList = Permission::create([
-            'name' => 'restaurant list',
-            'module' => 'dining'
-        ]);
+        $restaurantList = Permission::updateOrCreate(
+            [
+                'name' => 'restaurant list',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $restaurantCreate = Permission::create([
-            'name' => 'restaurant create',
-            'module' => 'dining'
-        ]);
+        $restaurantCreate = Permission::updateOrCreate(
+            [
+                'name' => 'restaurant create',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $restaurantUpdate = Permission::create([
-            'name' => 'restaurant update',
-            'module' => 'dining'
-        ]);
+        $restaurantUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'restaurant update',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $restaurantManageStatus = Permission::create([
-            'name' => 'restaurant manage status',
-            'module' => 'dining'
-        ]);
+        $restaurantManageStatus = Permission::updateOrCreate(
+            [
+                'name' => 'restaurant manage status',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $restaurantDelete = Permission::create([
-            'name' => 'restaurant delete',
-            'module' => 'dining'
-        ]);
+        $restaurantDelete = Permission::updateOrCreate(
+            [
+                'name' => 'restaurant delete',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningVoucherList = Permission::create([
-            'name' => 'dining voucher list',
-            'module' => 'dining'
-        ]);
+        $diningVoucherList = Permission::updateOrCreate(
+            [
+                'name' => 'dining voucher list',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningVoucherCreate = Permission::create([
-            'name' => 'dining voucher create',
-            'module' => 'dining'
-        ]);
+        $diningVoucherCreate = Permission::updateOrCreate(
+            [
+                'name' => 'dining voucher create',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningVoucherUpdate = Permission::create([
-            'name' => 'dining voucher update',
-            'module' => 'dining'
-        ]);
+        $diningVoucherUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'dining voucher update',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningVoucherManageStatus = Permission::create([
-            'name' => 'dining voucher manage status',
-            'module' => 'dining'
-        ]);
+        $diningVoucherManageStatus = Permission::updateOrCreate(
+            [
+                'name' => 'dining voucher manage status',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningVoucherDelete = Permission::create([
-            'name' => 'dining voucher delete',
-            'module' => 'dining'
-        ]);
+        $diningVoucherDelete = Permission::updateOrCreate(
+            [
+                'name' => 'dining voucher delete',
+                'module' => 'dining'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Transportation
-        $transportationCategoryList = Permission::create([
-            'name' => 'transportation category list',
-            'module' => 'transportation'
-        ]);
+        $transportationCategoryList = Permission::updateOrCreate(
+            [
+                'name' => 'transportation category list',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationCategoryCreate = Permission::create([
-            'name' => 'transportation category create',
-            'module' => 'transportation'
-        ]);
+        $transportationCategoryCreate = Permission::updateOrCreate(
+            [
+                'name' => 'transportation category create',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationCategoryUpdate = Permission::create([
-            'name' => 'transportation category update',
-            'module' => 'transportation'
-        ]);
+        $transportationCategoryUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'transportation category update',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationCategoryDelete = Permission::create([
-            'name' => 'transportation category delete',
-            'module' => 'transportation'
-        ]);
+        $transportationCategoryDelete = Permission::updateOrCreate(
+            [
+                'name' => 'transportation category delete',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationVoucherList = Permission::create([
-            'name' => 'transportation voucher list',
-            'module' => 'transportation'
-        ]);
+        $transportationVoucherList = Permission::updateOrCreate(
+            [
+                'name' => 'transportation voucher list',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationVoucherCreate = Permission::create([
-            'name' => 'transportation voucher create',
-            'module' => 'transportation'
-        ]);
+        $transportationVoucherCreate = Permission::updateOrCreate(
+            [
+                'name' => 'transportation voucher create',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationVoucherUpdate = Permission::create([
-            'name' => 'transportation voucher update',
-            'module' => 'transportation'
-        ]);
+        $transportationVoucherUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'transportation voucher update',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationVoucherManageStatus = Permission::create([
-            'name' => 'transportation voucher manage status',
-            'module' => 'transportation'
-        ]);
+        $transportationVoucherManageStatus = Permission::updateOrCreate(
+            [
+                'name' => 'transportation voucher manage status',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationVoucherDelete = Permission::create([
-            'name' => 'transportation voucher delete',
-            'module' => 'transportation'
-        ]);
+        $transportationVoucherDelete = Permission::updateOrCreate(
+            [
+                'name' => 'transportation voucher delete',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationVoucherUserReviewsList = Permission::create([
-            'name' => 'transportation voucher user reviews list',
-            'module' => 'transportation'
-        ]);
+        $transportationVoucherUserReviewsList = Permission::updateOrCreate(
+            [
+                'name' => 'transportation voucher user reviews list',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationvoucherUserReviewsCreate = Permission::create([
-            'name' => 'transportation voucher user reviews create',
-            'module' => 'transportation'
-        ]);
+        $transportationvoucherUserReviewsCreate = Permission::updateOrCreate(
+            [
+                'name' => 'transportation voucher user reviews create',
+                'module' => 'transportation'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Visa
-        $visaTypeList = Permission::create([
-            'name' => 'visa type list',
-            'module' => 'visa'
-        ]);
+        $visaTypeList = Permission::updateOrCreate(
+            [
+                'name' => 'visa type list',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaTypeCreate = Permission::create([
-            'name' => 'visa type create',
-            'module' => 'visa'
-        ]);
+        $visaTypeCreate = Permission::updateOrCreate(
+            [
+                'name' => 'visa type create',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaTypeUpdate = Permission::create([
-            'name' => 'visa type update',
-            'module' => 'visa'
-        ]);
+        $visaTypeUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'visa type update',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaTypeDelete = Permission::create([
-            'name' => 'visa type delete',
-            'module' => 'visa'
-        ]);
+        $visaTypeDelete = Permission::updateOrCreate(
+            [
+                'name' => 'visa type delete',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $applicationTypeList = Permission::create([
-            'name' => 'application type list',
-            'module' => 'visa'
-        ]);
+        $applicationTypeList = Permission::updateOrCreate(
+            [
+                'name' => 'application type list',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $applicationTypeCreate = Permission::create([
-            'name' => 'application type create',
-            'module' => 'visa'
-        ]);
+        $applicationTypeCreate = Permission::updateOrCreate(
+            [
+                'name' => 'application type create',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $applicationTypeUpdate = Permission::create([
-            'name' => 'application type update',
-            'module' => 'visa'
-        ]);
+        $applicationTypeUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'application type update',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $applicationTypeDelete = Permission::create([
-            'name' => 'application type delete',
-            'module' => 'visa'
-        ]);
+        $applicationTypeDelete = Permission::updateOrCreate(
+            [
+                'name' => 'application type delete',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $faqList = Permission::create([
-            'name' => 'faq list',
-            'module' => 'visa'
-        ]);
+        $faqList = Permission::updateOrCreate(
+            [
+                'name' => 'faq list',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $faqCreate = Permission::create([
-            'name' => 'faq create',
-            'module' => 'visa'
-        ]);
+        $faqCreate = Permission::updateOrCreate(
+            [
+                'name' => 'faq create',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $faqUpdate = Permission::create([
-            'name' => 'faq update',
-            'module' => 'visa'
-        ]);
+        $faqUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'faq update',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $faqDelete = Permission::create([
-            'name' => 'faq delete',
-            'module' => 'visa'
-        ]);
+        $faqDelete = Permission::updateOrCreate(
+            [
+                'name' => 'faq delete',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaVoucherList = Permission::create([
-            'name' => 'visa voucher list',
-            'module' => 'visa'
-        ]);
+        $visaVoucherList = Permission::updateOrCreate(
+            [
+                'name' => 'visa voucher list',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaVoucherCreate = Permission::create([
-            'name' => 'visa voucher create',
-            'module' => 'visa'
-        ]);
+        $visaVoucherCreate = Permission::updateOrCreate(
+            [
+                'name' => 'visa voucher create',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaVoucherUpdate = Permission::create([
-            'name' => 'visa voucher update',
-            'module' => 'visa'
-        ]);
+        $visaVoucherUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'visa voucher update',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaVoucherManageStatus = Permission::create([
-            'name' => 'visa voucher manage status',
-            'module' => 'visa'
-        ]);
+        $visaVoucherManageStatus = Permission::updateOrCreate(
+            [
+                'name' => 'visa voucher manage status',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaVoucherDelete = Permission::create([
-            'name' => 'visa voucher delete',
-            'module' => 'visa'
-        ]);
+        $visaVoucherDelete = Permission::updateOrCreate(
+            [
+                'name' => 'visa voucher delete',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaVoucherUserReviewsList = Permission::create([
-            'name' => 'visa voucher user reviews list',
-            'module' => 'visa'
-        ]);
+        $visaVoucherUserReviewsList = Permission::updateOrCreate(
+            [
+                'name' => 'visa voucher user reviews list',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaVoucherUserReviewsCreate = Permission::create([
-            'name' => 'visa voucher user reviews create',
-            'module' => 'visa'
-        ]);
-        
+        $visaVoucherUserReviewsCreate = Permission::updateOrCreate(
+            [
+                'name' => 'visa voucher user reviews create',
+                'module' => 'visa'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
+
         //Coupon Management
-        $couponsList = Permission::create([
-            'name' => 'coupons list',
-            'module' => 'coupon management'
-        ]);
+        $couponsList = Permission::updateOrCreate(
+            [
+                'name' => 'coupons list',
+                'module' => 'coupon management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $couponsCreate = Permission::create([
-            'name' => 'coupons create',
-            'module' => 'coupon management'
-        ]);
+        $couponsCreate = Permission::updateOrCreate(
+            [
+                'name' => 'coupons create',
+                'module' => 'coupon management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $couponsUpdate = Permission::create([
-            'name' => 'coupons update',
-            'module' => 'coupon management'
-        ]);
+        $couponsUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'coupons update',
+                'module' => 'coupon management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $couponsDelete = Permission::create([
-            'name' => 'coupons delete',
-            'module' => 'coupon management'
-        ]);
+        $couponsDelete = Permission::updateOrCreate(
+            [
+                'name' => 'coupons delete',
+                'module' => 'coupon management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $couponCategoriesList = Permission::create([
-            'name' => 'coupon categories list',
-            'module' => 'coupon management'
-        ]);
+        $couponCategoriesList = Permission::updateOrCreate(
+            [
+                'name' => 'coupon categories list',
+                'module' => 'coupon management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $couponCategoriesCreate = Permission::create([
-            'name' => 'coupon categories create',
-            'module' => 'coupon management'
-        ]);
+        $couponCategoriesCreate = Permission::updateOrCreate(
+            [
+                'name' => 'coupon categories create',
+                'module' => 'coupon management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $couponCategoriesUpdate = Permission::create([
-            'name' => 'coupon categories update',
-            'module' => 'coupon management'
-        ]);
+        $couponCategoriesUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'coupon categories update',
+                'module' => 'coupon management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $couponCategoriesDelete = Permission::create([
-            'name' => 'coupon categories delete',
-            'module' => 'coupon management'
-        ]);
+        $couponCategoriesDelete = Permission::updateOrCreate(
+            [
+                'name' => 'coupon categories delete',
+                'module' => 'coupon management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Transactions
 
-        $hotelTransactionsList = Permission::create([
-            'name' => 'hotel transactions list',
-            'module' => 'transactions'
-        ]);
+        $hotelTransactionsList = Permission::updateOrCreate(
+            [
+                'name' => 'hotel transactions list',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelTransactionsView = Permission::create([
-            'name' => 'hotel transactions view',
-            'module' => 'transactions'
-        ]);
+        $hotelTransactionsView = Permission::updateOrCreate(
+            [
+                'name' => 'hotel transactions view',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelTransactionsCreate = Permission::create([
-            'name' => 'hotel transactions create',
-            'module' => 'transactions'
-        ]);
+        $hotelTransactionsCreate = Permission::updateOrCreate(
+            [
+                'name' => 'hotel transactions create',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelTransactionsManageStatus = Permission::create([
-            'name' => 'hotel transactions manage status',
-            'module' => 'transactions'
-        ]);
+        $hotelTransactionsManageStatus = Permission::updateOrCreate(
+            [
+                'name' => 'hotel transactions manage status',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelTransactionsUpdate = Permission::create([
-            'name' => 'hotel transactions update',
-            'module' => 'transactions'
-        ]);
+        $hotelTransactionsUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'hotel transactions update',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $hotelTransactionsDelete = Permission::create([
-            'name' => 'hotel transactions delete',
-            'module' => 'transactions'
-        ]);
+        $hotelTransactionsDelete = Permission::updateOrCreate(
+            [
+                'name' => 'hotel transactions delete',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $tourTransactionsList = Permission::create([
-            'name' => 'tour transactions list',
-            'module' => 'transactions'
-        ]);
+        $tourTransactionsList = Permission::updateOrCreate(
+            [
+                'name' => 'tour transactions list',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $tourTransactionsUpdate = Permission::create([
-            'name' => 'tour transactions update',
-            'module' => 'transactions'
-        ]);
+        $tourTransactionsUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'tour transactions update',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningTransactionsList = Permission::create([
-            'name' => 'dining transactions list',
-            'module' => 'transactions'
-        ]);
+        $diningTransactionsList = Permission::updateOrCreate(
+            [
+                'name' => 'dining transactions list',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningTransactionsView = Permission::create([
-            'name' => 'dining transactions view',
-            'module' => 'transactions'
-        ]);
+        $diningTransactionsView = Permission::updateOrCreate(
+            [
+                'name' => 'dining transactions view',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningTransactionsCreate = Permission::create([
-            'name' => 'dining transactions create',
-            'module' => 'transactions'
-        ]);
+        $diningTransactionsCreate = Permission::updateOrCreate(
+            [
+                'name' => 'dining transactions create',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningTransactionsManageStatus = Permission::create([
-            'name' => 'dining transactions manage status',
-            'module' => 'transactions'
-        ]);
+        $diningTransactionsManageStatus = Permission::updateOrCreate(
+            [
+                'name' => 'dining transactions manage status',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningTransactionsUpdate = Permission::create([
-            'name' => 'dining transactions update',
-            'module' => 'transactions'
-        ]);
+        $diningTransactionsUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'dining transactions update',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $diningTransactionsDelete = Permission::create([
-            'name' => 'dining transactions delete',
-            'module' => 'transactions'
-        ]);
+        $diningTransactionsDelete = Permission::updateOrCreate(
+            [
+                'name' => 'dining transactions delete',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationTransactionsList = Permission::create([
-            'name' => 'transportation transactions list',
-            'module' => 'transactions'
-        ]);
+        $transportationTransactionsList = Permission::updateOrCreate(
+            [
+                'name' => 'transportation transactions list',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationTransactionsView = Permission::create([
-            'name' => 'transportation transactions view',
-            'module' => 'transactions'
-        ]);
+        $transportationTransactionsView = Permission::updateOrCreate(
+            [
+                'name' => 'transportation transactions view',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationTransactionsCreate = Permission::create([
-            'name' => 'transportation transactions create',
-            'module' => 'transactions'
-        ]);
+        $transportationTransactionsCreate = Permission::updateOrCreate(
+            [
+                'name' => 'transportation transactions create',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationTransactionsManageStatus = Permission::create([
-            'name' => 'transportation transactions manage status',
-            'module' => 'transactions'
-        ]);
+        $transportationTransactionsManageStatus = Permission::updateOrCreate(
+            [
+                'name' => 'transportation transactions manage status',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationTransactionsUpdate = Permission::create([
-            'name' => 'transportation transactions update',
-            'module' => 'transactions'
-        ]);
+        $transportationTransactionsUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'transportation transactions update',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $transportationTransactionsDelete = Permission::create([
-            'name' => 'transportation transactions delete',
-            'module' => 'transactions'
-        ]);
+        $transportationTransactionsDelete = Permission::updateOrCreate(
+            [
+                'name' => 'transportation transactions delete',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaTransactionsList = Permission::create([
-            'name' => 'visa transactions list',
-            'module' => 'transactions'
-        ]);
+        $visaTransactionsList = Permission::updateOrCreate(
+            [
+                'name' => 'visa transactions list',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaTransactionsCreate = Permission::create([
-            'name' => 'visa transactions create',
-            'module' => 'transactions'
-        ]);
+        $visaTransactionsCreate = Permission::updateOrCreate(
+            [
+                'name' => 'visa transactions create',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaTransactionsUpdate = Permission::create([
-            'name' => 'visa transactions update',
-            'module' => 'transactions'
-        ]);
+        $visaTransactionsUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'visa transactions update',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $visaTransactionsDelete = Permission::create([
-            'name' => 'visa transactions delete',
-            'module' => 'transactions'
-        ]);
+        $visaTransactionsDelete = Permission::updateOrCreate(
+            [
+                'name' => 'visa transactions delete',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Users
-        $usersList = Permission::create([
-            'name' => 'users list',
-            'module' => 'users'
-        ]);
+        $usersList = Permission::updateOrCreate(
+            [
+                'name' => 'users list',
+                'module' => 'users'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $usersCreate = Permission::create([
-            'name' => 'users create',
-            'module' => 'users'
-        ]);
+        $usersCreate = Permission::updateOrCreate(
+            [
+                'name' => 'users create',
+                'module' => 'users'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $usersUpdate = Permission::create([
-            'name' => 'users update',
-            'module' => 'users'
-        ]);
+        $usersUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'users update',
+                'module' => 'users'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $usersManageStatus = Permission::create([
-            'name' => 'users manage status',
-            'module' => 'users'
-        ]);
+        $usersManageStatus = Permission::updateOrCreate(
+            [
+                'name' => 'users manage status',
+                'module' => 'users'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $usersReset = Permission::create([
-            'name' => 'users reset',
-            'module' => 'users'
-        ]);
+        $usersReset = Permission::updateOrCreate(
+            [
+                'name' => 'users reset',
+                'module' => 'users'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $usersDelete = Permission::create([
-            'name' => 'users delete',
-            'module' => 'users'
-        ]);
+        $usersDelete = Permission::updateOrCreate(
+            [
+                'name' => 'users delete',
+                'module' => 'users'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
 
         //Memberships
-        $membershipPlansList = Permission::create([
-            'name' => 'membership plans list',
-            'module' => 'memberships'
-        ]);
+        $membershipPlansList = Permission::updateOrCreate(
+            [
+                'name' => 'membership plans list',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipPlansCreate = Permission::create([
-            'name' => 'membership plans create',
-            'module' => 'memberships'
-        ]);
+        $membershipPlansCreate = Permission::updateOrCreate(
+            [
+                'name' => 'membership plans create',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipPlansUpdate = Permission::create([
-            'name' => 'membership plans update',
-            'module' => 'memberships'
-        ]);
+        $membershipPlansUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'membership plans update',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipPlansDelete = Permission::create([
-            'name' => 'membership plans delete',
-            'module' => 'memberships'
-        ]);
+        $membershipPlansDelete = Permission::updateOrCreate(
+            [
+                'name' => 'membership plans delete',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipPrivilegesList = Permission::create([
-            'name' => 'membership privileges list',
-            'module' => 'memberships'
-        ]);
+        $membershipPrivilegesList = Permission::updateOrCreate(
+            [
+                'name' => 'membership privileges list',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipPrivilegesCreate = Permission::create([
-            'name' => 'membership privileges create',
-            'module' => 'memberships'
-        ]);
+        $membershipPrivilegesCreate = Permission::updateOrCreate(
+            [
+                'name' => 'membership privileges create',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipPrivilegesUpdate = Permission::create([
-            'name' => 'membership privileges update',
-            'module' => 'memberships'
-        ]);
+        $membershipPrivilegesUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'membership privileges update',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipPrivilegesDelete = Permission::create([
-            'name' => 'membership privileges delete',
-            'module' => 'memberships'
-        ]);
+        $membershipPrivilegesDelete = Permission::updateOrCreate(
+            [
+                'name' => 'membership privileges delete',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipUsersList = Permission::create([
-            'name' => 'membership users list',
-            'module' => 'memberships'
-        ]);
+        $membershipUsersList = Permission::updateOrCreate(
+            [
+                'name' => 'membership users list',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipUsersCreate = Permission::create([
-            'name' => 'membership users create',
-            'module' => 'memberships'
-        ]);
+        $membershipUsersCreate = Permission::updateOrCreate(
+            [
+                'name' => 'membership users create',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipUsersUpdate = Permission::create([
-            'name' => 'membership users update',
-            'module' => 'memberships'
-        ]);
+        $membershipUsersUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'membership users update',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipUsersDelete = Permission::create([
-            'name' => 'membership users delete',
-            'module' => 'memberships'
-        ]);
+        $membershipUsersDelete = Permission::updateOrCreate(
+            [
+                'name' => 'membership users delete',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipSettingsList = Permission::create([
-            'name' => 'membership settings list',
-            'module' => 'memberships'
-        ]);
+        $membershipSettingsList = Permission::updateOrCreate(
+            [
+                'name' => 'membership settings list',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $membershipSettingsUpdate = Permission::create([
-            'name' => 'membership settings update',
-            'module' => 'memberships'
-        ]);
+        $membershipSettingsUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'membership settings update',
+                'module' => 'memberships'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Users Management
-        $rolesList = Permission::create([
-            'name' => 'roles list',
-            'module' => 'users management'
-        ]);
+        $rolesList = Permission::updateOrCreate(
+            [
+                'name' => 'roles list',
+                'module' => 'users management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $rolesCreate = Permission::create([
-            'name' => 'roles create',
-            'module' => 'users management'
-        ]);
+        $rolesCreate = Permission::updateOrCreate(
+            [
+                'name' => 'roles create',
+                'module' => 'users management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $rolesUpdate = Permission::create([
-            'name' => 'roles update',
-            'module' => 'users management'
-        ]);
+        $rolesUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'roles update',
+                'module' => 'users management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $rolesDelete = Permission::create([
-            'name' => 'roles delete',
-            'module' => 'users management'
-        ]);
+        $rolesDelete = Permission::updateOrCreate(
+            [
+                'name' => 'roles delete',
+                'module' => 'users management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $userRolesList = Permission::create([
-            'name' => 'user roles list',
-            'module' => 'users management'
-        ]);
+        $userRolesList = Permission::updateOrCreate(
+            [
+                'name' => 'user roles list',
+                'module' => 'users management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $userRolesCreate = Permission::create([
-            'name' => 'user roles create',
-            'module' => 'users management'
-        ]);
+        $userRolesCreate = Permission::updateOrCreate(
+            [
+                'name' => 'user roles create',
+                'module' => 'users management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $userRolesUpdate = Permission::create([
-            'name' => 'user roles update',
-            'module' => 'users management'
-        ]);
+        $userRolesUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'user roles update',
+                'module' => 'users management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $userRolesDelete = Permission::create([
-            'name' => 'user roles delete',
-            'module' => 'users management'
-        ]);
+        $userRolesDelete = Permission::updateOrCreate(
+            [
+                'name' => 'user roles delete',
+                'module' => 'users management'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Masaya Points
-        $masayaPointOrdersList = Permission::create([
-            'name' => 'masaya points order list',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointOrdersList = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points order list',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaPointOrdersCreate = Permission::create([
-            'name' => 'masaya points order create',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointOrdersCreate = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points order create',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaPointOrdersUpdate = Permission::create([
-            'name' => 'masaya points order update',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointOrdersUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points order update',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaPointOrdersDelete = Permission::create([
-            'name' => 'masaya points order delete',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointOrdersDelete = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points order delete',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaTransactionsList = Permission::create([
-            'name' => 'masaya transaction list',
-            'module' => 'masaya points'
-        ]);
+        $masayaTransactionsList = Permission::updateOrCreate(
+            [
+                'name' => 'masaya transaction list',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaPointPricesList = Permission::create([
-            'name' => 'masaya points prices list',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointPricesList = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points prices list',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaPointPricesCreate = Permission::create([
-            'name' => 'masaya points prices create',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointPricesCreate = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points prices create',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaPointPricesUpdate = Permission::create([
-            'name' => 'masaya points prices update',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointPricesUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points prices update',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaPointPricesDelete = Permission::create([
-            'name' => 'masaya points prices delete',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointPricesDelete = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points prices delete',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaPointSettingsList = Permission::create([
-            'name' => 'masaya points settings list',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointSettingsList = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points settings list',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $masayaPointSettingsUpdate = Permission::create([
-            'name' => 'masaya points settings update',
-            'module' => 'masaya points'
-        ]);
+        $masayaPointSettingsUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'masaya points settings update',
+                'module' => 'masaya points'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
         //Email Templates
-        $emailTemplatesList = Permission::create([
-            'name' => 'email templates list',
-            'module' => 'email templates'
-        ]);
+        $emailTemplatesList = Permission::updateOrCreate(
+            [
+                'name' => 'email templates list',
+                'module' => 'email templates'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $emailTemplatesCreate = Permission::create([
-            'name' => 'email templates create',
-            'module' => 'email templates'
-        ]);
+        $emailTemplatesCreate = Permission::updateOrCreate(
+            [
+                'name' => 'email templates create',
+                'module' => 'email templates'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $emailTemplatesUpdate = Permission::create([
-            'name' => 'email templates update',
-            'module' => 'email templates'
-        ]);
+        $emailTemplatesUpdate = Permission::updateOrCreate(
+            [
+                'name' => 'email templates update',
+                'module' => 'email templates'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $emailTemplatesSendTest = Permission::create([
-            'name' => 'email templates send test',
-            'module' => 'email templates'
-        ]);
+        $emailTemplatesSendTest = Permission::updateOrCreate(
+            [
+                'name' => 'email templates send test',
+                'module' => 'email templates'
+            ],
+            [
+                'guard_name' => 'web'
+            ]
+        );
 
-        $emailTemplatesManageTagsDelete = Permission::create([
-            'name' => 'email templates manage tags',
-            'module' => 'email templates'
-        ]);
+        $emailTemplatesManageTagsDelete = Permission::updateOrCreate(
+            [
+                'name' => 'email templates manage tags',
+                'module' => 'email templates'
+            ],
+            [
+                'guard_name' => 'web'
+            ] 
+        );
+    
     }
 }
