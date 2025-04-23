@@ -18,7 +18,7 @@ class EmailTemplateFields extends Component
     public function mount()
     {
         // Load existing fields from database
-        $this->fields = EmailTemplateField::all()->toArray();
+        $this->fields = EmailTemplateField::all(['id', 'field_name', 'default_value'])->toArray();
 
         // If no fields exist, initialize with a default repeater
         if (empty($this->fields)) {
@@ -56,16 +56,25 @@ class EmailTemplateFields extends Component
         // Check for duplicate field names in the current input
         $fieldNames = array_column($this->fields, 'field_name');
         if (count($fieldNames) !== count(array_unique($fieldNames))) {
-            session()->flash('message', 'Duplicate field names are not allowed.');
+            session()->flash('error', 'Duplicate field names are not allowed.');
             return;
         }
 
         // Save/update all fields
         foreach ($this->fields as $field) {
-            EmailTemplateField::updateOrCreate(
-                ['id' => $field['id'] ?? null],
-                $field
-            );
+            if (isset($field['id']) && !empty($field['id'])) {
+                // Update existing record
+                EmailTemplateField::where('id', $field['id'])->update([
+                    'field_name' => $field['field_name'],
+                    'default_value' => $field['default_value'],
+                ]);
+            } else {
+                // Create a new record only if it doesn't already exist
+                EmailTemplateField::firstOrCreate(
+                    ['field_name' => $field['field_name']],
+                    ['default_value' => $field['default_value']]
+                );
+            }
         }
 
         session()->flash('message', 'Fields saved successfully!');
