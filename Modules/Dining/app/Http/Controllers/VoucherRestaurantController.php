@@ -260,4 +260,23 @@ class VoucherRestaurantController extends Controller
             'generated_voucher' => $generated_voucher,
         ]);
     }
+
+    public function bulkAction(Request $request)
+    {
+        $request->validate([
+            'bulk_action' => 'required|string|in:activate,deactivate',
+            'voucher_ids' => 'required',
+        ]);
+       
+        $action = $request->input('bulk_action');
+        $voucherIds = explode(',', $request->input('voucher_ids')); 
+
+        if ($action === 'activate') {
+            VoucherRestaurant::whereIn('id', $voucherIds)->update(['status' => 1]);
+        } elseif ($action === 'deactivate') {
+            VoucherRestaurant::whereIn('id', $voucherIds)->update(['status' => 0]);
+        }
+    
+        return redirect()->route('restaurant.vouchers.index')->with('success', 'Bulk action applied successfully.');
+    }
 }
