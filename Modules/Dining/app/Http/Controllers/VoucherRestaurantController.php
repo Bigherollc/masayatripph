@@ -117,7 +117,7 @@ class VoucherRestaurantController extends Controller
      */
     public function edit($id)
     {
-        $restaurants = Restaurant::get();
+        $restaurants = Restaurant::orderBy('name')->get();
         $voucher = VoucherRestaurant::find($id);
         $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
 
