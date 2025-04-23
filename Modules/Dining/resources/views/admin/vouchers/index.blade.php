@@ -6,6 +6,9 @@
 <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
 <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
 <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+{{-- CDN Styles --}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
 
 <style>
     th {
@@ -350,8 +353,18 @@
 @endsection
 
 @push('js')
+{{-- CDN Scripts --}}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+@endpush
+
+@push('js')
 <script type="text/javascript">
     let masayaPointsValue = JSON.parse('{!! json_encode($masaya_points) !!}');
+
+    $('#restaurant_id').select2({
+        placeholder: "Select a Restaurant",
+        allowClear: false
+    });
 
     document.addEventListener('DOMContentLoaded', function () {
         const bulkActionForm = document.getElementById('bulkActionForm');
@@ -449,5 +462,6 @@
             checkbox.checked = source.checked;
         });
     }
+
 </script>
 @endpush
