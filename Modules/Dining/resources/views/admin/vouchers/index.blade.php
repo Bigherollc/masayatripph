@@ -326,15 +326,15 @@
                                             <form id="perPageForm" action="{{ route('restaurant.vouchers.index') }}" method="GET">
                                                 <label for="perPage">Items per page:</label>
                                                 <select id="perPage" name="perPage" class="form-control" style="width: auto; display: inline-block;" onchange="document.getElementById('perPageForm').submit();">
-                                                    <option value="10" {{ $perPage == 10 ? 'selected' : '' }}>10</option>
-                                                    <option value="25" {{ $perPage == 25 ? 'selected' : '' }}>25</option>
-                                                    <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
-                                                    <option value="100" {{ $perPage == 100 ? 'selected' : '' }}>100</option>
+                                                    <option value="10" {{ old('perPage', $perPage) == 10 ? 'selected' : '' }}>10</option>
+                                                    <option value="25" {{ old('perPage', $perPage) == 25 ? 'selected' : '' }}>25</option>
+                                                    <option value="50" {{ old('perPage', $perPage) == 50 ? 'selected' : '' }}>50</option>
+                                                    <option value="100" {{ old('perPage', $perPage) == 100 ? 'selected' : '' }}>100</option>
                                                 </select>
                                             </form>
                                         </div>
                                         <div class="dataTables_paginate paging_simple_numbers" id="voucherTable_paginate">
-                                            {{ $vouchers->links() }}
+                                            {{ $vouchers->appends(['perPage' => $perPage])->links() }}
                                         </div>
                                     </div>
 

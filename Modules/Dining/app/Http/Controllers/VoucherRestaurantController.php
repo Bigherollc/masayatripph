@@ -30,12 +30,13 @@ class VoucherRestaurantController extends Controller
         if (Auth::user()->isDiningAdmin()) {
             return redirect()->route('restaurant.management.vouchers');
         }
-        $perPage = $request->get('perPage', 10);
+        $perPage = $request->input('perPage', session('perPage', 10));
+        session(['perPage' => $perPage]); // Store the perPage value in the session
         $sortField = $request->get('sort', 'created_at'); // Default sort by 'created_at'
         $sortDirection = $request->get('direction', 'asc'); // Default direction 'asc'
         $searchColumn = $request->get('searchColumn', 'name'); // Selected option of search
         $search = $request->get('search', ''); // Search value
-        // Vouchers table
+
         $vouchers = VoucherRestaurant::select('*')
             ->with(['restaurant'])
             // Sort by voucher_restaurant table
