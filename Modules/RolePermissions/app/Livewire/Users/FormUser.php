@@ -9,26 +9,54 @@ use Modules\RolePermissions\Models\Role;
 
 class FormUser extends Component
 {
-    #[Rule('required|max:255')]
-    public $user_id;
-
-    public $action = '';
+    public $id;
 
     #[Rule('required|max:255')]
-    public $selectedRole = [];
+    public $firstName;
+
+    #[Rule('required|max:255')]
+    public $lastName;
+
+    #[Rule('required|email|unique:users|max:255')]
+    public $email;
+
+    #[Rule('required|max:255')]
+    public $password;
+
+    #[Rule('nullable|max:255')]
+    public $mobileNumber;
+
+    #[Rule('required|max:255')]
+    public $selectedRole;
 
     public $roles = [];
 
-    public $users = [];
-
-    public $user;
-
     public function createUserRole()
     {
-        $this->validate();
+        // $this->validate();
 
-        $user = User::findOrFail($this->user_id);
-        $user->syncRoles($this->selectedRole);
+        $userData = [
+            'firstName' => $this->firstName,
+            'lastName' => $this->lastName,
+            'email' => $this->email,
+            'mobileNumber' => ltrim($this->mobileNumber, '0')
+        ];
+
+        if ($this->id) {
+            $user = User::findOrFail($this->id);
+            $user->update($userData);
+            $user->syncRoles($this->selectedRole);
+        } else {
+            $userData = array_merge(
+                $userData, 
+                [
+                    'password' => bcrypt($this->password),
+                    'userTypeId' => 1
+                ]
+            );
+            $user = User::create($userData);
+            $user->syncRoles($this->selectedRole);
+        }
 
         session()->flash('success', 'Role assign to user successfully.');
 
@@ -55,12 +83,15 @@ class FormUser extends Component
     public function mount($id = null)
     {
         if ($id) {
-            $this->user_id = $id;
+            $this->id = $id;
             $this->user = User::findOrFail($id);
-            $this->selectedRole = $this->user->getRoleNames()->toArray();
-        } else {
-            $this->users = User::whereDoesntHave('roles')->get();
+            $this->firsName = $this->user->firstName;
+            $this->lastName = $this->user->lastName;
+            $this->email = $this->user->email;
+            $this->mobileNumber = $this->user->mobileNumber;
+            $this->selectedRole = $this->user->getRoleNames()->first();
         }
+
         $this->roles = Role::all()->pluck('name');
     }
 

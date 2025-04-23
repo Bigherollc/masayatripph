@@ -15,11 +15,11 @@
                             <div class="float-right">
                                 <ol class="breadcrumb">
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Role & Permissions</a></li>
-                                    <li class="breadcrumb-item"><a href="{{route('role-permissions.roles.index')}}">Users</a></li>
-                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Assign Users Role</a></li>
+                                    <li class="breadcrumb-item"><a href="{{route('role-permissions.users.index')}}">Users</a></li>
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Create User</a></li>
                                 </ol>
                             </div>
-                            <h4 class="page-title">Assign User Role</h4>
+                            <h4 class="page-title">Create User</h4>
                         </div>
                     </div>
                 </div>
@@ -34,7 +34,7 @@
                             <div class="card-header">
                               <div class="d-flex justify-content-between">
                                   <div>
-                                      <small>Below are the details of assign roles to a users.</small>
+                                      <small>Below are the details of a users.</small>
                                   </div>
                               </div>
                             </div>
