@@ -6,6 +6,9 @@
 <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
 <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
 <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+{{-- CDN Styles --}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
 
 <style>
     th {
@@ -182,6 +185,19 @@
                                     
                                     <div class="row my-4">
                                         <div class="col-md-3">
+                                            <form action="{{ route('restaurant.vouchers.bulk-action') }}" method="POST" id="bulkActionForm">
+                                                @csrf
+                                                <div class="input-group">
+                                                    <select name="bulk_action" id="bulk_action" class="form-control">
+                                                        <option value="" disabled selected>Bulk Actions</option>
+                                                        <option value="activate">Activate</option>
+                                                        <option value="deactivate">Deactivate</option>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-primary ml-2" id="bulk-apply">Apply</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <div class="col-md-4">
                                             <form action="{{ route('restaurant.vouchers.index') }}" method="GET" id="searchForm">
                                                 <div class="input-group">
                                                     <select name="searchColumn" id="searchColumn" class="form-control" style="max-width: 200px;">
@@ -196,8 +212,6 @@
                                                     </div>
                                                 </div>
                                             </form>
-                                        </div>
-                                        <div class="col-md-6">
                                         </div>
                                         {{-- <div class="col-md-3">
                                             <label for="selling_price">Import CSV</label>
@@ -214,6 +228,9 @@
                                     <table id="voucherTable" class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
+                                                <th>
+                                                    <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
+                                                </th>
                                                 <th>
                                                     <a href="{{ route('restaurant.vouchers.index', ['sort' => 'name', 'direction' => $sortField === 'name' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
                                                         Name
@@ -245,6 +262,9 @@
                                         <tbody>
                                             @foreach($vouchers as $voucher)
                                             <tr>
+                                                <td>
+                                                    <input type="checkbox" name="voucher_ids[]" value="{{ $voucher->id }}" class="voucher-checkbox">
+                                                </td>
                                                 <td>{{ $voucher->name }}</td>
                                                 <td>{{ $voucher->unique }}</td>
                                                 <td><b>{{ \Carbon\Carbon::parse($voucher->validity_from)->format('d M Y') }} </b> to <b> {{ \Carbon\Carbon::parse($voucher->validity_to)->format('d M Y') }} </b></td>
@@ -309,15 +329,15 @@
                                             <form id="perPageForm" action="{{ route('restaurant.vouchers.index') }}" method="GET">
                                                 <label for="perPage">Items per page:</label>
                                                 <select id="perPage" name="perPage" class="form-control" style="width: auto; display: inline-block;" onchange="document.getElementById('perPageForm').submit();">
-                                                    <option value="10" {{ $perPage == 10 ? 'selected' : '' }}>10</option>
-                                                    <option value="25" {{ $perPage == 25 ? 'selected' : '' }}>25</option>
-                                                    <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
-                                                    <option value="100" {{ $perPage == 100 ? 'selected' : '' }}>100</option>
+                                                    <option value="10" {{ old('perPage', $perPage) == 10 ? 'selected' : '' }}>10</option>
+                                                    <option value="25" {{ old('perPage', $perPage) == 25 ? 'selected' : '' }}>25</option>
+                                                    <option value="50" {{ old('perPage', $perPage) == 50 ? 'selected' : '' }}>50</option>
+                                                    <option value="100" {{ old('perPage', $perPage) == 100 ? 'selected' : '' }}>100</option>
                                                 </select>
                                             </form>
                                         </div>
                                         <div class="dataTables_paginate paging_simple_numbers" id="voucherTable_paginate">
-                                            {{ $vouchers->links() }}
+                                            {{ $vouchers->appends(['perPage' => $perPage])->links() }}
                                         </div>
                                     </div>
 
@@ -333,8 +353,67 @@
 @endsection
 
 @push('js')
+{{-- CDN Scripts --}}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+@endpush
+
+@push('js')
 <script type="text/javascript">
     let masayaPointsValue = JSON.parse('{!! json_encode($masaya_points) !!}');
+
+    $('#restaurant_id').select2({
+        placeholder: "Select a Restaurant",
+        allowClear: false
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const bulkActionForm = document.getElementById('bulkActionForm');
+        const bulkActionButton = document.getElementById('bulk-apply');
+        const bulkActionDropdown = document.getElementById('bulk_action');
+        const checkboxes = document.querySelectorAll('.voucher-checkbox');
+        const selectAllCheckbox = document.getElementById('selectAll');
+        const hiddenInput = document.createElement('input');
+
+        // Create a hidden input field for voucher IDs
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'voucher_ids';
+        bulkActionForm.appendChild(hiddenInput);
+
+        // Function to update the hidden input field with selected voucher IDs
+        function updateHiddenInput() {
+            const selectedIds = Array.from(checkboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.value);
+            hiddenInput.value = selectedIds.join(','); // Join IDs into a comma-separated string
+            toggleBulkActionButton();
+        }
+
+        // Function to toggle the bulk action button
+        function toggleBulkActionButton() {
+            const anyChecked = Array.from(checkboxes).some(checkbox => checkbox.checked);
+            const validActionSelected = bulkActionDropdown.value !== '';
+            bulkActionButton.disabled = !(anyChecked && validActionSelected);
+        }
+
+        // Add event listeners to all checkboxes
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateHiddenInput);
+        });
+
+        // Add event listener to the "Select All" checkbox
+        selectAllCheckbox.addEventListener('change', function () {
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+            updateHiddenInput();
+        });
+
+        // Add event listener to the bulk action dropdown
+        bulkActionDropdown.addEventListener('change', toggleBulkActionButton);
+
+        // Initial check to set the button state and hidden input value
+        updateHiddenInput();
+    });
 
     document.getElementById('selling_price').addEventListener('input', function() {
         sellingPrice = this.value;
@@ -376,5 +455,13 @@
     function redirectTo(url) {
         window.location.href = url;
     }
+
+    function toggleSelectAll(source) {
+        const checkboxes = document.querySelectorAll('.voucher-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = source.checked;
+        });
+    }
+
 </script>
 @endpush

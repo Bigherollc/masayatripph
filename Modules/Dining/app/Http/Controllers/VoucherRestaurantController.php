@@ -30,12 +30,13 @@ class VoucherRestaurantController extends Controller
         if (Auth::user()->isDiningAdmin()) {
             return redirect()->route('restaurant.management.vouchers');
         }
-        $perPage = $request->get('perPage', 10);
+        $perPage = $request->input('perPage', session('perPage', 10));
+        session(['perPage' => $perPage]); // Store the perPage value in the session
         $sortField = $request->get('sort', 'created_at'); // Default sort by 'created_at'
         $sortDirection = $request->get('direction', 'asc'); // Default direction 'asc'
         $searchColumn = $request->get('searchColumn', 'name'); // Selected option of search
         $search = $request->get('search', ''); // Search value
-        // Vouchers table
+
         $vouchers = VoucherRestaurant::select('*')
             ->with(['restaurant'])
             // Sort by voucher_restaurant table
@@ -57,7 +58,7 @@ class VoucherRestaurantController extends Controller
             })
             ->paginate($perPage);    
        
-        $restaurants = Restaurant::get();
+        $restaurants = Restaurant::orderBy('name')->get();
         $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
         $uuid = Str::uuid()->toString();
         $generated_voucher = strtoupper(substr($uuid, 0, 13));
@@ -116,7 +117,7 @@ class VoucherRestaurantController extends Controller
      */
     public function edit($id)
     {
-        $restaurants = Restaurant::get();
+        $restaurants = Restaurant::orderBy('name')->get();
         $voucher = VoucherRestaurant::find($id);
         $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
 
@@ -259,5 +260,24 @@ class VoucherRestaurantController extends Controller
             'masaya_points' => $masaya_points,
             'generated_voucher' => $generated_voucher,
         ]);
+    }
+
+    public function bulkAction(Request $request)
+    {
+        $request->validate([
+            'bulk_action' => 'required|string|in:activate,deactivate',
+            'voucher_ids' => 'required',
+        ]);
+       
+        $action = $request->input('bulk_action');
+        $voucherIds = explode(',', $request->input('voucher_ids')); 
+
+        if ($action === 'activate') {
+            VoucherRestaurant::whereIn('id', $voucherIds)->update(['status' => 1]);
+        } elseif ($action === 'deactivate') {
+            VoucherRestaurant::whereIn('id', $voucherIds)->update(['status' => 0]);
+        }
+    
+        return redirect()->route('restaurant.vouchers.index')->with('success', 'Bulk action applied successfully.');
     }
 }
