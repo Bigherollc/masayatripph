@@ -14,7 +14,7 @@
                 <li><a class="{{ Request::is('admin/masaya-points/orders') || Request::is('admin/masaya-points/orders/*') ? 'active mm-active' : '' }}" href="/admin/masaya-points/orders">Orders</a></li>
                 <li><a class="{{ Request::is('admin/masaya-points/transactions') || Request::is('admin/masaya-points/transactions/*') ? 'active mm-active' : '' }}" href="/admin/masaya-points/transactions">Transactions</a></li>
                 <li><a class="{{ Request::is('admin/masaya-points/prices') || Request::is('admin/masaya-points/prices/*') ? 'active mm-active' : '' }}" href="/admin/masaya-points/prices">Prices</a></li>
-                <li><a class="{{ Request::is('admin/masaya-points/settings') || Request::is('admin/masaya-points/settings/*') ? 'active mm-active' : '' }}" href="/admin/masaya-points/settings">Settings</a></li>
+                <li><a class="{{ Request::is('admin/masaya-points/settings') || Request::is('admin/masaya-points/settings/*') ? 'active mm-active' : '' }}" href="/admin/masaya-points/settings">Marketing & Settings</a></li>
             </div>
         </ul>
     </li>
