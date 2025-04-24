@@ -134,7 +134,7 @@
 @yield('customPageJS')
 <script>
     window.addEventListener('keydown', function (e) {
-        if (e.code === 'Space' && e.target === document.body) {
+        if (e.code === 'Space') {
             e.preventDefault();
         }
     });
