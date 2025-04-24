@@ -134,12 +134,15 @@
 @yield('customPageJS')
 <script>
     window.addEventListener('keydown', function (e) {
-        if (e.code === 'Space') {
+        const tag = e.target.tagName.toLowerCase();
+        const isTypingArea = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
+
+        if (e.code === 'Space' && !isTypingArea) {
             e.preventDefault();
         }
     });
-
 </script>
+
 </body>
 
 </html>
