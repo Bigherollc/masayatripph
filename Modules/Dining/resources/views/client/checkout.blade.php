@@ -39,9 +39,9 @@
             <div id="dining-app">
                 <div class="row">
                     <div class="col-lg-7 mb-4" >
-                        <checkout 
-                            :translations="{{ json_encode($translations) }}" 
-                            :transaction="{{ json_encode($transaction) }}" 
+                        <checkout
+                            :translations="{{ json_encode($translations) }}"
+                            :transaction="{{ json_encode($transaction) }}"
                             :currency="{{ session('currency') ?? 'PHP' }}"
                             :authenticated="{{ auth()->check() ? 1 : 0 }}"
                             :payment_gateways="{{ $payment_gateways }}"
@@ -66,13 +66,13 @@
                     </div>
                     <div class="col-lg-5 mb-4 ps-ld-4">
                         <checkout-detail
-                            :transaction="{{ json_encode($transaction) }}" 
+                            :transaction="{{ json_encode($transaction) }}"
                             :user_voucher="{{ json_encode($user_voucher) }}"
                             :voucher_restaurant="{{ json_encode($voucher_restaurant) }}"
                             :restaurant="{{ json_encode($restaurant) }}"
                             :restaurant_images="{{ json_encode($restaurant->restaurantImages()) }}"
-                            :masaya_points="{{ json_encode($masaya_points) }}"
-                            :translations="{{ json_encode($translations) }}" 
+                            :masaya_points="{{ json_encode($voucher->masaya_points) }}"
+                            :translations="{{ json_encode($translations) }}"
                             :currency="{{ session('currency') ?? 'PHP' }}"
                         />
                     </div>

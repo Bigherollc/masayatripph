@@ -16,10 +16,10 @@
                                 <ol class="breadcrumb">
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Users Management</a></li>
                                     <li class="breadcrumb-item"><a href="{{route('role-permissions.roles.index')}}">Users</a></li>
-                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Edit User Roles</a></li>
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Edit Users</a></li>
                                 </ol>
                             </div>
-                            <h4 class="page-title">Edit User Roles</h4>
+                            <h4 class="page-title">Edit Users</h4>
                         </div>
                     </div>
                 </div>
@@ -34,7 +34,7 @@
                             <div class="card-header">
                               <div class="d-flex justify-content-between">
                                   <div>
-                                      <small>Below are the details of assign roles to a users.</small>
+                                      <small>Below are the details of a users.</small>
                                   </div>
                               </div>
                             </div>

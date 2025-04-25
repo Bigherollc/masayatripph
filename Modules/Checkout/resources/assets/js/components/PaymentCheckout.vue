@@ -257,43 +257,50 @@ const discountedMasayaAmount = computed(() => {
 });
 
 const membershipDiscountAmount = ref(0);
+const updateLocalStorage = (key, value) => {
+  console.log(key, value);
+  localStorage.setItem(key, value);
+  const event = new CustomEvent("checkoutUpdated", {
+    detail: { key, value },
+  });
+  window.dispatchEvent(event);
+};
 watch(coupon, async (val) => {
   let baseAmount = parseFloat(props.amount); // Original amount
   let membershipDiscount = parseFloat(props.membershipDiscount || 0);
   let membershipDiscountValue = (membershipDiscount / 100) * baseAmount;
-
   let amountAfterMembership = baseAmount - membershipDiscountValue;
   let couponDiscountValue = 0;
 
   if (val) {
     if (val.type === "percentage") {
       let couponPercentage = parseFloat(val.value || 0);
-      couponDiscountValue = (couponPercentage / 100) * amountAfterMembership;
+      couponDiscountValue = (couponPercentage / 100) * baseAmount;
     } else if (val.type === "fixed") {
       couponDiscountValue = parseFloat(val.value || 0);
     }
   }
 
-  discount.value = membershipDiscountValue + couponDiscountValue;
+  // Update the discount value
+  discount.value = couponDiscountValue;
 
-  console.log({
-    membershipDiscountValue,
-    couponDiscountValue,
-    totalDiscount: discount.value,
-  });
-
-  const updateLocalStorage = (key, value) => {
-    localStorage.setItem(key, value);
-    const event = new CustomEvent("checkoutUpdated", {
-      detail: { key, value },
-    });
-    window.dispatchEvent(event);
-  };
-
-  updateLocalStorage("totalDiscount", discount.value);
+  // Update localStorage values
+  updateLocalStorage("totalDiscount", discount.value + membershipDiscountValue);
   updateLocalStorage("totalVoucher", val ? 1 : 0);
   updateLocalStorage("discountedMasaya", discountedMasayaAmount.value);
 
+  // Log the values for debugging
+  console.log({
+    baseAmount,
+    membershipDiscount,
+    membershipDiscountValue,
+    amountAfterMembership,
+    couponDiscountValue,
+    totalDiscount: discount.value,
+    discountedMasaya: discountedMasayaAmount.value,
+  });
+
+  // Update payment intent with new values
   await updatePaymentIntent(val);
 });
 
@@ -438,7 +445,7 @@ const accounting = (amount) => {
               <!--                        </div>-->
               <div class="mt-4">
                 <p>
-                  By proceeding with this booking, I agree to Masaya’s
+                  By proceeding with this booking, I agree to Masaya's
                   <a href="" class="tw-text-primary-500">Terms of Use</a> and
                   <a href="" class="tw-text-primary-500">Privacy Policy</a>.
                 </p>

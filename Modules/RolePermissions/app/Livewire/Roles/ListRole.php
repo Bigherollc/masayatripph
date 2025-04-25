@@ -38,12 +38,6 @@ class ListRole extends Component
     {
         $role = Role::find($id);
 
-        if ($role->is_default) {
-
-            session()->flash('error', 'Unable to delete a default role!');
-            return;
-        }
-
         $role->delete();
         session()->flash('success', 'Data deleted successfully.');
     }

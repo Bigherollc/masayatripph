@@ -145,7 +145,7 @@ class HotelsController extends Controller
 
             $payment_gateways   = PaymentGateway::select('gateway', 'active')->get();
             $paymentMethods     = PaymentMethod::where('active_status', 1)->pluck('method');
-            $userPlan           = Auth::user()->plan->name;
+            $userPlan = optional(Auth::user()?->plan)->name ?? 'Bronze';
             $membershipDiscount = config("membership.settings.{$userPlan}.discount") ?? 0;
             event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
             return view('hotels::checkout', [

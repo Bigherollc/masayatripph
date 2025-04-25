@@ -79,11 +79,6 @@ Route::group(['middleware' => 'auth'], function () {
             Route::delete('/{id}', [CategoryFoodController::class, 'destroy'])->name('categoryFood.destroy');
         });
 
-        // Route to display the details of a specific voucher option
-        // Route::prefix('voucher')->group(function () {
-        //     Route::get('/', [CouponController::class, 'index'])->name('admin.coupon.index');
-        // });
-
         Route::prefix('vouchers')->group(function () {
             Route::get('/', [VoucherRestaurantController::class, 'index'])->name('restaurant.vouchers.index');
             Route::post('/', [VoucherRestaurantController::class, 'store'])->name('restaurant.vouchers.store');
@@ -92,6 +87,7 @@ Route::group(['middleware' => 'auth'], function () {
             Route::get('{id}/edit', [VoucherRestaurantController::class, 'edit'])->name('restaurant.vouchers.edit');
             Route::put('{id}', [VoucherRestaurantController::class, 'update'])->name('restaurant.vouchers.update');
             Route::delete('{id}', [VoucherRestaurantController::class, 'destroy'])->name('restaurant.vouchers.destroy');
+            Route::post('/bulk-action', [VoucherRestaurantController::class, 'bulkAction'])->name('restaurant.vouchers.bulk-action');
         });
 
 

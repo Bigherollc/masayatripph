@@ -6,6 +6,9 @@
 <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
 <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
 <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+{{-- CDN Styles --}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
 
 <style>
     th {
@@ -96,43 +99,32 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <x-form.textinput label="Voucher Name" name="name" required/>
+                                                    <label for="name">Voucher Name</label>
+                                                    <input type="text" class="form-control" id="name" name="name" required>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
-                                                    <x-form.textinput label="Voucher Code" name="unique" required readonly value="{{$generated_voucher}}"/>
+                                                    <label for="unique">Voucher Code</label>
+                                                    <input type="text" class="form-control" id="unique" name="unique" value="{{$generated_voucher}}" readonly>
                                                 </div>
                                             </div>
 
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <x-form.dateinput label="Validity From" name="validity_from" required/>
+                                                    <label for="validity_from">Validity From</label>
+                                                    <input type="date" class="form-control" id="validity_from" name="validity_from" required>
                                                 </div>
                                             </div>
 
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <x-form.dateinput label="Validity To" name="validity_to" required/>
+                                                    <label for="validity_to">Validity To</label>
+                                                    <input type="date" class="form-control" id="validity_to" name="validity_to" required>
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div class="row">
-                                            {{--   <div class="col-md-6">
-                                                   <div class="form-group">
-                                                       <label for="validity_from">Validity From</label>
-                                                       <input type="date" class="form-control" id="validity_from" name="validity_from" required>
-                                                   </div>
-                                               </div>
-
-                                               <div class="col-md-6">
-                                                   <div class="form-group">
-                                                       <label for="validity_to">Validity To</label>
-                                                       <input type="date" class="form-control" id="validity_to" name="validity_to" required>
-                                                   </div>
-                                               </div>--}}
                                         </div>
                                         <div class="row">
                                             <div class="col-md-6">
@@ -155,14 +147,16 @@
                                             </div>
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <x-form.numberinput label="Discount Value" name="discount_value" required/>
+                                                    <label for="discount_value">Discount Value</label>
+                                                    <input type="number" step="0.01" class="form-control" id="discount_value" name="discount_value">
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <x-form.numberinput label="Selling Price" name="selling_price" required/>
+                                                    <label for="selling_price">Selling Price</label>
+                                                    <input type="number" step="0.01" class="form-control" id="selling_price" name="selling_price">
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
@@ -173,47 +167,109 @@
                                             </div>
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <x-form.numberinput label="Usage Limit (Coupon)" name="usage_limit_coupon" required/>
+                                                    <label for="usage_limit_coupon">Usage Limit (Coupon)</label>
+                                                    <input type="number" class="form-control" id="usage_limit_coupon" name="usage_limit_coupon">
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
                                                 <div class="form-group">
-                                                    <x-form.numberinput label="Usage Limit (Person)" name="usage_limit_person" required/>
+                                                    <label for="usage_limit_person">Usage Limit (Person)</label>
+                                                    <input type="number" class="form-control" id="usage_limit_person" name="usage_limit_person">
                                                 </div>
                                             </div>
                                         </div>
-                                        <button type="submit" class="btn btn-primary">Add Voucher</button>
+                                        <button type="submit" class="btn btn-primary mb-4">Add Voucher</button>
                                     </form>
 
                                     <hr />
-
-                                    <div id="travelPackagetable_filter" class="dataTables_filter">
-                                        <label>
-                                            Search:
-                                            <input type="search" class="form-control form-control-sm" placeholder=""
-                                                aria-controls="travelPackagetable">
-                                        </label>
+                                    
+                                    <div class="row my-4">
+                                        <div class="col-md-3">
+                                            <form action="{{ route('restaurant.vouchers.bulk-action') }}" method="POST" id="bulkActionForm">
+                                                @csrf
+                                                <div class="input-group">
+                                                    <select name="bulk_action" id="bulk_action" class="form-control">
+                                                        <option value="" disabled selected>Bulk Actions</option>
+                                                        <option value="activate">Activate</option>
+                                                        <option value="deactivate">Deactivate</option>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-primary ml-2" id="bulk-apply">Apply</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <form action="{{ route('restaurant.vouchers.index') }}" method="GET" id="searchForm">
+                                                <div class="input-group">
+                                                    <select name="searchColumn" id="searchColumn" class="form-control" style="max-width: 200px;">
+                                                        <option value="name" {{ request('searchColumn') == 'name' ? 'selected' : '' }}>Voucher Name</option>
+                                                        <option value="unique" {{ request('searchColumn') == 'unique' ? 'selected' : '' }}>Unique Identifier</option>
+                                                        <option value="restaurant" {{ request('searchColumn') == 'restaurant' ? 'selected' : '' }}>Restaurant Name</option>
+                                                        <option value="selling_price" {{ request('searchColumn') == 'selling_price' ? 'selected' : '' }}>Selling Price</option>
+                                                    </select>
+                                                    <input type="text" name="search" id="search" class="form-control" placeholder="Search..." value="{{ request('search') }}">
+                                                    <div class="input-group-append">
+                                                        <button type="submit" class="btn btn-primary">Search</button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        {{-- <div class="col-md-3">
+                                            <label for="selling_price">Import CSV</label>
+                                            <form action="{{ route('restaurant.vouchers.import') }}" method="POST" enctype="multipart/form-data">
+                                                @csrf
+                                                <div class="input-group">
+                                                    <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+                                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                                </div>
+                                            </form>
+                                        </div> --}}
                                     </div>
 
                                     <table id="voucherTable" class="table table-striped table-bordered">
                                         <thead>
                                             <tr>
-                                                <th>Name</th>
+                                                <th>
+                                                    <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
+                                                </th>
+                                                <th>
+                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'name', 'direction' => $sortField === 'name' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
+                                                        Name
+                                                        <i class="fas fa-sort-{{ $sortField === 'name' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                                                    </a>
+                                                </th>
                                                 <th>Unique Identifier</th>
-                                                <th>Validity</th>
+                                                <th>
+                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'validity_from', 'direction' => $sortField === 'validity_from' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
+                                                        Validity
+                                                        <i class="fas fa-sort-{{ $sortField === 'validity_from' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                                                    </a>
+                                                </th>
                                                 <th>Masaya Points</th>
-                                                <th>Restaurant</th>
+                                                <th>
+                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'restaurant', 'direction' => $sortField === 'restaurant' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
+                                                        Restaurant
+                                                        <i class="fas fa-sort-{{ $sortField === 'restaurant' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                                                    </a>
+                                                </th>
                                                 <th>Discount Type & Value</th>
                                                 <th>Usage Limit (Coupon)</th>
                                                 <th>Usage Limit (Person)</th>
                                                 <th>Selling Price</th>
-                                                <th>Status</th>
+                                                <th>
+                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'status', 'direction' => $sortField === 'status' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}" style="white-space: nowrap;">
+                                                        Status
+                                                        <i class="fas fa-sort-{{ $sortField === 'status' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
+                                                    </a>
+                                                </th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @foreach($vouchers as $voucher)
                                             <tr>
+                                                <td>
+                                                    <input type="checkbox" name="voucher_ids[]" value="{{ $voucher->id }}" class="voucher-checkbox">
+                                                </td>
                                                 <td>{{ $voucher->name }}</td>
                                                 <td>{{ $voucher->unique }}</td>
                                                 <td><b>{{ \Carbon\Carbon::parse($voucher->validity_from)->format('d M Y') }} </b> to <b> {{ \Carbon\Carbon::parse($voucher->validity_to)->format('d M Y') }} </b></td>
@@ -270,7 +326,6 @@
                                             @endforeach
                                         </tbody>
                                     </table>
-
                                     <div class="dataTables_info mb-3 ml-3" id="voucherTable_info" role="status" aria-live="polite">
                                         Showing {{ $vouchers->firstItem() }} to {{ $vouchers->lastItem() }} of {{ $vouchers->total() }} entries
                                     </div>
@@ -279,15 +334,15 @@
                                             <form id="perPageForm" action="{{ route('restaurant.vouchers.index') }}" method="GET">
                                                 <label for="perPage">Items per page:</label>
                                                 <select id="perPage" name="perPage" class="form-control" style="width: auto; display: inline-block;" onchange="document.getElementById('perPageForm').submit();">
-                                                    <option value="10" {{ $perPage == 10 ? 'selected' : '' }}>10</option>
-                                                    <option value="25" {{ $perPage == 25 ? 'selected' : '' }}>25</option>
-                                                    <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
-                                                    <option value="100" {{ $perPage == 100 ? 'selected' : '' }}>100</option>
+                                                    <option value="10" {{ old('perPage', $perPage) == 10 ? 'selected' : '' }}>10</option>
+                                                    <option value="25" {{ old('perPage', $perPage) == 25 ? 'selected' : '' }}>25</option>
+                                                    <option value="50" {{ old('perPage', $perPage) == 50 ? 'selected' : '' }}>50</option>
+                                                    <option value="100" {{ old('perPage', $perPage) == 100 ? 'selected' : '' }}>100</option>
                                                 </select>
                                             </form>
                                         </div>
                                         <div class="dataTables_paginate paging_simple_numbers" id="voucherTable_paginate">
-                                            {{ $vouchers->links() }}
+                                            {{ $vouchers->appends(['perPage' => $perPage])->links() }}
                                         </div>
                                     </div>
 
@@ -303,13 +358,115 @@
 @endsection
 
 @push('js')
+{{-- CDN Scripts --}}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+@endpush
+
+@push('js')
 <script type="text/javascript">
     let masayaPointsValue = JSON.parse('{!! json_encode($masaya_points) !!}');
+
+    $('#restaurant_id').select2({
+        placeholder: "Select a Restaurant",
+        allowClear: false
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const bulkActionForm = document.getElementById('bulkActionForm');
+        const bulkActionButton = document.getElementById('bulk-apply');
+        const bulkActionDropdown = document.getElementById('bulk_action');
+        const checkboxes = document.querySelectorAll('.voucher-checkbox');
+        const selectAllCheckbox = document.getElementById('selectAll');
+        const hiddenInput = document.createElement('input');
+
+        // Create a hidden input field for voucher IDs
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'voucher_ids';
+        bulkActionForm.appendChild(hiddenInput);
+
+        // Function to update the hidden input field with selected voucher IDs
+        function updateHiddenInput() {
+            const selectedIds = Array.from(checkboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.value);
+            hiddenInput.value = selectedIds.join(','); // Join IDs into a comma-separated string
+            toggleBulkActionButton();
+        }
+
+        // Function to toggle the bulk action button
+        function toggleBulkActionButton() {
+            const anyChecked = Array.from(checkboxes).some(checkbox => checkbox.checked);
+            const validActionSelected = bulkActionDropdown.value !== '';
+            bulkActionButton.disabled = !(anyChecked && validActionSelected);
+        }
+
+        // Add event listeners to all checkboxes
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateHiddenInput);
+        });
+
+        // Add event listener to the "Select All" checkbox
+        selectAllCheckbox.addEventListener('change', function () {
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+            updateHiddenInput();
+        });
+
+        // Add event listener to the bulk action dropdown
+        bulkActionDropdown.addEventListener('change', toggleBulkActionButton);
+
+        // Initial check to set the button state and hidden input value
+        updateHiddenInput();
+    });
 
     document.getElementById('selling_price').addEventListener('input', function() {
         sellingPrice = this.value;
         let masayaPoints = Math.round(sellingPrice / masayaPointsValue);
         document.getElementById('masaya_points').value = masayaPoints;
     });
+
+    function updateVoucherStatus(url, method, confirmationMessage = null) {
+        if (confirmationMessage && !confirm(confirmationMessage)) {
+            return; // Exit if the user cancels the confirmation dialog
+        }
+
+        // Create a form dynamically
+        const form = document.createElement('form');
+        form.action = url;
+        form.method = 'POST';
+
+        // Add CSRF token for Laravel
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = '_token';
+        csrfToken.value = '{{ csrf_token() }}';
+        form.appendChild(csrfToken);
+
+        // Add method override for PATCH/DELETE
+        if (method !== 'POST') {
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = '_method';
+            methodInput.value = method;
+            form.appendChild(methodInput);
+        }
+
+        // Append the form to the body and submit it
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    function redirectTo(url) {
+        window.location.href = url;
+    }
+
+    function toggleSelectAll(source) {
+        const checkboxes = document.querySelectorAll('.voucher-checkbox');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = source.checked;
+        });
+    }
+
 </script>
 @endpush

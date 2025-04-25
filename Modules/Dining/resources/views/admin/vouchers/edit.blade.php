@@ -6,6 +6,9 @@
 <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
 <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
 <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+{{-- CDN Styles --}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
 
 <style>
     th {
@@ -92,26 +95,31 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
+                                                    <label for="restaurant_id">Restaurant</label>
+                                                    <select class="form-control" id="restaurant_id" name="restaurant_id">
+                                                        @foreach($restaurants as $restaurant)
+                                                            <option value="{{ $restaurant->id }}" {{ $voucher->restaurant_id == $restaurant->id ? 'selected' : '' }}>
+                                                                {{ $restaurant->name }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
                                                     <label for="name">Voucher Name</label>
                                                     <input type="text" class="form-control" id="name" name="name"
                                                         value="{{ $voucher->name }}" required>
                                                 </div>
                                             </div>
+                                            
+                                        </div>
+                                        <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label for="unique">Voucher Code</label>
                                                     <input type="text" class="form-control" id="unique" name="unique"
                                                         value="{{ $voucher->unique }}" required>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="masaya_points">Masaya Points</label>
-                                                    <input type="number" class="form-control" id="masaya_points"
-                                                        name="masaya_points" value="{{ $voucher->masaya_points }}"
-                                                        required>
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
@@ -133,20 +141,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group">
-                                                    <label for="restaurant_id">Restaurant</label>
-                                                    <select class="form-control" id="restaurant_id" name="restaurant_id">
-                                                        @foreach($restaurants as $restaurant)
-                                                            <option value="{{ $restaurant->id }}" {{ $voucher->restaurant_id == $restaurant->id ? 'selected' : '' }}>
-                                                                {{ $restaurant->name }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
+                                      
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
@@ -174,10 +169,16 @@
                                             </div>
                                         </div>
                                         <div class="row">
-                                            <div class="col-md-6">
+                                            <div class="col-md-3">
                                                 <div class="form-group">
                                                     <label for="selling_price">Selling Price</label>
                                                     <input type="number" class="form-control" id="selling_price" name="selling_price" value="{{ $voucher->selling_price }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label for="masaya_points">Masaya Points</label>
+                                                    <input type="number" class="form-control" id="masaya_points" name="masaya_points" value="{{ $voucher->masaya_points }}" readonly>
                                                 </div>
                                             </div>
                                             <div class="col-md-3">
@@ -205,3 +206,26 @@
     </div>
 </div>
 @endsection
+
+@push('js')
+{{-- CDN Scripts --}}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+@endpush
+
+@push('js')
+<script type="text/javascript">
+    let masayaPointsValue = JSON.parse('{!! json_encode($masaya_points) !!}');
+
+
+    $('#restaurant_id').select2({
+        placeholder: "Select a Restaurant",
+        allowClear: false
+    });
+
+    document.getElementById('selling_price').addEventListener('input', function() {
+        sellingPrice = this.value;
+        let masayaPoints = Math.round(sellingPrice / masayaPointsValue);
+        document.getElementById('masaya_points').value = masayaPoints;
+    });
+</script>
+@endpush
