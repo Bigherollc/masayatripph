@@ -1,10 +1,11 @@
 <?php
-
 namespace Modules\Coupon\Models;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
+use App\Services\StorageService;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 // use Modules\Coupon\Database\Factories\CouponFactory;
@@ -12,7 +13,6 @@ use Illuminate\Support\Str;
 class Coupon extends Model
 {
     use HasFactory;
-
 
     protected $fillable = [
         'name',
@@ -62,17 +62,26 @@ class Coupon extends Model
         ['value' => 'epic_points', 'title' => 'Epic Points'],
     ];
 
+    protected $appends = ['remote_image_url'];
+
     public static function boot()
     {
         parent::boot();
         self::creating(function ($model) {
             $model->coupon_code = Str::random(6);
-            $model->status = $model->status ?? 'active';
+            $model->status      = $model->status ?? 'active';
         });
     }
 
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function remoteImageUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => StorageService::getTemporaryUrl($this->image)
+        );
     }
 }

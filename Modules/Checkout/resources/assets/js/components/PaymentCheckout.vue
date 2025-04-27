@@ -234,37 +234,26 @@ const loadDropInElement = async (data) => {
 };
 
 const discountedMasayaAmount = computed(() => {
-  let discounted = parseFloat(props.masayaAmount);
-
-  // Apply membership discount first
-  const membershipDiscountDecimal = parseFloat(props.membershipDiscount) / 100;
-  if (membershipDiscountDecimal > 0) {
-    const membershipDiscountPoints = membershipDiscountDecimal * discounted;
-    discounted = discounted - membershipDiscountPoints;
+  const discountDecimal = parseFloat(props.membershipDiscount) / 100;
+  let discounted = 0;
+  if (discountDecimal > 0) {
+    const discountPoints = discountDecimal * parseFloat(props.masayaAmount);
+    discounted = parseFloat(props.masayaAmount - discountPoints).toFixed();
   }
-
-  // Then apply coupon discount
   if (coupon.value) {
-    const val = coupon.value;
+    let val = coupon.value;
     if (val.type === "percentage") {
-      const couponDiscountDecimal = parseFloat(val.value) / 100;
-      const couponDiscountPoints = couponDiscountDecimal * discounted;
-      discounted = discounted - couponDiscountPoints;
+      let discountPercentage =
+        parseInt(val.value) * parseFloat(props.masayaAmount);
+      discounted = parseFloat(
+        props.masayaAmount - discountPercentage
+      ).toFixed();
     } else if (val.type === "fixed") {
-      discounted = discounted - parseFloat(val.value);
+      discounted = parseFloat(discounted - val.value).toFixed();
     }
   }
 
-  updateLocalStorage(
-    "discountedMasaya",
-    discounted > 0
-      ? discounted.toFixed()
-      : parseFloat(props.masayaAmount).toFixed()
-  );
-
-  return discounted > 0
-    ? discounted.toFixed()
-    : parseFloat(props.masayaAmount).toFixed();
+  return discounted > 0 ? discounted : parseFloat(props.masayaAmount).toFixed();
 });
 
 const membershipDiscountAmount = ref(0);
@@ -373,7 +362,8 @@ const accounting = (amount) => {
               <div class="flex items-center">
                 <img
                   style="width: 150px; height: 80px; object-fit: cover"
-                  :src="`/storage/${slotProps.option.image}`"
+                  :src="slotProps.option.remote_image_url"
+                  alt="coupon"
                 />
                 <div class="ml-2">
                   <p>{{ slotProps.option.name }}</p>
