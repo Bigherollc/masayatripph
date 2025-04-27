@@ -42,7 +42,7 @@ class TourTransactionResource extends JsonResource
                 'city' => $voucher->city,
                 'country' => $voucher->country,
                 'description' => $voucher->description,
-                'images' => ImageResource::collection($voucher->voucherImage),
+                'images' => ImageResourceV2::collection($voucher->voucherImage),
                 'inclusions' => PackageInclusionResource::collection($voucher->packageInclusion),
                 'exclusions' => PackageExclusionResource::collection($voucher->packageExclusion),
             ]

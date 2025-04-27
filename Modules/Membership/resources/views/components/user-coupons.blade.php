@@ -4,7 +4,7 @@
             <div class="col-md-3">
                 <div style="overflow: hidden" class="card mb-4">
                     <img style="height: 10rem; width: 100%; object-fit: cover"
-                         src="{{ asset('storage-setting/'.$item['image']) }}" alt="">
+                         src="{{ $item['remote_image_url'] }}" alt="">
                     <div class="card-body">
                         <div class="custom-font-h1 font-bold text-start"><strong>{{ $item['name'] }}</strong></div>
                         <div class="mt-2">
