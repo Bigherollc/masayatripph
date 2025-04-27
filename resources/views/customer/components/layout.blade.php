@@ -48,6 +48,12 @@
     <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('customPageCSS')
+
+    <style>
+        *{
+            scroll-behavior: unset !important;
+        }
+    </style>
 </head>
 
 <body>
