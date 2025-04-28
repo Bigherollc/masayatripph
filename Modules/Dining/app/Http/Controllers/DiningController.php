@@ -32,7 +32,7 @@ class DiningController extends Controller
             $transaction        = Transaction::with(['userVouchers.voucherRestaurant.restaurant.images', 'user.masayaPoints'])->find(Crypt::decryptString($transactionId));
             $user_voucher       = $transaction->userVouchers->first();
             $userPlan           = strTolower(Auth::user()->plan->name);
-            $membershipDiscount = config("membership.settings.{$userPlan}.discount") ?? 0;
+            $membershipDiscount = Auth::user()->hasMembership() ? 10 : 0;
             event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
             return view('dining::client.checkout', [
                 'transaction'         => $transaction,

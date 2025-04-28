@@ -40,7 +40,7 @@
         <div class="container" id="app-tours">
             <div class="row">
                 @php
-                    $membershipDiscount = Auth::check() && Auth::user()->hasMembership() ?  getMembershipDiscount('starter_discount') : 0;
+                    $membershipDiscount = Auth::check() && Auth::user()->hasMembership() ? 10 : 0;
                 @endphp
 
                 <div class="col-lg-7 mb-4" >
