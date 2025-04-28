@@ -449,8 +449,6 @@
                             <div class="fs-2 text-dark">
                                 {{ $masaya->translate('Featured') }}
                                 <b class="theme">{{ $masaya->translate('Hotels') }}</b> {{ $masaya->translate('just for you') }}
-
-
                             </div>
                             <p>
                                 {{ $masaya->translate('Book the best hotel rooms for unparalleled comfort and luxury. Your perfect stay awaits!') }}
