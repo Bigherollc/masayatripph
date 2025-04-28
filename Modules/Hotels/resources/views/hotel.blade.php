@@ -582,7 +582,7 @@
 
     {{-- List of Room --}}
     @if (!empty($rooms))
-        <div id="app-hotels" class="trending container" style="margin-top: -60px;">
+        <div id="app-hotels" class="trending container" style="margin-top: -60px; z-index: 2;">
             @php
                 $translations = [
                     'makeabooking' => $masaya->translateVue('MAKE A BOOKING'),
@@ -624,7 +624,7 @@
 
 
     {{-- Policy --}}
-    <section>
+    <section style="z-index: 1;">
         <div class="container">
             <div class="custom-font-h1 text-center mb-2">{{ $masaya->translate('Policy') }}</div>
             <ul class="rounded">
