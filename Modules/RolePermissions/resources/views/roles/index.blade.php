@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', config('app.name').' - Users Management')
+@section('title', config('app.name').' - Manage Roles')
 @section('content')
     <div class="page-wrapper">
         <!-- Page Content-->
@@ -12,11 +12,11 @@
                         <div class="page-title-box">
                             <div class="float-right">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Users Management</a></li>
-                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Roles</a></li>
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Manage Roles</a></li>
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Roles & Permissions</a></li>
                                 </ol>
                             </div>
-                            <h4 class="page-title">Roles</h4>
+                            <h4 class="page-title">Roles & Permissions</h4>
                         </div>
                     </div>
                 </div>
