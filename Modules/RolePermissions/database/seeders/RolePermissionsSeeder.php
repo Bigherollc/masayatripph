@@ -19,7 +19,7 @@ class RolePermissionsSeeder extends Seeder
     		  'name' => 'Super Admin'
     	    ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -28,7 +28,7 @@ class RolePermissionsSeeder extends Seeder
                 'name' => 'Admin'
     	    ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -37,7 +37,7 @@ class RolePermissionsSeeder extends Seeder
                 'name' => 'Staff',
     	    ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -46,7 +46,7 @@ class RolePermissionsSeeder extends Seeder
                 'name' => 'Contributor'
     	    ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -55,7 +55,7 @@ class RolePermissionsSeeder extends Seeder
                 'name' => 'Moderator'
     	    ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -67,7 +67,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dashboard'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -77,7 +77,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dashboard'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -87,7 +87,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dashboard'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -98,7 +98,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -108,7 +108,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -118,7 +118,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -128,7 +128,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -138,7 +138,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -148,7 +148,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -158,7 +158,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -168,7 +168,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -178,7 +178,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -188,7 +188,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'hotel management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -199,7 +199,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'tours'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -209,7 +209,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'tours'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -219,7 +219,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'tours'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -229,7 +229,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'tours'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -239,7 +239,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'tours'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -249,7 +249,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'tours'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -259,7 +259,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'tours'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -269,7 +269,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'tours'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -280,7 +280,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -290,7 +290,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -300,7 +300,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -310,7 +310,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -320,7 +320,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -330,7 +330,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -340,7 +340,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -350,7 +350,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -360,7 +360,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -370,7 +370,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'dining'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -381,7 +381,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -391,7 +391,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -401,7 +401,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -411,7 +411,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -421,7 +421,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -431,7 +431,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -441,7 +441,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -451,7 +451,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -461,7 +461,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -471,7 +471,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -481,7 +481,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transportation'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -492,7 +492,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -502,7 +502,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -512,7 +512,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -522,7 +522,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -532,7 +532,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -542,7 +542,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -552,7 +552,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -562,7 +562,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -572,7 +572,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -582,7 +582,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -592,7 +592,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -602,7 +602,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -612,7 +612,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -622,7 +622,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -632,7 +632,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -642,7 +642,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -652,7 +652,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -662,7 +662,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -672,7 +672,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'visa'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -683,7 +683,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'coupon management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -693,7 +693,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'coupon management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -703,7 +703,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'coupon management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -713,7 +713,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'coupon management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -723,7 +723,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'coupon management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -733,7 +733,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'coupon management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -743,7 +743,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'coupon management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -753,7 +753,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'coupon management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -765,7 +765,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -775,7 +775,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -785,7 +785,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -795,7 +795,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -805,7 +805,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -815,7 +815,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -825,7 +825,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -835,7 +835,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -845,7 +845,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -855,7 +855,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -865,7 +865,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -875,7 +875,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -885,7 +885,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -895,7 +895,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -905,7 +905,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -915,7 +915,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -925,7 +925,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -935,7 +935,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -945,7 +945,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -955,7 +955,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -965,7 +965,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -975,7 +975,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -985,7 +985,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -995,7 +995,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'transactions'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1006,7 +1006,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1016,7 +1016,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1026,7 +1026,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1036,7 +1036,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1046,7 +1046,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1056,7 +1056,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1068,7 +1068,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1078,7 +1078,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1088,7 +1088,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1098,7 +1098,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1108,7 +1108,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1118,7 +1118,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1128,7 +1128,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1138,7 +1138,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1148,7 +1148,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1158,7 +1158,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1168,7 +1168,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1178,7 +1178,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1188,7 +1188,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1198,7 +1198,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'memberships'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1209,7 +1209,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1219,7 +1219,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1229,7 +1229,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1239,7 +1239,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1249,7 +1249,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1259,7 +1259,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1269,7 +1269,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1279,7 +1279,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'users management'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1290,7 +1290,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1300,7 +1300,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1310,7 +1310,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1320,7 +1320,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1330,7 +1330,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1340,7 +1340,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1350,7 +1350,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1360,7 +1360,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1370,7 +1370,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1380,7 +1380,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1390,7 +1390,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'masaya points'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1401,7 +1401,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'email templates'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1411,7 +1411,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'email templates'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1421,7 +1421,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'email templates'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1431,7 +1431,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'email templates'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ]
         );
 
@@ -1441,7 +1441,7 @@ class RolePermissionsSeeder extends Seeder
                 'module' => 'email templates'
             ],
             [
-                'guard_name' => 'web'
+                'guard_name' => 'admin'
             ] 
         );
     

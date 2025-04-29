@@ -1,0 +1,48 @@
+@extends('layout')
+
+@section('title', config('app.name').' - Admin')
+@section('content')
+    <div class="page-wrapper">
+        <!-- Page Content-->
+        <div class="page-content-tab">
+            <div class="container-fluid">
+                <!-- Page-Title -->
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="page-title-box">
+                            <div class="float-right">
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Admin</a></li>
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Employees</a></li>
+                                </ol>
+                            </div>
+                            <h4 class="page-title">Employees</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="row pb-4">
+                    <div class="col d-flex justify-content-end">
+                        <a href="{{route('admin.employees.create')}}" class="btn btn-primary">Add New</a>
+                    </div>
+                </div>
+                <div class="row">
+
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                              <div class="d-flex justify-content-between">
+                                  <div>
+                                      <small>Below are the list of employees.</small>
+                                  </div>
+                              </div>
+                            </div>
+                            <div class="card-body">
+                                <admin::list-employee/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

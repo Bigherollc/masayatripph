@@ -362,7 +362,7 @@
                 </li>
                 @endif
 
-                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)
+                {{--@if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#users">
@@ -386,6 +386,27 @@
                         @endif
                         @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && Auth::user()->isSuperAdmin())
                         <li><a class="{{ Request::is('customers/*') ? 'active mm-active' : '' }}" href="/customers/list/3">Masaya Members</a></li>
+                        @endif
+                      </div>
+                    </ul>
+                </li>
+                @endif--}}
+
+                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#users">
+                            <i data-feather="users" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Admin</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('admin/employees/*') ? 'active' : ''}}">
+                      <div>
+                        @if (Auth::user()->isSuperAdmin())
+                        <li><a class="{{ Request::is('admin/employees/*') ? 'active mm-active' : '' }}" href="{{route('admin.employees.index')}}">Employees</a></li>
                         @endif
                       </div>
                     </ul>
