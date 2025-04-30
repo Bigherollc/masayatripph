@@ -105,10 +105,8 @@ class BannerController extends Controller
     public function uploadImages(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
             if ($request->hasFile('image')) {
+                // Validate the image files
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,jpg,png|max:2048',
                 ]);
@@ -121,64 +119,87 @@ class BannerController extends Controller
                     ]);
                 }
 
-                $images = $request->file('image');
-                $imagePath = [];
-                $ctr = 0;
-                foreach ($images as $image) {
-                    // $imagePath[$ctr] = $image->store('banners', 'public');
-                    $imagePath[$ctr] = Storage::disk('s3')->put('banners', $image);
-                    $ctr++;
+                // Upload each image to S3 and store their paths
+                $imagePaths = [];
+                foreach ($request->file('image') as $image) {
+                    $path = Storage::disk('s3')->put('banners', $image);
+                    $imagePaths[] = $path;
                 }
+
+                // Remove 'image' banners with status 2
+                Banner::where('banner', 'image')->where('status', 2)->delete();
+
+                // Determine the status for the uploaded images
+                $status = ($request->input('currentBanner') == 'image') ? 1 : 2;
+
+                // Update current image banners to status 2 if new banner is set as current
+                if ($status == 1) {
+                    Banner::where('banner', 'image')
+                        ->where('status', 1)
+                        ->update(['status' => 2]);
+                }
+
+                // Create banner records for each uploaded image
+                foreach ($imagePaths as $path) {
+                    Banner::create([
+                        'banner' => 'image',
+                        'path' => $path,
+                        'status' => $status,
+                    ]);
+                }
+
+                // Log actions
+                $this->saveAction(Auth::id(), 'Add Banner', 'Added Images in Banners');
+
+                // Redirect with success response
+                return redirect()->back()->with([
+                    'response' => ['message' => 'Images Uploaded Successfully!'],
+                    'pageType' => 'withHeader',
+                ]);
+            } else {
+                // Redirect back if no images are uploaded
+                return redirect()->back()->with([
+                    'response' => ['errors' => ['No images were uploaded!'], 'message' => 'Error'],
+                    'pageType' => 'withHeader',
+                ]);
             }
-
-            $response = $client->request('POST', config('app.url').'/api/banner/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'banner' => 'image',
-                    'path' => $imagePath,
-                    'currentBanner' => $request->input('currentBanner'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
-
-            return redirect()->back()->withInput()->with([
-                'response' => $response,
-                'pageType' => 'withHeader',
-            ]);
-
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
+
     }
 
     public function setBanner(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            // Set current banners with 'status 2' to inactive ('status 0')
+            Banner::where('status', 2)
+                ->where('banner', $request->input('banner'))
+                ->update(['status' => 0]);
 
-            $response = $client->request('PUT', config('app.url').'/api/banner/set', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'banner' => $request->input('banner'),
-                    'id' => $request->input('id'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            // Set the currently active banner ('status 1') to 'status 2'
+            Banner::where('status', 1)
+                ->where('banner', $request->input('banner'))
+                ->update(['status' => 2]);
 
-            return redirect()->back()->withInput()->with([
-                'response' => $response,
+            // Set the provided banners' IDs to active ('status 1')
+            foreach ($request->input('id') as $id) {
+                Banner::where('id', $id)->update(['status' => 1]);
+            }
+
+            // Log the action
+            $this->saveAction(Auth::id(), 'Set Banner', 'Set Banner');
+
+            // Redirect with a success response
+            return redirect()->back()->with([
+                'response' => ['message' => 'Banner has been set!'],
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
+            // Handle exceptions and rethrow if needed
             throw new \Exception($e->getMessage());
         }
+
     }
 }
