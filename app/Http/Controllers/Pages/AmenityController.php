@@ -138,22 +138,14 @@ class AmenityController extends Controller
     public function storeThroughAjax(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('POST', config('app.url').'/api/amenity/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'icon' => $request->input('icon'),
-                    'amenity' => $request->input('amenity'),
-                ],
+            $amenity = new Amenity([
+                'icon' => $request->input('icon'),
+                'amenity' => $request->input('amenity'),
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
 
-            return $response;
+            $amenity->save();
+
+            $this->saveAction(auth()->id(),'Add Amenity', 'Added '.$request->input('amenity').'  in Amenities');
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
