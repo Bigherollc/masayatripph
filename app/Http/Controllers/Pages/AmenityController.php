@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Pages;
 use App\Http\Controllers\Controller;
 use App\Models\ActionHistory;
 use App\Models\Amenity;
+use App\Models\RoomAmenity;
 use App\Traits\Actions;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 
 class AmenityController extends Controller
 {
@@ -104,23 +106,31 @@ class AmenityController extends Controller
     public function delete(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', config('app.url').'/api/amenity/delete/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            DB::beginTransaction();
+
+            $amenity = Amenity::find($id);
+            $roomAmenity = RoomAmenity::where('amenityId', $id)->first();
+
+            if ($roomAmenity) {
+                $roomAmenity->delete();
+            }
+
+            $this->saveAction(auth()->id(), 'Delete Amenity', 'Deleted '.$amenity->amenity.'  in Amenities');
+            $amenity->delete();
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Amenity Deleted!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollBack();
+            throw new \Exception($e->getMessage());
+        } catch (\Throwable $e) {
+            DB::rollBack();
             throw new \Exception($e->getMessage());
         }
     }
