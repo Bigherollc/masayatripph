@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
+use App\Models\Banner;
+use App\Traits\Actions;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,19 +14,12 @@ use Illuminate\Support\Facades\Validator;
 
 class BannerController extends Controller
 {
+    use Actions;
+
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/banner', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $banners = json_decode($response->getBody()->getContents(), true);
+            $banners = Banner::where('status', '!=', 0)->get();
 
             $isSetBannerVideo = 0;
             $isSetBannerImage = 0;
@@ -53,10 +49,8 @@ class BannerController extends Controller
     public function uploadVideo(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
             if ($request->hasFile('video')) {
+                // Validate the video file
                 $validator = Validator::make($request->all(), [
                     'video' => 'max:6144',
                 ]);
@@ -68,27 +62,40 @@ class BannerController extends Controller
                         'pageType' => 'withHeader',
                     ]);
                 }
-                // $path = $request->video->store('banners', 'public');
+
+                // Store the video to S3
                 $path = Storage::disk('s3')->put('banners', $request->video);
             }
 
-            $response = $client->request('POST', config('app.url').'/api/banner/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'banner' => 'video',
-                    'path' => $path,
-                    'currentBanner' => $request->input('currentBanner'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            // Remove existing options for 'video' banners
+            Banner::where('banner', 'video')->where('status', 2)->delete();
 
+            // Determine the status for the new banner
+            $status = ($request->input('currentBanner') == 'video') ? 1 : 2;
+
+            /// Update current banner status if needed
+            if ($status == 1) {
+                Banner::where('banner', 'video')
+                    ->where('status', 1)
+                    ->update(['status' => 2]);
+            }
+
+            // Create a new banner record
+            Banner::create([
+                'banner' => 'video',
+                'path' => $path,
+                'status' => $status,
+            ]);
+
+            // Record the action
+            $this->saveAction(Auth::id(), 'Add Banner', 'Added a Video in Banners');
+
+            // Redirect with a success response
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Banner Uploaded!'],
                 'pageType' => 'withHeader',
             ]);
+
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
