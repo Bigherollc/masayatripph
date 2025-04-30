@@ -62,7 +62,7 @@
                                 <small>Below are the list of masaya admin users.</small>
                             </div>
                             <div class="card-body">                                
-                                <super-admins-table :users="{{ json_encode($users['users']) }}" />
+                                <super-admins-table :users="{{ json_encode($users) }}" />
 
                                 {{-- <div class="table-responsive dash-social">
                                     <table id="usersTable" class="table">

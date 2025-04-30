@@ -12,6 +12,7 @@ use App\Models\SetPassword;
 use App\Models\User;
 use App\Models\UserType;
 use App\Notifications\WelcomeEmailNotification;
+use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -32,48 +33,7 @@ class UserController extends Controller
     public function fetchUsersByUserType($userTypeId, Request $request)
     {
         try {
-            $users = User::with('userType');
-
-            if ($userTypeId == 1) {
-                $users = $users->where('userTypeId', 1)->with('userType.userPermission');
-            } elseif ($userTypeId == 2) {
-                $users = $users->where('userTypeId', '!=', UserType::superAdmin())->where('userTypeId', '!=', UserType::customer())->where('userTypeId', '!=', UserType::diningAdmin())->with('hotelUser.hotel');
-                if (Auth::user()->isHotelAdmin()) {
-                    $hotelId = Auth::user()->hotelDetails()->hotelId;
-                    $users = $users->where('userTypeId', '!=', UserType::superAdmin())->where('userTypeId', '!=', UserType::customer())->whereHas('hotelUser.hotel', function ($query) use ($hotelId) {
-                        $query->where('id', $hotelId);
-                    });
-                }
-
-                if ($request->get('hotelId') != null && $request->get('hotelId') > 0) {
-                    $users = $users->whereHas('hotelUser', function ($query) use ($request) {
-                        $query->where('hotelId', $request->get('hotelId'));
-                    });
-                }
-            } elseif ($userTypeId == 3) {
-                $users = $users->where('userTypeId', 3)->with('customer');
-            } elseif ($userTypeId == 4) {
-                $users = $users->where('userTypeId', UserType::diningAdmin())->with('diningUser.restaurant');
-                if (Auth::user()->isDiningAdmin()) {
-                    $restaurantId = Auth::user()->diningDetails()->restaurantId;
-                    $users = $users->where('userTypeId', UserType::diningAdmin())->whereHas('diningUser.restaurant', function ($query) use ($restaurantId) {
-                        $query->where('id', $restaurantId);
-                    });
-                }
-
-                if ($request->get('restaurantId') != null) {
-                    if ($request->get('restaurantId') == 'All') {
-                        $users = $users;
-                    } elseif ($request->get('restaurantId') > 0) {
-                        $users = $users->whereHas('diningUser', function ($query) use ($request) {
-                            $query->where('restaurantId', $request->get('restaurantId'));
-                        });
-                    }
-                } 
-            } 
-
-            $users = $users->get();
-
+            $users = app(UserService::class)->getUsersByUserType($userTypeId, $request);
             return response()->json(['message' => 'success', 'users' => $users], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

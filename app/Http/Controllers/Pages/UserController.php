@@ -3,81 +3,46 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\Hotel;
 use App\Models\User;
 use App\Models\UserType;
+use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
+use Modules\Dining\Models\Restaurant;
 use Redirect;
 
 class UserController extends Controller
 {
     public function index($userTypeId, Request $request)
     {
-        try {
+        $userTypeMap = [
+            1 => 'superAdmin',
+            2 => 'hotelAdmin',
+            3 => 'customer',
+            4 => 'diningAdmin',
+        ];
 
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            if ($userTypeId == 1) {
-                $userType = 'superAdmin';
-            } elseif ($userTypeId == 2) {
-                $userType = 'hotelAdmin';
-            } elseif ($userTypeId == 3) {
-                $userType = 'customer';
-            } elseif ($userTypeId == 4) {
-                $userType = 'diningAdmin';
-            } else {
-                return '404 Page';
-            }
-
-            $json = $userTypeId == UserType::diningAdmin() ? [ 'restaurantId' => $request->get('restaurantId') ] : [ 'hotelId' => $request->get('hotelId') ];
-
-            $response = $client->request('GET', config('app.url').'/api/user/list/'.$userTypeId, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-
-                'json' => $json,
-            ]);
-
-            $users = json_decode($response->getBody()->getContents(), true);
-
-            if ($userTypeId == UserType::diningAdmin()) {
-                $response = $client->request('GET', config('app.url').'/api/dining/restaurants', [
-                    'headers' => [
-                        'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
-                    ],
-                ]);
-                $restaurants = json_decode($response->getBody()->getContents(), true);
-    
-                return view('users.'.$userType.'.index', [
-                    'pageType' => 'withHeader',
-                    'users' => $users,
-                    'restaurants' => $restaurants['restaurants'],
-                ]);
-            } else {
-                $response = $client->request('GET', config('app.url').'/api/hotel', [
-                    'headers' => [
-                        'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
-                    ],
-                ]);
-                $hotels = json_decode($response->getBody()->getContents(), true);
-    
-                return view('users.'.$userType.'.index', [
-                    'pageType' => 'withHeader',
-                    'users' => $users,
-                    'hotels' => $hotels['hotels'],
-                ]);
-            }
-
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+        if (!isset($userTypeMap[$userTypeId])) {
+            abort(404);
         }
+
+        $userType = $userTypeMap[$userTypeId];
+        $users = app(UserService::class)->getUsersByUserType($userTypeId, $request);
+
+        $relatedKey = $userTypeId == UserType::diningAdmin() ? 'restaurants' : 'hotels';
+        $relatedModel = $userTypeId == UserType::diningAdmin() ? Restaurant::class : Hotel::class;
+
+        // dd($userType, $users, $relatedKey);
+
+        return view("users.{$userType}.index", [
+            'pageType' => 'withHeader',
+            'users' => $users,
+            $relatedKey => $relatedModel::all(),
+        ]);
     }
 
     public function create(Request $request, $userTypeId)
