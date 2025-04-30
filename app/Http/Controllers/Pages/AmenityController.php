@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
 use App\Models\Amenity;
 use App\Traits\Actions;
 use GuzzleHttp\Exception\ClientException;
@@ -82,23 +83,16 @@ class AmenityController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', config('app.url').'/api/amenity/update/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'icon' => $request->input('icon'),
-                    'amenity' => $request->input('amenity'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            $amenity = Amenity::find($id);
+            $amenity->icon = $request->input('icon');
+            $amenity->amenity = $request->input('amenity');
+            $amenity->save();
+
+            $this->saveAction(auth()->id(), 'Update Amenity', 'Updated '.$request->input('amenity').'  in Amenities');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Amenity Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
