@@ -49,6 +49,8 @@ class AmenityController extends Controller
 
             $amenity->save();
 
+            $this->saveAction(auth()->id(), 'Add Amenity', 'Added '.$request->input('amenity').'  in Amenities');
+
             return redirect()->back()->withInput()->with([
                 'response' => $amenity,
                 'pageType' => 'withHeader',
@@ -62,20 +64,12 @@ class AmenityController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url').'/api/amenity/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            $amenity = Amenity::find($id);
 
             return view('settings.amenity.edit', [
                 'pageType' => 'withHeader',
-                'amenity' => $response['amenity'],
+                'amenity' => $amenity,
 
             ]);
 
