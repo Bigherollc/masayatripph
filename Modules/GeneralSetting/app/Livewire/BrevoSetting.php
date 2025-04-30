@@ -3,8 +3,10 @@
 namespace Modules\GeneralSetting\Livewire;
 
 use App\Models\GeneralSetting;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Livewire\Component;
+use Log;
 use Modules\GeneralSetting\Http\Traits\MiscTrait;
 
 class BrevoSetting extends Component
@@ -17,9 +19,17 @@ class BrevoSetting extends Component
         $generalSetting = GeneralSetting::where('category', 'brevo_setting')->first();
         if ($generalSetting) {
             $payload = $generalSetting->payload;
-            $this->brevo_api_key = isset($payload['brevo_api_key'])
-                ? $this->maskString(Crypt::decryptString($payload['brevo_api_key']))
-                : '';
+
+            // Safely decrypt brevo_api_key with exception handling
+            try {
+                $this->brevo_api_key = isset($payload['brevo_api_key'])
+                    ? $this->maskString(Crypt::decryptString($payload['brevo_api_key']))
+                    : '';
+            } catch (DecryptException $e) {
+                // Log the error or handle the failure gracefully
+                Log::error('Brevo API key decryption failed: ' . $e->getMessage());
+                $this->brevo_api_key = '';  // Default to empty string if decryption fails
+            }
         }
     }
 
