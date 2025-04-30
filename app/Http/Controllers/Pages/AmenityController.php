@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
 use App\Models\Amenity;
+use App\Traits\Actions;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Crypt;
 
 class AmenityController extends Controller
 {
+    use Actions;
+
     public function index()
     {
         try {
@@ -32,31 +35,22 @@ class AmenityController extends Controller
     {
         return view('settings.amenity.create', [
             'pageType' => 'withHeader',
-
         ]);
-
     }
 
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', config('app.url').'/api/amenity/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'icon' => $request->input('icon'),
-                    'amenity' => $request->input('amenity'),
-                ],
+            $amenity = new Amenity([
+                'icon' => $request->input('icon'),
+                'amenity' => $request->input('amenity'),
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            $amenity->save();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => $amenity,
                 'pageType' => 'withHeader',
             ]);
 
