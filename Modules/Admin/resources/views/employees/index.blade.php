@@ -37,7 +37,7 @@
                               </div>
                             </div>
                             <div class="card-body">
-                                <admin::list-employee/>
+                                <livewire:admin::list-employee/>
                             </div>
                         </div>
                     </div>

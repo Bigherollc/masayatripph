@@ -3,41 +3,46 @@
 namespace Modules\Admin\Livewire\Employees;
 
 use App\Models\Country;
-use Livewire\Attributes\Rule;
+// use Livewire\Attributes\Rule;
 use Livewire\Component;
 use Modules\Admin\Models\Employee;
 use Modules\RolePermissions\Models\Role;
+use Illuminate\Validation\Rule;
 
 class FormEmployee extends Component
 {
     public $id;
 
-    #[Rule('required|max:255')]
     public $first_name;
-
-    #[Rule('required|max:255')]
     public $last_name;
-
-    #[Rule('required|email|unique:users|max:255')]
     public $email;
-
-    #[Rule('required|max:255')]
     public $password;
-
-    #[Rule('nullable|max:255')]
     public $mobile_number;
-
-    #[Rule('nullable|max:255')]
     public $employee_id;
-
-    #[Rule('nullable|max:255')]
     public $country_id;
-
-    #[Rule('required|max:255')]
     public $selectedRole;
 
     public $roles = [];
     public $countries = [];
+    public $employee;
+
+    public function rules()
+    {
+        return [
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $this->id,
+            'mobile_number' => 'nullable|string|max:255',
+            'employee_id' => 'required|string|max:255',
+            'country_id' => 'required|exists:countries,id',
+            'selectedRole' => 'required|string|max:255',
+            'password' => [
+                Rule::when(!$this->id, 'required'), // required when creating
+                Rule::when($this->id, 'nullable'), // nullable when updating
+                'min:8'
+            ],
+        ];
+    }
 
     public function createEmployee()
     {
@@ -53,9 +58,9 @@ class FormEmployee extends Component
         ];
 
         if ($this->id) {
-            $employee = Employee::findOrFail($this->id);
-            $employee->update($employeeData);
-            $employee->syncRoles($this->selectedRole);
+            $this->employee = Employee::findOrFail($this->id);
+            $this->employee->update($employeeData);
+            $this->employee->syncRoles($this->selectedRole);
         } else {
             $employeeData = array_merge(
                 $employeeData, 
@@ -63,8 +68,8 @@ class FormEmployee extends Component
                     'password' => bcrypt($this->password)
                 ]
             );
-            $employee = Employee::create($employeeData);
-            $employee->syncRoles($this->selectedRole);
+            $this->employee = Employee::create($employeeData);
+            $this->employee->syncRoles($this->selectedRole);
         }
 
         session()->flash('success', 'Role assign to employee successfully.');
@@ -93,10 +98,11 @@ class FormEmployee extends Component
     {
         if ($id) {
             $this->id = $id;
-            $this->employee = User::findOrFail($id);
+            $this->employee = Employee::findOrFail($id);
             $this->first_name = $this->employee->first_name;
             $this->last_name = $this->employee->last_name;
             $this->email = $this->employee->email;
+            $this->employee_id = $this->employee->employee_id;
             $this->mobile_number = $this->employee->mobile_number;
             $this->country_id = $this->employee->country_id;
             $this->selectedRole = $this->employee->getRoleNames()->first();

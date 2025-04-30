@@ -50,7 +50,12 @@ class EmployeeController extends Controller
      */
     public function edit($id)
     {
-        return view('admin::edit');
+        $data = [
+            'pageType' => 'withHeader',
+            'id' => $id,
+        ];
+
+        return view('admin::employees.edit', $data);
     }
 
     /**

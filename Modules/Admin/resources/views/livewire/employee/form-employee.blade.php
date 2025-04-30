@@ -51,6 +51,6 @@
         {{--@if(!$id)
             <button class="btn btn-outline-primary" wire:click="createAnother">Create & create another</button>
         @endif--}}
-        <a href="{{route('role-permissions.users.index')}}" class="btn btn-outline-primary" wire:click="cancel">Cancel</a>
+        <a href="{{route('admin.employees.index')}}" class="btn btn-outline-primary" wire:click="cancel">Cancel</a>
     </div>
 </div>
