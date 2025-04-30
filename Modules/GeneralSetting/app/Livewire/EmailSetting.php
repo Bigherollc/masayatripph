@@ -4,9 +4,11 @@ namespace Modules\GeneralSetting\Livewire;
 
 use App\Mail\TestMail;
 use App\Models\GeneralSetting;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Component;
 use Modules\GeneralSetting\Http\Traits\MiscTrait;
@@ -22,12 +24,22 @@ class EmailSetting extends Component
 
         if ($generalSetting) {
             $payload = $generalSetting->payload;
+
             $this->mail_host = $payload['mail_host'] ?? '';
             $this->mail_port = $payload['mail_port'] ?? '';
             $this->mail_username = $payload['mail_username'] ?? '';
-            $this->mail_password = isset($payload['mail_password'])
-                ? $this->maskString(Crypt::decryptString($payload['mail_password']))
-                : '';
+
+            // Decrypt mail_password safely with exception handling
+            try {
+                $this->mail_password = isset($payload['mail_password'])
+                    ? $this->maskString(Crypt::decryptString($payload['mail_password']))
+                    : '';
+            } catch (DecryptException $e) {
+                // Log the error or fallback to an empty string if decryption fails
+                Log::error('Mail password decryption failed: ' . $e->getMessage());
+                $this->mail_password = '';
+            }
+
             $this->mail_encryption = $payload['mail_encryption'] ?? '';
             $this->mail_from_address = $payload['mail_from_address'] ?? '';
             $this->mail_from_name = $payload['mail_from_name'] ?? '';

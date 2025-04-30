@@ -3,9 +3,11 @@
 namespace Modules\GeneralSetting\Providers;
 
 use App\Models\GeneralSetting;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
@@ -90,13 +92,23 @@ class GeneralSettingServiceProvider extends ServiceProvider
                 Config::set('mail.mailers.smtp.host', $mailSettings->payload['mail_host'] ?? env('MAIL_HOST'));
                 Config::set('mail.mailers.smtp.port', $mailSettings->payload['mail_port'] ?? env('MAIL_PORT'));
                 Config::set('mail.mailers.smtp.username', $mailSettings->payload['mail_username'] ?? env('MAIL_USERNAME'));
+
+                // Decrypt mail_password with error handling
                 Config::set(
                     'mail.mailers.smtp.password',
                     isset($mailSettings->payload['mail_password'])
-                    ? Crypt::decryptString($mailSettings->payload['mail_password'])
-                    : env('MAIL_PASSWORD')
+                        ? (function() use ($mailSettings) {
+                        try {
+                            return Crypt::decryptString($mailSettings->payload['mail_password']);
+                        } catch (DecryptException $e) {
+                            // Log the error and return the default value from env
+                            Log::error('Mail password decryption failed: ' . $e->getMessage());
+                            return env('MAIL_PASSWORD');
+                        }
+                    })()
+                        : env('MAIL_PASSWORD')
                 );
-                // Config::set('mail.mailers.smtp.password', $mailSettings->payload['mail_password'] ?? env('MAIL_USERNAME'));
+
                 Config::set('mail.mailers.smtp.encryption', $mailSettings->payload['mail_encryption'] ?? env('MAIL_ENCRYPTION'));
                 Config::set('mail.from.address', $mailSettings->payload['mail_from_address'] ?? env('MAIL_FROM_ADDRESS'));
                 Config::set('mail.from.name', $mailSettings->payload['mail_from_name'] ?? env('MAIL_FROM_NAME'));
