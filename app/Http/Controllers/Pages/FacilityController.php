@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\Facility;
+use App\Models\FacilityCategory;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,36 +15,19 @@ class FacilityController extends Controller
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $categories = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/facility', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $facilities = json_decode($response->getBody()->getContents(), true);
+            $categories = FacilityCategory::all();
+            $facilities = Facility::with('category')->get();
 
             return view('settings.facility.index', [
                 'pageType' => 'withHeader',
-                'facilities' => $facilities['facilities'],
-                'categories' => $categories['categories'],
-
+                'facilities' => $facilities,
+                'categories' => $categories,
             ]);
 
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
-
     }
 
     public function create()
