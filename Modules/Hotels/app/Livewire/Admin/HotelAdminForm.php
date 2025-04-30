@@ -388,7 +388,9 @@ class HotelAdminForm extends Component
             $hotel->update($data);
 
             // Save contract into storage
-            StorageService::storeToMultipleDisk($data['contract'], $this->contract[0]->get());
+            if(is_array($this->contract) && count($this->contract) > 0){
+                StorageService::storeToMultipleDisk($data['contract'], $this->contract[0]->get());
+            }
 
             HotelImage::whereIn('id', $this->removed_images)->delete();
 
