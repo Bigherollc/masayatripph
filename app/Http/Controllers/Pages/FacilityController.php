@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Pages;
 use App\Http\Controllers\Controller;
 use App\Models\Facility;
 use App\Models\FacilityCategory;
+use App\Models\HotelFacility;
 use App\Traits\Actions;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 
 class FacilityController extends Controller
 {
@@ -90,11 +92,14 @@ class FacilityController extends Controller
     public function update(Request $request, $id)
     {
         try {
+            DB::beginTransaction();
 
             $facility = Facility::find($id);
             $facility->categoryId = $request->input('categoryId');
             $facility->facility = $request->input('facility');
             $facility->save();
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
                 'response' => ['message' => 'Facility Updated!'],
@@ -102,30 +107,33 @@ class FacilityController extends Controller
             ]);
 
         } catch (ClientException $e) {
+            DB::rollback();
             throw new \Exception($e->getMessage());
         }
     }
 
-    public function delete(Request $request, $id)
+    public function delete($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', config('app.url').'/api/facility/delete/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            DB::beginTransaction();
+            $facility = Facility::find($id);
+            $hotelFacility = HotelFacility::where('facilityId', $id)->first();
+
+            if ($hotelFacility) {
+                $hotelFacility->delete();
+            }
+
+            $facility->delete();
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Facility Deleted!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollback();
             throw new \Exception($e->getMessage());
         }
     }
