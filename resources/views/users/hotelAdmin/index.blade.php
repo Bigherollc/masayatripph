@@ -159,14 +159,14 @@
                                         </tr><!--end tr-->
                                         </thead>
                                         <tbody>
-                                            @foreach($users['users'] as $user)
+                                            @foreach($users as $user)
                                                 <tr>
                                                     <td>{{$user['id']}}</td>
                                                     @if (Auth::user()->isSuperAdmin())
-                                                    <td>{{$user['hotel_user'][0]['hotel']['hotelName']}}</td>
+                                                    <td>{{ optional(optional($user->hotelUser[0] ?? null)->hotel)->hotelName ?? '' }}</td>
                                                     @endif
                                                     <td>{{$user['firstName']}} {{$user['lastName']}}</td>
-                                                    <td>{{$user['hotel_user'][0]['designation']}}</td>
+                                                    <td>{{optional(optional($user->hotelUser[0] ?? null)->hotel)->designation ?? ''}}</td>
                                                     <td>{{$user['email']}}</td>
                                                     <td>{{$user['mobileNumber']}}</td>
                                                     {{-- @if (Auth::user()->userRole[0]->roleId == 1)

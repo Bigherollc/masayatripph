@@ -13,10 +13,12 @@ class UserService
     {
         $users = User::with('userType');
 
-        if ($userTypeId == UserType::superAdmin()) {
+        if ($userTypeId == 1) {
             $users = $users->where('userTypeId', UserType::superAdmin())
                            ->with('userType.userPermission');
-        } elseif ($userTypeId == UserType::hotelAdmin()) {
+        }
+        
+        if ($userTypeId == 2) {
             $users = $users->whereNotIn('userTypeId', [
                 UserType::superAdmin(),
                 UserType::customer(),
@@ -31,11 +33,13 @@ class UserService
             if ($request->filled('hotelId') && $request->get('hotelId') > 0) {
                 $users = $users->whereHas('hotelUser', fn ($q) => $q->where('hotelId', $request->get('hotelId')));
             }
-
-        } elseif ($userTypeId == UserType::customer()) {
+        }
+        
+        if ($userTypeId == 3) {
             $users = $users->where('userTypeId', UserType::customer())->with('customer');
-
-        } elseif ($userTypeId == UserType::diningAdmin()) {
+        } 
+        
+        if ($userTypeId == 4) {
             $users = $users->where('userTypeId', UserType::diningAdmin())->with('diningUser.restaurant');
 
             if (Auth::user()->isDiningAdmin()) {

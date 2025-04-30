@@ -36,7 +36,7 @@ class UserController extends Controller
         $relatedKey = $userTypeId == UserType::diningAdmin() ? 'restaurants' : 'hotels';
         $relatedModel = $userTypeId == UserType::diningAdmin() ? Restaurant::class : Hotel::class;
 
-        // dd($userType, $users, $relatedKey);
+        // dd($userType, $users->toArray(), $relatedKey);
 
         return view("users.{$userType}.index", [
             'pageType' => 'withHeader',
