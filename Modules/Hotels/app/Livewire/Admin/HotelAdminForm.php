@@ -270,7 +270,8 @@ class HotelAdminForm extends Component
 
     public function submit()
     {
-        $contract = count($this->contract) > 0 ? $this->contract[0]->store('hotel_contracts','s3') : '';
+
+//        $contract = count($this->contract) > 0 ? $this->contract[0]->store('hotel_contracts','s3') : '';
         $data = [
             'propertyTypeId' => $this->propertyTypeId,
             'hotelName' => $this->hotelName,
@@ -287,7 +288,7 @@ class HotelAdminForm extends Component
             'isWithCancellationFee' => $this->isWithCancellationFee,
             'cancellationFee' => $this->cancellationFee,
             'isRefundable' => $this->isRefundable,
-            'contract' => $contract,
+            'contract' => null,
             'refund' => $this->refund,
             'checkIn' => $this->checkIn,
             'checkOut' => $this->checkOut,
@@ -307,10 +308,16 @@ class HotelAdminForm extends Component
     public function storeData($data)
     {
         DB::transaction(function () use ($data) {
-            $hotel = Hotel::create($data);
+
 
             // Save contract into storage
-            StorageService::storeToMultipleDisk($data['contract'], $this->contract[0]->get());
+            if(is_array($this->contract) && count($this->contract) > 0){
+                $fileName = $this->contract[0]->getClientOriginalName();
+                $filePath = 'hotel_contracts/' . $fileName;
+              $data['contract'] =  StorageService::storeToMultipleDisk($filePath, $this->contract[0]->get());
+            }
+
+            $hotel = Hotel::create($data);
 
             foreach ($this->featured_image as $image) {
                 $fileName = $image->getClientOriginalName();

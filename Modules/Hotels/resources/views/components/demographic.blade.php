@@ -101,8 +101,6 @@
     });
 </script>
 <script>
-
-
     let map;
     let marker;
 
@@ -115,31 +113,45 @@
     });
 
     async function initMap() {
-
-        const {Map} = await google.maps.importLibrary("maps");
+        const { Map } = await google.maps.importLibrary("maps");
+        const { Geocoder } = await google.maps.importLibrary("geocoding");
 
         let lat = parseFloat(document.getElementById("latitude").value) || 14.5995;
         let lng = parseFloat(document.getElementById("longitude").value) || 120.9842;
 
         map = new Map(document.getElementById("demographicMap"), {
-            center: {
-                lat: lat,
-                lng: lng
-            },
+            center: { lat, lng },
             zoom: 12,
         });
 
         marker = new google.maps.Marker({
             map: map,
             position: map.getCenter(),
-            draggable: true
+            draggable: true,
         });
 
         google.maps.event.addListener(marker, 'dragend', function(event) {
             document.getElementById('latitude').value = event.latLng.lat();
             document.getElementById('longitude').value = event.latLng.lng();
         });
+
         initAutocomplete();
+
+        // If address has value on load, geocode and update map
+        const addressInput = document.getElementById("address");
+        if (addressInput.value.trim() !== "") {
+            const geocoder = new Geocoder();
+            geocoder.geocode({ address: addressInput.value }, function(results, status) {
+                if (status === "OK" && results[0]) {
+                    const location = results[0].geometry.location;
+
+                    updateMap(location.lat(), location.lng());
+
+                    document.getElementById("latitude").value = location.lat();
+                    document.getElementById("longitude").value = location.lng();
+                }
+            });
+        }
     }
 
     function initAutocomplete() {
@@ -148,16 +160,13 @@
 
         autocomplete.addListener('place_changed', function() {
             let place = autocomplete.getPlace();
-            if (!place.geometry) {
-                return;
-            }
+            if (!place.geometry) return;
 
             let lat = place.geometry.location.lat();
             let lng = place.geometry.location.lng();
 
-            inputAddress.value = place.name;
+            inputAddress.value = place.formatted_address ?? place.name;
             inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
-            // window.Livewire.dispatch('test',  place.formatted_address );
 
             let latInput = document.getElementById("latitude");
             let lngInput = document.getElementById("longitude");
@@ -170,19 +179,19 @@
 
             place.address_components.forEach((component) => {
                 if (component.types.includes("locality")) {
-                    document.getElementById("city").value = component.long_name; // City
+                    document.getElementById("city").value = component.long_name;
                     document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
                 }
                 if (component.types.includes("country")) {
-                    document.getElementById("country").value = component.long_name; // Country
+                    document.getElementById("country").value = component.long_name;
                     document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
                 }
-            })
+            });
+
             google.maps.event.trigger(inputAddress, 'blur');
             setTimeout(() => autocomplete.close(), 100);
-            // Update map with new location
-            updateMap(lat, lng);
 
+            updateMap(lat, lng);
         });
     }
 
@@ -191,5 +200,5 @@
         map.setCenter(location);
         marker.setPosition(location);
     }
-
 </script>
+
