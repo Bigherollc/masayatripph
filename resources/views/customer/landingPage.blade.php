@@ -496,27 +496,29 @@
                                             </div>
                                         </div>
 
-                                        <div class="d-flex flex-column gap-1">
-                                            <small class="mt-2" style="font-size:12px">From</small>
-                                            <div class="tooltip-main">
-                                                <div class=" fs-6 lh-1 fw-bold theme">
-                                                    {{ $masaya->convert($featuredHotel['room'][0]['minPrice']) }} /
-                                                    {{ number_format($featuredHotel['room'][0]['minMasayaPoints']) }}pts
+                                        @if(is_array($featuredHotel['room']) && count($featuredHotel['room']) > 0)
+                                            <div class="d-flex flex-column gap-1">
+                                                <small class="mt-2" style="font-size:12px">From</small>
+                                                <div class="tooltip-main">
+                                                    <div class=" fs-6 lh-1 fw-bold theme">
+                                                        {{ $masaya->convert($featuredHotel['room'][0]['minPrice']) }} /
+                                                        {{ number_format($featuredHotel['room'][0]['minMasayaPoints']) }}pts
 
+                                                    </div>
+                                                    <div class="tooltip-content border">
+                                                        Use <b>{{ number_format($featuredHotel['room'][0]['masayaPoints']) }}</b> Masaya points to book this hotel!
+                                                        @if (Auth::user())
+                                                            <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
+                                                        @else
+                                                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                                        @endif
+                                                    </div>
                                                 </div>
-                                                <div class="tooltip-content border">
-                                                    Use <b>{{ number_format($featuredHotel['room'][0]['masayaPoints']) }}</b> Masaya points to book this hotel!
-                                                    @if (Auth::user())
-                                                        <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
-                                                    @else
-                                                        <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>.
-                                                    @endif
-                                                </div>
+
+                                                <small class="" style="font-size:12px">Per
+                                                    Night</small>
                                             </div>
-
-                                            <small class="" style="font-size:12px">Per
-                                                Night</small>
-                                        </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
