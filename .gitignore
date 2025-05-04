@@ -21,9 +21,6 @@ yarn-error.log
 /.vscode
 .masaya_db_dump.sql
 masaya_db_dump.sql
-/docker
-docker-compose.yml
-Dockerfile
 /public/hot
 /Modules/*/vendor
 *.sql
