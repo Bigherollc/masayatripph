@@ -22,7 +22,8 @@
     <link href="{{ URL::asset('assets/css/app.min.css') }}" rel="stylesheet" type="text/css" />
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
+    
+    <link rel="stylesheet" type="text/css" href="/path/to/slick.css"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @vite(['resources/css/navigation.css', 'resources/js/navigation.js'])
 
@@ -55,6 +56,7 @@
     <script src="{{ URL::asset('assets/js/jquery-ui.min.js') }}"></script>
     <script src="{{ URL::asset('assets/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ URL::asset('assets/js/metismenu.min.js') }}"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="{{ URL::asset('assets/js/waves.js') }}"></script>
     <script src="{{ URL::asset('assets/js/feather.min.js') }}"></script>
     <script src="{{ URL::asset('assets/js/jquery.slimscroll.min.js') }}"></script>

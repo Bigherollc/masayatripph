@@ -44,7 +44,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css">
     <!-- Latest version of Font Awesome-->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
+    
     <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('customPageCSS')
@@ -87,6 +87,7 @@
 {{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
 <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
 <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.9.0/slick.min.js"></script>
 <script src="{{ asset('customer/js/particles.js') }}"></script>
 <script src="{{ asset('customer/js/particlerun.js') }}"></script>
 @yield('jsPlugin')
