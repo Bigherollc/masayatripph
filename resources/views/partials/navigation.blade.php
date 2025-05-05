@@ -87,7 +87,7 @@
                                 <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
                                 <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
                             @endif
-                            
+
                             @if (!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin() && $hotel)
                                 <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
                                 <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
@@ -235,7 +235,7 @@
                       <div>
                         @if (Auth::user()->isSuperAdmin())
                         <li><a class="{{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
-                        <li><a class="{{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="/dining/vouchers">Vouchers</a></li> 
+                        <li><a class="{{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="/dining/vouchers">Vouchers</a></li>
                         @elseif (Auth::user()->isDiningAdmin())
                         <li><a class="{{ Request::is('dining/myRestaurant/*') ? 'active mm-active' : '' }}" href="{{ route('restaurant.management.show') }}">Restaurant Management</a></li>
                         <li><a class="{{ Request::is('dining/myRestaurant/vouchers*') ? 'active mm-active' : '' }}" href="{{ route('restaurant.management.vouchers') }}">Vouchers</a></li>
@@ -461,17 +461,17 @@
                                 div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar {
                                     width: 8px;
                                 }
-                        
+
                                 div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar-track {
                                     background: transparent;
                                 }
-                        
+
                                 div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar-thumb {
                                     background-color: #ffffff;
                                     border-radius: 4px;
                                     border: 2px solid transparent;
                                 }
-                        
+
                                 div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar-thumb:hover {
                                     background-color: #555;
                                 }
@@ -496,7 +496,7 @@
                             <li><a class="{{ Request::is('general-setting/*') ? 'active mm-active' : '' }}" href="/general-setting">General Settings</a></li>
                             <li><a class="{{ Request::is('email-setting/*') ? 'active mm-active' : '' }}" href="/email-setting">Email Settings</a></li>
                             <li><a class="{{ Request::is('brevo-setting/*') ? 'active mm-active' : '' }}" href="/brevo-setting">Brevo Settings</a></li>
-                            <li><a class="{{ Request::is('storage-setting/*') ? 'active mm-active' : '' }}" href="/storage-setting">Storage Settings</a></li>
+                            <li><a class="{{ Request::is('storage-settings/*') ? 'active mm-active' : '' }}" href="/storage-settings">Storage Settings</a></li>
                             <li><a class="{{ Request::is('footer-setting/*') ? 'active mm-active' : '' }}" href="/footer-setting">Footer Settings</a></li>
                             <li><a class="{{ Request::is('social-login-setting/*') ? 'active mm-active' : '' }}" href="/social-login-setting">Social Login Settings</a></li>
                             @endif

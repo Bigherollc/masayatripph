@@ -11,7 +11,8 @@ class StorageSettingController extends Controller
 
     public function index()
     {
-        \Log::debug('Storage Setting Module index is healthy');
+
+        //\Log::debug('Storage Setting Module index is healthy');
         $data = [
             'pageType' => 'withHeader',
         ];
@@ -20,7 +21,7 @@ class StorageSettingController extends Controller
 
     public function show()
     {
-        \Log::debug('Storage Setting Module index is healthy');
+       // \Log::debug('Storage Setting Module index is healthy');
         $data = [
             'pageType' => 'withHeader',
         ];
