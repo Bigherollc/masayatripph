@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
+use App\Models\UserPermission;
 use App\Models\UserType;
+use App\Traits\Actions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -179,19 +182,9 @@ class UserPermissionController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/userPermission/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $userPermissions = json_decode($response->getBody()->getContents(), true);
+            $userPermissions = UserPermission::where('userTypeId', $id)->first();
 
             return $userPermissions;
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
