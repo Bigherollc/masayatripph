@@ -97,56 +97,58 @@ class UserPermissionController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $userPermissions = UserPermission::find($id);
 
-            $response = $client->request('PUT', config('app.url').'/api/userPermission/update/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'id' => $request->input('id'),
-                    'userTypeId' => $request->input('userTypeId'),
-                    'userCreate' => $request->has('userCreate') ? 1 : 0,
-                    'userRead' => $request->has('userRead') ? 1 : 0,
-                    'userUpdate' => $request->has('userUpdate') ? 1 : 0,
-                    'userDelete' => $request->has('userDelete') ? 1 : 0,
-                    'hotelCreate' => $request->has('hotelCreate') ? 1 : 0,
-                    'hotelRead' => $request->has('hotelRead') ? 1 : 0,
-                    'hotelUpdate' => $request->has('hotelUpdate') ? 1 : 0,
-                    'hotelDelete' => $request->has('hotelDelete') ? 1 : 0,
-                    'transactionCreate' => $request->has('transactionCreate') ? 1 : 0,
-                    'transactionRead' => $request->has('transactionRead') ? 1 : 0,
-                    'transactionUpdate' => $request->has('transactionUpdate') ? 1 : 0,
-                    'transactionDelete' => $request->has('transactionDelete') ? 1 : 0,
-                    'travelCreate' => $request->has('travelCreate') ? 1 : 0,
-                    'travelRead' => $request->has('travelRead') ? 1 : 0,
-                    'travelUpdate' => $request->has('travelUpdate') ? 1 : 0,
-                    'travelDelete' => $request->has('travelDelete') ? 1 : 0,
-                    'diningCreate' => $request->has('diningCreate') ? 1 : 0,
-                    'diningRead' => $request->has('diningRead') ? 1 : 0,
-                    'diningUpdate' => $request->has('diningUpdate') ? 1 : 0,
-                    'diningDelete' => $request->has('diningDelete') ? 1 : 0,
-                    'transportationCreate' => $request->has('transportationCreate') ? 1 : 0,
-                    'transportationRead' => $request->has('transportationRead') ? 1 : 0,
-                    'transportationUpdate' => $request->has('transportationUpdate') ? 1 : 0,
-                    'transportationDelete' => $request->has('transportationDelete') ? 1 : 0,
-                    'visaCreate' => $request->has('visaCreate') ? 1 : 0,
-                    'visaRead' => $request->has('visaRead') ? 1 : 0,
-                    'visaUpdate' => $request->has('visaUpdate') ? 1 : 0,
-                    'visaDelete' => $request->has('visaDelete') ? 1 : 0,
-                    'voucherCreate' => $request->has('voucherCreate') ? 1 : 0,
-                    'voucherRead' => $request->has('voucherRead') ? 1 : 0,
-                    'voucherUpdate' => $request->has('voucherUpdate') ? 1 : 0,
-                    'voucherDelete' => $request->has('voucherDelete') ? 1 : 0,
-                ],
-            ]);
+            if (! $userPermissions) {
+                return response()->json(['message' => 'Error', 'errors' => [['User Permission not found']]], 404);
+            } elseif ($userPermissions->userTypeId != $request->input('userTypeId')) {
+                $checker = UserPermission::where('userTypeId', $request->userTypeId)->first();
+                if ($checker) {
+                    return response()->json(['message' => 'Error', 'errors' => [['User Type has already been taken.']]]);
+                }
+            }
 
-            $response = json_decode($response->getBody()->getContents(), true);
+            $userPermissions->userTypeId = $request->input('userTypeId');
+            $userPermissions->userCreate = $request->input('userCreate', false);
+            $userPermissions->userRead = $request->input('userRead', false);
+            $userPermissions->userUpdate = $request->input('userUpdate', false);
+            $userPermissions->userDelete = $request->input('userDelete', false);
+            $userPermissions->hotelCreate = $request->input('hotelCreate', false);
+            $userPermissions->hotelRead = $request->input('hotelRead', false);
+            $userPermissions->hotelUpdate = $request->input('hotelUpdate', false);
+            $userPermissions->hotelDelete = $request->input('hotelDelete', false);
+            $userPermissions->transactionCreate = $request->input('transactionCreate', false);
+            $userPermissions->transactionRead = $request->input('transactionRead', false);
+            $userPermissions->transactionUpdate = $request->input('transactionUpdate', false);
+            $userPermissions->transactionDelete = $request->input('transactionDelete', false);
+            $userPermissions->travelCreate = $request->input('travelCreate', false);
+            $userPermissions->travelRead = $request->input('travelRead', false);
+            $userPermissions->travelUpdate = $request->input('travelUpdate', false);
+            $userPermissions->travelDelete = $request->input('travelDelete', false);
+            $userPermissions->diningCreate = $request->input('diningCreate', false);
+            $userPermissions->diningRead = $request->input('diningRead', false);
+            $userPermissions->diningUpdate = $request->input('diningUpdate', false);
+            $userPermissions->diningDelete = $request->input('diningDelete', false);
+            $userPermissions->transportationCreate = $request->input('transportationCreate', false);
+            $userPermissions->transportationRead = $request->input('transportationRead', false);
+            $userPermissions->transportationUpdate = $request->input('transportationUpdate', false);
+            $userPermissions->transportationDelete = $request->input('transportationDelete', false);
+            $userPermissions->visaCreate = $request->input('visaCreate', false);
+            $userPermissions->visaRead = $request->input('visaRead', false);
+            $userPermissions->visaUpdate = $request->input('visaUpdate', false);
+            $userPermissions->visaDelete = $request->input('visaDelete', false);
+            $userPermissions->voucherCreate = $request->input('voucherCreate', false);
+            $userPermissions->voucherRead = $request->input('voucherRead', false);
+            $userPermissions->voucherUpdate = $request->input('voucherUpdate', false);
+            $userPermissions->voucherDelete = $request->input('voucherDelete', false);
+
+            $userType = UserType::find($request->input('userTypeId'));
+            $userPermissions->save();
+
+            $this->saveAction(auth()->id(), 'Update User Permission', 'Updated '.$userType->type.'  in User Permission');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'User Permission Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
