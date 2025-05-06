@@ -9,20 +9,11 @@ use Illuminate\Support\Facades\Auth;
 
 class UserPermissionController extends Controller
 {
+    use Actions;
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/userPermission/all', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $userPermissions = json_decode($response->getBody()->getContents(), true);
-            // dd($userPermissions);
+            $userPermissions = UserPermission::with('userType')->get();
 
             $userTypes = UserType::all();
 
