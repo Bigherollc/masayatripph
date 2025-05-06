@@ -82,8 +82,7 @@ class ActionHistoryController extends Controller
     public function transactionActionHistory(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+
             if (empty($request->input('dates'))) {
                 $startDate = date('m/d/Y', strtotime('monday this week'));
                 $endDate = date('m/d/Y', strtotime('sunday this week'));
@@ -92,39 +91,23 @@ class ActionHistoryController extends Controller
                 $startDate = $filter[0];
                 $endDate = $filter[1];
             }
+
             $dateRange = $startDate.' - '.$endDate;
             $search = $request->input('search') == 'on' ? 1 : 0;
             $userId = $request->input('user') == 'all' || empty($request->input('user')) ? 0 : Crypt::decryptString($request->input('user'));
 
-            $response = $client->request('GET', config('app.url').'/api/actionHistory/transaction', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'startDate' => $startDate,
-                    'endDate' => $endDate,
-                    'userId' => $userId,
-                    'search' => $search,
-                ],
-            ]);
-            $actionHistories = json_decode($response->getBody()->getContents(), true);
+            $actionHistories = TransactionActionHistory::with('user')->with('transaction');
 
-            $response = $client->request('GET', config('app.url').'/api/user', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $users = json_decode($response->getBody()->getContents(), true);
+            if ($userId > 0) {
+                $actionHistories->where('userId', $request->input('userId'));
+            }
+            if ($search == 1) {
+                $actionHistories->where('created_at', '>=', date('Y-m-d', strtotime($request->input('startDate'))))->where('created_at', '<=', date('Y-m-d', strtotime($request->input('endDate'))));
+            }
 
-            $response = $client->request('GET', config('app.url').'/api/hotel', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $hotels = json_decode($response->getBody()->getContents(), true);
+            $actionHistories = $actionHistories->get();
+            $users = User::with('customer')->get();
+            $hotels = Hotel::with('contactPerson.hotel')->with('hotelFacility.facility')->get();
 
             return view('actionHistory.transaction', [
                 'pageType' => 'withHeader',
