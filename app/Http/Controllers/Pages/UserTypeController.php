@@ -53,23 +53,14 @@ class UserTypeController extends Controller
     public function update(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $userType = UserType::find($request->input('id'));
+            $userType->type = $request->input('type');
+            $userType->save();
 
-            $response = $client->request('PUT', config('app.url').'/api/userType/update', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'id' => $request->input('id'),
-                    'type' => $request->input('type'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $this->saveAction(auth()->id(), 'Update User Type', 'Updated '.$request->input('type').'  in User Types');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'User Type Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
