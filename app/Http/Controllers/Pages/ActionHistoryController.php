@@ -36,8 +36,6 @@ class ActionHistoryController extends Controller
     public function roomActionHistory(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             if (empty($request->input('dates'))) {
                 $startDate = date('m/d/Y', strtotime('monday this week'));
@@ -62,24 +60,11 @@ class ActionHistoryController extends Controller
             ]);
 
             $customRequest = new Request($data);
-
             $actionHistories = (new RoomActionHistoryController())->fetchRoomActionHistories($customRequest);
 
-            $response = $client->request('GET', config('app.url').'/api/user/admin', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $users = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/hotel', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $hotels = json_decode($response->getBody()->getContents(), true);
+            $customerId = UserType::customer();
+            $users = User::where('userTypeId', '!=', $customerId)->get();
+            $hotels = Hotel::with('contactPerson.hotel')->with('hotelFacility.facility')->get();
 
             return view('actionHistory.room', [
                 'pageType' => 'withHeader',
