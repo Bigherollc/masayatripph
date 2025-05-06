@@ -6,10 +6,12 @@
           const items = document.querySelectorAll(".list-item");
 
           // Show the list when input is focused
-          input.addEventListener("focus", () => {
-              hotelList.classList.remove("d-none", "animate__fadeOut");
-              hotelList.classList.add("animate__fadeIn");
-          });
+          if (input) {
+              input.addEventListener("focus", () => {
+                  hotelList.classList.remove("d-none", "animate__fadeOut");
+                  hotelList.classList.add("animate__fadeIn");
+              });
+          }
 
           // Hide the list when clicking outside
           document.addEventListener("click", (e) => {
@@ -21,28 +23,30 @@
           });
 
           // Filter the list based on input
-          input.addEventListener("input", () => {
-              const query = input.value.toLowerCase();
+          if (input) {
+              input.addEventListener("input", () => {
+                  const query = input.value.toLowerCase();
 
-              let hasVisibleItems = false;
+                  let hasVisibleItems = false;
 
-              items.forEach((item) => {
-                  const searchData = item.getAttribute("data-search");
-                  if (searchData.includes(query)) {
-                      item.style.display = "block"; // Show the matching item
-                      hasVisibleItems = true;
+                  items.forEach((item) => {
+                      const searchData = item.getAttribute("data-search");
+                      if (searchData.includes(query)) {
+                          item.style.display = "block"; // Show the matching item
+                          hasVisibleItems = true;
+                      } else {
+                          item.style.display = "none"; // Hide the non-matching item
+                      }
+                  });
+
+                  // If no items match, hide the entire list
+                  if (hasVisibleItems) {
+                      hotelList.classList.remove("d-none");
                   } else {
-                      item.style.display = "none"; // Hide the non-matching item
+                      hotelList.classList.add("d-none");
                   }
               });
-
-              // If no items match, hide the entire list
-              if (hasVisibleItems) {
-                  hotelList.classList.remove("d-none");
-              } else {
-                  hotelList.classList.add("d-none");
-              }
-          });
+          }
 
           // Populate the input with the selected hotel name
           items.forEach((item) => {
