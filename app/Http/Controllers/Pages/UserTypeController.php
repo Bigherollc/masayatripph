@@ -73,20 +73,14 @@ class UserTypeController extends Controller
     {
         try {
 
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $userId = Auth::user()['id'];
+            $userType = UserType::find($id);
 
-            $response = $client->request('DELETE', config('app.url').'/api/userType/delete/'.$request->id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $this->saveAction(auth()->id(), 'Delete User Type', 'Deleted '.$userType->type.'  in User Types');
+
+            $userType->delete();
 
             return redirect()->back()->with([
-                'response' => $response,
+                'response' => ['message' => 'User Type Deleted!'],
                 'pageType' => 'withHeader',
             ]);
 
