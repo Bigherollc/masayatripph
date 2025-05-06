@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\VoucherClaimStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -11,20 +12,11 @@ class VoucherClaimStatusController extends Controller
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/voucherclaimstatus', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $voucherClaimStatus = VoucherClaimStatus::all();
 
             return view('voucherClaimStatus.index', [
                 'pageType' => 'withHeader',
-                'voucherClaimStatus' => $response['voucherClaimStatus'],
+                'voucherClaimStatus' => $voucherClaimStatus,
 
             ]);
 
