@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
+use App\Models\UserPermission;
+use App\Models\UserType;
+use App\Traits\Actions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,7 +21,6 @@ class UserTypeController extends Controller
             return view('userType.index', [
                 'pageType' => 'withHeader',
                 'userTypes' => $userTypes,
-
             ]);
 
         } catch (ClientException $e) {
@@ -30,23 +33,15 @@ class UserTypeController extends Controller
     {
         try {
 
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $userId = Auth::user()['id'];
-
-            $response = $client->request('POST', config('app.url').'/api/userType/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'type' => $request->input('type'),
-                ],
+            $userType = new UserType([
+                'type' => $request->input('type'),
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $userType->save();
+
+            $this->saveAction(auth()->id(), 'Add User Type', 'Added '.$request->input('type').'  in User Types');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'User Type Created!'],
                 'pageType' => 'withHeader',
             ]);
 
