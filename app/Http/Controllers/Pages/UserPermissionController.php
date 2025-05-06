@@ -160,21 +160,14 @@ class UserPermissionController extends Controller
     public function delete(Request $request, $id)
     {
         try {
+            $userPermissions = UserPermission::find($id);
+            $userType = UserType::find($userPermissions->userTypeId);
+            $userPermissions->delete();
 
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $userId = Auth::user()['id'];
-
-            $response = $client->request('DELETE', config('app.url').'/api/userPermission/delete/'.$request->id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $this->saveAction(auth()->id(), 'Delete User Permission', 'Deleted '.$userType->type.'  in User Permission');
 
             return redirect()->back()->with([
-                'response' => $response,
+                'response' => ['message' => 'User Permission Deleted!'],
                 'pageType' => 'withHeader',
             ]);
 
