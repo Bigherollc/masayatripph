@@ -4,6 +4,11 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\RoomActionHistoryController;
+use App\Models\ActionHistory;
+use App\Models\Hotel;
+use App\Models\TransactionActionHistory;
+use App\Models\User;
+use App\Models\UserType;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,16 +19,7 @@ class ActionHistoryController extends Controller
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/actionHistory/all', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $actionHistories = json_decode($response->getBody()->getContents(), true);
+            $actionHistories = ActionHistory::with('users')->get();
 
 
             return view('actionHistory.index', [
