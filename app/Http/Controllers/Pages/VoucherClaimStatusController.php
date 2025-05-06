@@ -52,23 +52,14 @@ class VoucherClaimStatusController extends Controller
     public function update(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $voucherClaimStatus = VoucherClaimStatus::find($request->input('id'));
+            $voucherClaimStatus->claimStatus = $request->input('claimStatus');
+            $voucherClaimStatus->save();
 
-            $response = $client->request('PUT', config('app.url').'/api/voucherclaimstatus/update', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'id' => $request->input('id'),
-                    'claimStatus' => $request->input('claimStatus'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $this->saveAction(auth()->id(), 'Update Voucher Claim Status', 'Updated '.$request->input('claimStatus').'  in Voucher Claim Status');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Voucher Claim Status Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
