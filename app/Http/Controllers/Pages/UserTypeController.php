@@ -8,21 +8,11 @@ use Illuminate\Support\Facades\Auth;
 
 class UserTypeController extends Controller
 {
+    use Actions;
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/userType/all', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $userTypes = json_decode($response->getBody()->getContents(), true);
-
-            // dd($userTypes);
+            $userTypes = UserType::get();
 
             return view('userType.index', [
                 'pageType' => 'withHeader',
