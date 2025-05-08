@@ -321,7 +321,7 @@ class CheckoutController extends Controller
 
     public function cancelHotelBooking($id)
     {
-        try {
+
             DB::beginTransaction();
 
             // save transaction
@@ -467,10 +467,5 @@ class CheckoutController extends Controller
                 ->find($transaction->id);
 
             return view('checkout::cancelled', compact('transaction'));
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
     }
 }
