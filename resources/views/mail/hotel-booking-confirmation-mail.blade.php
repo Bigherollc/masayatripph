@@ -64,7 +64,7 @@
                             </table>
 
 
-                            <p style="padding-top: 20px">For any changes or inquiries, please contact us at <strong>{{$details['hotelEmail']/$details['hotelNo'] }} }}}}</strong>.</p>
+                            <p style="padding-top: 20px">For any changes or inquiries, please contact us at <strong>{{$details['hotelEmail']}}/{{$details['hotelNo'] }}</strong>.</p>
 
                             <p style="padding-top: 20px">We wish you a wonderful stay and safe travels!</p>
 
