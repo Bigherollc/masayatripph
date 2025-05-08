@@ -36,10 +36,10 @@ class ResetEmailConfig extends Command
         $mailSetting = GeneralSetting::firstOrNew(['category' => 'email_setting']);
         $payload = $mailSetting->payload ?? [];
 
-        $payload['mail_host'] = "secure.emailsrvr.com";
-        $payload['mail_port'] = "465";
-        $payload['mail_username'] = "bookings@moizaii.com";
-        $payload['mail_password'] = Crypt::encryptString("sPARROW12@@");
+        $payload['mail_host'] = env('MAIL_HOST');
+        $payload['mail_port'] = env('MAIL_PORT');
+        $payload['mail_username'] = env('MAIL_USERNAME');
+        $payload['mail_password'] = env('MAIL_PASSWORD');
 
         $mailSetting->payload = $payload;
 

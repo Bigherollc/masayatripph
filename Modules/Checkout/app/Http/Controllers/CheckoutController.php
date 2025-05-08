@@ -3,8 +3,15 @@
 namespace Modules\Checkout\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Mail\Hotel\AdminCancellation;
+use App\Mail\Hotel\AdminCustomerCancellation;
+use App\Mail\Hotel\CustomerCancellation;
+use App\Mail\Hotel\HotelCancellation;
+use App\Models\CancellationPolicy;
 use App\Models\Hotel;
+use App\Models\Room;
 use App\Models\Transaction;
+use App\Models\TransactionActionHistory;
 use App\Models\TransactionDeal;
 use App\Models\TransactionStatus;
 use App\Models\TransactionType;
@@ -14,6 +21,7 @@ use App\Services\MasayaPointService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Modules\Checkout\Services\AirwallexService;
 use Modules\Coupon\Models\UserCoupon;
@@ -254,7 +262,8 @@ class CheckoutController extends Controller
      */
     public function cancelBooking($id)
     {
-        $transactionId = Crypt::decryptString($id);
+
+        $transactionId = $id;
 
         $transaction = Transaction::query()->find($transactionId);
 
@@ -264,40 +273,42 @@ class CheckoutController extends Controller
             MasayaPointService::revertPoints($user,(int)$transaction->amountPaid);
         }
 
-        $transaction->update([
-            'transactionStatusId' => TransactionStatus::cancelled(),
-        ]);
+        return $this->cancelHotelBooking($transactionId);
 
-        $transaction = Transaction::query()
-            ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')
-            ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
-            ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
-            ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
-            ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
-            ->leftJoin('hotelImages', function ($join) {
-                $join->on('hotelImages.hotelId', '=', 'hotels.id')
-                    ->where('hotelImages.isPrimary', 1)
-                    ->orderBy('hotelImages.created_at', 'desc');
-            })
-            ->select([
-                'transactions.id',
-                'hotels.hotelName',
-                'hotels.city',
-                'hotels.country',
-                'hotels.latitude',
-                'hotels.longitude',
-                'hotels.contactNumber',
-                'hotels.email',
-                'roomTypes.bedConfiguration',
-                'roomTypes.type',
-                'transactionHotelDetails.checkIn',
-                'transactionHotelDetails.checkOut',
-                'hotelImages.imagePath as image',
-                'transactionHotelDetails.hotelId'
-            ])
-            ->find($transactionId);
-
-        return view('checkout::cancelled', compact('transaction'));
+//        $transaction->update([
+//            'transactionStatusId' => TransactionStatus::cancelled(),
+//        ]);
+//
+//        $transaction = Transaction::query()
+//            ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')
+//            ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
+//            ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
+//            ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
+//            ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
+//            ->leftJoin('hotelImages', function ($join) {
+//                $join->on('hotelImages.hotelId', '=', 'hotels.id')
+//                    ->where('hotelImages.isPrimary', 1)
+//                    ->orderBy('hotelImages.created_at', 'desc');
+//            })
+//            ->select([
+//                'transactions.id',
+//                'hotels.hotelName',
+//                'hotels.city',
+//                'hotels.country',
+//                'hotels.latitude',
+//                'hotels.longitude',
+//                'hotels.contactNumber',
+//                'hotels.email',
+//                'roomTypes.bedConfiguration',
+//                'roomTypes.type',
+//                'transactionHotelDetails.checkIn',
+//                'transactionHotelDetails.checkOut',
+//                'hotelImages.imagePath as image',
+//                'transactionHotelDetails.hotelId'
+//            ])
+//            ->find($transactionId);
+//
+//        return view('checkout::cancelled', compact('transaction'));
     }
 
     public function attachIntentId($tran_id,$intent_id)
@@ -306,5 +317,160 @@ class CheckoutController extends Controller
         $transaction->update([
            'intentId' => $intent_id
         ]);
+    }
+
+    public function cancelHotelBooking($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            // save transaction
+            $cancelled = TransactionStatus::cancelled();
+            $transaction = Transaction::with('user')->with('guestInformation')->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')->find($id);
+
+            // update room availability count
+            $dates = [];
+            foreach ($transaction['transactionDeal'][0]['transactionHotelDetail'] as $transactionHotelDetail) {
+                array_push($dates, $transactionHotelDetail['room']['date']);
+                $roomType = $transactionHotelDetail['room']['roomType']['type'];
+                $room = Room::with('ratePlan.inclusion.amenity')->find($transactionHotelDetail['room']['id']);
+                $totalAvailability = $room->availability + $transactionHotelDetail['count'];
+                // $room->availability -= $transactionHotelDetail['count'];
+                // $room->save();
+
+                // update room availability count
+                Room::where('date', $transactionHotelDetail['room']['date'])->where('roomTypeId', $room['roomTypeId'])
+                    ->update(['availability' => $totalAvailability]);
+
+                $checkIn = $transactionHotelDetail['checkIn'];
+                $checkOut = $transactionHotelDetail['checkOut'];
+                $count = $transactionHotelDetail['count'];
+                $hotelName = $transactionHotelDetail['hotel']['hotelName'];
+                $hotelCheckIn = $transactionHotelDetail['hotel']['checkIn'];
+                $hotelCheckOut = $transactionHotelDetail['hotel']['checkOut'];
+                $location = $transactionHotelDetail['hotel']['address'].' '.$transactionHotelDetail['hotel']['city'].', '.$transactionHotelDetail['hotel']['country'];
+                $cancellation = CancellationPolicy::where('hotelId', $transactionHotelDetail['hotelId'])->first();
+            }
+
+            if ($cancellation) {
+                $daysToCancel = $cancellation->daysToCancel;
+                $cancellationFee = $cancellation->cancellationFee;
+                if ($cancellationFee > 0) {
+                    $cancellationCost = $transaction->amountPaid * ($cancellationFee / 100);
+                } else {
+                    $cancellationCost = 0;
+                }
+                $policy = $cancellation->policy;
+            } else {
+                $daysToCancel = 0;
+                $cancellationFee = 0;
+                $cancellationCost = 0;
+                $policy = 'No Cancellation Policy';
+            }
+            $cancelUntil = date('F j, Y', strtotime('-'.$daysToCancel.'days '.$checkIn));
+
+            $transaction->transactionStatusId = $cancelled;
+            $transaction->cancelledDate = date('Y-m-d');
+            $transaction->reasonForCancellation = "";
+            $transaction->save();
+
+            if (count($dates) > 1) {
+                $stayDate = date('F j, Y', strtotime($dates[0])).' to '.date('F j, Y', strtotime($dates[count($dates) - 1]));
+            } else {
+                $stayDate = date('F j, Y', strtotime($dates[0]));
+            }
+
+            // Here goes the refund system
+            $validated = ['out_trade_no' => '', 'refund_amount' => '', 'refund_reason' => ''];
+
+            $guestInformation = $transaction['guestInformation'][0];
+            $details = [
+                'subject' => '[TEST BOOKING ONLY] Masaya Trip: Cancelled Booking - '.$transaction['transactionNumber'],
+                'firstName' => $guestInformation['firstName'],
+                'lastName' => $guestInformation['lastName'],
+                'email' => $guestInformation['email'],
+                'mobileNo' => $guestInformation['mobileNo'],
+                'roomType' => $roomType,
+                'hotelName' => $hotelName,
+                'user' => $transaction['user']['firstName'].' '.$transaction['user']['lastName'],
+                'dates' => $stayDate,
+                'transactionNumber' => $transaction['transactionNumber'],
+                'cancelUntil' => $cancelUntil,
+                'checkIn' => date('D, F j, Y', strtotime($checkIn)),
+                'checkOut' => date('D, F j, Y', strtotime($checkOut)),
+                'checkInTime' => date('g:i A', strtotime($hotelCheckIn)),
+                'checkOutTime' => date('g:i A', strtotime($hotelCheckOut)),
+                'reservation' => count($dates).' night(s), '.$count.' room(s)',
+                'ratePlan' => $room['ratePlan']['inclusion'],
+                'location' => $location,
+                'amountPaid' => $transaction->currency.' '.number_format($transaction->amountPaid),
+                'referenceNo' => $transaction->paymentReferenceNo,
+                'paymentMethod' => $transaction->paymentMethod,
+                'cancellationFee' => $cancellationFee,
+                'currency' => $transaction->currency,
+                'cancellationCost' => $cancellationCost,
+                'policy' => $policy,
+                'reasonForCancellation' => $transaction['reasonForCancellation'],
+            ];
+
+            $hotelEmail = $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']['email'];
+            $customerEmail = $transaction['user']['email'];
+//            if ($request->input('origin') != null && $request->input('origin') == 'Admin') {
+//                Mail::to($hotelEmail)->send(new AdminCancellation($details));
+//                Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new AdminCustomerCancellation($details));
+//            } else {
+//                Mail::to($hotelEmail)->send(new HotelCancellation($details));
+//                Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new CustomerCancellation($details));
+//            }
+
+            Mail::to($hotelEmail)->send(new AdminCancellation($details));
+            Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new AdminCustomerCancellation($details));
+            Mail::to($hotelEmail)->send(new HotelCancellation($details));
+            Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new CustomerCancellation($details));
+
+            TransactionActionHistory::create([
+                'transactionId' => $transaction->id,
+                'userId' => Auth::id(),
+                'action' => 'Customer Cancelled a Hotel Booking',
+                'description' => $transaction->transactionNumber.' booking has been cancelled by customer.',
+            ]);
+
+            DB::commit();
+
+            $transaction = Transaction::query()
+                ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')
+                ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
+                ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
+                ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
+                ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
+                ->leftJoin('hotelImages', function ($join) {
+                    $join->on('hotelImages.hotelId', '=', 'hotels.id')
+                        ->where('hotelImages.isPrimary', 1)
+                        ->orderBy('hotelImages.created_at', 'desc');
+                })
+                ->select([
+                    'transactions.id',
+                    'hotels.hotelName',
+                    'hotels.city',
+                    'hotels.country',
+                    'hotels.latitude',
+                    'hotels.longitude',
+                    'hotels.contactNumber',
+                    'hotels.email',
+                    'roomTypes.bedConfiguration',
+                    'roomTypes.type',
+                    'transactionHotelDetails.checkIn',
+                    'transactionHotelDetails.checkOut',
+                    'hotelImages.imagePath as image',
+                    'transactionHotelDetails.hotelId'
+                ])
+                ->find($transaction->id);
+
+            return view('checkout::cancelled', compact('transaction'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }

@@ -620,8 +620,8 @@ class HotelsController extends Controller
                 continue;
             }
 
-            // Convert object to an array if needed
-            $rooms = is_object($rooms) ? [$rooms] : $rooms;
+
+            $rooms = array_is_list($rooms) ? $rooms : [$rooms];
 
             foreach ($rooms as $guest) {
                 // Ensure $guest is an array or object before accessing keys
@@ -630,12 +630,13 @@ class HotelsController extends Controller
                 }
 
                 if ($guest['email']) {
-                    GuestInformation::create([
+                      GuestInformation::create([
                         'transactionId' => $transaction_id,
                         'fullName'      => $guest->full_name ?? $guest['full_name'] ?? null,
                         'email'         => $guest->email ?? $guest['email'] ?? null,
                         'type'          => 'adult',
                     ]);
+
                 }
             }
         }

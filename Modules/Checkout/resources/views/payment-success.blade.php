@@ -267,7 +267,7 @@
                             <p class="font-semibold mr-3">{{$transaction->tourName}}</p>
                             <p class="d-flex">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="25"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"></path></svg>
-                            <span class="mr-3"> {{$transaction->tourCity}}, {{$transaction->tourCountry}}</span>
+                                <span class="mr-3"> {{$transaction->tourCity}}, {{$transaction->tourCountry}}</span>
                             </p>
                         </div>
                     </div>
@@ -326,9 +326,9 @@
                 @endphp
                 <div class="row mt-6">
                     <div class="col">
-{{--                        <pre>--}}
-{{--                            {{json_encode($transaction,JSON_PRETTY_PRINT)}}--}}
-{{--                        </pre>--}}
+                        {{--                        <pre>--}}
+                        {{--                            {{json_encode($transaction,JSON_PRETTY_PRINT)}}--}}
+                        {{--                        </pre>--}}
                         @if( $transaction->transactionType === 'Travel Package')
                             <table class="table-striped table">
                                 <tr>
@@ -375,7 +375,7 @@
                 </div>
                 <div class="row mt-6 mb-8">
                     <div class="col text-center">
-                        <a href="/checkout/cancel-booking/{{ \Illuminate\Support\Facades\Crypt::encryptString($transaction->id) }}"
+                        <a href="/checkout/cancel-booking/{{ $transaction->id }}"
                            class="btn btn-danger"
                            onclick="return confirm('Are you sure you want to cancel this booking?');">
                             Cancel Booking

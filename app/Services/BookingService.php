@@ -163,6 +163,7 @@ class BookingService
         } catch (\Exception $e) {
             DB::rollBack();
             info('Mail Sent Error');
+            info('Error: '.$e->getMessage());
 
             return response()->json(['error' => $e->getMessage()], 500);
         }
