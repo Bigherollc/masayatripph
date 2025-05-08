@@ -59,6 +59,7 @@ use App\Http\Controllers\Pages\VoucherInclusionController;
 use App\Http\Controllers\Pages\VoucherSalesController;
 use App\Http\Controllers\Pages\VoucherUserReviewController;
 use App\Http\Controllers\TransactionActionController;
+use App\Mail\TestMail;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ListVisaController;
@@ -1120,6 +1121,10 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/transportationBookingDetail', function () {
         return view('customer.profile.transportationBookingDetail');
     });
+});
+
+Route::get('test-mail',function (){
+    return new \App\Mail\HotelBookingConfirmationMail();
 });
 
 

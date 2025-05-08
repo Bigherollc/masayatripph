@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\Hotel\CustomerConfirmation;
 use App\Mail\Hotel\HotelConfirmation;
+use App\Mail\HotelBookingConfirmationMail;
 use App\Mail\Voucher\Customer\ConfirmTourEmail;
 use App\Mail\Voucher\Merchant\MerchantConfirmTourEmail;
 use App\Models\CancellationPolicy;
@@ -145,7 +146,7 @@ class BookingService
             // from admin
 
             Mail::to($hotelEmail)->send(new HotelConfirmation($details));
-            Mail::to([$customerEmail, $guestInformation['email']])->send(new CustomerConfirmation($details));
+            Mail::to([$customerEmail, $guestInformation['email']])->send(new HotelBookingConfirmationMail($details));
             info('Mail Sent');
 
             event(new HotelBooking(Auth::user(), $transaction, $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']));
