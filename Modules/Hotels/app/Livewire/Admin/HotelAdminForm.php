@@ -282,6 +282,8 @@ class HotelAdminForm extends Component
             'address' => $this->address,
             'city' => $this->city,
             'country' => $this->country,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
             'starRating' => $this->starRating,
             'contractExpiration' => $this->contractExpiration,
             'daysToCancel' => $this->daysToCancel,

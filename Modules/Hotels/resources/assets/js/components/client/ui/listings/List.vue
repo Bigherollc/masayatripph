@@ -19,12 +19,13 @@
 		</div>
 
 		<!-- Hotels List -->
-		<ListItem 
-      v-else 
-      v-for="hotel in hotels.data"
-      :key="hotel.id"
-      :hotel="hotel"
-    />
+		<ListItem
+          v-else
+          v-for="hotel in hotels.data"
+          :key="hotel.id"
+          :hotel="hotel"
+        />
+
 	</div>
 
 	<Pagination />
@@ -34,10 +35,14 @@
 	import Pagination from './Pagination.vue';
   import ListItem from './ListItem.vue';
   import useState from '../../../../store/useState';
+    import {onMounted, ref} from "vue";
 
 	const {
     hotels,
     hasFilters,
     resetFilters
   } = useState();
+
+
+
 </script>
