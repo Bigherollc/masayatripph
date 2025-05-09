@@ -73,7 +73,13 @@ class AirwallexService
                 ],
             ]);
 
-            return json_decode($response->getBody()->getContents(), true);
+            $mode = config('airwallex.mode');
+
+            $data = json_decode($response->getBody()->getContents(), true);
+
+            $data['mode'] = $mode;
+
+            return $data;
         } catch (RequestException $e) {
             return [
                 'error' => true,
