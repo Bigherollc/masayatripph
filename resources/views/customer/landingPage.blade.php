@@ -620,7 +620,7 @@
     {{-- Date Range --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script>
+    <script type="text/javascript">
         function getDefaultDateRange() {
             const today = new Date();
             const tomorrow = new Date();
@@ -628,7 +628,11 @@
 
             return [today, tomorrow]; // Return an array with today and tomorrow
         }
-        const existingDateRange = document.getElementById('date').value;
+        const existingDateRange = document.getElementById('date');
+
+        if (existingDateRange) {
+            existingDateRange.value = existingDateRange.value || getDefaultDateRange();
+        }
 
         flatpickr("#date", {
             mode: "range",
