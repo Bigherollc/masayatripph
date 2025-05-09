@@ -30,7 +30,6 @@ class AirwallexService
      */
     public function authenticate()
     {
-
         try {
             $response = $this->client->post($this->apiUrl . '/authentication/login', [
                 'headers' => [
@@ -42,12 +41,12 @@ class AirwallexService
             $data = json_decode($response->getBody()->getContents(), true);
             return $data['token'] ?? null;
         } catch (RequestException $e) {
-            return [
-                'error' => true,
-                'message' => $e->getResponse() ? $e->getResponse()->getBody()->getContents() : $e->getMessage(),
-            ];
+            // Log the error if needed
+            \Log::error('Airwallex Auth Failed: ' . $e->getMessage());
+            return null;
         }
     }
+
 
     /**
      * Create Payment Intent using the Airwallex API
@@ -57,7 +56,7 @@ class AirwallexService
 
 
          $token = $this->authenticate();
-        if (!$token) {
+        if (!is_string($token) || empty($token)) {
             return ['error' => true, 'message' => 'Authentication failed'];
         }
 
