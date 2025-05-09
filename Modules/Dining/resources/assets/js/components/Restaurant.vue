@@ -174,6 +174,7 @@
     user: Object,
     restaurant: Object,
   });
+  const errorMessage = ref(null);
 
   const selectedVoucher = ref(null);
   const userLocation = ref({ lat: null, lng: null });
