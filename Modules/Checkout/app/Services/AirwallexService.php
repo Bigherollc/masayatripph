@@ -20,7 +20,7 @@ class AirwallexService
         $pmc = PaymentMethodCredentials::where('payment_method_id', $paymentMethod->id)->latest()->first();
         $credentials = json_decode($pmc->credentials);
         $this->client = new Client();
-        $this->apiUrl = 'https://api-demo.airwallex.com/api/v1';
+        $this->apiUrl = config('airwallex.api');
         $this->clientId = $credentials->AIRWALLEX_CLIENT_ID ?? ''; // Store in .env
         $this->apiKey = $credentials->AIRWALLEX_CLIENT_SECRET ?? ''; // Store in .env
     }
@@ -53,10 +53,13 @@ class AirwallexService
      */
     public function createPaymentIntent($amount, $currency, $merchantOrderId, $requestId,$returnUrl)
     {
+
+
         $token = $this->authenticate();
         if (!$token) {
             return ['error' => true, 'message' => 'Authentication failed'];
         }
+
 
         try {
             $response = $this->client->post($this->apiUrl . '/pa/payment_intents/create', [
@@ -73,7 +76,6 @@ class AirwallexService
                 ],
             ]);
 
-            return [];
 
             $mode = config('airwallex.mode');
 
