@@ -17,13 +17,10 @@ class PDFGeneratorService
      */
     public static function generateFromView(string $view, array $data, string $fileName)
     {
-        $html = View::make($view, $data)->render();
 
-        return SnappyPdf::loadHTML($html)
+        return SnappyPdf::loadView($view,compact('data'))
             ->setPaper('a4')
-            ->setOption('margin-top', '10mm')
-            ->setOption('margin-bottom', '10mm')
-            ->download($fileName);
+            ->output();
     }
 
     /**

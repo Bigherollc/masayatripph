@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\BookingReceiptMail;
 use App\Mail\Hotel\CustomerConfirmation;
 use App\Mail\Hotel\HotelConfirmation;
 use App\Mail\HotelBookingConfirmationMail;
@@ -147,6 +148,7 @@ class BookingService
 
             Mail::to($hotelEmail)->send(new HotelConfirmation($details));
             Mail::to([$customerEmail, $guestInformation['email']])->send(new HotelBookingConfirmationMail($details));
+            self::generateReceipt($details);
             info('Mail Sent');
 
             event(new HotelBooking(Auth::user(), $transaction, $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']));
@@ -256,10 +258,17 @@ class BookingService
         }
     }
 
-    public static function generateReceipt()
+    public static function generateReceipt($data)
     {
-        return PDFGeneratorService::generateFromView(
+
+        $pdfContent = PDFGeneratorService::generateFromView(
             'pdf.receipt.booking',
-            [], 'booking.pdf');
+            $data,
+            $data['transactionNumber'] . '.pdf'
+        );
+
+        Mail::to($data['email'])->send(new BookingReceiptMail($data, $pdfContent));
+
+        return response()->json(['message' => 'Receipt sent.']);
     }
 }

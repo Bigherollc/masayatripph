@@ -64,6 +64,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ListVisaController;
 use App\Http\Controllers\SocialLoginController;
+use Knp\Snappy\Pdf;
 use Modules\Dining\Http\Controllers\DiningController as ControllersDiningController;
 
 /*
@@ -1125,6 +1126,11 @@ Route::group(['middleware' => 'auth'], function () {
 
 Route::get('test-mail',function (){
     return new \App\Mail\HotelBookingConfirmationMail();
+});
+Route::get('test-pdf',function (){
+    $pdf = \Barryvdh\Snappy\Facades\SnappyPdf::loadView('pdf.receipt.booking',);
+    $pdf->setPaper('A4', 'portrait');
+    return $pdf->inline();
 });
 
 
