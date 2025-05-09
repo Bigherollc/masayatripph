@@ -30,7 +30,11 @@
                     <label for="country" class="form-label required">Country <span class="text-danger">*</span></label>
                     <input wire:input="changeCountry($event.target.value)" type="text" id="country" name="country"
                         class="form-control required-field" id="country" value="{{ $country }}" required>
-                    @error('country')
+
+                    <label for="country" class="form-label required">City <span class="text-danger">*</span></label>
+                    <input wire:input="changeCity($event.target.value)" type="text" id="city" name="city"
+                           class="form-control required-field" id="city" value="{{ $country }}" required>
+                    @error('city')
                         <small style="color:red">{{ $message }}</small>
                     @enderror
                     {{-- <select wire:input="changeCountry($event.target.value)" name="country" id="country" class="form-control required-field"
