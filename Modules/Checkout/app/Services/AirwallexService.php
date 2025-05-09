@@ -30,6 +30,8 @@ class AirwallexService
      */
     public function authenticate()
     {
+
+
         try {
             $response = $this->client->post($this->apiUrl . '/authentication/login', [
                 'headers' => [
@@ -55,7 +57,7 @@ class AirwallexService
     {
 
 
-        $token = $this->authenticate();
+        return $token = $this->authenticate();
         if (!$token) {
             return ['error' => true, 'message' => 'Authentication failed'];
         }
