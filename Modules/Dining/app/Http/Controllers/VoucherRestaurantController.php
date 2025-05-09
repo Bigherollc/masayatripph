@@ -183,10 +183,22 @@ class VoucherRestaurantController extends Controller
         return redirect()->back();
     }
 
+    /**
+     * @throws \Throwable
+     */
     public function buy(Request $request)
     {
+        DB::beginTransaction();
+
         try {
-            DB::beginTransaction();
+
+            if (! \Illuminate\Support\Facades\Auth::user()->plan) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Must be a member of Masaya Trip in order to buy this product.'
+                ]);
+            }
+
 
             $voucher = VoucherRestaurant::find($request->voucherId);
             if (!$voucher) {

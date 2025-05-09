@@ -428,8 +428,9 @@
 @endsection
 
 @section('content')
+
     <div id="dining-app">
-        <dining></dining>
+        <dining/>
     </div>
 @endsection
 
