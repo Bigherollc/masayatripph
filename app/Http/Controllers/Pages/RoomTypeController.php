@@ -309,9 +309,10 @@ class RoomTypeController extends Controller
                     ]);
                 }
                 $images = $request->file('additional_images');
-                $fileName = $image->getClientOriginalName();
-                $filePath = 'room_images/' . $fileName;
+
                 foreach ($images as $image) {
+                    $fileName = $image->getClientOriginalName();
+                    $filePath = 'room_images/' . $fileName;
                     RoomImage::create([
                         'roomTypeId' => $id,
                         'imagePath' => StorageService::storeToMultipleDisk($filePath,$image->get()),
