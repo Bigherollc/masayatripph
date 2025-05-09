@@ -73,6 +73,8 @@ class AirwallexService
                 ],
             ]);
 
+            return [];
+
             $mode = config('airwallex.mode');
 
             $data = json_decode($response->getBody()->getContents(), true);
