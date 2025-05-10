@@ -29,11 +29,12 @@ class ListEmployee extends Component
     {
         $data = Employee::query()
             ->where(function ($query) {
-                $query->where('first_name', 'like', '%'.$this->search.'%')
-                ->where('last_name', 'like', '%'.$this->search.'%')
-                ->where('email', 'like', '%'.$this->search.'%')
-                ->where('mobile_number', 'like', '%'.$this->search.'%')
-                ->whereHas('country', function ($query) {
+                $query->where('employee_id', 'like', '%'.$this->search.'%')
+                ->orWhere('first_name', 'like', '%'.$this->search.'%')
+                ->orWhere('last_name', 'like', '%'.$this->search.'%')
+                ->orWhere('email', 'like', '%'.$this->search.'%')
+                ->orWhere('mobile_number', 'like', '%'.$this->search.'%')
+                ->orWhereHas('country', function ($query) {
                     $query->where('name', 'like', '%'.$this->search.'%');
                 });
             })
@@ -44,9 +45,11 @@ class ListEmployee extends Component
 
     public function destroy($id)
     {
-        $employee = Employee::find($id);
+        $employee = Employee::notDefault()->find($id);
 
         $employee->syncRoles([]);
+        $employee->delete();
+
         session()->flash('success', 'Data deleted successfully.');
     }
 }

@@ -26,7 +26,9 @@ class Employee extends Authenticatable
         'email',
         'employee_id',
         'password',
-        'country_id'
+        'country_id',
+        'status',
+        'is_default'
     ];
 
     /**
@@ -76,5 +78,13 @@ class Employee extends Authenticatable
     public function getCountryNameAttribute()
     {
         return $this->country->name;
+    }
+
+    /**
+     * Scope a query to only include active users.
+     */
+    public function scopeNotDefault($query)
+    {
+        return $query->where('is_default', 0);
     }
 }

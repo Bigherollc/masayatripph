@@ -17,5 +17,9 @@ use Modules\Admin\Http\Controllers\EmployeeController;
 Route::prefix('admin')->group(function() {
     Route::name('admin.')->group(function() {
         Route::resource('employees', EmployeeController::class);
+        Route::prefix('employees')->group(function() {
+            Route::get('/activate/{id}', [EmployeeController::class, 'activate'])->name('employees.activate');
+            Route::get('/deactivate/{id}', [EmployeeController::class, 'deactivate'])->name('employees.deactivate');
+        });
     });
 });

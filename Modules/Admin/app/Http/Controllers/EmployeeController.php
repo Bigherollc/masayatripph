@@ -4,9 +4,15 @@ namespace Modules\Admin\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\Admin\Repositories\EmployeeRepository;
 
 class EmployeeController extends Controller
 {
+    public function __construct(EmployeeRepository $employeeRepository)
+    {
+        $this->employeeRepository = $employeeRepository;
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -72,5 +78,21 @@ class EmployeeController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function activate(Request $request, $id)
+    {
+        return redirect()->back()->with([
+            'response' => $this->employeeRepository->activate($request, $id),
+            'pageType' => 'withHeader',
+        ]);
+    }
+
+    public function deactivate(Request $request, $id)
+    {
+        return redirect()->back()->with([
+            'response' => $this->employeeRepository->deactivate($request, $id),
+            'pageType' => 'withHeader',
+        ]);
     }
 }
