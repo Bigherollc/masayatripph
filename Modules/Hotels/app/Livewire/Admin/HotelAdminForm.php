@@ -176,6 +176,7 @@ class HotelAdminForm extends Component
         $currentPos = $this->getTabIndex();
         $tabs = $this->getTabs();
         $this->validateStep($tabs[$currentPos]);
+        $this->persistData();
 
         if ($currentPos !== false && isset($tabs[$currentPos + 1])) {
             $this->activeTab = $tabs[$currentPos + 1];
@@ -307,80 +308,128 @@ class HotelAdminForm extends Component
         return redirect()->to('/hotel');
     }
 
+    public function persistData()
+    {
+        $data = [
+            'propertyTypeId' => !empty($this->propertyTypeId) ? $this->propertyTypeId : $this->propertyTypes->first()->id,
+            'hotelName' => $this->hotelName ?? '',
+            'contactNumber' => $this->contactNumber ?? '',
+            'email' => $this->email ?? '',
+            'minimumRate' => $this->minimumRate ?? 0,
+            'description' => $this->description ?? '',
+            'address' => $this->address ?? '',
+            'city' => $this->city ?? '',
+            'country' => $this->country ?? '',
+            'latitude' => $this->latitude ?? 0,
+            'longitude' => $this->longitude ?? 0,
+            'starRating' => $this->starRating ?? 1,
+            'contractExpiration' => $this->contractExpiration ?? '',
+            'daysToCancel' => $this->daysToCancel ?? '',
+            'isWithCancellationFee' => $this->isWithCancellationFee ?? 0,
+            'cancellationFee' => $this->cancellationFee,
+            'isRefundable' => $this->isRefundable,
+            'contract' => '',
+            'refund' => $this->refund ?? 0,
+            'checkIn' => $this->checkIn ?? '',
+            'checkOut' => $this->checkOut ?? '',
+            'hotelFacility' => $this->hotelFacility ?? [],
+        ];
+
+        if ($this->id) {
+            $this->updateData($data);
+        } else {
+            $this->storeData($data);
+
+            // Refresh the component state with the newly stored hotel ID
+            $hotel = Hotel::where('hotelName', $this->hotelName)->latest()->first();
+            $this->id = $hotel?->id ?? null;
+        }
+    }
+
+
     public function storeData($data)
     {
         DB::transaction(function () use ($data) {
-
 
             // Save contract into storage
             if(is_array($this->contract) && count($this->contract) > 0){
                 $fileName = $this->contract[0]->getClientOriginalName();
                 $filePath = 'hotel_contracts/' . $fileName;
-              $data['contract'] =  StorageService::storeToMultipleDisk($filePath, $this->contract[0]->get());
+                $data['contract'] =  StorageService::storeToMultipleDisk($filePath, $this->contract[0]->get());
             }
-
+            
             $hotel = Hotel::create($data);
+            $this->id = $hotel->id;
 
-            foreach ($this->featured_image as $image) {
-                $fileName = $image->getClientOriginalName();
-                $filePath = 'hotel_images/' . $fileName;
+            if (count($this->featured_image)) {
+                foreach ($this->featured_image as $image) {
+                    $fileName = $image->getClientOriginalName();
+                    $filePath = 'hotel_images/' . $fileName;
+                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+    
+                    HotelImage::create([
+                        'hotelId' => $hotel->id,
+                        'imagePath' => $savedPath,
+                        'isPrimary' => 1,
+                    ]);
+                }
+            }
 
-                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+            if (count($this->additional_images)) {
+                foreach ($this->additional_images as $image) {
+                    $fileName = $image->getClientOriginalName();
+                    $filePath = 'hotel_images/' . $fileName;
+                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+    
+                    HotelImage::create([
+                        'hotelId' => $hotel->id,
+                        'imagePath' => $savedPath,
+                        'isPrimary' => 0,
+                    ]);
+                }
+            }
 
-                HotelImage::create([
+            if ($this->hotelFacility) {
+                HotelFacility::where('id', $hotel->id)->delete();
+                foreach ($this->hotelFacility as $facility_id) {
+                    HotelFacility::create([
+                        'hotelId' => $hotel->id,
+                        'facilityId' => (int)$facility_id,
+                    ]);
+                }
+            }
+
+            if ($this->contactPeople_firstName) {
+                HotelContactPerson::updateOrCreate(['hotelId' => $hotel->id], [
                     'hotelId' => $hotel->id,
-                    'imagePath' => $savedPath,
-                    'isPrimary' => 1,
+                    'firstName' => $this->contactPeople_firstName,
+                    'lastName' => $this->contactPeople_lastName,
+                    'email' => $this->contactPeople_email,
+                    'contactNumber' => $this->contactPeople_contactNumber,
+                    'designation' => $this->contactPeople_designation,
                 ]);
             }
 
-            foreach ($this->additional_images as $image) {
-                $fileName = $image->getClientOriginalName();
-                $filePath = 'hotel_images/' . $fileName;
-
-                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
-
-                HotelImage::create([
+            if ($this->daysToCancel !== null) {
+                CancellationPolicy::updateOrCreate(['hotelId' => $hotel->id], [
                     'hotelId' => $hotel->id,
-                    'imagePath' => $savedPath,
-                    'isPrimary' => 0,
+                    'daysToCancel' => $this->daysToCancel,
+                    'isWithCancellationFee' => $this->isWithCancellationFee,
+                    'cancellationFee' => $this->cancellationFee ?? 0,
+                    'isRefundable' => $this->isRefundable,
+                    'refund' => $this->refund ?? 0,
+                    'policy' => $this->policy,
                 ]);
             }
 
-            HotelFacility::where('id', $hotel->id)->delete();
-            foreach ($this->hotelFacility as $facility_id) {
-
-                HotelFacility::create([
+            if ($this->termsAndConditions) {
+                TermsAndConditions::updateOrCreate(['hotelId' => $hotel->id], [
                     'hotelId' => $hotel->id,
-                    'facilityId' => (int)$facility_id,
+                    'title' => $hotel->hotelName,
+                    'termsAndConditions' => $this->termsAndConditions,
+                    'status' => 1,
                 ]);
             }
-
-            HotelContactPerson::updateOrCreate(['hotelId' => $hotel->id],[
-                'hotelId' => $hotel->id,
-                'firstName' => $this->contactPeople_firstName,
-                'lastName' => $this->contactPeople_lastName,
-                'email' => $this->contactPeople_email,
-                'contactNumber' =>$this->contactPeople_contactNumber,
-                'designation' => $this->contactPeople_designation,
-            ]);
-
-            CancellationPolicy::create([
-                'hotelId' => $hotel->id,
-                'daysToCancel' => $this->daysToCancel,
-                'isWithCancellationFee' => $this->isWithCancellationFee,
-                'cancellationFee' => $this->cancellationFee ?? 0,
-                'isRefundable' => $this->isRefundable,
-                'refund' => $this->refund ?? 0,
-                'policy' => $this->policy,
-            ]);
-
-            TermsAndConditions::create([
-                'hotelId' => $hotel->id,
-                'title' => $hotel->hotelName,
-                'termsAndConditions' => $this->termsAndConditions,
-                'status' => 1,
-            ]);
 
             ActionHistory::create([
                 'userId' => auth()->id(),
@@ -401,40 +450,44 @@ class HotelAdminForm extends Component
                 StorageService::storeToMultipleDisk($data['contract'], $this->contract[0]->get());
             }
 
-            HotelImage::whereIn('id', $this->removed_images)->delete();
+            if ($this->removed_images) {
+                HotelImage::whereIn('id', $this->removed_images)->delete();
+            }
 
-            foreach ($this->featured_image as $image) {
-                $fileName = $image->getClientOriginalName();
-                $filePath = 'hotel_images/' . $fileName;
 
+            if ($this->featured_image) {
                 HotelImage::where('hotelId', $hotel->id)
                     ->where('isPrimary', 1)
                     ->delete();
 
-                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+                foreach ($this->featured_image as $image) {
+                    $fileName = $image->getClientOriginalName();
+                    $filePath = 'hotel_images/' . $fileName;
+                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
 
-                HotelImage::create([
-                    'hotelId' => $hotel->id,
-                    'imagePath' => $savedPath,
-                    'isPrimary' => 1,
-                ]);
+                    HotelImage::create([
+                        'hotelId' => $hotel->id,
+                        'imagePath' => $savedPath,
+                        'isPrimary' => 1,
+                    ]);
+                }
             }
 
-            foreach ($this->additional_images as $image) {
-                $fileName = $image->getClientOriginalName();
-                $filePath = 'hotel_images/' . $fileName;
-
-                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
-
-                HotelImage::create([
-                    'hotelId' => $hotel->id,
-                    'imagePath' => $savedPath,
-                    'isPrimary' => 0,
-                ]);
+            if ($this->additional_images) {
+                foreach ($this->additional_images as $image) {
+                    $fileName = $image->getClientOriginalName();
+                    $filePath = 'hotel_images/' . $fileName;
+                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+    
+                    HotelImage::create([
+                        'hotelId' => $hotel->id,
+                        'imagePath' => $savedPath,
+                        'isPrimary' => 0,
+                    ]);
+                }
             }
 
-            $facility = HotelFacility::where('hotelId', $hotel->id)->delete();
-
+            HotelFacility::where('hotelId', $hotel->id)->delete();
             foreach ($this->hotelFacility as $facility_id) {
 
                 HotelFacility::create([
@@ -443,31 +496,37 @@ class HotelAdminForm extends Component
                 ]);
             }
 
-            HotelContactPerson::updateOrCreate(['hotelId' => $hotel->id],[
-                'hotelId' => $hotel->id,
-                'firstName' => $this->contactPeople_firstName,
-                'lastName' => $this->contactPeople_lastName,
-                'email' => $this->contactPeople_email,
-                'contactNumber' =>$this->contactPeople_contactNumber,
-                'designation' => $this->contactPeople_designation,
-            ]);
+            if ($this->contactPeople_firstName) {
+                HotelContactPerson::updateOrCreate(['hotelId' => $hotel->id], [
+                    'hotelId' => $hotel->id,
+                    'firstName' => $this->contactPeople_firstName,
+                    'lastName' => $this->contactPeople_lastName,
+                    'email' => $this->contactPeople_email,
+                    'contactNumber' => $this->contactPeople_contactNumber,
+                    'designation' => $this->contactPeople_designation,
+                ]);
+            }
 
-            CancellationPolicy::updateOrCreate(['hotelId' => $hotel->id],[
-                'hotelId' => $hotel->id,
-                'daysToCancel' => $this->daysToCancel,
-                'isWithCancellationFee' => $this->isWithCancellationFee,
-                'cancellationFee' => $this->cancellationFee ?? 0,
-                'isRefundable' => $this->isRefundable,
-                'refund' => $this->refund ?? 0,
-                'policy' => $this->policy,
-            ]);
+            if ($this->daysToCancel !== null) {
+                CancellationPolicy::updateOrCreate(['hotelId' => $hotel->id], [
+                    'hotelId' => $hotel->id,
+                    'daysToCancel' => $this->daysToCancel,
+                    'isWithCancellationFee' => $this->isWithCancellationFee,
+                    'cancellationFee' => $this->cancellationFee ?? 0,
+                    'isRefundable' => $this->isRefundable,
+                    'refund' => $this->refund ?? 0,
+                    'policy' => $this->policy,
+                ]);
+            }
 
-            TermsAndConditions::updateOrCreate(['hotelId' => $hotel->id],[
-                'hotelId' => $hotel->id,
-                'title' => $hotel->hotelName,
-                'termsAndConditions' => $this->termsAndConditions,
-                'status' => 1,
-            ]);
+            if ($this->termsAndConditions) {
+                TermsAndConditions::updateOrCreate(['hotelId' => $hotel->id], [
+                    'hotelId' => $hotel->id,
+                    'title' => $hotel->hotelName,
+                    'termsAndConditions' => $this->termsAndConditions,
+                    'status' => 1,
+                ]);
+            }
 
             ActionHistory::create([
                 'userId' => auth()->id(),
