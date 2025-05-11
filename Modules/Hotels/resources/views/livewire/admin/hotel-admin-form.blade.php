@@ -4,12 +4,12 @@
             @foreach($tabs as $tab)
                 <li class="nav-item" role="presentation">
                     <button wire:click="setTab('{{ $tab['value'] }}')"
-                            class="nav-link  {{$tab['index'] <= $higherActiveTab ? '' : 'text-gray'}}  {{ $activeTab === $tab['value'] ? 'active show' : '' }}"
+                            class="nav-link {{ $activeTab === $tab['value'] ? 'active show' : '' }}"
                             id="pills-{{ $tab['value'] }}-tab"
                             data-bs-toggle="pill"
                             data-bs-target="#pills-{{ $tab['value'] }}"
                             type="button"
-                            {{ $tab['index'] <= $higherActiveTab ? '' : 'disabled'}}
+                            {{-- {{ $tab['index'] <= $higherActiveTab ? '' : 'disabled'}} --}}
                             role="tab"
                             aria-controls="pills-{{ $tab['value'] }}-tab"
                             aria-selected="{{ $activeTab === $tab['value'] ? true : false }}">
