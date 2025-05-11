@@ -108,6 +108,7 @@ class HotelAdminList extends Component
                         ->orWhere('hpt.propertyType', 'like', "%{$this->search}%");
                 });
             })
+            ->orderBy('hotels.created_at', 'desc')
             ->paginate($this->perPage);
 
         return view('hotels::livewire.admin.hotel-admin-list', ['data' => $data]);
