@@ -555,7 +555,7 @@
             initialCountry: "auto",
             separateDialCode: true,
             geoIpLookup: function(callback) {
-                fetch('https://ipinfo.io?token=your_token', {
+                fetch('https://ipinfo.io?token=57cb2c4f8d2e69', {
                         headers: {
                             'Accept': 'application/json'
                         }
