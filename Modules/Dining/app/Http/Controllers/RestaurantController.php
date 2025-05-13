@@ -106,7 +106,7 @@ class RestaurantController extends Controller
     }
 
     public function list(Request $request)
-    {   
+    {
         $queryParam = strtolower($request->get('query', '')); // Use 'query' instead of 'city'
         $limit = $request->get('limit', 12);
         $isPreferred = $request->get('preferred', null);
@@ -220,8 +220,20 @@ class RestaurantController extends Controller
      */
     public function show($id)
     {
-        $restaurant = Restaurant::findOrFail($id);
-        $restaurant->load(['menu.categories', 'images', 'vouchers', 'schedules', 'country']);
+        $restaurant = Restaurant::with(['vouchers' => function ($query) {
+            $query->where('status', 1)
+                ->where('discount_value', '>', 0);
+        }])->with([
+            'menu.categories',
+            'images',
+            'schedules',
+            'country',
+        ])->find($id);
+
+        if (!$restaurant) {
+            return redirect()->route('restaurant.index')->with('error', 'Restaurant not found.');
+        }
+
         $restaurantImages = $restaurant->images->map(function ($image) {
             return [
                 'id' => $image->id,
@@ -405,10 +417,10 @@ class RestaurantController extends Controller
         $cityStripped = str_replace([' city', 'city of '], ['', ''], $city);
         $limit = $request->get('limit', null);
         // $isFeatured = $request->get('featured') == 'true'; // Commented out
-    
+
         // Base query for active restaurants
         $query = Restaurant::select(['id', 'name', 'city'])->isActive();
-    
+
         // Apply filter on city if it is provided
         if ($city) {
             $query->where(function ($subQuery) use ($city, $cityStripped) {
@@ -418,49 +430,49 @@ class RestaurantController extends Controller
                     ->orWhereRaw("LOWER(city) LIKE ?", ["%city of {$city}%"]);
             });
         }
-    
+
         // Fetch restaurants with featuredImage relationship
-        $restaurants = $limit 
-            ? $query->limit($limit)->with(['featuredImage'])->get() 
+        $restaurants = $limit
+            ? $query->limit($limit)->with(['featuredImage'])->get()
             : $query->with(['featuredImage'])->get();
-    
+
         // Transform restaurants to include restaurant_image
         $restaurants->transform(function ($restaurant) {
             // Access the first featured image from the collection
             $featuredImage = $restaurant->featuredImage->first(); // Get the first item if it's a collection
-    
+
             // Set the restaurant_image field
-            $restaurant->restaurant_image = $featuredImage 
-                ? getImageResource($featuredImage->path) 
+            $restaurant->restaurant_image = $featuredImage
+                ? getImageResource($featuredImage->path)
                 : null;
-    
+
             // Optionally remove the featuredImage relationship
             unset($restaurant->featuredImage);
-    
+
             return $restaurant;
         });
-    
+
         // If no results and 'featured' is requested, fetch featured restaurants
         // if ($restaurants->isEmpty() && $isFeatured) { // Commented out
         //     $featuredQuery = Restaurant::select(['id', 'name', 'city'])
         //         ->where('is_featured', 1)
         //         ->isActive();
-    
-        //     $restaurants = $limit 
-        //         ? $featuredQuery->limit($limit)->with(['featuredImage:path'])->get() 
+
+        //     $restaurants = $limit
+        //         ? $featuredQuery->limit($limit)->with(['featuredImage:path'])->get()
         //         : $featuredQuery->with(['featuredImage:path'])->get();
-    
+
         //     // Transform featured restaurants to include restaurant_image
         //     $restaurants->transform(function ($restaurant) {
         //         $featuredImage = $restaurant->featuredImage->first(); // Get the first item if it's a collection
-        //         $restaurant->restaurant_image = $featuredImage 
-        //             ? getImageResource($featuredImage->path) 
+        //         $restaurant->restaurant_image = $featuredImage
+        //             ? getImageResource($featuredImage->path)
         //             : null;
         //         unset($restaurant->featuredImage); // Optionally remove the featuredImage relationship
         //         return $restaurant;
         //     });
         // }
-    
+
         return response()->json($restaurants);
     }
 
@@ -468,11 +480,11 @@ class RestaurantController extends Controller
     {
         // Sanitize and format the restaurant name
         $restaurantName = str_replace(' ', '_', strtolower($restaurantName));
-    
+
         // Generate a unique file name
         $timestamp = now()->format('Y-m-d-H-i-s');
         $uniqueIdentifier = uniqid();
-    
+
         // Add 'restaurants' as a prefix to the file name
         return "restaurants/{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$fileExtension}";
     }
