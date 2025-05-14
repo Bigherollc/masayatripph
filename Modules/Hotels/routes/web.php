@@ -26,5 +26,9 @@ Route::group(['prefix' => 'hotels'], function () {
         Route::get('/checkout/{id}/cooking-confirmed', [HotelsController::class, 'bookingConfirmed']);
         Route::get('/booking/details/{id}', [HotelsController::class, 'booking']);
         Route::get('/booking/confirmation/{id}', [HotelsController::class, 'confirmation']);
+
+        Route::get('/delete/{id}', [HotelsController::class, 'delete']);
+        Route::get('/bulk-delete/{ids}', [HotelsController::class, 'bulkDelete']);
+        Route::get('/set-feature/{id}', [HotelsController::class, 'setFeature']);
     });
 });

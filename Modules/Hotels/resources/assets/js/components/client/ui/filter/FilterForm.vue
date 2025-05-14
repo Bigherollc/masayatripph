@@ -91,7 +91,7 @@
 	import Section from './Section.vue';	
 
 	const {
-    loading,
+		loading,
 		propertyTypes,
 		selectedRatings,
 		facilities,
@@ -99,7 +99,7 @@
 		priceRange,
 		selectedFacilities,
 		searchHotels,
-  } = useState();
+	} = useState();
 </script>
 
 <style scoped>

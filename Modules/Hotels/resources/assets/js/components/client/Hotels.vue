@@ -82,8 +82,11 @@
           value = Number(value);
         }
 
-        store.commit('SET_STATE', {
-          [storeKey]: value
+        store.commit('client/SET_STATE', {
+          filters: {
+            ...store.state.client.filters,
+            [storeKey]: value
+          }
         });
       }
     });

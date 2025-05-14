@@ -10,6 +10,7 @@ import Hotels from './components/client/Hotels';
 import Rooms from './components/client/Rooms';
 import Booking from './components/client/Booking';
 import Checkout from './components/client/Checkout.vue';
+import HotelAdmin from './components/admin/Hotel.vue';
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -38,6 +39,8 @@ import Slider from 'primevue/slider';
 import AutoComplete from 'primevue/autocomplete';
 import Dialog from 'primevue/dialog';
 import Card from 'primevue/card';
+import ConfirmDialog from 'primevue/confirmdialog';
+import ConfirmationService from 'primevue/confirmationservice';
 
 
 
@@ -70,7 +73,7 @@ app.use(PrimeVue, {
    }
   });
 app.use(ToastService);
-
+app.use(ConfirmationService);
 
 import 'vue-tel-input/vue-tel-input.css';
 
@@ -104,9 +107,11 @@ app.component('Slider', Slider);
 app.component('AutoComplete', AutoComplete);
 app.component('Dialog', Dialog);
 app.component('Card', Card);
+app.component('ConfirmDialog', ConfirmDialog);
 
 app.component('Hotels', Hotels)
 app.component('Rooms', Rooms)
 app.component('Booking', Booking)
 app.component('Checkout', Checkout)
+app.component('hotel-admin', HotelAdmin)
 app.mount('#app-hotels')

@@ -66,6 +66,7 @@ use App\Http\Controllers\ListVisaController;
 use App\Http\Controllers\SocialLoginController;
 use Knp\Snappy\Pdf;
 use Modules\Dining\Http\Controllers\DiningController as ControllersDiningController;
+use Modules\Hotels\Http\Controllers\Admin\HotelsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -476,126 +477,6 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::post('/update', [HotelAttendeeController::class, 'update']);
         Route::get('/create', [HotelAttendeeController::class, 'create']);
         Route::post('/store', [HotelAttendeeController::class, 'store']);
-    });
-
-    /*
-    |--------------------------------------------------------------------------
-    | Hotel Management, Room Rates, Room Types, Discount, Rate Plan Routes
-    |--------------------------------------------------------------------------
-    */
-    Route::prefix('hotel')->group(function () {
-        Route::get('/', [PageHotelController::class, 'index']);
-        Route::get('/create', [PageHotelController::class, 'create']);
-        Route::post('/store', [PageHotelController::class, 'store']);
-        Route::get('/dashboard/{id}', [PageHotelController::class, 'dashboard']);
-        Route::get('/view/{id}', [PageHotelController::class, 'show']);
-        Route::post('/update/{id}', [PageHotelController::class, 'update']);
-        Route::get('/delete/{id}', [PageHotelController::class, 'delete']);
-        Route::get('/deactivate/{id}', [PageHotelController::class, 'deactivate']);
-        Route::get('/activate/{id}', [PageHotelController::class, 'activate']);
-        Route::post('/deactivateMany', [PageHotelController::class, 'deactivateMany']);
-        Route::get('/geocode-city', [PageHotelController::class, 'geocodeCity']);
-        Route::post('/updateContract/{id}', [PageHotelController::class, 'updateContract']);
-        Route::post('/feature', [PageHotelController::class, 'featureHotels']);
-        Route::get('/addFeature/{id}', [PageHotelController::class, 'addFeatureHotel']);
-        Route::get('/removeFeature/{id}', [PageHotelController::class, 'removeFeature']);
-        Route::get('/contract/{id}', [PageHotelController::class, 'getHotelContract']);
-        Route::get('/download/contract/{id}', [PageHotelController::class, 'downloadContract']);
-        Route::get('/image/delete/{id}', [PageHotelController::class, 'deleteImage']);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Bookings Routes
-        |--------------------------------------------------------------------------
-        */
-        Route::get('/bookings/{id?}', [TransactionController::class, 'getHotelBookings']);
-        Route::post('/updateBooking/{id}', [TransactionController::class, 'updateBooking']);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Room Type Routes
-        |--------------------------------------------------------------------------
-        */
-        Route::prefix('/roomType')->group(function () {
-            Route::get('/{hotelId}', [RoomTypeController::class, 'index'])->name('hotel.roomType');
-            Route::get('/create/{hotelId}', [RoomTypeController::class, 'create'])->name('roomType.create');
-            Route::post('/store/{hotelId}', [RoomTypeController::class, 'store']);
-            Route::get('/view/{id}', [RoomTypeController::class, 'show']);
-            Route::post('/update/{id}', [RoomTypeController::class, 'update']);
-            Route::get('/delete/{id}', [RoomTypeController::class, 'delete']);
-            Route::get('/activate/{id}', [RoomTypeController::class, 'activate']);
-            Route::get('/deactivate/{id}', [RoomTypeController::class, 'deactivate']);
-            Route::post('/deactivateMany', [RoomTypeController::class, 'deactivateMany']);
-        });
-
-        /*
-        |--------------------------------------------------------------------------
-        | Room Rates Routes
-        |--------------------------------------------------------------------------
-        */
-        Route::prefix('/room')->group(function () {
-            Route::get('/{hotelId}', [RoomController::class, 'index'])->name('hotel.room');
-            Route::get('/add/{hotelId}', [RoomController::class, 'add'])->name('rooms.create');
-            Route::post('/store/{hotelId}', [RoomController::class, 'store']);
-            Route::get('/{hotelId}/edit/{roomId}', [RoomController::class, 'edit'])->name('rooms.edit');
-            Route::post('/update/{hotelId}', [RoomController::class, 'update'])->name('rooms.update');
-            Route::get('/details/{hotelId}', [RoomController::class, 'details'])->name('hotel.room.details');
-
-            // availability
-            Route::post('/availability/store/{hotelId}', [RoomController::class, 'storeAvailability']);
-            Route::post('/availability/update/{hotelId}', [RoomController::class, 'updateAvailability'])->name('rooms.update.availability');
-
-            Route::post('/close/update/{hotelId}', [RoomController::class, 'updateCloseOut'])->name('rooms.update.close');
-
-            // masaya points
-            Route::post('/masayaPoints/store/{hotelId}', [RoomController::class, 'storeMasayaPoints']);
-            Route::post('/masayaPoints/update/{hotelId}', [RoomController::class, 'updateMasayaPoints'])->name('rooms.update.masayaPoints');
-
-            // others
-            Route::get('/delete/{roomId}', [RoomController::class, 'delete'])->name('rooms.delete');
-            Route::get('/activate/{id}', [RoomController::class, 'activate']);
-            Route::get('/deactivate/{id}', [RoomController::class, 'deactivate']);
-            Route::post('/deactivateMany', [RoomController::class, 'deactivateMany']);
-        });
-
-        /*
-        |--------------------------------------------------------------------------
-        | Hotel Contact Person Routes
-        |--------------------------------------------------------------------------
-        */
-        Route::prefix('/contactPerson')->group(function () {
-            Route::get('/delete', [PageHotelController::class, 'deleteContactPerson']);
-        });
-
-        /*
-        |--------------------------------------------------------------------------
-        | Discount Rate Plan Routes
-        |--------------------------------------------------------------------------
-        */
-        Route::prefix('/discount')->group(function () {
-            Route::get('/{hotelId}', [RoomDiscountRateController::class, 'index'])->name('hotel.discount');
-            Route::get('/create/{hotelId}', [RoomDiscountRateController::class, 'create']);
-            Route::get('/view/{id}', [RoomDiscountRateController::class, 'show']);
-            Route::post('/store/{hotelId}', [RoomDiscountRateController::class, 'store']);
-            Route::post('/update/{id}', [RoomDiscountRateController::class, 'update']);
-            Route::get('/delete/{id}', [RoomDiscountRateController::class, 'destroy']);
-            Route::get('/activate/{id}', [RoomDiscountRateController::class, 'activate']);
-            Route::get('/deactivate/{id}', [RoomDiscountRateController::class, 'deactivate']);
-        });
-
-        /*
-        |--------------------------------------------------------------------------
-        | Rate Plan Routes
-        |--------------------------------------------------------------------------
-        */
-        Route::prefix('/ratePlan')->group(function () {
-            Route::get('/{hotelId}', [RatePlanController::class, 'index']);
-            Route::get('/create/{hotelId}', [RatePlanController::class, 'create']);
-            Route::post('/store/{hotelId}', [RatePlanController::class, 'store']);
-            Route::get('/view/{id}/{hotelId}', [RatePlanController::class, 'show']);
-            Route::post('/update/{id}', [RatePlanController::class, 'update']);
-            Route::get('/delete/{id}', [RatePlanController::class, 'delete']);
-        });
     });
 
     /*
