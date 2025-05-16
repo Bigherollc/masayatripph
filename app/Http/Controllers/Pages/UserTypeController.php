@@ -3,31 +3,24 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
+use App\Models\UserPermission;
+use App\Models\UserType;
+use App\Traits\Actions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class UserTypeController extends Controller
 {
+    use Actions;
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/userType/all', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $userTypes = json_decode($response->getBody()->getContents(), true);
-
-            // dd($userTypes);
+            $userTypes = UserType::get();
 
             return view('userType.index', [
                 'pageType' => 'withHeader',
                 'userTypes' => $userTypes,
-
             ]);
 
         } catch (ClientException $e) {
@@ -40,23 +33,15 @@ class UserTypeController extends Controller
     {
         try {
 
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $userId = Auth::user()['id'];
-
-            $response = $client->request('POST', config('app.url').'/api/userType/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'type' => $request->input('type'),
-                ],
+            $userType = new UserType([
+                'type' => $request->input('type'),
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $userType->save();
+
+            $this->saveAction(auth()->id(), 'Add User Type', 'Added '.$request->input('type').'  in User Types');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'User Type Created!'],
                 'pageType' => 'withHeader',
             ]);
 
@@ -68,23 +53,14 @@ class UserTypeController extends Controller
     public function update(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $userType = UserType::find($request->input('id'));
+            $userType->type = $request->input('type');
+            $userType->save();
 
-            $response = $client->request('PUT', config('app.url').'/api/userType/update', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'id' => $request->input('id'),
-                    'type' => $request->input('type'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $this->saveAction(auth()->id(), 'Update User Type', 'Updated '.$request->input('type').'  in User Types');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'User Type Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
@@ -97,20 +73,14 @@ class UserTypeController extends Controller
     {
         try {
 
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $userId = Auth::user()['id'];
+            $userType = UserType::find($id);
 
-            $response = $client->request('DELETE', config('app.url').'/api/userType/delete/'.$request->id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $this->saveAction(auth()->id(), 'Delete User Type', 'Deleted '.$userType->type.'  in User Types');
+
+            $userType->delete();
 
             return redirect()->back()->with([
-                'response' => $response,
+                'response' => ['message' => 'User Type Deleted!'],
                 'pageType' => 'withHeader',
             ]);
 
