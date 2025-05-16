@@ -3,170 +3,101 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
+use App\Models\Country;
+use App\Models\TravelAgency;
+use App\Traits\Actions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 
 class TravelAgencyController extends Controller
 {
+    use Actions;
+
     public function index()
     {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+        $travelAgencies = TravelAgency::get();
+        $countries = Country::select([
+            'id',
+            'code',
+            'name'
+        ])->get();
 
-            $response = $client->request('GET', config('app.url').'/api/travelAgency', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $travelAgencies = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/country', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $countries = json_decode($response->getBody()->getContents(), true);
-
-            return view('travelAgency.index', [
-                'pageType' => 'withHeader',
-                'travelAgencies' => $travelAgencies,
-                'countries' => $countries,
-            ]);
-
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
+        return view('travelAgency.index', [
+            'pageType' => 'withHeader',
+            'travelAgencies' => $travelAgencies,
+            'countries' => $countries,
+        ]);
     }
 
     public function store(Request $request)
     {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', config('app.url').'/api/travelAgency/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'travelAgency' => $request->input('travelAgency'),
-                    'contactPerson' => $request->input('contactPerson'),
-                    'contactNumber' => $request->input('contactNumber'),
-                    'email' => $request->input('email'),
-                    'address' => $request->input('address'),
-                    'city' => $request->input('city'),
-                    'country' => $request->input('country'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+        $travelAgency = new TravelAgency([
+            'travelAgency' => $request->input('travelAgency'),
+            'contactPerson' => $request->input('contactPerson'),
+            'contactNumber' => $request->input('contactNumber'),
+            'email' => $request->input('email'),
+            'address' => $request->input('address'),
+            'city' => $request->input('city'),
+            'country' => $request->input('country'),
+            'status' => 1,
+        ]);
 
-            return redirect()->back()->withInput()->with([
-                'response' => $response,
-                'pageType' => 'withHeader',
-            ]);
+        $this->saveAction(auth()->id(), 'Add Travel Agency', 'Added ' . $request->input('travelAgency') . ' in Travel Agency');
+        $travelAgency->save();
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
+        return redirect()->back()->withInput()->with([
+            'response' => $travelAgency,
+            'pageType' => 'withHeader',
+        ]);
     }
 
     public function show($id)
     {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+        $travelAgency = TravelAgency::where('id', $id)->first();
+        $countries = Country::select(['id', 'code', 'name'])->get();
 
-            $id = Crypt::decryptString($id);
-
-            $response = $client->request('GET', config('app.url').'/api/travelAgency/get/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $travelAgency = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/country', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $countries = json_decode($response->getBody()->getContents(), true);
-
-            return view('travelAgency.edit', [
-                'pageType' => 'withHeader',
-                'travelAgency' => $travelAgency['travelAgency'],
-                'countries' => $countries,
-            ]);
-
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
+        return view('travelAgency.edit', [
+            'pageType' => 'withHeader',
+            'travelAgency' => $travelAgency->travelAgency,
+            'countries' => $countries,
+        ]);
     }
 
     public function update(Request $request, $id)
     {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+        $status = $request->input('status') == 'on' ? 1 : 0;
 
-            $status = $request->input('status') == 'on' ? 1 : 0;
-            $response = $client->request('PUT', config('app.url').'/api/travelAgency/update/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'travelAgency' => $request->input('travelAgency'),
-                    'contactPerson' => $request->input('contactPerson'),
-                    'contactNumber' => $request->input('contactNumber'),
-                    'email' => $request->input('email'),
-                    'address' => $request->input('address'),
-                    'city' => $request->input('city'),
-                    'country' => $request->input('country'),
-                    'status' => $status,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+        $travelAgency = TravelAgency::find($id);
+        $travelAgency->travelAgency = $request->input('travelAgency');
+        $travelAgency->contactPerson = $request->input('contactPerson');
+        $travelAgency->contactNumber = $request->input('contactNumber');
+        $travelAgency->email = $request->input('email');
+        $travelAgency->address = $request->input('address');
+        $travelAgency->city = $request->input('city');
+        $travelAgency->country = $request->input('country');
+        $travelAgency->status = $status;
+        $travelAgency->save();
 
-            return redirect()->back()->withInput()->with([
-                'response' => $response,
-                'pageType' => 'withHeader',
-            ]);
+        $this->saveAction(auth()->id(), 'Update Travel Agency', 'Updated ' . $request->input('travelAgency') . ' in Travel Agency');;
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
+        return redirect()->back()->withInput()->with([
+            'response' => ['message' => 'Travel Agency Updated!'],
+            'pageType' => 'withHeader',
+        ]);
     }
 
     public function delete($id)
     {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', config('app.url').'/api/travelAgency/delete/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+        TravelAgency::find($id)->delete();
 
-            return redirect()->back()->withInput()->with([
-                'response' => $response,
-                'pageType' => 'withHeader',
-            ]);
+        return redirect()->back()->withInput()->with([
+            'response' => ['message' => 'Travel Agency Deleted!'],
+            'pageType' => 'withHeader',
+        ]);
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
-        }
     }
 }
