@@ -155,7 +155,7 @@ class UserPermissionController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(),
                 'action' => 'Deleted User Permission',
-                'description' => 'Deleted '.$userType->type.'  in User Permission',
+                'description' => 'Deleted ' . $userType->type . '  in User Permission',
             ]);
 
             $userPermissions->delete();
