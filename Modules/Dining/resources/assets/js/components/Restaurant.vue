@@ -149,6 +149,11 @@
             >
               Buy Voucher
             </Button>
+
+              <div v-if="errorMessage" class="alert alert-danger mt-2">
+                  {{ errorMessage }}
+              </div>
+
           </div>
         </div>
       </div>
@@ -169,6 +174,7 @@
     user: Object,
     restaurant: Object,
   });
+  const errorMessage = ref(null);
 
   const selectedVoucher = ref(null);
   const userLocation = ref({ lat: null, lng: null });
@@ -197,8 +203,13 @@
   const buyVoucher = async () => {
     loading.value = true;
     try {
-      const { data } = await axios.post(`/api/v1/dining/voucher/buy`, { voucherId: selectedVoucher.value.id });      
-      window.location.href = data.checkout_url;
+      const { data } = await axios.post(`/api/v1/dining/voucher/buy`, { voucherId: selectedVoucher.value.id });
+
+      if (data.status === 'error') {
+          errorMessage.value = data.message;
+        return;
+      }
+        // window.location.href = data.checkout_url;
     } catch (error) {
       const { response: { data } } = error;
       toast.add({ severity: 'error', summary: 'Error', detail: data.message, life: 3000 });

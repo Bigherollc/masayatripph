@@ -454,7 +454,13 @@ const saveCustomerInformation = async () => {
   await axios
     .post("/api/hotels/customer-information", {
       transaction_id: props.transaction.id,
-      room_guests: guestRooms.value,
+      room_guests:  [
+          {
+              "full_name": props.auth.name,
+              "email": props.auth.email,
+              "type": "adult"
+          },
+      ],
       special_request: special_request.value,
       special_request_option: special_request_option.value,
     })

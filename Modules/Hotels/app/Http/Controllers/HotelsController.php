@@ -21,6 +21,11 @@ class HotelsController extends Controller
     public function __construct(HotelRepository $hotelRepository)
     {
         $this->hotelRepository = $hotelRepository;
+
+        $this->middleware('permission:hotel management list')->only('index');
+        $this->middleware('permission:hotel create')->only('index');
+        $this->middleware('permission:hotel management list')->only('index');
+        $this->middleware('permission:hotel management list')->only('index');
     }
 
     public function index(Request $request)

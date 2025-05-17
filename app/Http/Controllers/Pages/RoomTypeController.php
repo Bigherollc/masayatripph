@@ -285,9 +285,13 @@ class RoomTypeController extends Controller
                 RoomImage::where('roomTypeId',$id)->where('roomTypeId',$id)
                     ->where('isPrimary',1)
                     ->delete();
+
+                $fileName = $image->getClientOriginalName();
+                $filePath = 'room_images/' . $fileName;
+
                 RoomImage::create([
                    'roomTypeId' => $id,
-                   'imagePath' => StorageService::storeToMultipleDisk('room_images',$image),
+                   'imagePath' => StorageService::storeToMultipleDisk($filePath,$image->get()),
                    'status' => 1,
                    'isPrimary' => 1
                 ]);
@@ -307,9 +311,11 @@ class RoomTypeController extends Controller
                 $images = $request->file('additional_images');
 
                 foreach ($images as $image) {
+                    $fileName = $image->getClientOriginalName();
+                    $filePath = 'room_images/' . $fileName;
                     RoomImage::create([
                         'roomTypeId' => $id,
-                        'imagePath' => StorageService::storeToMultipleDisk('room_images',$image),
+                        'imagePath' => StorageService::storeToMultipleDisk($filePath,$image->get()),
                         'status' => 1,
                         'isPrimary' => 0
                     ]);

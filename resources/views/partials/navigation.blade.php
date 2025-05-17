@@ -46,7 +46,7 @@
                         @endif
                     </span>
                     <button onclick="toggleSidebar()" class="button-menu-mobile" id="toggle-btn">
-                      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                      <svg xmlns="http://ww.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
                         <path d="m313-480 155 156q11 11 11.5 27.5T468-268q-11 11-28 11t-28-11L228-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 27.5-11.5T468-692q11 11 11 28t-11 28L313-480Zm264 0 155 156q11 11 11.5 27.5T732-268q-11 11-28 11t-28-11L492-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 27.5-11.5T732-692q11 11 11 28t-11 28L577-480Z" />
                       </svg>
                     </button>
@@ -396,7 +396,8 @@
                 </li>
                 @endif
 
-                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)
+                {{--@if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)--}}
+                {{--@if (auth()->guard('admin')->user()->hasRole('Super Admin'))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#users">
@@ -409,29 +410,21 @@
                     </button>
                     <ul class="sub-menu {{ Request::is('superAdmin/*') || Request::is('hotelAdmin/*') || Request::is('customers/*') ? 'active' : ''}}">
                       <div>
-                        @if (Auth::user()->isSuperAdmin())
                         <li><a class="{{ Request::is('superAdmin/*') ? 'active mm-active' : '' }}" href="/superAdmin/list/1">Super Admin Users</a></li>
-                        @endif
-                        @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isHotelAdmin()))
-                            <li><a class="{{ Request::is('hotelAdmin/*') ? 'active mm-active' : '' }}" href="/hotelAdmin/list/2">Hotel Admin Users</a></li>
-                        @endif
-                        @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && (Auth::user()->isSuperAdmin() || Auth::user()->isDiningAdmin()))
-                            <li><a class="{{ Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" href="/diningAdmin/list/4">Dining Admin Users</a></li>
-                        @endif
-                        @if(Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead==1 && Auth::user()->isSuperAdmin())
+                        <li><a class="{{ Request::is('hotelAdmin/*') ? 'active mm-active' : '' }}" href="/hotelAdmin/list/2">Hotel Admin Users</a></li>
+                        <li><a class="{{ Request::is('diningAdmin/*') ? 'active mm-active' : '' }}" href="/diningAdmin/list/4">Dining Admin Users</a></li>
                         <li><a class="{{ Request::is('customers/*') ? 'active mm-active' : '' }}" href="/customers/list/3">Masaya Members</a></li>
-                        @endif
                       </div>
                     </ul>
                 </li>
-                @endif
+                @endif--}}
 
-                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)
+                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#users">
                             <i data-feather="users" class="align-self-center menu-icon icon-dual"></i>
-                            <span>Admin V2</span>
+                            <span>Admin</span>
                         </a>
                         <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
@@ -439,15 +432,13 @@
                     </button>
                     <ul class="sub-menu {{ Request::is('admin/employees/*') ? 'active' : ''}}">
                       <div>
-                        @if (Auth::user()->isSuperAdmin())
                         <li><a class="{{ Request::is('admin/employees/*') ? 'active mm-active' : '' }}" href="{{route('admin.employees.index')}}">Employees</a></li>
-                        @endif
                       </div>
                     </ul>
                 </li>
                 @endif
 
-                @if (Auth::user()->isSuperAdmin())
+                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#membership">
@@ -469,7 +460,7 @@
                 </li>
                 @endif
 
-                @if (Auth::user()->isSuperAdmin())
+                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
                 <li>
                     <a class="ml-2 {{ Request::is('admin/role-permissions/roles') || Request::is('admin/role-permissions/roles/*') ? 'active mm-active' : '' }}" href="/admin/role-permissions/roles">
                         <i data-feather="shield" class="align-self-center menu-icon icon-dual"></i>
@@ -498,7 +489,7 @@
 
                 @include('masayapoints::partials.navigation-menu')
 
-                @if (Auth::user()->isSuperAdmin())
+                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#settings">
@@ -516,17 +507,17 @@
                                 div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar {
                                     width: 8px;
                                 }
-                        
+
                                 div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar-track {
                                     background: transparent;
                                 }
-                        
+
                                 div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar-thumb {
                                     background-color: #ffffff;
                                     border-radius: 4px;
                                     border: 2px solid transparent;
                                 }
-                        
+
                                 div[style*="max-height: 500px; overflow-y: auto;"]::-webkit-scrollbar-thumb:hover {
                                     background-color: #555;
                                 }
@@ -539,7 +530,7 @@
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userType">User Types</a></li>
                             {{-- <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/permission">Permissions</a></li> --}}
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userPermission">User Permissions</a></li>
-                            @if(Auth::user()->isSuperAdmin())
+                            @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
                             <li><a class="{{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
                             <li><a class="{{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
@@ -551,7 +542,7 @@
                             <li><a class="{{ Request::is('general-setting/*') ? 'active mm-active' : '' }}" href="/general-setting">General Settings</a></li>
                             <li><a class="{{ Request::is('email-setting/*') ? 'active mm-active' : '' }}" href="/email-setting">Email Settings</a></li>
                             <li><a class="{{ Request::is('brevo-setting/*') ? 'active mm-active' : '' }}" href="/brevo-setting">Brevo Settings</a></li>
-                            <li><a class="{{ Request::is('storage-setting/*') ? 'active mm-active' : '' }}" href="/storage-setting">Storage Settings</a></li>
+                            <li><a class="{{ Request::is('storage-settings/*') ? 'active mm-active' : '' }}" href="/storage-settings">Storage Settings</a></li>
                             <li><a class="{{ Request::is('footer-setting/*') ? 'active mm-active' : '' }}" href="/footer-setting">Footer Settings</a></li>
                             <li><a class="{{ Request::is('social-login-setting/*') ? 'active mm-active' : '' }}" href="/social-login-setting">Social Login Settings</a></li>
                             @endif
@@ -559,7 +550,7 @@
                     </ul>
                 </li>
                 @endif
-                @if (Auth::user()->isSuperAdmin())
+                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
                     <li>
                         <a class="ml-2 {{ Request::is('email-templates/*') ? 'active mm-active' : '' }}" href="/email-templates">
                             <i data-feather="mail" class="align-self-center menu-icon icon-dual"></i>
@@ -596,7 +587,7 @@
                 <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
                    aria-haspopup="false" aria-expanded="false">
                     <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
-                    <span class="ml-2 nav-user-name hidden-sm">{{Auth::user()->firstName}}<i class="mdi mdi-chevron-down"></i> </span>
+                    <span class="ml-2 nav-user-name hidden-sm">{{ auth()->guard('admin')->user()->firstName }}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
                     <a href="/user/profile" class="dropdown-item" type="submit"><i class="dripicons-user text-muted mr-2"></i> Profile</a>

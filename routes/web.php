@@ -59,10 +59,12 @@ use App\Http\Controllers\Pages\VoucherInclusionController;
 use App\Http\Controllers\Pages\VoucherSalesController;
 use App\Http\Controllers\Pages\VoucherUserReviewController;
 use App\Http\Controllers\TransactionActionController;
+use App\Mail\TestMail;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ListVisaController;
 use App\Http\Controllers\SocialLoginController;
+use Knp\Snappy\Pdf;
 use Modules\Dining\Http\Controllers\DiningController as ControllersDiningController;
 
 /*
@@ -406,7 +408,7 @@ Route::post('/adminResendOtp/{id}', [LoginController::class, 'resendOtp']);
 | Logged In Admin Routes
 |--------------------------------------------------------------------------
 */
-Route::group(['middleware' => 'auth'], function () {
+Route::group(['middleware' => 'auth:admin'], function () {
     // Route::get('/dashboard', 'Pages\DashboardController@index')->name('dashboard');
     // Route::get('/dashboard/hotel/{id}', 'Pages\DashboardController@hotel')->name('hotel.dashboard');
 
@@ -1120,6 +1122,15 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/transportationBookingDetail', function () {
         return view('customer.profile.transportationBookingDetail');
     });
+});
+
+Route::get('test-mail',function (){
+    return new \App\Mail\HotelBookingConfirmationMail();
+});
+Route::get('test-pdf',function (){
+    $pdf = \Barryvdh\Snappy\Facades\SnappyPdf::loadView('pdf.receipt.booking',);
+    $pdf->setPaper('A4', 'portrait');
+    return $pdf->inline();
 });
 
 

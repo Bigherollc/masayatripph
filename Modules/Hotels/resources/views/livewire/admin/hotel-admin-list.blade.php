@@ -47,7 +47,7 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-12">
-                    @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelCreate == 1)
+                    @if(auth()->guard('admin')->user()->hasPermissionTo('hotel management create'))
                         <div class="float-right">
                             <a href="/hotel/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Hotel</a>
                         </div>
@@ -107,10 +107,12 @@
                                                        type="button" class="mr-2"><i class="fa fa-home text-info font-16"></i></a>
                                                 </div>
 
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelUpdate == 1)
-                                                    <div class="btn-group" role="group">
-                                                        <a href="/hotel/view/{{ Crypt::encryptString($item['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
-                                                    </div>
+                                                @if(auth()->guard('admin')->user()->hasPermissionTo('hotel management update'))
+                                                <div class="btn-group" role="group">
+                                                    <a href="/hotel/view/{{ Crypt::encryptString($item['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
+                                                </div>
+                                                @endif
+                                                @if(auth()->guard('admin')->user()->hasPermissionTo('hotel management update status'))
                                                     @if ($item['status'] == 1)
                                                         <div class="btn-group" role="group">
                                                             <form action="/hotel/deactivate/{{ Crypt::encryptString($item['id']) }}" method="GET" class="mr-2">
@@ -136,7 +138,6 @@
                                                         </div>
                                                     @endif
                                                 @endif
-
                                             </td>
                                         </tr>
                                         {{-- @include('modals.activate', [

@@ -78,7 +78,7 @@
                                                 @endif
                                             </td>
                                             <td>{{ date('F j, Y g:i a ', strtotime($employee->created_at)) }}</td>
-                                            @if(auth()->user()->userType->userPermission[0]->userUpdate==1 || auth()->user()->userType->userPermission[0]->userDelete==1 )
+                                            @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
                                             <td>
                                                 <div class="btn-group" role="group">
                                                     <a href="{{ route('admin.employees.edit', $employee->id) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit Employee"></i></a>

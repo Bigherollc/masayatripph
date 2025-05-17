@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Mail\BookingReceiptMail;
 use App\Mail\Hotel\CustomerConfirmation;
 use App\Mail\Hotel\HotelConfirmation;
+use App\Mail\HotelBookingConfirmationMail;
 use App\Mail\Voucher\Customer\ConfirmTourEmail;
 use App\Mail\Voucher\Merchant\MerchantConfirmTourEmail;
 use App\Models\CancellationPolicy;
@@ -145,7 +147,8 @@ class BookingService
             // from admin
 
             Mail::to($hotelEmail)->send(new HotelConfirmation($details));
-            Mail::to([$customerEmail, $guestInformation['email']])->send(new CustomerConfirmation($details));
+            Mail::to([$customerEmail, $guestInformation['email']])->send(new HotelBookingConfirmationMail($details));
+            self::generateReceipt($details);
             info('Mail Sent');
 
             event(new HotelBooking(Auth::user(), $transaction, $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']));
@@ -163,6 +166,7 @@ class BookingService
         } catch (\Exception $e) {
             DB::rollBack();
             info('Mail Sent Error');
+            info('Error: '.$e->getMessage());
 
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -254,10 +258,17 @@ class BookingService
         }
     }
 
-    public static function generateReceipt()
+    public static function generateReceipt($data)
     {
-        return PDFGeneratorService::generateFromView(
+
+        $pdfContent = PDFGeneratorService::generateFromView(
             'pdf.receipt.booking',
-            [], 'booking.pdf');
+            $data,
+            $data['transactionNumber'] . '.pdf'
+        );
+
+        Mail::to($data['email'])->send(new BookingReceiptMail($data, $pdfContent));
+
+        return response()->json(['message' => 'Receipt sent.']);
     }
 }

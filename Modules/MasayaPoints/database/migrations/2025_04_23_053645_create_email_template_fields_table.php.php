@@ -11,12 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('email_template_fields', function (Blueprint $table) {
-            $table->id();
-            $table->string('field_name')->unique();
-            $table->text('default_value')->nullable();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('email_template_fields')) {
+            Schema::create('email_template_fields', function (Blueprint $table) {
+                $table->id();
+                $table->string('field_name')->unique();
+                $table->text('default_value')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
     /**

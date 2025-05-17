@@ -15,5 +15,5 @@ use Modules\StorageSetting\Http\Controllers\StorageSettingController;
 */
 
 Route::group([], function () {
-    Route::resource('storage-setting', StorageSettingController::class)->names('storage-setting');
+    Route::resource('storage-settings', StorageSettingController::class)->names('storage-setting');
 });

@@ -239,7 +239,7 @@ class HotelsController extends Controller
                         ->where('status', 1)
                         ->where('adultMax', '>=', $request->adults)
                 )
-                ->whereHas('roomType.roomImage')
+                // ->whereHas('roomType.roomImage')
                 ->with([
                     'ratePlan.inclusion.amenity',
                     'discountRate',
@@ -258,8 +258,7 @@ class HotelsController extends Controller
                 )
                 ->groupBy('roomTypeId', 'ratePlanId')
                 ->having('availableRooms', '>=', $request->rooms)
-                ->orderBy('price')
-                ->get();
+                ->orderBy('price');
 
             // Fetch facility categories related to the hotel
             $categories = FacilityCategory::whereHas('facility.hotelFacility', function ($query) use ($id) {
@@ -271,6 +270,8 @@ class HotelsController extends Controller
                 $sort  = explode('|', $request->input('sortBy'));
                 $rooms = ($sort[1] === 'asc') ? $rooms->sortBy('price') : $rooms->sortByDesc('price');
             }
+
+            $rooms = $rooms->get();
 
             return response()->json([
                 'message'    => 'success',
@@ -620,8 +621,8 @@ class HotelsController extends Controller
                 continue;
             }
 
-            // Convert object to an array if needed
-            $rooms = is_object($rooms) ? [$rooms] : $rooms;
+
+            $rooms = array_is_list($rooms) ? $rooms : [$rooms];
 
             foreach ($rooms as $guest) {
                 // Ensure $guest is an array or object before accessing keys
@@ -630,12 +631,13 @@ class HotelsController extends Controller
                 }
 
                 if ($guest['email']) {
-                    GuestInformation::create([
+                      GuestInformation::create([
                         'transactionId' => $transaction_id,
                         'fullName'      => $guest->full_name ?? $guest['full_name'] ?? null,
                         'email'         => $guest->email ?? $guest['email'] ?? null,
                         'type'          => 'adult',
                     ]);
+
                 }
             }
         }

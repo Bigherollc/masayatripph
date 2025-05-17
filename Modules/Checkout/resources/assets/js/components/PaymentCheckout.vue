@@ -88,6 +88,7 @@ const makePaymentIntent = async () => {
       intent_id: intentData.value.id,
       client_secret: intentData.value.client_secret,
       currency: intentData.value.base_currency,
+      mode: intentData.value.mode,
     });
   } catch (error) {
     console.error(
@@ -207,9 +208,10 @@ const payWithMasaya = () => {
 };
 
 const loadDropInElement = async (data) => {
+
   try {
     await init({
-      env: "demo",
+      env: data.mode ?? "demo",
       enabledElements: ["payments"],
     });
 
@@ -305,6 +307,7 @@ watch(coupon, async (val) => {
 });
 
 onMounted(async () => {
+
   membershipDiscountAmount.value =
     parseFloat(props.membershipDiscount / 100) * parseFloat(props.amount);
   console.log(

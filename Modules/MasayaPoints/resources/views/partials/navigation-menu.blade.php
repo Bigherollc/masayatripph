@@ -1,4 +1,4 @@
-@if (Auth::user()->isSuperAdmin())
+@if (auth()->guard('admin')->user()->hasRole('Super Admin'))
     <li>
         <button onclick="toggleSubMenu(this)" class="dropdown-btn">
             <a href="#masaya-points">

@@ -31,7 +31,7 @@
                     @endif
                 </div>
                @if($contract_url)
-                    <a target="_blank" style="text-decoration: underline" href=" {{asset('storage-setting/'.$contract_url)}}">View Current Contract</a>
+                    <a target="_blank" style="text-decoration: underline" href=" {{getFileResource($contract_url)}}">View Current Contract</a>
                @endif
             </div>
             <div class="card-footer">

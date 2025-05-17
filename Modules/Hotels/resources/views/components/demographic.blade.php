@@ -47,9 +47,9 @@
                 <div class="mb-3">
                     <label for="latitude" class="form-label required">Pin Hotel Location</label>
                     <input wire:input="changeLat($event.target.value)" type="hidden" name="latitude" id="latitude"
-                        value="{{ !empty(old('latitude')) ? old('latitude') : '14.5995' }}" class="required-field">
+                        value="{{ $latitude  }}" class="required-field" >
                     <input wire:input="changeLong($event.target.value)" type="hidden" name="longitude" id="longitude"
-                        value="{{ !empty(old('longitude')) ? old('longitude') : '120.9842' }}" class="required-field">
+                        value="{{ $longitude }}" class="required-field">
                     <div wire:ignore id="demographicMap" style="height: 500px; width: 100%;"></div>
 
                     @error('latitude')
@@ -101,8 +101,6 @@
     });
 </script>
 <script>
-
-
     let map;
     let marker;
 
@@ -115,81 +113,98 @@
     });
 
     async function initMap() {
-
-        const {Map} = await google.maps.importLibrary("maps");
+        const { Map } = await google.maps.importLibrary("maps");
+        const { Geocoder } = await google.maps.importLibrary("geocoding");
 
         let lat = parseFloat(document.getElementById("latitude").value) || 14.5995;
         let lng = parseFloat(document.getElementById("longitude").value) || 120.9842;
 
+
         map = new Map(document.getElementById("demographicMap"), {
-            center: {
-                lat: lat,
-                lng: lng
-            },
+            center: { lat, lng },
             zoom: 12,
         });
 
         marker = new google.maps.Marker({
             map: map,
             position: map.getCenter(),
-            draggable: true
+            draggable: true,
         });
 
         google.maps.event.addListener(marker, 'dragend', function(event) {
             document.getElementById('latitude').value = event.latLng.lat();
             document.getElementById('longitude').value = event.latLng.lng();
         });
+
         initAutocomplete();
+
+        // If address has value on load, geocode and update map
+        const addressInput = document.getElementById("address");
+        if (addressInput.value.trim() !== "") {
+            const geocoder = new Geocoder();
+            geocoder.geocode({ address: addressInput.value }, function(results, status) {
+                if (status === "OK" && results[0]) {
+                    const location = results[0].geometry.location;
+
+                    updateMap(location.lat(), location.lng());
+
+                    document.getElementById("latitude").value = location.lat();
+                    document.getElementById("longitude").value = location.lng();
+                }
+            });
+        }
+        console.log('LAT',lat)
+        console.log('LANG',lng)
     }
 
     function initAutocomplete() {
-        let inputAddress = document.getElementById('address');
-        let autocomplete = new google.maps.places.Autocomplete(inputAddress);
+        const inputAddress = document.getElementById('address');
+        const autocomplete = new google.maps.places.Autocomplete(inputAddress);
 
-        autocomplete.addListener('place_changed', function() {
-            let place = autocomplete.getPlace();
-            if (!place.geometry) {
-                return;
-            }
+        autocomplete.addListener('place_changed', function () {
+            const place = autocomplete.getPlace();
+            if (!place.geometry) return;
 
-            let lat = place.geometry.location.lat();
-            let lng = place.geometry.location.lng();
+            const lat = place.geometry.location.lat(); // Latitude from place
+            const lng = place.geometry.location.lng(); // Longitude from place
 
-            inputAddress.value = place.name;
-            inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
-            // window.Livewire.dispatch('test',  place.formatted_address );
+            // ✅ Set address value
+            document.getElementById("address").value = place.formatted_address ?? place.name;
+            document.getElementById("address").dispatchEvent(new Event('input', { bubbles: true }));
 
-            let latInput = document.getElementById("latitude");
-            let lngInput = document.getElementById("longitude");
+            // ✅ Set latitude and longitude fields directly
+            document.getElementById("latitude").value = lat;
+            document.getElementById("latitude").dispatchEvent(new Event('input', { bubbles: true }));
 
-            latInput.value = lat;
-            lngInput.value = lng;
+            document.getElementById("longitude").value = lng;
+            document.getElementById("longitude").dispatchEvent(new Event('input', { bubbles: true }));
 
-            latInput.dispatchEvent(new Event('input', { bubbles: true }));
-            lngInput.dispatchEvent(new Event('input', { bubbles: true }));
-
+            // ✅ Set city and country directly from address components
             place.address_components.forEach((component) => {
                 if (component.types.includes("locality")) {
-                    document.getElementById("city").value = component.long_name; // City
+                    document.getElementById("city").value = component.long_name;
                     document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
                 }
                 if (component.types.includes("country")) {
-                    document.getElementById("country").value = component.long_name; // Country
+                    document.getElementById("country").value = component.long_name;
                     document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
                 }
-            })
-            google.maps.event.trigger(inputAddress, 'blur');
-            setTimeout(() => autocomplete.close(), 100);
-            // Update map with new location
-            updateMap(lat, lng);
+            });
 
+            // ✅ Blur and close autocomplete
+            google.maps.event.trigger(document.getElementById("address"), 'blur');
+            setTimeout(() => autocomplete.close(), 100);
+
+            // ✅ Update map and marker
+            updateMap(lat, lng);
         });
     }
+
 
     function updateMap(lat, lng) {
         let location = new google.maps.LatLng(lat, lng);
         map.setCenter(location);
         marker.setPosition(location);
     }
-
 </script>
+
