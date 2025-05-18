@@ -11,6 +11,10 @@ class EmployeeController extends Controller
     public function __construct(EmployeeRepository $employeeRepository)
     {
         $this->employeeRepository = $employeeRepository;
+        $this->middleware(['permission:roles list,admin'])->only('index');
+        $this->middleware(['permission:roles create,admin'])->only('create');
+        $this->middleware(['permission:roles update,admin'])->only('edit');
+        $this->middleware(['permission:roles manage status,admin'])->only(['activate', 'deactivate']);
     }
 
     /**

@@ -5,6 +5,7 @@ namespace Modules\Membership\Livewire\Membership;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\Membership\Models\MembershipPlan;
+use Illuminate\Support\Facades\Http;
 
 class ListMembershipPlan extends Component
 {
@@ -40,7 +41,18 @@ class ListMembershipPlan extends Component
 
     public function destroy($id)
     {
-        MembershipPlan::find($id)->delete();
-        session()->flash('success', 'Data deleted successfully.');
+        // $response = Http::delete(route('admin.membership.plans.destroy', $id));
+    
+        // if ($response->successful()) {
+        //     session()->flash('success', 'Plan deleted successfully');
+        // } else {
+        //     session()->flash('error', 'Failed to delete plan');
+        // }
+        if (auth()->guard('admin')->user()->hasPermissionTo('membership plans delete')) {
+            MembershipPlan::find($id)->delete();
+            session()->flash('success', 'Data deleted successfully.');
+        } else {
+            session()->flash('error', 'You have no permission to delete this membership!');
+        }
     }
 }

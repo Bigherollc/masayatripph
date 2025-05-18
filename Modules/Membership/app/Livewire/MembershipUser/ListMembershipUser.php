@@ -45,23 +45,28 @@ class ListMembershipUser extends Component
 
     public function destroy($id)
     {
-        DB::transaction(function () use ($id) {
-            $membershipUser = MembershipUser::where('user_id', $id)->first();
-            if ($membershipUser) {
-                $membershipUser->delete();
-            }
+        if (auth()->guard('admin')->user()->hasPermissionTo('membership users delete')) {
 
-            $user = User::find($id);
-            if ($user) {
-                $user->delete();
-            }
+            DB::transaction(function () use ($id) {
+                $membershipUser = MembershipUser::where('user_id', $id)->first();
+                if ($membershipUser) {
+                    $membershipUser->delete();
+                }
 
-            $customer = Customer::where('userId', $id)->first();
-            if ($customer) {
-                $customer->delete();
-            }
-        });
+                $user = User::find($id);
+                if ($user) {
+                    $user->delete();
+                }
 
-        session()->flash('success', 'Data deleted successfully.');
+                $customer = Customer::where('userId', $id)->first();
+                if ($customer) {
+                    $customer->delete();
+                }
+            });
+
+            session()->flash('success', 'Data deleted successfully.');
+        } else {
+            session()->flash('error', 'You have no permission to delete this membership user');
+        }
     }
 }
