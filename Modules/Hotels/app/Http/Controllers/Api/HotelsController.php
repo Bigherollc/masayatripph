@@ -94,7 +94,9 @@ class HotelsController extends Controller
         $destination = (string) strtolower($request->input('destination', ''));
         if (! empty($destination)) {
             $hotelsQuery->where(function ($query) use ($destination) {
-                $query->whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"])
+                $search = preg_replace('/\s+/', '', strtolower($destination));
+
+                $query->whereRaw("REPLACE(LOWER(hotelName), ' ', '') LIKE ?", ["%$search%"])
                     ->orWhereRaw('LOWER(address) LIKE ?', ["%{$destination}%"])
                     ->orWhereRaw('LOWER(city) = ?', [$destination])
                     ->orWhereRaw('LOWER(city) = ?', ["$destination city"])
