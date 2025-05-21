@@ -16,8 +16,8 @@ class RoomController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['permission:membership rooms list,admin'])->only(['getRoomTypes','getRatePlan']);
-        $this->middleware(['permission:membership rooms update,admin'])->only(['bulkUpdate', 'saveRoomRate']);
+        $this->middleware(['permission:rooms list,admin'])->only(['getRoomTypes','getRatePlan']);
+        $this->middleware(['permission:rooms update,admin'])->only(['bulkUpdate', 'saveRoomRate']);
     }
     public function getRoomTypes(Request $request, Hotel $hotel)
     {

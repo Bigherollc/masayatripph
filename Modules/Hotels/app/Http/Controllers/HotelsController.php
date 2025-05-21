@@ -21,10 +21,10 @@ class HotelsController extends Controller
     public function __construct(HotelRepository $hotelRepository)
     {
         $this->hotelRepository = $hotelRepository;
-        $this->middleware(['permission:membership hotels list,admin'])->only('index');
-        $this->middleware(['permission:membership hotels show,admin'])->only(['show','customerInformation']);
-        $this->middleware(['permission:membership hotels booking,admin'])->only(['booking', 'room']);
-        $this->middleware(['permission:membership hotels checkout,admin'])->only('checkout');
+        $this->middleware(['permission:hotels list,admin'])->only('index');
+        $this->middleware(['permission:hotels show,admin'])->only(['show','customerInformation']);
+        $this->middleware(['permission:hotels booking,admin'])->only(['booking', 'room']);
+        $this->middleware(['permission:hotels checkout,admin'])->only('checkout');
     }
 
     public function index(Request $request)
