@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
+use App\Models\HotelPropertyType;
+use App\Traits\Actions;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,19 +13,12 @@ use Illuminate\Support\Facades\Crypt;
 
 class HotelPropertyTypeController extends Controller
 {
+
+    use Actions;
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/propertyType', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $propertyTypes = json_decode($response->getBody()->getContents(), true);
+            $propertyTypes = HotelPropertyType::get();
 
             return view('propertyType.index', [
                 'pageType' => 'withHeader',
@@ -37,22 +33,16 @@ class HotelPropertyTypeController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('POST', config('app.url').'/api/propertyType/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'propertyType' => $request->input('propertyType'),
-                ],
+            $propertyType = new HotelPropertyType([
+                'propertyType' => $request->input('propertyType'),
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            $propertyType->save();
+
+            $this->saveAction(auth()->id(), 'Add Hotel Property Type','Added '.$request->input('propertyType').'  in Hotel Property Type');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Property Type Created!'],
                 'pageType' => 'withHeader',
             ]);
 
@@ -64,21 +54,11 @@ class HotelPropertyTypeController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $id = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url').'/api/propertyType/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $propertyType = json_decode($response->getBody()->getContents(), true);
+            $propertyType = HotelPropertyType::find($id);
 
             return view('propertyType.edit', [
                 'pageType' => 'withHeader',
-                'propertyType' => $propertyType['propertyType'],
+                'propertyType' => $propertyType,
             ]);
 
         } catch (ClientException $e) {
@@ -89,22 +69,15 @@ class HotelPropertyTypeController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('PUT', config('app.url').'/api/propertyType/update/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'propertyType' => $request->input('propertyType'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $propertyType = HotelPropertyType::find($id);
+            $propertyType->propertyType = $request->input('propertyType');
+            $propertyType->save();
+
+            $this->saveAction(auth()->id(), 'Update Hotel Property Type','Update '.$request->input('propertyType').'  in Hotel Property Type');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Property Type Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
