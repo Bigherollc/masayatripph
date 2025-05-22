@@ -777,7 +777,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
     */
     Route::prefix('actionHistory')->group(function () {
         Route::get('/', [ActionHistoryController::class, 'index']);
-        Route::post('/store', [UserTypeController::class, 'store']);
+        Route::post('/store', [UserTypeController::class, 'store']); // this line needs to be validated
         Route::get('/room', [ActionHistoryController::class, 'roomActionHistory']);
         Route::get('/transaction', [ActionHistoryController::class, 'transactionActionHistory']);
     });
