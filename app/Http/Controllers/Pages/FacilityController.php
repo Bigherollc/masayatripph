@@ -3,124 +3,86 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\Facility;
+use App\Models\FacilityCategory;
+use App\Models\HotelFacility;
+use App\Traits\Actions;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 
 class FacilityController extends Controller
 {
+    use Actions;
+
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $categories = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/facility', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $facilities = json_decode($response->getBody()->getContents(), true);
+            $categories = FacilityCategory::all();
+            $facilities = Facility::with('category')->get();
 
             return view('settings.facility.index', [
                 'pageType' => 'withHeader',
-                'facilities' => $facilities['facilities'],
-                'categories' => $categories['categories'],
-
+                'facilities' => $facilities,
+                'categories' => $categories,
             ]);
 
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
-
     }
 
     public function create()
     {
-        $client = new \GuzzleHttp\Client;
-        $token = Auth::user()->createToken('auth_token')->plainTextToken;
-        $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
-            'headers' => [
-                'Accept' => 'application/json',
-                'Authorization' => 'Bearer '.$token,
-            ],
-        ]);
-        $categories = json_decode($response->getBody()->getContents(), true);
+        try {
+            $categories = FacilityCategory::all();
 
-        return view('settings.facility.create', [
-            'pageType' => 'withHeader',
-            'categories' => $categories['categories'],
-        ]);
-
+            return view('settings.facility.create', [
+                'pageType' => 'withHeader',
+                'categories' => $categories,
+            ]);
+         } catch (\Exception $e) {
+            throw new \Exception($e->getMessage());
+        }
     }
 
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('POST', config('app.url').'/api/facility/store', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'categoryId' => $request->input('categoryId'),
-                    'facility' => $request->input('facility'),
-                ],
+            $facility = new Facility([
+                'categoryId' => $request->input('categoryId'),
+                'facility' => $request->input('facility'),
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            $facility->save();
+
+            $this->saveAction(Auth::id(), 'Add Facility Category', 'Added '.$request->input('category').' in Facilities');
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Facility Category Created!'],
                 'pageType' => 'withHeader',
             ]);
-
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
+
     }
 
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url').'/api/facility/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $facility = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/facilityCategory', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $categories = json_decode($response->getBody()->getContents(), true);
+            $facility = Facility::find($id);
+            $categories = FacilityCategory::all();
 
             return view('settings.facility.edit', [
                 'pageType' => 'withHeader',
-                'facility' => $facility['facility'],
-                'categories' => $categories['categories'],
-
+                'facility' => $facility,
+                'categories' => $categories,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -130,51 +92,48 @@ class FacilityController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', config('app.url').'/api/facility/update/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'categoryId' => $request->input('categoryId'),
-                    'facility' => $request->input('facility'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            DB::beginTransaction();
+
+            $facility = Facility::find($id);
+            $facility->categoryId = $request->input('categoryId');
+            $facility->facility = $request->input('facility');
+            $facility->save();
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Facility Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollback();
             throw new \Exception($e->getMessage());
         }
     }
 
-    public function delete(Request $request, $id)
+    public function delete($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-            $response = $client->request('DELETE', config('app.url').'/api/facility/delete/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            DB::beginTransaction();
+            $facility = Facility::find($id);
+            $hotelFacility = HotelFacility::where('facilityId', $id)->first();
+
+            if ($hotelFacility) {
+                $hotelFacility->delete();
+            }
+
+            $facility->delete();
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Facility Deleted!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollback();
             throw new \Exception($e->getMessage());
         }
     }
