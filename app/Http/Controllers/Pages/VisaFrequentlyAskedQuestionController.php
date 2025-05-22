@@ -1,32 +1,24 @@
 <?php
-
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
+use App\Models\VisaFrequentlyAskedQuestions;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 
 class VisaFrequentlyAskedQuestionController extends Controller
 {
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/visa/faq', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
 
             return view('visaFAQ.index', [
-                'pageType' => 'withHeader',
-                'frequentlyAskedQuestions' => $response['frequentlyAskedQuestions'],
+                'pageType'                 => 'withHeader',
+                'frequentlyAskedQuestions' => VisaFrequentlyAskedQuestions::get(),
             ]);
 
         } catch (ClientException $e) {
@@ -49,20 +41,9 @@ class VisaFrequentlyAskedQuestionController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/visa/faq/get/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
-
             return view('visaFAQ.edit', [
                 'pageType' => 'withHeader',
-                'question' => $response['frequentlyAskedQuestion'],
+                'question' => VisaFrequentlyAskedQuestions::find($id),
             ]);
 
         } catch (ClientException $e) {
@@ -73,27 +54,28 @@ class VisaFrequentlyAskedQuestionController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('POST', config('app.url').'/api/visa/faq', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'question' => $request->input('question'),
-                    'answer' => $request->input('answer'),
-                ],
+            DB::beginTransaction();
+            VisaFrequentlyAskedQuestions::create([
+                'question' => $request->input('question'),
+                'answer'   => $request->input('answer'),
+                'status'   => 1,
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            ActionHistory::create([
+                'userId'      => Auth::id(),
+                'action'      => 'Add Visa FAQ',
+                'description' => 'Added ' . $request->input('question') . ' to Visa FAQ',
+            ]);
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'FAQ Added!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollBack();
             throw new \Exception($e->getMessage());
         }
     }
@@ -101,28 +83,25 @@ class VisaFrequentlyAskedQuestionController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $faq           = VisaFrequentlyAskedQuestions::find($id);
+            $faq->question = $request->input('question');
+            $faq->answer   = $request->input('answer');
+            $faq->status   = $request->input('status');
+            $faq->save();
 
-            $response = $client->request('PUT', config('app.url').'/api/visa/faq/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'question' => $request->input('question'),
-                    'answer' => $request->input('answer'),
-                    'status' => $request->input('status') == 'on' ? 1 : 0,
-                ],
+            ActionHistory::create([
+                'userId'      => Auth::id(),
+                'action'      => 'Update Visa FAQ',
+                'description' => 'Updated ' . $request->input('question') . ' in Visa FAQ',
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
-
+            DB::commit();
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'FAQ Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollBack();
             throw new \Exception($e->getMessage());
         }
     }
@@ -130,23 +109,26 @@ class VisaFrequentlyAskedQuestionController extends Controller
     public function activate($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', config('app.url').'/api/visa/faq/activate/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
+            DB::beginTransaction();
+            $faqId       = (int) Crypt::decryptString($id);
+            $faq         = VisaFrequentlyAskedQuestions::find($faqId);
+            $faq->status = 1;
+            $faq->save();
+
+            ActionHistory::create([
+                'userId'      => Auth::id(),
+                'action'      => 'Activate Visa FAQ',
+                'description' => 'Activated ' . $faq->question . ' in Visa FAQ',
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'FAQ Activated!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollBack();
             throw new \Exception($e->getMessage());
         }
     }
@@ -154,23 +136,26 @@ class VisaFrequentlyAskedQuestionController extends Controller
     public function deactivate($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', config('app.url').'/api/visa/faq/deactivate/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
+            DB::beginTransaction();
+            $faqId       = (int) Crypt::decryptString($id);
+            $faq         = VisaFrequentlyAskedQuestions::find($faqId);
+            $faq->status = 0;
+            $faq->save();
+
+            ActionHistory::create([
+                'userId'      => Auth::id(),
+                'action'      => 'Deactivate Visa FAQ',
+                'description' => 'Deactivated ' . $faq->question . ' in Visa FAQ',
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'FAQ Deactivated!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollBack();
             throw new \Exception($e->getMessage());
         }
     }

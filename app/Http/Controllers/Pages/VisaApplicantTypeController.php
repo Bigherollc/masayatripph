@@ -1,31 +1,22 @@
 <?php
-
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
+use App\Models\VisaApplicantType;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class VisaApplicantTypeController extends Controller
 {
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/visa/applicantType', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
-
             return view('visaApplicantType.index', [
-                'pageType' => 'withHeader',
-                'applicantTypes' => $response['applicantTypes'],
+                'pageType'       => 'withHeader',
+                'applicantTypes' => VisaApplicantType::get(),
             ]);
 
         } catch (ClientException $e) {
@@ -48,20 +39,9 @@ class VisaApplicantTypeController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/visa/applicantType/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
-
             return view('visaApplicantType.edit', [
-                'pageType' => 'withHeader',
-                'applicantType' => $response['applicantType'],
+                'pageType'      => 'withHeader',
+                'applicantType' => VisaApplicantType::find($id),
             ]);
 
         } catch (ClientException $e) {
@@ -72,25 +52,28 @@ class VisaApplicantTypeController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('POST', config('app.url').'/api/visa/applicantType', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'applicantType' => $request->input('applicantType'),
-                ],
+            DB::beginTransaction();
+            VisaApplicantType::create([
+                'applicantType' => $request->input('applicantType'),
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            $actionHistory = ActionHistory::create(
+                [
+                    'userId'      => Auth::id(),
+                    'action'      => 'Add Visa Applicant Type',
+                    'description' => 'Added ' . $request->input('applicantType') . ' to Visa Applicant Types',
+                ]
+            );
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Visa Applicant Type Added!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollBack();
             throw new \Exception($e->getMessage());
         }
     }
@@ -98,25 +81,28 @@ class VisaApplicantTypeController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('PUT', config('app.url').'/api/visa/applicantType/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'applicantType' => $request->input('applicantType'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            DB::beginTransaction();
+            $applicantType                = VisaApplicantType::find($id);
+            $applicantType->applicantType = $request->input('applicantType');
+            $applicantType->save();
+
+            $actionHistory = ActionHistory::create(
+                [
+                    'userId'      => Auth::id(),
+                    'action'      => 'Update Visa Applicant Type',
+                    'description' => 'Updated ' . $applicantType->applicantType . ' to ' . $request->input('applicantType'),
+                ]
+            );
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Visa Applicant Type Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
         } catch (ClientException $e) {
+            DB::rollBack();
             throw new \Exception($e->getMessage());
         }
     }
