@@ -1444,6 +1444,216 @@ class RolePermissionsSeeder extends Seeder
                 'guard_name' => 'admin'
             ] 
         );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'bookings list',
+                'module' => 'bookings'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'coupons list',
+                'module' => 'coupon'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'coupons create',
+                'module' => 'coupon'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'coupons update',
+                'module' => 'coupon'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'hotels list',
+                'module' => 'hotels'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'hotels show',
+                'module' => 'hotels'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'hotels booking',
+                'module' => 'hotels'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'hotels checkout',
+                'module' => 'hotels'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'rooms list',
+                'module' => 'room'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'rooms update',
+                'module' => 'room'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'tours list',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'tours details',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'tours checkout',
+                'module' => 'tours'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'transactions list',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'transactions create',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'transactions update',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'transactions delete',
+                'module' => 'transactions'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'masaya point list',
+                'module' => 'masayapoints'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'masaya point purchase',
+                'module' => 'masayapoints'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'storage setting list',
+                'module' => 'storagesetting'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'storage setting create',
+                'module' => 'storagesetting'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
     
     }
 }
