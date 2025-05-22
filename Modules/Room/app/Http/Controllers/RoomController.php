@@ -14,6 +14,11 @@ use Modules\Preference\Models\Currency;
 
 class RoomController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['permission:rooms list,admin'])->only(['getRoomTypes','getRatePlan']);
+        $this->middleware(['permission:rooms update,admin'])->only(['bulkUpdate', 'saveRoomRate']);
+    }
     public function getRoomTypes(Request $request, Hotel $hotel)
     {
         $roomTypes = RoomType::where('hotelId', $hotel->id)->get();

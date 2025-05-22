@@ -37,7 +37,11 @@ class ListMembershipPrivileges extends Component
 
     public function destroy($id)
     {
-        MembershipPrivilege::find($id)->delete();
-        session()->flash('success', 'Data deleted successfully.');
+        if (auth()->guard('admin')->user()->hasPermissionTo('membership privileges plans delete')) {
+            MembershipPrivilege::find($id)->delete();
+            session()->flash('success', 'Data deleted successfully.');
+        } else {
+            session()->flash('error', 'You have no permission to delete this membership privileges!');
+        }
     }
 }

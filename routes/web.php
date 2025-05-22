@@ -396,7 +396,7 @@ Route::group(['middleware' => 'auth'], function () {
 | Auth Routes
 */
 Route::get('/adminLogin', [AuthenticatedSessionController::class, 'create'])->name('adminLogin');
-Route::post('/adminLogin/sendOtp', [LoginController::class, 'sendOtp']);
+Route::post('/adminLogin/sendOtp', [LoginController::class, 'login']);
 Route::get('/adminLogin/otp/{id}', [LoginController::class, 'otp']);
 Route::post('/adminLogin/otpLogin/{id}', [LoginController::class, 'otpLogin']);
 Route::post('/adminResendOtp/{id}', [LoginController::class, 'resendOtp']);
@@ -408,7 +408,7 @@ Route::post('/adminResendOtp/{id}', [LoginController::class, 'resendOtp']);
 | Logged In Admin Routes
 |--------------------------------------------------------------------------
 */
-Route::group(['middleware' => 'auth'], function () {
+Route::group(['middleware' => 'auth:admin'], function () {
     // Route::get('/dashboard', 'Pages\DashboardController@index')->name('dashboard');
     // Route::get('/dashboard/hotel/{id}', 'Pages\DashboardController@hotel')->name('hotel.dashboard');
 

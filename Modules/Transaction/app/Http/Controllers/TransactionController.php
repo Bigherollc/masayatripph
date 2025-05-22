@@ -7,6 +7,13 @@ use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['permission:transactions list,admin'])->only('index');
+        $this->middleware(['permission:transactions create,admin'])->only(['create', 'store', 'show']);
+        $this->middleware(['permission:transactions update,admin'])->only(['edit', 'update']);
+        $this->middleware(['permission:transactions delete,admin'])->only('destroy');
+    }
     /**
      * Display a listing of the resource.
      */
