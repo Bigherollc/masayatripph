@@ -209,7 +209,7 @@
           errorMessage.value = data.message;
         return;
       }
-        // window.location.href = data.checkout_url;
+      window.location.href = data.checkout_url;
     } catch (error) {
       const { response: { data } } = error;
       toast.add({ severity: 'error', summary: 'Error', detail: data.message, life: 3000 });
