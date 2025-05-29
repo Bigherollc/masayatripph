@@ -1,3 +1,7 @@
+@section('customPageCSS')
+    @vite(['resources/assets/sass/app.scss'], 'build-hotel')
+@endsection
+
 <div >
     <div class="card">
         <div class="card-header">
@@ -34,8 +38,19 @@
     </div>
     <div class="col-12">
         @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert" wire:poll.3s>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
                 {{ session('success') }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-error alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
             </div>
         @endif
     </div>
@@ -45,164 +60,31 @@
             <small>Below are the list of hotels.</small>
         </div>
         <div class="card-body">
-            <div class="row">
-                <div class="col-12">
-                    @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelCreate == 1)
-                        <div class="float-right">
-                            <a href="/hotel/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Hotel</a>
-                        </div>
-                    @endif
-                </div>
-                <div class="col-12">
-                    <div class="table-responsive dash-social">
-
-                        <table id="hotelTable" class="table tw-bg-white table-striped">
-                            <thead class="thead-light">
-                            <tr>
-                                @foreach($columns as $column)
-                                    <th style="width: {{optional($column)['width']}}">{{$column['title']}}</th>
-                                @endforeach
-                                <th style="width: 10%">Actions</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @if(isset($data))
-                                @if(count($data) > 0)
-                                    @foreach($data as $item)
-                                        <tr>
-                                            @foreach($columns as $column)
-                                                @php
-                                                    $field = explode('.', $column['field']);
-                                                    $value = $item;
-                                                    foreach ($field as $key) {
-                                                        $value = $value->$key ?? null;
-                                                    }
-                                                @endphp
-                                                @if(isset($column['type']) && $column['type'] === 'datetime')
-                                                    <td style="vertical-align: top"
-                                                        class="align-top ">{{ \Carbon\Carbon::parse($item[$column['field']])->format('M d, Y   h:i A') }}</td>
-                                                @elseif(isset($column['type']) && $column['type'] === 'chips')
-                                                    <td>
-                                                        @if(isset($column['color']))
-                                                            <div>
-                                                                @if($column['color']['success'] === $value)
-                                                                    <span class="text-uppercase badge badge-success">{{$value}}</span>
-                                                                @else
-                                                                    <span class="text-uppercase badge badge-danger">{{$value}}</span>
-                                                                @endif
-                                                            </div>
-                                                        @else
-                                                            <span class="text-uppercase badge badge-primary">{{$value}}</span>
-                                                        @endif
-
-                                                    </td>
-                                                @else
-                                                    <td>{{$value}}</td>
-                                                @endif
-                                            @endforeach
-                                            <td class="py-2">
-
-                                                <div class="btn-group" role="group">
-                                                    <a href="/hotel/ratePlan/{{ Crypt::encryptString($item['id']) }}"
-                                                       type="button" class="mr-2"><i class="fa fa-home text-info font-16"></i></a>
-                                                </div>
-
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelUpdate == 1)
-                                                    <div class="btn-group" role="group">
-                                                        <a href="/hotel/view/{{ Crypt::encryptString($item['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
-                                                    </div>
-                                                    @if ($item['status'] == 1)
-                                                        <div class="btn-group" role="group">
-                                                            <form action="/hotel/deactivate/{{ Crypt::encryptString($item['id']) }}" method="GET" class="mr-2">
-                                                                @csrf
-                                                                <button type="submit" class="btn btn-link p-0"><i class="fas fa-ban text-warning font-16" title="Deactivate"></i></button>
-                                                            </form>
-                                                        </div>
-                                                    @else
-                                                        <div class="btn-group" role="group">
-                                                            <form action="/hotel/activate/{{ Crypt::encryptString($item['id']) }}" method="GET" class="mr-2">
-                                                                @csrf
-                                                                <button type="submit" class="btn btn-link p-0"><i class="fas fa-check text-success font-16" title="Activate"></i></button>
-                                                            </form>
-                                                        </div>
-                                                    @endif
-                                                    @if ($item['isFeatured'] == '1')
-                                                        <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#removeFeature{{ $item['id'] }}" type="button" class="mr-2"><i class="fas fa-times text-danger font-16" title="Remove from Featured"></i></a>
-                                                        </div>
-                                                    @else
-                                                        <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#addFeature{{ $item['id'] }}" type="button" class="mr-2"><i class="fas fa-thumbtack text-default font-16" title="Feature"></i></a>
-                                                        </div>
-                                                    @endif
-                                                @endif
-
-                                            </td>
-                                        </tr>
-                                        {{-- @include('modals.activate', [
-                                            'id' => $item['id'],
-                                            'name' => $item['hotelName'],
-                                            'type' => 'Hotel',
-                                            'action' =>
-                                            '/hotel/activate/' . Crypt::encryptString($item['id']),
-                                        ])
-
-                                        @include('modals.deactivate', [
-                                            'id' => $item['id'],
-                                            'name' => $item['hotelName'],
-                                            'type' => 'Hotels',
-                                            'action' =>
-                                            '/hotel/deactivate/' . Crypt::encryptString($item['id']),
-                                        ]) --}}
-
-                                        @include('modals.remove', [
-                                            'id' => $item['id'],
-                                            'name' => $item['hotelName'],
-                                            'type' => 'Hotel',
-                                            'action' =>
-                                            '/hotel/removeFeature/' . Crypt::encryptString($item['id']),
-                                        ])
-
-                                        @include('modals.add', [
-                                            'id' => $item['id'],
-                                            'name' => $item['hotelName'],
-                                            'type' => 'Hotels',
-                                            'action' =>
-                                            '/hotel/addFeature/' . Crypt::encryptString($item['id']),
-                                        ])
-
-                                        @include('modals.deactivateMany', [
-                                            'type' => 'Hotels',
-                                        ])
-
-                                        @include('modals.featureHotels', [
-                                            'type' => 'Hotels',
-                                        ])
-
-                                        @include('modals.delete', [
-                                            'id' => $item['id'],
-                                            'name' => $item['hotelName'],
-                                            'type' => 'Hotel',
-                                            'action' =>
-                                            '/hotel/delete/' . Crypt::encryptString($item['id']),
-                                        ])
-                                    @endforeach
-                                @else
-                                    <tr>
-                                        <td colspan="99" class="py-4 text-center">No data</td>
-                                    </tr>
-                                @endif
-                            @endif
-                            </tbody>
-                        </table>
-                        <div>
-                            {{ $data->links() }}
-                        </div>
-                    </div>
-                </div>
+            <div id="app-hotels">
+                <hotel-table 
+                    :user="{{ json_encode(Auth::user()) }}" 
+                    :hotels="{{ json_encode($data) }}"
+                    :columns="{{ json_encode($columns) }}"
+                    :user-permissions="{{ json_encode(Auth::user()->userType->userPermission->first()) }}"
+                />
             </div>
-
+            {{-- <div>
+                {{ $data->links() }}
+            </div> --}}
         </div>
     </div>
-
 </div>
+
+@section('customPageJS')
+    @vite(['resources/assets/js/app.js'], 'build-hotel')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const button = document.getElementsByClassName('close');
+            if (button) {
+                setTimeout(() => {
+                    $(button).click();
+                }, 3000);
+            }
+        });
+    </script>
+@endsection

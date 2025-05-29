@@ -81,34 +81,35 @@ class HotelAdminList extends Component
     {
 
         $data = Hotel::query()
-            ->leftJoin('hotelPropertyTypes as hpt', 'hpt.id', '=', 'hotels.propertyTypeId')
+            // ->leftJoin('hotelPropertyTypes as hpt', 'id', '=', 'hotels.propertyTypeId')
+            ->with('hotelPropertyType')
             ->select([
-                'hotels.id',
-                'hotels.hotelName',
-                'hotels.contactNumber',
-                'hotels.city',
-                'hotels.status',
-                'hotels.isFeatured',
-                'hpt.propertyType as propertyType',
+                'id',
+                'hotelName',
+                'contactNumber',
+                'city',
+                'status',
+                'isFeatured',
+                'propertyTypeId'
             ])
             ->when($this->propertyType && $this->propertyType !== 'all', function ($query) {
-                $query->where('hotels.propertyTypeId', $this->propertyType);
+                $query->where('propertyTypeId', $this->propertyType);
             })
             ->when($this->status !== null && $this->status !== 'all', function ($query) {
-                $query->where('hotels.status', (int) $this->status);
+                $query->where('status', (int) $this->status);
             })
             ->when($this->featured !== null && $this->featured !== 'all', function ($query) {
-                $query->where('hotels.isFeatured', (int) $this->featured);
+                $query->where('isFeatured', (int) $this->featured);
             })
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
-                    $q->where('hotels.hotelName', 'like', "%{$this->search}%")
-                        ->orWhere('hotels.contactNumber', 'like', "%{$this->search}%")
-                        ->orWhere('hotels.city', 'like', "%{$this->search}%")
-                        ->orWhere('hpt.propertyType', 'like', "%{$this->search}%");
+                    $q->where('hotelName', 'like', "%{$this->search}%")
+                        ->orWhere('contactNumber', 'like', "%{$this->search}%")
+                        ->orWhere('city', 'like', "%{$this->search}%")
+                        ->orWhere('hotelPropertyType.propertyType', 'like', "%{$this->search}%");
                 });
             })
-            ->orderBy('hotels.created_at', 'desc')
+            ->orderBy('created_at', 'desc')
             ->paginate($this->perPage);
 
         return view('hotels::livewire.admin.hotel-admin-list', ['data' => $data]);

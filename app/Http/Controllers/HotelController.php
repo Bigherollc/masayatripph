@@ -22,9 +22,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\Hotels\Services\HotelQueryService;
 
 class HotelController extends Controller
 {
+    protected HotelQueryService $hotelQueryService;
+
+    public function __construct(HotelQueryService $hotelQueryService)
+    {
+        $this->hotelQueryService = $hotelQueryService;
+    }
+
     public function getRooms(Request $request, $id)
     {
         $rooms = Room::where('hotelId',$id)->get();
@@ -773,52 +781,8 @@ class HotelController extends Controller
     public function getAllFeaturedHotels(Request $request)
     {
         try {
-            $query = Hotel::where('status', 1)
-                ->where('contractExpiration', '>', date('Y-m-d'))
-                ->where('isFeatured', 1)
-                ->whereHas('room.ratePlan')
-                ->whereHas('room', function ($query) {
-                    $query->where('status', 1)
-                        ->where('date', '>=', date('Y-m-d'))
-                        ->where('availability', '>', 0);
-                })
-                ->whereHas('roomType')
-                ->with('hotelImage', function ($query) {
-                    $query->where('isPrimary', 1);
-                });
-
-            $hotelId = $query->get()->pluck('id');
-            $hotels = $query->get();
-            for ($x = 0; $x < count($hotelId); $x++) {
-                $hotels[$x]['room'] = Room::whereHas('ratePlan', function ($query) {
-                        $query->where('status', 1);
-                    })
-                    ->whereHas('roomType.roomImage')
-                    ->with('roomType.roomImage', function ($query) {
-                        $query->orderBy('isPrimary', 'DESC');
-                    })
-                    ->where('hotelId', $hotelId[$x])
-                    ->where('date', '>=', date('Y-m-d'))
-                    ->where('availability', '>', 0)
-                    ->where('sellingPrice', '>', 0)
-                    ->where('masayaPoints', '>', 0)
-                    ->where('status', 1)
-                    ->select(
-                        '*', 
-                        DB::raw('MIN(sellingPrice) as minPrice'), 
-                        DB::raw('MIN(masayaPoints) as minMasayaPoints'),
-                        DB::raw('MIN(availability) - IFNULL((
-                            SELECT SUM(thd.count)
-                            FROM transactionHotelDetails thd
-                            WHERE thd.roomId = rooms.id
-                            AND thd.checkIn <= "' . date('Y-m-d', strtotime('+1 day')) . '"
-                            AND thd.checkOut > "' . date('Y-m-d') . '"
-                        ), 0) as availableRooms')
-                    )
-                    ->groupBy('id') // Ensure correct grouping for aggregated columns
-                    ->having('availability', '>=', 1)
-                    ->get();
-            }
+            // Fetch all featured hotels with their primary image and filtered rooms
+            $hotels = $this->hotelQueryService->getFeatured();
 
             if ($request->wantsJson()) {
                 return response()->json(['message' => 'success', 'hotels' => $hotels], 200);

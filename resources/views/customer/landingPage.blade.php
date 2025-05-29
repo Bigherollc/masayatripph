@@ -444,7 +444,7 @@
         <section class="trending">
             <div class="container">
                 <div class="row align-items-center justify-content-between mb-3 ">
-                    <div class="col-lg-7">
+                    <div class="col-12">
                         <div class="section-title text-center text-lg-start">
                             <div class="fs-2 text-dark">
                                 {{ $masaya->translate('Featured') }}
@@ -455,8 +455,6 @@
 
                             </p>
                         </div>
-                    </div>
-                    <div class="col-lg-5">
                     </div>
                 </div>
                 @if(count($featuredHotels))
@@ -534,7 +532,7 @@
     <section class="trending pt-2">
         <div class="container">
             <div class="row align-items-center justify-content-between mb-3 ">
-                <div class="col-lg-7">
+                <div class="col-12">
                     <div class="section-title text-center text-lg-start">
                         <div class="fs-2 text-dark">
 
@@ -545,8 +543,6 @@
                             {{ $masaya->translate('Discover and book your next adventure in just a few clicks.') }}
                         </p>
                     </div>
-                </div>
-                <div class="col-lg-5">
                 </div>
             </div>
             <div class="row g-3">

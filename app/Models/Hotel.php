@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class Hotel extends Model
@@ -35,7 +36,7 @@ class Hotel extends Model
     ];
 
     protected $appends = [
-        'room_price', 'room_point',
+        'room_price', 'room_point', 'encrypted_id'
     ];
 
     public function voucher()
@@ -230,5 +231,15 @@ class Hotel extends Model
                 $q->whereIn('facilityId', $facilities)
             );
         });
+    }
+
+    public function getEncryptedIdAttribute (): string
+    {
+        return Crypt::encryptString($this->id);
+    }
+
+    public function hotelPropertyType ()
+    {
+        return $this->belongsTo(HotelPropertyType::class, 'propertyTypeId', 'id');
     }
 }

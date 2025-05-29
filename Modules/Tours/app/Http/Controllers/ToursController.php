@@ -13,6 +13,13 @@ use Modules\Tours\Transformers\TransactionResource;
 class ToursController extends Controller
 {
 
+    public function __construct()
+    {
+        $this->middleware(['permission:tours list,admin'])->only('index');
+        $this->middleware(['permission:tours details,admin'])->only(['details']);
+        $this->middleware(['permission:tours checkout,admin'])->only('checkout');
+    }
+
     public function index()
     {
         return view('tours::index');

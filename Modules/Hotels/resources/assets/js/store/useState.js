@@ -4,72 +4,79 @@ import { useStore } from 'vuex';
 export default function useState() {
   const store = useStore();
 
-  // State Bindings
-  const rooms = computed(() => store.state.rooms);
-  const hasFilters = computed(() => store.state.hasFilters);
-  const adults = computed(() => store.state.adults);
-  const childrens = computed(() => store.state.childrens);
-  const loading = computed(() => store.state.loading);
-  const hotels = computed(() => store.state.hotels);
-  const propertyTypes = computed(() => store.state.propertyTypes);
-  const featuredHotels = computed(() => store.state.featuredHotels);
-  const facilities = computed(() => store.state.facilities);
+  // State Bindings (Scoped to the client store)
+  const loading = computed(() => store.state.client.loading);
+  const hasFilters = computed(() => store.state.client.hasFilters);
+
+  // Computed properties for filters
+  const rooms = computed(() => store.state.client.filters.rooms);  
+  const adults = computed(() => store.state.client.filters.adults);
+  const childrens = computed(() => store.state.client.filters.childrens);
   
+  // Computed properties for hotel data
+  const hotels = computed(() => store.state.client.hotels);  
+  const propertyTypes = computed(() => store.state.client.propertyTypes);
+  const featuredHotels = computed(() => store.state.client.featuredHotels);
+  const facilities = computed(() => store.state.client.facilities);
+
   const destination = computed({
-    get: () => store.state.destination,
-    set: value => store.commit('SET_STATE', { destination: value }),
+    get: () => store.state.client.filters.destination,
+    set: (value) => store.commit('client/SET_STATE', { filters: { ...store.state.client.filters, destination: value } }),
   });
 
   const city = computed({
-    get: () => store.state.city,
-    set: value => store.commit('SET_STATE', { city: value }),
+    get: () => store.state.client.filters.city,
+    set: (value) => store.commit('client/SET_STATE', { filters: { ...store.state.client.filters, city: value } }),
   });
 
   const dates = computed({
-    get: () => store.state.dates,
-    set: value => store.commit('SET_STATE', { dates: value }),
+    get: () => store.state.client.filters.dates,
+    set: (value) => store.commit('client/SET_STATE', { filters: { ...store.state.client.filters, dates: value } }),
   });
 
   const priceRange = computed({
-    get: () => store.state.priceRange,
-    set: value => store.commit('SET_STATE', { priceRange: value }),
+    get: () => store.state.client.filters.priceRange,
+    set: (value) => store.commit('client/SET_STATE', { filters: { ...store.state.client.filters, priceRange: value } }),
   });
 
   const selectedFacilities = computed({
-    get: () => store.state.selectedFacilities,
-    set: value => store.commit('SET_STATE', { selectedFacilities: value }),
+    get: () => store.state.client.filters.selectedFacilities,
+    set: (value) => store.commit('client/SET_STATE', { filters: { ...store.state.client.filters, selectedFacilities: value } }),
   });
 
   const selectedPropertyTypes = computed({
-    get: () => store.state.selectedPropertyTypes,
-    set: value => store.commit('SET_STATE', { selectedPropertyTypes: value }),
+    get: () => store.state.client.filters.selectedPropertyTypes,
+    set: (value) => store.commit('client/SET_STATE', { filters: { ...store.state.client.filters, selectedPropertyTypes: value } }),
   });
 
   const selectedRatings = computed({
-    get: () => store.state.selectedRatings,
-    set: value => store.commit('SET_STATE', { selectedRatings: value }),
+    get: () => store.state.client.filters.selectedRatings,
+    set: (value) => store.commit('client/SET_STATE', { filters: { ...store.state.client.filters, selectedRatings: value } }),
   });
 
-  // Actions
-  const searchHotels = (hasFilters = false, page = 1) => store.dispatch('fetchHotels', { hasFilters, page });
+  // Actions (Scoped to the client store)
+  const searchHotels = (hasFilters = false, page = 1) => store.dispatch('client/fetchHotels', { hasFilters, page });
 
-  const getFeaturedHotels = () => store.dispatch('fetchFeaturedHotels');
+  const getFeaturedHotels = () => store.dispatch('client/fetchFeaturedHotels');
 
   const resetFilters = () => {
-    store.commit('SET_STATE', {
-      priceRange: [0, 15000],
-      selectedPropertyTypes: [],
-      selectedRatings: [],
-      selectedFacilities: []
+    store.commit('client/SET_STATE', {
+      filters: {
+        ...store.state.client.filters,
+        priceRange: [0, 15000],
+        selectedPropertyTypes: [],
+        selectedRatings: [],
+        selectedFacilities: [],
+      },
     });
 
     searchHotels();
   };
 
   const setOccupancy = (key, amount) => {
-    const current = store.state[key];
+    const current = store.state.client.filters[key];
     if (typeof current === 'number') {
-      store.commit('SET_STATE', { [key]: current + amount });
+      store.commit('client/SET_STATE', { filters: { ...store.state.client.filters, [key]: current + amount } });
     }
   };
 

@@ -24,7 +24,7 @@ class HotelResource extends JsonResource
             'image' => $this->image,
             'room_price' => (new MasayaServices)->convert($this->room_price)->format(),
             'room_point' => number_format($this->room_point),
-            'room' => $this->room[0]
+            'room' => $this->room[0] ?? []
         ];
     }
 }

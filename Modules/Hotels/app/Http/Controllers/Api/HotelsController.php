@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Modules\EmailTemplates\Events\HotelBooking;
 use Modules\Hotels\Notifications\GroupRatesNotification;
+use Modules\Hotels\Services\HotelQueryService;
 use Modules\Hotels\Services\BookingService;
 use Modules\Hotels\Transformers\BookingResource;
 use Modules\Hotels\Transformers\FacilityResource;
@@ -36,17 +37,25 @@ use Modules\PaymentGateways\Services\PaymentGatewayService;
 
 class HotelsController extends Controller
 {
+    protected HotelQueryService $hotelQueryService;
 
+    public function __construct(HotelQueryService $hotelQueryService)
+    {
+        $this->hotelQueryService = $hotelQueryService;
+    }
+    
     public function all(Request $request)
     {
         $featured = $request->featured;
 
-        $hotels = Hotel::query()
-            ->when($request->filled('featured'), function ($query) use ($featured) {
-                $query->where('isFeatured', $featured);
-            })
-            ->orderBy('hotelName')
-            ->get();
+        $hotels = $this->hotelQueryService->getFeatured(featured: (bool) $request->featured);
+
+        // $hotels = Hotel::query()
+        //     ->when($request->filled('featured'), function ($query) use ($featured) {
+        //         $query->where('isFeatured', $featured);
+        //     })
+        //     ->orderBy('hotelName')
+        //     ->get();
 
         return response()->json([
             'hotels' => HotelResource::collection($hotels),
@@ -90,9 +99,9 @@ class HotelsController extends Controller
 
         $hotelsQuery = Hotel::query();
 
-        // If destination is given, try matching it to hotel name or address or city
-        $destination = (string) strtolower($request->input('destination', ''));
-        if (! empty($destination)) {
+        // If destination is given, try matching it to hotel name, address, or city
+        $destination = strtolower($request->input('destination', ''));
+        if (!empty($destination)) {
             $hotelsQuery->where(function ($query) use ($destination) {
                 $query->whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"])
                     ->orWhereRaw('LOWER(address) LIKE ?', ["%{$destination}%"])
@@ -120,15 +129,15 @@ class HotelsController extends Controller
                 ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
                 ->where('masayaPoints', '>', 0)
                 ->whereHas('ratePlan', fn($q) => $q->where('status', 1))
-                ->whereHas('roomType', function ($q) use ($adultPerRoom) {
-                    $q->where('adultMax', '>=', $adultPerRoom);
-                });
+                ->whereHas('roomType', fn($q) => $q->where('adultMax', '>=', $adultPerRoom))
+                ->groupBy('hotelId');
         });
 
         // Additional filters
         $facilities    = (array) $request->input('facilities', []);
         $propertyTypes = (array) $request->input('propertyType', []);
         $ratings       = (array) $request->input('ratings', []);
+
         $hotelsQuery
             ->facilities($facilities)
             ->propertyType($propertyTypes)
@@ -141,13 +150,11 @@ class HotelsController extends Controller
                     ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
                     ->where('masayaPoints', '>', 0)
                     ->whereHas('ratePlan', fn($q) => $q->where('status', 1))
-                    ->whereHas('roomType', function ($q) use ($adultPerRoom) {
-                        $q->where('adultMax', '>=', $adultPerRoom);
-                    })
+                    ->whereHas('roomType', fn($q) => $q->where('adultMax', '>=', $adultPerRoom))
                     ->groupBy('hotelId');
             }]);
 
-        // First, get the filtered hotel IDs (before pagination)
+        // Get filtered hotel IDs
         $hotelIds = $hotelsQuery->pluck('id');
 
         // Get paginated results

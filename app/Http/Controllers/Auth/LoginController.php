@@ -113,33 +113,65 @@ class LoginController extends Controller
             'password' => 'required',
         ]);
 
-        $checkUser = User::where('email', $request->email)->with('userType')->first();
-        $fieldType = filter_var($request->email, FILTER_VALIDATE_EMAIL) ? 'email' : 'email';
-        if (auth()->attempt([$fieldType => $input['email'], 'password' => $input['password']])) {
-            if ($checkUser->userTypeId != UserType::customer()) {
+        if (auth()->guard('admin')->attempt($request->only('email', 'password'))) {
+            if (! auth()->guard('admin')->user()->status) {
+                $request->session()->flush();
 
-                // return $checkUser->status;
-                if ($checkUser->status == 0) {
-                    $request->session()->flush();
-
-                    return redirect()->route('adminLogin')->with(['error' => 'Access Denied. Please contact your system administrator.'])->withInput();
-                } else {
-
-                    if (Auth::user()->isSuperAdmin()) {
-                        return redirect($this->redirectTo);
-                    } elseif (Auth::user()->isDiningAdmin()) {
-                        return redirect()->route('restaurant.management.show');
-                    } else {
-                        return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)]);
-                    }
-                }
-            } else {
-                return redirect()->route('adminLogin')->with(['error' => 'Access Denied'])->withInput();
+                return redirect()->route('adminLogin')->with(['error' => 'Access Denied. Please contact your system administrator.'])->withInput();
             }
-        } else {
-            return redirect()->route('adminLogin')->with(['error' => 'Invalid Credentials'])->withInput();
+
+            if (auth()->guard('admin')->user()->hasRole('Super Admin')) {
+
+                return redirect($this->redirectTo);
+            }
+
+            if (auth()->guard('admin')->user()->hasRole('Dining Admin')) {
+
+                return redirect()->route('restaurant.management.show');
+            }
+            
+            return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(auth()->guard('admin')->user()->hotelDetails?->hotelId)]); 
         }
+
+        return redirect()->route('adminLogin')->with(['error' => 'Invalid Credentials'])->withInput();
     }
+
+    // public function login(Request $request)
+    // {
+    //     $input = $request->all();
+
+    //     $this->validate($request, [
+    //         'email' => 'required',
+    //         'password' => 'required',
+    //     ]);
+
+    //     $checkUser = User::where('email', $request->email)->with('userType')->first();
+    //     $fieldType = filter_var($request->email, FILTER_VALIDATE_EMAIL) ? 'email' : 'email';
+    //     if (auth()->attempt([$fieldType => $input['email'], 'password' => $input['password']])) {
+    //         if ($checkUser->userTypeId != UserType::customer()) {
+
+    //             // return $checkUser->status;
+    //             if ($checkUser->status == 0) {
+    //                 $request->session()->flush();
+
+    //                 return redirect()->route('adminLogin')->with(['error' => 'Access Denied. Please contact your system administrator.'])->withInput();
+    //             } else {
+
+    //                 if (Auth::user()->isSuperAdmin()) {
+    //                     return redirect($this->redirectTo);
+    //                 } elseif (Auth::user()->isDiningAdmin()) {
+    //                     return redirect()->route('restaurant.management.show');
+    //                 } else {
+    //                     return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)]);
+    //                 }
+    //             }
+    //         } else {
+    //             return redirect()->route('adminLogin')->with(['error' => 'Access Denied'])->withInput();
+    //         }
+    //     } else {
+    //         return redirect()->route('adminLogin')->with(['error' => 'Invalid Credentials'])->withInput();
+    //     }
+    // }
 
     public function otp(Request $request, $id)
     {

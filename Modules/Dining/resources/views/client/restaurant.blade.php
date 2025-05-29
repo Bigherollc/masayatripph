@@ -427,7 +427,7 @@
 
 @section('content')
     <div id="dining-app">
-        <restaurant :user="{{ auth()->user() }}" :restaurant="{{ json_encode($restaurant) }}"></restaurant>
+        <restaurant :user="{{ auth()->user() }}" :restaurant="{{ json_encode($restaurant) }}" />
     </div>
 @endsection
 

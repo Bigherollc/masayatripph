@@ -14,7 +14,7 @@ use Modules\Dashboard\Http\Controllers\DashboardController;
 |
 */
 
-Route::prefix('dashboard')->middleware('auth')->group(function () {
+Route::prefix('dashboard')->middleware('auth:admin')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
     Route::get('/hotels', [DashboardController::class, 'hotelDashboard'])->name('dashboard');
     Route::get('/hotels/{id}', [DashboardController::class, 'hotelDashboardById'])->name('hotel.dashboard');

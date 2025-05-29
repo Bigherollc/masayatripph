@@ -79,8 +79,9 @@ class HomePageController extends Controller
             $data = [
                 'countries' => $countryController->getCountries($request),
                 'rooms' => $roomTypeController->fetchTopRooms($request),
-                'banners' => $bannerController->getActiveBanner($request),
-                'featuredHotels' => $hotelController->getAllFeaturedHotels($request),
+                // 'banners' => $bannerController->getActiveBanner($request),
+                'banners' => [],
+                'featuredHotels' => [],
                 'listDestinations' => $listDestinations,
                 'destinationCount' => $destinations ?? [],
                 'generalSetting' => $generalSetting?->payload,

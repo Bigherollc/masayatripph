@@ -2,13 +2,15 @@
 namespace Modules\Hotels\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
 use App\Models\CancellationPolicy;
+use App\Models\Hotel;
 use App\Models\TransactionStatus;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\DB;
 use Modules\EmailTemplates\Events\HotelBooking;
 use Modules\Hotels\Repositories\HotelRepository;
 use Modules\PaymentGateways\Models\PaymentGateway;
@@ -21,6 +23,10 @@ class HotelsController extends Controller
     public function __construct(HotelRepository $hotelRepository)
     {
         $this->hotelRepository = $hotelRepository;
+        $this->middleware(['permission:hotels list,admin'])->only('index');
+        $this->middleware(['permission:hotels show,admin'])->only(['show','customerInformation']);
+        $this->middleware(['permission:hotels booking,admin'])->only(['booking', 'room']);
+        $this->middleware(['permission:hotels checkout,admin'])->only('checkout');
     }
 
     public function index(Request $request)
@@ -380,5 +386,97 @@ class HotelsController extends Controller
     public function bookingConfirmed()
     {
 
+    }
+
+    public function delete($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $hotel = Hotel::find(Crypt::decryptString($id));
+
+            ActionHistory::create([
+                'userId' => auth()->id(),
+                'action' => 'Delete Hotel',
+                'description' => 'Deleted '.$hotel->hotelName.' in Hotels',
+            ]);
+
+            $hotel->delete();
+
+            DB::commit();
+
+            return redirect()->back()->withInput()->with([
+                'success' => 'Hotel Deleted!',
+                'pageType' => 'withHeader',
+            ]);
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with([
+                'error' => $e->getMessage(),
+                'pageType' => 'withHeader',
+            ]);
+        }
+    }
+
+    public function bulkDelete($ids)
+    {
+        try {
+            DB::beginTransaction();
+
+            $ids = explode(',', $ids);
+
+            foreach($ids as $id) {
+                $hotel = Hotel::find($id);
+
+                ActionHistory::create([
+                    'userId' => auth()->id(),
+                    'action' => 'Delete Hotel',
+                    'description' => 'Deleted '.$hotel->hotelName.' in Hotels',
+                ]);
+
+                $hotel->delete();
+            }
+
+            DB::commit();
+
+            return redirect()->back()->withInput()->with([
+                'success' => 'Selected Hotels Deleted!',
+                'pageType' => 'withHeader',
+            ]);
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with([
+                'error' => $e->getMessage(),
+                'pageType' => 'withHeader',
+            ]);
+        }
+    }
+
+    public function setFeature($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $hotel = Hotel::find(Crypt::decryptString($id));
+
+            ActionHistory::create([
+                'userId' => auth()->id(),
+                'action' => 'Feature Hotel',
+                'description' => $hotel->isFeatured ? 'Remove' : 'Set' . " {$hotel->hotelName} as featured hotel",
+            ]);
+
+            $hotel->isFeatured = $hotel->isFeatured === 1 ? 0 : 1;
+            $hotel->save();
+
+            DB::commit();
+
+            return redirect()->back()->withInput()->with([
+                'success' => 'Hotel ' . ($hotel->isFeatured ? 'set' : 'removed') . ' as featured!',
+                'pageType' => 'withHeader',
+            ]);
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->with([
+                'error' => $e->getMessage(),
+                'pageType' => 'withHeader',
+            ]);
+        }
     }
 }

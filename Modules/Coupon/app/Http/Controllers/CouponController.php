@@ -8,6 +8,13 @@ use Modules\Coupon\Models\Coupon;
 
 class CouponController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['permission:coupons list,admin'])->only(['index','couponsAndDeals']);
+        $this->middleware(['permission:coupons create,admin'])->only(['create', 'store', 'show', 'userCoupon']);
+        $this->middleware(['permission:coupons update,admin'])->only(['edit', 'update']);
+        $this->middleware(['permission:coupons delete,admin'])->only('destroy');
+    }
     /**
      * Display a listing of the resource.
      */

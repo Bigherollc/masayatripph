@@ -22,5 +22,6 @@
     "PaymentGateway": true,
     "UserChangePassword": true,
     "SuperAdmins": true,
-    "RolePermissions": true
+    "RolePermissions": true,
+    "Admin": true
 }

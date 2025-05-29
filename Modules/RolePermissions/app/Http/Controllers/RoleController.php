@@ -7,6 +7,13 @@ use Illuminate\Http\Request;
 
 class RoleController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['permission:users list,admin'])->only('index');
+        $this->middleware(['permission:users create,admin'])->only('create');
+        $this->middleware(['permission:users update,admin'])->only('edit');
+    }
+
     /**
      * Display a listing of the resource.
      */

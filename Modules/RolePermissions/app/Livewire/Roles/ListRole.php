@@ -36,9 +36,14 @@ class ListRole extends Component
 
     public function destroy($id)
     {
-        $role = Role::find($id);
+        if (auth()->guard('admin')->user()->hasPermissionTo('roles delete')) {
 
-        $role->delete();
-        session()->flash('success', 'Data deleted successfully.');
+            $role = Role::find($id);
+
+            $role->delete();
+            session()->flash('success', 'Data deleted successfully.');
+        } else {
+            session()->flash('error', 'You have no permission to delete this role');
+        }
     }
 }
