@@ -18,12 +18,12 @@ class EmployeesSeeder extends Seeder
         $country = Country::where('code', self::PH_CODE)->first();
 
         $admin = Employee::create([
-            'first_name' => 'One Over Zero',
-            'last_name' => 'Admin',
+            'first_name' => 'Daniel',
+            'last_name' => 'Ray',
             'employee_id' => '1234567890',
             'mobile_number' => '09123456789',
-            'email' => 'admin@oneoverzero.com',
-            'password' => bcrypt('admin4one'),
+            'email' => 'daniel@bighero.ai',
+            'password' => bcrypt('Dprimel22@@33'),
             'country_id' => $country->id,
             'is_default' => 1,
             'created_at' => Carbon::now(),
