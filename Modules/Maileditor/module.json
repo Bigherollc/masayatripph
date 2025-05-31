@@ -1,0 +1,11 @@
+{
+    "name": "Maileditor",
+    "alias": "maileditor",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Maileditor\\Providers\\MaileditorServiceProvider"
+    ],
+    "files": []
+}

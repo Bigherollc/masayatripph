@@ -2,7 +2,7 @@
 <div class="leftbar-tab-menu">
     <div class="main-icon-menu">
         @if (Auth::user()->isSuperAdmin())
-        <a href="/dashboard" class="logo logo-metrica d-block text-center">
+        <a href="/dashboard" class="text-center logo logo-metrica d-block">
             <span>
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
@@ -14,7 +14,11 @@
             </span>
         </a>
         @else
-        <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center">
+        @php
+            $hotelDetails = Auth::user()->hotelDetails();
+            $hotelId = is_array($hotelDetails) ? ($hotelDetails['hotelId'] ?? null) : ($hotelDetails->hotelId ?? null);
+        @endphp
+        <a href="/dashboard/{{ $hotelId ? Crypt::encryptString($hotelId) : '' }}" class="text-center logo logo-metrica d-block">
             <span>
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
@@ -26,19 +30,23 @@
                 <li>
                     <span class="logo">
                         @if (Auth::user()->isSuperAdmin())
-                        <a href="/dashboard" class="logo logo-metrica d-block text-center">
+                        <a href="/dashboard" class="text-center logo logo-metrica d-block">
                             <span>
                                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
                             </span>
                         </a>
                         @elseif (Auth::user()->isDiningAdmin())
-                        <a href="javascript:void(0)" class="logo logo-metrica d-block text-center">
+                        <a href="javascript:void(0)" class="text-center logo logo-metrica d-block">
                             <span>
                                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
                             </span>
                         </a>
                         @else
-                        <a href="/dashboard/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}" class="logo logo-metrica d-block text-center">
+                        @php
+                            $hotelDetails = Auth::user()->hotelDetails();
+                            $hotelId = is_array($hotelDetails) ? ($hotelDetails['hotelId'] ?? null) : ($hotelDetails->hotelId ?? null);
+                        @endphp
+                        <a href="/dashboard/{{ $hotelId ? Crypt::encryptString($hotelId) : '' }}" class="text-center logo logo-metrica d-block">
                             <span>
                                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
                             </span>
@@ -46,7 +54,7 @@
                         @endif
                     </span>
                     <button onclick="toggleSidebar()" class="button-menu-mobile" id="toggle-btn">
-                      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                         <path d="m313-480 155 156q11 11 11.5 27.5T468-268q-11 11-28 11t-28-11L228-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 27.5-11.5T468-692q11 11 11 28t-11 28L313-480Zm264 0 155 156q11 11 11.5 27.5T732-268q-11 11-28 11t-28-11L492-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 27.5-11.5T732-692q11 11 11 28t-11 28L577-480Z" />
                       </svg>
                     </button>
@@ -67,7 +75,7 @@
                             <i data-feather="layers" class="align-self-center menu-icon icon-dual"></i>
                             <span>Hotel Management</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -80,12 +88,12 @@
                                 @endif
                             @else
                                 <li><a class="{{ Request::is('myHotel/*') ||  Request::is('hotel/view/*') ? 'active mm-active' : '' }}" href="/myHotel">Hotel Management</a></li>
-                                <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Rate Plans</a></li>
-                                <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Room Types</a></li>
-                                <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{ Crypt::encryptString(Auth::user()->hotelDetails()->hotelId) }}">Room Rates</a></li>
-                                <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Discount Rate Plans</a></li>
+                                <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{ $hotelId ? Crypt::encryptString($hotelId) : '' }}">Rate Plans</a></li>
+                                <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{ $hotelId ? Crypt::encryptString($hotelId) : '' }}">Room Types</a></li>
+                                <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{ $hotelId ? Crypt::encryptString($hotelId) : '' }}">Room Rates</a></li>
+                                <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/{{ $hotelId ? Crypt::encryptString($hotelId) : '' }}">Discount Rate Plans</a></li>
                                 <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
-                                <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
+                                <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{ $hotelId ? Crypt::encryptString($hotelId) : '' }}">Bookings</a></li>
                             @endif
 
                             @if (!empty($hotelSubCategory) && $hotelSubCategory && Auth::user()->isSuperAdmin() && $hotel)
@@ -111,7 +119,7 @@
                             <i data-feather="map" class="align-self-center menu-icon icon-dual"></i>
                             <span>Tours</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -227,7 +235,7 @@
                             <i data-feather="gift" class="align-self-center menu-icon icon-dual"></i>
                             <span>Dining</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -252,7 +260,7 @@
                             <i data-feather="truck" class="align-self-center menu-icon icon-dual"></i>
                             <span>Transportation</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -274,7 +282,7 @@
                             <i data-feather="globe" class="align-self-center menu-icon icon-dual"></i>
                             <span>Visa</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -298,7 +306,7 @@
                             <i data-feather="tag" class="align-self-center menu-icon icon-dual"></i>
                             <span>Coupon Management</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -335,7 +343,7 @@
                             <i data-feather="activity" class="align-self-center menu-icon icon-dual"></i>
                             <span>Transactions</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -369,7 +377,7 @@
                             <i data-feather="users" class="align-self-center menu-icon icon-dual"></i>
                             <span>Admin</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -399,7 +407,7 @@
                             <i data-feather="credit-card" class="align-self-center menu-icon icon-dual"></i>
                             <span>Membership</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www -960 960 960" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -427,7 +435,7 @@
                             <i data-feather="credit-card" class="align-self-center menu-icon icon-dual"></i>
                             <span>Roles & Permissions</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www.w3.org/2000/svg" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -450,7 +458,7 @@
                             <i data-feather="settings" class="align-self-center menu-icon icon-dual"></i>
                             <span>Settings</span>
                         </a>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="http://www.w3.org/2000/svg" width="24px" fill="#e8eaed">
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
@@ -512,6 +520,14 @@
                         </a>
                     </li>
                 @endif
+                 @if (Auth::user()->isSuperAdmin())
+                    <li>
+                        <a class="ml-2 {{ Request::is('Maileditor/*') ? 'active mm-active' : '' }}" href="/Maileditor">
+                            <i data-feather="mail" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Mail Editor</span>
+                        </a>
+                    </li>
+                @endif
             </ul>
         </nav>
 
@@ -528,7 +544,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu align-self-center"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
         </li> --}}
-        <ul class="list-unstyled topbar-nav mb-0 d-flex">
+        <ul class="mb-0 list-unstyled topbar-nav d-flex">
             <li class="hide-phone app-search">
                 <form role="search" class="">
                     <input type="text" id="AllCompo" placeholder="Search..." class="form-control">
@@ -536,7 +552,7 @@
                 </form>
             </li>
         </ul>
-        <ul class="list-unstyled topbar-nav float-right mb-0 ">
+        <ul class="float-right mb-0 list-unstyled topbar-nav ">
             <li class="dropdown">
                 <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
                    aria-haspopup="false" aria-expanded="false">
@@ -544,11 +560,11 @@
                     <span class="ml-2 nav-user-name hidden-sm">{{Auth::user()->firstName}}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
-                    <a href="/user/profile" class="dropdown-item" type="submit"><i class="dripicons-user text-muted mr-2"></i> Profile</a>
+                    <a href="/user/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i> Profile</a>
 
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button class="dropdown-item" type="submit"><i class="dripicons-exit text-muted mr-2"></i> Logout</button>
+                        <button class="dropdown-item" type="submit"><i class="mr-2 dripicons-exit text-muted"></i> Logout</button>
                     </form>
                 </div>
             </li>

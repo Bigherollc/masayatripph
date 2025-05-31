@@ -1,0 +1,68 @@
+<?php
+
+namespace Modules\Maileditor\Http\Controllers;
+
+use App;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Modules\MailEditor\support\MailEclipse;
+use Modules\Maileditor\Exceptions\ExceptionsPreviewErrorException;
+
+class MailablesPreviewController extends Controller
+{
+
+    public function __construct()
+    {
+        abort_unless(
+            App::environment(config('maileclipse.allowed_environments', ['local'])),
+            403
+        );
+    }
+
+    public function previewError()
+    {
+        return view(MailEclipse::VIEW_NAMESPACE . '::previewerror');
+    }
+
+    public function markdownView(Request $request)
+    {
+        return MailEclipse::previewMarkdownViewContent(false, $request->markdown, $request->name, false, $request->namespace);
+    }
+
+    public function mailable($name)
+    {
+        $mailable = MailEclipse::getMailable('name', $name);
+
+        if ($mailable->isEmpty()) {
+            return redirect()->route('mailableList');
+        }
+
+        $resource = $mailable->first();
+
+        if (collect($resource['data'])->isEmpty()) {
+            return 'View not found';
+        }
+
+        $instance = MailEclipse::handleMailableViewDataArgs($resource['namespace']);
+
+        if (is_null($instance)) {
+            $instance = new $resource['namespace'];
+        }
+
+        $view = ! is_null($resource['markdown'])
+            ? $resource['markdown']
+            : $resource['data']->view;
+
+        if (view()->exists($view)) {
+            try {
+                $html = $instance;
+
+                return $html->render();
+            } catch (\ErrorException $e) {
+                throw new ExceptionsPreviewErrorException($e);
+            }
+        }
+
+        throw new ExceptionsPreviewErrorException(new \Exception('No template associated with this mailable.'));
+    }
+}
