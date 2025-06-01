@@ -91,7 +91,7 @@
                                     @endif
                                 @endif
                                 {{-- ENDS HERE --}}
-                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelCreate == 1)
+                                @if ($can_create)
                                 <div class="float-right">
                                     <a href="{{ route('roomType.create', ['hotelId' => Crypt::encryptString($hotel['id'])]) }}" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Room Type</a>
                                 </div>
@@ -110,8 +110,8 @@
                                                 {{-- <th rowspan="2">Amenities</th> --}}
                                                 <th rowspan="2" class="text-center">Status</th>
                                                 <th rowspan="2">Created At</th> 
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && (Auth::user()->userType->userPermission[0]->hotelUpdate == 1 || Auth::user()->userType->userPermission[0]->hotelDelete == 1))
-                                                <th width="10%" rowspan="2">Actions</th>
+                                                @if ($can_update_delete)
+                                                    <th width="10%" rowspan="2">Actions</th>
                                                 @endif
                                             </tr>
                                             <tr>
@@ -157,9 +157,9 @@
                                                         @endif
                                                     </td>
                                                     <td>{{ date('F j, Y g:i a ', strtotime($roomType['created_at'])) }}</td>
-                                                        @if (Auth::user()->userType->userPermission->isNotEmpty() && (Auth::user()->userType->userPermission[0]->hotelUpdate == 1 || Auth::user()->userType->userPermission[0]->hotelDelete == 1))
+                                                        @if ($can_update_delete)
                                                         <td>
-                                                            @if (Auth::user()->userType->userPermission[0]->hotelUpdate == 1)
+                                                            @if ($can_update)
                                                                 <div class="btn-group" role="group">
                                                                     <a href="/hotel/roomType/view/{{ Crypt::encryptString($roomType['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
                                                                 </div>
@@ -173,7 +173,7 @@
                                                                     </div>
                                                                 @endif
                                                             @endif
-                                                            @if (empty($roomType['room']) && Auth::user()->userType->userPermission[0]->hotelDelete == 1)
+                                                            @if (empty($roomType['room']) && $can_delete)
                                                                 <div class="btn-group" role="group">
                                                                     <a href="#" data-toggle="modal" data-target="#deleteModal{{ $roomType['id'] }}" ype="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete"></i></a>
                                                                 </div>

@@ -26,6 +26,7 @@ class ListRole extends Component
     public function render()
     {
         $data = Role::query()
+            ->where('name', '!=', 'Super Admin')
             ->where(function ($query) {
                 $query->where('name', 'like', '%'.$this->search.'%');
             })

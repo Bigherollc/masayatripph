@@ -20,7 +20,7 @@ use Modules\Dining\Http\Controllers\VoucherRestaurantController;
 |
 */
 
-Route::group(['middleware' => 'auth'], function () {
+Route::middleware(['auth'])->group(function () {
     // Group routes under the 'dining' prefix
     Route::prefix('dining')->group(function () {
         Route::get('/checkout/{transactionId}', [DiningController::class, 'checkout'])->name('dining.checkout');
@@ -43,8 +43,6 @@ Route::group(['middleware' => 'auth'], function () {
 
         // Group routes under the 'restaurant' prefix within the 'dining' prefix
         Route::prefix('restaurant')->group(function () {
-
-            // Route to display the list of restaurants
             Route::get('/', [RestaurantController::class, 'index'])->name('restaurant.index');
             Route::get('create', [RestaurantController::class, 'create'])->name('restaurant.create');
             Route::post('/', [RestaurantController::class, 'store'])->name('restaurant.store');

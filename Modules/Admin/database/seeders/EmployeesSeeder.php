@@ -6,10 +6,12 @@ use App\Models\Country;
 use Illuminate\Database\Seeder;
 use Modules\Admin\Models\Employee;
 use Carbon\Carbon;
+use Spatie\Permission\Models\Permission;
 
 class EmployeesSeeder extends Seeder
 {
     const PH_CODE = 'PH';
+    
     /**
      * Run the database seeds.
      */
@@ -30,5 +32,9 @@ class EmployeesSeeder extends Seeder
         ]);
 
         $admin->assignRole('Super Admin');
+
+        // Assign all permissions with guard_name = 'admin'
+        $permissions = Permission::where('guard_name', 'admin')->get();
+        $admin->givePermissionTo($permissions);
     }
 }

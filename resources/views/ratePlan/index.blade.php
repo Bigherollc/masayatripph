@@ -87,7 +87,7 @@
                             </div>
                             <div class="card-body">
                                 
-                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelCreate == 1)
+                                @if ($can_create)
                                 <div class="float-right">
                                     <a href="/hotel/ratePlan/create/{{Crypt::encryptString($hotel['id'])}}" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Rate Plan</a>
                                 </div>
@@ -101,7 +101,7 @@
                                                 <th>Valid From</th>
                                                 <th>Expires At</th>
                                                 <th>Inclusions</th>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && (Auth::user()->userType->userPermission[0]->hotelUpdate == 1 || Auth::user()->userType->userPermission[0]->hotelDelete == 1))
+                                                @if ($can_update_delete)
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
@@ -120,14 +120,14 @@
                                                         @endforeach
                                                     </ul>
                                                 </td>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && (Auth::user()->userType->userPermission[0]->hotelUpdate == 1 || Auth::user()->userType->userPermission[0]->hotelDelete == 1))
+                                                @if ($can_update_delete)
                                                 <td>
-                                                    @if (Auth::user()->userType->userPermission[0]->hotelUpdate == 1)
+                                                    @if ($can_update)
                                                         <div class="btn-group" role="group">
                                                             <a href="/hotel/ratePlan/view/{{Crypt::encryptString($ratePlan['id'])}}/{{Crypt::encryptString($hotel['id'])}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
                                                         </div>
                                                     @endif
-                                                    @if(empty($ratePlan['room']) && Auth::user()->userType->userPermission[0]->hotelDelete == 1)
+                                                    @if(empty($ratePlan['room']) && $can_delete)
                                                         <div class="btn-group" role="group">
                                                             <a href="#" data-toggle="modal" data-target="#deleteModal{{ $ratePlan['id'] }}" type="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete"></i></a>
                                                         </div>
@@ -173,7 +173,7 @@
                                                 <th>Valid From</th>
                                                 <th>Expires At</th>
                                                 <th>Inclusions</th> 
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && (Auth::user()->userType->userPermission[0]->hotelUpdate == 1 || Auth::user()->userType->userPermission[0]->hotelDelete == 1))
+                                                @if ($can_update_delete)
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
@@ -192,14 +192,14 @@
                                                         @endforeach
                                                     </ul>
                                                 </td>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && (Auth::user()->userType->userPermission[0]->hotelUpdate == 1 || Auth::user()->userType->userPermission[0]->hotelDelete == 1))
+                                                @if ($can_update_delete)
                                                 <td>
-                                                    @if (Auth::user()->userType->userPermission[0]->hotelUpdate == 1)
+                                                    @if ($can_update)
                                                     <div class="btn-group" role="group">
                                                         <a href="/hotel/ratePlan/view/{{Crypt::encryptString($ratePlan['id'])}}/{{Crypt::encryptString($hotel['id'])}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
                                                     </div>
                                                     @endif
-                                                    @if(empty($ratePlan['room']) && Auth::user()->userType->userPermission[0]->hotelDelete == 1)
+                                                    @if(empty($ratePlan['room']) && $can_delete)
                                                         <div class="btn-group" role="group">
                                                             <a href="#" data-toggle="modal" data-target="#deleteModal{{ $ratePlan['id'] }}" type="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete"></i></a>
                                                         </div>

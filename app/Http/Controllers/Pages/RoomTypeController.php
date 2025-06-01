@@ -17,7 +17,7 @@ class RoomTypeController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
 
             $hotelId = Crypt::decryptString($id);
 
@@ -37,23 +37,14 @@ class RoomTypeController extends Controller
             ]);
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            // $response = $client->request('GET', env('API_URL') . '/room/'.$hotelId,[
-            //     'headers' => [
-            //         'Accept' => 'application/json',
-            //         'Authorization' => 'Bearer ' . $token,
-            //     ],
-            // ]);
-            // $rooms = json_decode($response->getBody()->getContents(),true);
-
-            return view('roomType.index', [
+            return view('roomType.index', array_merge($this->getPermission(), [
                 'pageType' => 'withHeader',
                 'roomTypes' => $roomTypes['roomTypes'],
                 'id' => $id,
                 'hotel' => $hotel['hotel'],
                 'hotelSubCategory' => true,
-                // 'rooms' => $rooms,
                 'hotelId' => $hotelId,
-            ]);
+            ]));
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
@@ -196,7 +187,7 @@ class RoomTypeController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
             $response = $client->request('GET', config('app.url').'/api/roomType/get/'.$id, [
@@ -261,7 +252,7 @@ class RoomTypeController extends Controller
 
         try {
             $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
 
             $remove_image = json_decode($request['remove_image'], true);
             if(isset($request['remove_image']) && is_array($remove_image)){
@@ -474,5 +465,17 @@ class RoomTypeController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    private function getPermission(): array
+    {
+        return [
+            'can_view' => Auth::guard('admin')->user()->hasPermissionTo('hotel management list'),
+            'can_create' => Auth::guard('admin')->user()->hasPermissionTo('hotel management create'),
+            'can_update' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update'),
+            'can_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+            'can_update_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update') ||
+                Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+        ];
     }
 }

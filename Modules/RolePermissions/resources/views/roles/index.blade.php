@@ -22,7 +22,7 @@
                 </div>
                 <div class="row pb-4">
                     <div class="col d-flex justify-content-end">
-                        <a href="{{route('role-permissions.roles.create')}}" class="btn btn-primary">Add New</a>
+                        <a href="{{route('admin.role-permissions.roles.create')}}" class="btn btn-primary">Add New</a>
                     </div>
                 </div>
                 <div class="row">

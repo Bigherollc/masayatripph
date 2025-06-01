@@ -76,7 +76,7 @@
         {{--@if(!$id)
             <button class="btn btn-outline-primary" wire:click="createAnother">Create & create another</button>
         @endif--}}
-        <a href="{{route('role-permissions.roles.index')}}" class="btn btn-outline-primary" wire:click="cancel">Cancel</a>
+        <a href="{{route('admin.role-permissions.roles.index')}}" class="btn btn-outline-primary" wire:click="cancel">Cancel</a>
     </div>
 </div>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

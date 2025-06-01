@@ -108,7 +108,8 @@ class FormEmployee extends Component
             $this->selectedRole = $this->employee->getRoleNames()->first();
         }
 
-        $this->roles = Role::all()->pluck('name');
+        // Exclude Super Admin role
+        $this->roles = Role::where('name', '!=', 'Super Admin')->pluck('name');
 
         $this->countries = Country::select(['name','id'])->get();
         $this->countries = $this->countries->map(function ($country) {

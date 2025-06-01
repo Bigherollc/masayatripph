@@ -14,9 +14,17 @@ use Modules\Room\Http\Controllers\RoomController;
  *
 */
 
-Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::post('hotel/{hotel}/room/room-types', [RoomController::class,'getRoomTypes']);
-    Route::get('hotel/{hotel}/room/rate-plan', [RoomController::class,'getRatePlan']);
-    Route::post('room/room-types/update', [RoomController::class,'saveRoomRate']);
-    Route::post('room/room-types/bulk-update', [RoomController::class,'bulkUpdate']);
+Route::middleware(['auth:admin'])->prefix('v1')->group(function () {
+    route::middleware(['permission:hotel management list,admin'])->group(function () {
+        Route::post('hotel/{hotel}/room/room-types', [RoomController::class,'getRoomTypes']);
+        Route::get('hotel/{hotel}/room/rate-plan', [RoomController::class,'getRatePlan']);
+    });
+
+    Route::middleware([
+        'permission:hotel management create',
+        'permission:hotel management update'
+    ])->group(function () {
+        Route::post('room/room-types/update', [RoomController::class,'saveRoomRate']);
+        Route::post('room/room-types/bulk-update', [RoomController::class,'bulkUpdate']);
+    });
 });

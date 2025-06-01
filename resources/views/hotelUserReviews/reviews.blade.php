@@ -100,7 +100,7 @@
                         <th>Service</th>
                         <th>Location</th>
                         <th>Status</th>
-                        @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                        @if ($can_update)
                         <th>Action</th>
                         @endif
                     </tr>
@@ -123,7 +123,7 @@
                       @else
                           <td>Approved</td>
                       @endif
-                      @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                      @if ($can_update)
                       <td>
                           <div class="btn-group" role="group">
                               <a href="/hotelUserReview/view/{{Crypt::encryptString($hotelUserReview['id'])}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16"></i></a>

@@ -8,13 +8,20 @@ use Modules\Admin\Repositories\EmployeeRepository;
 
 class EmployeeController extends Controller
 {
+    protected EmployeeRepository $employeeRepository;
+
+    /**
+     * Create a new controller instance.
+     *
+     * @param EmployeeRepository $employeeRepository
+     */
     public function __construct(EmployeeRepository $employeeRepository)
     {
         $this->employeeRepository = $employeeRepository;
-        $this->middleware(['permission:roles list,admin'])->only('index');
-        $this->middleware(['permission:roles create,admin'])->only('create');
-        $this->middleware(['permission:roles update,admin'])->only('edit');
-        $this->middleware(['permission:roles manage status,admin'])->only(['activate', 'deactivate']);
+        // $this->middleware(['permission:roles list,admin'])->only('index');
+        // $this->middleware(['permission:roles create,admin'])->only('create');
+        // $this->middleware(['permission:roles update,admin'])->only('edit');
+        // $this->middleware(['permission:roles manage status,admin'])->only(['activate', 'deactivate']);
     }
 
     /**

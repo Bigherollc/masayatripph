@@ -3,21 +3,16 @@ namespace Modules\Hotels\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Hotel;
-use App\Models\HotelPropertyType;
 use Illuminate\Http\Request;
-use Modules\Hotels\Transformers\HotelResource;
 use Modules\Hotels\Services\HotelQueryService;
 use Illuminate\Http\JsonResponse;
-
 use App\Http\Requests\CancellationPolicyRequest;
 use App\Http\Requests\HotelContactPersonRequest;
 use App\Http\Requests\HotelRequest;
 use App\Http\Requests\TermsAndConditionsRequest;
 use App\Models\ActionHistory;
-use App\Models\FacilityCategory;
 use App\Models\HotelFacility;
 use App\Models\HotelImage;
-use App\Models\Room;
 use App\Models\UserRole;
 use App\Models\Voucher;
 use App\Models\VoucherCategory;
@@ -28,14 +23,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Crypt;
-
-use App\Models\CancellationPolicy;
-use App\Models\TransactionStatus;
-use Carbon\Carbon;
-use Modules\EmailTemplates\Events\HotelBooking;
-use Modules\Hotels\Repositories\HotelRepository;
-use Modules\PaymentGateways\Models\PaymentGateway;
-use Modules\PaymentGateway\Models\PaymentMethod;
 
 class HotelsController extends Controller
 {

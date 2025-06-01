@@ -28,15 +28,18 @@ class ListEmployee extends Component
     public function render()
     {
         $data = Employee::query()
+            ->whereDoesntHave('roles', function ($query) {
+                $query->where('name', 'Super Admin');
+            })
             ->where(function ($query) {
                 $query->where('employee_id', 'like', '%'.$this->search.'%')
-                ->orWhere('first_name', 'like', '%'.$this->search.'%')
-                ->orWhere('last_name', 'like', '%'.$this->search.'%')
-                ->orWhere('email', 'like', '%'.$this->search.'%')
-                ->orWhere('mobile_number', 'like', '%'.$this->search.'%')
-                ->orWhereHas('country', function ($query) {
-                    $query->where('name', 'like', '%'.$this->search.'%');
-                });
+                    ->orWhere('first_name', 'like', '%'.$this->search.'%')
+                    ->orWhere('last_name', 'like', '%'.$this->search.'%')
+                    ->orWhere('email', 'like', '%'.$this->search.'%')
+                    ->orWhere('mobile_number', 'like', '%'.$this->search.'%')
+                    ->orWhereHas('country', function ($query) {
+                        $query->where('name', 'like', '%'.$this->search.'%');
+                    });
             })
             ->paginate(10);
             

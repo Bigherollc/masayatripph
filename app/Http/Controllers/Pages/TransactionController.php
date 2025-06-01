@@ -78,15 +78,15 @@ class TransactionController extends Controller
         }
 
         //return $query->paginate(10);
-        return view('transaction.' . $type . '.index', [
-            'pageType' => 'withHeader',
-            'transactions' => $query->paginate(10) ?? [],
-//            'users' => $users,
-//            'hotels' => $hotels,
-//            'travelPackages' => $travelPackages,
-            'dateRange' => $dateRange,
-//            'transactionStatuses' => $transactionStatuses,
-        ]);
+        return view('transaction.' . $type . '.index', array_merge(
+            $this->getPermission(),
+            [
+                'pageType' => 'withHeader',
+                'transactions' => $query->paginate(10) ?? [],
+                'dateRange' => $dateRange,
+                'type' => $type,
+            ]
+        ));
 
     }
 
@@ -724,5 +724,17 @@ class TransactionController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    private function getPermission(): array
+    {
+        return [
+            'can_view' => Auth::guard('admin')->user()->hasPermissionTo('hotel management list'),
+            'can_create' => Auth::guard('admin')->user()->hasPermissionTo('hotel management create'),
+            'can_update' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update'),
+            'can_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+            'can_update_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update') ||
+                Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+        ];
     }
 }

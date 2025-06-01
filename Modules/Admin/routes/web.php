@@ -13,13 +13,30 @@ use Modules\Admin\Http\Controllers\EmployeeController;
 | contains the "web" middleware group. Now create something great!
 |
 */
-
 Route::prefix('admin')->group(function() {
-    Route::name('admin.')->group(function() {
-        Route::resource('employees', EmployeeController::class);
-        Route::prefix('employees')->group(function() {
-            Route::get('/activate/{id}', [EmployeeController::class, 'activate'])->name('employees.activate');
-            Route::get('/deactivate/{id}', [EmployeeController::class, 'deactivate'])->name('employees.deactivate');
+    Route::controller(EmployeeController::class)
+        ->name('admin.')
+        ->prefix('employees')
+        ->group(function () {
+            Route::middleware(['permission:roles list,admin'])->group(function() {
+                Route::get('/', 'index')->name('employees.index');
+                Route::get('/view/{id}', 'show')->name('employees.show');
+            });
+
+            Route::middleware(['permission:roles create,admin'])->group(function() {
+                Route::get('/create', 'create')->name('employees.create');
+                Route::post('/store', 'store')->name('employees.store');
+            });
+            
+            Route::middleware(['permission:roles update,admin'])->group(function() {
+                Route::get('/edit/{id}', 'edit')->name('employees.edit');
+                Route::post('/update/{id}', 'update')->name('employees.update');
+                Route::get('/activate/{id}', 'activate')->name('employees.activate');
+                Route::get('/deactivate/{id}', 'deactivate')->name('employees.deactivate');
+            });
+            
+            Route::middleware(['permission:roles update,admin'])->group(function() {
+                Route::delete('/destroy/{id}', 'destroy')->name('employees.destroy');
+            });
         });
-    });
 });

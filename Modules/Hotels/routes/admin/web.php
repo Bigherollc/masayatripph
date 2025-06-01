@@ -12,26 +12,38 @@ use Modules\Hotels\Http\Controllers\Admin\HotelsController;
 | Hotel Management, Room Rates, Room Types, Discount, Rate Plan Routes
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->prefix('hotel')->group(function () {
+Route::middleware(['auth:admin'])->prefix('hotel')->group(function () {
     Route::controller(HotelsController::class)->group(function () {
-        Route::get('/', 'index');
-        Route::get('/create', 'create');
-        Route::post('/store', 'store');
+        Route::middleware(['permission:hotel management list,admin'])->group(function () {
+            Route::get('/', 'index');
+            Route::get('/create', 'create');
+            Route::get('/view/{id}', 'show');
+            Route::get('/geocode-city', 'geocodeCity');
+        });
+
+        Route::middleware(['permission:hotel management create,admin'])->group(function () {
+            Route::post('/store', 'store');
+        });
+
+        Route::middleware(['permission:hotel management update,admin'])->group(function () {
+            Route::post('/update/{id}', 'update');
+            Route::get('/deactivate/{id}', 'deactivate');
+            Route::get('/activate/{id}', 'activate');
+            Route::post('/deactivateMany', 'deactivateMany');            
+            Route::post('/updateContract/{id}', 'updateContract');
+            Route::post('/feature', 'featureHotels');
+            Route::get('/addFeature/{id}', 'addFeatureHotel');
+            Route::get('/removeFeature/{id}', 'removeFeature');
+            Route::get('/contract/{id}', 'getHotelContract');
+            Route::get('/download/contract/{id}', 'downloadContract');
+        });
+
+        Route::middleware(['permission:hotel management delete,admin'])->group(function () {
+            Route::get('/delete/{id}', 'delete');
+            Route::get('/image/delete/{id}', 'deleteImage');
+        });        
+        
         Route::get('/dashboard/{id}', 'dashboard');
-        Route::get('/view/{id}', 'show');
-        Route::post('/update/{id}', 'update');
-        Route::get('/delete/{id}', 'delete');
-        Route::get('/deactivate/{id}', 'deactivate');
-        Route::get('/activate/{id}', 'activate');
-        Route::post('/deactivateMany', 'deactivateMany');
-        Route::get('/geocode-city', 'geocodeCity');
-        Route::post('/updateContract/{id}', 'updateContract');
-        Route::post('/feature', 'featureHotels');
-        Route::get('/addFeature/{id}', 'addFeatureHotel');
-        Route::get('/removeFeature/{id}', 'removeFeature');
-        Route::get('/contract/{id}', 'getHotelContract');
-        Route::get('/download/contract/{id}', 'downloadContract');
-        Route::get('/image/delete/{id}', 'deleteImage');
     });
 
     Route::prefix('/bookings')->group(function () {
@@ -52,7 +64,10 @@ Route::middleware('auth')->prefix('hotel')->group(function () {
     });
 
     Route::prefix('/room')->controller(RoomController::class)->group(function () {
-        Route::get('/{hotelId}', 'index')->name('hotel.room');
+        Route::middleware(['permission:hotel management list,admin'])->group(function () {
+            Route::get('/{hotelId}', 'index')->name('hotel.room');
+        });
+        
         Route::get('/add/{hotelId}', 'add')->name('rooms.create');
         Route::post('/store/{hotelId}', 'store');
         Route::get('/{hotelId}/edit/{roomId}', 'edit')->name('rooms.edit');
@@ -74,9 +89,12 @@ Route::middleware('auth')->prefix('hotel')->group(function () {
     });
 
     Route::prefix('/discount')->controller(RoomDiscountRateController::class)->group(function () {
-        Route::get('/{hotelId}', 'index')->name('hotel.discount');
-        Route::get('/create/{hotelId}', 'create');
-        Route::get('/view/{id}', 'show');
+        Route::middleware(['permission:hotel management list,admin'])->group(function () {
+            Route::get('/{hotelId}', 'index')->name('hotel.discount');
+            Route::get('/create/{hotelId}', 'create');
+            Route::get('/view/{id}', 'show');
+        });
+        
         Route::post('/store/{hotelId}', 'store');
         Route::post('/update/{id}', 'update');
         Route::get('/delete/{id}', 'destroy');
