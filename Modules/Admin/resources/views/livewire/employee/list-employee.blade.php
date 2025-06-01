@@ -107,7 +107,7 @@
 
                                         @include('modals.deactivateMany', ['type' => 'Users'])
 
-                                        @include('modals.delete',['id' => $employee->id, 'name' => $employee->name, 'type' => 'User', 'action' => route('admin.employees.destroy', ['employee' => $employee->id])])
+                                        @include('modals.delete',['id' => $employee->id, 'name' => $employee->name, 'type' => 'User', 'action' => route('admin.employees.destroy', ['id' => $employee->id])])
 
                                         @include('modals.resetPassword', ['id' => $employee->id, 'name' => $employee->name, 'action' => '/user/reset/'.$employee->id])   
                                     @endforeach

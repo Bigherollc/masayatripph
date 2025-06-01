@@ -15,7 +15,7 @@
                             <div class="float-right">
                                 <ol class="breadcrumb">
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Manage Roles</a></li>
-                                    <li class="breadcrumb-item"><a href="{{route('role-permissions.roles.index')}}">Roles & Permissions</a></li>
+                                    <li class="breadcrumb-item"><a href="{{route('admin.role-permissions.roles.index')}}">Roles & Permissions</a></li>
                                     <li class="breadcrumb-item"><a href="javascript:void(0);">Edit Roles</a></li>
                                 </ol>
                             </div>
@@ -25,7 +25,7 @@
                 </div>
                 <div class="row pb-4">
                     <div class="col d-flex justify-content-end">
-                        <a href="{{route('role-permissions.roles.index')}}" class="btn btn-primary">Back</a>
+                        <a href="{{route('admin.role-permissions.roles.index')}}" class="btn btn-primary">Back</a>
                     </div>
                 </div>
                 <div class="row">

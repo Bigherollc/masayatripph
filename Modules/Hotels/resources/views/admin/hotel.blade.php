@@ -33,7 +33,7 @@
                             <hotel-admin 
                                 :user="{{ json_encode(Auth::user()) }}" 
                                 :columns="{{ json_encode($columns) }}"
-                                :user-permissions="{{ json_encode(Auth::user()->userType->userPermission->first()) }}"
+                                :user-permissions="{{ json_encode(Auth::guard('admin')->user()?->getPermissionNames()) }}"
                                 :property-types="{{ json_encode($propertyTypes) }}"
                             />
                         </div>

@@ -18,6 +18,5 @@
             :delete="true"
             :columns="$columns"
             :data="$data"/>
-
     </div>
 </div>

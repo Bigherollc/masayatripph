@@ -34,12 +34,12 @@ class RoomDiscountRateController extends Controller
             ]);
             $hotel = json_decode($response->getBody()->getContents(), true);
 
-            return view('roomDiscountRate.index', [
+            return view('roomDiscountRate.index', array_merge([
                 'pageType' => 'withHeader',
                 'discountRates' => $discountRates,
                 'hotel' => $hotel['hotel'],
                 'hotelSubCategory' => true,
-            ]);
+            ], $this->getPermission()));
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
@@ -252,5 +252,17 @@ class RoomDiscountRateController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    private function getPermission(): array
+    {
+        return [
+            'can_view' => Auth::guard('admin')->user()->hasPermissionTo('hotel management list'),
+            'can_create' => Auth::guard('admin')->user()->hasPermissionTo('hotel management create'),
+            'can_update' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update'),
+            'can_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+            'can_update_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update') ||
+                Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+        ];
     }
 }

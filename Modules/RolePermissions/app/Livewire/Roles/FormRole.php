@@ -101,17 +101,17 @@ class FormRole extends Component
 
     public function mount($id = null)
     {
-        $this->permissionList = $this->getPermissionsWithModule();
+        // Get current admin user (adjust guard if needed)
+        $admin = auth()->guard('admin')->user();
+        $isSuperAdmin = $admin && $admin->hasRole('Super Admin');
+
+        $this->permissionList = $this->getPermissionsWithModule($isSuperAdmin);
 
         if ($id) {
             $role = Role::findOrFail($id);
             $this->id = $role->id;
             $this->name = $role->name;
-            // $this->description = $role->description;
-            // $this->guard_name = $role->guard_name;
-            // $this->is_default = $role->is_default;
             $this->selectedPermissions = $role->permissions()->pluck('name')->toArray();
-            // dd($role->getAllPermissions());
 
             if(count($this->selectedPermissions) === count($this->permissions)) {
                 $this->hasAllPermission = true;
@@ -119,10 +119,19 @@ class FormRole extends Component
         }
     }
 
-    public function getPermissionsWithModule()
+    public function getPermissionsWithModule($isSuperAdmin = false)
     {
-        $modules = Permission::select('module')->distinct()->get();
-        $permission_list = Permission::select(['id', 'name', 'module'])->get();
+        $modulesQuery = Permission::where('guard_name', '!=', 'web');
+        $permissionsQuery = Permission::where('guard_name', '!=', 'web');
+
+        // Exclude "users management" module if not super admin
+        if (!$isSuperAdmin) {
+            $modulesQuery->where('module', '!=', 'users management');
+            $permissionsQuery->where('module', '!=', 'users management');
+        }
+
+        $modules = $modulesQuery->select('module')->distinct()->get();
+        $permission_list = $permissionsQuery->select(['id', 'name', 'module'])->get();
         $this->permissions = $permission_list->pluck('name')->toArray();
         $result = [];
 

@@ -166,31 +166,28 @@ class RoomController extends Controller
             array_push($errors, 'No Rate Plan available under this hotel.');
         }
 
-        return view('roomDetails.index', [
+        return view('roomDetails.index', array_merge($this->getPermission(), [
             'pageType' => 'withHeader',
-            'startDate' => date('Y-m-d', strtotime($startDate)),
-            'endDate' => date('Y-m-d', strtotime($endDate)),
+            'hotelId' => $hotelId,
+            'hotel' => $hotel,
+            'roomTypes' => $roomTypes,
+            'roomRates' => $roomRates,
+            'datesArray' => $datesArray,
             'dateRange' => $dateRange,
             'noOfDays' => $noOfDays,
-            'dates' => $datesArray,
-            'roomRates' => $roomRates,
-            'roomTypes' => $roomTypes,
             'price' => $price,
-            'hotel' => $hotel,
             'availability' => $availability,
             'status' => $status,
-            'discountRates' => $discountRates,
-            'activeDiscountRates' => $activeDiscountRates,
             'discount' => $discount,
             'discountedPrice' => $discountedPrice,
             'masayaPoints' => $masayaPoints,
-            'roomActionHistory' => $roomActionHistory,
-            'ratePlans' => $ratePlans,
-            'hotelSubCategory' => true,
+            'activeDiscountRates' => $activeDiscountRates['discountRates'],
+            'ratePlans' => $ratePlans['ratePlans'],
+            'actionHistories' => $actionHistories,
+            'roomActionHistory' => $thisRoomActionHistory,
             'months' => $months,
-            'actionHistory' => $thisRoomActionHistory,
             'errors' => $errors,
-        ]);
+        ]));
     }
 
     public function details(Request $request, $id)
@@ -1090,5 +1087,17 @@ class RoomController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    private function getPermission(): array
+    {
+        return [
+            'can_view' => Auth::guard('admin')->user()->hasPermissionTo('hotel management list'),
+            'can_create' => Auth::guard('admin')->user()->hasPermissionTo('hotel management create'),
+            'can_update' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update'),
+            'can_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+            'can_update_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update') ||
+                Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+        ];
     }
 }

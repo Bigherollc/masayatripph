@@ -170,9 +170,9 @@ const totalRecords = computed(() => pagination.value.total);
 const currentPage = computed(() => pagination.value.current_page);
 const first = computed(() => (currentPage.value - 1) * rowsPerPage.value);
 
-const canCreate = computed(() => props.userPermissions.hotelCreate === 1);
-const canDelete = computed(() => props.userPermissions.hotelDelete === 1);
-const canEdit = computed(() => props.userPermissions.hotelUpdate === 1);
+const canCreate = computed(() => props.userPermissions.includes('hotel management create'));
+const canDelete = computed(() => props.userPermissions.includes('hotel management delete'));
+const canEdit = computed(() => props.userPermissions.includes('hotel management update') );
 const selectAllIndeterminate = computed(() =>
     selectedHotels.value.length > 0 &&
     selectedHotels.value.length < hotels.value.length

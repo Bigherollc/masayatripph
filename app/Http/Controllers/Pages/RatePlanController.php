@@ -14,7 +14,7 @@ class RatePlanController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
             $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
@@ -42,13 +42,14 @@ class RatePlanController extends Controller
             $obsoleteRatePlans = json_decode($response->getBody()->getContents(), true);
 
             // return $ratePlans['ratePlans'];
-            return view('ratePlan.index', [
-                'pageType' => 'withHeader',
-                'ratePlans' => $ratePlans,
-                'hotelSubCategory' => true,
-                'hotel' => $hotel['hotel'],
-                'obsoleteRatePlans' => $obsoleteRatePlans,
-            ]);
+            return view('ratePlan.index', array_merge($this->getPermission(), [
+                    'pageType' => 'withHeader',
+                    'ratePlans' => $ratePlans,
+                    'hotelSubCategory' => true,
+                    'hotel' => $hotel['hotel'],
+                    'obsoleteRatePlans' => $obsoleteRatePlans,
+                ])
+            );
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
@@ -59,7 +60,7 @@ class RatePlanController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
             $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
@@ -125,7 +126,7 @@ class RatePlanController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($hotelId);
             $id = Crypt::decryptString($id);
 
@@ -181,7 +182,7 @@ class RatePlanController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
             $response = $client->request('PUT', config('app.url').'/api/ratePlan/update/'.$id, [
@@ -230,5 +231,17 @@ class RatePlanController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    private function getPermission(): array
+    {
+        return [
+            'can_view' => Auth::guard('admin')->user()->hasPermissionTo('hotel management list'),
+            'can_create' => Auth::guard('admin')->user()->hasPermissionTo('hotel management create'),
+            'can_update' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update'),
+            'can_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+            'can_update_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update') ||
+                Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+        ];
     }
 }

@@ -1,7 +1,7 @@
 <!-- leftbar-tab-menu -->
 <div class="leftbar-tab-menu">
     <div class="main-icon-menu">
-        @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+        @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
         <a href="/dashboard" class="logo logo-metrica d-block text-center">
             <span>
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
@@ -25,7 +25,7 @@
             <ul>
                 <li>
                     <span class="logo">
-                        @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                        @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                         <a href="/dashboard" class="logo logo-metrica d-block text-center">
                             <span>
                                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
@@ -73,7 +73,7 @@
                     </button>
                     <ul class="sub-menu {{ Request::is('hotel') || Request::is('hotel/*') || Request::is('hotelUserReview') || Request::is('hotelUserReview/*') ? 'show' : ''}}">
                         <div>
-                            @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                            @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                                 <li><a class="{{ Request::is('hotel/*') && !Request::is('hotel/ratePlan/*')  && !Request::is('hotel/room/*') && !Request::is('hotel/discount/*')  && !Request::is('hotel/roomType/*') && !Request::is('hotel/bookings/*') && !Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel">Hotel Management</a></li>
                                 @if (empty($hotelSubCategory) || !$hotelSubCategory)
                                     <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">Hotel User Reviews</a></li>
@@ -88,7 +88,7 @@
                                 <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
                             @endif
                             
-                            @if (!empty($hotelSubCategory) && $hotelSubCategory && auth()->guard('admin')->user()->hasRole('Super Admin') && $hotel)
+                            @if (!empty($hotelSubCategory) && $hotelSubCategory && auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']) && $hotel)
                                 <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
                                 <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
                                 <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{Crypt::encryptString($hotel['id'])}}">Room Rates</a></li>
@@ -233,7 +233,7 @@
                     </button>
                     <ul class="sub-menu {{ Request::is('dining') || Request::is('dining/*') ? 'show' : ''}}">
                       <div>
-                        @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                        @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                             @if(auth()->guard('admin')->user()->hasPermissionTo('restaurant list'))
                             <li><a class="{{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
                             @endif
@@ -397,7 +397,7 @@
                 @endif
 
                 {{--@if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)--}}
-                {{--@if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                {{--@if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#users">
@@ -419,7 +419,7 @@
                 </li>
                 @endif--}}
 
-                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#users">
@@ -438,7 +438,7 @@
                 </li>
                 @endif
 
-                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#membership">
@@ -460,7 +460,7 @@
                 </li>
                 @endif
 
-                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <a class="ml-2 {{ Request::is('admin/role-permissions/roles') || Request::is('admin/role-permissions/roles/*') ? 'active mm-active' : '' }}" href="/admin/role-permissions/roles">
                         <i data-feather="shield" class="align-self-center menu-icon icon-dual"></i>
@@ -489,7 +489,7 @@
 
                 @include('masayapoints::partials.navigation-menu')
 
-                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#settings">
@@ -530,7 +530,7 @@
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userType">User Types</a></li>
                             {{-- <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/permission">Permissions</a></li> --}}
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userPermission">User Permissions</a></li>
-                            @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                            @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
                             <li><a class="{{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
                             <li><a class="{{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
@@ -550,7 +550,7 @@
                     </ul>
                 </li>
                 @endif
-                @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                     <li>
                         <a class="ml-2 {{ Request::is('email-templates/*') ? 'active mm-active' : '' }}" href="/email-templates">
                             <i data-feather="mail" class="align-self-center menu-icon icon-dual"></i>

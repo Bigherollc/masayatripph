@@ -34,11 +34,11 @@ class HotelUserReviewController extends Controller
             ]);
             $responseHotels = json_decode($responseHotels->getBody()->getContents(), true);
 
-            return view('hotelUserReviews.index', [
+            return view('hotelUserReviews.index', array_merge([
                 'pageType' => 'withHeader',
                 'hotelUserReviews' => $responseUserReviews['hotelUserReviews'],
                 'hotels' => $responseHotels['hotels'],
-            ]);
+            ], $this->getPermission()));
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
@@ -68,12 +68,12 @@ class HotelUserReviewController extends Controller
             ]);
             $responseHotel = json_decode($responseHotel->getBody()->getContents(), true);
 
-            return view('hotelUserReviews.reviews', [
+            return view('hotelUserReviews.reviews', array_merge([
                 'pageType' => 'withHeader',
                 'hotelUserReviews' => $responseUserReviews['hotelUserReviews'],
                 'hotelSubCategory' => true,
                 'hotel' => $responseHotel['hotel'],
-            ]);
+            ], $this->getPermission()));
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
@@ -367,5 +367,17 @@ class HotelUserReviewController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    private function getPermission(): array
+    {
+        return [
+            'can_view' => Auth::guard('admin')->user()->hasPermissionTo('hotel management list'),
+            'can_create' => Auth::guard('admin')->user()->hasPermissionTo('hotel management create'),
+            'can_update' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update'),
+            'can_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+            'can_update_delete' => Auth::guard('admin')->user()->hasPermissionTo('hotel management update') ||
+                Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
+        ];
     }
 }
