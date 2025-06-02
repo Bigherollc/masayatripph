@@ -6,7 +6,7 @@ use Modules\MasayaPoints\Http\Controllers\Admin\MasayaPointsPriceController;
 use Modules\MasayaPoints\Http\Controllers\Admin\MasayaPointsOrderController;
 use Modules\MasayaPoints\Http\Controllers\Admin\MasayaPointsTransactionController;
 
-Route::group(['as' => 'admin.masaya-points.', 'prefix' => 'admin/masaya-points', 'middleware' => ['admin']], function () {
+Route::group(['as' => 'admin.masaya-points.', 'prefix' => 'admin/masaya-points', 'middleware' => ['permission:roles list,admin']], function () {
     Route::get('/settings', [MasayaPointsSettingsController::class, 'index']);
     Route::resource('/prices', MasayaPointsPriceController::class)->names('prices');
     Route::resource('/transactions', MasayaPointsTransactionController::class)->names('transactions');
