@@ -19,15 +19,16 @@ Route::middleware(['auth:admin'])->name('admin.')->prefix('admin')->group(functi
 	Route::name('role-permissions.')->prefix('role-permissions')->group(function() {
 		// Roles
 		Route::controller(RoleController::class)->name('roles.')->prefix('roles')->group(function() {
-			Route::middleware(['permission:roles list,admin'])->group(function() {
-				Route::get('/', 'index')->name('index');
-				Route::get('/{id}', 'show')->name('show');
-			});
 
 			Route::middleware(['permission:roles create,admin'])->group(function() {
 				Route::get('/create', 'create')->name('create');
 				Route::post('/', 'store')->name('store');
 			});
+			
+			Route::middleware(['permission:roles list,admin'])->group(function() {
+				Route::get('/', 'index')->name('index');
+				Route::get('/{id}', 'show')->name('show');
+			});			
 
 			Route::middleware(['permission:roles update,admin'])->group(function() {
 				Route::get('/{id}/edit', 'edit')->name('edit');
