@@ -10,8 +10,7 @@ class StorageSettingController extends Controller
 
     public function __construct()
     {
-        $this->middleware(['permission:storage setting list,admin'])->only('index');
-        $this->middleware(['permission:storage setting create,admin'])->only(['show']);
+        
     }
 
     public function index()
