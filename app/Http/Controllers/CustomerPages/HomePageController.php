@@ -81,7 +81,7 @@ class HomePageController extends Controller
                 'rooms' => $roomTypeController->fetchTopRooms($request),
                 // 'banners' => $bannerController->getActiveBanner($request),
                 'banners' => [],
-                'featuredHotels' => [],
+                'featuredHotels' => $hotelController->getAllFeaturedHotels($request),
                 'listDestinations' => $listDestinations,
                 'destinationCount' => $destinations ?? [],
                 'generalSetting' => $generalSetting?->payload,

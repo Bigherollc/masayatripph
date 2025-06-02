@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Controllers\Pages\RatePlanController;
 use App\Http\Controllers\Pages\RoomController;
 use App\Http\Controllers\Pages\RoomDiscountRateController;
 use App\Http\Controllers\Pages\RoomTypeController;
 use App\Http\Controllers\Pages\TransactionController;
 use Modules\Hotels\Http\Controllers\Admin\HotelsController;
+use Modules\RatePlans\Http\Controllers\RatePlansController;
 
 /*
 |--------------------------------------------------------------------------
@@ -102,7 +102,7 @@ Route::middleware(['auth:admin'])->prefix('hotel')->group(function () {
         Route::get('/deactivate/{id}', 'deactivate');
     });
 
-    Route::prefix('/ratePlan')->controller(RatePlanController::class)->group(function () {
+    Route::prefix('/ratePlan')->controller(RatePlansController::class)->group(function () {
         Route::get('/{hotelId}', 'index');
         Route::get('/create/{hotelId}', 'create');
         Route::post('/store/{hotelId}', 'store');

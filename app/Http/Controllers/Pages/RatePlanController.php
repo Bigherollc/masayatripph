@@ -7,23 +7,30 @@ use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Modules\Hotels\Services\HotelQueryService;
 
 class RatePlanController extends Controller
 {
+    protected $hotelQueryService;
+
+    public function __construct(HotelQueryService $hotelQueryService)
+    {
+        $this->hotelQueryService = $hotelQueryService;
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @param string $id
+     * @return \Illuminate\View\View
+     */
     public function index($id)
     {
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
-
-            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $hotel = json_decode($response->getBody()->getContents(), true);
+            $hotel = $this->hotelQueryService->fetchHotel($id);
 
             $response = $client->request('GET', config('app.url').'/api/ratePlan/active/'.$hotelId, [
                 'headers' => [

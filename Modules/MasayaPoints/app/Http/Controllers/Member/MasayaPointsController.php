@@ -21,8 +21,8 @@ class MasayaPointsController extends Controller
 
     public function __construct()
     {
-        $this->middleware(['permission:masaya point list,admin'])->only('index');
-        $this->middleware(['permission:masaya point purchase,admin'])->only(['purchase', 'stripePurchase']);
+        // $this->middleware(['permission:masaya point list,admin'])->only('index');
+        // $this->middleware(['permission:masaya point purchase,admin'])->only(['purchase', 'stripePurchase']);
     }
 
     public function index()

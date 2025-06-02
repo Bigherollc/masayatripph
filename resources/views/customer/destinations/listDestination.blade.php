@@ -47,7 +47,7 @@
         .destination-card {
             position: relative;
             width: 100%;
-            height: 25rem;
+            height: 30rem;
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -153,9 +153,12 @@
 
                 @php
                     $i = 0;
+                    $cols = 12 / count($destinations);
+                    $col = $cols < 2 ? 2 : $cols; // Ensure at least 2 columns for smaller screens
+                    $cols = $col > 4 ? 4 : $col; // Ensure no more than 4 columns for larger screens
                 @endphp
                 @foreach ($destinations as $destination)
-                    <div class="col-sm-12 col-md-6 col-lg-3 px-2 destination-card-container" data-country="{{ $destination['country'] }}">
+                    <div class="col-sm-12 col-md-6 col-lg-{{$cols}} destination-card-container" data-country="{{ $destination['country'] }}">
                         <a href="/destinationDetail/{{ $destination['id'] }}?destination={{ $destination['country'] }}">
                             <div class="destination-card rounded" style="background-image: url('{{ $destination['images'][0] }}');">
                                 <div class="destination-card-content">

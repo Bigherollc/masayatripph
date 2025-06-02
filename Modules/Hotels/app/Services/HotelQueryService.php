@@ -126,4 +126,26 @@ class HotelQueryService
             ])
             ->get();
     }
+
+    /**
+     * Fetch a hotel by its ID with related data.
+     *
+     * @param int $id
+     * @return \App\Models\Hotel|null
+     */
+    public function fetchHotel($id)
+    {
+        return Hotel::with([
+                'contactPerson.user.hotelUser' => function ($query) use ($id) {
+                    $query->where('hotelId', $id);
+                },
+                'propertyType',
+                'hotelImage',
+                'hotelFacility.facility',
+                'cancellation',
+                'termsAndConditions'
+            ])
+            ->where('id', $id)
+            ->first();
+    }
 }

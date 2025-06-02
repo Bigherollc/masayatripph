@@ -11,9 +11,9 @@ class MembershipPlanController extends Controller
 
     public function __construct()
     {
-        $this->middleware(['permission:membership plans list,admin'])->only('index');
-        $this->middleware(['permission:membership plans create,admin'])->only(['create', 'store']);
-        $this->middleware(['permission:membership plans update,admin'])->only('edit');
+        // $this->middleware(['permission:membership plans list,admin'])->only('index');
+        // $this->middleware(['permission:membership plans create,admin'])->only(['create', 'store']);
+        // $this->middleware(['permission:membership plans update,admin'])->only('edit');
         // $this->middleware(['permission:membership plans delete,admin'])->only('destroy');
     }
 
