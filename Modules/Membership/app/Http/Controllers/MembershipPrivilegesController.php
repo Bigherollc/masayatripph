@@ -8,9 +8,9 @@ class MembershipPrivilegesController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['permission:membership privileges plans list,admin'])->only('index');
-        $this->middleware(['permission:membership privileges plans create,admin'])->only('create');
-        $this->middleware(['permission:membership privileges plans update,admin'])->only('edit');
+        // $this->middleware(['permission:membership privileges plans list,admin'])->only('index');
+        // $this->middleware(['permission:membership privileges plans create,admin'])->only('create');
+        // $this->middleware(['permission:membership privileges plans update,admin'])->only('edit');
     }
 
 
