@@ -23,5 +23,6 @@
     "UserChangePassword": true,
     "SuperAdmins": true,
     "RolePermissions": true,
-    "Admin": true
+    "Admin": true,
+    "RatePlans": true
 }

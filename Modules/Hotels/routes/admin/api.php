@@ -16,8 +16,8 @@ use Modules\Hotels\Http\Controllers\Api\Admin\HotelsController;
 Route::middleware(['auth:admin'])->prefix('admin')->group(function () {
     Route::controller(HotelsController::class)->prefix('hotel')->group(function () {
         Route::middleware(['permission:hotel management list,admin'])->group(function () {
-            Route::get('/', 'fetchAllHotel')->name('admin.hotel.fetchAll');
-            Route::get('/{id}', 'fetchHotel')->name('admin.hotel.fetchHotel');
+            // Route::get('/', 'fetchAllHotel')->name('admin.hotel.fetchAll');
+            // Route::get('/{id}', 'fetchHotel')->name('admin.hotel.fetchHotel');
             Route::get('/byProperty/{id?}', 'fetchAllHotelByProperty')->name('admin.hotel.fetchByProperty');
             Route::get('/overview', 'overviewHotel')->name('admin.hotel.overview');
             Route::get('fetch', 'fetch')->name('admin.hotel.fetch');
