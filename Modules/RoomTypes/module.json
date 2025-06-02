@@ -1,0 +1,11 @@
+{
+    "name": "RoomTypes",
+    "alias": "roomtypes",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\RoomTypes\\Providers\\RoomTypesServiceProvider"
+    ],
+    "files": []
+}
