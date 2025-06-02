@@ -24,5 +24,6 @@
     "SuperAdmins": true,
     "RolePermissions": true,
     "Admin": true,
-    "RatePlans": true
+    "RatePlans": true,
+    "RoomTypes": true
 }

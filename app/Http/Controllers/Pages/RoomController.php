@@ -48,18 +48,6 @@ class RoomController extends Controller
             $date = date('Y-m-d', $currentDate);
             $datesArray[] = $date;
         }
-//
-//        $response = $client->request('GET', config('app.url').'/api/room/'.$hotelId, [
-//            'headers' => [
-//                'Accept' => 'application/json',
-//                'Authorization' => 'Bearer '.$token,
-//            ],
-//            'json' => [
-//                'startDate' => $startDate,
-//                'endDate' => $endDate,
-//                'ratePlanId' => $request->input('ratePlan'),
-//            ],
-//        ]);
 
         $rooms = Room::with('discountRate')->where('date', '>=', date('Y-m-d', strtotime($startDate)))
             ->where('date', '<=', date('Y-m-d', strtotime($endDate)))
@@ -181,8 +169,8 @@ class RoomController extends Controller
             'discount' => $discount,
             'discountedPrice' => $discountedPrice,
             'masayaPoints' => $masayaPoints,
-            'activeDiscountRates' => $activeDiscountRates['discountRates'],
-            'ratePlans' => $ratePlans['ratePlans'],
+            'activeDiscountRates' => $activeDiscountRates,
+            'ratePlans' => $ratePlans,
             'actionHistories' => $actionHistories,
             'roomActionHistory' => $thisRoomActionHistory,
             'months' => $months,

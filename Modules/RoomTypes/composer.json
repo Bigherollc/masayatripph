@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/roomtypes",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\RoomTypes\\": "app/",
+            "Modules\\RoomTypes\\Database\\Factories\\": "database/factories/",
+            "Modules\\RoomTypes\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\RoomTypes\\Tests\\": "tests/"
+        }
+    }
+}

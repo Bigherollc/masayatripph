@@ -71,7 +71,7 @@ class RatePlansController extends Controller
             ]);
             $amenities = json_decode($response->getBody()->getContents(), true);
 
-            return view('ratePlan.create', [
+            return view('rateplans::create', [
                 'pageType' => 'withHeader',
                 'hotelSubCategory' => true,
                 'hotel' => $hotel['hotel'],
@@ -157,7 +157,7 @@ class RatePlansController extends Controller
                 $ctr++;
             }
 
-            return view('ratePlan.edit', [
+            return view('rateplans::edit', [
                 'pageType' => 'withHeader',
                 'hotelSubCategory' => true,
                 'hotel' => $hotel['hotel'],
