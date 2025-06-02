@@ -102,9 +102,11 @@ class HotelsController extends Controller
         // If destination is given, try matching it to hotel name, address, or city
         $destination = strtolower($request->input('destination', ''));
         if (!empty($destination)) {
-            $hotelsQuery->where(function ($query) use ($destination) {
-                $query->whereRaw('LOWER(hotelName) LIKE ?', ["%{$destination}%"])
-                    ->orWhereRaw('LOWER(address) LIKE ?', ["%{$destination}%"])
+            $destinationNoSpace = str_replace(' ', '', $destination);
+
+            $hotelsQuery->where(function ($query) use ($destination, $destinationNoSpace) {
+                $query->whereRaw('REPLACE(LOWER(hotelName), " ", "") LIKE ?', ["%{$destinationNoSpace}%"])
+                    ->orWhereRaw('REPLACE(LOWER(address), " ", "") LIKE ?', ["%{$destinationNoSpace}%"])
                     ->orWhereRaw('LOWER(city) = ?', [$destination])
                     ->orWhereRaw('LOWER(city) = ?', ["$destination city"])
                     ->orWhereRaw('LOWER(city) = ?', ["city of $destination"]);
@@ -161,11 +163,9 @@ class HotelsController extends Controller
         $hotels = $hotelsQuery->paginate(12);
 
         // Property Types used by the filtered hotels
-        $propertyTypesData = HotelPropertyType::whereHas('hotel', function ($query) use ($hotelIds) {
+        $propertyTypesData = HotelPropertyType::withCount(['hotel' => function ($query) use ($hotelIds) {
             $query->whereIn('id', $hotelIds);
-        })->withCount(['hotel' => function ($query) use ($hotelIds) {
-            $query->whereIn('id', $hotelIds);
-        }])->get();
+        }])->get();        
 
         // Facilities linked to the filtered hotels
         $facilitiesData = FacilityCategory::with(['facility' => function ($query) use ($hotelIds) {
