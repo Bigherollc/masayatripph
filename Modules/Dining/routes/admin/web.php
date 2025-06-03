@@ -126,20 +126,20 @@ Route::middleware(['auth:admin'])
                 Route::delete('{id}', 'destroy')->name('destroy');
                 Route::patch('{id}/activate', 'activate')->name('activate');
                 Route::patch('{id}/deactivate', 'deactivate')->name('deactivate');
+        });
 
-                // Group routes under the 'vouchers' prefix
-                Route::prefix('vouchers')
-                    ->name('vouchers.')
-                    ->controller(VoucherRestaurantController::class)
-                    ->group(function () {
-                        Route::get('/', 'index')->name('index');
-                        Route::post('/', 'store')->name('store');
-                        Route::patch('{id}/deactivate', 'deactivate')->name('deactivate');
-                        Route::patch('{id}/activate', 'activate')->name('activate');
-                        Route::get('{id}/edit', 'edit')->name('edit');
-                        Route::put('{id}', 'update')->name('update');
-                        Route::delete('{id}', 'destroy')->name('destroy');
-                        Route::post('/bulk-action', 'bulkAction')->name('bulk-action');
-                });
+        // Group routes under the 'vouchers' prefix
+        Route::prefix('vouchers')
+        ->name('vouchers.')
+        ->controller(VoucherRestaurantController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::patch('{id}/deactivate', 'deactivate')->name('deactivate');
+            Route::patch('{id}/activate', 'activate')->name('activate');
+            Route::get('{id}/edit', 'edit')->name('edit');
+            Route::put('{id}', 'update')->name('update');
+            Route::delete('{id}', 'destroy')->name('destroy');
+            Route::post('/bulk-action', 'bulkAction')->name('bulk-action');
         });
 });

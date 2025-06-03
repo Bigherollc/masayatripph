@@ -231,14 +231,14 @@
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
-                    <ul class="sub-menu {{ Request::is('dining') || Request::is('dining/*') ? 'show' : ''}}">
+                    <ul class="sub-menu {{ Request::is('admin/dining') || Request::is('admin/dining/*') ? 'show' : ''}}">
                       <div>
                         @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                             @if(auth()->guard('admin')->user()->hasPermissionTo('restaurant list'))
-                            <li><a class="{{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.restaurant.index')}}">Restaurant</a></li>
+                            <li><a class="{{ Request::is('admin/dining/restaurant/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.restaurant.index')}}">Restaurant</a></li>
                             @endif
                             @if(auth()->guard('admin')->user()->hasPermissionTo('dining voucher list'))
-                            <li><a class="{{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.restaurant.index')}}">Vouchers</a></li> 
+                            <li><a class="{{ Request::is('admin/dining/vouchers/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.vouchers.index')}}">Vouchers</a></li> 
                             @endif
                         @elseif (auth()->guard('admin')->user()->hasRole('Dining Admin'))
                             @if(auth()->guard('admin')->user()->hasPermissionTo('restaurant list'))

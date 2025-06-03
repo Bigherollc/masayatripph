@@ -27,9 +27,9 @@ class VoucherRestaurantController extends Controller
      */
     public function index(Request $request)
     {
-        if (Auth::user()->isDiningAdmin()) {
-            return redirect()->route('restaurant.management.vouchers');
-        }
+        // if (Auth::user()->isDiningAdmin()) {
+        //     return redirect()->route('restaurant.management.vouchers');
+        // }
         $perPage = $request->input('perPage', session('perPage', 10));
         session(['perPage' => $perPage]); // Store the perPage value in the session
         $sortField = $request->get('sort', 'created_at'); // Default sort by 'created_at'
@@ -56,7 +56,8 @@ class VoucherRestaurantController extends Controller
                     return $query->where($searchColumn, 'like', '%' . $search . '%');
                 }
             })
-            ->paginate($perPage);    
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
        
         $restaurants = Restaurant::orderBy('name')->get();
         $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
@@ -97,11 +98,11 @@ class VoucherRestaurantController extends Controller
         $voucher->created_by = Auth::id();
         $voucher->save();
 
-        if (Auth::user()->isDiningAdmin()) {
-            return redirect()->route('restaurant.management.vouchers');
-        }
+        // if (Auth::user()->isDiningAdmin()) {
+        //     return redirect()->route('restaurant.management.vouchers');
+        // }
 
-        return redirect()->route('restaurant.vouchers.index');
+        return redirect()->back()->with('success', 'Voucher created successfully.');
     }
 
     /**
@@ -139,11 +140,11 @@ class VoucherRestaurantController extends Controller
         $voucher->fill($data);
         $voucher->save();
 
-        if (Auth::user()->isDiningAdmin()) {
-            return redirect()->route('restaurant.management.vouchers');
-        }
+        // if (Auth::user()->isDiningAdmin()) {
+        //     return redirect()->route('restaurant.management.vouchers');
+        // }
 
-        return redirect()->route('restaurant.vouchers.index');
+        return redirect()->back()->with('success', 'Voucher updated successfully.');
     }
 
     /**
@@ -167,9 +168,9 @@ class VoucherRestaurantController extends Controller
         $voucher->status = 1;
         $voucher->save();
 
-        if (Auth::user()->isDiningAdmin()) {
-            return redirect()->route('restaurant.management.vouchers');
-        }
+        // if (Auth::user()->isDiningAdmin()) {
+        //     return redirect()->route('restaurant.management.vouchers');
+        // }
 
         return redirect()->back();
     }
