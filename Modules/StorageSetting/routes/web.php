@@ -14,6 +14,6 @@ use Modules\StorageSetting\Http\Controllers\StorageSettingController;
 |
 */
 
-Route::group(['middleware' => 'permission:roles list,admin'], function () {
+Route::group(['middleware' => 'auth:admin'], function () {
     Route::resource('storage-settings', StorageSettingController::class)->names('storage-setting');
 });
