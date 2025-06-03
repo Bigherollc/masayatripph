@@ -77,7 +77,7 @@
         @endif
         {{-- ENDS HERE --}}
 
-      @if (Auth::user()->isSuperAdmin())
+      @if (Auth::user()->hasRole('Super Admin'))
         <div class="row">
           <div class="col-12">
               <div class="card">
@@ -116,7 +116,7 @@
                 <small>Below are the list of Hotel User Reviews.</small>
             </div>
             <div class="card-body">
-              @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->hotelCreate == 1)
+              @if (Auth::user()->hasPermissionTo('hotel management create'))
                 <div class="float-right">
                     <a href="/hotelUserReview/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Hotel User Review</a>
                 </div>
@@ -135,7 +135,7 @@
                         <th>Service</th>
                         <th>Location</th>
                         <th>Status</th>
-                        @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                        @if (Auth::user()->hasPermissionTo('hotel transactions update'))
                         <th>Actions</th>
                         @endif
                     </tr>
@@ -143,7 +143,7 @@
 
                   <tbody>
                   @foreach ($hotelUserReviews as $hotelUserReview)
-                    @if (!Auth::user()->isSuperAdmin())
+                    @if (!Auth::user()->hasRole('Super Admin'))
                       @if ($hotelUserReview['hotelId'] == Auth::user()->hotelDetails()->hotelId)
                         <tr>
                           <td>{{ $hotelUserReview['id'] }}</td>
@@ -211,7 +211,7 @@
                         @else
                           <td>Approved</td>
                         @endif
-                        @if (Auth::user()->isSuperAdmin() && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                        @if (Auth::user()->hasRole('Super Admin') && Auth::user()->hasPermissionTo('hotel transactions update'))
                           <td>
                             <div class="btn-group" role="group">
                                 <a href="/hotelUserReview/view/{{Crypt::encryptString($hotelUserReview['id'])}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16"></i></a>
@@ -287,7 +287,7 @@
     $(document).ready(function() {
         var table = $('#hotelTable').DataTable( {
             dom: 'Bfrtip',
-            @if (!Auth::user()->isSuperAdmin())
+            @if (!Auth::user()->hasRole('Super Admin'))
               searching: false,
             @endif
             buttons: ['csv','excel', 'copy', {
