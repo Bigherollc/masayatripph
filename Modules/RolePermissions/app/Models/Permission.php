@@ -13,7 +13,7 @@ class Permission extends SpatiePermission
         // 'description'
     ];
     
-    const GUARD_NAME = 'web';
+    const GUARD_NAME = 'admin';
 
     protected static function boot()
     {
