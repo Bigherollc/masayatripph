@@ -50,7 +50,7 @@
                         <div class="float-right">
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item">
-                                    <a href="{{ Auth::user()->isSuperAdmin() ? route('restaurant.vouchers.index') : (Auth::user()->isDiningAdmin() ? route('restaurant.management.vouchers') : 'javascript:void(0);') }}">
+                                    <a href="{{ Auth::guard('admin')->user()->hasRole('Super Admin') ? route('admin.dining.vouchers.index') : (Auth::guard('admin')->user()->hasRole('Admin') ? route('restaurant.management.vouchers') : 'javascript:void(0);') }}">
                                         Voucher Management
                                     </a>
                                 </li>
@@ -65,7 +65,7 @@
             <div class="row mb-2">
                 <div class="col-12">
                     <div class="mb-0 float-left">
-                        <a href="{{ Auth::user()->isSuperAdmin() ? route('restaurant.vouchers.index') : (Auth::user()->isDiningAdmin() ? route('restaurant.management.vouchers') : 'javascript:void(0);') }}" class="btn btn-primary m-1">
+                        <a href="{{ Auth::guard('admin')->user()->hasRole('Super Admin') ? route('admin.dining.vouchers.index') : (Auth::guard('admin')->user()->hasRole('Admin') ? route('restaurant.management.vouchers') : 'javascript:void(0);') }}" class="btn btn-primary m-1">
                             <i class="fa fa-arrow-left"></i>
                             <span>Back to Vouchers list</span>
                         </a>
@@ -89,7 +89,7 @@
 
                             <div class="table-responsive dash-social">
                                 <div id="travelPackagetable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
-                                    <form action="{{ route('restaurant.vouchers.update', $voucher->id) }}" method="POST">
+                                    <form action="{{ route('admin.dining.vouchers.update', $voucher->id) }}" method="POST">
                                         @csrf
                                         @method('PUT')
                                         <div class="row">

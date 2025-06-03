@@ -80,14 +80,14 @@
 
                             <div class="table-responsive dash-social">
                                 <div id="travelPackagetable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
-                                    <form action="{{ route('restaurant.vouchers.store') }}" method="POST">
+                                    <form action="{{ route('admin.dining.vouchers.store') }}" method="POST">
                                         @csrf
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label for="restaurant_id">Restaurant</label>
                                                     <select class="form-control" id="restaurant_id" name="restaurant_id">
-                                                        @if (Auth::user()->isDiningAdmin())
+                                                        @if (Auth::guard('admin')->user()->hasRole('Admin'))
                                                             <option value="{{ $restaurants->id }}">{{ $restaurants->name }}</option>
                                                         @else
                                                             @foreach($restaurants as $restaurant)
@@ -185,7 +185,7 @@
                                     
                                     <div class="row my-4">
                                         <div class="col-md-3">
-                                            <form action="{{ route('restaurant.vouchers.bulk-action') }}" method="POST" id="bulkActionForm">
+                                            <form action="{{ route('admin.dining.vouchers.bulk-action') }}" method="POST" id="bulkActionForm">
                                                 @csrf
                                                 <div class="input-group">
                                                     <select name="bulk_action" id="bulk_action" class="form-control">
@@ -198,7 +198,7 @@
                                             </form>
                                         </div>
                                         <div class="col-md-4">
-                                            <form action="{{ route('restaurant.vouchers.index') }}" method="GET" id="searchForm">
+                                            <form action="{{ route('admin.dining.vouchers.index') }}" method="GET" id="searchForm">
                                                 <div class="input-group">
                                                     <select name="searchColumn" id="searchColumn" class="form-control" style="max-width: 200px;">
                                                         <option value="name" {{ request('searchColumn') == 'name' ? 'selected' : '' }}>Voucher Name</option>
@@ -215,7 +215,7 @@
                                         </div>
                                         {{-- <div class="col-md-3">
                                             <label for="selling_price">Import CSV</label>
-                                            <form action="{{ route('restaurant.vouchers.import') }}" method="POST" enctype="multipart/form-data">
+                                            <form action="{{ route('admin.dining.vouchers.import') }}" method="POST" enctype="multipart/form-data">
                                                 @csrf
                                                 <div class="input-group">
                                                     <input type="file" name="csv_file" class="form-control" accept=".csv" required>
@@ -232,21 +232,21 @@
                                                     <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
                                                 </th>
                                                 <th>
-                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'name', 'direction' => $sortField === 'name' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
+                                                    <a href="{{ route('admin.dining.vouchers.index', ['sort' => 'name', 'direction' => $sortField === 'name' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
                                                         Name
                                                         <i class="fas fa-sort-{{ $sortField === 'name' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                                     </a>
                                                 </th>
                                                 <th>Unique Identifier</th>
                                                 <th>
-                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'validity_from', 'direction' => $sortField === 'validity_from' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
+                                                    <a href="{{ route('admin.dining.vouchers.index', ['sort' => 'validity_from', 'direction' => $sortField === 'validity_from' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
                                                         Validity
                                                         <i class="fas fa-sort-{{ $sortField === 'validity_from' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                                     </a>
                                                 </th>
                                                 <th>Masaya Points</th>
                                                 <th>
-                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'restaurant', 'direction' => $sortField === 'restaurant' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
+                                                    <a href="{{ route('admin.dining.vouchers.index', ['sort' => 'restaurant', 'direction' => $sortField === 'restaurant' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}">
                                                         Restaurant
                                                         <i class="fas fa-sort-{{ $sortField === 'restaurant' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                                     </a>
@@ -256,7 +256,7 @@
                                                 <th>Usage Limit (Person)</th>
                                                 <th>Selling Price</th>
                                                 <th>
-                                                    <a href="{{ route('restaurant.vouchers.index', ['sort' => 'status', 'direction' => $sortField === 'status' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}" style="white-space: nowrap;">
+                                                    <a href="{{ route('admin.dining.vouchers.index', ['sort' => 'status', 'direction' => $sortField === 'status' && $sortDirection === 'asc' ? 'desc' : 'asc']) }}" style="white-space: nowrap;">
                                                         Status
                                                         <i class="fas fa-sort-{{ $sortField === 'status' && $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                                     </a>
@@ -283,7 +283,7 @@
                                                 <td>
                                                     <div class="btn-group" role="group">
                                                         @if($voucher->status)
-                                                        <form action="{{ route('restaurant.vouchers.deactivate', $voucher->id) }}" method="POST">
+                                                        <form action="{{ route('admin.dining.vouchers.deactivate', $voucher->id) }}" method="POST">
                                                             @csrf
                                                             @method('PATCH')
                                                             <button type="submit" onclick="return confirm('Are you sure you want to deactivate this voucher?')" style="cursor: pointer;">
@@ -291,7 +291,7 @@
                                                             </button>
                                                         </form>
                                                         @else
-                                                        <form action="{{ route('restaurant.vouchers.activate', $voucher->id) }}" method="POST">
+                                                        <form action="{{ route('admin.dining.vouchers.activate', $voucher->id) }}" method="POST">
                                                             @csrf
                                                             @method('PATCH')
                                                             <button type="submit" onclick="return confirm('Are you sure you want to activate this voucher?')" style="cursor: pointer;">
@@ -300,7 +300,7 @@
                                                         </form>
                                                         @endif
 
-                                                        <form action="{{ route('restaurant.vouchers.edit', $voucher->id) }}"
+                                                        <form action="{{ route('admin.dining.vouchers.edit', $voucher->id) }}"
                                                             method="GET" style="display:inline;">
                                                             @csrf
                                                             <button type="submit" style="cursor: pointer;" class="ml-2">
@@ -309,7 +309,7 @@
                                                             </button>
                                                         </form>
 
-                                                        <form action="{{ route('restaurant.vouchers.destroy', $voucher->id) }}"
+                                                        <form action="{{ route('admin.dining.vouchers.destroy', $voucher->id) }}"
                                                             method="POST" style="display:inline;">
                                                             @csrf
                                                             @method('DELETE')
@@ -331,7 +331,7 @@
                                     </div>
                                     <div class="d-flex justify-content-end align-items-center mb-2">
                                         <div class="mr-3">
-                                            <form id="perPageForm" action="{{ route('restaurant.vouchers.index') }}" method="GET">
+                                            <form id="perPageForm" action="{{ route('admin.dining.vouchers.index') }}" method="GET">
                                                 <label for="perPage">Items per page:</label>
                                                 <select id="perPage" name="perPage" class="form-control" style="width: auto; display: inline-block;" onchange="document.getElementById('perPageForm').submit();">
                                                     <option value="10" {{ old('perPage', $perPage) == 10 ? 'selected' : '' }}>10</option>

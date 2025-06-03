@@ -1,20 +1,20 @@
 <!-- leftbar-tab-menu -->
 <div class="leftbar-tab-menu">
     <div class="main-icon-menu">
-        @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+        @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
         <a href="/dashboard" class="logo logo-metrica d-block text-center">
             <span>
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
         </a>
-        @elseif (auth()->guard('admin')->user()->hasRole('Dining Admin'))
+        @elseif (auth()->user()->hasRole('Dining Admin'))
         <a href="javascript:void(0)">
             <span>
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
         </a>
         @else
-        <a href="/dashboard/{{ Crypt::encryptString(auth()->guard('admin')->user()->hotelDetails()?->hotelId) }}" class="logo logo-metrica d-block text-center">
+        <a href="/dashboard/{{ Crypt::encryptString(auth()->user()->hotelDetails()?->hotelId) }}" class="logo logo-metrica d-block text-center">
             <span>
                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
             </span>
@@ -25,20 +25,20 @@
             <ul>
                 <li>
                     <span class="logo">
-                        @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+                        @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
                         <a href="/dashboard" class="logo logo-metrica d-block text-center">
                             <span>
                                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
                             </span>
                         </a>
-                        @elseif (auth()->guard('admin')->user()->hasRole('Dining Admin'))
+                        @elseif (auth()->user()->hasRole('Dining Admin'))
                         <a href="javascript:void(0)" class="logo logo-metrica d-block text-center">
                             <span>
                                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
                             </span>
                         </a>
                         @else
-                        <a href="/dashboard/{{ Crypt::encryptString(auth()->guard('admin')->user()->hotelDetails()?->hotelId) }}" class="logo logo-metrica d-block text-center">
+                        <a href="/dashboard/{{ Crypt::encryptString(auth()->user()->hotelDetails()?->hotelId) }}" class="logo logo-metrica d-block text-center">
                             <span>
                                 <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
                             </span>
@@ -51,7 +51,7 @@
                       </svg>
                     </button>
                 </li>
-                @if(! auth()->guard('admin')->user()->hasRole('Dining Admin'))
+                @if(! auth()->user()->hasRole('Dining Admin'))
                     <li>
                         <a class="ml-2 {{ Request::is('dashboard/*') ? 'active mm-active' : '' }}" href="/dashboard">
                             <i data-feather="monitor" class="align-self-center menu-icon icon-dual"></i>
@@ -60,7 +60,7 @@
                     </li>
                 @endif
 
-                @if(auth()->guard('admin')->user()->hasAnyPermission(['hotel management list', 'hotel user list', 'hotel booking list']))
+                @if(auth()->user()->hasAnyPermission(['hotel management list', 'hotel user list', 'hotel booking list']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#hotel">
@@ -73,7 +73,7 @@
                     </button>
                     <ul class="sub-menu {{ Request::is('hotel') || Request::is('hotel/*') || Request::is('hotelUserReview') || Request::is('hotelUserReview/*') ? 'show' : ''}}">
                         <div>
-                            @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+                            @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
                                 <li><a class="{{ Request::is('hotel/*') && !Request::is('hotel/ratePlan/*')  && !Request::is('hotel/room/*') && !Request::is('hotel/discount/*')  && !Request::is('hotel/roomType/*') && !Request::is('hotel/bookings/*') && !Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel">Hotel Management</a></li>
                                 @if (empty($hotelSubCategory) || !$hotelSubCategory)
                                     <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">Hotel User Reviews</a></li>
@@ -88,7 +88,7 @@
                                 <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/{{Crypt::encryptString(Auth::user()->hotelDetails()->hotelId)}}">Bookings</a></li>
                             @endif
                             
-                            @if (!empty($hotelSubCategory) && $hotelSubCategory && auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']) && $hotel)
+                            @if (!empty($hotelSubCategory) && $hotelSubCategory && auth()->user()->hasRole(['Super Admin', 'Admin']) && $hotel)
                                 <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/{{Crypt::encryptString($hotel['id'])}}">Rate Plans</a></li>
                                 <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/{{Crypt::encryptString($hotel['id'])}}">Room Types</a></li>
                                 <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/{{Crypt::encryptString($hotel['id'])}}">Room Rates</a></li>
@@ -104,7 +104,7 @@
                 </li>
                 @endif
 
-                @if(auth()->guard('admin')->user()->hasPermissionTo('tours list'))
+                @if(auth()->user()->hasPermissionTo('tours list'))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#travel">
@@ -220,7 +220,7 @@
                 </li>
                 @endif
 
-                @if(auth()->guard('admin')->user()->hasAnyPermission(['restaurant list', 'dining voucher list']))
+                @if(auth()->user()->hasAnyPermission(['restaurant list', 'dining voucher list']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#dining">
@@ -231,20 +231,20 @@
                             <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
                         </svg>
                     </button>
-                    <ul class="sub-menu {{ Request::is('dining') || Request::is('dining/*') ? 'show' : ''}}">
+                    <ul class="sub-menu {{ Request::is('admin/dining') || Request::is('admin/dining/*') ? 'show' : ''}}">
                       <div>
-                        @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
-                            @if(auth()->guard('admin')->user()->hasPermissionTo('restaurant list'))
-                            <li><a class="{{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
+                        @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+                            @if(auth()->user()->hasPermissionTo('restaurant list'))
+                            <li><a class="{{ Request::is('admin/dining/restaurant/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.restaurant.index')}}">Restaurant</a></li>
                             @endif
-                            @if(auth()->guard('admin')->user()->hasPermissionTo('dining voucher list'))
-                            <li><a class="{{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="/dining/vouchers">Vouchers</a></li> 
+                            @if(auth()->user()->hasPermissionTo('dining voucher list'))
+                            <li><a class="{{ Request::is('admin/dining/vouchers/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.vouchers.index')}}">Vouchers</a></li> 
                             @endif
-                        @elseif (auth()->guard('admin')->user()->hasRole('Dining Admin'))
-                            @if(auth()->guard('admin')->user()->hasPermissionTo('restaurant list'))
-                            <li><a class="{{ Request::is('dining/myRestaurant/*') ? 'active mm-active' : '' }}" href="{{ route('restaurant.management.show') }}">Restaurant Management</a></li>
+                        @elseif (auth()->user()->hasRole('Dining Admin'))
+                            @if(auth()->user()->hasPermissionTo('restaurant list'))
+                            <li><a class="{{ Request::is('dining/myRestaurant/*') ? 'active mm-active' : '' }}" href="{{ route('admin.dining.restaurant.management.show') }}">Restaurant Management</a></li>
                             @endif
-                            @if(auth()->guard('admin')->user()->hasPermissionTo('dining voucher list'))
+                            @if(auth()->user()->hasPermissionTo('dining voucher list'))
                             <li><a class="{{ Request::is('dining/myRestaurant/vouchers*') ? 'active mm-active' : '' }}" href="{{ route('restaurant.management.vouchers') }}">Vouchers</a></li>
                             @endif
                         @endif
@@ -253,7 +253,7 @@
                 </li>
                 @endif
 
-                @if(auth()->guard('admin')->user()->hasAnyPermission(['transportation category list', 'transportation voucher list', 'transportation voucher user reviews list'])) 
+                @if(auth()->user()->hasAnyPermission(['transportation category list', 'transportation voucher list', 'transportation voucher user reviews list'])) 
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#transportation">
@@ -266,13 +266,13 @@
                     </button>
                     <ul class="sub-menu {{ Request::is('transportation') || Request::is('transportation/*') ? 'show' : ''}}">
                       <div>
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('transportation category list'))
+                        @if(auth()->user()->hasPermissionTo('transportation category list'))
                         <li><a class="{{ Request::is('transportationCategory/*') ? 'active mm-active show' : '' }}" href="/transportationCategory">Transportation Category</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('transportation voucher list'))
+                        @if(auth()->user()->hasPermissionTo('transportation voucher list'))
                         <li><a class="{{ Request::is('transportation/*') ? 'active mm-active show' : '' }}" href="/transportation">Vouchers</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('transportation voucher user reviews list'))
+                        @if(auth()->user()->hasPermissionTo('transportation voucher user reviews list'))
                         <li><a class="{{ Request::is('/voucherUserReview/transportation') ? 'active mm-active show' : '' }}" href="/voucherUserReview/transportation">Voucher User Reviews</a></li>
                         @endif
                         {{-- <li><a class="{{ Request::is('transportationTransactionDetail/*') ? 'active mm-active' : '' }}" href="/transportationTransactionDetail">Transactions</a></li> --}}
@@ -281,7 +281,7 @@
                 </li>
                 @endif
 
-                @if(auth()->guard('admin')->user()->hasAnyPermission(['visa type list', 'application type list', 'faq list', 'visa voucher list', 'visa voucher user reviews list']))
+                @if(auth()->user()->hasAnyPermission(['visa type list', 'application type list', 'faq list', 'visa voucher list', 'visa voucher user reviews list']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#visa">
@@ -294,19 +294,19 @@
                     </button>
                     <ul class="sub-menu {{Request::is('visaType/*') || Request::is('visaApplicantType/*') || Request::is('visaFAQ/*') || Request::is('visa/*') || Request::is('/voucherUserReview/visa') ? 'show' : ''}}">
                       <div>
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('visa type list'))
+                        @if(auth()->user()->hasPermissionTo('visa type list'))
                         <li><a class="{{ Request::is('visaType/*') ? 'active mm-active' : '' }}" href="/visaType">Visa Type</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('application type list'))
+                        @if(auth()->user()->hasPermissionTo('application type list'))
                         <li><a class="{{ Request::is('visaApplicantType/*') ? 'active mm-active' : '' }}" href="/visaApplicantType">Applicant Type</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('faq list'))
+                        @if(auth()->user()->hasPermissionTo('faq list'))
                         <li><a class="{{ Request::is('visaFAQ/*') ? 'active mm-active' : '' }}" href="/visaFAQ">FAQ</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('visa voucher list'))
+                        @if(auth()->user()->hasPermissionTo('visa voucher list'))
                         <li><a class="{{ Request::is('visa/*') ? 'active mm-active' : '' }}" href="/visa">Vouchers</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('visa voucher user reviews list'))
+                        @if(auth()->user()->hasPermissionTo('visa voucher user reviews list'))
                         <li><a class="{{ Request::is('/voucherUserReview/visa') ? 'active mm-active' : '' }}" href="/voucherUserReview/visa">Voucher User Reviews</a></li>
                         @endif
                         {{-- <li><a class="{{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Transactions</a></li> --}}
@@ -315,7 +315,7 @@
                 </li>
                 @endif
 
-                @if(auth()->guard('admin')->user()->hasAnyPermission(['coupons list', 'coupon categories list']))
+                @if(auth()->user()->hasAnyPermission(['coupons list', 'coupon categories list']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#coupons">
@@ -343,10 +343,10 @@
     {{--                    <li><a class="{{ Request::is('voucherExclusions/*') ? 'active mm-active' : '' }}" href="/voucherExclusions">Exclusions</a></li>--}}
     {{--                    <li><a class="{{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a></li>--}}
     {{--                    <li><a class="{{ Request::is('merchant/*') ? 'active mm-active' : '' }}" href="/merchant">Mechants</a></li>--}}
-                            @if(auth()->guard('admin')->user()->hasPermissionTo('coupons list'))
+                            @if(auth()->user()->hasPermissionTo('coupons list'))
                             <li><a class="{{ Request::is('coupons/*') ? 'active mm-active' : '' }}" href="/coupons">Coupons</a></li>
                             @endif
-                            @if(auth()->guard('admin')->user()->hasPermissionTo('coupon categories list'))
+                            @if(auth()->user()->hasPermissionTo('coupon categories list'))
                             <li><a class="{{ Request::is('coupon/category/*') ? 'active mm-active' : '' }}" href="/coupon/category">Coupon Category</a></li>
                             @endif
                       </div>
@@ -354,7 +354,7 @@
                 </li>
                 @endif
 
-                @if(auth()->guard('admin')->user()->hasAnyPermission(['hotel transactions list', 'tour transactions list', 'dining transactions list', 'transportation transactions list', 'visa transactions list']))
+                @if(auth()->user()->hasAnyPermission(['hotel transactions list', 'tour transactions list', 'dining transactions list', 'transportation transactions list', 'visa transactions list']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#transactions">
@@ -375,19 +375,19 @@
                         ''
                     }}">
                       <div>
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('hotel transactions list'))
+                        @if(auth()->user()->hasPermissionTo('hotel transactions list'))
                         <li><a class="{{ Request::is('transaction/room*') ? 'active mm-active' : '' }}" href="/transaction/room">Hotel</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('tour transactions list'))
+                        @if(auth()->user()->hasPermissionTo('tour transactions list'))
                         <li><a class="{{ Request::is('transaction/travelPackage/*') ? 'active mm-active' : '' }}" href="/transaction/travelPackage">Tour</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('dining transactions list'))
+                        @if(auth()->user()->hasPermissionTo('dining transactions list'))
                         <li><a class="{{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Dining</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('transportation transactions list'))
+                        @if(auth()->user()->hasPermissionTo('transportation transactions list'))
                         <li><a class="{{ Request::is('transaction/transportation/*') ? 'active mm-active' : '' }}" href="/transaction/transportation">Transportation</a></li>
                         @endif
-                        @if(auth()->guard('admin')->user()->hasPermissionTo('visa transactions list'))
+                        @if(auth()->user()->hasPermissionTo('visa transactions list'))
                         <li><a class="{{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Visa</a></li>
                         @endif
                         {{-- <li><a class="{{ Request::is('transactionType/*') ? 'active mm-active' : '' }}" href="/transactionType">Transaction Type</a></li> --}}
@@ -397,7 +397,7 @@
                 @endif
 
                 {{--@if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->userRead == 1)--}}
-                {{--@if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+                {{--@if (auth()->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#users">
@@ -419,7 +419,7 @@
                 </li>
                 @endif--}}
 
-                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+                @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#users">
@@ -438,7 +438,7 @@
                 </li>
                 @endif
 
-                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+                @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#membership">
@@ -460,7 +460,7 @@
                 </li>
                 @endif
 
-                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+                @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <a class="ml-2 {{ Request::is('admin/role-permissions/roles') || Request::is('admin/role-permissions/roles/*') ? 'active mm-active' : '' }}" href="/admin/role-permissions/roles">
                         <i data-feather="shield" class="align-self-center menu-icon icon-dual"></i>
@@ -489,7 +489,7 @@
 
                 @include('masayapoints::partials.navigation-menu')
 
-                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+                @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
                 <li>
                     <button onclick="toggleSubMenu(this)" class="dropdown-btn">
                         <a href="#settings">
@@ -530,7 +530,7 @@
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userType">User Types</a></li>
                             {{-- <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/permission">Permissions</a></li> --}}
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userPermission">User Permissions</a></li>
-                            @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+                            @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
                             <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
                             <li><a class="{{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
                             <li><a class="{{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
@@ -550,7 +550,7 @@
                     </ul>
                 </li>
                 @endif
-                @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
+                @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
                     <li>
                         <a class="ml-2 {{ Request::is('email-templates/*') ? 'active mm-active' : '' }}" href="/email-templates">
                             <i data-feather="mail" class="align-self-center menu-icon icon-dual"></i>
@@ -587,7 +587,7 @@
                 <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
                    aria-haspopup="false" aria-expanded="false">
                     <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
-                    <span class="ml-2 nav-user-name hidden-sm">{{ auth()->guard('admin')->user()->firstName }}<i class="mdi mdi-chevron-down"></i> </span>
+                    <span class="ml-2 nav-user-name hidden-sm">{{ auth()->user()->firstName }}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
                     <a href="/user/profile" class="dropdown-item" type="submit"><i class="dripicons-user text-muted mr-2"></i> Profile</a>
