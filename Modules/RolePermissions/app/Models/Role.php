@@ -13,7 +13,7 @@ class Role extends SpatieRole
         // 'is_default'
     ];
 
-    const GUARD_NAME = 'web';
+    const GUARD_NAME = 'admin';
 
     protected static function boot()
     {
