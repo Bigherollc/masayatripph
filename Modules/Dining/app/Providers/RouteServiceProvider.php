@@ -26,6 +26,10 @@ class RouteServiceProvider extends ServiceProvider
     {
         $this->mapApiRoutes();
         $this->mapWebRoutes();
+
+        // Admin routes
+        $this->mapAdminApiRoutes();
+        $this->mapAdminRoutes();
     }
 
     /**
@@ -46,5 +50,25 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapApiRoutes(): void
     {
         Route::middleware('api')->prefix('api')->name('api.')->group(module_path($this->name, '/routes/api.php'));
+    }
+
+    /**
+     * Define the admin "web" routes for the application.
+     *
+     * These routes all receive session state, CSRF protection, etc.
+     */
+    protected function mapAdminRoutes(): void
+    {
+        Route::middleware('web')->group(module_path($this->name, '/routes/admin/web.php'));
+    }
+
+    /**
+     * Define the admin "api" routes for the application.
+     *
+     * These routes are typically stateless.
+     */
+    protected function mapAdminApiRoutes(): void
+    {
+        Route::middleware('api')->prefix('api')->name('api.')->group(module_path($this->name, '/routes/admin/api.php'));
     }
 }

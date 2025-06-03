@@ -143,4 +143,8 @@ class Restaurant extends Model
             });
     }
 
+    public function employees()
+    {
+        return $this->hasMany(\Modules\Admin\Models\Employee::class, 'restaurant_id');
+    }
 }

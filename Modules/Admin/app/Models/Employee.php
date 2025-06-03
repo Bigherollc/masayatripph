@@ -87,4 +87,9 @@ class Employee extends Authenticatable
     {
         return $query->where('is_default', 0);
     }
+
+    public function restaurant()
+    {
+        return $this->belongsTo(\Modules\Dining\Models\Restaurant::class, 'restaurant_id');
+    }
 }

@@ -35,11 +35,11 @@ class RestaurantController extends Controller
 
         $restaurants = $query->paginate($perPage);
 
-        if (Auth::user()->isDiningAdmin()) {
-            return redirect()->route('restaurant.management.show');
-        }
+        // if (Auth::guard('admin')->user()->hasRole(['Super Admin', 'Admin'])) {
+        //     return redirect()->route('restaurant.management.show');
+        // }
 
-        return view('dining::admin.restaurant.demo', [
+        return view('dining::admin.restaurant.index', [
             'pageType' => 'withHeader',
             'restaurants' => $restaurants,
             'perPage' => $perPage,
@@ -366,7 +366,7 @@ class RestaurantController extends Controller
     {
         Restaurant::destroy($id);
 
-        return redirect()->route('restaurant.index');
+        return redirect()->back();
     }
 
     /**
@@ -393,7 +393,7 @@ class RestaurantController extends Controller
 
     public function restaurantDetails()
     {
-        $id = Auth::user()->diningDetails()->restaurantId;
+        $id = Auth::guard('admin')->user()->restaurant()->id;
 
         $restaurant = Restaurant::find($id);
         $franchises = Franchise::get();

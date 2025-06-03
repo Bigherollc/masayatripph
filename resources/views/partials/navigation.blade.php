@@ -235,14 +235,14 @@
                       <div>
                         @if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
                             @if(auth()->guard('admin')->user()->hasPermissionTo('restaurant list'))
-                            <li><a class="{{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="/dining/restaurant">Restaurant</a></li>
+                            <li><a class="{{ Request::is('dining/restaurant/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.restaurant.index')}}">Restaurant</a></li>
                             @endif
                             @if(auth()->guard('admin')->user()->hasPermissionTo('dining voucher list'))
-                            <li><a class="{{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="/dining/vouchers">Vouchers</a></li> 
+                            <li><a class="{{ Request::is('dining/vouchers/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.restaurant.index')}}">Vouchers</a></li> 
                             @endif
                         @elseif (auth()->guard('admin')->user()->hasRole('Dining Admin'))
                             @if(auth()->guard('admin')->user()->hasPermissionTo('restaurant list'))
-                            <li><a class="{{ Request::is('dining/myRestaurant/*') ? 'active mm-active' : '' }}" href="{{ route('restaurant.management.show') }}">Restaurant Management</a></li>
+                            <li><a class="{{ Request::is('dining/myRestaurant/*') ? 'active mm-active' : '' }}" href="{{ route('admin.dining.restaurant.management.show') }}">Restaurant Management</a></li>
                             @endif
                             @if(auth()->guard('admin')->user()->hasPermissionTo('dining voucher list'))
                             <li><a class="{{ Request::is('dining/myRestaurant/vouchers*') ? 'active mm-active' : '' }}" href="{{ route('restaurant.management.vouchers') }}">Vouchers</a></li>
