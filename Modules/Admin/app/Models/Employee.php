@@ -11,6 +11,8 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Hotel;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Employee extends Authenticatable
 {
@@ -91,5 +93,10 @@ class Employee extends Authenticatable
     public function restaurant()
     {
         return $this->belongsTo(\Modules\Dining\Models\Restaurant::class, 'restaurant_id');
+    }
+
+    public function hotels(): BelongsToMany
+    {
+        return $this->belongsToMany(Hotel::class, 'employee_hotel', 'employee_id', 'hotel_id');
     }
 }

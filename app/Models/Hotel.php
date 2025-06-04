@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Modules\Admin\Models\Employee;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Hotel extends Model
 {
@@ -241,5 +243,10 @@ class Hotel extends Model
     public function hotelPropertyType ()
     {
         return $this->belongsTo(HotelPropertyType::class, 'propertyTypeId', 'id');
+    }
+
+    public function employees(): BelongsToMany
+    {
+        return $this->belongsToMany(Employee::class, 'employee_hotel', 'hotel_id', 'employee_id');
     }
 }
