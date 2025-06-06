@@ -16,7 +16,7 @@ use App\Mail\TestMail;
 |
 */
 
-Route::group([], function () {
+Route::group(['middleware' => 'auth:admin'], function () {
     Route::resource('general-setting', GeneralSettingController::class)->names('general-setting');
     Route::get('email-setting', [GeneralSettingController::class, 'emailSetting'])->name('email-setting');
     Route::get('footer-setting', [GeneralSettingController::class, 'footerSetting'])->name('footer-setting');

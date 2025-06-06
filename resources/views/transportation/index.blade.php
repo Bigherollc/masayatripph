@@ -88,7 +88,7 @@
                                 @endif
                                 {{-- ENDS HERE --}}
 
-                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationCreate == 1)
+                                @if (Auth::user()->hasPermissionTo('transportation voucher create'))
                                 <div class="float-right">
                                     <a href="/transportation/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Transportation</a>
                                 </div>
@@ -107,7 +107,7 @@
                                                 <th>Validity Period</th>
                                                 <th>Price per voucher</th>
                                                 <th>Created At</th>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('transportation voucher update'))
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
@@ -189,7 +189,7 @@
                                                 <th>Validity Period</th>
                                                 <th>Price per voucher</th>
                                                 <th>Created At</th>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('transportation voucher create'))
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>

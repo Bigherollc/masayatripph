@@ -154,7 +154,7 @@
                                                 <th>Payment Method</th>
                                                 <th>Amount Paid</th>
                                                 <th>Status</th>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('tour transactions update'))
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
@@ -175,7 +175,7 @@
                                                     <td>
                                                         <span class="badge badge-{{$status[$transaction['status']]}}">{{$transaction['status']}}</span>
                                                     </td>
-                                                    @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                                                    @if (Auth::user()->hasPermissionTo('tour transactions update'))
                                                     <td>
                                                         <div class="btn-group" role="group">
                                                             <a href="/transaction/travelPackage/edit/{{ Crypt::encryptString($transaction['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>

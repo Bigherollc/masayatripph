@@ -14,7 +14,7 @@ use Modules\EmailTemplates\Http\Controllers\EmailTemplatesController;
 |
 */
 
-Route::group([], function () {
+Route::group(['middleware' => 'auth:admin'], function () {
     Route::get('email-templates', [EmailTemplatesController::class, 'index'])->name('email-templates');
     Route::get('show-email-templates', [EmailTemplatesController::class, 'show'])->name('show-email-templates');
 });
