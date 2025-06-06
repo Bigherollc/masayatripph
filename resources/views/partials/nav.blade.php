@@ -1,21 +1,9 @@
+
 @php
     $user = auth()->user();
     $url = request()->path();
-    $hasHotelPermissions = $user && $user->hasAnyPermission([
-        'hotel management list',
-        'hotel user list',
-        'hotel booking list'
-    ]);
-
-    $hasTourPermissions = $user && $user->hasPermissionTo('tours list');
-
-    $isAdmin = $user && $user->hasRole(['Super Admin', 'Admin']);
-    $showHotelSubCategory = !empty($hotelSubCategory) && $hotelSubCategory && $isAdmin && isset($hotel);
-
-    $isTourNavigationActive = request()->is('admin/tours*') || request()->is('travelPackageSales*') || request()->is('voucherUserReview/tours*');
     
 @endphp
-
 <style>
     .sidebar {
         box-sizing: border-box;
@@ -102,68 +90,10 @@
         </li>
 
         
-        @if ($hasHotelPermissions)
-            <li class="nav-item">
-                <a class="nav-link {{ request()->is('hotel*') ? 'active' : '' }}" data-toggle="collapse" href="#hotelMenu">
-                    <i data-feather="layers"></i> Hotel Management
-                </a>
-                <div id="hotelMenu" data-parent=".sidebar" class="collapse" style="padding-left: 30px;">
+        @include('partials.navigation.hotel-menu')
+        
 
-                    @if ($isAdmin)
-                        <a class="nav-link" href="/hotel">Hotel Management</a>
-
-                        @if (empty($hotelSubCategory))
-                            <a class="nav-link" href="/hotelUserReview">Hotel User Reviews</a>
-                        @endif
-                    @else
-                        <a class="nav-link {{ request()->is('myHotel') ? 'active' : '' }}" href="/myHotel">Hotel Management</a>
-                        <a class="nav-link" href="/hotel/ratePlan">Rate Plans</a>
-                        <a class="nav-link" href="/hotel/roomType/">Room Types</a>
-                        <a class="nav-link" href="/hotel/room/">Room Rates</a>
-                        <a class="nav-link" href="/hotel/discount/">Discount Rate Plans</a>
-                        <a class="nav-link" href="/hotelUserReview">User Reviews</a>
-                        <a class="nav-link" href="/hotel/bookings/">Bookings</a>
-                    @endif
-
-                    @if ($showHotelSubCategory)
-                        <a class="nav-link" href="/myHotel">Hotel Management</a>
-                        <a class="nav-link" href="/hotel/ratePlan">Rate Plans</a>
-                        <a class="nav-link" href="/hotel/roomType/">Room Types</a>
-                        <a class="nav-link" href="/hotel/room/">Room Rates</a>
-                        <a class="nav-link" href="/hotel/discount/">Discount Rate Plans</a>
-                        <a class="nav-link" href="/hotelUserReview">User Reviews</a>
-                        <a class="nav-link" href="/hotel/bookings/">Bookings</a>
-                        <a class="nav-link" href="/hotel/contract/">Contract</a>
-                    @else
-                        <a class="nav-link" href="/hotel/bookings">Bookings</a>
-                    @endif
-
-                </div>
-            </li>
-        @endif
-
-        @if($hasTourPermissions)
-            <li class="nav-item">
-                <a class="nav-link {{ $isTourNavigationActive ? 'active' : '' }}" data-toggle="collapse" href="#toursMenu">
-                    <i data-feather="map"></i> Tour
-                </a>
-                <div id="toursMenu" data-parent=".sidebar" class="collapse {{ $isTourNavigationActive ? 'show' : '' }}" style="padding-left: 30px;">
-                    
-                    @include('partials.navigation.tours.all-menu')
-                    
-                    @include('partials.navigation.tours.domestic-menu')
-                    
-                    @include('partials.navigation.tours.international-menu')
-                    
-                    @include('partials.navigation.tours.customized-menu')
-                    
-                    @include('partials.navigation.tours.voucher-sales-menu')
-
-                    @include('partials.navigation.tours.voucher-reviews-menu')
-                    
-                </div>
-            </li>
-        @endif
+        
 
         @include('partials.navigation.eatigo-menu')
       
