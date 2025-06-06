@@ -4,19 +4,19 @@
         @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
         <a href="admin/dashboard" class="text-center logo logo-metrica d-block">
             <span>
-                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm"> 1
             </span>
         </a>
         @elseif (auth()->user()->hasRole('Dining Admin'))
         <a href="javascript:void(0)">
             <span>
-                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm"> 2
             </span>
         </a>
         @else
         <a href="/dashboard/" class="text-center logo logo-metrica d-block">
             <span>
-                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm"> 3
             </span>
         </a>
         @endif
