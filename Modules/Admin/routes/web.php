@@ -23,19 +23,19 @@ Route::prefix('admin')->group(function() {
                 Route::get('/view/{id}', 'show')->name('employees.show');
             });
 
-            Route::middleware(['permission:roles create,admin'])->group(function() {
+            Route::middleware(['auth:admin'])->group(function() {
                 Route::get('/create', 'create')->name('employees.create');
                 Route::post('/store', 'store')->name('employees.store');
             });
             
-            Route::middleware(['permission:roles update,admin'])->group(function() {
+            Route::middleware(['auth:admin'])->group(function() {
                 Route::get('/edit/{id}', 'edit')->name('employees.edit');
                 Route::post('/update/{id}', 'update')->name('employees.update');
                 Route::get('/activate/{id}', 'activate')->name('employees.activate');
                 Route::get('/deactivate/{id}', 'deactivate')->name('employees.deactivate');
             });
             
-            Route::middleware(['permission:roles update,admin'])->group(function() {
+            Route::middleware(['auth:admin'])->group(function() {
                 Route::delete('/destroy/{id}', 'destroy')->name('employees.destroy');
             });
         });
