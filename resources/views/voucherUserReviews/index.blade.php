@@ -78,7 +78,7 @@
         @endif
         {{-- ENDS HERE --}}
 
-      @if (Auth::user()->isSuperAdmin())
+      @if (Auth::user()->hasRole(['Super Admin', 'Admin']))
         <div class="row">
           <div class="col-12">
               <div class="card">
@@ -130,7 +130,7 @@
                         <th>Safety Measures</th>
                         <th>Review</th>
                         <th>Status</th>
-                        @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                        @if (Auth::user()->hasPermissionTo('hotel transactions update'))
                         <th>Action</th>
                         @endif
                     </tr>
@@ -219,7 +219,7 @@
     $(document).ready(function() {
         var table = $('#hotelTable').DataTable( {
             dom: 'Bfrtip',
-            @if (!Auth::user()->isSuperAdmin())
+            @if (!Auth::user()->hasRole(['Super Admin', 'Admin']))
               searching: false,
             @endif
             buttons: ['csv','excel', 'copy']

@@ -88,7 +88,7 @@
                                 @endif
                                 {{-- ENDS HERE --}}
 
-                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->visaCreate == 1)
+                                @if (Auth::user()->hasPermissionTo('visa voucher create'))
                                 <div class="float-right">
                                     <a href="" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Visa </a>
                                 </div>
@@ -107,7 +107,7 @@
                                                 <th>Visa Fee</th>
                                                 <th>Processing Fee</th>
                                                 <th>Created At</th>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->visaUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('visa voucher update'))
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
@@ -125,7 +125,7 @@
                                                 <td>745465665</td>
                                                 <td>October 08 2024</td>
                                                 
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->visaUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('visa voucher update'))
                                                 <td>
                                                     <div class="btn-group" role="group">
                                                         <a href="" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>

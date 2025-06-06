@@ -156,7 +156,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h5>List of Room Transactions</h5>
-                                @if (Auth::user()->isSuperAdmin())
+                                @if (Auth::user()->hasRole(['Super Admin', 'Admin']))
                                     <small>Below are the list of transactions for all hotels.</small>
                                 @else
                                     <small>Below are the list of transactions
@@ -346,13 +346,15 @@
                         {{--                                                        </td>--}}
                         {{--                                                    @endif--}}
                         {{--                                                </tr><!--end tr-->--}}
-
+                        
+                        @if(isset($transaction))
                         @include('modals.cancel', [
                             'id' => $transaction['id'],
                             'name' => $transaction['transactionNumber'],
                             'type' => 'Transaction',
                             'action' => '/transaction/room/cancel/' . Crypt::encryptString($transaction['id']),
                         ])
+                        @endif
                         {{--                                            @endif--}}
                         {{--                                        @endforeach--}}
                         {{--                                        </tbody>--}}

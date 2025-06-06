@@ -88,7 +88,7 @@
                                 @endif
                                 {{-- ENDS HERE --}}
 
-                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->visaCreate == 1)
+                                @if (Auth::user()->hasPermissionTo('visa voucher create'))
                                 <div class="float-right">
                                     <a href="/visaFAQ/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Visa FAQ </a>
                                 </div>
@@ -103,7 +103,7 @@
                                                 <th>Answer</th>
                                                 <th>Status</th>
                                                 <th>Created At</th>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->visaUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('visa voucher update'))
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
@@ -124,7 +124,7 @@
                                                 </td>
                                                 <td>{{ date('F j, Y', strtotime($question['created_at'])) }}</td>
                                                 
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->visaUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('visa voucher update'))
                                                 <td>
                                                     <div class="btn-group" role="group">
                                                         <a href="/visaFAQ/edit/{{$question['id']}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>

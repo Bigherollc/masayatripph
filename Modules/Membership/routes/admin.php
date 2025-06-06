@@ -6,7 +6,7 @@ use Modules\Membership\Http\Controllers\MembershipPrivilegesController;
 use Modules\Membership\Http\Controllers\MembershipSettingController;
 use Modules\Membership\Http\Controllers\MembershipUserController;
 
-Route::group(['as' => 'admin.membership.', 'prefix' => 'admin/membership'], function () {
+Route::group(['as' => 'admin.membership.', 'prefix' => 'admin/membership', 'middleware' => 'auth:admin'], function () {
     Route::resource('plan', MembershipPlanController::class)->names('plans');
     Route::resource('privileges', MembershipPrivilegesController::class)->names('privileges');
     Route::resource('users', MembershipUserController::class)->names('users');

@@ -88,7 +88,7 @@
                                 @endif
                                 {{-- ENDS HERE --}}
 
-                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationCreate == 1)
+                                @if (Auth::user()->hasPermissionTo('transportation category create'))
                                 <div class="float-right">
                                     <a href="/transportationCategory/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Transportation Category</a>
                                 </div>
@@ -102,7 +102,7 @@
                                                 <th>Transportaion Category</th>
                                                 <th>Status</th>
                                                 <th>Created At</th>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('transportation category update'))
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
@@ -122,7 +122,7 @@
                                                     @endif
                                                 </td>
                                                 <td>{{ date('F j, Y', strtotime($category['created_at'])) }}</td>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('transportation category update'))
                                                 <td>
                                                     <div class="btn-group" role="group">
                                                         <a href="/transportationCategory/edit/{{ $category['id'] }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>

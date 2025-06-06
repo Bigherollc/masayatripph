@@ -43,7 +43,7 @@
 <body class="@yield('customBodyClass')">
 
     @if ($pageType != 'noHeader')
-        @include('partials.navigation')
+        @include('partials.nav')
     @endif
 
     <!-- content -->

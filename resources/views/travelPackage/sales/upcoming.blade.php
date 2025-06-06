@@ -97,7 +97,7 @@
                                                 <th>Voucher Name</th>
                                                 <th>Guest Name</th>
                                                 <th>Valid Until</th>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                                                @if (Auth::user()->hasPermissionTo('hotel transactions update'))
                                                 <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
