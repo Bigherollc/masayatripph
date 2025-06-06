@@ -18,7 +18,7 @@
         <i data-feather="activity"></i> Transactions        
     </a>
 
-    <div id="transactionsMenu" data-parent=".sidebar" class="collapse {{ $isTransactionsNavigationActive ? 'show' : ''
+    <div id="transactionsMenu" class="collapse {{ $isTransactionsNavigationActive ? 'show' : ''
     }}" style="padding-left: 30px;">
 
         @can('hotel transactions list')

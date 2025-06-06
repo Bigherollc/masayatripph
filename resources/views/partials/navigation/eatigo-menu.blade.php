@@ -3,7 +3,7 @@
         <i data-feather="gift"></i> Eatigo
     </a>
 
-    <div id="diningMenu" data-parent=".sidebar"
+    <div id="diningMenu"
         class="collapse {{ Request::is('admin/dining*') || Request::is('dining/myRestaurant*') ? 'show' : '' }}"
         style="padding-left: 30px;">
 

@@ -80,6 +80,8 @@
 
         
         @include('partials.navigation.hotel-menu')
+
+        @include('partials.navigation.tours.index')
         
         @include('partials.navigation.eatigo-menu')
       

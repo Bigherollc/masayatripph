@@ -17,7 +17,7 @@
         <a class="nav-link {{ request()->is('hotel*') ? 'active' : '' }}" data-toggle="collapse" href="#hotelMenu">
             <i data-feather="layers"></i> Hotel Management
         </a>
-        <div id="hotelMenu" data-parent=".sidebar" class="collapse" style="padding-left: 30px;">
+        <div id="hotelMenu" class="collapse {{ request()->is('hotel*') ? 'show' : '' }}" style="padding-left: 30px;">
 
             @if ($isAdmin)
                 <a class="nav-link" href="/hotel">Hotel Management</a>

@@ -3,7 +3,7 @@
         <i data-feather="truck"></i> Transportation
     </a>
 
-    <div id="transportationMenu" data-parent=".sidebar" class="collapse {{ request()->is('transportation*') || request()->is('transportationCategory*') || request()->is('voucherUserReview/transportation') ? 'show' : '' }}" style="padding-left: 30px;">
+    <div id="transportationMenu" class="collapse {{ request()->is('transportation*') || request()->is('transportationCategory*') || request()->is('voucherUserReview/transportation') ? 'show' : '' }}" style="padding-left: 30px;">
 
         @can('transportation category list')
             <a class="nav-link {{ request()->is('transportationCategory*') ? 'active' : '' }}" href="/transportationCategory">
