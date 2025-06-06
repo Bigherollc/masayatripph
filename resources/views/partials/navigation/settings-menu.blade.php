@@ -24,7 +24,7 @@
         <a class="nav-link {{ $isGeneralSettingsActive ? 'active' : '' }}" data-toggle="collapse" href="#settingsMenu">
             <i data-feather="settings"></i> General Settings
         </a>
-        <div id="settingsMenu" class="collapse {{ $isGeneralSettingsActive ? 'show' : '' }}" data-parent=".sidebar" style="padding-left: 30px;">
+        <div id="settingsMenu" class="collapse {{ $isGeneralSettingsActive ? 'show' : '' }}" style="padding-left: 30px;">
             <a class="nav-link {{ request()->is('banners*') ? 'active' : '' }}" href="/banners">Banners</a>
             <a class="nav-link {{ request()->is('facilities*') ? 'active' : '' }}" href="/facilities">Facilities</a>
             <a class="nav-link {{ request()->is('amenities*') ? 'active' : '' }}" href="/amenities">Amenities</a>

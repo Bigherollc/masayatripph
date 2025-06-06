@@ -1,7 +1,7 @@
 
 
 <a class="nav-link" data-toggle="collapse" href="#toursInternationalMenu">International</a>
-<div id="toursInternationalMenu" data-parent="#toursMenu" class="collapse {{ request()->is('admin/tours/international*') ? 'show' : '' }}" style="padding-left: 30px;">
+<div id="toursInternationalMenu" class="collapse {{ request()->is('admin/tours/international*') ? 'show' : '' }}" style="padding-left: 30px;">
     <a class="nav-link" data-toggle="collapse" href="#toursInternationalFullMenu">Full</a>
     <div 
         id="toursInternationalFullMenu" 
@@ -13,7 +13,7 @@
     <a class="nav-link" data-toggle="collapse" href="#toursInternationalLandMenu">Land</a>
     <div 
         id="toursInternationalLandMenu" 
-        data-parent="#toursInternationalLandMenu" class="collapse {{ request()->is('admin/tours/international/land*') ? 'show' : '' }}" 
+        class="collapse {{ request()->is('admin/tours/international/land*') ? 'show' : '' }}" 
         style="padding-left: 30px;">
         <a class="nav-link {{ request()->is('admin/tours/international/land/git') ? 'active' : '' }}" href="/admin/tours/international/land/git">GIT</a>
         <a class="nav-link {{ request()->is('admin/tours/international/land/fit') ? 'active' : '' }}" href="/admin/tours/international/land/fit">FIT</a>

@@ -5,7 +5,7 @@
         <i data-feather="tag"></i> Coupon Management        
     </a>
 
-    <div id="couponMenu" data-parent=".sidebar"
+    <div id="couponMenu"
         class="collapse {{ request()->is('coupons*') || request()->is('coupon/category*') ? 'show' : '' }}"
         style="padding-left: 30px;">
         @can('coupons list')

@@ -5,13 +5,13 @@
 'visa voucher list',
 'visa voucher user reviews list'
 ]))
-<li class="nav-item">    
+<li class="nav-item">
 
     <a class="nav-link" data-toggle="collapse" href="#visaMenu">
-        <i data-feather="globe"></i> Visa        
+        <i data-feather="globe"></i> Visa
     </a>
 
-    <div id="visaMenu" data-parent=".sidebar"
+    <div id="visaMenu"
         class="collapse {{ request()->is('visaType*') || request()->is('visaApplicantType*') || request()->is('visaFAQ*') || request()->is('visa*') || request()->is('voucherUserReview/visa') ? 'show' : '' }}"
         style="padding-left: 30px;">
 
