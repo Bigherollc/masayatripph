@@ -9,7 +9,7 @@
         box-sizing: border-box;
         height: 100vh;
         width: 270px;
-        padding: 6px;
+        padding: 6px 6px 60px 6px;
         background-color: #506ee4;
         position: fixed;
         top: 0;
@@ -18,17 +18,6 @@
         overflow-x: hidden;
         text-wrap: nowrap overflow-y: scroll;
     }
-
-    .sidebar::-webkit-scrollbar {
-        display: none;
-        /* Chrome, Safari */
-    }
-
-    .sidebar::-webkit-scrollbar-track {
-        background: transparent;
-        /* Hide track */
-    }
-
     .sidebar .nav-link {
         color: #ffffff;
     }
@@ -74,8 +63,8 @@
     }
 
     .sidebar .nav-item div.collapse[data-parent=".sidebar"] {
-        max-height: 500px;
-        overflow-y: auto;
+        /* max-height: 500px;
+        overflow-y: auto; */
     }
 </style>
 <nav class="sidebar d-flex flex-column">
@@ -92,9 +81,6 @@
         
         @include('partials.navigation.hotel-menu')
         
-
-        
-
         @include('partials.navigation.eatigo-menu')
       
         @include('partials.navigation.transportation-menu')
@@ -114,3 +100,5 @@
         @include('partials.navigation.settings-menu')
     </ul>
 </nav>
+
+@include('partials.navigation.topbar')
