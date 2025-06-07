@@ -1,4 +1,4 @@
-@if(auth()->user()->hasAnyPermission([
+@if(auth()->guard('admin')->user()->hasAnyPermission([
     'hotel transactions list',
     'tour transactions list',
     'dining transactions list',

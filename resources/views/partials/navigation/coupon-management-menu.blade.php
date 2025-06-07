@@ -1,4 +1,4 @@
-@if(auth()->user()->hasAnyPermission(['coupons list', 'coupon categories list']))
+@if(auth()->guard('admin')->user()->hasAnyPermission(['coupons list', 'coupon categories list']))
 
 <li class="nav-item">
     <a class="nav-link" data-toggle="collapse" href="#couponMenu">

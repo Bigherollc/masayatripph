@@ -1,4 +1,4 @@
-@if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+@if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
 @php
     $isStaffManagementActive = request()->is('admin/employees*') || request()->is('admin/role-permissions*');
 @endphp
