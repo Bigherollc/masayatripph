@@ -18,7 +18,7 @@ Route::prefix('admin')->group(function() {
         ->name('admin.')
         ->prefix('employees')
         ->group(function () {
-            Route::middleware(['auth:admin'])->group(function() {
+            Route::middleware(['auth:admin', 'can:users list'])->group(function() {
                 Route::get('/', 'index')->name('employees.index');
                 Route::get('/view/{id}', 'show')->name('employees.show');
             });
