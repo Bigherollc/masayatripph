@@ -1,4 +1,4 @@
-@if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+@if (auth()->guard('admin')->user()->hasRole(['Super Admin', 'Admin']))
     @php
         $isMembershipActive = request()->is('admin/membership/plan*') ||
                             request()->is('admin/membership/privileges*') ||

@@ -1,4 +1,4 @@
-@if (auth()->user()->hasAnyPermission([
+@if (auth()->guard('admin')->user()->hasAnyPermission([
     'general setting create',
     'general setting read',
     'general setting update',
