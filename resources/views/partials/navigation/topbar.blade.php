@@ -19,7 +19,7 @@
                 <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
                    aria-haspopup="false" aria-expanded="false">
                     <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
-                    <span class="ml-2 nav-user-name hidden-sm">{{ auth()->user()->firstName }}<i class="mdi mdi-chevron-down"></i> </span>
+                    <span class="ml-2 nav-user-name hidden-sm">{{ auth()->guard('admin')->user()->firstName }}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
                     <a href="/user/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i> Profile</a>
