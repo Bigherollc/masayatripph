@@ -1,4 +1,4 @@
-@if(auth()->user()->hasAnyPermission([
+@if(auth()->guard('admin')->user()->hasAnyPermission([
 'visa type list',
 'application type list',
 'faq list',
