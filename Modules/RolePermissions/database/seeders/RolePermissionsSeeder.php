@@ -14,7 +14,7 @@ class RolePermissionsSeeder extends Seeder
     public function run(): void
     {
     	//Roles
-    	$superAdmin = Role::updateOrCreate(
+    	Role::updateOrCreate(
             [
     		  'name' => 'Super Admin'
     	    ],
@@ -23,7 +23,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-    	$admin = Role::updateOrCreate(
+    	Role::updateOrCreate(
             [
                 'name' => 'Admin'
     	    ],
@@ -32,7 +32,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-    	$staff = Role::updateOrCreate(
+    	Role::updateOrCreate(
             [
                 'name' => 'Staff',
     	    ],
@@ -41,7 +41,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-    	$contributor  = Role::updateOrCreate(
+    	Role::updateOrCreate(
             [
                 'name' => 'Contributor'
     	    ],
@@ -50,7 +50,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-    	$moderator  = Role::updateOrCreate(
+    	Role::updateOrCreate(
             [
                 'name' => 'Moderator'
     	    ],
@@ -61,7 +61,7 @@ class RolePermissionsSeeder extends Seeder
 
         //Permissions
         //Dashboard
-        $dashboardHotelsReport = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotels report',
                 'module' => 'dashboard'
@@ -71,7 +71,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $dashboardHotelsGenerateReport = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotels generate report',
                 'module' => 'dashboard'
@@ -81,7 +81,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $dashboardTourPackagesReport = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'tour packages report',
                 'module' => 'dashboard'
@@ -92,7 +92,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Hotel Management
-        $hotelManagementList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel management list',
                 'module' => 'hotel management'
@@ -102,7 +102,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelManagementCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel management create',
                 'module' => 'hotel management'
@@ -112,7 +112,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelManagementUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel management update',
                 'module' => 'hotel management'
@@ -122,7 +122,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelManagementUpdateStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel management update status',
                 'module' => 'hotel management'
@@ -132,7 +132,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelManagementDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel management delete',
                 'module' => 'hotel management'
@@ -142,7 +142,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelUserList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel user list',
                 'module' => 'hotel management'
@@ -152,7 +152,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelUserCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel user create',
                 'module' => 'hotel management'
@@ -162,7 +162,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelUserUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel user update',
                 'module' => 'hotel management'
@@ -172,7 +172,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelUserApproval = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel user approval',
                 'module' => 'hotel management'
@@ -182,7 +182,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelBookingsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel booking list',
                 'module' => 'hotel management'
@@ -193,7 +193,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Tours
-        $toursList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'tours list',
                 'module' => 'tours'
@@ -203,7 +203,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $toursCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'tours create',
                 'module' => 'tours'
@@ -213,7 +213,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $toursUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'tours update',
                 'module' => 'tours'
@@ -223,7 +223,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $toursDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'tours delete',
                 'module' => 'tours'
@@ -233,7 +233,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $voucherSalesList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'voucher sales list',
                 'module' => 'tours'
@@ -243,7 +243,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $voucherSalesManageStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'voucher sales manage status',
                 'module' => 'tours'
@@ -253,7 +253,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $tourVoucherUserReviewsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'tour voucher user reviews list',
                 'module' => 'tours'
@@ -263,7 +263,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $tourVoucherUserReviewsCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'tour voucher user reviews create',
                 'module' => 'tours'
@@ -274,7 +274,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Dining
-        $restaurantList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'restaurant list',
                 'module' => 'dining'
@@ -284,7 +284,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $restaurantCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'restaurant create',
                 'module' => 'dining'
@@ -294,7 +294,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $restaurantUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'restaurant update',
                 'module' => 'dining'
@@ -304,7 +304,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $restaurantManageStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'restaurant manage status',
                 'module' => 'dining'
@@ -314,7 +314,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $restaurantDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'restaurant delete',
                 'module' => 'dining'
@@ -324,7 +324,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningVoucherList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining voucher list',
                 'module' => 'dining'
@@ -334,7 +334,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningVoucherCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining voucher create',
                 'module' => 'dining'
@@ -344,7 +344,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningVoucherUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining voucher update',
                 'module' => 'dining'
@@ -354,7 +354,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningVoucherManageStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining voucher manage status',
                 'module' => 'dining'
@@ -364,7 +364,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningVoucherDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining voucher delete',
                 'module' => 'dining'
@@ -375,7 +375,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Transportation
-        $transportationCategoryList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation category list',
                 'module' => 'transportation'
@@ -385,7 +385,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationCategoryCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation category create',
                 'module' => 'transportation'
@@ -395,7 +395,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationCategoryUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation category update',
                 'module' => 'transportation'
@@ -405,7 +405,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationCategoryDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation category delete',
                 'module' => 'transportation'
@@ -415,7 +415,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationVoucherList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation voucher list',
                 'module' => 'transportation'
@@ -425,7 +425,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationVoucherCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation voucher create',
                 'module' => 'transportation'
@@ -435,7 +435,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationVoucherUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation voucher update',
                 'module' => 'transportation'
@@ -445,7 +445,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationVoucherManageStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation voucher manage status',
                 'module' => 'transportation'
@@ -455,7 +455,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationVoucherDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation voucher delete',
                 'module' => 'transportation'
@@ -465,7 +465,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationVoucherUserReviewsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation voucher user reviews list',
                 'module' => 'transportation'
@@ -475,7 +475,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationvoucherUserReviewsCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation voucher user reviews create',
                 'module' => 'transportation'
@@ -486,7 +486,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Visa
-        $visaTypeList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa type list',
                 'module' => 'visa'
@@ -496,7 +496,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaTypeCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa type create',
                 'module' => 'visa'
@@ -506,7 +506,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaTypeUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa type update',
                 'module' => 'visa'
@@ -516,7 +516,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaTypeDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa type delete',
                 'module' => 'visa'
@@ -526,7 +526,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $applicationTypeList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'application type list',
                 'module' => 'visa'
@@ -536,7 +536,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $applicationTypeCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'application type create',
                 'module' => 'visa'
@@ -546,7 +546,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $applicationTypeUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'application type update',
                 'module' => 'visa'
@@ -556,7 +556,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $applicationTypeDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'application type delete',
                 'module' => 'visa'
@@ -566,7 +566,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $faqList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'faq list',
                 'module' => 'visa'
@@ -576,7 +576,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $faqCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'faq create',
                 'module' => 'visa'
@@ -586,7 +586,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $faqUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'faq update',
                 'module' => 'visa'
@@ -596,7 +596,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $faqDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'faq delete',
                 'module' => 'visa'
@@ -606,7 +606,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaVoucherList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa voucher list',
                 'module' => 'visa'
@@ -616,7 +616,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaVoucherCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa voucher create',
                 'module' => 'visa'
@@ -626,7 +626,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaVoucherUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa voucher update',
                 'module' => 'visa'
@@ -636,7 +636,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaVoucherManageStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa voucher manage status',
                 'module' => 'visa'
@@ -646,7 +646,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaVoucherDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa voucher delete',
                 'module' => 'visa'
@@ -656,7 +656,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaVoucherUserReviewsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa voucher user reviews list',
                 'module' => 'visa'
@@ -666,7 +666,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaVoucherUserReviewsCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa voucher user reviews create',
                 'module' => 'visa'
@@ -677,7 +677,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Coupon Management
-        $couponsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'coupons list',
                 'module' => 'coupon management'
@@ -687,7 +687,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $couponsCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'coupons create',
                 'module' => 'coupon management'
@@ -697,7 +697,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $couponsUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'coupons update',
                 'module' => 'coupon management'
@@ -707,7 +707,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $couponsDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'coupons delete',
                 'module' => 'coupon management'
@@ -717,7 +717,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $couponCategoriesList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'coupon categories list',
                 'module' => 'coupon management'
@@ -727,7 +727,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $couponCategoriesCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'coupon categories create',
                 'module' => 'coupon management'
@@ -737,7 +737,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $couponCategoriesUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'coupon categories update',
                 'module' => 'coupon management'
@@ -747,7 +747,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $couponCategoriesDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'coupon categories delete',
                 'module' => 'coupon management'
@@ -759,7 +759,7 @@ class RolePermissionsSeeder extends Seeder
 
         //Transactions
 
-        $hotelTransactionsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel transactions list',
                 'module' => 'transactions'
@@ -769,7 +769,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelTransactionsView = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel transactions view',
                 'module' => 'transactions'
@@ -779,7 +779,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelTransactionsCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel transactions create',
                 'module' => 'transactions'
@@ -789,7 +789,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelTransactionsManageStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel transactions manage status',
                 'module' => 'transactions'
@@ -799,7 +799,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelTransactionsUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel transactions update',
                 'module' => 'transactions'
@@ -809,7 +809,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $hotelTransactionsDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'hotel transactions delete',
                 'module' => 'transactions'
@@ -819,7 +819,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $tourTransactionsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'tour transactions list',
                 'module' => 'transactions'
@@ -829,7 +829,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $tourTransactionsUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'tour transactions update',
                 'module' => 'transactions'
@@ -839,7 +839,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningTransactionsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining transactions list',
                 'module' => 'transactions'
@@ -849,7 +849,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningTransactionsView = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining transactions view',
                 'module' => 'transactions'
@@ -859,7 +859,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningTransactionsCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining transactions create',
                 'module' => 'transactions'
@@ -869,7 +869,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningTransactionsManageStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining transactions manage status',
                 'module' => 'transactions'
@@ -879,7 +879,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningTransactionsUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining transactions update',
                 'module' => 'transactions'
@@ -889,7 +889,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $diningTransactionsDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'dining transactions delete',
                 'module' => 'transactions'
@@ -899,7 +899,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationTransactionsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation transactions list',
                 'module' => 'transactions'
@@ -909,7 +909,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationTransactionsView = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation transactions view',
                 'module' => 'transactions'
@@ -919,7 +919,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationTransactionsCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation transactions create',
                 'module' => 'transactions'
@@ -929,7 +929,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationTransactionsManageStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation transactions manage status',
                 'module' => 'transactions'
@@ -939,7 +939,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationTransactionsUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation transactions update',
                 'module' => 'transactions'
@@ -949,7 +949,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $transportationTransactionsDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'transportation transactions delete',
                 'module' => 'transactions'
@@ -959,7 +959,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaTransactionsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa transactions list',
                 'module' => 'transactions'
@@ -969,7 +969,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaTransactionsCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa transactions create',
                 'module' => 'transactions'
@@ -979,7 +979,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaTransactionsUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa transactions update',
                 'module' => 'transactions'
@@ -989,7 +989,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $visaTransactionsDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'visa transactions delete',
                 'module' => 'transactions'
@@ -1000,7 +1000,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Users
-        $usersList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'users list',
                 'module' => 'users'
@@ -1010,7 +1010,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $usersCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'users create',
                 'module' => 'users'
@@ -1020,7 +1020,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $usersUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'users update',
                 'module' => 'users'
@@ -1030,7 +1030,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $usersManageStatus = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'users manage status',
                 'module' => 'users'
@@ -1040,7 +1040,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $usersReset = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'users reset',
                 'module' => 'users'
@@ -1050,7 +1050,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $usersDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'users delete',
                 'module' => 'users'
@@ -1062,7 +1062,7 @@ class RolePermissionsSeeder extends Seeder
 
 
         //Memberships
-        $membershipPlansList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership plans list',
                 'module' => 'memberships'
@@ -1072,7 +1072,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipPlansCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership plans create',
                 'module' => 'memberships'
@@ -1082,7 +1082,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipPlansUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership plans update',
                 'module' => 'memberships'
@@ -1092,7 +1092,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipPlansDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership plans delete',
                 'module' => 'memberships'
@@ -1102,7 +1102,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipPrivilegesList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership privileges list',
                 'module' => 'memberships'
@@ -1112,7 +1112,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipPrivilegesCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership privileges create',
                 'module' => 'memberships'
@@ -1122,7 +1122,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipPrivilegesUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership privileges update',
                 'module' => 'memberships'
@@ -1132,7 +1132,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipPrivilegesDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership privileges delete',
                 'module' => 'memberships'
@@ -1142,7 +1142,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipUsersList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership users list',
                 'module' => 'memberships'
@@ -1152,7 +1152,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipUsersCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership users create',
                 'module' => 'memberships'
@@ -1162,7 +1162,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipUsersUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership users update',
                 'module' => 'memberships'
@@ -1172,7 +1172,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipUsersDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership users delete',
                 'module' => 'memberships'
@@ -1182,7 +1182,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipSettingsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership settings list',
                 'module' => 'memberships'
@@ -1192,7 +1192,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $membershipSettingsUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'membership settings update',
                 'module' => 'memberships'
@@ -1203,7 +1203,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Users Management
-        $rolesList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'roles list',
                 'module' => 'users management'
@@ -1213,7 +1213,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $rolesCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'roles create',
                 'module' => 'users management'
@@ -1223,7 +1223,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $rolesUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'roles update',
                 'module' => 'users management'
@@ -1233,7 +1233,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $rolesDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'roles delete',
                 'module' => 'users management'
@@ -1243,7 +1243,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $userRolesList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'user roles list',
                 'module' => 'users management'
@@ -1253,7 +1253,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $userRolesCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'user roles create',
                 'module' => 'users management'
@@ -1263,7 +1263,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $userRolesUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'user roles update',
                 'module' => 'users management'
@@ -1273,7 +1273,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $userRolesDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'user roles delete',
                 'module' => 'users management'
@@ -1284,7 +1284,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Masaya Points
-        $masayaPointOrdersList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points order list',
                 'module' => 'masaya points'
@@ -1294,7 +1294,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaPointOrdersCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points order create',
                 'module' => 'masaya points'
@@ -1304,7 +1304,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaPointOrdersUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points order update',
                 'module' => 'masaya points'
@@ -1314,7 +1314,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaPointOrdersDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points order delete',
                 'module' => 'masaya points'
@@ -1324,7 +1324,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaTransactionsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya transaction list',
                 'module' => 'masaya points'
@@ -1334,7 +1334,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaPointPricesList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points prices list',
                 'module' => 'masaya points'
@@ -1344,7 +1344,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaPointPricesCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points prices create',
                 'module' => 'masaya points'
@@ -1354,7 +1354,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaPointPricesUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points prices update',
                 'module' => 'masaya points'
@@ -1364,7 +1364,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaPointPricesDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points prices delete',
                 'module' => 'masaya points'
@@ -1374,7 +1374,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaPointSettingsList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points settings list',
                 'module' => 'masaya points'
@@ -1384,7 +1384,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $masayaPointSettingsUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'masaya points settings update',
                 'module' => 'masaya points'
@@ -1395,7 +1395,7 @@ class RolePermissionsSeeder extends Seeder
         );
 
         //Email Templates
-        $emailTemplatesList = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'email templates list',
                 'module' => 'email templates'
@@ -1405,7 +1405,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $emailTemplatesCreate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'email templates create',
                 'module' => 'email templates'
@@ -1415,7 +1415,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $emailTemplatesUpdate = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'email templates update',
                 'module' => 'email templates'
@@ -1425,7 +1425,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $emailTemplatesSendTest = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'email templates send test',
                 'module' => 'email templates'
@@ -1435,7 +1435,7 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        $emailTemplatesManageTagsDelete = Permission::updateOrCreate(
+        Permission::updateOrCreate(
             [
                 'name' => 'email templates manage tags',
                 'module' => 'email templates'

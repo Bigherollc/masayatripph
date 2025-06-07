@@ -1,4 +1,9 @@
-@if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+@if (auth()->user()->hasAnyPermission([
+    'general setting create',
+    'general setting read',
+    'general setting update',
+    'general setting delete',
+]))
     @php
         $isGeneralSettingsActive = request()->is('banners*') ||
             request()->is('facilities*') ||
