@@ -12,7 +12,8 @@ class RolePermissionsDatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-        	RolePermissionsSeeder::class
+        	RolePermissionsSeeder::class,
+        	GeneralSeetingSeeder::class,
         ]);
     }
 }
