@@ -28,7 +28,7 @@
             @else
                 <a class="nav-link {{ request()->is('hotel') ? 'active' : '' }}" href="/hotel">Hotel Management</a>
                 
-                @if(request()->is('hotel/view') && request()->has('id'))
+                @if(request()->is('hotel/*'))
                     <a class="nav-link {{ request()->is('hotel/ratePlan') ? 'active' : '' }}" href="/hotel/ratePlan">Rate Plans</a>
                     <a class="nav-link {{ request()->is('hotel/roomType') ? 'active' : '' }}" href="/hotel/roomType/">Room Types</a>
                     <a class="nav-link {{ request()->is('hotel/room') ? 'active' : '' }}" href="/hotel/room/">Room Rates</a>
