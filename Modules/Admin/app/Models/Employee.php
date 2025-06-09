@@ -3,7 +3,6 @@
 namespace Modules\Admin\Models;
 
 use App\Models\Country;
-use App\Models\HotelUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -92,10 +91,5 @@ class Employee extends Authenticatable
     public function restaurant()
     {
         return $this->belongsTo(\Modules\Dining\Models\Restaurant::class, 'restaurant_id');
-    }
-
-    public function hotelDetails()
-    {
-        return $this->hasOne(HotelUser::class, 'employee_id', 'id');
     }
 }
