@@ -15,8 +15,8 @@ use Modules\Tours\Http\Controllers\ToursController;
 |
 */
 
-Route::group(['prefix' => 'admin'], function () {
-    Route::group(['prefix' => 'tours', 'middleware' => ['auth:admin']], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth:admin']], function () {
+    Route::group(['prefix' => 'tours'], function () {
         Route::get('/{category?}/{subCategory?}/{touristType?}', [AdminToursController::class, 'index']);
         Route::get('/{category?}/{subCategory?}/{touristType?}/create', [AdminToursController::class, 'create']);
         Route::get('/{category?}/{subCategory?}/{touristType?}/{id}/edit', [AdminToursController::class, 'edit']);
