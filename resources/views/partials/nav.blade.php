@@ -83,7 +83,7 @@
 
         @include('partials.navigation.tours.index')
         
-        @include('partials.navigation.eatigo-menu')
+        @include('partials.navigation.dining-menu')
       
         @include('partials.navigation.transportation-menu')
 

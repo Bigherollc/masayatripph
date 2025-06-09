@@ -1,6 +1,6 @@
 <li class="nav-item">
     <a class="nav-link" data-toggle="collapse" href="#diningMenu">
-        <i data-feather="gift"></i> Eatigo
+        <i data-feather="gift"></i> Dining
     </a>
 
     <div id="diningMenu"
