@@ -35,8 +35,6 @@
             <a class="nav-link {{ request()->is('amenities*') ? 'active' : '' }}" href="/amenities">Amenities</a>
             <a class="nav-link {{ request()->is('propertyType*') ? 'active' : '' }}" href="/propertyType">Property Types</a>
             <a class="nav-link {{ request()->is('voucherClaimStatus*') ? 'active' : '' }}" href="/voucherClaimStatus">Voucher Claim Status</a>
-            <a class="nav-link {{ request()->is('userType*') ? 'active' : '' }}" href="/userType">User Types</a>
-            <a class="nav-link {{ request()->is('userPermission*') ? 'active' : '' }}" href="/userPermission">User Permissions</a>
 
             {{-- Super Admin / Admin only --}}
             <a class="nav-link {{ request()->is('actionHistory') ? 'active' : '' }}" href="/actionHistory">Action History</a>
