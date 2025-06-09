@@ -1,6 +1,6 @@
 
 @php
-    $user = auth()->user();
+    $user = auth()->guard('admin')->user();
     $url = request()->path();
     
 @endphp
