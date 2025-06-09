@@ -21,10 +21,8 @@
 
             @if ($isAdmin)
                 <a class="nav-link" href="/hotel">Hotel Management</a>
-
-                @if (empty($hotelSubCategory))
-                    <a class="nav-link" href="/hotelUserReview">Hotel User Reviews</a>
-                @endif
+                <a class="nav-link {{ request()->is('hotelUserReview*') ? 'active' : '' }}" href="/hotelUserReview">User Reviews</a>
+                <a class="nav-link {{ request()->is('hotel/bookings*') ? 'active' : '' }}" href="/hotel/bookings">Bookings</a>                
             @else
                 <a class="nav-link {{ request()->is('hotel') ? 'active' : '' }}" href="/hotel">Hotel Management</a>
                 
@@ -32,9 +30,7 @@
                     <a class="nav-link {{ request()->is('hotel/ratePlan/*') ? 'active' : '' }}" href="/hotel/ratePlan/{{request()->route('hotelId')}}">Rate Plans</a>
                     <a class="nav-link {{ request()->is('hotel/roomType/*') ? 'active' : '' }}" href="/hotel/roomType/{{request()->route('hotelId')}}">Room Types</a>
                     <a class="nav-link {{ request()->is('hotel/room/*') ? 'active' : '' }}" href="/hotel/room/{{request()->route('hotelId')}}">Room Rates</a>
-                    <a class="nav-link {{ request()->is('hotel/discount/*') ? 'active' : '' }}" href="/hotel/discount/{{request()->route('hotelId')}}">Discount Rate Plans</a>
-                    <a class="nav-link {{ request()->is('hotelUserReview*') ? 'active' : '' }}" href="/hotelUserReview">User Reviews</a>
-                    <a class="nav-link {{ request()->is('hotel/bookings/*') ? 'active' : '' }}" href="/hotel/bookings/{{request()->route('hotelId')}}">Bookings</a>
+                    <a class="nav-link {{ request()->is('hotel/discount/*') ? 'active' : '' }}" href="/hotel/discount/{{request()->route('hotelId')}}">Discount Rate Plans</a>                    
                 @endif
                 
             @endif            
