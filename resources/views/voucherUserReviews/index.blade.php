@@ -153,7 +153,7 @@
                         <td>Approved</td>
                       @endif
                       {{-- @if (Auth::user()->isSuperAdmin()) --}}
-                      @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                      @if (auth()->user()->hasPermissionTo('tour voucher user reviews create'))
                         <td>
                           @if ($review['status'] == 0)
                             <div class="btn-group" role="group">

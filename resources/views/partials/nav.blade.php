@@ -101,9 +101,6 @@
 
         @include('partials.navigation.settings-menu')
     </ul>
-    @php
-        echo "<pre>" . print_r(auth()->guard('admin')->user()->getAllPermissions()->pluck('name')->toArray(), true) . "</pre>";
-    @endphp
 </nav>
 
 @include('partials.navigation.topbar')

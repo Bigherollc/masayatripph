@@ -1,4 +1,4 @@
-@if(auth()->guard('admin')->user()->hasAnyPermission(['coupons list', 'coupon categories list']))
+@if($user->hasAnyPermission(['coupons list', 'coupon categories list']))
 
 <li class="nav-item">
     <a class="nav-link" data-toggle="collapse" href="#couponMenu">
@@ -8,17 +8,17 @@
     <div id="couponMenu"
         class="collapse {{ request()->is('coupons*') || request()->is('coupon/category*') ? 'show' : '' }}"
         style="padding-left: 30px;">
-        @can('coupons list')
+        @if($user->hasPermissionTo('coupons list'))
         <a class="nav-link {{ request()->is('coupons*') ? 'active' : '' }}" href="/coupons">
             Coupons
         </a>
-        @endcan
+        @endif
 
-        @can('coupon categories list')
+        @if($user->hasPermissionTo('coupon categories list'))
         <a class="nav-link {{ request()->is('coupon/category*') ? 'active' : '' }}" href="/coupon/category">
             Coupon Category
         </a>
-        @endcan
+        @endif
     </div>
 </li>
 @endif
