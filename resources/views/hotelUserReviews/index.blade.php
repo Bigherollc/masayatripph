@@ -144,7 +144,7 @@
                   <tbody>
                   @foreach ($hotelUserReviews as $hotelUserReview)
                     @if (!Auth::user()->hasRole('Super Admin'))
-                      @if ($hotelUserReview['hotelId'] == Auth::guard('admin')->user()->hotelDetails()->hotelId)
+                      @if ($hotelUserReview['hotelId'])
                         <tr>
                           <td>{{ $hotelUserReview['id'] }}</td>
                           <td>{{ $hotelUserReview['hotel']['hotelName'] }}</td>
@@ -161,7 +161,7 @@
                             <td>Approved</td>
                           @endif
 
-                          @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transactionUpdate == 1)
+                          @if (Auth::guard('admin')->user()->hasPermissionTo('hotel transactions update'))
                             <td>
                               @if ($hotelUserReview['status'] == 0)
                                 <div class="btn-group" role="group">
