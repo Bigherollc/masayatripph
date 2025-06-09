@@ -144,7 +144,7 @@
                   <tbody>
                   @foreach ($hotelUserReviews as $hotelUserReview)
                     @if (!Auth::user()->hasRole('Super Admin'))
-                      @if ($hotelUserReview['hotelId'] == Auth::user()->hotelDetails()->hotelId)
+                      @if ($hotelUserReview['hotelId'] == Auth::guard('admin')->user()->hotelDetails()->hotelId)
                         <tr>
                           <td>{{ $hotelUserReview['id'] }}</td>
                           <td>{{ $hotelUserReview['hotel']['hotelName'] }}</td>
