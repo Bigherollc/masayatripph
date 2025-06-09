@@ -23,7 +23,7 @@ Route::group(['prefix' => 'admin'], function () {
     });
 });
 
-Route::group(['prefix' => 'tours', 'middleware' => ['auth:admin']], function () {
+Route::group(['prefix' => 'tours'], function () {
     Route::get('/', [ToursController::class, 'index']);
     Route::get('/{id}', [ToursController::class, 'details']);
     // Route::get('/room/{id}', [HotelsController::class, 'room']);
