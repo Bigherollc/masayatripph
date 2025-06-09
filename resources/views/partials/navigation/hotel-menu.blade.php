@@ -29,7 +29,7 @@
                 <a class="nav-link {{ request()->is('hotelUserReview/hotel/*') ? 'active' : '' }}" href="/hotelUserReview/hotel/{{request()->route('hotelId') ?? request()->route('id')}}">User Reviews</a>
                 <a class="nav-link {{ request()->is('hotel/bookings/*') ? 'active' : '' }}" href="/hotel/bookings/{{request()->route('hotelId') ?? request()->route('id')}}">Bookings</a>
             @else
-                <a class="nav-link {{ request()->is('hotelUserReview*') ? 'active' : '' }}" href="/hotelUserReview">User Reviews</a>
+                {{-- <a class="nav-link {{ request()->is('hotelUserReview*') ? 'active' : '' }}" href="/hotelUserReview">User Reviews</a> --}}
                 <a class="nav-link {{ request()->is('hotel/bookings*') ? 'active' : '' }}" href="/hotel/bookings">Bookings</a>                
             @endif
         </div>
