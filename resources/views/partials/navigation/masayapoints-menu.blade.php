@@ -1,4 +1,4 @@
-@if (auth()->guard('admin')->user()->hasRole('Super Admin') || auth()->guard('admin')->user()->hasPermissionTo('masaya points settings list'))
+@if ($user->hasRole('Super Admin') || $user->hasPermissionTo('masaya points settings list'))
     @php
         $isMasayaActive = request()->is('admin/masaya-points/orders*') ||
                           request()->is('admin/masaya-points/transactions*') ||

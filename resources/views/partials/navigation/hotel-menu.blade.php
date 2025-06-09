@@ -1,16 +1,11 @@
 @php
-    
     $hasHotelPermissions = $user && $user->hasAnyPermission([
         'hotel management list',
         'hotel user list',
         'hotel booking list'
     ]);
-
-    
-
     $isAdmin = $user && $user->hasRole(['Super Admin', 'Admin']);
-    $showHotelSubCategory = !empty($hotelSubCategory) && $hotelSubCategory && $isAdmin && isset($hotel);
-    
+    $showHotelSubCategory = !empty($hotelSubCategory) && $hotelSubCategory && $isAdmin && isset($hotel);    
 @endphp
 @if ($hasHotelPermissions)
     <li class="nav-item">
