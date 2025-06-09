@@ -12,8 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('user_coupons', function (Blueprint $table) {
-            // Drop the existing foreign key
-            $table->dropForeign(['user_id']);
             // Add the new foreign key with cascade on delete
             $table->foreign('user_id')
                 ->references('id')->on('users')
@@ -28,8 +26,6 @@ return new class extends Migration
     {
         Schema::table('user_coupons', function (Blueprint $table) {
             $table->dropForeign(['user_id']);
-            $table->foreign('user_id')
-                ->references('id')->on('users');
         });
     }
 };

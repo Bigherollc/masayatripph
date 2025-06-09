@@ -3,14 +3,20 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
     public function up()
     {
+        // Remove orphaned customer records before adding the constraint
+        DB::table('customers')
+            ->whereNotIn('userId', function ($query) {
+                $query->select('id')->from('users');
+            })
+            ->delete();
+
         Schema::table('customers', function (Blueprint $table) {
-            // Drop the existing foreign key
-            $table->dropForeign(['userId']);
             // Add the new foreign key with cascade on delete
             $table->foreign('userId')
                 ->references('id')->on('users')
@@ -22,8 +28,6 @@ return new class extends Migration
     {
         Schema::table('customers', function (Blueprint $table) {
             $table->dropForeign(['userId']);
-            $table->foreign('userId')
-                ->references('id')->on('users');
         });
     }
 };
