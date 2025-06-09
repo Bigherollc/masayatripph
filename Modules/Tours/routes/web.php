@@ -16,14 +16,14 @@ use Modules\Tours\Http\Controllers\ToursController;
 */
 
 Route::group(['prefix' => 'admin'], function () {
-    Route::group(['prefix' => 'tours', 'middleware' => 'auth:admin'], function () {
+    Route::group(['prefix' => 'tours', 'middleware' => ['auth:admin']], function () {
         Route::get('/{category?}/{subCategory?}/{touristType?}', [AdminToursController::class, 'index']);
         Route::get('/{category?}/{subCategory?}/{touristType?}/create', [AdminToursController::class, 'create']);
         Route::get('/{category?}/{subCategory?}/{touristType?}/{id}/edit', [AdminToursController::class, 'edit']);
     });
 });
 
-Route::group(['prefix' => 'tours'], function () {
+Route::group(['prefix' => 'tours', 'middleware' => ['auth:admin']], function () {
     Route::get('/', [ToursController::class, 'index']);
     Route::get('/{id}', [ToursController::class, 'details']);
     // Route::get('/room/{id}', [HotelsController::class, 'room']);
