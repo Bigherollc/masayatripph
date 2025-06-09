@@ -5,7 +5,7 @@
                 request()->is('travelPackageSales*') || 
                 request()->is('voucherUserReview/tours*');
 @endphp
-@can('tours list')    
+@if(auth()->guard('admin')->user()->hasAnyPermission(['tours list']))
     <li class="nav-item">
         <a class="nav-link {{ $isTourNavigationActive ? 'active' : '' }}" data-toggle="collapse" href="#toursMenu">
             <i data-feather="map"></i> Tour
@@ -26,4 +26,4 @@
             
         </div>
     </li>
-@endcan
+@endif
