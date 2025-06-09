@@ -77,7 +77,7 @@
         @endif
         {{-- ENDS HERE --}}
 
-      @if (Auth::user()->hasRole('Super Admin'))
+      @if (Auth::guard('admin')->user()->hasRole('Super Admin'))
         <div class="row">
           <div class="col-12">
               <div class="card">
@@ -116,7 +116,7 @@
                 <small>Below are the list of Hotel User Reviews.</small>
             </div>
             <div class="card-body">
-              @if (Auth::user()->hasPermissionTo('hotel management create'))
+              @if (Auth::guard('admin')->user()->hasPermissionTo('hotel management create'))
                 <div class="float-right">
                     <a href="/hotelUserReview/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Hotel User Review</a>
                 </div>
@@ -135,16 +135,72 @@
                         <th>Service</th>
                         <th>Location</th>
                         <th>Status</th>
-                        @if (Auth::user()->hasPermissionTo('hotel transactions update'))
+                        @if (Auth::guard('admin')->user()->hasPermissionTo('hotel transactions update'))
                         <th>Actions</th>
                         @endif
                     </tr>
                   </thead>
 
                   <tbody>
-                  @foreach ($hotelUserReviews as $hotelUserReview)
-                    @if (!Auth::user()->hasRole('Super Admin'))
-                      @if ($hotelUserReview['hotelId'])
+                  @if (count($hotelUserReviews) === 0)
+                    <tr>
+                      <td colspan="11" class="text-center">No user reviews found.</td>
+                    </tr>
+                  @else
+                    @foreach ($hotelUserReviews as $hotelUserReview)
+                      @if (!Auth::guard('admin')->user()->hasRole('Super Admin'))
+                        @if ($hotelUserReview['hotelId'])
+                          <tr>
+                            <td>{{ $hotelUserReview['id'] }}</td>
+                            <td>{{ $hotelUserReview['hotel']['hotelName'] }}</td>
+                            <td>{{ $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'] }}</td>
+                            <td>{{ $hotelUserReview['review'] }}</td>
+                            <td>{{ $hotelUserReview['cleanliness'] }}</td>
+                            <td>{{ $hotelUserReview['facilities'] }}</td>
+                            <td>{{ $hotelUserReview['valueForMoney'] }}</td>
+                            <td>{{ $hotelUserReview['service'] }}</td>
+                            <td>{{ $hotelUserReview['location'] }}</td>
+                            @if ($hotelUserReview['status'] == 0)
+                              <td>Pending</td>
+                            @else
+                              <td>Approved</td>
+                            @endif
+
+                            @if (Auth::guard('admin')->user()->hasPermissionTo('hotel transactions update'))
+                              <td>
+                                @if ($hotelUserReview['status'] == 0)
+                                  <div class="btn-group" role="group">
+                                    <a href="#" data-toggle="modal" data-target="#approveModal{{ $hotelUserReview['id'] }}" type="button" class="mr-2"><i class="fas fa-check-square text-success font-16"></i></a>
+                                  </div>
+                                @else
+                                  <div class="btn-group" role="group">
+                                    <a href="#" data-toggle="modal" data-target="#unapproveModal{{ $hotelUserReview['id'] }}" type="button" class="mr-2"><i class="fas fa-times-circle text-danger font-16"></i></a>
+                                  </div>
+                                @endif
+                              </td>
+                            @endif
+                          </tr>
+
+                          @include('modals.approve', [
+                            'id' => $hotelUserReview['id'],
+                            'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
+                            'type' => 'Hotel User Review',
+                            'action' => '/hotelUserReview/approve/' . Crypt::encryptString($hotelUserReview['id']),
+                          ])
+                          @include('modals.unapprove', [
+                            'id' => $hotelUserReview['id'],
+                            'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
+                            'type' => 'Hotel User Review',
+                            'action' => '/hotelUserReview/unapprove/' . Crypt::encryptString($hotelUserReview['id']),
+                          ])
+                          @include('modals.approveMany', [
+                            'type' => 'Hotel User Reviews',
+                          ])
+                          @include('modals.unapproveMany', [
+                            'type' => 'Hotel User Reviews',
+                          ])
+                        @endif
+                      @else
                         <tr>
                           <td>{{ $hotelUserReview['id'] }}</td>
                           <td>{{ $hotelUserReview['hotel']['hotelName'] }}</td>
@@ -160,9 +216,11 @@
                           @else
                             <td>Approved</td>
                           @endif
-
-                          @if (Auth::guard('admin')->user()->hasPermissionTo('hotel transactions update'))
+                          @if (Auth::guard('admin')->user()->hasRole('Super Admin') && Auth::guard('admin')->user()->hasPermissionTo('hotel transactions update'))
                             <td>
+                              <div class="btn-group" role="group">
+                                  <a href="/hotelUserReview/view/{{Crypt::encryptString($hotelUserReview['id'])}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16"></i></a>
+                              </div>
                               @if ($hotelUserReview['status'] == 0)
                                 <div class="btn-group" role="group">
                                   <a href="#" data-toggle="modal" data-target="#approveModal{{ $hotelUserReview['id'] }}" type="button" class="mr-2"><i class="fas fa-check-square text-success font-16"></i></a>
@@ -177,10 +235,10 @@
                         </tr>
 
                         @include('modals.approve', [
-                          'id' => $hotelUserReview['id'],
-                          'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
-                          'type' => 'Hotel User Review',
-                          'action' => '/hotelUserReview/approve/' . Crypt::encryptString($hotelUserReview['id']),
+                            'id' => $hotelUserReview['id'],
+                            'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
+                            'type' => 'Hotel User Review',
+                            'action' => '/hotelUserReview/approve/' . Crypt::encryptString($hotelUserReview['id']),
                         ])
                         @include('modals.unapprove', [
                           'id' => $hotelUserReview['id'],
@@ -195,60 +253,8 @@
                           'type' => 'Hotel User Reviews',
                         ])
                       @endif
-                    @else
-                      <tr>
-                        <td>{{ $hotelUserReview['id'] }}</td>
-                        <td>{{ $hotelUserReview['hotel']['hotelName'] }}</td>
-                        <td>{{ $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'] }}</td>
-                        <td>{{ $hotelUserReview['review'] }}</td>
-                        <td>{{ $hotelUserReview['cleanliness'] }}</td>
-                        <td>{{ $hotelUserReview['facilities'] }}</td>
-                        <td>{{ $hotelUserReview['valueForMoney'] }}</td>
-                        <td>{{ $hotelUserReview['service'] }}</td>
-                        <td>{{ $hotelUserReview['location'] }}</td>
-                        @if ($hotelUserReview['status'] == 0)
-                          <td>Pending</td>
-                        @else
-                          <td>Approved</td>
-                        @endif
-                        @if (Auth::user()->hasRole('Super Admin') && Auth::user()->hasPermissionTo('hotel transactions update'))
-                          <td>
-                            <div class="btn-group" role="group">
-                                <a href="/hotelUserReview/view/{{Crypt::encryptString($hotelUserReview['id'])}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16"></i></a>
-                            </div>
-                            @if ($hotelUserReview['status'] == 0)
-                              <div class="btn-group" role="group">
-                                <a href="#" data-toggle="modal" data-target="#approveModal{{ $hotelUserReview['id'] }}" type="button" class="mr-2"><i class="fas fa-check-square text-success font-16"></i></a>
-                              </div>
-                            @else
-                              <div class="btn-group" role="group">
-                                <a href="#" data-toggle="modal" data-target="#unapproveModal{{ $hotelUserReview['id'] }}" type="button" class="mr-2"><i class="fas fa-times-circle text-danger font-16"></i></a>
-                              </div>
-                            @endif
-                          </td>
-                        @endif
-                      </tr>
-
-                      @include('modals.approve', [
-                          'id' => $hotelUserReview['id'],
-                          'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
-                          'type' => 'Hotel User Review',
-                          'action' => '/hotelUserReview/approve/' . Crypt::encryptString($hotelUserReview['id']),
-                      ])
-                      @include('modals.unapprove', [
-                        'id' => $hotelUserReview['id'],
-                        'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
-                        'type' => 'Hotel User Review',
-                        'action' => '/hotelUserReview/unapprove/' . Crypt::encryptString($hotelUserReview['id']),
-                      ])
-                      @include('modals.approveMany', [
-                        'type' => 'Hotel User Reviews',
-                      ])
-                      @include('modals.unapproveMany', [
-                        'type' => 'Hotel User Reviews',
-                      ])
-                    @endif
-                  @endforeach
+                    @endforeach
+                  @endif
                   </tbody>
                 </table>
               </div>
@@ -287,7 +293,7 @@
     $(document).ready(function() {
         var table = $('#hotelTable').DataTable( {
             dom: 'Bfrtip',
-            @if (!Auth::user()->hasRole('Super Admin'))
+            @if (!Auth::guard('admin')->user()->hasRole('Super Admin'))
               searching: false,
             @endif
             buttons: ['csv','excel', 'copy', {
