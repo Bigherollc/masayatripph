@@ -1,6 +1,9 @@
 @php
     $hasTourPermissions = $user && $user->hasPermissionTo('tours list');
-    $isTourNavigationActive = request()->is('admin/tours*') || request()->is('travelPackageSales*') || request()->is('voucherUserReview/tours*');
+    $isTourNavigationActive = request()->is('admin/tours*') || 
+                request()->is('admin/tours/*') ||
+                request()->is('travelPackageSales*') || 
+                request()->is('voucherUserReview/tours*');
 @endphp
 @if($hasTourPermissions)    
     <li class="nav-item">
