@@ -28,7 +28,7 @@ use Modules\PaymentGateway\Http\Controllers\StripeController;
 Route::prefix('payment-gateway')->group(function () {
     Route::get('/', [PaymentGatewayController::class, 'index'])
         ->name('payment_gateway.index')
-        ->middleware(['auth']);
+        ->middleware(['auth:admin']);
 
     Route::post('/configuration', [PaymentGatewayController::class, 'configuration'])
         ->name('payment_gateway.configuration');

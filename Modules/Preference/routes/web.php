@@ -17,7 +17,7 @@ use Modules\Preference\Http\Controllers\CurrencyController;
 */
 
 
-Route::group(['as' => 'preference.', 'prefix' => 'preference', 'middleware' => 'auth'], function () {
+Route::group(['as' => 'preference.', 'prefix' => 'preference', 'middleware' => 'auth:admin'], function () {
     Route::resource('preferences', PreferenceController::class)->names('preference');
     Route::resource('languages', LanguageController::class)->names('languages');
     Route::resource('currencies', CurrencyController::class)->names('currencies');
