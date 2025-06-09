@@ -17,7 +17,7 @@
         <a class="nav-link {{ request()->is('hotel*') ? 'active' : '' }}" data-toggle="collapse" href="#hotelMenu">
             <i data-feather="layers"></i> Hotel Management
         </a>
-        <div id="hotelMenu" class="collapse {{ request()->is('hotel*') ? 'show' : '' }}" style="padding-left: 30px;">
+        <div id="hotelMenu" class="collapse {{ request()->is('hotel*') || request()->is('hotelUserReview*') ? 'show' : '' }}" style="padding-left: 30px;">
 
             @if ($isAdmin)
                 <a class="nav-link" href="/hotel">Hotel Management</a>
@@ -33,7 +33,7 @@
                     <a class="nav-link {{ request()->is('hotel/roomType/*') ? 'active' : '' }}" href="/hotel/roomType/{{request()->route('hotelId')}}">Room Types</a>
                     <a class="nav-link {{ request()->is('hotel/room/*') ? 'active' : '' }}" href="/hotel/room/{{request()->route('hotelId')}}">Room Rates</a>
                     <a class="nav-link {{ request()->is('hotel/discount/*') ? 'active' : '' }}" href="/hotel/discount/{{request()->route('hotelId')}}">Discount Rate Plans</a>
-                    <a class="nav-link {{ request()->is('hotelUserReview/*') ? 'active' : '' }}" href="/hotelUserReview/{{request()->route('hotelId')}}">User Reviews</a>
+                    <a class="nav-link {{ request()->is('hotelUserReview*') ? 'active' : '' }}" href="/hotelUserReview">User Reviews</a>
                     <a class="nav-link {{ request()->is('hotel/bookings/*') ? 'active' : '' }}" href="/hotel/bookings/{{request()->route('hotelId')}}">Bookings</a>
                 @endif
                 
