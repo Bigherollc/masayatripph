@@ -122,9 +122,9 @@
                                 </form>
 
                             </div>
-                            @if (Auth::guard('admin')->user()->hasrole(['superadmin', 'admin']))
+                            @if (Auth::guard('admin')->user()->hasPermissionTo('restaurant create'))
                                 <div class="float-right">
-                                    <a href="{{ route('restaurant.create')}}" class="btn btn-primary px-4 mt-0 mb-3"><i
+                                    <a href="/admin/dining/restaurant/create" class="btn btn-primary px-4 mt-0 mb-3"><i
                                             class="mdi mdi-plus-circle-outline mr-2"></i>Add Restaurant</a>
                                 </div>
                             @endif
