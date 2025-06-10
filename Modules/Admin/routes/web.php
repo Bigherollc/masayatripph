@@ -16,6 +16,14 @@ use Modules\Admin\Http\Controllers\EmployeeController;
 Route::prefix('admin')->group(function() {
     Route::controller(EmployeeController::class)
         ->name('admin.')
+        ->prefix('employee')
+        ->group(function () {
+            Route::middleware(['auth:admin'])->group(function() {
+                Route::get('profile', 'employeeProfile')->name('employee.profile');
+            });
+        });
+    Route::controller(EmployeeController::class)
+        ->name('admin.')
         ->prefix('employees')
         ->group(function () {
             Route::middleware(['auth:admin', 'can:users list'])->group(function() {

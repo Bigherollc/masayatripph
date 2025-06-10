@@ -505,7 +505,11 @@
                     <span class="ml-2 nav-user-name hidden-sm">{{ auth()->user()->firstName }}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
-                    <a href="/user/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i> Profile</a>
+                    @if(auth()->user()->role_name != 'Hotel Manager')
+                        <a href="/admin/employee/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i>Employee Profile</a>
+                    @else
+                        <a href="/user/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i> Profile</a>
+                    @endif
 
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

@@ -5,6 +5,7 @@ namespace Modules\Admin\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\Admin\Repositories\EmployeeRepository;
+use Auth;
 
 class EmployeeController extends Controller
 {
@@ -105,5 +106,21 @@ class EmployeeController extends Controller
             'response' => $this->employeeRepository->deactivate($request, $id),
             'pageType' => 'withHeader',
         ]);
+    }
+
+    public function employeeProfile(Request $request) 
+    {
+        try {
+            $id = Auth::id();
+            $user = $this->employeeRepository->findOrFail($id);
+
+            return view('admin::employees.profile.index', [
+                'pageType' => 'withHeader',
+                'user' => $user,
+            ]);
+
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
+        }
     }
 }
