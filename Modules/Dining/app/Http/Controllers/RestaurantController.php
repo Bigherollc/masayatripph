@@ -350,13 +350,9 @@ class RestaurantController extends Controller
                     'is_24_7' => $request->has('is_24_7') ? true : false,
                 ]);
             }
-        }
+        }        
 
-        if (Auth::user()->isDiningAdmin()) {
-            return redirect()->route('restaurant.management.show');
-        }
-
-        return redirect()->route('restaurant.index');
+        return redirect()->route('admin.dining.restaurant.index');
     }
 
     /**
