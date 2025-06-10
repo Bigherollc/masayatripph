@@ -14,6 +14,7 @@ return new class extends Migration
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         Schema::table('transactionHotelDetails', function (Blueprint $table) {
+            $table->dropForeign(['transactionDealsId']);
             $table->foreign('transactionDealsId')
                 ->references('id')->on('transactionDeals')
                 ->onDelete('cascade');

@@ -6,26 +6,32 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('user_coupons', function (Blueprint $table) {
-            // Add the new foreign key with cascade on delete
-            $table->foreign('user_id')
-                ->references('id')->on('users')
-                ->onDelete('cascade');
+            // First, drop the existing foreign key
+            $table->dropForeign(['user_id']);
+            $table->dropColumn('user_id');
+        });
+
+        Schema::table('user_coupons', function (Blueprint $table) {
+            // Then re-add the column and define the new foreign key with cascade
+            $table->foreignId('user_id')
+                  ->constrained('users')
+                  ->cascadeOnDelete();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('user_coupons', function (Blueprint $table) {
             $table->dropForeign(['user_id']);
+            $table->dropColumn('user_id');
+        });
+
+        Schema::table('user_coupons', function (Blueprint $table) {
+            // Re-add the column without cascade (or with previous settings)
+            $table->foreignId('user_id')->constrained('users');
         });
     }
 };
