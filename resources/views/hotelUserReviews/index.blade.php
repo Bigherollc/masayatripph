@@ -152,8 +152,10 @@
                         @if ($hotelUserReview['hotelId'])
                           <tr>
                             <td>{{ $hotelUserReview['id'] }}</td>
-                            <td>{{ $hotelUserReview['hotel']['hotelName'] }}</td>
-                            <td>{{ $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'] }}</td>
+                            <td>{{ $hotelUserReview['hotel']['hotelName'] ?? 'N/A' }}</td>
+                            <td>
+                              {{ $hotelUserReview['user']['firstName'] ?? 'N/A' }} {{ $hotelUserReview['user']['lastName'] ?? '' }}
+                            </td>
                             <td>{{ $hotelUserReview['review'] }}</td>
                             <td>{{ $hotelUserReview['cleanliness'] }}</td>
                             <td>{{ $hotelUserReview['facilities'] }}</td>
@@ -183,13 +185,13 @@
 
                           @include('modals.approve', [
                             'id' => $hotelUserReview['id'],
-                            'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
+                            'name' => ($hotelUserReview['user']['firstName'] ?? 'N/A') . ' ' . ($hotelUserReview['user']['lastName'] ?? ''),
                             'type' => 'Hotel User Review',
                             'action' => '/hotelUserReview/approve/' . Crypt::encryptString($hotelUserReview['id']),
                           ])
                           @include('modals.unapprove', [
                             'id' => $hotelUserReview['id'],
-                            'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
+                            'name' => ($hotelUserReview['user']['firstName'] ?? 'N/A') . ' ' . ($hotelUserReview['user']['lastName'] ?? ''),
                             'type' => 'Hotel User Review',
                             'action' => '/hotelUserReview/unapprove/' . Crypt::encryptString($hotelUserReview['id']),
                           ])
@@ -203,8 +205,10 @@
                       @else
                         <tr>
                           <td>{{ $hotelUserReview['id'] }}</td>
-                          <td>{{ $hotelUserReview['hotel']['hotelName'] }}</td>
-                          <td>{{ $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'] }}</td>
+                          <td>{{ $hotelUserReview['hotel']['hotelName'] ?? 'N/A' }}</td>
+                          <td>
+                            {{ $hotelUserReview['user']['firstName'] ?? 'N/A' }} {{ $hotelUserReview['user']['lastName'] ?? '' }}
+                          </td>
                           <td>{{ $hotelUserReview['review'] }}</td>
                           <td>{{ $hotelUserReview['cleanliness'] }}</td>
                           <td>{{ $hotelUserReview['facilities'] }}</td>
@@ -236,15 +240,15 @@
 
                         @include('modals.approve', [
                             'id' => $hotelUserReview['id'],
-                            'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
+                            'name' => ($hotelUserReview['user']['firstName'] ?? 'N/A') . ' ' . ($hotelUserReview['user']['lastName'] ?? ''),
                             'type' => 'Hotel User Review',
                             'action' => '/hotelUserReview/approve/' . Crypt::encryptString($hotelUserReview['id']),
                         ])
                         @include('modals.unapprove', [
-                          'id' => $hotelUserReview['id'],
-                          'name' => $hotelUserReview['user']['firstName'] . ' ' . $hotelUserReview['user']['lastName'],
-                          'type' => 'Hotel User Review',
-                          'action' => '/hotelUserReview/unapprove/' . Crypt::encryptString($hotelUserReview['id']),
+                            'id' => $hotelUserReview['id'],
+                            'name' => ($hotelUserReview['user']['firstName'] ?? 'N/A') . ' ' . ($hotelUserReview['user']['lastName'] ?? ''),
+                            'type' => 'Hotel User Review',
+                            'action' => '/hotelUserReview/unapprove/' . Crypt::encryptString($hotelUserReview['id']),
                         ])
                         @include('modals.approveMany', [
                           'type' => 'Hotel User Reviews',
