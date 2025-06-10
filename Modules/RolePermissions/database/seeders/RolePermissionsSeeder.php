@@ -1455,35 +1455,35 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-        Permission::updateOrCreate(
-            [
-                'name' => 'coupons list',
-                'module' => 'coupon'
-            ],
-            [
-                'guard_name' => 'admin'
-            ]
-        );
+        // Permission::updateOrCreate(
+        //     [
+        //         'name' => 'coupons list',
+        //         'module' => 'coupon'
+        //     ],
+        //     [
+        //         'guard_name' => 'admin'
+        //     ]
+        // );
 
-        Permission::updateOrCreate(
-            [
-                'name' => 'coupons create',
-                'module' => 'coupon'
-            ],
-            [
-                'guard_name' => 'admin'
-            ]
-        );
+        // Permission::updateOrCreate(
+        //     [
+        //         'name' => 'coupons create',
+        //         'module' => 'coupon'
+        //     ],
+        //     [
+        //         'guard_name' => 'admin'
+        //     ]
+        // );
 
-        Permission::updateOrCreate(
-            [
-                'name' => 'coupons update',
-                'module' => 'coupon'
-            ],
-            [
-                'guard_name' => 'admin'
-            ]
-        );
+        // Permission::updateOrCreate(
+        //     [
+        //         'name' => 'coupons update',
+        //         'module' => 'coupon'
+        //     ],
+        //     [
+        //         'guard_name' => 'admin'
+        //     ]
+        // );
 
         Permission::updateOrCreate(
             [
