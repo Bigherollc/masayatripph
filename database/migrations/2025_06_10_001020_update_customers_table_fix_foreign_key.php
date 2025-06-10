@@ -18,6 +18,7 @@ return new class extends Migration
 
         Schema::table('customers', function (Blueprint $table) {
             // Add the new foreign key with cascade on delete
+            $table->dropForeign(['userId']);
             $table->foreign('userId')
                 ->references('id')->on('users')
                 ->onDelete('cascade');
