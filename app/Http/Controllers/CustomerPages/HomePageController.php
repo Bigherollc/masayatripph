@@ -86,7 +86,7 @@ class HomePageController extends Controller
                 'destinationCount' => $destinations ?? [],
                 'generalSetting' => $generalSetting?->payload,
             ];
-
+            
             return view('customer.landingPage', $data);
 
         } catch (ClientException $e) {
