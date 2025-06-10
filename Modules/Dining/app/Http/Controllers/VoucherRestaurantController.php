@@ -95,7 +95,7 @@ class VoucherRestaurantController extends Controller
 
         $voucher = new VoucherRestaurant();
         $voucher->fill($data);
-        $voucher->created_by = Auth::id();
+        $voucher->created_by = Auth::guard('admin')->user()->id;
         $voucher->save();
 
         // if (Auth::user()->isDiningAdmin()) {
