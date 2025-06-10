@@ -212,7 +212,7 @@ class RestaurantController extends Controller
             }
         }
 
-        return redirect()->route('restaurant.index');
+        return redirect()->route('admin.dining.restaurant.index');
     }
 
     /**

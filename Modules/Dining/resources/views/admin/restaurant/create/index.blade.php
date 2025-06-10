@@ -215,9 +215,8 @@
                                 data-bs-target="#pills-schedule" type="button" role="tab" aria-controls="pills-schedule"
                                 aria-selected="false">Schedule</button>
                         </li>
-                    </ul>
-                    
-                    <form id="restaurantForm" autocomplete="off" action="{{ route('restaurant.store') }}" method="POST" enctype="multipart/form-data">
+                    </ul>                    
+                    <form id="restaurantForm" autocomplete="off" action="{{ route('admin.dining.restaurant.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="tab-content" id="pills-tabContent">
                             {{-- RESPONSE MESSAGE STARTS HERE --}}
