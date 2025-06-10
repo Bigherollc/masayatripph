@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Modules\EmailTemplates\Events\UserRegistered;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\Membership\Models\MembershipUser;
 
 class AuthController extends Controller
@@ -61,6 +62,18 @@ class AuthController extends Controller
                 'birthday' => $request->input('birthday'),
             ]);
             $customer->save();
+
+            $masayaSetting = MasayaPointsSetting::first();
+
+            if($masayaSetting) {
+                $user->masayaPoints()->updateOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'total_points' => $masayaSetting->signup_reward,
+                        'available_points' => $masayaSetting->signup_reward
+                    ]                    
+                );
+            }
 
             MembershipUser::create([
                 'user_id' => $user->id,
