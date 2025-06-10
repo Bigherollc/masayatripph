@@ -16,7 +16,7 @@ return new class extends Migration
             $table->dropForeign(['created_by']);
             // Add the new foreign key with cascade on delete
             $table->foreign('created_by')
-                ->references('id')->on('users')
+                ->references('id')->on('employees')
                 ->onDelete('cascade');
         });
     }
@@ -29,7 +29,7 @@ return new class extends Migration
         Schema::table('voucher_restaurant', function (Blueprint $table) {
             $table->dropForeign(['created_by']);
             $table->foreign('created_by')
-                ->references('id')->on('users');
+                ->references('id')->on('employees');
         });
     }
 };
