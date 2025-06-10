@@ -65,7 +65,7 @@
      'Added to Cart / Unpaid' => 'light',
      'Masaya Point Earned' => 'light',
      'Cancelled By Masaya Team' => 'danger',
-    ]
+    ];
 @endphp
 @section('content')
     {{-- @include('transaction.room.create') --}}
