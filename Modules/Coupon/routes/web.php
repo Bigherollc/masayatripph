@@ -17,6 +17,7 @@ use Modules\Coupon\Http\Controllers\CouponCategoryController;
 
 Route::group(['middleware' => 'auth:admin'], function () {
     Route::resource('coupon/category', CouponCategoryController::class)->names('coupon.category');
-    Route::resource('coupons', CouponController::class)->names('coupons');
-    Route::get('coupons-and-deals', [CouponController::class,'couponsAndDeals'])->name('coupons-and-deals');
+    Route::resource('coupons', CouponController::class)->names('coupons');    
 });
+
+Route::get('coupons-and-deals', [CouponController::class,'couponsAndDeals'])->name('coupons-and-deals');

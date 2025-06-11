@@ -103,13 +103,13 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Group routes under the 'dining' prefix for guest users to access client side
-// Route::group(['prefix' => 'dining'], function () {
-//     Route::get('/', [DiningController::class, 'index']);
-//     Route::get('/{id}', [DiningController::class, 'show']);
-//     Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
+Route::group(['prefix' => 'dining'], function () {
+    Route::get('/', [DiningController::class, 'index']);
+    Route::get('/{id}', [DiningController::class, 'show']);
+    Route::get('/{id}/reservation', [DiningController::class, 'reservation']);
 
-//     // Group to display restaurant and restaurant vouchers on client side
-//     Route::prefix('restaurant')->group(function () {
-//         Route::get('/{id}', [RestaurantController::class, 'show'])->name('restaurant.show');
-//     });
-// });
+    // Group to display restaurant and restaurant vouchers on client side
+    Route::prefix('restaurant')->group(function () {
+        Route::get('/{id}', [RestaurantController::class, 'show'])->name('restaurant.show');
+    });
+});
