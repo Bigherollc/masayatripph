@@ -22,8 +22,8 @@ class EmployeesSeeder extends Seeder
         $admin = Employee::create([
             'first_name' => 'Daniel',
             'last_name' => 'Ray',
-            'employee_id' => '1234567890',
-            'mobile_number' => '09123456789',
+            'employee_id' => '01',
+            'mobile_number' => '09176571809',
             'email' => 'daniel@bighero.ai',
             'password' => bcrypt('Dprimel22@@33'),
             'country_id' => $country->id,
