@@ -553,11 +553,6 @@ class HotelsController extends Controller
 
             $hotel = Hotel::find(Crypt::decryptString($id));
 
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Feature Hotel',
-                'description' => $hotel->isFeatured ? 'Remove' : 'Set' . " {$hotel->hotelName} as featured hotel",
-            ]);
 
             $hotel->isFeatured = $hotel->isFeatured === 1 ? 0 : 1;
             $hotel->save();
@@ -581,12 +576,7 @@ class HotelsController extends Controller
             $hotel->status = $hotel->status === 1 ? 0 : 1;
             $hotel->save();
 
-            $action = $hotel->status ? 'Activate' : 'Deactivate';
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => "{$action} Hotel",
-                'description' => "{$action}d " . $hotel->hotelName . ' in Hotels',
-            ]);            
+            $action = $hotel->status ? 'Activate' : 'Deactivate';            
 
             DB::commit();
 

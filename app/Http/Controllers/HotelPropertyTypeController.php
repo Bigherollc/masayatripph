@@ -33,12 +33,6 @@ class HotelPropertyTypeController extends Controller
 
             $propertyType->save();
 
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Add Hotel Property Type',
-                'description' => 'Added '.$request->input('propertyType').'  in Hotel Property Type',
-            ]);
-
             return response()->json(['message' => 'Property Type Created!'], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

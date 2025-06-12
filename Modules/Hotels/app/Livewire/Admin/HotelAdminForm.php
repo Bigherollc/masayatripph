@@ -428,13 +428,7 @@ class HotelAdminForm extends Component
                     'termsAndConditions' => $this->termsAndConditions,
                     'status' => 1,
                 ]);
-            }
-
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Add Hotel',
-                'description' => 'Added '.$hotel->hotelName.' in Hotels',
-            ]);
+            }            
 
         });
     }
@@ -525,13 +519,7 @@ class HotelAdminForm extends Component
                     'termsAndConditions' => $this->termsAndConditions,
                     'status' => 1,
                 ]);
-            }
-
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Update Hotel',
-                'description' => 'Added '.$hotel->hotelName.' in Hotels',
-            ]);
+            }            
 
         });
     }
