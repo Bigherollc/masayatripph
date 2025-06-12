@@ -51,7 +51,7 @@ class CouponForm extends Component
             'button_link' => 'nullable|url|max:255',
             'description' => 'required|string',
             'products' => 'nullable',
-            'image' => 'required_if:image_url,null|max:2048',
+            'featured_image' => 'required_if:image_url,null|max:2048',
         ];
     }
     public function render()
