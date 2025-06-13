@@ -7,6 +7,7 @@ use App\Models\HotelPropertyType;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\HotelPropertyTypeController;
+use App\Services\StorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
