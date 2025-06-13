@@ -59,13 +59,7 @@ class RoomTypeController extends Controller
                 'childMin' => $request->input('childMin') ? $request->input('childMin') : 0,
             ]);
             $roomType->save();
-
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Add Room Type',
-                'description' => 'Added '.$request->input('type').' in Room Types',
-            ]);
-
+            
             return response()->json(['message' => 'Room Type Created!'], 200);
 
         } catch (\Exception $e) {
