@@ -1029,20 +1029,21 @@ class HotelsController extends Controller
     public function getHotelContract($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
-            $response = $client->request('GET', config('app.url').'/api/hotel/'.$hotelId, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $hotel = json_decode($response->getBody()->getContents(), true);
+            $hotel = Hotel::with('contactPerson')->with('contactPerson.user.hotelUser', function ($query) use ($hotelId) {
+                $query->where('hotelId', $hotelId);
+            })
+                ->with('propertyType')
+                ->with('hotelImage')
+                ->with('hotelFacility.facility')
+                ->with('cancellation')
+                ->with('termsAndConditions')
+                ->where('id', $hotelId)
+                ->first();                    
 
             return view('hotel.contract', [
                 'pageType' => 'withHeader',
-                'hotel' => $hotel['hotel'],
+                'hotel' => $hotel,
                 'hotelSubCategory' => true,
             ]);
 

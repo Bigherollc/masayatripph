@@ -114,12 +114,6 @@ class RatePlanController extends Controller
                 }
             }
 
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Add Rate Plan',
-                'description' => 'Added '.$request->input('planName').' in Rate Plans',
-            ]);
-
             DB::commit();
 
             return response()->json(['message' => 'Rate Plan Created!'], 200);

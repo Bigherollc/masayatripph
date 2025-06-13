@@ -61,13 +61,7 @@ class RoomDiscountRateController extends Controller
                 'status' => 1,
             ]);
 
-            $discountRate->save();
-
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Add Room Discount Rate Plan',
-                'description' => 'Added '.$request->input('name').' in Room Discount Rate Plan',
-            ]);
+            $discountRate->save();            
 
             return response()->json(['message' => 'Discount Rate Plan Created!'], 200);
 
@@ -100,13 +94,7 @@ class RoomDiscountRateController extends Controller
             // $discountRate->hotelId = $request->input('hotelId');
             $discountRate->status = $request->input('status');
 
-            $discountRate->save();
-
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Update Room Discount Rate Plan',
-                'description' => 'Updated '.$request->input('name').' in Room Discount Rate Plan',
-            ]);
+            $discountRate->save();            
 
             return response()->json(['message' => 'Discount Rate Plan Updated!'], 200);
 
@@ -119,12 +107,6 @@ class RoomDiscountRateController extends Controller
     {
         try {
             $discountRate = RoomDiscountRate::find($id);
-
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Delete Room Discount Rate Plan',
-                'description' => "Deleted {$discountRate->name} in Room Discount Rate Plan",
-            ]);
 
             $discountRate->delete();
 
@@ -139,13 +121,7 @@ class RoomDiscountRateController extends Controller
         try {
             $discountRate = RoomDiscountRate::find($id);
             $discountRate->status = 1;
-            $discountRate->save();
-
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Activate Room Discount Rate Plan',
-                'description' => "Activated {$discountRate->name} in Room Discount Rate Plan",
-            ]);
+            $discountRate->save();            
 
             return response()->json(['message' => 'Discount Rate Activated!'], 200);
         } catch (\Exception $e) {
@@ -159,12 +135,6 @@ class RoomDiscountRateController extends Controller
             $discountRate = RoomDiscountRate::find($id);
             $discountRate->status = 0;
             $discountRate->save();
-
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Deactivate Room Discount Rate Plan',
-                'description' => "Deactivated {$discountRate->name} in Room Discount Rate Plan",
-            ]);
 
             return response()->json(['message' => 'Discount Rate Deactivated!'], 200);
         } catch (\Exception $e) {
