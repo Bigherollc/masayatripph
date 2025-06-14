@@ -77,8 +77,7 @@ class HotelQueryService
         $today = date(format: 'Y-m-d');
         $tomorrow = date('Y-m-d', strtotime('+1 day'));
 
-        return Hotel::where('status', 1)
-            ->where('contractExpiration', '>', $today)
+        return Hotel::where('status', 1)            
             ->where('isFeatured', $featured)
             ->whereHas('room.ratePlan', function ($q) {
                 $q->where('status', 1);
