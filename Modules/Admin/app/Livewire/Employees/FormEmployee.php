@@ -81,7 +81,7 @@ class FormEmployee extends Component
     {
         $this->createEmployee();
 
-        return redirect()->to('/admin/employees');
+        return redirect()->to(url()->previous());
     }
 
     public function createAnother()
