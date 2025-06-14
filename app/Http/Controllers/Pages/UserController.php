@@ -549,7 +549,7 @@ class UserController extends Controller
     {
         try {
             $id = Auth::id();
-            $user = User::where('id', $id)->first();
+            $user = User::where('id', $id)->first();     
 
             return view('users.profile.index', [
                 'pageType' => 'withHeader',
