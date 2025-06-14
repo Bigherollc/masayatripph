@@ -106,11 +106,11 @@
                                     <table class="table">
                                         <tr>
                                             <th>First Name</th>
-                                            <td>{{ $user['firstName'] }}</td>
+                                            <td>{{ $user['first_name'] }}</td>
                                         </tr>
                                         <tr>
                                             <th>Last Name</th>
-                                            <td>{{ $user['lastName'] }}</td>
+                                            <td>{{ $user['last_name'] }}</td>
                                         </tr>
                                         <tr>
                                             <th>Email</th>
@@ -118,7 +118,7 @@
                                         </tr>
                                         <tr>
                                             <th>Mobile No.</th>
-                                            <td>{{ $user['mobileNumber'] }}</td>
+                                            <td>{{ $user['mobile_number'] }}</td>
                                         </tr>
                                     </table>
                                 </div>
