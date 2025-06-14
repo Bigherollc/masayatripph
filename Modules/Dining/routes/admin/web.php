@@ -20,10 +20,14 @@ use Modules\Dining\Http\Controllers\VoucherRestaurantController;
 |
 */
 
+Route::prefix('dining')->middleware('auth:sanctum')->group(function () {
+    Route::get('/checkout/{transactionId}', [DiningController::class, 'checkout'])->name('dining.checkout');
+});
+
 Route::middleware(['auth:admin'])->group(function () {
     // Group routes under the 'dining' prefix
     Route::prefix('dining')->group(function () {
-        Route::get('/checkout/{transactionId}', [DiningController::class, 'checkout'])->name('dining.checkout');
+        // Route::get('/checkout/{transactionId}', [DiningController::class, 'checkout'])->name('dining.checkout');
 
         // Route to display the list of dining options
         Route::get('/partner', [DiningController::class, 'partner'])->middleware('auth');
@@ -101,6 +105,7 @@ Route::middleware(['auth:admin'])->group(function () {
 
     });
 });
+
 
 // Group routes under the 'dining' prefix for guest users to access client side
 Route::middleware(['auth:admin'])
