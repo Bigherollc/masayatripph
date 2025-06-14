@@ -83,13 +83,13 @@ class HotelQueryService
             ->whereHas('room.ratePlan', function ($q) {
                 $q->where('status', 1);
             })
-            ->whereHas('room', function ($q) use ($today) {
-                $q->where('status', 1)
-                  ->where('date', '>=', $today)
-                  ->where('availability', '>', 0)
-                  ->where('sellingPrice', '>', 0)
-                  ->where('masayaPoints', '>', 0);
-            })
+            // ->whereHas('room', function ($q) use ($today) {
+            //     $q->where('status', 1)
+            //       ->where('date', '>=', $today)
+            //       ->where('availability', '>', 0)
+            //       ->where('sellingPrice', '>', 0)
+            //       ->where('masayaPoints', '>', 0);
+            // })
             ->whereHas('roomType')
             ->with([
                 'hotelImage' => function ($q) {
