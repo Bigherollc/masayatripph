@@ -173,7 +173,7 @@ class RoomTypesController extends Controller
         }
     }
 
-    public function show($id)
+    public function show($hotel, $id)
     {
         try {
             $client = new \GuzzleHttp\Client;
