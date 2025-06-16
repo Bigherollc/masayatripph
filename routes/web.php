@@ -459,7 +459,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::get('/delete/{id}', [UserController::class, 'delete']);
         Route::get('/reset/{id}', [UserController::class, 'reset']);
         Route::post('/deactivateMany', [UserController::class, 'deactivateMany']);
-        
+
         Route::get('/profile', [UserController::class, 'profile']);
         Route::get('/profile/edit/{id}', [UserController::class, 'editProfile']);
     });
