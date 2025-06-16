@@ -1,0 +1,23 @@
+<?php
+
+namespace Modules\ModuleManager\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Modules\ModuleManager\Facades\Modules;
+
+class ModuleManagerController extends Controller
+{
+    public function index()
+    {
+        $modules = Modules::all();
+
+        return inertia('ModuleManager::Index', [
+            'ModuleManager' => [
+                'modules' => $modules,
+            ],
+        ]);
+    }
+}
