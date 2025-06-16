@@ -89,6 +89,31 @@ class RoomTypesController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
+            // $hotelId = Crypt::decryptString($id);
+            $response = $client->request('POST', config('app.url').'/api/roomType/store/'.$id, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer '.$token,
+                ],
+                'json' => [
+                    'hotelId' => $request->input('hotelId'),
+                    'type' => $request->input('type'),
+                    'description' => $request->input('description'),
+                    'bedConfiguration' => $request->input('bedConfiguration'),
+                    'minimumOccupants' => $request->input('minimumOccupants'),
+                    'maximumOccupants' => $request->input('maximumOccupants'),
+                    'adultMax' => $request->input('adultMax'),
+                    'childMax' => $request->input('childMax'),
+                    'adultMin' => $request->input('adultMin'),
+                    'childMin' => $request->input('childMin'),
+//                    'image' => $imagePath,
+                    'primaryImageIndex' => $request->input('primaryImage'),
+                    // 'roomAmenity' => $request->input('roomAmenity'),
+                    // 'isHighlight' => $request->input('isHighlight')
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
+
             if ($request->hasFile('featured_image')) {
                 $validator = Validator::make($request->all(), [
                     'featured_image' => 'mimes:jpeg,jpg,png|max:2048',
@@ -142,30 +167,7 @@ class RoomTypesController extends Controller
                     ]);
                 }
             }
-            // $hotelId = Crypt::decryptString($id);
-            $response = $client->request('POST', config('app.url').'/api/roomType/store/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'hotelId' => $request->input('hotelId'),
-                    'type' => $request->input('type'),
-                    'description' => $request->input('description'),
-                    'bedConfiguration' => $request->input('bedConfiguration'),
-                    'minimumOccupants' => $request->input('minimumOccupants'),
-                    'maximumOccupants' => $request->input('maximumOccupants'),
-                    'adultMax' => $request->input('adultMax'),
-                    'childMax' => $request->input('childMax'),
-                    'adultMin' => $request->input('adultMin'),
-                    'childMin' => $request->input('childMin'),
-//                    'image' => $imagePath,
-                    'primaryImageIndex' => $request->input('primaryImage'),
-                    // 'roomAmenity' => $request->input('roomAmenity'),
-                    // 'isHighlight' => $request->input('isHighlight')
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
@@ -177,7 +179,7 @@ class RoomTypesController extends Controller
         }
     }
 
-    public function show($hotelId, $id)
+    public function show($id)
     {
         try {
             $client = new \GuzzleHttp\Client;
