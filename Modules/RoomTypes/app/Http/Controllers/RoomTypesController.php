@@ -4,6 +4,7 @@ namespace Modules\RoomTypes\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\RoomImage;
+use App\Models\RoomType;
 use App\Services\StorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -89,30 +90,23 @@ class RoomTypesController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            // $hotelId = Crypt::decryptString($id);
-            $response = $client->request('POST', config('app.url').'/api/roomType/store/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'hotelId' => $request->input('hotelId'),
-                    'type' => $request->input('type'),
-                    'description' => $request->input('description'),
-                    'bedConfiguration' => $request->input('bedConfiguration'),
-                    'minimumOccupants' => $request->input('minimumOccupants'),
-                    'maximumOccupants' => $request->input('maximumOccupants'),
-                    'adultMax' => $request->input('adultMax'),
-                    'childMax' => $request->input('childMax'),
-                    'adultMin' => $request->input('adultMin'),
-                    'childMin' => $request->input('childMin'),
-//                    'image' => $imagePath,
-                    'primaryImageIndex' => $request->input('primaryImage'),
-                    // 'roomAmenity' => $request->input('roomAmenity'),
-                    // 'isHighlight' => $request->input('isHighlight')
-                ],
+            $roomType = new RoomType([
+                'hotelId' => $request->input('hotelId'),
+                'type' => $request->input('type'),
+                'status' => 1,
+                'description' => $request->input('description'),
+                'bedConfiguration' => $request->input('bedConfiguration'),
+                'minimumOccupants' => $request->input('minimumOccupants') ? $request->input('minimumOccupants') : 0,
+                'maximumOccupants' => $request->input('maximumOccupants'),
+                'adultMax' => $request->input('adultMax'),
+                'adultMin' => $request->input('adultMin') ? $request->input('adultMin') : 0,
+                'childMax' => $request->input('childMax'),
+                'childMin' => $request->input('childMin') ? $request->input('childMin') : 0,
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            
+            $roomType->save();
+
+            $id = $roomType->id;
 
             if ($request->hasFile('featured_image')) {
                 $validator = Validator::make($request->all(), [
@@ -170,7 +164,7 @@ class RoomTypesController extends Controller
             
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Room Type Created!'],
                 'pageType' => 'withHeader',
             ]);
 
