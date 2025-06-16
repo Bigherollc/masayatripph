@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Inertia\Inertia;
 use Modules\ModuleManager\Facades\Modules;
 
 class ModuleManagerController extends Controller
@@ -14,7 +15,7 @@ class ModuleManagerController extends Controller
     {
         $modules = Modules::all();
 
-        return inertia('ModuleManager::Index', [
+        return inertia('ModuleManager/Index', [
             'ModuleManager' => [
                 'modules' => $modules,
             ],
