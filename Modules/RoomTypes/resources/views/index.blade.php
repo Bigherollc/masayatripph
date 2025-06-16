@@ -161,7 +161,7 @@
                                                         <td>
                                                             @if ($can_update)
                                                                 <div class="btn-group" role="group">
-                                                                    <a href="/hotel/roomType/view/{{ Crypt::encryptString($roomType['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
+                                                                    <a href="/hotel/roomType/{{request()->route('hotelId')}}/view/{{ Crypt::encryptString($roomType['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
                                                                 </div>
                                                                 @if ($roomType['status'] == '1')
                                                                     <div class="btn-group" role="group">
