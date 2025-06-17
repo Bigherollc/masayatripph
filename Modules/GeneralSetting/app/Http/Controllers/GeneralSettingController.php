@@ -7,6 +7,7 @@ use App\Models\GeneralSetting;
 use App\Traits\Actions;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Modules\GeneralSetting\Models\SocialLogin;
