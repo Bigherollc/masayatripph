@@ -1,26 +1,18 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
+import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
-    build: {
-        outDir: '../../public/build-modulemanager',
-        emptyOutDir: true,
-        manifest: true,
-    },
     plugins: [
         laravel({
             publicDirectory: '../../public',
             buildDirectory: 'build-modulemanager',
             input: [
-                __dirname + '/resources/assets/sass/app.scss',
-                __dirname + '/resources/assets/js/app.js'
+                'Modules/ModuleManager/resources/assets/sass/app.scss',
+                'Modules/ModuleManager/resources/assets/js/app.js',
             ],
             refresh: true,
         }),
+        vue(),
     ],
 });
-
-//export const paths = [
-//    'Modules/ModuleManager/resources/assets/sass/app.scss',
-//    'Modules/ModuleManager/resources/assets/js/app.js',
-//];

@@ -22,6 +22,8 @@ class ModuleManagerServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->moduleName, 'database/migrations'));
+
+        $this->loadViewsFrom(module_path($this->moduleName, 'resources/views'),$this->moduleName);
     }
 
     /**
@@ -81,12 +83,15 @@ class ModuleManagerServiceProvider extends ServiceProvider
      */
     public function registerViews(): void
     {
-        $viewPath = resource_path('views/modules/'.$this->moduleNameLower);
-        $sourcePath = module_path($this->moduleName, 'resources/views');
+     $this->loadViewsFrom(module_path($this->moduleName, 'Resources/views'), $this->moduleNameLower);
 
-        $this->publishes([$sourcePath => $viewPath], ['views', $this->moduleNameLower.'-module-views']);
+    // Keep existing code for publishing views
+    $viewPath = resource_path('views/modules/'.$this->moduleNameLower);
+    $sourcePath = module_path($this->moduleName, 'Resources/views');
+    $this->publishes([$sourcePath => $viewPath], ['views', $this->moduleNameLower.'-module-views']);
 
-        $this->loadViewsFrom(array_merge($this->getPublishableViewPaths(), [$sourcePath]), $this->moduleNameLower);
+    // Modified this line to use $this->moduleName instead of merged paths
+    $this->loadViewsFrom($sourcePath, $this->moduleNameLower);
 
         $componentNamespace = str_replace('/', '\\', config('modules.namespace').'\\'.$this->moduleName.'\\'.ltrim(config('modules.paths.generator.component-class.path'), config('modules.paths.app_folder','')));
         Blade::componentNamespace($componentNamespace, $this->moduleNameLower);

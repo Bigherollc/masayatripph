@@ -15,10 +15,14 @@ class ModuleManagerController extends Controller
     {
         $modules = Modules::all();
 
+        Inertia::setRootView('ModuleManager::app');
+
+
+
         return inertia('ModuleManager/Index', [
-            'ModuleManager' => [
+
                 'modules' => $modules,
-            ],
+
         ]);
     }
 }

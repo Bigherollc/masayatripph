@@ -27,7 +27,7 @@
                         <MenuElementExplorer />
                     </div>
                     <div class="w-3/4">
-                        <MenuElementManager 
+                        <MenuElementManager
                             ref="manager"
                         />
                     </div>
@@ -172,6 +172,11 @@
 <script setup>
 import { computed, ref, toValue, watch } from "vue";
 import { useMenu } from "../API/useMenu";
+import MenuElementExplorer from "../Components/MenuElementExplorer.vue";
+import Button from "primevue/button";
+import Dropdown from "primevue/dropdown";
+
+
 
 const {
     editMenu,

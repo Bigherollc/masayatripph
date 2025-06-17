@@ -66,6 +66,10 @@
 <script setup>
 import { computed, onMounted, ref, toValue } from "vue";
 import { useConfirm } from "primevue/useconfirm";
+import Column from "primevue/column";
+import Button from "primevue/button";
+import Menu from "primevue/menu";
+import DataTable from "primevue/datatable";
 import { useModuleManager } from "../API/useModuleManager";
 
 const confirm = useConfirm();

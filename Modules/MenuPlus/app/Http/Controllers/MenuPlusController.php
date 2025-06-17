@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 use Modules\Blog\Models\Post;
 use Modules\MenuPlus\Facades\MenuLocations;
@@ -16,20 +17,27 @@ use Modules\MenuPlus\Facades\Menus;
 use Modules\MenuPlus\Http\Requests\ProcessMenuRequest;
 use Modules\MenuPlus\Models\Menu;
 use Modules\MenuPlus\Traits\ApiResponse;
-use Modules\Page\Models\Page;
+
+//use Modules\Page\Models\Page;
 
 class MenuPlusController extends Controller
 {
     use ApiResponse;
 
+
+
     public function index(): View|InertiaResponse
     {
+        Inertia::setRootView('MenuPlus::app');
+
+
         if (config('menuplus.mode') == 'spa') {
-            return inertia('MenuPlus::Index', [
+
+            return inertia('MenuPlus/Index', [
                 'menus' => Menus::all(),
                 'locations' => MenuLocations::all(),
-                'pages' => Page::all(),
-                'posts' => Post::all(),
+                //'pages' => Page::all(),
+                //'posts' => Post::all(),
             ]);
         }
 
@@ -67,7 +75,7 @@ class MenuPlusController extends Controller
         if ($deleted) {
             return $this->success(__('menuplus::common.menu-destroyed'));
         }
-        
+
         return $this->failed(__('menuplus::common.menu-destroy-failed'));
     }
 
