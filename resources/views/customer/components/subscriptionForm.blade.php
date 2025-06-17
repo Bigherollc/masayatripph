@@ -91,7 +91,7 @@
             style="text-align:center; background-color:rgba(255,255,255,1); max-width:540px; border-radius:10px; border-width:1px; border-color:#fafafa; border-style:solid; direction:ltr">
             <form id="sib-form" method="POST"
                 {{-- action="https://55806899.sibforms.com/serve/MUIFAEFOTk7WgMPeris-qA8-_PuKbiFjRkFB4VAGCIbvgXAwBwsMc4o_UXugQYMGqjIW3V_VAqnodd9KvWYB80GqYBOCOoTZeXXj7r_OlA1Q0C0L1KE4DOGNC56ZrQNwpmwhSkVx32NIhXFsvKYKGJU1ZWLSgdCL3S9WoReYi2nuMlR1e6x0HcLdW9Jm62U4Lt7WRbpkka_xL0PC" --}}
-                {{-- action="{{ route('newsletter-subscribe') }}" --}}
+                action="{{ route('newsletter-subscribe') }}"
                 enctype="multipart/form-data">
                 @csrf
                 <div style="padding: 4px 0; ">
@@ -1026,7 +1026,7 @@
                     <div class="col-12 p-0">
                         <div style="padding: 4px 0;">
                             <div class="sib-form-block" style="text-align: right">
-                                <button class="sib-form-block__button sib-form-block__button-with-loader"
+                                <button type="submit" class="sib-form-block__button sib-form-block__button-with-loader"
                                     style="font-size:16px; text-align:right; font-weight:700;  color:#FFFFFF; background-color:#f614cd; border-radius:3px; border-width:0px;"
                                     form="sib-form" type="submit">
                                     <div class="container">
