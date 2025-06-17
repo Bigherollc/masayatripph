@@ -3,6 +3,7 @@ import { usePage } from "@inertiajs/vue3";
 import { defineStore } from "pinia";
 import { toast } from "vue3-toastify";
 import { request } from "../Helpers/axios";
+import { route } from 'ziggy-js';
 
 export const useMenuLocation = defineStore("menu-locations", () => {
     const menuLocation = ref(null);
@@ -23,7 +24,7 @@ export const useMenuLocation = defineStore("menu-locations", () => {
                 const response = await request().post(route("menu.location.store"), payload);
                 const { data } = response;
                 const { message, item } = data;
-    
+
                 getMenuLocations();
                 toast(message, {
                     type: toast.TYPE.SUCCESS,
@@ -46,7 +47,7 @@ export const useMenuLocation = defineStore("menu-locations", () => {
                 const response = await request().put(route("menu.location.update", { location: id }), payload);
                 const { data } = response;
                 const { message, item } = data;
-    
+
                 getMenuLocations();
                 toast(message, {
                     type: toast.TYPE.SUCCESS,
@@ -67,7 +68,7 @@ export const useMenuLocation = defineStore("menu-locations", () => {
                 const response = await request().delete(route("menu.location.destroy", { location: id }));
                 const { data } = response;
                 const { message } = data;
-    
+
                 getMenuLocations();
                 toast(message, {
                     type: toast.TYPE.SUCCESS,
@@ -96,11 +97,11 @@ export const useMenuLocation = defineStore("menu-locations", () => {
                     id: item.id,
                     menu: item.menu?.id,
                 }));
-                
+
                 const response = await request().put(route("menu.active.update"), { items: payload });
                 const { data } = response;
                 const { message, item } = data;
-    
+
                 getMenuLocations();
                 toast(message, {
                     type: toast.TYPE.SUCCESS,

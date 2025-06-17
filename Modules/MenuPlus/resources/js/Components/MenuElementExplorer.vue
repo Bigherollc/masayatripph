@@ -226,6 +226,21 @@
 import { computed, ref, toValue, watch } from "vue";
 import { useMenu } from "../API/useMenu";
 
+import InputField from "../Components/InputField.vue";
+
+import Accordion from "primevue/accordion";
+import AccordionTab from "primevue/accordiontab";
+import Button from "primevue/button";
+import Checkbox from "primevue/checkbox";
+import Dropdown from "primevue/dropdown";
+import InputText from "primevue/inputtext";
+import Listbox from "primevue/listbox";
+import TabPanel from "primevue/tabpanel";
+import TabView from "primevue/tabview";
+
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+
+
 const DEFAULT_LINK_DATA = {
     url: null,
     label: null,

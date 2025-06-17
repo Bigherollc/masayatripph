@@ -173,8 +173,14 @@
 import { computed, ref, toValue, watch } from "vue";
 import { useMenu } from "../API/useMenu";
 import MenuElementExplorer from "../Components/MenuElementExplorer.vue";
+import MenuElementManager from "../Components/MenuElementManager.vue";
+import MenuLocationManager from "../Components/MenuLocationManager.vue";
+import MenuWidget from "../Components/MenuWidget.vue";
 import Button from "primevue/button";
+import Checkbox from "primevue/checkbox";
 import Dropdown from "primevue/dropdown";
+import TabPanel from "primevue/tabpanel";
+import TabView from "primevue/tabview";
 
 
 

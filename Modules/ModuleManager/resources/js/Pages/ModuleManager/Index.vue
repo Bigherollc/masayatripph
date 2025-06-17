@@ -32,7 +32,7 @@ console.log("modules:", props.modules);
         <div class="flex-grow py-5">
             <div class="w-full md:w-2/3">
                 <div class="md:p-8 bg-white rounded-3xl">
-                    <table class="min-w-full divide-y divide-gray-300">
+                    <!--<table class="min-w-full divide-y divide-gray-300">
                         <thead class="bg-gray-50">
                             <tr>
                                 <th
@@ -78,7 +78,7 @@ console.log("modules:", props.modules);
                                 </td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table>-->
                 </div>
             </div>
         </div>

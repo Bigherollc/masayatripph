@@ -34,6 +34,24 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useMenuLocation } from "../API/useMenuLocation";
+import MenuLocationForm from "../Components/MenuLocationForm.vue";
+import MenuLocation from "../Components/MenuLocation.vue";
+
+import Accordion from "primevue/accordion";
+import AccordionTab from "primevue/accordiontab";
+import Button from "primevue/button";
+import Checkbox from "primevue/checkbox";
+import Divider from "primevue/divider";
+import Dropdown from "primevue/dropdown";
+import InputText from "primevue/inputtext";
+import InputSwitch from "primevue/inputswitch";
+import Listbox from "primevue/listbox";
+import Panel from "primevue/panel";
+import RadioButton from "primevue/radiobutton";
+import TabPanel from "primevue/tabpanel";
+import TabView from "primevue/tabview";
+
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 
 const { updateActiveMenus } = useMenuLocation();
 const processing = ref(false);

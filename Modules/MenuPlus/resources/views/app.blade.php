@@ -11,6 +11,7 @@
 
         @inertiaHead
     </head>
+@routes
    <body class="font-sans antialiased">
 
     @inertia

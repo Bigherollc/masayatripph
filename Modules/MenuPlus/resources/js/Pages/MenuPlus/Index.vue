@@ -6,7 +6,8 @@ import { Head } from "@inertiajs/vue3";
 import AuthenticatedLayout from "../../Layouts/AuthenticatedLayout.vue";
 import MenuManager from "../../Components/MenuManager.vue";
 import PageHeading from "../../Components/Navigators/PageHeading.vue";
-import ConfirmDialog from "primevue/confirmdialog";
+//import ConfirmDialog from "primevue/confirmdialog";
+
 
 const title = "Menu Plus";
 const pages = [

@@ -7,6 +7,8 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import axios from "axios";
+import { route } from 'ziggy-js';
+import MenuItemWidget from "../Components/MenuItemWidget.vue";
 
 const props = defineProps({
     location: String,

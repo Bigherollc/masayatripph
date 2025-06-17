@@ -36,8 +36,8 @@ class MenuPlusController extends Controller
             return inertia('MenuPlus/Index', [
                 'menus' => Menus::all(),
                 'locations' => MenuLocations::all(),
-                //'pages' => Page::all(),
-                //'posts' => Post::all(),
+                'pages' => ['page1','page2'],
+                'posts' => ['post1','post2'],
             ]);
         }
 

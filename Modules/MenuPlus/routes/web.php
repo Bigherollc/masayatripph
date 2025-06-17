@@ -37,4 +37,5 @@ Route::middleware('auth')->group(function () {
         Route::delete('{menu}/destroy', [MenuPlusController::class, 'destroy'])->name('destroy');
         Route::get('sample-page', [MenuPlusController::class, 'sample'])->name('sample-page');
     });
+
 });

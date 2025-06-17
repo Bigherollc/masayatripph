@@ -14,10 +14,7 @@
         </div>
         <div v-else class="p-10">
             <div class="p-4 flex flex-col justify-center gap-3">
-                <font-awesome-icon
-                    :icon="['fas', 'rectangle-list']"
-                    class="text-4xl text-primary-600"
-                />
+
                 <div class="text-sm text-center opacity-75">No Items</div>
             </div>
         </div>
@@ -86,6 +83,24 @@ import { computed, ref, toValue, watch } from "vue";
 import { useConfirm } from "primevue/useconfirm";
 import { useMenu } from "../API/useMenu";
 import { useMenuLocation } from "../API/useMenuLocation";
+
+import MenuElementList from "../Components/MenuElementList.vue";
+
+import Accordion from "primevue/accordion";
+import AccordionTab from "primevue/accordiontab";
+import Button from "primevue/button";
+import Checkbox from "primevue/checkbox";
+import Divider from "primevue/divider";
+import Dropdown from "primevue/dropdown";
+import InputText from "primevue/inputtext";
+import InputSwitch from "primevue/inputswitch";
+import Listbox from "primevue/listbox";
+import Panel from "primevue/panel";
+import RadioButton from "primevue/radiobutton";
+import TabPanel from "primevue/tabpanel";
+import TabView from "primevue/tabview";
+
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 
 const confirm = useConfirm();
 const {
