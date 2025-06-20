@@ -32,7 +32,7 @@ class MenuPlusController extends Controller
                 'posts' => Post::all(),
             ]);
         }
-
+        
         return view('menuplus::index');
     }
 

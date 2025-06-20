@@ -1654,6 +1654,97 @@ class RolePermissionsSeeder extends Seeder
                 'guard_name' => 'admin'
             ]
         );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'menu list',
+                'module' => 'menu'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'menu create',
+                'module' => 'menu'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'menu update',
+                'module' => 'menu'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+    
+        Permission::updateOrCreate(
+            [
+                'name' => 'menu delete',
+                'module' => 'menu'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+    
+        
+        Permission::updateOrCreate(
+            [
+                'name' => 'menu location list',
+                'module' => 'menu'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'menu location create',
+                'module' => 'menu'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'menu location update',
+                'module' => 'menu'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+    
+        Permission::updateOrCreate(
+            [
+                'name' => 'menu location delete',
+                'module' => 'menu'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'menu manager',
+                'module' => 'menu'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
     
     }
 }
