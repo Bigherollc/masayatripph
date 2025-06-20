@@ -106,6 +106,7 @@
             "php artisan module:enable StorageSetting",
             "php artisan module:enable Room",
             "php artisan module:enable RestaurantManagers",
+            "php artisan module:enable MenuPlus",
             "composer dump-autoload"
         ],
         "build": [
