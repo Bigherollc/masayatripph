@@ -9,7 +9,7 @@ class Menu extends Model
 {
     use HasFactory;
 
-    protected $table = 'menuplus_menus';
+    protected $table = 'menuplus';
 
     protected $fillable = [
         'name',
