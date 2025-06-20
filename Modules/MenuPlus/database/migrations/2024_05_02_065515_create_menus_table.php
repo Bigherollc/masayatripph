@@ -11,8 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::dropIfExists('menus');
-
+    
         Schema::create('menuplus', function (Blueprint $table) {
             $table->id();
             $table->string('name');
