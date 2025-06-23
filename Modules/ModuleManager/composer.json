@@ -1,0 +1,30 @@
+{
+    "name": "bighero/modulemanager",
+    "description": "",
+    "authors": [
+        {
+            "name": "Fritz Ramirez",
+            "email": "riftz.dev@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\ModuleManager\\": "app/",
+            "Modules\\ModuleManager\\Database\\Factories\\": "database/factories/",
+            "Modules\\ModuleManager\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\ModuleManager\\Tests\\": "tests/"
+        }
+    }
+}

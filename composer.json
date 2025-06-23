@@ -30,6 +30,7 @@
         "nwidart/laravel-modules": "^11.1",
         "outhebox/blade-flags": "^1.5",
         "simplesoftwareio/simple-qrcode": "^4.2",
+        "spatie/laravel-medialibrary": "^11.13",
         "spatie/laravel-newsletter": "^5.2",
         "spatie/laravel-permission": "^6.17",
         "stichoza/google-translate-php": "^5.2",
@@ -105,6 +106,9 @@
             "php artisan module:enable StorageSetting",
             "php artisan module:enable Room",
             "php artisan module:enable MenuPlus",
+            "php artisan module:enable Blog",
+            "php artisan module:enable ModuleManager",
+            "php artisan module:enable Page",
             "composer dump-autoload"
         ],
         "build": [
