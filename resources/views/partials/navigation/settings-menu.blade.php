@@ -35,7 +35,8 @@
             <a class="nav-link {{ request()->is('amenities*') ? 'active' : '' }}" href="/amenities">Amenities</a>
             <a class="nav-link {{ request()->is('propertyType*') ? 'active' : '' }}" href="/propertyType">Property Types</a>
             <a class="nav-link {{ request()->is('voucherClaimStatus*') ? 'active' : '' }}" href="/voucherClaimStatus">Voucher Claim Status</a>
-
+            <a class="{{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a>
+            <a class="{{ Request::is('merchant/*') ? 'active mm-active' : '' }}" href="/merchant">Mechants</a>
             {{-- Super Admin / Admin only --}}
             <a class="nav-link {{ request()->is('actionHistory') ? 'active' : '' }}" href="/actionHistory">Action History</a>
             <a class="nav-link {{ request()->is('actionHistory/room*') ? 'active' : '' }}" href="/actionHistory/room">Room Action History</a>
