@@ -11,13 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('category_food', function (Blueprint $table) {
+        Schema::create('restaurant_category_food', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('menu', function (Blueprint $table) {
+        Schema::create('restaurant_menu', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('restaurant_id');
             $table->unsignedBigInteger('currency_id');
@@ -31,19 +31,19 @@ return new class extends Migration
             $table->timestamps();
         });
         
-        Schema::create('menu_category_food', function (Blueprint $table) {
+        Schema::create('restaurant_menu_category_food', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('menu_id');
             $table->unsignedBigInteger('category_food_id');
             $table->timestamps();
         });
 
-        Schema::table('menu_category_food', function (Blueprint $table) {
+        Schema::table('restaurant_menu_category_food', function (Blueprint $table) {
             $table->foreign('menu_id')->references('id')->on('menu')->onDelete('cascade');
             $table->foreign('category_food_id')->references('id')->on('category_food')->onDelete('cascade');
         });
 
-        Schema::table('menu', function (Blueprint $table) {
+        Schema::table('restaurant_menu', function (Blueprint $table) {
             $table->foreign('restaurant_id')->references('id')->on('restaurant')->onDelete('cascade');
             $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('currency_id')->references('id')->on('currencies')->onDelete('cascade');
@@ -56,19 +56,19 @@ return new class extends Migration
     public function down(): void
     {
 
-        Schema::table('menu_category_food', function (Blueprint $table) {
+        Schema::table('restaurant_menu_category_food', function (Blueprint $table) {
             $table->dropForeign(['menu_id']);
             $table->dropForeign(['category_food_id']);
         });
 
-        Schema::table('menu', function (Blueprint $table) {
+        Schema::table('restaurant_menu', function (Blueprint $table) {
             $table->dropForeign(['restaurant_id']);
             $table->dropForeign(['currency_id']);
             $table->dropForeign(['created_by']);
         });
 
-        Schema::dropIfExists('menu_category_food');
-        Schema::dropIfExists('category_food');
-        Schema::dropIfExists('menu');
+        Schema::dropIfExists('restaurant_menu_category_food');
+        Schema::dropIfExists('restaurant_category_food');
+        Schema::dropIfExists('restaurant_menu');
     }
 };
