@@ -190,6 +190,8 @@
                     <p>Don't have an account?
                         <a href="/register" class="theme fw-bold">Sign up now!</a>
                     </p>
+                    
+                    
                     @foreach($socialLogins as $login)
                         <div class="d-flex align-items-center">
                             @if($login->status && $login->provider === 'google')
@@ -226,6 +228,13 @@
                         </div>
                     @endif
                 @endif
+
+                @error('login')
+                    <div class="alert alert-danger show py-2 px-4 rounded" role="alert">
+                        {{ $message }}
+                    </div>
+                @enderror
+                
                 {{-- ENDS HERE --}}
                 <form action="/me/login" method="POST" id="formLogin">
                     @csrf
@@ -324,8 +333,17 @@
         document.getElementById('formLogin').submit();
     }
 </script>
-
-
+@error('login')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var loginModal = new bootstrap.Modal(document.getElementById('loginModal'), {
+            backdrop: 'static',
+            keyboard: false
+        });
+        loginModal.show();
+    });
+</script>
+@enderror
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
