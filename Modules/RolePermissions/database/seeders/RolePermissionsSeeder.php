@@ -1695,7 +1695,6 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
 
-
         Permission::updateOrCreate(
             [
                 'name' => 'menu location list',
