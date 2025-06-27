@@ -25,5 +25,6 @@
     "RolePermissions": true,
     "Admin": true,
     "RatePlans": true,
-    "RoomTypes": true
+    "RoomTypes": true,
+    "MenuPlus": true
 }

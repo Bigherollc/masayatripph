@@ -19,7 +19,7 @@ class EmployeesSeeder extends Seeder
     {
         $country = Country::where('code', self::PH_CODE)->first();
 
-        $admin = Employee::create([
+        $admin = Employee::updateOrCreate( ['email' => 'daniel@bighero.ai'],[
             'first_name' => 'Daniel',
             'last_name' => 'Ray',
             'employee_id' => '01',

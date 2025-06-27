@@ -1,0 +1,13 @@
+{
+    "name": "MenuPlus",
+    "alias": "menuplus",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\MenuPlus\\Providers\\MenuPlusServiceProvider"
+    ],
+    "files": [
+        "app/Helpers/common.php"
+    ]
+}
