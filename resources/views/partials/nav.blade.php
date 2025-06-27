@@ -98,6 +98,8 @@
         @include('partials.navigation.staff-management-menu')
 
         @include('partials.navigation.membership-menu')
+        
+        @include('partials.navigation.menuplus-menu')
 
         @include('partials.navigation.masayapoints-menu')
 
