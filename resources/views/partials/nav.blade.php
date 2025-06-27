@@ -81,11 +81,11 @@
 
         @include('partials.navigation.hotel-menu')
 
-        @include('partials.navigation.restaurant-manager')
-
         @include('partials.navigation.tours.index')
 
         @include('partials.navigation.dining-menu')
+        
+        @include('partials.navigation.restaurant-manager')
 
         @include('partials.navigation.transportation-menu')
 
