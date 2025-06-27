@@ -31,7 +31,7 @@
                                 </div>
                             @endif
 
-                            <form class="form-horizontal auth-form my-4" method="POST"  action="/adminLogin/sendOtp">
+                            <form class="form-horizontal auth-form my-4" method="POST" action="/adminLogin/sendOtp">
                                 @csrf
                                 <div class="form-group">
                                     <label for="username">Email</label>

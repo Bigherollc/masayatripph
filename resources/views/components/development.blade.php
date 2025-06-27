@@ -60,7 +60,7 @@
 
         </button>
         <div class="pt-4 pb-6 p-4">
-            <img src="{{ asset('images/landingAssets/construction.png') }}" alt="Construction" class="Construction">.
+            <img src="{{ asset('images/landingAssets/construction.png', false) }}" alt="Construction" class="Construction">.
             <p class="mt-2 fs-4 text-dark">We are currently building your next travel vacation. <b class="theme">Visit us again</b> for the latest updates.</p>
         </div>
 

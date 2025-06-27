@@ -1442,7 +1442,7 @@ class RolePermissionsSeeder extends Seeder
             ],
             [
                 'guard_name' => 'admin'
-            ] 
+            ]
         );
 
         Permission::updateOrCreate(
@@ -1654,6 +1654,6 @@ class RolePermissionsSeeder extends Seeder
                 'guard_name' => 'admin'
             ]
         );
-    
+
     }
 }

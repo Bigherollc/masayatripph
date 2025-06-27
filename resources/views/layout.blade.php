@@ -11,7 +11,8 @@
 
     <!-- App favicon -->
     {{-- <link rel="shortcut icon" href="{{ URL::asset('assets/images/favicon.ico') }}"> --}}
-    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('images/masaya-favicon.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset('images/masaya-favicon.png', false) }}">
+
     @yield('headerStyle')
 
     <!-- App css -->
@@ -20,7 +21,7 @@
     <link href="{{ URL::asset('assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ URL::asset('assets/css/metisMenu.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ URL::asset('assets/css/app.min.css') }}" rel="stylesheet" type="text/css" />
-    
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -51,13 +52,14 @@
 
 
     <!-- jQuery  -->
-    <script src="{{ URL::asset('assets/js/jquery.min.js') }}"></script>
-    <script src="{{ URL::asset('assets/js/jquery-ui.min.js') }}"></script>
-    <script src="{{ URL::asset('assets/js/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ URL::asset('assets/js/metismenu.min.js') }}"></script>
-    <script src="{{ URL::asset('assets/js/waves.js') }}"></script>
-    <script src="{{ URL::asset('assets/js/feather.min.js') }}"></script>
-    <script src="{{ URL::asset('assets/js/jquery.slimscroll.min.js') }}"></script>
+    {{-- <script src="{{ URL::asset('assets/js/jquery.min.js') }}"></script> --}}
+    <script src="{{ asset('assets/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('assets/js/jquery-ui.min.js') }}"></script>
+    <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/js/metismenu.min.js') }}"></script>
+    <script src="{{ asset('assets/js/waves.js') }}"></script>
+    <script src="{{ asset('assets/js/feather.min.js') }}"></script>
+    <script src="{{ asset('assets/js/jquery.slimscroll.min.js') }}"></script>
     {{--        <script src="{{ URL::asset('plugins/apexcharts/apexcharts.min.js') }}"></script> --}}
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 

@@ -10,7 +10,7 @@
 
         {{-- Selectize Email Tags Plugin --}}
         <link href={{asset('plugins/selectize/css/selectize.default.css')}} rel="stylesheet" type="text/css" />
-        
+
         <style>
             th{ vertical-align: middle !important;}
             .dt-button{
@@ -35,7 +35,7 @@
             }
 
         </style>
-        
+
 @endsection
 
 
@@ -78,17 +78,17 @@
                                         <tr>
                                             <th>ID</th>
                                             <th>Name</th>
-                                            <th>Email</th>  
+                                            <th>Email</th>
                                             <th>Mobile No</th>
                                             <th>City</th>
                                             <th>Country</th>
                                             <th>Birthday</th>
                                             <th>Passport Number</th>
-                                            {{-- @if (Auth::user()->userRole[0]->roleId == 1)   
+                                            {{-- @if (Auth::user()->userRole[0]->roleId == 1)
                                             <th>Hotel</th>
                                             @endif --}}
                                             {{-- <th>Status</th> --}}
-                                            <th>Created At</th>    
+                                            <th>Created At</th>
                                             <th>Actions</th>
                                         </tr><!--end tr-->
                                         </thead>
@@ -107,7 +107,7 @@
                                                         <td>{{ $user['customer'][0]['passport'] ?? 'N/A' }}</td>
                                                     @else
                                                         <td colspan="4">No customer information available</td>
-                                                    @endif   
+                                                    @endif
                                                     {{-- @if (Auth::user()->userRole[0]->roleId == 1)
                                                     <td>{{ $user['hotel']['hotelName'] }}</td>
                                                     @endif --}}
@@ -127,7 +127,7 @@
                                                         <div class="btn-group" role="group">
                                                             <a href="#" data-toggle="modal" data-target="#deactivateModal{{$user['id']}}" type="button" class="mr-2"><i class="fas fa-lock text-warning font-16"></i></a>
                                                         </div>
-                                                        @else  
+                                                        @else
                                                         <div class="btn-group" role="group">
                                                             <a href="#" data-toggle="modal" data-target="#activateModal{{$user['id']}}" type="button" class="mr-2"><i class="fas fa-lock-open text-success font-16"></i></a>
                                                         </div>
@@ -150,29 +150,29 @@
 
                                                 @include('modals.delete',['id' => $user['id'], 'name' => $user['firstName'].' '.$user['lastName'], 'type' => 'Customer', 'action' => '/user/delete/'.$user['id']])
 
-                                                @include('modals.resetPassword', ['id' => $user['id'], 'name' => $user['mobileNumber'], 'action' => '/customer/reset/'.$user['id']])   
-                                            @endforeach                                                                            
+                                                @include('modals.resetPassword', ['id' => $user['id'], 'name' => $user['mobileNumber'], 'action' => '/customer/reset/'.$user['id']])
+                                            @endforeach
                                         </tbody>
-                                    </table>                    
-                                </div>                                         
-                            </div><!--end card-body--> 
-                        </div><!--end card--> 
-                    </div> <!--end col-->                               
-                </div><!--end row--> 
+                                    </table>
+                                </div>
+                            </div><!--end card-body-->
+                        </div><!--end card-->
+                    </div> <!--end col-->
+                </div><!--end row-->
             </div>
         </div>
     </div>
 
-    
+
 
 @endsection
 
 @section('customPageJS')
         {{-- Required datatable js --}}
-        
+
         <script src={{asset('plugins/datatables/jquery.dataTables.min.js')}}></script>
         <script src={{asset('plugins/datatables/dataTables.select.min.js')}}></script>
-        
+
         <script src={{asset('plugins/datatables/dataTables.bootstrap4.min.js')}}></script>
         <script src={{asset('plugins/datatables/buttons.bootstrap4.min.js')}}></script>
         <script src={{asset('plugins/datatables/buttons.print.min.js')}}></script>
@@ -185,7 +185,7 @@
         <script src={{asset('plugins/datatables/responsive.bootstrap4.min.js')}}></script>
 
         {{-- Selectize Email Tags Plugin --}}
-        <script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script> 
+        <script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script>
 
         {{-- Datatable Script --}}
         <script>
@@ -195,12 +195,12 @@
                     'X-CSRF-TOKEN': "{{ csrf_token() }}"
                 }
                 });
-        
+
                 var table = $('#usersTable').DataTable( {
                     dom: 'Bfrtip',
-                    
+
                     buttons: ['csv','excel', 'copy',
-                        
+
                     // {
                     //   text: '<i class="fas fa-toggle-off"></i>&nbsp;&nbsp; Deactivate',
                     //     action: function () {
@@ -208,13 +208,13 @@
                     //       var data = table.rows({selected:  true}).data();
                     //       var newarray=[];
                     //       var nameArray=[];
-        
+
                     //       for (var i=0; i < data.length ;i++){
                     //           newarray.push(data[i][0]);
                     //           nameArray.push(data[i][1]);
                     //           $('#dataList').append(`<li class="userClass">`+data[i][1]+`</li>`)
                     //       }
-                              
+
                     //       var sData = newarray.join()
                     //       $('#data').val(sData)
                     //       $('#deactivateModal').modal('show')
@@ -234,11 +234,11 @@
                     //         table.rows().deselect();
                     //     }
                     // }
-                    ],  
+                    ],
                     select: {
                         style: 'multi'
                     },
-                    
+
                     initComplete: function () {
                         this.api().columns('.select-filter').every( function () {
                             var column = this;
@@ -248,7 +248,7 @@
                                     var val = $.fn.dataTable.util.escapeRegex(
                                         $(this).val()
                                     );
-            
+
                                     column
                                         .search( val ? '^'+val+'$' : '', true, false )
                                         .draw();
@@ -262,12 +262,12 @@
             } );
         </script>
         <script>
-          $('#btnDeactivateMany').on('click', function(){ 
+          $('#btnDeactivateMany').on('click', function(){
             $('#deactivateModal').modal('hide')
             var sData = $('#data').val()
-        
+
             $.ajax({
-        
+
               type:'POST',
               url:'/customer/deactivateMany', // change to deactivate categories url
               data:{id:sData},

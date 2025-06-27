@@ -22,7 +22,7 @@
                 @endforeach
             </div>
             <div style="width: 100%; height: 350px" class="tw-w-100">
-                <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
+                <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg', false) }}"
                      alt="epic rewards banner" class="reward-banner">
             </div>
         </div>

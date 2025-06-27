@@ -56,7 +56,7 @@
 
             <div class=" px-4">
                 <div class="d-flex flex-column justify-content-center align-items-center mb-5">
-                    <div class="fs-3 fw-bold text-center text-dark">Register</div>
+                    <div class="fs-3 fw-bold text-center text-dark">Registers</div>
                     <p>Sign up to book all your services.</p>
                     <div class="d-flex align-items-center">
                         @foreach($socialLogin as $login)

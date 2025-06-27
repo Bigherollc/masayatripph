@@ -27,7 +27,7 @@
     @if (isset($generalSetting) && !empty($generalSetting['favicon']))
         <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addHour()) }}">
     @else
-        <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+        <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png', false) }}">
     @endif
 
     <!-- Bootstrap core CSS -->
@@ -37,7 +37,7 @@
     <!--Plugin CSS-->
     <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
     <!--Gift Voucher Custom CSS-->
-    <link href="{{ asset('customer/css/giftvoucher.css') }}" rel="stylesheet" type="text/css">
+    <link href="{{ asset('customer/css/giftvoucher.css', false) }}" rel="stylesheet" type="text/css">
 
     <!--Font Awesome-->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -45,7 +45,7 @@
     <!-- Latest version of Font Awesome-->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
+    <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css', false) }}" type="text/css">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('customPageCSS')
 

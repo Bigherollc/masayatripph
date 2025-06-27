@@ -1,0 +1,84 @@
+import {
+    createApp
+} from "vue";
+import PrimeVue from 'primevue/config';
+import Partner from "./components/Partner.vue";
+
+import Button from 'primevue/button';
+import Tooltip from 'primevue/tooltip';
+import DatePicker from 'primevue/datepicker';
+import InputText from 'primevue/inputtext';
+import InputNumber from 'primevue/inputnumber';
+import Toast from 'primevue/toast';
+import ToastService from 'primevue/toastservice';
+import Stepper from 'primevue/stepper';
+import StepList from 'primevue/steplist';
+import StepPanels from 'primevue/steppanels';
+import StepItem from 'primevue/stepitem';
+import Step from 'primevue/step';
+import StepPanel from 'primevue/steppanel';
+import Divider from 'primevue/divider';
+import Accordion from 'primevue/accordion';
+import AccordionPanel from 'primevue/accordionpanel';
+import AccordionHeader from 'primevue/accordionheader';
+import AccordionContent from 'primevue/accordioncontent';
+import SelectButton from 'primevue/selectbutton';
+import Select from 'primevue/select';
+import Message from 'primevue/message';
+import Checkbox from 'primevue/checkbox';
+import Textarea from 'primevue/textarea';
+import Slider from 'primevue/slider';
+import AutoComplete from 'primevue/autocomplete';
+import Dialog from 'primevue/dialog';
+import Tabs from 'primevue/tabs';
+import TabList from 'primevue/tablist';
+import Tab from 'primevue/tab';
+import TabPanels from 'primevue/tabpanels';
+import TabPanel from 'primevue/tabpanel';
+import Popover from 'primevue/popover';
+import Card from 'primevue/card';
+
+import 'primeicons/primeicons.css';
+
+const app = createApp({});
+
+app.use(PrimeVue, {
+    ripple: true,
+});
+
+app.use(ToastService);
+
+app.component('Toast', Toast);
+app.component('Button', Button);
+app.component('DatePicker', DatePicker);
+app.component('InputText', InputText);
+app.component('InputNumber', InputNumber);
+app.component('Stepper', Stepper);
+app.component('StepList', StepList);
+app.component('StepPanel', StepPanel);
+app.component('StepPanels', StepPanels);
+app.component('Step', Step);
+app.component('StepItem', StepItem);
+app.component('Divider', Divider);
+app.component('Accordion', Accordion);
+app.component('AccordionPanel', AccordionPanel);
+app.component('AccordionHeader', AccordionHeader);
+app.component('AccordionContent', AccordionContent);
+app.component('SelectButton', SelectButton);
+app.component('Select', Select);
+app.component('Message', Message);
+app.component('Checkbox', Checkbox);
+app.component('Textarea', Textarea);
+app.component('Slider', Slider);
+app.component('AutoComplete', AutoComplete);
+app.component('Dialog', Dialog);
+app.component('Tabs', Tabs);
+app.component('TabList', TabList);
+app.component('Tab', Tab);
+app.component('TabPanels', TabPanels);
+app.component('TabPanel', TabPanel);
+app.component('Popover', Popover);
+app.component('Card', Card);
+
+app.component("partner", Partner);
+app.mount("#dining-app");

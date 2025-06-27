@@ -576,7 +576,7 @@
         <div class="container">
             <a href="{{ Auth::check() ? '/masayaPoints#epicPoints' : '#' }}" @unless (Auth::check()) data-bs-toggle="modal" data-bs-target="#loginModal" @endunless
             class=" d-flex justify-content-center">
-                <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner" class="reward-banner">
+                <img src="{{ asset('images/landingAssets/epicBanner.jpg', false) }}" alt="epic rewards banner" class="reward-banner">
             </a>
         </div>
     </section>

@@ -95,7 +95,7 @@
         <li class="flex-column gap-0">
             <div class="d-flex masaya_menu" id="masaya_menu"
                 style="display: flex; align-items: center; gap: 40px; width: 180px;">
-                <img src="{{ asset('images/masaya-favicon.png') }}" class="img-fluid" alt="image"
+                <img src="{{ asset('images/masaya-favicon.png', false) }}" class="img-fluid" alt="image"
                     style="height: 20px">
                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center">
                     Masaya Plus
@@ -136,7 +136,7 @@
                 <a href="#" data-bs-toggle="modal" data-bs-target="#languageSelector"
                     class="d-flex align-items-center gap-1">
                     @if (empty(Session::get('language')))
-                        <img src="{{ asset('assets/blade-flags/resources/svg/language-en.svg') }}" height="14"
+                        <img src="{{ asset('assets/blade-flags/resources/svg/language-en.svg', false) }}" height="14"
                             style="object-fit: cover" alt="selected language" />
                     @else
                         <img src="{{ asset('assets/blade-flags/resources/svg/language-' . Session::get('language') . '.svg') }}"

@@ -19,7 +19,7 @@
     @if ($siteSetting && isset($siteSetting->payload['favicon']))
         <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['favicon'], now()->addMinutes(30)) }}">
     @else
-        <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+        <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png', false) }}">
     @endif
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">

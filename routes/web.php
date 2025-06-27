@@ -402,7 +402,19 @@ Route::get('/adminLogin/otp/{id}', [LoginController::class, 'otp']);
 Route::post('/adminLogin/otpLogin/{id}', [LoginController::class, 'otpLogin']);
 Route::post('/adminResendOtp/{id}', [LoginController::class, 'resendOtp']);
 
-
+/*
+|--------------------------------------------------------------------------
+| Restaurant Manager Routes
+|--------------------------------------------------------------------------
+|
+| Auth Routes
+*/
+Route::prefix('restaurant-manager')->name('restaurant-manager.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\RestaurantManager\Auth\LoginController::class, 'loginPage'])->name('login-page');
+    Route::post('/', [\App\Http\Controllers\RestaurantManager\Auth\LoginController::class, 'login'])->name('login');
+    Route::get('/dashboard', \App\Http\Controllers\RestaurantManager\DashboardController::class)->name('dashboard');
+    Route::get('/partner', [\App\Http\Controllers\RestaurantManager\PartnerController::class, 'index'])->name('partner');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -459,7 +471,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::get('/delete/{id}', [UserController::class, 'delete']);
         Route::get('/reset/{id}', [UserController::class, 'reset']);
         Route::post('/deactivateMany', [UserController::class, 'deactivateMany']);
-        
+
         Route::get('/profile', [UserController::class, 'profile']);
         Route::get('/profile/edit/{id}', [UserController::class, 'editProfile']);
     });
@@ -939,7 +951,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('/{voucherRoute}')->group(function () {
-        Route::prefix('/voucherUserReview')->group(function () {});
+        Route::prefix('/voucherUserReview')->group(function () { });
     });
 
     Route::prefix('/voucherUserReview')->group(function () {
@@ -1006,11 +1018,11 @@ Route::group(['middleware' => 'auth:admin'], function () {
     });
 });
 
-Route::get('test-mail',function (){
+Route::get('test-mail', function () {
     return new \App\Mail\HotelBookingConfirmationMail();
 });
-Route::get('test-pdf',function (){
-    $pdf = \Barryvdh\Snappy\Facades\SnappyPdf::loadView('pdf.receipt.booking',);
+Route::get('test-pdf', function () {
+    $pdf = \Barryvdh\Snappy\Facades\SnappyPdf::loadView('pdf.receipt.booking', );
     $pdf->setPaper('A4', 'portrait');
     return $pdf->inline();
 });

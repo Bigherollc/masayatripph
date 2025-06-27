@@ -8,7 +8,7 @@
 
     <title>@yield('title', 'Masaya Trip')</title>
     <!-- Favicon -->
-    <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png', false) }}">
     <!-- Bootstrap core CSS -->
     <link href="{{ asset('customer/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
     <!--Custom CSS-->
@@ -25,7 +25,7 @@
     <div class="container vh-100 d-flex flex-column justify-content-center align-items-center">
         <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image" style="height: 3rem">
         <div class="w-100 d-flex justify-content-center align-items-center mt-5">
-            <img style="max-width: 20rem;" src="{{ asset('images/landingAssets/construction.png') }}" alt="Construction" class="Construction">.
+            <img style="max-width: 20rem;" src="{{ asset('images/landingAssets/construction.png', false) }}" alt="Construction" class="Construction">.
         </div>
         <h2 class="lh-1 mt-3 text-center">403 - Forbidden</h2>
         <p class="mb-4 text-center">You do not have permission to access this page.</p>

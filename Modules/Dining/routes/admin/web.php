@@ -5,6 +5,7 @@ use Modules\Dining\Http\Controllers\CategoryFoodController;
 use Modules\Dining\Http\Controllers\CouponController;
 use Modules\Dining\Http\Controllers\DiningController;
 use Modules\Dining\Http\Controllers\FranchiseController;
+use Modules\Dining\Http\Controllers\PartnerController;
 use Modules\Dining\Http\Controllers\RestaurantController;
 use Modules\Dining\Http\Controllers\MenuController;
 use Modules\Dining\Http\Controllers\VoucherRestaurantController;
@@ -132,6 +133,13 @@ Route::middleware(['auth:admin'])
                 Route::patch('{id}/activate', 'activate')->name('activate');
                 Route::patch('{id}/deactivate', 'deactivate')->name('deactivate');
         });
+
+        // Route::prefix('partner')
+        //     ->name('partner.')
+        //     ->controller(PartnerController::class)
+        //     ->group(function () {
+        //         Route::get('/', 'index')->name('index');
+        //     });
 
         // Group routes under the 'vouchers' prefix
         Route::prefix('vouchers')

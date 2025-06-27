@@ -79,7 +79,7 @@ class LoginController extends Controller
                     $otpServices->generateOTP($user->id, $emailBody);
                     $userId = Crypt::encryptString($user->id);
 
-                    return redirect('/adminLogin/otp/'.$userId.'?email='.$request->email);
+                    return redirect('/adminLogin/otp/' . $userId . '?email=' . $request->email);
                 } else {
                     return redirect()->back()->withInput()->with([
                         'error' => 'Incorrect password.',
@@ -114,7 +114,7 @@ class LoginController extends Controller
         ]);
 
         if (auth()->guard('admin')->attempt($request->only('email', 'password'))) {
-            if (! auth()->guard('admin')->user()->status) {
+            if (!auth()->guard('admin')->user()->status) {
                 $request->session()->flush();
 
                 return redirect()->route('adminLogin')->with(['error' => 'Access Denied. Please contact your system administrator.'])->withInput();
@@ -129,8 +129,8 @@ class LoginController extends Controller
 
                 return redirect()->route('restaurant.management.show');
             }
-            
-            return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(auth()->guard('admin')->user()->hotelDetails?->hotelId)]); 
+
+            return redirect()->route('hotel.dashboard', ['id' => Crypt::encryptString(auth()->guard('admin')->user()->hotelDetails?->hotelId)]);
         }
 
         return redirect()->route('adminLogin')->with(['error' => 'Invalid Credentials'])->withInput();

@@ -22,11 +22,12 @@ use Modules\Dining\Http\Controllers\VoucherRestaurantController;
 
 Route::middleware(['auth'])->group(function () {
     // Group routes under the 'dining' prefix
+        Route::get('/partner', [DiningController::class, 'partner']);
+
     Route::prefix('dining')->group(function () {
         // Route::get('/checkout/{transactionId}', [DiningController::class, 'checkout'])->name('dining.checkout');
 
         // Route to display the list of dining options
-        Route::get('/partner', [DiningController::class, 'partner'])->middleware('auth');
 
         // Group routes under the 'franchise' prefix within the 'dining' prefix
         Route::prefix('franchise')->group(function () {

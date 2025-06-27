@@ -187,7 +187,7 @@
         }
 
         .nav-tabs{
-            margin-bottom: 20px 
+            margin-bottom: 20px
             !important;
         }
         .nav-tabs > li.nav-item button {
@@ -329,7 +329,7 @@
         <div class="msytrpgvov2-teaser">
             <div class="col text-center">
                 <div class="tw-mx-auto position-relative">
-                    <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" class="msytrpgvov2-teaser__cover reward-banner" alt="epic rewards banner">
+                    <img src="{{ asset('images/landingAssets/epicBanner.jpg', false) }}" class="msytrpgvov2-teaser__cover reward-banner" alt="epic rewards banner">
                     <div class="position-absolute text-white top-0 right-0 left-0 w-100  h-100 d-flex justify-content-center align-items-center" style="background-image: linear-gradient(rgba(104, 113, 118, 0.6), rgba(104, 113, 118, 0.6))">
                         <div class="msytrpgvov2-teaser__content">
                             <h2 class="msytrpgvov2-teaser__title">{{config('app.name')}} Gift Voucher for Business</h2>
@@ -443,7 +443,7 @@
                                 'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397597664-a84b7710110945abbe687dce81c0c7ed.png?tr=q-75,w-386',
                                 'title' => 'Proceed to Payment',
                                 'description' => 'Continue to payment page and choose the payment method you prefer.'
-                                ],      
+                                ],
                                 [
                                 'number' => 4,
                                 'image' => 'https://ik.imagekit.io/tvlk/image/imageResource/2019/02/05/1549397600898-813db6b7f7e22faa5a5ad354f28c8e09.png?tr=q-75,w-386',

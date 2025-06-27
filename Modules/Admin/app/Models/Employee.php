@@ -46,6 +46,7 @@ class Employee extends Authenticatable
      *
      * @var array<string, string>
      */
+    protected $guard_name = 'admin';
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];

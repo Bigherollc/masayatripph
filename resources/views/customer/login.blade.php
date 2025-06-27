@@ -45,7 +45,7 @@
             </div>
             <div class="modal-body px-4">
                 <div class="d-flex flex-column justify-content-center align-items-center mb-5">
-                    <div class="fs-3 fw-bold text-center text-dark">Register</div>
+                    <div class="fs-3 fw-bold text-center text-dark">Registersa</div>
                     <p>Sign up to book all your services.</p>
                 </div>
                 {{-- RESPONSE MESSAGE STARTS HERE --}}

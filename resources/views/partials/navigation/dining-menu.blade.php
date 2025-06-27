@@ -20,5 +20,12 @@
                 Vouchers
             </a>
         @endif
+
+        @if($user->hasPermissionTo('dining voucher list'))
+            <a class="nav-link {{ Request::is('admin/partner*') ? 'active' : '' }}"
+                href="{{ route('partner.index') }}">
+                Partner
+            </a>
+        @endif
     </div>
 </li>

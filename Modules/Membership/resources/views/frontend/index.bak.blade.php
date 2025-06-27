@@ -342,7 +342,7 @@
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
+                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg', false) }}"
                          alt="epic rewards banner" class="reward-banner">
                 </div>
             </div>
@@ -350,7 +350,7 @@
         <div class="container tw-mt-36">
             <div class="row">
                 <div class="col-md-6">
-                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
+                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg', false) }}"
                          alt="epic rewards banner" class="reward-banner">
                 </div>
                 <div class="col-md-6 tw-py-4 mt-2">
@@ -428,7 +428,7 @@
         <div class="container tw-mt-36 tw-mb-96">
             <div class="row">
                 <div class="col-md-6 w-relative">
-                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
+                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg', false) }}"
                          alt="epic rewards banner" class="reward-banner">
                     <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
                         <p class="tw-text-xl tw-text-black mb-2">How It Work</p>
@@ -452,7 +452,7 @@
                     </div>
                 </div>
                 <div class="col-md-6 w-relative">
-                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
+                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg', false) }}"
                          alt="epic rewards banner" class="reward-banner">
                     <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
                         <p class="tw-text-xl tw-text-black mb-2">Join Us Today!</p>

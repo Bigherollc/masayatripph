@@ -35,7 +35,8 @@ export default defineConfig({
     },
     server: {
         hot: true,
-        host: 'masayatriph.test',
+        // host: 'masayatriph.test',
+        host: 'localhost',
         hotFile: '../../storage-setting/dining-vite.hot',
         watch: {
             usePolling: true,

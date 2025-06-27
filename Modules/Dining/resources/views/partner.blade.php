@@ -264,7 +264,8 @@
         /* Add consistent height to the slider track for proper alignment */
         .slider-track {
             width: 100%;
-            height: 5px; /* Ensures the track has a visible height */
+            height: 5px;
+            /* Ensures the track has a visible height */
             position: absolute;
             margin: auto;
             top: 0;
@@ -279,36 +280,45 @@
 
         input[type="range"]::-webkit-slider-runnable-track {
             -webkit-appearance: none;
-            height: 5px; /* Matches the height of the slider track */
+            height: 5px;
+            /* Matches the height of the slider track */
         }
 
         input[type="range"]::-moz-range-track {
             -moz-appearance: none;
-            height: 5px; /* Matches the height of the slider track */
+            height: 5px;
+            /* Matches the height of the slider track */
         }
 
         input[type="range"]::-ms-track {
             appearance: none;
-            height: 5px; /* Matches the height of the slider track */
+            height: 5px;
+            /* Matches the height of the slider track */
         }
 
         /* Style for slider thumbs */
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 16px; /* Ensures the thumb is large enough to be clickable */
-            width: 16px; /* Matches the thumb's width */
+            height: 16px;
+            /* Ensures the thumb is large enough to be clickable */
+            width: 16px;
+            /* Matches the thumb's width */
             background-color: #3264fe;
             cursor: pointer;
-            margin-top: -5px; /* Aligns the thumb vertically with the track */
-            margin-left: -24px; /* Aligns the thumb vertically with the track */
+            margin-top: -5px;
+            /* Aligns the thumb vertically with the track */
+            margin-left: -24px;
+            /* Aligns the thumb vertically with the track */
             pointer-events: auto;
             border-radius: 50%;
         }
 
         input[type="range"]::-moz-range-thumb {
             -webkit-appearance: none;
-            height: 16px; /* Same height as the Webkit thumb */
-            width: 16px; /* Same width as the Webkit thumb */
+            height: 16px;
+            /* Same height as the Webkit thumb */
+            width: 16px;
+            /* Same width as the Webkit thumb */
             cursor: pointer;
             margin-left: -30px;
             border-radius: 50%;
@@ -318,7 +328,8 @@
 
         input[type="range"]::-ms-thumb {
             appearance: none;
-            height: 16px; /* Matches the thumb size for consistency */
+            height: 16px;
+            /* Matches the thumb size for consistency */
             width: 16px;
             cursor: pointer;
             border-radius: 50%;
@@ -329,7 +340,8 @@
         /* Active state styling for thumb */
         input[type="range"]:active::-webkit-slider-thumb {
             background-color: #ffffff;
-            border: 3px solid #3264fe; /* Adds a border for better feedback on drag */
+            border: 3px solid #3264fe;
+            /* Adds a border for better feedback on drag */
         }
 
         #loader {
@@ -338,26 +350,35 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(255, 255, 255, 0.6); /* Semi-transparent overlay */
-            z-index: 9999; /* Ensures the loader is on top */
+            background: rgba(255, 255, 255, 0.6);
+            /* Semi-transparent overlay */
+            z-index: 9999;
+            /* Ensures the loader is on top */
             display: flex;
             justify-content: center;
             align-items: center;
-            pointer-events: none; /* Prevent blocking interactions with page elements */
-            display: none; /* Initially hide the loader */
+            pointer-events: none;
+            /* Prevent blocking interactions with page elements */
+            display: none;
+            /* Initially hide the loader */
         }
 
         #loader.show {
-            display: flex; /* Show loader when class "show" is added */
+            display: flex;
+            /* Show loader when class "show" is added */
         }
 
         #status-page {
             width: 50px;
             height: 50px;
-            border: 5px solid #f3f3f3; /* Light gray border */
-            border-top: 5px solid #3498db; /* Blue spinner color */
-            border-radius: 50%; /* Circular shape */
-            animation: spin 1s linear infinite; /* Infinite rotation animation */
+            border: 5px solid #f3f3f3;
+            /* Light gray border */
+            border-top: 5px solid #3498db;
+            /* Blue spinner color */
+            border-radius: 50%;
+            /* Circular shape */
+            animation: spin 1s linear infinite;
+            /* Infinite rotation animation */
         }
 
         .occupancy-btn {
@@ -374,6 +395,7 @@
             0% {
                 transform: rotate(0deg);
             }
+
             100% {
                 transform: rotate(360deg);
             }
@@ -383,9 +405,13 @@
 @endsection
 
 @section('content')
-    <div id="dining-app">
-        <partner :data="{{ json_encode($data) }}" ></partner>
-    </div>
+    @if ($data)
+        <div id="dining-app">
+            <partner :data="{{ json_encode($data) }}"></partner>
+        </div>
+    @else
+        <div class="alert alert-warning">No data found.</div>
+    @endif
 @endsection
 
 @section('customPageJS')

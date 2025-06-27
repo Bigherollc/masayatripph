@@ -2,7 +2,7 @@
 @php
     $user = auth()->guard('admin')->user();
     $url = request()->path();
-    
+
 @endphp
 <style>
     .sidebar {
@@ -78,21 +78,23 @@
             </a>
         </li>
 
-        
+
         @include('partials.navigation.hotel-menu')
 
+        @include('partials.navigation.restaurant-manager')
+
         @include('partials.navigation.tours.index')
-        
+
         @include('partials.navigation.dining-menu')
-      
+
         @include('partials.navigation.transportation-menu')
 
         @include('partials.navigation.visa-menu')
-        
+
         @include('partials.navigation.coupon-management-menu')
-        
+
         @include('partials.navigation.transaction-menu')
-        
+
         @include('partials.navigation.staff-management-menu')
 
         @include('partials.navigation.membership-menu')

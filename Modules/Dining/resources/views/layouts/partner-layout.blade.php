@@ -10,7 +10,7 @@
     <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')">
 
     <!-- Favicon -->
-    <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png', false) }}">
     <!-- Bootstrap core CSS -->
     <link href="{{ asset('customer/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
     <!--Custom CSS-->
@@ -46,9 +46,9 @@
     @if (!request()->is('dining/partner'))
         @include('customer.components.navigation')
     @endif
-    
+
     @yield('content')
-    
+
     @if (!request()->is('dining/partner'))
         @include('customer.components.footer')
     @endif

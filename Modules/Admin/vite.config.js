@@ -1,8 +1,20 @@
-import { defineConfig } from 'vite';
+import {
+    defineConfig
+} from 'vite';
 import laravel from 'laravel-vite-plugin';
-import { readdirSync, statSync } from 'fs';
-import { join,relative,dirname } from 'path';
-import { fileURLToPath } from 'url';
+import {
+    readdirSync,
+    statSync
+} from 'fs';
+import {
+    join,
+    relative,
+    dirname
+} from 'path';
+import {
+    fileURLToPath
+} from 'url';
+import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
     build: {
@@ -14,13 +26,37 @@ export default defineConfig({
         laravel({
             publicDirectory: '../../public',
             buildDirectory: 'build-admin',
+            hotFile: '../../storage-setting/admin-vite.hot',
             input: [
                 __dirname + '/resources/assets/sass/app.scss',
                 __dirname + '/resources/assets/js/app.js'
             ],
             refresh: true,
         }),
+        vue({
+            template: {
+                transformAssetUrls: {
+                    base: null,
+                    includeAbsolute: false,
+                },
+            },
+        })
     ],
+    resolve: {
+        extensions: ['.js', '.vue', '.json'], // This is important for automatic .vue resolution
+        alias: {
+            vue: 'vue/dist/vue.esm-bundler.js',
+        },
+    },
+    server: {
+        hot: true,
+        // host: 'masayatriph.test',
+        host: 'localhost',
+        hotFile: '../../storage-setting/dining-vite.hot',
+        watch: {
+            usePolling: true,
+        }
+    }
 });
 // Scen all resources for assets file. Return array
 //function getFilePaths(dir) {
