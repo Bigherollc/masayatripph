@@ -22,10 +22,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \URL::forceScheme('http');
-        // if ($this->app->environment('production') || $this->app->environment('staging')) {
-        //     \URL::forceScheme('http');
-        // }
+        if ($this->app->environment('production') || $this->app->environment('staging')) {
+            \URL::forceScheme('https');
+        }
 
         Request::macro('hasValidSignature', function ($absolute = true) {
             $allowedPaths = ['livewire/upload-file', 'livewire/preview-file'];
