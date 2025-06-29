@@ -11,6 +11,8 @@ class PreferenceDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-
+        $this->call([
+            LanguageSeeder::class,
+        ]);
     }
 }
