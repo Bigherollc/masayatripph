@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -74,6 +75,11 @@ class User extends Authenticatable
     public function restaurantManagers(): HasMany
     {
         return $this->hasMany(RestaurantManager::class);
+    }
+
+    public function restaurantManager(): HasOne
+    {
+        return $this->hasOne(RestaurantManager::class);
     }
 
     public function sendPasswordResetNotification($token)

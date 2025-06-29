@@ -402,19 +402,6 @@ Route::get('/adminLogin/otp/{id}', [LoginController::class, 'otp']);
 Route::post('/adminLogin/otpLogin/{id}', [LoginController::class, 'otpLogin']);
 Route::post('/adminResendOtp/{id}', [LoginController::class, 'resendOtp']);
 
-/*
-|--------------------------------------------------------------------------
-| Restaurant Manager Routes
-|--------------------------------------------------------------------------
-|
-| Auth Routes
-*/
-Route::prefix('restaurant-manager')->name('restaurant-manager.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\RestaurantManager\Auth\LoginController::class, 'loginPage'])->name('login-page');
-    Route::post('/', [\App\Http\Controllers\RestaurantManager\Auth\LoginController::class, 'login'])->name('login');
-    Route::get('/dashboard', \App\Http\Controllers\RestaurantManager\DashboardController::class)->name('dashboard');
-    Route::get('/partner', [\App\Http\Controllers\RestaurantManager\PartnerController::class, 'index'])->name('partner');
-});
 
 /*
 |--------------------------------------------------------------------------

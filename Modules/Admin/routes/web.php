@@ -29,9 +29,9 @@ Route::prefix('admin')->group(function() {
 
     Route::get('/partner', [PartnerController::class, 'index'])->name('partner.index');
 
-    Route::resource('restaurant-manager', RestaurantManagerController::class);
-    Route::get('restaurant-manager/restaurant-list/{franchiseId}', [RestaurantManagerController::class, 'getRestaurant']);
-    Route::get('/restaurant-search', FetchRestaurantController::class);
+    // Route::resource('restaurant-manager', RestaurantManagerController::class);
+    // Route::get('restaurant-manager/restaurant-list/{franchiseId}', [RestaurantManagerController::class, 'getRestaurant']);
+    // Route::get('/restaurant-search', FetchRestaurantController::class);
 
     Route::controller(EmployeeController::class)
         ->name('admin.')

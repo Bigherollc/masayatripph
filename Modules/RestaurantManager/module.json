@@ -1,0 +1,11 @@
+{
+    "name": "RestaurantManager",
+    "alias": "restaurantmanager",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\RestaurantManager\\Providers\\RestaurantManagerServiceProvider"
+    ],
+    "files": []
+}
