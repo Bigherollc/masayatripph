@@ -82,10 +82,7 @@
             <li class="breadcrumb-item active text-muted" aria-current="page"> {{ $masaya->translate('Checkout') }}</li>
         </ul>
       </nav>
-      <div class="row">
-          @php
-              $membershipDiscount = Auth::check() && Auth::user()->hasMembership() ?  10 : 0;
-          @endphp
+      <div class="row">          
           <div class="col-lg-7 mb-4" id="app-hotels">
               <checkout :hotel="{{ json_encode($hotel) }}"
                         :transaction="{{ json_encode($transaction) }}"
@@ -248,7 +245,7 @@
                           <tfoot class="bg-title">
                               <tr>
                                   <th class="font-weight-bold white">Total</th>
-                                  <th class="font-weight-bold white"  id="total_price">{{ $masaya->convert($transaction['totalPrice']) }}</th>
+                                  <th class="font-weight-bold white"  id="total_price">{{ $masaya->convert($transaction['totalPrice'] - ($transaction['totalPrice'] / $membershipDiscount)) }}</th>
                               </tr>
                           </tfoot>
                       </table>

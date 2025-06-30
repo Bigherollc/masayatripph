@@ -160,7 +160,7 @@
             <td>Discount</td>
             <td class="theme2">
               {{ currency }}
-              {{ new Intl.NumberFormat().format(transaction.unitPrice) }}
+              {{ (Number(transaction.unitPrice) / Number(membershipDiscount)) }}
             </td>
           </tr>
         </tbody>
@@ -169,11 +169,7 @@
             <th class="font-weight-bold white">Total</th>
             <th class="font-weight-bold white">
               {{ currency }}
-              {{
-                new Intl.NumberFormat().format(
-                  transaction.totalPrice - totalDiscount
-                )
-              }}
+              {{ transaction.unitPrice - (Number(transaction.unitPrice) / Number(membershipDiscount)) }}
             </th>
           </tr>
         </tfoot>
@@ -195,6 +191,10 @@ import { loadStripe } from "@stripe/stripe-js";
 import axios from "axios";
 
 const props = defineProps({
+  membershipDiscount: {
+    type: String,
+    required: true,
+  },
   transaction: {
     type: Object,
     required: true,
