@@ -15,6 +15,7 @@ use Modules\Membership\Models\MembershipPlan;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipUser;
 use App\Models\Transaction;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -289,6 +290,12 @@ class User extends Authenticatable
     public function hasMembership(): bool
     {
         return $this->hasMany(MembershipUser::class, 'user_id', 'id')->exists();
+    }
+
+
+    public function membership(): HasOne
+    {
+        return $this->hasOne(MembershipUser::class, 'user_id', 'id');
     }
 
 
