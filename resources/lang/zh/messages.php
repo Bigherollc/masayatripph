@@ -11,6 +11,23 @@ return [
     'masaya_plus' => 'Masaya Plus',
     'community' => '社区',
     'membership' => '会员资格',
+    'featured' => '精选',
+    'hotels' => '酒店',
+    'just_for_you' => '为您精选',
+    'popular' => '热门',
+    'masaya_trip' => 'Masaya 之旅',
+    
+    // Home Page Specific
+    'find_perfect_stay' => '今天就来找到您的完美住宿吧。',
+    'discover_next_adventure' => '只需几次点击，发现并预订您的下一次冒险。',
+    'use_masaya_points' => '使用 :points Masaya 积分预订此酒店！',
+    'buy_masaya_points' => '在这里购买 Masaya 积分',
+    'login_to_purchase' => '登录购买 Masaya 积分！',
+    'per_night' => '每晚',
+    'from' => '起价',
+    'star_property' => ':rating 星级酒店。',
+    'hotels_count' => '家酒店',
+    'tours_count' => '个景点',
 
     'hotel_booking_subtitle' => '找到最适合您的酒店，享受舒适与奢华。您的完美旅程正等着您！',
 

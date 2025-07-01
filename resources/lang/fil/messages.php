@@ -11,6 +11,23 @@ return [
     'masaya_plus' => 'Masaya Plus',
     'community' => 'Komunidad',
     'membership' => 'Membership',
+    'featured' => 'Tampok',
+    'hotels' => 'Mga Hotel',
+    'just_for_you' => 'para sa iyo',
+    'popular' => 'Sikat',
+    'masaya_trip' => 'Masaya trip',
+    
+    // Home Page Specific
+    'find_perfect_stay' => 'Hanapin ang iyong perpektong matutuluyan sa amin ngayon.',
+    'discover_next_adventure' => 'Tuklasin at mag-book ng inyong susunod na adventure sa ilang click lang.',
+    'use_masaya_points' => 'Gamitin ang :points Masaya points para ma-book ang hotel na ito!',
+    'buy_masaya_points' => 'Bumili ng masaya points dito',
+    'login_to_purchase' => 'Mag-login para makabili ng Masaya points!',
+    'per_night' => 'Bawat Gabi',
+    'from' => 'Mula sa',
+    'star_property' => ':rating-star na property.',
+    'hotels_count' => 'Mga Hotel',
+    'tours_count' => 'Mga Tour',
 
     'hotel_booking_subtitle' => 'Tuklasin ang tamang hotel para sa iyong kaginhawaan at saya. Naghihintay ang iyong perpektong bakasyon!',
 

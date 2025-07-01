@@ -98,7 +98,7 @@
                 <img src="{{ asset('images/masaya-favicon.png') }}" class="img-fluid" alt="image"
                     style="height: 20px">
                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center">
-                    Masaya Plus
+                    {{ $masaya->translate('masaya_plus') }}
                     <i class="icon-arrow-down" aria-hidden="true" style="transition-duration: 300ms;"></i>
                 </a>
             </div>

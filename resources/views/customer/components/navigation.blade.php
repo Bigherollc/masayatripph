@@ -109,7 +109,7 @@
                             <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                    data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
-                                    Masaya Plus
+                                    {{ $masaya->translate('masaya_plus') }}
                                     <i class="icon-arrow-down" aria-hidden="true"></i>
                                 </a>
                                 <ul class="dropdown-menu text-center p-3">
