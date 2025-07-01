@@ -551,7 +551,9 @@
                         <a href="/destinationDetail/{{ $destination['id'] }}?destination={{ $destination['country'] }}">
                             <div class="destination-card rounded" style=" background-image: url('{{ $destination['images'][0] }}');">
                                 <div class="destination-card-content">
-                                    <h1 class="fw-bold text-white">{{ $destination['country'] }}</h1>
+                                    <h1 class="fw-bold text-white">
+                                        {{ __('messages.' . strtolower(str_replace(' ', '_', $destination['country'])), [], null, $destination['country']) }}
+                                    </h1>
                                 </div>
                                 @if(count($destinationCount))
                                     <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} {{ __('messages.hotels_count') }} | {{ $destinationCount[$i]['tours'] }} {{ __('messages.tours_count') }}</div>
