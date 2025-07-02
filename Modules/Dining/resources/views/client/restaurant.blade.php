@@ -433,4 +433,8 @@
 
 @section('customPageJS')
     @vite(['resources/assets/js/app.js'], 'build-dining')
+    <script
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI&libraries=places"
+    async defer
+    ></script>
 @endsection

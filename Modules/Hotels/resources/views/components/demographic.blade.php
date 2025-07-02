@@ -123,6 +123,7 @@
         map = new Map(document.getElementById("demographicMap"), {
             center: { lat, lng },
             zoom: 12,
+            zoomControl: true,
         });
 
         marker = new google.maps.Marker({
