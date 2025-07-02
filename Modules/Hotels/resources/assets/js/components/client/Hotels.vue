@@ -1,10 +1,10 @@
 <template>
   <div>
-    <Search />
+    <Search :translations="props.translations" />
 
     <div class="row container mx-auto py-4" style="z-index: 1">
       <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pt-0 md:px-4 md:pt-3">
-        <Filter />
+        <Filter :translations="props.translations" />
       </div>
 
       <!-- Loading State -->
@@ -51,6 +51,10 @@
     },
     rooms: {
       type: Number
+    },
+    translations: {
+      type: Object,
+      default: () => ({})
     },
   });
 

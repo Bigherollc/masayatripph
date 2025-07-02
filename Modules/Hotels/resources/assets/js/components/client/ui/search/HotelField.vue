@@ -2,7 +2,7 @@
 	<div class="w-100 position-relative" tabindex="-1" ref="typeAheadWrapperRef">
 		<InputText
 			v-model="destination"
-			placeholder="Where to?"
+			:placeholder="props.translations.where_to || 'Where to?'"
 			size="large"
 			@focus="toggleTypeAhead"
 			@keydown.enter="searchHotels(hasFilters)"
@@ -11,7 +11,7 @@
 		<div v-if="showTypeAhead" class="popper-destination">
 			<div class="row">
 				<div class="col-md-12 d-flex flex-column gap-2">
-					<label>Destinations in the Philippines</label>
+					<label>{{ props.translations.destinations_philippines || 'Destinations in the Philippines' }}</label>
 					<div v-if="loading" class="d-flex justify-content-center">
 						<i class="fa-solid fa-spinner spinner"></i>
 					</div>
@@ -40,6 +40,14 @@
 <script setup>
   import { ref, onMounted, onBeforeUnmount } from 'vue';
 	import useState from '../../../../store/useState';
+
+	// Define props to receive translations
+	const props = defineProps({
+		translations: {
+			type: Object,
+			default: () => ({})
+		}
+	});
 
   const typeAheadWrapperRef = ref(null);
 	const showTypeAhead = ref(false);
