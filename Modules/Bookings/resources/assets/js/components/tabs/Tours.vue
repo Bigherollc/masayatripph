@@ -11,7 +11,7 @@
                 <InputText
                     @focus="handleInputTextFocus"
                     v-model="destination"
-                    placeholder="Where to?"
+                    :placeholder="props.translations.where_to || 'Where to?'"
                     size="large"
                     @blur="handleTypeAheadBlur"
                 />
@@ -52,15 +52,28 @@
                 </div>
             </div>
             <div class="col-lg-6">
-                <DatePicker v-model="desired_date" :minDate="minDate" dateFormat="dd M yy" class="w-100" placeholder="Travel Date"/>
+                <DatePicker 
+                    v-model="desired_date" 
+                    :minDate="minDate" 
+                    dateFormat="dd M yy" 
+                    class="w-100" 
+                    :placeholder="props.translations.travel_date || 'Travel Date'"
+                />
             </div>
             <div class="col-lg-6">
-                <InputNumber v-model="pax" :step="1" :min="1" showButtons fluid placeholder="Number of Travellers"/>
+                <InputNumber 
+                    v-model="pax" 
+                    :step="1" 
+                    :min="1" 
+                    showButtons 
+                    fluid 
+                    :placeholder="props.translations.number_of_travellers || 'Number of Travellers'"
+                />
             </div>
         </div>
         <Button
             @click="search()"
-            label="Search"
+            :label="props.translations.search || 'Search'"
             icon="pi pi-search"
             :loading="loading"
             :disabled="loading"
@@ -74,6 +87,14 @@
  <script setup>
     import { ref, onMounted } from "vue"
     import axios from "axios"
+
+    // Define props to receive translations
+    const props = defineProps({
+        translations: {
+            type: Object,
+            default: () => ({})
+        }
+    })
    
     const locations = ref(null)
     const destination = ref(null)

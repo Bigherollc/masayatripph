@@ -2,15 +2,8 @@
 
 namespace App\Helpers;
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\App;
 use Modules\Preference\Models\Language;
-use Modules\Preference\Models\Translation;
-use Stichoza\GoogleTranslate\Exceptions\LargeTextException;
-use Stichoza\GoogleTranslate\Exceptions\RateLimitException;
-use Stichoza\GoogleTranslate\Exceptions\TranslationRequestException;
-use Stichoza\GoogleTranslate\GoogleTranslate;
 
 class TranslateTextHelper
 {
@@ -51,32 +44,25 @@ class TranslateTextHelper
     }
 
     /**
-     * Translate the given text from the source language to the target language.
+     * Translate the given text using Laravel's built-in translation system.
      *
      * @param string $text The text to be translated.
      * @return string The translated text.
      */
     public static function translate(string $text): string
     {
-        $locale = session()->get('locale') ?? 'en';
-
-
-        $cacheKey = "translation_{$locale}_" . md5($text);
-
-
-        $translate = Translation::where('from', $text )
-            ->where('locale', $locale)
-            ->select(['to'])
-            ->first();
-
-        return $translate ? $translate->to : $text;
-
+        // Use Laravel's built-in translation system
+        // This will automatically use the current locale set by the SetLocale middleware
+        return __($text);
     }
 
+    /**
+     * Get available languages from the Language model
+     *
+     * @return array
+     */
     public static function getLanguages()
     {
         return collect(Language::all())->toArray();
     }
-
-
 }

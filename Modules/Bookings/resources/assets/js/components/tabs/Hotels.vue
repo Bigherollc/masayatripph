@@ -11,14 +11,14 @@
                     <InputText
                         @focus="handleInputTextFocus"
                         v-model="destination"
-                        placeholder="Where to?"
+                        :placeholder="props.translations.where_to || 'Where to?'"
                         size="large"
                         @blur="handleTypeAheadBlur"
                     />
                     <div v-if="showTypeAhead" class="popper-destination">
                         <div class="row">
                         <div class="col-md-12 d-flex flex-column gap-2">
-                            <label>Destinations we serve "bali, Indonesia", Philippines</label>
+                            <label>{{ props.translations.destinations_we_serve || 'Destinations we serve' }} "bali, Indonesia", Philippines</label>
                             <div
                                 v-if="loading"
                                 class="d-flex justify-content-center"
@@ -97,9 +97,9 @@
                     type="button"
                     class="btn custom-btn w-100 h-100"
                 >
-                    <span id="adults-value">{{ adults }} adults</span> .
-                    <span id="children-value">{{ childrens }}</span> children .
-                    <span id="rooms-value">{{ rooms }}</span> room
+                    <span id="adults-value">{{ adults }} {{ props.translations.adults || 'adults' }}</span> .
+                    <span id="children-value">{{ childrens }}</span> {{ props.translations.children || 'children' }} .
+                    <span id="rooms-value">{{ rooms }}</span> {{ rooms === 1 ? (props.translations.room || 'room') : (props.translations.rooms || 'rooms') }}
                 </button>
 
                 <div
@@ -116,7 +116,7 @@
                             class="d-flex justify-content-between align-items-center"
                             style="height: 40px"
                         >
-                            <div class="text-black m-0 fw-medium">Room</div>
+                            <div class="text-black m-0 fw-medium">{{ props.translations.room || 'Room' }}</div>
                             <div
                             class="d-flex gap-3 justify-content-center align-items-center"
                             >
@@ -145,8 +145,8 @@
                             class="d-flex justify-content-between align-items-center gap-2"
                         >
                             <div style="margin-right: 12px">
-                            <p class="text-black m-0 fw-medium">Adults</p>
-                            <p style="font-size: 12px">Ages 18 or above</p>
+                            <p class="text-black m-0 fw-medium">{{ props.translations.adults || 'Adults' }}</p>
+                            <p style="font-size: 12px">{{ props.translations.ages_18_or_above || 'Ages 18 or above' }}</p>
                             </div>
                             <div
                             class="d-flex gap-3 justify-content-center align-items-center"
@@ -176,8 +176,8 @@
                             class="d-flex justify-content-between align-items-center"
                         >
                             <div class="me-2">
-                            <p class="text-black m-0 fw-medium">Children</p>
-                            <p style="font-size: 12px">Ages 0-17</p>
+                            <p class="text-black m-0 fw-medium">{{ props.translations.children || 'Children' }}</p>
+                            <p style="font-size: 12px">{{ props.translations.ages_0_17 || 'Ages 0-17' }}</p>
                             </div>
                             <div>
                             <div
@@ -219,7 +219,7 @@
                             binary
                             @change="toggleGroupRates"
                             />
-                            <div>Exclusive Group Rates</div>
+                            <div>{{ props.translations.exclusive_group_rates || 'Exclusive Group Rates' }}</div>
                             <GroupRatesDialog
                                 ref="groupRatesRef"
                                 :destination="destination"
@@ -236,7 +236,7 @@
         </div>
         <Button
             @click="search()"
-            label="Search"
+            :label="props.translations.search || 'Search'"
             icon="pi pi-search"
             :loading="loading"
             :disabled="loading || rooms > 9"
@@ -252,6 +252,14 @@
     import GroupRatesDialog from "../dialogs/GroupRatesDialog"
     import axios from "axios"
     import { debounce, isEmpty } from "lodash"
+
+    // Define props to receive translations
+    const props = defineProps({
+        translations: {
+            type: Object,
+            default: () => ({})
+        }
+    })
 
     const mouseOveredDestination = ref({})
     const destination = ref("")
