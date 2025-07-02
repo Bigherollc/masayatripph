@@ -435,7 +435,27 @@
 
         <div class="container search-container w-100 ">
             <div class="bg-white p-4 shadow rounded" id="app-bookings">
-                <search/>
+                @php
+                    $translations = [
+                        'hotels' => __('messages.hotels'),
+                        'tours' => __('messages.tours'),
+                        'destinations' => __('messages.destination'),
+                        'where_to' => __('messages.where_to'),
+                        'search' => __('messages.search'),
+                        'destination' => __('messages.destination'),
+                        'travel_date' => __('messages.travel_date'),
+                        'number_of_travellers' => __('messages.number_of_travellers'),
+                        'destinations_we_serve' => __('messages.destinations_we_serve'),
+                        'adults' => __('messages.adults'),
+                        'children' => __('messages.children'),
+                        'room' => __('messages.room'),
+                        'rooms' => __('messages.rooms'),
+                        'exclusive_group_rates' => __('messages.exclusive_group_rates'),
+                        'ages_18_or_above' => __('messages.ages_18_or_above'),
+                        'ages_0_17' => __('messages.ages_0_17')
+                    ];
+                @endphp
+                <search :translations="{{ json_encode($translations) }}"/>
             </div>
         </div>
     </div>

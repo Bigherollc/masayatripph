@@ -38,6 +38,20 @@ return [
     'coupons' => 'Coupons',
     'profile' => 'Profile',
     'masaya_points' => 'Masaya Points',
+
+    // Search Form Specific
+    'where_to' => 'Where to?',
+    'search' => 'Search',
+    'travel_date' => 'Travel Date',
+    'number_of_travellers' => 'Number of Travellers',
+    'destinations_we_serve' => 'Destinations we serve',
+    'adults' => 'Adults',
+    'children' => 'Children',
+    'room' => 'Room',
+    'rooms' => 'Rooms',
+    'exclusive_group_rates' => 'Exclusive Group Rates',
+    'ages_18_or_above' => 'Ages 18 or above',
+    'ages_0_17' => 'Ages 0-17',
     'my_bookings' => 'My Bookings',
     'logout' => 'Logout',
     'partner_dashboard' => 'Partner Dashboard',
@@ -121,6 +135,8 @@ return [
     'visa' => 'Visa',
     'currency_list' => 'Currency List',
     'language_setting' => 'Language Setting',
+    'all_rights_reserved' => 'All rights reserved.',
+    'default_copyright' => '2025 Masaya Trip Inc. All rights reserved.',
 ];
 
 

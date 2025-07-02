@@ -16,17 +16,32 @@
        <Destinations
           v-if="selectedTab === NAVIGATIONS.Destinations"
           :loading="loading"
+          :translations="translations"
        />
-       <Tours v-if="selectedTab === NAVIGATIONS.Tours" />
-       <Hotels v-if="selectedTab === NAVIGATIONS.Hotels" />
+       <Tours 
+          v-if="selectedTab === NAVIGATIONS.Tours"
+          :translations="translations"
+       />
+       <Hotels 
+          v-if="selectedTab === NAVIGATIONS.Hotels"
+          :translations="translations"
+       />
     </div>
  </template>
  
  <script setup>
-    import { ref } from "vue"
+    import { ref, computed } from "vue"
     import Destinations from "./tabs/Destinations"
     import Tours from "./tabs/Tours"
     import Hotels from "./tabs/Hotels"
+ 
+    // Define props to receive translations
+    const props = defineProps({
+        translations: {
+            type: Object,
+            default: () => ({})
+        }
+    })
  
     const NAVIGATIONS = {
        Hotels: "Hotels",
@@ -34,23 +49,23 @@
        Destinations: "Destinations",
     }
  
-    const NAVIGATION = [
+    const NAVIGATION = computed(() => [
        {
           id: NAVIGATIONS.Hotels,
-          label: NAVIGATIONS.Hotels,
+          label: props.translations.hotels || NAVIGATIONS.Hotels,
           icon: "fa-solid fa-hotel",
        },
        {
           id: NAVIGATIONS.Tours,
-          label: NAVIGATIONS.Tours,
+          label: props.translations.tours || NAVIGATIONS.Tours,
           icon: "fa-solid fa-house",
        },
        {
           id: NAVIGATIONS.Destinations,
-          label: NAVIGATIONS.Destinations,
+          label: props.translations.destinations || NAVIGATIONS.Destinations,
           icon: "fa-solid fa-map-location",
        },
-    ]
+    ])
  
     const loading = ref(false)
     const selectedTab = ref(NAVIGATIONS.Hotels)

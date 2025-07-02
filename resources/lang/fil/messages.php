@@ -45,6 +45,20 @@ return [
     'coupons' => 'Mga Coupon',
     'profile' => 'Profile',
     'masaya_points' => 'Masaya Points',
+
+    // Search Form Specific
+    'where_to' => 'Saan pupunta?',
+    'search' => 'Hanapin',
+    'travel_date' => 'Petsa ng Paglalakbay',
+    'number_of_travellers' => 'Bilang ng mga Manlalakbay',
+    'destinations_we_serve' => 'Mga destinasyong aming pinaglilingkuran',
+    'adults' => 'Mga Matatanda',
+    'children' => 'Mga Bata',
+    'room' => 'Kwarto',
+    'rooms' => 'Mga Kwarto',
+    'exclusive_group_rates' => 'Eksklusibong Group Rates',
+    'ages_18_or_above' => 'Edad 18 pataas',
+    'ages_0_17' => 'Edad 0-17',
     'my_bookings' => 'Mga Booking Ko',
     'logout' => 'Logout',
     'partner_dashboard' => 'Partner Dashboard',
@@ -104,7 +118,11 @@ return [
     'subscribe' => 'MAG-SUBSCRIBE',
     'something_went_wrong' => 'May problema, Subukan ulit.',
     'newsletter_subscribe_success' => 'Naka-subscribe ka na sa aming newsletter.',
+    'agree_terms_privacy' => 'Nabasa ko at sumasang-ayon sa',
+    'terms_and_conditions' => 'Mga Tuntunin at Kondisyon',
+    'and' => 'at',
 
+    //HOTELS
     'hotel_booking_subtitle' => 'Tuklasin ang tamang hotel para sa iyong kaginhawaan at saya. Naghihintay ang iyong perpektong bakasyon!',
 
     'settings' => 'Mga Setting',
@@ -124,5 +142,7 @@ return [
     'visa' => 'Visa',
     'currency_list' => 'Currency List',
     'language_setting' => 'Language Setting',
+    'all_rights_reserved' => 'Lahat ng karapatan ay nakalaan.',
+    'default_copyright' => '2025 Masaya Trip Inc. Lahat ng karapatan ay nakalaan.',
 
 ];

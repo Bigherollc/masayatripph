@@ -38,6 +38,20 @@ return [
     'coupons' => '優惠券',
     'profile' => '個人資料',
     'masaya_points' => 'Masaya 積分',
+
+    // Search Form Specific
+    'where_to' => '去哪裡？',
+    'search' => '搜索',
+    'travel_date' => '旅行日期',
+    'number_of_travellers' => '旅行者人數',
+    'destinations_we_serve' => '我們服務的目的地',
+    'adults' => '成人',
+    'children' => '兒童',
+    'room' => '房間',
+    'rooms' => '房間',
+    'exclusive_group_rates' => '專屬團體價格',
+    'ages_18_or_above' => '18歲或以上',
+    'ages_0_17' => '0-17歲',
     'my_bookings' => '我的預訂',
     'logout' => '登出',
     'partner_dashboard' => '合作夥伴儀表板',
@@ -121,5 +135,7 @@ return [
     'currency' => '貨幣',
     'currency_list' => '貨幣列表',
     'language_setting' => '語言設置',
+    'all_rights_reserved' => '版權所有。',
+    'default_copyright' => '2025 Masaya Trip Inc. 版權所有。',
 
 ];
