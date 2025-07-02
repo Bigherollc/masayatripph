@@ -21,12 +21,7 @@
             </span>
           </p>
 
-          <!-- Google Map -->
-          <iframe
-            :src="`https://www.google.com/maps?q=${restaurant.latitude},${restaurant.longitude}&output=embed`"
-            width="100%" height="300" class="rounded shadow-sm"
-            frameborder="0" allowfullscreen
-          ></iframe>
+          <div id="map" style="height: 500px; width: 100%;"></div>
 
           <hr />
 
@@ -160,12 +155,10 @@
     </div>
   </div>
 </template>
-
 <script setup>
   import { ref, computed, onMounted } from "vue";
   import ImageSlider from './ui/ImageSlider.vue';
-  import moment from "moment";
-  import Rating from "primevue/rating";
+  import moment from "moment";  
   import axios from "axios";
   import { useToast } from 'primevue/usetoast';
 
@@ -175,10 +168,12 @@
     restaurant: Object,
   });
   const errorMessage = ref(null);
-
-  const selectedVoucher = ref(null);
-  const userLocation = ref({ lat: null, lng: null });
+  const selectedVoucher = ref(null);  
   const loading = ref(false);
+  const map = ref(null);
+  const marker = ref(null);
+  const geocoder = ref(null);
+
 
   const isLoggedIn = computed(() => props.user && Object.keys(props.user).length > 0);
 
@@ -231,14 +226,59 @@
     }
   };
 
-  const getLocation = () => {
-    navigator.geolocation.getCurrentPosition((position) => {
-      userLocation.value.lat = position.coords.latitude;
-      userLocation.value.lng = position.coords.longitude;
-    });
-  };
+  const initMap = () => {
+    if (!window.google || !window.google.maps) {
+      console.error("Google Maps JS API not loaded.");
+      return;
+    }
 
-  onMounted(getLocation);
+    const defaultLatLng = { lat: 14.5995, lng: 120.9842 }; // Manila
+
+    geocoder.value = new google.maps.Geocoder();
+
+    map.value = new google.maps.Map(document.getElementById("map"), {
+      center: defaultLatLng,
+      zoom: 12,
+      zoomControl: true,
+    });
+
+    marker.value = new google.maps.Marker({
+      map: map.value,
+      position: defaultLatLng,
+      draggable: true,
+    });
+    
+
+    setMapLocationByAddress(restaurant.value.street_address);
+  }
+
+  const setMapLocationByAddress = (address) => {
+    const geocoder = new google.maps.Geocoder();
+
+    geocoder.geocode({ address }, function(results, status) {
+      if (status === "OK" && results[0]) {
+        const location = results[0].geometry.location;
+        const lat = location.lat();
+        const lng = location.lng();
+                
+        map.value.setCenter(location);
+        marker.value.setPosition(location);
+
+        document.getElementById("latitude").value = lat;
+        document.getElementById("longitude").value = lng;
+
+        console.log("Geocoded to:", lat, lng);
+      } else {
+        console.error("Geocode was not successful:", status);
+      }
+    });
+  }
+
+
+  onMounted(() => {
+    initMap();
+  })
+
 </script>
 
 <style scoped>

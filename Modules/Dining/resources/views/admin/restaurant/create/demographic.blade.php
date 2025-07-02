@@ -39,9 +39,12 @@
                     <div class="card-body">
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label for="street_address" class="form-label required">Street Address</label>
+                                <label for="street_address" class="form-label required">Street Address</label>                                
                                 <input type="text" name="street_address" class="form-control required-field"
                                     id="street_address" value="{{ old('street_address') }}" required>
+
+                                <input type="hidden" id="latitude" name="latitude">
+                                <input type="hidden" id="longitude" name="longitude">
                                 @error('street_address')
                                 <small style="color:red">{{ $message }}</small>
                                 @enderror
@@ -117,62 +120,73 @@
         </div>
     </div>
 </div>
-
-<script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}"></script>
+<script 
+  src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}&libraries=places&callback=initAutocomplete"
+  async defer
+></script>
 <script>
-    let map;
-        let marker;
-        var latitude = parseFloat("<?php echo!empty(old('latitude')) ? old('latitude') : '14.5995' ?>")
-        var longitude = parseFloat("<?php echo!empty(old('longitude')) ? old('longitude') : '120.9842' ?>")
-        function initMap() {
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: { lat: latitude, lng: longitude },
-                zoom: 15
-            });
-            marker = new google.maps.Marker({
-                map: map,
-                position: map.getCenter(),
-                draggable: true
-            });
+window.initAutocomplete = function () {
+    const input = document.getElementById("street_address");
+    if (!input) return;
 
-            document.getElementById('city').addEventListener('change', function(e) {
-                e.preventDefault();
-                geocodeCity();
-            });
+    const autocomplete = new google.maps.places.Autocomplete(input);
 
+    autocomplete.addListener("place_changed", () => {
+        const place = autocomplete.getPlace();
 
-            // document.getElementById('country').addEventListener('change', function(e) {
-            //     e.preventDefault();
-            //     geocodeCity();
-            // });
-
-            google.maps.event.addListener(marker, 'dragend', function(event) {
-                document.getElementById('latitude').value = event.latLng.lat();
-                document.getElementById('longitude').value = event.latLng.lng();
-            });
+        if (!place.geometry) {
+            console.warn("No details available for input:", place.name);
+            return;
         }
 
-        function geocodeCity() {
-            const hotel = document.getElementById('hotelName').value;
-            const city = document.getElementById('city').value;
-            var address = hotel+' '+city;
-            console.log(address)
-            fetch(`/hotel/geocode-city?city=${address}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.lat && data.lng) {
-                        const latLng = { lat: parseFloat(data.lat), lng: parseFloat(data.lng) };
-                        map.setCenter(latLng);
-                        marker.setPosition(latLng);
+        const lat = place.geometry.location.lat();
+        const lng = place.geometry.location.lng();
 
-                        document.getElementById('latitude').value = parseFloat(data.lat);
-                        document.getElementById('longitude').value = parseFloat(data.lng);
-                    } 
-                    // else {
-                    //     alert('Property not found. Please pin your location manually on the map.');
-                    // }
-                });
+        const addressComponents = place.address_components;
+        let city = "";
+        let country = "";
+
+        if (addressComponents) {
+            for (const component of addressComponents) {
+                if (component.types.includes("locality")) {
+                    city = component.long_name;                    
+                }
+
+                if (component.types.includes("country")) {
+                    country = component.long_name;
+                }
+
+            }
         }
 
-        window.onload = initMap;
+        console.log("Address:", place.formatted_address);
+        console.log("City:", city);
+        console.log("country:", country);
+        console.log("Lat:", lat, "Lng:", lng);
+
+        const latField = document.getElementById("latitude");
+        const lngField = document.getElementById("longitude");
+        if (latField && lngField) {
+            latField.value = lat;
+            lngField.value = lng;
+        }
+
+        const cityField = document.getElementById("city");
+        if (cityField) {
+            cityField.value = city;
+        }
+
+        const countrySelect = document.getElementById("country");
+            if (countrySelect) {
+            for (const option of countrySelect.options) {
+                if (option.text.trim().toLowerCase() === country.trim().toLowerCase()) {
+                    option.selected = true;
+                    break;
+                }
+            }
+        }
+
+    });
+
+};
 </script>
