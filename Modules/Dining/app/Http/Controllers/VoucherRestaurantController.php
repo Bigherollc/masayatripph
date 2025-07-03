@@ -37,8 +37,22 @@ class VoucherRestaurantController extends Controller
         $searchColumn = $request->get('searchColumn', 'name'); // Selected option of search
         $search = $request->get('search', ''); // Search value
 
-        $vouchers = VoucherRestaurant::select('*')
-            ->with(['restaurant'])
+        // Handle different user guards
+        $isPartner = Auth::guard('partner')->check();
+        $isAdmin = Auth::guard('admin')->check();
+        
+        $vouchersQuery = VoucherRestaurant::select('*')->with(['restaurant']);
+        
+        // If partner user, filter to only their restaurant's vouchers
+        if ($isPartner) {
+            $user = Auth::guard('partner')->user();
+            if ($user && $user->diningDetails()) {
+                $restaurantId = $user->diningDetails()->restaurantId;
+                $vouchersQuery->where('restaurant_id', $restaurantId);
+            }
+        }
+
+        $vouchers = $vouchersQuery
             // Sort by voucher_restaurant table
             ->when($sortField !== 'restaurant', function ($query) use ($sortField, $sortDirection) {
                 return $query->orderBy($sortField, $sortDirection);
@@ -59,7 +73,17 @@ class VoucherRestaurantController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
        
-        $restaurants = Restaurant::orderBy('name')->get();
+        // Handle restaurants based on user type
+        if ($isPartner) {
+            $user = Auth::guard('partner')->user();
+            $restaurants = collect([]);
+            if ($user && $user->diningDetails()) {
+                $restaurants = collect([Restaurant::find($user->diningDetails()->restaurantId)]);
+            }
+        } else {
+            $restaurants = Restaurant::orderBy('name')->get();
+        }
+        
         $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
         $uuid = Str::uuid()->toString();
         $generated_voucher = strtoupper(substr($uuid, 0, 13));
@@ -95,12 +119,22 @@ class VoucherRestaurantController extends Controller
 
         $voucher = new VoucherRestaurant();
         $voucher->fill($data);
-        $voucher->created_by = Auth::guard('admin')->user()->id;
+        
+        // Determine the correct guard and user ID
+        if (Auth::guard('admin')->check()) {
+            $voucher->created_by = Auth::guard('admin')->user()->id;
+        } elseif (Auth::guard('partner')->check()) {
+            $voucher->created_by = Auth::guard('partner')->user()->id;
+        }
+        
         $voucher->save();
 
-        // if (Auth::user()->isDiningAdmin()) {
-        //     return redirect()->route('restaurant.management.vouchers');
-        // }
+        // Redirect based on guard type
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.vouchers.index')->with('success', 'Voucher created successfully.');
+        } elseif (Auth::guard('partner')->check()) {
+            return redirect()->route('partner.vouchers.index')->with('success', 'Voucher created successfully.');
+        }
 
         return redirect()->back()->with('success', 'Voucher created successfully.');
     }
@@ -140,9 +174,12 @@ class VoucherRestaurantController extends Controller
         $voucher->fill($data);
         $voucher->save();
 
-        // if (Auth::user()->isDiningAdmin()) {
-        //     return redirect()->route('restaurant.management.vouchers');
-        // }
+        // Redirect based on guard type
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.vouchers.index')->with('success', 'Voucher updated successfully.');
+        } elseif (Auth::guard('partner')->check()) {
+            return redirect()->route('partner.vouchers.index')->with('success', 'Voucher updated successfully.');
+        }
 
         return redirect()->back()->with('success', 'Voucher updated successfully.');
     }
@@ -155,11 +192,14 @@ class VoucherRestaurantController extends Controller
         $voucher = VoucherRestaurant::find($id);
         $voucher->delete();
 
-        if (Auth::user()->isDiningAdmin()) {
-            return redirect()->route('restaurant.management.vouchers');
+        // Redirect based on guard type
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.vouchers.index')->with('success', 'Voucher deleted successfully.');
+        } elseif (Auth::guard('partner')->check()) {
+            return redirect()->route('partner.vouchers.index')->with('success', 'Voucher deleted successfully.');
         }
 
-        return redirect()->route('restaurant.vouchers.index');
+        return redirect()->back();
     }
 
     public function activate($id)
@@ -168,9 +208,12 @@ class VoucherRestaurantController extends Controller
         $voucher->status = 1;
         $voucher->save();
 
-        // if (Auth::user()->isDiningAdmin()) {
-        //     return redirect()->route('restaurant.management.vouchers');
-        // }
+        // Redirect based on guard type
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.vouchers.index')->with('success', 'Voucher activated successfully.');
+        } elseif (Auth::guard('partner')->check()) {
+            return redirect()->route('partner.vouchers.index')->with('success', 'Voucher activated successfully.');
+        }
 
         return redirect()->back();
     }
@@ -180,6 +223,13 @@ class VoucherRestaurantController extends Controller
         $voucher = VoucherRestaurant::find($id);
         $voucher->status = 0;
         $voucher->save();
+
+        // Redirect based on guard type
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.vouchers.index')->with('success', 'Voucher deactivated successfully.');
+        } elseif (Auth::guard('partner')->check()) {
+            return redirect()->route('partner.vouchers.index')->with('success', 'Voucher deactivated successfully.');
+        }
 
         return redirect()->back();
     }
@@ -255,11 +305,18 @@ class VoucherRestaurantController extends Controller
 
     public function voucherDetails(Request $request)
     {
-        $id = Auth::user()->diningDetails()->restaurantId;
+        // Handle both guard types
+        $user = Auth::guard('admin')->user() ?? Auth::guard('partner')->user();
+        
+        if (!$user) {
+            return redirect()->back()->with('error', 'Unauthorized access.');
+        }
+        
+        $id = $user->diningDetails()->restaurantId;
         $perPage = $request->get('perPage', 10);
         $data = VoucherRestaurant::query()->where('restaurant_id', $id);
         $vouchers = $data->paginate($perPage);
-        $restaurants = Restaurant::find($id);
+        $restaurants = collect([Restaurant::find($id)]); // Wrap in collection for consistency
         $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
 
         $uuid = Str::uuid()->toString();
@@ -272,6 +329,8 @@ class VoucherRestaurantController extends Controller
             'perPage' => $perPage,
             'masaya_points' => $masaya_points,
             'generated_voucher' => $generated_voucher,
+            'sortField' => 'created_at',
+            'sortDirection' => 'desc',
         ]);
     }
 
@@ -291,6 +350,13 @@ class VoucherRestaurantController extends Controller
             VoucherRestaurant::whereIn('id', $voucherIds)->update(['status' => 0]);
         }
     
-        return redirect()->route('restaurant.vouchers.index')->with('success', 'Bulk action applied successfully.');
+        // Redirect based on guard type
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.vouchers.index')->with('success', 'Bulk action applied successfully.');
+        } elseif (Auth::guard('partner')->check()) {
+            return redirect()->route('partner.vouchers.index')->with('success', 'Bulk action applied successfully.');
+        }
+
+        return redirect()->back()->with('success', 'Bulk action applied successfully.');
     }
 }

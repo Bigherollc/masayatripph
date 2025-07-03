@@ -58,6 +58,26 @@ class RolePermissionsSeeder extends Seeder
                 'guard_name' => 'admin'
             ]
         );
+        
+        Role::updateOrCreate(
+            [
+                'name' => 'Restaurant Manager'
+            ],
+            [
+                'guard_name' => 'partner',
+                'description' => 'Role for managing restaurant operations and staff'
+            ]
+        );
+
+        Role::updateOrCreate(
+            [
+                'name' => 'Restaurant Staff',
+    	    ],
+            [
+                'guard_name' => 'partner',
+                'description' => 'Role for restaurant staff who can scan vouchers and perform basic operations'
+            ]
+        );
 
         //Permissions
         //Dashboard
@@ -371,6 +391,148 @@ class RolePermissionsSeeder extends Seeder
             ],
             [
                 'guard_name' => 'admin'
+            ]
+        );
+
+        //Restaurant Management
+        Permission::updateOrCreate(
+            [
+                'name' => 'restaurant managers list',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'restaurant managers create',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'restaurant managers update',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'restaurant managers delete',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'restaurant managers view',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'user restaurant assign',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'user restaurant unassign',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'user restaurant list',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'restaurant manager roles update',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'restaurant manager status update',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        //Restaurant Manager Partner Dashboard
+        Permission::updateOrCreate(
+            [
+                'name' => 'partner dashboard access',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'partner'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'partner restaurant view',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'partner'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'partner restaurant create',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'partner'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'partner restaurant update',
+                'module' => 'restaurant management'
+            ],
+            [
+                'guard_name' => 'partner'
             ]
         );
 
@@ -1654,6 +1816,15 @@ class RolePermissionsSeeder extends Seeder
                 'guard_name' => 'admin'
             ]
         );
-    
+
+        // Assign Restaurant Manager permissions to roles
+        $superAdminRole = Role::where('name', 'Super Admin')->first();
+
+        if ($superAdminRole) {
+            $permissions = Permission::where('guard_name', 'admin')->get();
+            foreach ($permissions as $permission) {
+                $superAdminRole->givePermissionTo($permission);
+            }
+        }
     }
 }

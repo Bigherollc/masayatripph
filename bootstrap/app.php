@@ -31,7 +31,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'customer' => \App\Http\Middleware\CustomerMidleware::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
-            'role_or_permission' => RoleOrPermissionMiddleware::class
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'restaurant_manager' => \Modules\RestaurantManagers\Http\Middleware\RestaurantManagerAuth::class,
+            'restaurant_manager_guest' => \App\Http\Middleware\RestaurantManagerGuest::class,
         ]);
         $middleware->validateCsrfTokens(except: [
             '/payment-gateways/stripe/webhook',

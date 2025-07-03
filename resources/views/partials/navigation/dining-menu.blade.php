@@ -7,14 +7,14 @@
         class="collapse {{ Request::is('admin/dining*') || Request::is('dining/myRestaurant*') ? 'show' : '' }}"
         style="padding-left: 30px;">
 
-        @if($user->hasPermissionTo('restaurant list'))
+        @if($user && $user->hasPermissionTo('restaurant list'))
             <a class="nav-link {{ Request::is('admin/dining/restaurant*') ? 'active' : '' }}"
                 href="{{ route('admin.dining.restaurant.index') }}">
                 Restaurant
             </a>
         @endif
 
-        @if($user->hasPermissionTo('dining voucher list'))
+        @if($user && $user->hasPermissionTo('dining voucher list'))
             <a class="nav-link {{ Request::is('admin/dining/vouchers*') ? 'active' : '' }}"
                 href="{{ route('admin.dining.vouchers.index') }}">
                 Vouchers

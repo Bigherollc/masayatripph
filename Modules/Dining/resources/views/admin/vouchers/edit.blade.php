@@ -39,6 +39,29 @@
 @endsection
 
 @section('content')
+@php
+    // Define route helpers based on guard
+    $isAdmin = Auth::guard('admin')->check();
+    $isPartner = Auth::guard('partner')->check();
+    $adminUser = Auth::guard('admin')->user();
+    
+    // Determine the back route based on user type and role
+    $backRoute = '#';
+    if ($isAdmin && $adminUser) {
+        if ($adminUser->hasRole('Super Admin')) {
+            $backRoute = route('admin.dining.vouchers.index');
+        } elseif ($adminUser->hasRole('Admin')) {
+            $backRoute = route('restaurant.management.vouchers');
+        }
+    } elseif ($isPartner) {
+        $backRoute = route('partner.vouchers.index');
+    }
+    
+    // Update route for form
+    $updateRoute = $isAdmin ? route('admin.dining.vouchers.update', $voucher->id) : 
+                   ($isPartner ? route('partner.vouchers.update', $voucher->id) : '#');
+@endphp
+
 <div class="page-wrapper">
     <!-- Page Content-->
     <div class="page-content-tab">
@@ -50,7 +73,7 @@
                         <div class="float-right">
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item">
-                                    <a href="{{ Auth::guard('admin')->user()->hasRole('Super Admin') ? route('admin.dining.vouchers.index') : (Auth::guard('admin')->user()->hasRole('Admin') ? route('restaurant.management.vouchers') : 'javascript:void(0);') }}">
+                                    <a href="{{ $backRoute }}">
                                         Voucher Management
                                     </a>
                                 </li>
@@ -65,7 +88,7 @@
             <div class="row mb-2">
                 <div class="col-12">
                     <div class="mb-0 float-left">
-                        <a href="{{ Auth::guard('admin')->user()->hasRole('Super Admin') ? route('admin.dining.vouchers.index') : (Auth::guard('admin')->user()->hasRole('Admin') ? route('restaurant.management.vouchers') : 'javascript:void(0);') }}" class="btn btn-primary m-1">
+                        <a href="{{ $backRoute }}" class="btn btn-primary m-1">
                             <i class="fa fa-arrow-left"></i>
                             <span>Back to Vouchers list</span>
                         </a>
@@ -89,7 +112,7 @@
 
                             <div class="table-responsive dash-social">
                                 <div id="travelPackagetable_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
-                                    <form action="{{ route('admin.dining.vouchers.update', $voucher->id) }}" method="POST">
+                                    <form action="{{ $updateRoute }}" method="POST">
                                         @csrf
                                         @method('PUT')
                                         <div class="row">

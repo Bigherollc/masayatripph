@@ -19,6 +19,11 @@ class RestaurantController extends Controller
      */
     public function index(Request $request)
     {
+        // Check if user is authenticated on either guard
+        if (!Auth::guard('admin')->check() && !Auth::guard('partner')->check()) {
+            abort(401, 'Unauthorized access.');
+        }
+
         $perPage = $request->get('perPage', 10);
         $query = Restaurant::query()
             ->when($request->filled('search'), function ($query) use ($request) {
@@ -32,6 +37,15 @@ class RestaurantController extends Controller
                         });
                 });
             });
+
+        $partnerUser = Auth::guard('partner')->user();
+        if ($partnerUser && $partnerUser->hasRole('Restaurant Manager')) {
+            // If the user is a restaurant manager, filter by their restaurant
+            $restaurantId = $partnerUser->restaurantManagers()->active()->first()?->restaurant_id;
+            if ($restaurantId) {
+                $query->where('id', $restaurantId);
+            }
+        }
 
         $restaurants = $query->paginate($perPage);
 
@@ -212,7 +226,15 @@ class RestaurantController extends Controller
             }
         }
 
-        return redirect()->route('admin.dining.restaurant.index');
+        // Redirect based on authenticated guard
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.restaurant.index');
+        } elseif (Auth::guard('partner')->check()) {
+            return redirect()->route('partner.restaurant.index');
+        }
+
+        // Fallback redirect
+        return redirect()->back()->with('success', 'Restaurant created successfully');
     }
 
     /**
@@ -352,7 +374,15 @@ class RestaurantController extends Controller
             }
         }        
 
-        return redirect()->route('admin.dining.restaurant.index');
+        // Redirect based on authenticated guard
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.restaurant.index');
+        } elseif (Auth::guard('partner')->check()) {
+            return redirect()->route('partner.restaurant.index');
+        }
+
+        // Fallback redirect
+        return redirect()->back()->with('success', 'Restaurant updated successfully');
     }
 
     /**
@@ -389,7 +419,12 @@ class RestaurantController extends Controller
 
     public function restaurantDetails()
     {
-        $id = Auth::guard('admin')->user()->restaurant()->id;
+        $adminUser = Auth::guard('admin')->user();
+        if (!$adminUser || !$adminUser->restaurant()) {
+            abort(403, 'Unauthorized access or no restaurant assigned.');
+        }
+        
+        $id = $adminUser->restaurant()->id;
 
         $restaurant = Restaurant::find($id);
         $franchises = Franchise::get();

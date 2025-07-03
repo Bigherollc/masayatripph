@@ -147,4 +147,8 @@ class Restaurant extends Model
     {
         return $this->hasMany(\Modules\Admin\Models\Employee::class, 'restaurant_id');
     }
+    public function restaurantManager()
+    {
+        return $this->hasOne(\Modules\RestaurantManagers\Models\RestaurantManager::class, 'restaurantId');
+    }
 }

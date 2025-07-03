@@ -1,8 +1,9 @@
 
 @php
     $user = auth()->guard('admin')->user();
-    $url = request()->path();
-    
+    $webUser = auth()->guard('web')->user();
+    $partnerUser = auth()->guard('partner')->user();
+    // $url = request()->path();
 @endphp
 <style>
     .sidebar {
@@ -72,34 +73,33 @@
         <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
     </div>
     <ul class="nav flex-column">
-        <li class="nav-item {{ request()->routeIs('dashboard.index') == 1 ? 'active' : '' }}">
-            <a class="nav-link" href="/dashboard">
-                <i data-feather="monitor"></i> Dashboard
-            </a>
-        </li>
+        @if(!$partnerUser)
+            <li class="nav-item {{ request()->routeIs('dashboard.index') == 1 ? 'active' : '' }}">
+                <a class="nav-link" href="/dashboard">
+                    <i data-feather="monitor"></i> Dashboard
+                </a>
+            </li>
+        @endif
 
-        
-        @include('partials.navigation.hotel-menu')
-
-        @include('partials.navigation.tours.index')
-        
-        @include('partials.navigation.dining-menu')
-      
-        @include('partials.navigation.transportation-menu')
-
-        @include('partials.navigation.visa-menu')
-        
-        @include('partials.navigation.coupon-management-menu')
-        
-        @include('partials.navigation.transaction-menu')
-        
-        @include('partials.navigation.staff-management-menu')
-
-        @include('partials.navigation.membership-menu')
-
-        @include('partials.navigation.masayapoints-menu')
-
-        @include('partials.navigation.settings-menu')
+        @if($partnerUser && $partnerUser->hasRole('Restaurant Manager'))
+            {{-- Partner/Restaurant Manager only sees restaurant-related menus --}}
+            @include('partials.navigation.partner.dining-menu')
+            @include('partials.navigation.partner.restaurant-manager-menu')
+        @else
+            {{-- Admin users see all menus --}}
+            @include('partials.navigation.hotel-menu')
+            @include('partials.navigation.tours.index')
+            @include('partials.navigation.dining-menu')
+            @include('partials.navigation.restaurant-manager-menu')
+            @include('partials.navigation.transportation-menu')
+            @include('partials.navigation.visa-menu')
+            @include('partials.navigation.coupon-management-menu')
+            @include('partials.navigation.transaction-menu')
+            @include('partials.navigation.staff-management-menu')
+            @include('partials.navigation.membership-menu')
+            @include('partials.navigation.masayapoints-menu')
+            @include('partials.navigation.settings-menu')
+        @endif
     </ul>
 </nav>
 

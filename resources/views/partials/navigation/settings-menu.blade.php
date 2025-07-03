@@ -1,4 +1,4 @@
-@if ($user->hasAnyPermission([
+@if ($user && $user->hasAnyPermission([
     'general setting create',
     'general setting read',
     'general setting update',

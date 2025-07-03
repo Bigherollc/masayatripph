@@ -16,6 +16,7 @@ use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipUser;
 use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Modules\RestaurantManagers\Models\RestaurantManager;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -296,6 +297,30 @@ class User extends Authenticatable
     public function membership(): HasOne
     {
         return $this->hasOne(MembershipUser::class, 'user_id', 'id');
+    }
+
+    /**
+     * Get the restaurant manager records for this user.
+     */
+    public function restaurantManagers()
+    {
+        return $this->hasMany(RestaurantManager::class, 'user_id', 'id');
+    }
+
+    /**
+     * Check if the user is a restaurant manager.
+     */
+    public function isRestaurantManager(): bool
+    {
+        return $this->restaurantManagers()->active()->exists();
+    }
+
+    /**
+     * Get the primary restaurant this user manages.
+     */
+    public function primaryRestaurant()
+    {
+        return $this->restaurantManagers()->primary()->active()->first()?->restaurant;
     }
 
 

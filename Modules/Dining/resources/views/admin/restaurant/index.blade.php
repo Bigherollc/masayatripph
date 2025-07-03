@@ -99,6 +99,11 @@
                 </ul>
             </div>
 
+            @php
+                $isPartnerUser = Auth::guard('partner')->check();
+                $url = $isPartnerUser ? 'partner' : 'admin.dining';
+            @endphp
+
             <div class="row">
                 <div class="col-12">
                     <div class="card">
@@ -108,8 +113,8 @@
                         </div>
                         <div class="card-body">
                             <div class="float-left">
-                                <form action="{{route('admin.dining.restaurant.index')}}" method="GET" class="form-inline float-left">
-                                    <div class="form-group">
+                                <form action="{{route($url . '.restaurant.index')}}" method="GET" class="form-inline float-left">
+                                    <div class="form-group mb-3">
                                         <input
                                             type="search"
                                             name="search"
@@ -122,10 +127,12 @@
                                 </form>
 
                             </div>
-                            @if (Auth::guard('admin')->user()->hasPermissionTo('restaurant create'))
+                            @if (
+                                (Auth::guard('admin')->check() && Auth::guard('admin')->user()->hasPermissionTo('restaurant create'))
+                            )
                                 <div class="float-right">
-                                    <a href="/admin/dining/restaurant/create" class="btn btn-primary px-4 mt-0 mb-3"><i
-                                            class="mdi mdi-plus-circle-outline mr-2"></i>Add Restaurant</a>
+                                    <a href="{{ route($url . '.restaurant.create') }}" class="btn btn-primary px-4 mt-0 mb-3"><i
+                                        class="mdi mdi-plus-circle-outline mr-2"></i>Add Restaurant</a>
                                 </div>
                             @endif
 
@@ -157,11 +164,11 @@
                                             </td>
                                             <td>
                                                 <div class="btn-group" role="group">
-                                                    <a href="{{ route('admin.dining.restaurant.edit', $restaurant->id) }}"
+                                                    <a href="{{ route($url . '.restaurant.edit', $restaurant->id) }}"
                                                         type="button" class="mr-2">
                                                         <i class="fas fa-edit text-primary font-16" title="Edit"></i>
                                                     </a>
-                                                    @if($restaurant->is_active)<form action="{{ route('admin.dining.restaurant.deactivate', $restaurant->id) }}" method="POST" style="display:inline;">
+                                                    @if($restaurant->is_active)<form action="{{ route($url . '.restaurant.deactivate', $restaurant->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('PATCH')
                                                         <button type="submit" onclick="return confirm('Are you sure you want to deactivate this restaurant?')" style="cursor: pointer;">
@@ -169,7 +176,7 @@
                                                         </button>
                                                     </form>
                                                     @else
-                                                    <form action="{{ route('admin.dining.restaurant.activate', $restaurant->id) }}" method="POST" style="display:inline;">
+                                                    <form action="{{ route($url . '.restaurant.activate', $restaurant->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('PATCH')
                                                         <button type="submit" onclick="return confirm('Are you sure you want to activate this restaurant?')" style="cursor: pointer;">
@@ -177,7 +184,7 @@
                                                         </button>
                                                     </form>
                                                     @endif
-                                                    <form action="{{ route('admin.dining.restaurant.destroy', $restaurant->id) }}" method="POST" style="display:inline;">
+                                                    <form action="{{ route($url . '.restaurant.destroy', $restaurant->id) }}" method="POST" style="display:inline;">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button class="ml-2" type="submit" onclick="return confirm('Are you sure you want to delete this restaurant?')" style="cursor: pointer;">
@@ -202,7 +209,7 @@
                                 </div>
                                 <div class="d-flex justify-content-start align-items-center">
                                     <div class="mr-3">
-                                        <form id="perPageForm" action="{{ route('admin.dining.restaurant.index') }}" method="GET">
+                                        <form id="perPageForm" action="{{ route($url . '.restaurant.index') }}" method="GET">
                                             <label for="perPage" class="mr-2">Items per page:</label>
                                             <select id="perPage" name="perPage" class="form-control" style="width: auto; display: inline-block;" onchange="document.getElementById('perPageForm').submit();">
                                                 <option value="10" {{ $perPage == 10 ? 'selected' : '' }}>10</option>

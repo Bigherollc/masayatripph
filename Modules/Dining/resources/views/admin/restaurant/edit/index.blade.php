@@ -3,6 +3,9 @@
 @section('title', 'Restaurant - Edit')
 
 @section('customPageCSS')
+@php
+    use Illuminate\Support\Facades\Route;
+@endphp
 @trixassets
 <!-- DataTables -->
 <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
@@ -162,6 +165,41 @@
 
 
 @section('content')
+@php
+    // Define route helpers based on guard
+    $isAdmin = Auth::guard('admin')->check();
+    $isPartner = Auth::guard('partner')->check();
+    $adminUser = Auth::guard('admin')->user();
+    
+    // Determine the back route based on user type and role
+    $backRoute = '#';
+    $backText = 'Back';
+    
+    if ($isAdmin && $adminUser) {
+        if ($adminUser->hasRole('superadmin')) {
+            $backRoute = Route::has('admin.dining.restaurant.index') ? route('admin.dining.restaurant.index') : '#';
+            $backText = 'Back to Restaurants list';
+        } elseif ($adminUser->hasRole('admin')) {
+            $backRoute = Route::has('admin.dining.restaurant.management.show') ? route('admin.dining.restaurant.management.show') : '#';
+            $backText = 'Back to Restaurant Details';
+        }
+    } elseif ($isPartner) {
+        $backRoute = Route::has('partner.restaurant.index') ? route('partner.restaurant.index') : '#';
+        $backText = 'Back to Restaurants list';
+    }
+    
+    // Update route for form
+    $updateRoute = '#';
+    try {
+        if ($isAdmin && Route::has('admin.dining.restaurant.update')) {
+            $updateRoute = route('admin.dining.restaurant.update', $restaurant->id);
+        } elseif ($isPartner && Route::has('partner.restaurant.update')) {
+            $updateRoute = route('partner.restaurant.update', $restaurant->id);
+        }
+    } catch (Exception $e) {
+        // Fallback to # if routes fail
+    }
+@endphp
 
 <div class="page-wrapper">
     <div class="page-content-tab">
@@ -172,7 +210,7 @@
                         <div class="float-right">
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item">
-                                    <a href="{{ Auth::guard('admin')->user()->hasrole('superadmin') ? route('admin.dining.restaurant.index') : (Auth::guard('admin')->user()->hasrole('admin') ? route('admin.dining.restaurant.management.show') : 'javascript:void(0);') }}">
+                                    <a href="{{ $backRoute }}">
                                         Restaurant Management
                                     </a>
                                 </li>
@@ -186,9 +224,9 @@
             <div class="row mb-2">
                 <div class="col-12">
                     <div class="mb-0 float-left">
-                        <a href="{{ Auth::guard('admin')->user()->hasrole('superadmin') ? route('admin.dining.restaurant.index') : (Auth::guard('admin')->user()->hasrole('admin') ? route('admin.dining.restaurant.management.show') : 'javascript:void(0);') }}" class="btn btn-primary m-1">
+                        <a href="{{ $backRoute }}" class="btn btn-primary m-1">
                             <i class="fa fa-arrow-left"></i>
-                            <span>{{ Auth::guard('admin')->user()->hasrole('superadmin') ? 'Back to Restaurants list' : (Auth::guard('admin')->user()->hasrole('admin') ? 'Back to Restaurant Details' : 'Back to Restaurants list') }}</span>
+                            <span>{{ $backText }}</span>
                         </a>
                     </div>
                 </div>
@@ -224,7 +262,7 @@
                         </li>
                     </ul>
 
-                    <form id="restaurantForm" autocomplete="off" action="{{ route('admin.dining.restaurant.update', $restaurant->id) }}" method="POST" enctype="multipart/form-data">
+                    <form id="restaurantForm" autocomplete="off" action="{{ $updateRoute }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
                         <div class="tab-content" id="pills-tabContent">
