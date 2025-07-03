@@ -16,14 +16,14 @@
           <div class="rating">
             <span v-for="star in 5" :key="star" class="fa fa-star" :class="{ 'checked': star <= hotel.starRating }"></span>
           </div>
-          <div class="tooltip-content-auto border">{{ hotel.starRating }}-star property.</div>
+          <div class="tooltip-content-auto border">{{ getStarRatingText(hotel.starRating) }}</div>
         </div>
         <div class="d-flex flex-column gap-1">
-          <small class="mt-3" style="font-size: 12px">From</small>
+          <small class="mt-3" style="font-size: 12px">{{ props.translations.from || 'From' }}</small>
           <div class="tooltip-main d-flex flex-column gap-1">
             <div class="fs-6 lh-1 fw-bold theme">{{ hotel.room.converted_price }} / {{ hotel.room.masayaPoints }}pts</div>
           </div>
-          <small class="" style="font-size: 12px">Per Night</small>
+          <small class="" style="font-size: 12px">{{ props.translations.per_night || 'Per Night' }}</small>
         </div>
       </div>
     </div>
@@ -34,10 +34,14 @@
   import { defineProps } from 'vue';
   import useState from '../../../../store/useState';
 
-  defineProps({
+  const props = defineProps({
     hotel: {
       type: Object,
       required: true,
+    },
+    translations: {
+      type: Object,
+      default: () => ({})
     }
   });
 
@@ -48,6 +52,12 @@
     childrens,
     rooms,
   } = useState();
+
+  // Helper function for star rating text
+  const getStarRatingText = (rating) => {
+    const template = props.translations.star_property || ':rating-star property.';
+    return template.replace(':rating', rating);
+  };
 
   // Helper function for hotel URLs
   const generateHotelUrl = (hotel) => `/hotels/${hotel.id}?destination=${encodeURIComponent(destination.value)}

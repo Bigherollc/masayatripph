@@ -13,7 +13,7 @@
 			<div class="w-100 h-100 d-flex justify-content-center mt-5">
 				<div class="d-flex flex-column text-center align-items-center">
 					<i class="fas fa-times-circle fa-3x text-danger"></i>
-					<div class="fs-5 lh-1 theme my-3">No available rooms found!</div>
+					<div class="fs-5 lh-1 theme my-3">{{ props.translations.no_available_rooms_found || 'No available rooms found!' }}</div>
 				</div>
 			</div>
 		</div>
@@ -24,6 +24,7 @@
           v-for="hotel in hotels.data"
           :key="hotel.id"
           :hotel="hotel"
+          :translations="props.translations"
         />
 
 	</div>
@@ -35,7 +36,14 @@
 	import Pagination from './Pagination.vue';
   import ListItem from './ListItem.vue';
   import useState from '../../../../store/useState';
-    import {onMounted, ref} from "vue";
+  import { onMounted, ref, defineProps } from "vue";
+
+  const props = defineProps({
+    translations: {
+      type: Object,
+      default: () => ({})
+    }
+  });
 
 	const {
     hotels,

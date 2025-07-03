@@ -52,6 +52,11 @@ return [
     'rooms' => 'Rooms',
     'exclusive_group_rates' => 'Exclusive Group Rates',
     
+    // Destination Specific
+    'destination_guide' => 'Destination Guide',
+    'destination_to_search' => 'Destination to search...',
+    'discover_and_book_your_next_adventure' => 'Discover and book your next adventure in just a few clicks',
+    
     // Filter Specific
     'filter_by' => 'Filter by:',
     'property_type' => 'Property Type',
@@ -301,5 +306,17 @@ return [
     'dry_cleaning_professional_cleaning_services' => 'Dry Cleaning: Professional cleaning services.',
     'wheelchair_access_ramps_elevators_accessible_rooms' => 'Wheelchair Access: Ramps, elevators, accessible rooms.',
     'accessible_bathrooms_grab_bars_and_roll_in_showers' => 'Accessible Bathrooms: Grab bars and roll-in showers.',
+    // Loading states
+    'loading' => 'Loading...',
+    'searching_hotels_please_wait' => 'Searching hotels, please wait....',
+    'no_available_rooms_found' => 'No available rooms found!',
+    
+    // Dining/Restaurant specific
+    'reservations' => 'reservations',
+    'received_ratings_from_guests' => 'Received :count ratings from guests.',
+    'no_reviews_yet' => 'No reviews yet.',
+    'popular' => 'Popular',
+    'searching_restaurants_please_wait' => 'Searching restaurants, please wait....',
+    'no_restaurant_match' => 'No restaurant match.',
 ];
 

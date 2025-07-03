@@ -430,7 +430,17 @@
 @section('content')
 
     <div id="dining-app">
-        <dining/>
+        <dining 
+            :translations="{{ json_encode([
+                'popular' => __('messages.popular'),
+                'loading' => __('messages.loading'),
+                'searching_restaurants_please_wait' => __('messages.searching_restaurants_please_wait'),
+                'no_restaurant_match' => __('messages.no_restaurant_match'),
+                'reservations' => __('messages.reservations'),
+                'received_ratings_from_guests' => __('messages.received_ratings_from_guests'),
+                'no_reviews_yet' => __('messages.no_reviews_yet'),
+            ]) }}"
+        />
     </div>
 @endsection
 

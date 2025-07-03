@@ -59,6 +59,11 @@ return [
     'rooms' => 'Mga Kwarto',
     'exclusive_group_rates' => 'Eksklusibong Group Rates',
     
+    // Destination Specific
+    'destination_guide' => 'Gabay sa Destinasyon',
+    'destination_to_search' => 'Destinasyon na hahanapin...',
+    'discover_and_book_your_next_adventure' => 'Tuklasin at mag-book ng inyong susunod na adventure sa ilang clicks lang',
+    
     // Filter Specific
     'filter_by' => 'I-filter ayon sa:',
     'property_type' => 'Uri ng Property',
@@ -199,7 +204,7 @@ return [
     'additional_services' => 'Karagdagang Serbisyo',
     'property_services' => 'Mga Serbisyo ng Property',
     'safety_and_security' => 'Kaligtasan at Seguridad',
-    'services_and_conveniences' => 'Mga Serbisyo at Kaginhawaan',
+    'services_and_conveniences' => 'Mga Serbisyo at Kaginhawahan',
     'getting_around' => 'Paglibot',
     'entertainment' => 'Entertainment',
     'internet_access' => 'Internet Access',
@@ -308,4 +313,16 @@ return [
     'dry_cleaning_professional_cleaning_services' => 'Dry Cleaning: Professional cleaning services.',
     'wheelchair_access_ramps_elevators_accessible_rooms' => 'Wheelchair Access: Ramps, elevators, accessible rooms.',
     'accessible_bathrooms_grab_bars_and_roll_in_showers' => 'Accessible Bathrooms: Grab bars at roll-in showers.',
+    // Loading states
+    'loading' => 'Loading...',
+    'searching_hotels_please_wait' => 'Naghahanap ng mga hotel, mangyaring maghintay....',
+    'no_available_rooms_found' => 'Walang makitang available na mga kwarto!',
+    
+    // Dining/Restaurant specific
+    'reservations' => 'mga reserbasyon',
+    'received_ratings_from_guests' => 'Nakatanggap ng :count na rating mula sa mga bisita.',
+    'no_reviews_yet' => 'Walang review pa.',
+    'popular' => 'Sikat',
+    'searching_restaurants_please_wait' => 'Naghahanap ng mga restaurant, mangyaring maghintay....',
+    'no_restaurant_match' => 'Walang makitang restaurant.',
 ];

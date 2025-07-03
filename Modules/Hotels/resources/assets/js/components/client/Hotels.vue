@@ -12,15 +12,15 @@
         <div class="w-100 h-100 d-flex justify-content-center mt-5">
           <div class="d-flex flex-column text-center align-items-center">
             <div class="spinner-border theme" role="status" style="width: 3rem; height: 3rem">
-              <span class="visually-hidden">Loading...</span>
+              <span class="visually-hidden">{{ props.translations.loading || 'Loading...' }}</span>
             </div>
-            <div class="fs-5 lh-1 theme my-3">Searching hotels, please wait ....</div>
+            <div class="fs-5 lh-1 theme my-3">{{ props.translations.searching_hotels_please_wait || 'Searching hotels, please wait ....' }}</div>
           </div>
         </div>
       </div>
 
       <div class="col-sm-12 col-lg-9 p-2" v-else>
-        <Listings />
+        <Listings :translations="props.translations" />
       </div>
     </div>
   </div>
