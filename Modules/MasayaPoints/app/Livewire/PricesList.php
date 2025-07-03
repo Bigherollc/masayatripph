@@ -33,6 +33,7 @@ class PricesList extends Component
 
     public function destroy($id)
     {
+        MasayaPointsPrice::findOrFail($id)->delete();
         session()->flash('success', 'Data deleted successfully.');
     }
 }

@@ -27,16 +27,12 @@
                                 <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image">
                             @endif
                         </a>
-                        {{-- <p class="mt-3 mb-5 white pe-3 ">
-                            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Odio suspendisse leo neque
-                            iaculis molestie sagittis maecenas aenean eget molestie sagittis.
-                        </p> --}}
                         @if($footerSetting)
                         <ul class="d-flex flex-column gap-3 mt-2">
-                            <li class="text-white"><strong>Phone Number:</strong> {{ $footerSetting->payload['contact_phone'] ?? null}}</li>
-                            <li class="text-white"><strong>Location:</strong> {{ $footerSetting->payload['contact_location'] ?? null }}</li>
-                            <li class="text-white"><strong>Email:</strong> <a href="mailto:{{ $footerSetting->payload['contact_email'] ?? null }}" class="text-white">{{ $footerSetting->payload['contact_email'] ?? null }}</a></li>
-                            <li class="text-white"><strong>Website:</strong>
+                            <li class="text-white"><strong>{{ __('messages.phone_number') }}:</strong> {{ $footerSetting->payload['contact_phone'] ?? null}}</li>
+                            <li class="text-white"><strong>{{ __('messages.location') }}:</strong> {{ $footerSetting->payload['contact_location'] ?? null }}</li>
+                            <li class="text-white"><strong>{{ __('messages.email') }}:</strong> <a href="mailto:{{ $footerSetting->payload['contact_email'] ?? null }}" class="text-white">{{ $footerSetting->payload['contact_email'] ?? null }}</a></li>
+                            <li class="text-white"><strong>{{ __('messages.website') }}:</strong>
                                 <a href="{{ isset($footerSetting->payload['contact_website']) && Str::startsWith($footerSetting->payload['contact_website'], ['http://', 'https://']) ? $footerSetting->payload['contact_website'] : 'https://' . ($footerSetting->payload['contact_website'] ?? '') }}" class="text-white">
                                     {{ $footerSetting->payload['contact_website'] ?? 'N/A' }}
                                 </a>
@@ -44,17 +40,17 @@
                         </ul>
                         @else
                         <ul class="d-flex flex-column gap-3 mt-2">
-                            <li class="text-white"><strong>Phone Number:</strong> +63 917 1131791 /+63 2 88019702</li>
-                            <li class="text-white"><strong>Location:</strong> Unit 604 Alabang Business Tower, 1216 Acacia Avenue, Madrigal Business Park, Ayala Alabang, Muntinlupa City, 1780</li>
-                            <li class="text-white"><strong>Email:</strong> <a href="mailto:booking@masayatrip.com" class="text-white">booking@masayatrip.com</a></li>
-                            <li class="text-white"><strong>Website:</strong> <a href="https://www.masayatrip.com/" class="text-white">www.masayatrip.com</a></li>
+                            <li class="text-white"><strong>{{ __('messages.phone_number') }}:</strong> +63 917 1131791 /+63 2 88019702</li>
+                            <li class="text-white"><strong>{{ __('messages.location') }}:</strong> Unit 604 Alabang Business Tower, 1216 Acacia Avenue, Madrigal Business Park, Ayala Alabang, Muntinlupa City, 1780</li>
+                            <li class="text-white"><strong>{{ __('messages.email') }}:</strong> <a href="mailto:booking@masayatrip.com" class="text-white">booking@masayatrip.com</a></li>
+                            <li class="text-white"><strong>{{ __('messages.website') }}:</strong> <a href="https://www.masayatrip.com/" class="text-white">www.masayatrip.com</a></li>
                         </ul>
                         @endif
 
                     </div>
                 </div>
                 <div class="col-xl-4 col-lg-3 col-md-6 col-sm-12 mb-5 pt-5">
-                    <h3 class="text-white">Quick link</h3>
+                    <h3 class="text-white">{{ __('messages.quick_link') }}</h3>
 
                     @php
                         $footerLinks = $footerSetting->payload ?? [];
@@ -71,8 +67,39 @@
                             <div class="col-md-{{ 12 / $chunkedLinks->count() }} mb-3">
                                 <ul class="d-flex flex-column gap-4">
                                     @foreach ($chunk as $link)
+                                        @php
+                                            // Convert link name to translation key
+                                            $translationKey = strtolower(str_replace([' ', '&', 'Terms ', 'Conditions'], ['_', '_', 'terms_', 'conditions'], $link['name']));
+                                            
+                                            // Map specific variations to consistent keys
+                                            $keyMapping = [
+                                                'hotels' => 'hotels_link',
+                                                'tours' => 'tours_link',
+                                                'eaty_voucher' => 'eaty_voucher',
+                                                'eaty_vouchers' => 'eaty_voucher',
+                                                'buy_points' => 'buy_points',
+                                                'gift_voucher_how_too' => 'gift_voucher_how_too',
+                                                'gift_vouchers' => 'gift_vouchers',
+                                                'signup' => 'signup',
+                                                'about_us' => 'about_us',
+                                                'contact_us' => 'contact_us',
+                                                'privacy_policy' => 'privacy_policy',
+                                                'terms_conditions' => 'terms_conditions',
+                                                'terms__conditions' => 'terms_conditions',
+                                                'customer_service' => 'customer_service',
+                                                'return_policy' => 'return_policy',
+                                                'delivery_information' => 'delivery_information',
+                                                'membership' => 'membership',
+                                                'community' => 'community',
+                                            ];
+                                            
+                                            $finalKey = $keyMapping[$translationKey] ?? $translationKey;
+                                        @endphp
                                         <li>
-                                            <a href="{{ $link['url'] }}" class="footer-link"><span></span>{{ $link['name'] }}</a>
+                                            <a href="{{ $link['url'] }}" class="footer-link">
+                                                <span></span>
+                                                {{ __('messages.' . $finalKey, [], null, $link['name']) }}
+                                            </a>
                                         </li>
                                     @endforeach
                                 </ul>
@@ -94,12 +121,7 @@
         <div class="container">
             <div class="copyright-inner rounded p-3 d-md-flex align-items-center justify-content-between">
                 <div class="copyright-text">
-                    @if($footerSetting && isset($footerSetting->payload['credits_webpage']))
-                        <p class="m-0 white">{{ $footerSetting->payload['credits_webpage'] }}</p>
-                    @else
-                        <p class="m-0 white">2024 Masaya Trip Inc. All rights reserved.</p>
-                    @endif
-
+                    <p class="m-0 white">{{ __('messages.default_copyright') }}</p>
                 </div>
                 <div class="social-links py-1">
                     @if(isset($footerSetting->payload['social_links']))

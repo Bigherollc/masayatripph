@@ -426,16 +426,36 @@
 
             <div class="hero-gradient"></div>
             <div class="hero-content">
-                <div class="text-white">Masaya trip</div>
+                <div class="text-white">{{ __('messages.masaya_trip') }}</div>
                 <div class="fs-1 fw-bold text-white text-center">
-                    {{ $masaya->translate('Find your perfect stay with us today.') }}
+                    {{ __('messages.find_perfect_stay') }}
                 </div>
             </div>
         </div>
 
         <div class="container search-container w-100 ">
             <div class="bg-white p-4 shadow rounded" id="app-bookings">
-                <search/>
+                @php
+                    $translations = [
+                        'hotels' => __('messages.hotels'),
+                        'tours' => __('messages.tours'),
+                        'destinations' => __('messages.destination'),
+                        'where_to' => __('messages.where_to'),
+                        'search' => __('messages.search'),
+                        'destination' => __('messages.destination'),
+                        'travel_date' => __('messages.travel_date'),
+                        'number_of_travellers' => __('messages.number_of_travellers'),
+                        'destinations_we_serve' => __('messages.destinations_we_serve'),
+                        'adults' => __('messages.adults'),
+                        'children' => __('messages.children'),
+                        'room' => __('messages.room'),
+                        'rooms' => __('messages.rooms'),
+                        'exclusive_group_rates' => __('messages.exclusive_group_rates'),
+                        'ages_18_or_above' => __('messages.ages_18_or_above'),
+                        'ages_0_17' => __('messages.ages_0_17')
+                    ];
+                @endphp
+                <search :translations="{{ json_encode($translations) }}"/>
             </div>
         </div>
     </div>
@@ -447,12 +467,11 @@
                     <div class="col-12">
                         <div class="section-title text-center text-lg-start">
                             <div class="fs-2 text-dark">
-                                {{ $masaya->translate('Featured') }}
-                                <b class="theme">{{ $masaya->translate('Hotels') }}</b> {{ $masaya->translate('just for you') }}
+                                {{ __('messages.featured') }}
+                                <b class="theme">{{ __('messages.hotels') }}</b> {{ __('messages.just_for_you') }}
                             </div>
                             <p>
-                                {{ $masaya->translate('Book the best hotel rooms for unparalleled comfort and luxury. Your perfect stay awaits!') }}
-
+                                {{ __('messages.hotel_booking_subtitle') }}
                             </p>
                         </div>
                     </div>
@@ -490,13 +509,13 @@
                                                 <span class="fa fa-star @if ($featuredHotel['starRating'] >= 5) {{ 'checked' }} @endif"></span>
                                             </div>
                                             <div class="tooltip-content-auto border text-center">
-                                                {{ $featuredHotel['starRating'] }}-star property.
+                                                {{ __('messages.star_property', ['rating' => $featuredHotel['starRating']]) }}
                                             </div>
                                         </div>
 
                                         @if(is_array($featuredHotel['room']) && count($featuredHotel['room']) > 0)
                                             <div class="d-flex flex-column gap-1">
-                                                <small class="mt-2" style="font-size:12px">From</small>
+                                                <small class="mt-2" style="font-size:12px">{{ __('messages.from') }}</small>
                                                 <div class="tooltip-main">
                                                     <div class=" fs-6 lh-1 fw-bold theme">
                                                         {{ $masaya->convert($featuredHotel['room'][0]['minPrice']) }} /
@@ -504,17 +523,16 @@
 
                                                     </div>
                                                     <div class="tooltip-content border">
-                                                        Use <b>{{ number_format($featuredHotel['room'][0]['masayaPoints']) }}</b> Masaya points to book this hotel!
+                                                        {{ __('messages.use_masaya_points', ['points' => number_format($featuredHotel['room'][0]['masayaPoints'])]) }}
                                                         @if (Auth::user())
-                                                            <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
+                                                            <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                         @else
-                                                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
                                                         @endif
                                                     </div>
                                                 </div>
 
-                                                <small class="" style="font-size:12px">Per
-                                                    Night</small>
+                                                <small class="" style="font-size:12px">{{ __('messages.per_night') }}</small>
                                             </div>
                                         @endif
                                     </div>
@@ -535,12 +553,11 @@
                 <div class="col-12">
                     <div class="section-title text-center text-lg-start">
                         <div class="fs-2 text-dark">
-
-                            {{ $masaya->translate('Popular') }}
-                            <b class="theme"> {{ $masaya->translate('Destination') }}</b>
+                            {{ __('messages.popular') }}
+                            <b class="theme"> {{ __('messages.destination') }}</b>
                         </div>
                         <p>
-                            {{ $masaya->translate('Discover and book your next adventure in just a few clicks.') }}
+                            {{ __('messages.discover_next_adventure') }}
                         </p>
                     </div>
                 </div>
@@ -554,10 +571,12 @@
                         <a href="/destinationDetail/{{ $destination['id'] }}?destination={{ $destination['country'] }}">
                             <div class="destination-card rounded" style=" background-image: url('{{ $destination['images'][0] }}');">
                                 <div class="destination-card-content">
-                                    <h1 class="fw-bold text-white">{{ $destination['country'] }}</h1>
+                                    <h1 class="fw-bold text-white">
+                                        {{ __('messages.' . strtolower(str_replace(' ', '_', $destination['country'])), [], null, $destination['country']) }}
+                                    </h1>
                                 </div>
                                 @if(count($destinationCount))
-                                    <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} Hotels | {{ $destinationCount[$i]['tours'] }} Tours</div>
+                                    <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} {{ __('messages.hotels_count') }} | {{ $destinationCount[$i]['tours'] }} {{ __('messages.tours_count') }}</div>
                                     <div class="destination-backdrop"></div>
                                 @endif
                             </div>

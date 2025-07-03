@@ -70,27 +70,27 @@
     <ul id="responsive-menu1" class="navigation-list">
         <li>
             <i class="fa-solid fa-house"></i>
-            <a href="/">{{ $masaya->translate('Home') }}</a>
+            <a href="/">{{ __('messages.home') }}</a>
         </li>
         <li>
             <i class="fa-solid fa-hotel"></i>
-            <a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ $masaya->translate('Hotel') }}</a>
+            <a href="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}">{{ __('messages.hotel') }}</a>
         </li>
         <li>
             <i class="fa-solid fa-location-dot"></i>
-            <a href="/listDestination">{{ $masaya->translate('Destination') }}</a>
+            <a href="/listDestination">{{ __('messages.destination') }}</a>
         </li>
         <li>
             <i class="fa-solid fa-map"></i>
-            <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ $masaya->translate('Tours') }}</a>
+            <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ __('messages.tours') }}</a>
         </li>
         <li>
             <i class="fa-brands fa-cc-visa"></i>
-            <a href="/listVisa">{{ $masaya->translate('Visa') }}</a>
+            <a href="/listVisa">{{ __('messages.visa') }}</a>
         </li>
         <li>
             <i class="fa-solid fa-utensils"></i>
-            <a href="/dining">{{ $masaya->translate('Dining') }}</a>
+            <a href="/dining">{{ __('messages.dining') }}</a>
         </li>
         <li class="flex-column gap-0">
             <div class="d-flex masaya_menu" id="masaya_menu"
@@ -98,25 +98,25 @@
                 <img src="{{ asset('images/masaya-favicon.png') }}" class="img-fluid" alt="image"
                     style="height: 20px">
                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center">
-                    Masaya Plus
+                    {{ __('messages.masaya_plus') }}
                     <i class="icon-arrow-down" aria-hidden="true" style="transition-duration: 300ms;"></i>
                 </a>
             </div>
             <ul class="text-center overflow-hidden align-self-end" id="masaya_list"
                 style="max-height: 0px; transition-duration: 600ms; white-space:nowrap">
-                <li style="width: 110px"><a href="/eSim">{{ $masaya->translate('eSim') }}</a></li>
-                <li style="width: 110px"><a href="/insurances">{{ $masaya->translate('Insurances') }}</a></li>
+                <li style="width: 110px"><a href="/eSim">{{ __('messages.esim') }}</a></li>
+                <li style="width: 110px"><a href="/insurances">{{ __('messages.insurances') }}</a></li>
                 <li style="width: 110px; padding-bottom: 0px !important"><a
-                        href="/listTransportation">{{ $masaya->translate('Car Rentals') }}</a></li>
+                        href="/listTransportation">{{ __('messages.car_rentals') }}</a></li>
             </ul>
         </li>
         <li>
             <i class="fa-solid fa-user-group"></i>
-            <a href="/community">{{ $masaya->translate('Community') }}</a>
+            <a href="/community">{{ __('messages.community') }}</a>
         </li>
         <li>
             <i class="fa-solid fa-user"></i>
-            <a href="/membership">{{ $masaya->translate('Membership') }}</a>
+            <a href="/membership">{{ __('messages.membership') }}</a>
         </li>
         <li>
             <i class="fa-solid fa-coins"></i>
@@ -156,17 +156,17 @@
                     {{ Auth::user()->firstName }} {{ Auth::user()->lastName }}
                     <i class="icon-arrow-down" aria-hidden="true"></i></a>
                 <ul class="dropdown-menu text-center">
-                    <li><a href="/profile">{{ $masaya->translate('Profile') }}</a></li>
-                    <li><a href="/masayaPoints">{{ $masaya->translate('Masaya Points') }}</a></li>
-                    <li><a href="/listBooking">{{ $masaya->translate('My Bookings') }}</a></li>
-                    <li><a href="/me/logout">{{ $masaya->translate('Logout') }}</a></li>
+                    <li><a href="/profile">{{ __('messages.profile') }}</a></li>
+                    <li><a href="/masayaPoints">{{ __('messages.masaya_points') }}</a></li>
+                    <li><a href="/listBooking">{{ __('messages.my_bookings') }}</a></li>
+                    <li><a href="/me/logout">{{ __('messages.logout') }}</a></li>
                 </ul>
             </li>
         @else
             <li class="submenu dropdown d-flex d-xl-none  flex-column pt-3 gap-2">
-                <a class="custom-nav-item bg-transparent text-center" href="/register">Sign up</a>
+                <a class="custom-nav-item bg-transparent text-center" href="/register">{{ __('messages.sign_up') }}</a>
                 <button class="custom-nav-button bg-theme px-2 rounded" data-bs-toggle="modal"
-                    data-bs-target="#loginModal">Login</button>
+                    data-bs-target="#loginModal">{{ __('messages.login') }}</button>
             </li>
         @endif
     </ul>

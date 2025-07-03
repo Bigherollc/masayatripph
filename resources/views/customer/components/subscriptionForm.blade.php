@@ -68,7 +68,7 @@
                         d="M256 40c118.621 0 216 96.075 216 216 0 119.291-96.61 216-216 216-119.244 0-216-96.562-216-216 0-119.203 96.602-216 216-216m0-32C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm-11.49 120h22.979c6.823 0 12.274 5.682 11.99 12.5l-7 168c-.268 6.428-5.556 11.5-11.99 11.5h-8.979c-6.433 0-11.722-5.073-11.99-11.5l-7-168c-.283-6.818 5.167-12.5 11.99-12.5zM256 340c-15.464 0-28 12.536-28 28s12.536 28 28 28 28-12.536 28-28-12.536-28-28-28z" />
                 </svg>
                 <span class="sib-form-message-panel__inner-text">
-                    Something went wrong, Please try again.
+                    {{ __('messages.something_went_wrong') }}
                 </span>
             </div>
         </div>
@@ -81,7 +81,7 @@
                         d="M256 8C119.033 8 8 119.033 8 256s111.033 248 248 248 248-111.033 248-248S392.967 8 256 8zm0 464c-118.664 0-216-96.055-216-216 0-118.663 96.055-216 216-216 118.664 0 216 96.055 216 216 0 118.663-96.055 216-216 216zm141.63-274.961L217.15 376.071c-4.705 4.667-12.303 4.637-16.97-.068l-85.878-86.572c-4.667-4.705-4.637-12.303.068-16.97l8.52-8.451c4.705-4.667 12.303-4.637 16.97.068l68.976 69.533 163.441-162.13c4.705-4.667 12.303-4.637 16.97.068l8.451 8.52c4.668 4.705 4.637 12.303-.068 16.97z" />
                 </svg>
                 <span class="sib-form-message-panel__inner-text">
-                    Your are now subscribe in our newsletter.
+                    {{ __('messages.newsletter_subscribe_success') }}
                 </span>
             </div>
         </div>
@@ -91,20 +91,20 @@
             style="text-align:center; background-color:rgba(255,255,255,1); max-width:540px; border-radius:10px; border-width:1px; border-color:#fafafa; border-style:solid; direction:ltr">
             <form id="sib-form" method="POST"
                 {{-- action="https://55806899.sibforms.com/serve/MUIFAEFOTk7WgMPeris-qA8-_PuKbiFjRkFB4VAGCIbvgXAwBwsMc4o_UXugQYMGqjIW3V_VAqnodd9KvWYB80GqYBOCOoTZeXXj7r_OlA1Q0C0L1KE4DOGNC56ZrQNwpmwhSkVx32NIhXFsvKYKGJU1ZWLSgdCL3S9WoReYi2nuMlR1e6x0HcLdW9Jm62U4Lt7WRbpkka_xL0PC" --}}
-                {{-- action="{{ route('newsletter-subscribe') }}" --}}
+                action="{{ route('newsletter-subscribe') }}"
                 enctype="multipart/form-data">
                 @csrf
                 <div style="padding: 4px 0; ">
                     <div class="sib-form-block"
                         style="font-size:20px; text-align:center; font-weight:600;  color:#050505; background-color:transparent; text-align:center">
-                        <p><strong>Subscribe to our newsletter</strong></p>
+                        <p><strong>{{ __('messages.subscribe_to_newsletter') }}</strong></p>
                     </div>
                 </div>
                 <div style="padding: 4px 0; margin-top: -10px; margin-bottom: 10px; ">
                     <div class="sib-form-block"
                         style="font-size:14px; text-align:center;  color:#919191; background-color:transparent; text-align:center">
                         <div class="sib-text-form-block">
-                            <p>Fill out the form below to subscribe to our news</p>
+                            <p>{{ __('messages.fill_out_form_subscribe') }}</p>
                         </div>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
 
                                         <div class="entry__field">
                                             <input class="input " maxlength="200" type="text" id="FIRSTNAME"
-                                                name="FIRSTNAME" autocomplete="off" placeholder="First Name"
+                                                name="FIRSTNAME" autocomplete="off" placeholder="{{ __('messages.first_name') }}"
                                                 data-required="true" required />
                                         </div>
                                     </div>
@@ -138,7 +138,7 @@
 
                                         <div class="entry__field">
                                             <input class="input " maxlength="200" type="text" id="LASTNAME"
-                                                name="LASTNAME" autocomplete="off" placeholder="Last Name"
+                                                name="LASTNAME" autocomplete="off" placeholder="{{ __('messages.last_name') }}"
                                                 data-required="true" required />
                                         </div>
                                     </div>
@@ -158,7 +158,7 @@
 
                                         <div class="entry__field">
                                             <input class="input " maxlength="200" type="text" id="ADDRESS"
-                                                name="ADDRESS" autocomplete="off" placeholder="Address (City, Country)"
+                                                name="ADDRESS" autocomplete="off" placeholder="{{ __('messages.address_city_country') }}"
                                                 data-required="true" required />
                                         </div>
                                     </div>
@@ -168,7 +168,7 @@
                                     </label>
                                     <label class="entry__specification"
                                         style="margin-top: -5px; font-size:12px; text-align:left;  color:#bbbcbd; text-align:left">
-                                        eg: Manila, Philippines
+                                        {{ __('messages.address_example') }}
                                     </label>
                                 </div>
                             </div>
@@ -182,7 +182,7 @@
 
                                         <div class="entry__field">
                                             <input class="input " type="text" id="EMAIL" name="EMAIL"
-                                                autocomplete="off" placeholder="Email" data-required="true" required />
+                                                autocomplete="off" placeholder="{{ __('messages.email') }}" data-required="true" required />
                                         </div>
                                     </div>
 
@@ -973,7 +973,7 @@
                                                 <div class="entry__field" style="width: 100%">
                                                     <input id="SMS" type="text" class="input"
                                                         name="SMS" autocomplete="off"
-                                                        placeholder="SMS" data-required="true" required />
+                                                        placeholder="{{ __('messages.sms') }}" data-required="true" required />
                                                 </div>
                                             </div>
                                             {{-- <div class="sib-sms-tooltip">
@@ -1007,11 +1007,9 @@
                                                 <span class="checkbox checkbox_tick_positive"
                                                     style="margin-left:"></span><span
                                                     style="font-size:12px; text-align:left;  color:#000000; background-color:transparent;">
-                                                    <p>I've read and agree with the <a href="/terms-and-conditions"
-                                                            class="theme text-decoration-none"><strong>Terms and
-                                                                Conditions</strong></a> and <a href="/privacy-policy"
-                                                            class="theme text-decoration-none"><strong>Privacy
-                                                                Policy</strong></a>
+                                                    <p>{{ __('messages.agree_terms_privacy') }} <a href="/terms-and-conditions"
+                                                            class="theme text-decoration-none"><strong>{{ __('messages.terms_and_conditions') }}</strong></a> {{ __('messages.and') }} <a href="/privacy-policy"
+                                                            class="theme text-decoration-none"><strong>{{ __('messages.privacy_policy') }}</strong></a>
                                                     </p>
                                                 </span> </label>
                                         </div>
@@ -1026,7 +1024,7 @@
                     <div class="col-12 p-0">
                         <div style="padding: 4px 0;">
                             <div class="sib-form-block" style="text-align: right">
-                                <button class="sib-form-block__button sib-form-block__button-with-loader"
+                                <button type="submit" class="sib-form-block__button sib-form-block__button-with-loader"
                                     style="font-size:16px; text-align:right; font-weight:700;  color:#FFFFFF; background-color:#f614cd; border-radius:3px; border-width:0px;"
                                     form="sib-form" type="submit">
                                     <div class="container">
@@ -1035,7 +1033,7 @@
                                                 <div id="subs-loading" class="spinner-border me-2" role="status">
 
                                                 </div>
-                                                SUBSCRIBE
+                                                {{ __('messages.subscribe') }}
                                             </div>
                                         </div>
                                     </div>

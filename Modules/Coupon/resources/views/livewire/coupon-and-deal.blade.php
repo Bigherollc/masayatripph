@@ -54,19 +54,31 @@
                                     </p>
                                 </div>
                                 <div class="mt-3">
-                                    @if($item['button_label'] && $item['button_link'])
-                                        <a href="{{ $item['button_link'] }}"
-                                           style="background-color: #f614cd; border-color: #f614cd; text-transform: uppercase"
-                                           class="btn btn-primary w-100">
-                                            {{ $item['button_label'] }}
-                                        </a>
+                                    @if($item['button_label'] && $item['button_link'])                                        
+                                        <div>
+                                            @if(Auth::check())
+                                                <button wire:click="claim({{ $item['id'] }})"
+                                                        style="background-color: #f614cd; border-color: #f614cd"
+                                                        class="btn btn-primary w-100">
+                                                    {{ $item['button_label'] }}
+                                                </button>
+                                            @else
+                                                <button data-bs-toggle="modal"
+                                                        data-bs-target="#loginModal"
+                                                        style="background-color: #f614cd; border-color: #f614cd"
+                                                        class="btn btn-primary w-100">
+                                                    {{ $item['button_label'] }}
+                                                </button>
+                                            @endif
+
+                                        </div>
                                     @else
                                         <div>
                                             @if(Auth::check())
                                                 <button wire:click="claim({{ $item['id'] }})"
                                                         style="background-color: #f614cd; border-color: #f614cd"
                                                         class="btn btn-primary w-100">
-                                                    CLAIM COUPON
+                                                    CLAIM COUPON 
                                                 </button>
                                             @else
                                                 <button data-bs-toggle="modal"

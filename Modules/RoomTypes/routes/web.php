@@ -21,7 +21,7 @@ Route::middleware(['auth:admin'])->prefix('hotel')->group(function () {
         Route::get('/{hotelId}', 'index')->name('hotel.roomType');
         Route::get('/create/{hotelId}', 'create')->name('roomType.create');
         Route::post('/store/{hotelId}', 'store');
-        Route::get('/view/{id}', 'show');
+        Route::get('/{hotelId}/view/{id}', 'show');
         Route::post('/update/{id}', 'update');
         Route::get('/delete/{id}', 'delete');
         Route::get('/activate/{id}', 'activate');

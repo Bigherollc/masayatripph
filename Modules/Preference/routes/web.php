@@ -22,8 +22,10 @@ Route::group(['as' => 'preference.', 'prefix' => 'preference', 'middleware' => '
     Route::resource('languages', LanguageController::class)->names('languages');
     Route::resource('currencies', CurrencyController::class)->names('currencies');
 });
-Route::get('set-locale/{lang}', \Modules\Preference\Http\Controllers\SetLocaleController::class);
-Route::get('set-currency/{currency}', \Modules\Preference\Http\Controllers\SetCurrencyController::class);
+Route::middleware(['web'])->group(function () {
+    Route::get('set-locale/{lang}', \Modules\Preference\Http\Controllers\SetLocaleController::class);
+    Route::get('set-currency/{currency}', \Modules\Preference\Http\Controllers\SetCurrencyController::class);
+});
 
 
 

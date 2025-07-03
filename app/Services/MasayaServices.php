@@ -112,41 +112,23 @@ class MasayaServices
 
     public function translate($string)
     {
-        // Set the source and target languages
-        $targetLanguage = Session::get('language') ? Session::get('language') : 'en';
-        TranslateTextHelper::setSource('en')->setTarget($targetLanguage);
-
-        // Translate the text
-        $translatedText = TranslateTextHelper::translate($string);
-
-        // Output the translated text
-        echo $translatedText;
+        // Use Laravel's built-in translation system
+        // The SetLocale middleware will handle setting the correct locale
+        echo __($string);
     }
 
     public function translateVue($string)
     {
-        // Set the source and target languages
-        $targetLanguage = Session::get('language') ? Session::get('language') : 'en';
-        TranslateTextHelper::setSource('en')->setTarget($targetLanguage);
-
-        // Translate the text
-        $translatedText = TranslateTextHelper::translate($string);
-
-        // Output the translated text
-        return $translatedText;
+        // Use Laravel's built-in translation system
+        // The SetLocale middleware will handle setting the correct locale
+        return __($string);
     }
 
     public function translateNonVoid($string)
     {
-        // Set the source and target languages
-        $targetLanguage = Session::get('language') ? Session::get('language') : 'en';
-        TranslateTextHelper::setSource('en')->setTarget($targetLanguage);
-
-        // Translate the text
-        $translatedText = TranslateTextHelper::translate($string);
-
-        // Output the translated text
-        return $translatedText;
+        // Use Laravel's built-in translation system
+        // The SetLocale middleware will handle setting the correct locale
+        return __($string);
     }
 
     public function convert($amount)

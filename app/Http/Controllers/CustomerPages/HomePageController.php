@@ -160,15 +160,15 @@ class HomePageController extends Controller
 
     public function language($language)
     {
-        Session::put('language', $language);
+        Session::put('locale', $language);
 
-        return Session::get('language');
+        return Session::get('locale');
     }
 
     public function setLanguage(Request $request)
     {
         $language = $request->input('language');
-        Session::put('language', $language);
+        Session::put('locale', $language);
 
         return response()->json(['success' => true]);
     }
@@ -209,13 +209,11 @@ class HomePageController extends Controller
     public function translate(Request $request, MasayaServices $masayaServices)
     {
         try {
-            $targetLanguage = Session::get('language') ? Session::get('language') : 'en';
-            TranslateTextHelper::setSource('en')->setTarget($targetLanguage);
-
             $data = [];
             $ctr = 0;
             foreach ($request->input('strings') as $string) {
-                $data[$ctr] = TranslateTextHelper::translate($string);
+                // Use Laravel's built-in translation system
+                $data[$ctr] = __($string);
                 $ctr++;
             }
 

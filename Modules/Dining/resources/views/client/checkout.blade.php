@@ -52,7 +52,7 @@
                                     <payment-checkout
                                         :masaya-purchase-ratio="{{ json_encode($masayaPurchaseRatio) }}"
                                         :amount="{{ json_encode($trans->totalPrice) }}"
-                                        :masaya-amount="{{json_encode($voucher->masaya_points) }}"
+                                        :masaya-amount="{{json_encode($masaya_points) }}"
                                         :currency="{{ session('currency') ?? 'PHP' }}"
                                         :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                                         :merchant-order-id="{{ json_encode(now()) }}"
@@ -64,14 +64,15 @@
                             </template>
                         </checkout>
                     </div>
-                    <div class="col-lg-5 mb-4 ps-ld-4">
+                    <div class="col-lg-5 mb-4 ps-ld-4">                        
                         <checkout-detail
+                            :membership-discount="{{ $membershipDiscount }}"
                             :transaction="{{ json_encode($transaction) }}"
                             :user_voucher="{{ json_encode($user_voucher) }}"
                             :voucher_restaurant="{{ json_encode($voucher_restaurant) }}"
                             :restaurant="{{ json_encode($restaurant) }}"
                             :restaurant_images="{{ json_encode($restaurant->restaurantImages()) }}"
-                            :masaya_points="{{ json_encode($voucher->masaya_points) }}"
+                            :masaya_points="{{ json_encode($masaya_points) }}"
                             :translations="{{ json_encode($translations) }}"
                             :currency="{{ session('currency') ?? 'PHP' }}"
                         />

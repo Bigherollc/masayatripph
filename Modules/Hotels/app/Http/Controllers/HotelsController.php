@@ -4,6 +4,7 @@ namespace Modules\Hotels\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\ActionHistory;
 use App\Models\CancellationPolicy;
+use App\Models\GeneralSetting;
 use App\Models\Hotel;
 use App\Models\TransactionStatus;
 use Carbon\Carbon;
@@ -145,6 +146,7 @@ class HotelsController extends Controller
                     'Authorization' => 'No Auth',
                 ],
             ]);
+            
             $reviews     = json_decode($response->getBody()->getContents(), true);
             $noOfReviews = count($reviews['hotelUserReviews']);
             // return $transaction['room'];
@@ -152,7 +154,8 @@ class HotelsController extends Controller
             $payment_gateways   = PaymentGateway::select('gateway', 'active')->get();
             $paymentMethods     = PaymentMethod::where('active_status', 1)->pluck('method');
             $userPlan           = optional(Auth::user()?->plan)->name ?? 'Bronze';
-            $membershipDiscount = Auth::user()->hasMembership() ? 10 : 0;
+            // $membershipDiscount = Auth::user()->hasMembership() ? 10 : 0;
+            $membershipDiscount = Auth::user()->hasMembership() ? $this->getMembershipDiscount() : 0;
             event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
             return view('hotels::checkout', [
                 'profile'             => $profile['profile'],
@@ -181,6 +184,14 @@ class HotelsController extends Controller
         }
 
         return view('hotels::checkout');
+    }
+
+    private function getMembershipDiscount()
+    {
+        $membershipSettingPrefix = strtolower(Auth::user()->membership()->latest()->first()->plan->name) . '_discount';
+        $generalSetting = GeneralSetting::where('category', 'membership_settings')->first();
+
+        return $generalSetting->payload[$membershipSettingPrefix] ?? 0;
     }
 
     public function show($id, Request $request)

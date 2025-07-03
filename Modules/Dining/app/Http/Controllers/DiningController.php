@@ -2,6 +2,7 @@
 namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\GeneralSetting;
 use App\Models\Transaction;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -30,16 +31,18 @@ class DiningController extends Controller
             }
 
             $transaction        = Transaction::with(['userVouchers.voucherRestaurant.restaurant.images', 'user.masayaPoints'])->find(Crypt::decryptString($transactionId));
+            // dd($transaction->userVouchers->first()->voucherRestaurant->masaya_points);
             $user_voucher       = $transaction->userVouchers->first();
             $userPlan           = strTolower(Auth::user()->plan->name);
-            $membershipDiscount = Auth::user()->hasMembership() ? 10 : 0;
+            $membershipDiscount = Auth::user()->hasMembership() ? $this->getMembershipDiscount() : 0;            
+            
             event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
             return view('dining::client.checkout', [
                 'transaction'         => $transaction,
                 'user_voucher'        => $user_voucher,
                 'voucher_restaurant'  => $user_voucher->voucherRestaurant->latest()->first(),
                 'restaurant'          => $user_voucher->voucherRestaurant->restaurant->first(),
-                'masaya_points'       => $user_voucher->voucherRestaurant->latest()->first()->masaya_points,
+                'masaya_points'       => $user_voucher->voucherRestaurant->masaya_points,
                 'profile'             => $transaction->user->profile->first(),
                 'payment_gateways'    => PaymentGateway::select('gateway', 'active')->get(),
                 'payment_methods'     => PaymentMethod::where('active_status', 1)->pluck('method'),
@@ -50,6 +53,14 @@ class DiningController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    private function getMembershipDiscount()
+    {
+        $membershipSettingPrefix = strtolower(Auth::user()->membership()->latest()->first()->plan->name) . '_discount';
+        $generalSetting = GeneralSetting::where('category', 'membership_settings')->first();
+
+        return $generalSetting->payload[$membershipSettingPrefix] ?? 0;
     }
 
     /**

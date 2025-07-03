@@ -20,7 +20,7 @@ class SocialLoginController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function redirect($social)
-    {
+    {        
         switch ($social) {
             case 'google':
                 return Socialite::driver('google')->redirect();
@@ -48,20 +48,7 @@ class SocialLoginController extends Controller
             ->first();
 
         if (!$existingUser) {
-            // Create a new account if user does not exist
-            $user = User::create([
-                'firstName' => $google->user['given_name'],
-                'lastName' => $google->user['family_name'],
-                'userTypeId' => 3, //customer
-                'email' => $google->email,
-                'subscribe' => 0,
-                'status' => 1,
-                'password' => bcrypt(Str::random(8)),
-                'google_id' => $google->id,
-            ]);
-
-            $this->saveAction($user->id, 'Register', "Registered using Google. Email: {$google->email}");
-
+            return redirect()->route('home')->withErrors(['login' => 'User does not exist or Invalid credentials.']);
         } else {
             // Overwrite password and google_id if account is already existing
             $existingUser->update([
@@ -94,21 +81,8 @@ class SocialLoginController extends Controller
             ->orWhere('facebook_id', $facebook->id)
             ->first();
 
-        if (!$existingUser) {
-            // Create a new account if user does not exist
-            $user = User::create([
-                'firstName' => $facebook->user['first_name'],
-                'lastName' => $facebook->user['last_name'],
-                'userTypeId' => 3, //customer
-                'email' => $facebook->email,
-                'subscribe' => 0,
-                'status' => 1,
-                'password' => bcrypt(Str::random(8)),
-                'facebook_id' => $facebook->id,
-            ]);
-
-            $this->saveAction($user->id, 'Register', "Registered using Facebook. Email: {$facebook->email}");
-
+        if (!$existingUser) {            
+            return redirect()->route('home')->withErrors(['login' => 'User does not exist or Invalid credentials.']);
         } else {
             // Overwrite password and facebook_id if account is already existing
             $existingUser->update([
