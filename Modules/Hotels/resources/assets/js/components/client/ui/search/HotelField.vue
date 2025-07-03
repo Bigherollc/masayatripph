@@ -27,7 +27,7 @@
 						>
 							<img :src="hotel.image" alt="" class="custom-image" />
 							<div class="d-flex flex-column gap-1 text-left">
-								<p class="m-0 fw-semibold fs-6">{{ hotel.name }}</p>
+								<p class="m-0 fw-semibold fs-6">{{ getLocalizedHotelName(hotel.name) }}</p>
 							</div>
 						</div>
 					</div>
@@ -95,6 +95,16 @@
     cursor: pointer;
     transition: 300ms;
   `
+	
+	// Helper function for localized hotel names
+	const getLocalizedHotelName = (hotelName) => {
+		if (!hotelName || !props.translations) return hotelName;
+		
+		const hotelKey = hotelName.toLowerCase()
+			.replace(/\s+/g, '_')
+			.replace(/[^\w_]/g, '');
+		return props.translations[hotelKey] || hotelName;
+	};
 
 	onMounted(() => {
 		getFeaturedHotels();

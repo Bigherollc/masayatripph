@@ -30,6 +30,7 @@ return [
     'star_property' => ':rating-star property.',
     'hotels_count' => 'Hotels',
     'tours_count' => 'Tours',
+    'pts' => 'pts',
 
     // Navigation Specific
     'esim' => 'eSim',
@@ -52,6 +53,18 @@ return [
     'rooms' => 'Rooms',
     'exclusive_group_rates' => 'Exclusive Group Rates',
     
+    // Hotel Search Specific
+    'where_are_you_going' => 'Where are you going?',
+    'check_in_out' => 'Check In - Out',
+    'select_date_range' => 'Select date range',
+    'rooms_and_guests' => 'Rooms and Guests',
+    'done' => 'Done',
+    'review_score' => 'Review Score',
+    'hotel_amenity' => 'Hotel Amenity',
+    'use_masaya_points_to_book' => 'Use :points Masaya points to book this hotel!',
+    'buy_masaya_points_here' => 'Buy masaya points here',
+    'log_in_to_purchase_masaya_points' => 'Log in to purchase Masaya points!',
+    
     // Destination Specific
     'destination_guide' => 'Destination Guide',
     'destination_to_search' => 'Destination to search...',
@@ -64,6 +77,18 @@ return [
     'star_rating' => 'Star Rating',
     'from' => 'From',
     'to' => 'to',
+    
+    // Tours Specific
+    'tours_type' => 'Tours Type',
+    'inclusions' => 'Inclusions',
+    'clear_filter' => 'Clear Filter',
+    'searching_tours_please_wait' => 'Searching tours, please wait....',
+    'no_tours_found' => 'No tours found!',
+    'valid_until' => 'Valid until',
+    'per_person' => '/ Person',
+    'for_person' => 'For :count Person',
+    'previous' => 'Previous',
+    'next' => 'Next',
     
     // Hotel Amenities
     'swimming_pool' => 'Swimming Pool',
@@ -124,6 +149,78 @@ return [
     'south_korea' => 'South Korea',
     'china' => 'China',
     'taiwan' => 'Taiwan',
+
+    // Southeast Asian City Names
+    // Philippines
+    'manila' => 'City of Manila',
+    'city_of_manila' => 'City of Manila',
+    'cebu' => 'Cebu',
+    'davao' => 'Davao',
+    'boracay' => 'Boracay',
+    'palawan' => 'Palawan',
+    'baguio' => 'Baguio',
+    'iloilo' => 'Iloilo',
+    'cagayan_de_oro' => 'Cagayan de Oro',
+    'puerto_princesa' => 'Puerto Princesa',
+    'el_nido' => 'El Nido',
+    'siargao' => 'Siargao',
+    'bohol' => 'Bohol',
+    'malay' => 'Malay',
+    
+    // Thailand
+    'bangkok' => 'Bangkok',
+    'phuket' => 'Phuket',
+    'chiang_mai' => 'Chiang Mai',
+    'pattaya' => 'Pattaya',
+    'krabi' => 'Krabi',
+    'koh_samui' => 'Koh Samui',
+    'hua_hin' => 'Hua Hin',
+    'ayutthaya' => 'Ayutthaya',
+    
+    // Indonesia
+    'jakarta' => 'Jakarta',
+    'bali' => 'Bali',
+    'yogyakarta' => 'Yogyakarta',
+    'surabaya' => 'Surabaya',
+    'bandung' => 'Bandung',
+    'medan' => 'Medan',
+    'ubud' => 'Ubud',
+    'seminyak' => 'Seminyak',
+    'canggu' => 'Canggu',
+    'sanur' => 'Sanur',
+    'lombok' => 'Lombok',
+    
+    // Malaysia
+    'kuala_lumpur' => 'Kuala Lumpur',
+    'penang' => 'Penang',
+    'langkawi' => 'Langkawi',
+    'malacca' => 'Malacca',
+    'johor_bahru' => 'Johor Bahru',
+    'cameron_highlands' => 'Cameron Highlands',
+    'kota_kinabalu' => 'Kota Kinabalu',
+    'george_town' => 'George Town',
+    
+    // Singapore
+    'singapore_city' => 'Singapore',
+    'sentosa' => 'Sentosa',
+    
+    // Vietnam
+    'ho_chi_minh_city' => 'Ho Chi Minh City',
+    'hanoi' => 'Hanoi',
+    'da_nang' => 'Da Nang',
+    'hoi_an' => 'Hoi An',
+    'nha_trang' => 'Nha Trang',
+    'hue' => 'Hue',
+    'can_tho' => 'Can Tho',
+    'ha_long' => 'Ha Long',
+
+    // Hotel Names
+    'masaya_hotel' => 'Masaya Hotel',
+    'henann_crystal_sand' => 'Henann Crystal Sand',
+    'henann_crystal_sands_resort' => 'Henann Crystal Sands Resort',
+    'samabe_bali_suites_villas' => 'Samabe Bali Suites & Villas',
+    'ayodya_hotel' => 'Ayodya Hotel',
+    'bintang_bali_resort' => 'BINTANG BALI RESORT',
 
     // Footer Specific
     'phone_number' => 'Phone Number',

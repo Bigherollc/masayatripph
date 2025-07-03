@@ -30,6 +30,7 @@ return [
     'star_property' => ':rating 星级酒店。',
     'hotels_count' => '家酒店',
     'tours_count' => '个景点',
+    'pts' => '积分',
 
     // Navigation Specific
     'esim' => 'eSim',
@@ -52,6 +53,23 @@ return [
     'rooms' => '房间',
     'exclusive_group_rates' => '专属团体价格',
     
+    // Hotel Search Specific
+    'where_are_you_going' => '您要去哪里？',
+    'check_in_out' => '入住 - 退房',
+    'select_date_range' => '选择日期范围',
+    'rooms_and_guests' => '房间和客人',
+    'done' => '完成',
+    'review_score' => '评论分数',
+    'hotel_amenity' => '酒店设施',
+    'use_masaya_points_to_book' => '使用 :points Masaya 积分预订此酒店！',
+    'buy_masaya_points_here' => '在这里购买 masaya 积分',
+    'log_in_to_purchase_masaya_points' => '登录以购买 Masaya 积分！',
+    
+    // Destination Specific
+    'destination_guide' => '目的地指南',
+    'destination_to_search' => '要搜索的目的地...',
+    'discover_and_book_your_next_adventure' => '几次点击即可发现并预订您的下一次冒险',
+    
     // Filter Specific
     'filter_by' => '筛选依据：',
     'property_type' => '物业类型',
@@ -59,6 +77,18 @@ return [
     'star_rating' => '星级评等',
     'from' => '从',
     'to' => '到',
+    
+    // Tours Specific
+    'tours_type' => '旅游类型',
+    'inclusions' => '包含项目',
+    'clear_filter' => '清除筛选',
+    'searching_tours_please_wait' => '正在搜索旅游，请稍候....',
+    'no_tours_found' => '找不到旅游！',
+    'valid_until' => '有效期至',
+    'per_person' => '/ 人',
+    'for_person' => ':count 人',
+    'previous' => '上一页',
+    'next' => '下一页',
     
     // Hotel Amenities
     'swimming_pool' => '游泳池',
@@ -112,6 +142,78 @@ return [
     'south_korea' => '韩国',
     'china' => '中国',
     'taiwan' => '台湾',
+
+    // Southeast Asian City Names
+    // Philippines
+    'manila' => '马尼拉市',
+    'city_of_manila' => '马尼拉市',
+    'cebu' => '宿务',
+    'davao' => '达沃',
+    'boracay' => '长滩岛',
+    'palawan' => '巴拉望',
+    'baguio' => '碧瑶',
+    'iloilo' => '伊洛伊洛',
+    'cagayan_de_oro' => '卡加延德奥罗',
+    'puerto_princesa' => '公主港',
+    'el_nido' => '爱妮岛',
+    'siargao' => '锡亚高岛',
+    'bohol' => '薄荷岛',
+    'malay' => '马来',
+    
+    // Thailand
+    'bangkok' => '曼谷',
+    'phuket' => '普吉岛',
+    'chiang_mai' => '清迈',
+    'pattaya' => '芭堤雅',
+    'krabi' => '甲米',
+    'koh_samui' => '苏梅岛',
+    'hua_hin' => '华欣',
+    'ayutthaya' => '大城',
+    
+    // Indonesia
+    'jakarta' => '雅加达',
+    'bali' => '巴厘岛',
+    'yogyakarta' => '日惹',
+    'surabaya' => '泗水',
+    'bandung' => '万隆',
+    'medan' => '棉兰',
+    'ubud' => '乌布',
+    'seminyak' => '水明漾',
+    'canggu' => '苍古',
+    'sanur' => '沙努尔',
+    'lombok' => '龙目岛',
+    
+    // Malaysia
+    'kuala_lumpur' => '吉隆坡',
+    'penang' => '槟城',
+    'langkawi' => '兰卡威',
+    'malacca' => '马六甲',
+    'johor_bahru' => '新山',
+    'cameron_highlands' => '金马伦高原',
+    'kota_kinabalu' => '亚庇',
+    'george_town' => '乔治市',
+    
+    // Singapore
+    'singapore_city' => '新加坡',
+    'sentosa' => '圣淘沙',
+    
+    // Vietnam
+    'ho_chi_minh_city' => '胡志明市',
+    'hanoi' => '河内',
+    'da_nang' => '岘港',
+    'hoi_an' => '会安',
+    'nha_trang' => '芽庄',
+    'hue' => '顺化',
+    'can_tho' => '芹苴',
+    'ha_long' => '下龙',
+
+    // Hotel Names
+    'masaya_hotel' => 'Masaya酒店',
+    'henann_crystal_sand' => 'Henann Crystal Sand',
+    'henann_crystal_sands_resort' => 'Henann Crystal Sands度假村',
+    'samabe_bali_suites_villas' => 'Samabe巴厘岛套房别墅',
+    'ayodya_hotel' => 'Ayodya酒店',
+    'bintang_bali_resort' => 'BINTANG巴厘岛度假村',
 
     // Footer Specific
     'phone_number' => '电话号码',

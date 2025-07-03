@@ -738,6 +738,49 @@
             'from' => __('messages.from'),
             'per_night' => __('messages.per_night'),
             'star_property' => __('messages.star_property'),
+            'pts' => __('messages.pts'),
+            
+            // Country names
+            'indonesia' => __('messages.indonesia'),
+            'philippines' => __('messages.philippines'),
+            'singapore' => __('messages.singapore'),
+            'thailand' => __('messages.thailand'),
+            'malaysia' => __('messages.malaysia'),
+            'vietnam' => __('messages.vietnam'),
+            'singapore_city' => __('messages.singapore_city'),
+            
+            // Major Southeast Asian cities
+            'manila' => __('messages.manila'),
+            'city_of_manila' => __('messages.city_of_manila'),
+            'cebu' => __('messages.cebu'),
+            'davao' => __('messages.davao'),
+            'boracay' => __('messages.boracay'),
+            'palawan' => __('messages.palawan'),
+            'baguio' => __('messages.baguio'),
+            'malay' => __('messages.malay'),
+            'bangkok' => __('messages.bangkok'),
+            'phuket' => __('messages.phuket'),
+            'chiang_mai' => __('messages.chiang_mai'),
+            'pattaya' => __('messages.pattaya'),
+            'jakarta' => __('messages.jakarta'),
+            'bali' => __('messages.bali'),
+            'yogyakarta' => __('messages.yogyakarta'),
+            'ubud' => __('messages.ubud'),
+            'kuala_lumpur' => __('messages.kuala_lumpur'),
+            'penang' => __('messages.penang'),
+            'langkawi' => __('messages.langkawi'),
+            'ho_chi_minh_city' => __('messages.ho_chi_minh_city'),
+            'hanoi' => __('messages.hanoi'),
+            'da_nang' => __('messages.da_nang'),
+            'hoi_an' => __('messages.hoi_an'),
+            
+            // Hotel Names
+            'masaya_hotel' => __('messages.masaya_hotel'),
+            'henann_crystal_sand' => __('messages.henann_crystal_sand'),
+            'henann_crystal_sands_resort' => __('messages.henann_crystal_sands_resort'),
+            'samabe_bali_suites_villas' => __('messages.samabe_bali_suites_villas'),
+            'ayodya_hotel' => __('messages.ayodya_hotel'),
+            'bintang_bali_resort' => __('messages.bintang_bali_resort'),
         ]) }}"
     />
 </div>

@@ -9,8 +9,8 @@
       </a>
       <div class="trend-content p-3 position-relative">
         <div class="d-flex flex-column">
-          <small class="theme text-truncate">{{ hotel.city }}, {{ hotel.country }}</small>
-          <a :href="generateHotelUrl(hotel)" class="text-truncate w-100 fs-5 fw-bold">{{ hotel.name }}</a>
+          <small class="theme text-truncate"> {{ getLocalizedCity(hotel.city) }}, {{ getLocalizedCountry(hotel.country) }}</small>
+          <a :href="generateHotelUrl(hotel)" class="text-truncate w-100 fs-5 fw-bold">{{ getLocalizedHotelName(hotel.name) }}</a>
         </div>
         <div class="tooltip-main d-flex align-items-center mb-1">
           <div class="rating">
@@ -21,7 +21,7 @@
         <div class="d-flex flex-column gap-1">
           <small class="mt-3" style="font-size: 12px">{{ props.translations.from || 'From' }}</small>
           <div class="tooltip-main d-flex flex-column gap-1">
-            <div class="fs-6 lh-1 fw-bold theme">{{ hotel.room.converted_price }} / {{ hotel.room.masayaPoints }}pts</div>
+            <div class="fs-6 lh-1 fw-bold theme">{{ hotel.room.converted_price }} / {{ hotel.room.masayaPoints }}{{ props.translations.pts || 'pts' }}</div>
           </div>
           <small class="" style="font-size: 12px">{{ props.translations.per_night || 'Per Night' }}</small>
         </div>
@@ -57,6 +57,33 @@
   const getStarRatingText = (rating) => {
     const template = props.translations.star_property || ':rating-star property.';
     return template.replace(':rating', rating);
+  };
+
+  // Helper function for localized country names
+  const getLocalizedCountry = (country) => {
+    if (!country || !props.translations) return country;
+    
+    const countryKey = country.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[countryKey] || country;
+  };
+
+  // Helper function for localized city names
+  const getLocalizedCity = (city) => {
+    if (!city || !props.translations) return city;
+    
+    const cityKey = city.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[cityKey] || city;
+  };
+
+  // Helper function for localized hotel names
+  const getLocalizedHotelName = (hotelName) => {
+    if (!hotelName || !props.translations) return hotelName;
+    
+    const hotelKey = hotelName.toLowerCase()
+      .replace(/\s+/g, '_')
+      .replace(/&/g, '')
+      .replace(/[^a-z0-9_]/g, '');
+    return props.translations[hotelKey] || hotelName;
   };
 
   // Helper function for hotel URLs

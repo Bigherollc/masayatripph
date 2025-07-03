@@ -46,7 +46,7 @@
                                     />
                                     <div class="d-flex flex-column gap-1 text-left">
                                     <p class="m-0 fw-semibold fs-6">
-                                        {{ hotel.name }}
+                                        {{ getLocalizedHotelName(hotel.name) }}
                                     </p>
                                     </div>
                                 </div>
@@ -260,6 +260,16 @@
             default: () => ({})
         }
     })
+
+    // Helper function for localized hotel names
+    const getLocalizedHotelName = (hotelName) => {
+        if (!hotelName || !props.translations) return hotelName;
+        
+        const hotelKey = hotelName.toLowerCase()
+            .replace(/\s+/g, '_')
+            .replace(/[^\w_]/g, '');
+        return props.translations[hotelKey] || hotelName;
+    };
 
     const mouseOveredDestination = ref({})
     const destination = ref("")

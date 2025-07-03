@@ -1,5 +1,4 @@
 @extends('customer.components.layout')
-@inject('masaya', 'App\Services\MasayaServices')
 
 @section('title', 'Masaya Trip - Destinations')
 @section('customPageCSS')
@@ -115,10 +114,10 @@
     <div class="container-fluid headerBg ">
 
         <div class="container search-container w-100 position-absolute top-50 start-50 translate-middle p-4 shadow rounded ">
-            <div class="fs-5 fw-bold text-dark">{{ $masaya->translate('Destination Guide') }}</div>
+            <div class="fs-5 fw-bold text-dark">{{ __('messages.destination_guide') }}</div>
             <div class="row">
                 <div class="col-10 h-100 px-1">
-                    <input class="form-control form-control-lg customSelect py-2 border" list="datalistOptions" id="destinationSearchInput" placeholder="{{ $masaya->translate('Destination to search...')}}"
+                    <input class="form-control form-control-lg customSelect py-2 border" list="datalistOptions" id="destinationSearchInput" placeholder="{{ __('messages.destination_to_search') }}"
                         oninput="filterDestinations()">
                     <datalist id="datalistOptions">
                         @foreach ($destinations as $destination)
@@ -132,7 +131,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1rem">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                             </svg>
-                            <div class="d-none d-md-block">{{ $masaya->translate('Search') }}</div>
+                            <div class="d-none d-md-block">{{ __('messages.search') }}</div>
                         </button>
                     </div>
                 </div>
@@ -143,11 +142,11 @@
     <section class="trending">
         <div class="container">
             <div class="fs-2 text-dark text-center">
-                {{ $masaya->translate('Popular') }}
-                <b class="theme">{{ $masaya->translate('Destination') }}</b>
+                {{ __('messages.popular') }}
+                <b class="theme">{{ __('messages.destination') }}</b>
             </div>
             <p class="text-center mb-5">
-                {{ $masaya->translate('Discover and book your next adventure in just a few clicks') }}
+                {{ __('messages.discover_and_book_your_next_adventure') }}
             </p>
             <div class="row g-3" id="destinationCards">
 
@@ -165,7 +164,7 @@
                                     <div class="fs-1 fw-bold text-white">{{ $destination['country'] }}</div>
                                 </div>
                                 @if($destinationCount && count($destinationCount))
-                                    <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} Hotels | {{ $destinationCount[$i]['tours'] }} Tours</div>
+                                    <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} {{ __('messages.hotels') }} | {{ $destinationCount[$i]['tours'] }} {{ __('messages.tours') }}</div>
                                     <div class="destination-backdrop"></div>
                                 @endif
                             </div>

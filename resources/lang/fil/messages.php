@@ -2,6 +2,12 @@
 
 return [
     'welcome' => 'Maligayang Pagdating',
+    'per_night' => 'Bawat Gabi',
+    'from' => 'Mula',
+    'star_property' => ':rating-star property.',
+    'hotels_count' => 'Mga Hotel',
+    'tours_count' => 'Mga Tours',
+    'pts' => 'pts',
     'welcome_message' => 'Hanapin ang iyong perpektong matutuluyan sa amin ngayon.',
     'something_went_wrong' => 'May problema, Subukan ulit.',
     'newsletter_subscribe_success' => 'Naka-subscribe ka na sa aming newsletter.',
@@ -37,6 +43,7 @@ return [
     'star_property' => ':rating-star na property.',
     'hotels_count' => 'Mga Hotel',
     'tours_count' => 'Mga Tour',
+    'pts' => 'pts',
 
     // Navigation Specific
     'esim' => 'eSim',
@@ -59,6 +66,18 @@ return [
     'rooms' => 'Mga Kwarto',
     'exclusive_group_rates' => 'Eksklusibong Group Rates',
     
+    // Hotel Search Specific
+    'where_are_you_going' => 'Saan kayo pupunta?',
+    'check_in_out' => 'Check In - Out',
+    'select_date_range' => 'Pumili ng range ng petsa',
+    'rooms_and_guests' => 'Mga Kwarto at Bisita',
+    'done' => 'Tapos na',
+    'review_score' => 'Review Score',
+    'hotel_amenity' => 'Hotel Amenity',
+    'use_masaya_points_to_book' => 'Gamitin ang :points Masaya points para ma-book ang hotel na ito!',
+    'buy_masaya_points_here' => 'Bumili ng masaya points dito',
+    'log_in_to_purchase_masaya_points' => 'Mag-log in para makabili ng Masaya points!',
+    
     // Destination Specific
     'destination_guide' => 'Gabay sa Destinasyon',
     'destination_to_search' => 'Destinasyon na hahanapin...',
@@ -71,6 +90,18 @@ return [
     'star_rating' => 'Star Rating',
     'from' => 'Mula',
     'to' => 'hanggang',
+    
+    // Tours Specific
+    'tours_type' => 'Uri ng Tours',
+    'inclusions' => 'Mga Kasama',
+    'clear_filter' => 'I-clear ang Filter',
+    'searching_tours_please_wait' => 'Naghahanap ng mga tours, mangyaring maghintay....',
+    'no_tours_found' => 'Walang nakitang tours!',
+    'valid_until' => 'Valid hanggang',
+    'per_person' => '/ Tao',
+    'for_person' => 'Para sa :count Tao',
+    'previous' => 'Nakaraan',
+    'next' => 'Susunod',
     
     // Hotel Amenities
     'swimming_pool' => 'Swimming Pool',
@@ -131,6 +162,78 @@ return [
     'south_korea' => 'South Korea',
     'china' => 'China',
     'taiwan' => 'Taiwan',
+
+    // Southeast Asian City Names
+    // Philippines
+    'manila' => 'Lungsod ng Maynila',
+    'city_of_manila' => 'Lungsod ng Maynila',
+    'cebu' => 'Cebu',
+    'davao' => 'Davao',
+    'boracay' => 'Boracay',
+    'palawan' => 'Palawan',
+    'baguio' => 'Baguio',
+    'iloilo' => 'Iloilo',
+    'cagayan_de_oro' => 'Cagayan de Oro',
+    'puerto_princesa' => 'Puerto Princesa',
+    'el_nido' => 'El Nido',
+    'siargao' => 'Siargao',
+    'bohol' => 'Bohol',
+    'malay' => 'Malay',
+    
+    // Thailand
+    'bangkok' => 'Bangkok',
+    'phuket' => 'Phuket',
+    'chiang_mai' => 'Chiang Mai',
+    'pattaya' => 'Pattaya',
+    'krabi' => 'Krabi',
+    'koh_samui' => 'Koh Samui',
+    'hua_hin' => 'Hua Hin',
+    'ayutthaya' => 'Ayutthaya',
+    
+    // Indonesia
+    'jakarta' => 'Jakarta',
+    'bali' => 'Bali',
+    'yogyakarta' => 'Yogyakarta',
+    'surabaya' => 'Surabaya',
+    'bandung' => 'Bandung',
+    'medan' => 'Medan',
+    'ubud' => 'Ubud',
+    'seminyak' => 'Seminyak',
+    'canggu' => 'Canggu',
+    'sanur' => 'Sanur',
+    'lombok' => 'Lombok',
+    
+    // Malaysia
+    'kuala_lumpur' => 'Kuala Lumpur',
+    'penang' => 'Penang',
+    'langkawi' => 'Langkawi',
+    'malacca' => 'Malacca',
+    'johor_bahru' => 'Johor Bahru',
+    'cameron_highlands' => 'Cameron Highlands',
+    'kota_kinabalu' => 'Kota Kinabalu',
+    'george_town' => 'George Town',
+    
+    // Singapore
+    'singapore_city' => 'Singapore',
+    'sentosa' => 'Sentosa',
+    
+    // Vietnam
+    'ho_chi_minh_city' => 'Ho Chi Minh City',
+    'hanoi' => 'Hanoi',
+    'da_nang' => 'Da Nang',
+    'hoi_an' => 'Hoi An',
+    'nha_trang' => 'Nha Trang',
+    'hue' => 'Hue',
+    'can_tho' => 'Can Tho',
+    'ha_long' => 'Ha Long',
+
+    // Hotel Names
+    'masaya_hotel' => 'Masaya Hotel',
+    'henann_crystal_sand' => 'Henann Crystal Sand',
+    'henann_crystal_sands_resort' => 'Henann Crystal Sands Resort',
+    'samabe_bali_suites_villas' => 'Samabe Bali Suites & Villas',
+    'ayodya_hotel' => 'Ayodya Hotel',
+    'bintang_bali_resort' => 'BINTANG BALI RESORT',
 
     // Footer Specific
     'phone_number' => 'Numero ng Telepono',

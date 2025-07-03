@@ -7,7 +7,7 @@
             </div>
             <div class="trend-content p-3 position-relative">
                 <div class=" d-flex flex-column">
-                    <small class="theme text-truncate"> {{ hotel.city }}, {{ hotel.country }} </small>
+                    <small class="theme text-truncate"> {{ getLocalizedCity(hotel.city) }}, {{ getLocalizedCountry(hotel.country) }} </small>
                     <span class="text-truncate w-100 fs-5" style="font-weight:550;">
                         {{ room.room_type.type }}
                     </span>
@@ -122,6 +122,22 @@ const props = defineProps({
 });
 
 const processing = ref(false);
+
+// Helper function for localized country names
+const getLocalizedCountry = (country) => {
+    if (!country || !props.translations) return country;
+    
+    const countryKey = country.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[countryKey] || country;
+};
+
+// Helper function for localized city names
+const getLocalizedCity = (city) => {
+    if (!city || !props.translations) return city;
+    
+    const cityKey = city.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[cityKey] || city;
+};
 
 const bookNow = async (room) => {
     processing.value = true;

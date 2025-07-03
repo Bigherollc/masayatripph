@@ -15,7 +15,7 @@
                                 <InputText
                                     @focus="handleInputTextFocus"
                                     v-model="destination"
-                                    placeholder="Where to?"
+                                    :placeholder="props.translations.where_to || 'Where to?'"
                                     size="large"
                                     @blur="handleTypeAheadBlur"
                                 />
@@ -56,15 +56,15 @@
                                 </div>
                             </div>
                             <div class="col-lg-6">
-                                <DatePicker v-model="desired_date" :minDate="minDate" dateFormat="dd M yy" class="w-100" placeholder="Travel Date"/>
+                                <DatePicker v-model="desired_date" :minDate="minDate" dateFormat="dd M yy" class="w-100" :placeholder="props.translations.travel_date || 'Travel Date'"/>
                             </div>
                             <div class="col-lg-6">
-                                <InputNumber v-model="pax" :step="1" :min="1" showButtons fluid placeholder="Number of Travellers"/>
+                                <InputNumber v-model="pax" :step="1" :min="1" showButtons fluid :placeholder="props.translations.number_of_travellers || 'Number of Travellers'"/>
                             </div>
                         </div>
                         <Button
                             @click="searchTours(true)"
-                            label="Search"
+                            :label="props.translations.search || 'Search'"
                             icon="pi pi-search"
                             :loading="loading"
                             :disabled="loading"
@@ -81,11 +81,11 @@
             <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pt-0 md:px-4 md:pt-3">
                 <div class="w-100 bg-white border rounded" style="z-index: 1">
                     <div class="w-100 p-3 border-b">
-                        <div class="custom-font-h1 text-start">Filter by:</div>
+                        <div class="custom-font-h1 text-start">{{ props.translations.filter_by || 'Filter by:' }}</div>
                     </div>
 
                     <div class="w-100 p-3 border-b">
-                        <div class="custom-font-h2 text-start">Tours Type</div>
+                        <div class="custom-font-h2 text-start">{{ props.translations.tours_type || 'Tours Type' }}</div>
                         <div class="mt-2">
                         <div class="d-flex flex-column gap-2">
                             <div
@@ -134,7 +134,7 @@
                     </div>
 
                     <div class="w-100 p-3 border-b">
-                        <div class="custom-font-h2 text-start">Inclusions</div>
+                        <div class="custom-font-h2 text-start">{{ props.translations.inclusions || 'Inclusions' }}</div>
                         <div class="mt-2">
                             <div class="d-flex flex-column gap-2">
                                 <div
@@ -164,10 +164,10 @@
                     role="status"
                     style="width: 3rem; height: 3rem"
                     >
-                    <span class="visually-hidden">Loading...</span>
+                    <span class="visually-hidden">{{ props.translations.loading || 'Loading...' }}</span>
                     </div>
                     <div class="fs-5 lh-1 theme my-3">
-                    Searching tours, please wait ....
+                    {{ props.translations.searching_tours_please_wait || 'Searching tours, please wait ....' }}
                     </div>
                 </div>
                 </div>
@@ -176,7 +176,7 @@
                 <div class="row">
                     <div class="col-12" v-show="has_filters && !loading">
                         <div class="float-end">
-                            <Button  @click="clearFilters()" label="Clear Filter" icon="pi pi-filter-slash"  variant="text"/>
+                            <Button  @click="clearFilters()" :label="props.translations.clear_filter || 'Clear Filter'" icon="pi pi-filter-slash"  variant="text"/>
                         </div>
                     </div>
                     <div class="col-12 py-3" v-if="!loading && has_filters && selectedDestination != null && selectedDestination.cities != null">
@@ -209,7 +209,7 @@
                             <i class="fas fa-times-circle fa-3x text-danger"></i>
                             </div>
                             <div class="fs-5 lh-1 theme my-3">
-                            No tours found!
+                            {{ props.translations.no_tours_found || 'No tours found!' }}
                             </div>
                         </div>
                         </div>
@@ -221,10 +221,10 @@
                              <img :src="getPrimaryImage(tour.images)" :alt="tour.name" class="img-fluid  shadow-sm">
                             </a>
                             <div class="overlay-text-top">
-                                <small class="text-truncate">Valid until {{ tour.valid_until }} </small>
+                                <small class="text-truncate">{{ props.translations.valid_until || 'Valid until' }} {{ tour.valid_until }} </small>
                             </div>
                             <div class="overlay-text-bottom">
-                                <small class="fs-6 text-truncate"> {{ tour.city }} , {{ tour.country }} </small>
+                                <small class="fs-6 text-truncate"> {{ getLocalizedCity(tour.city) }} , {{ getLocalizedCountry(tour.country) }} </small>
                             </div>
                         </div>
 
@@ -243,8 +243,8 @@
                                     {{ tour.price }} ({{ tour.masaya_points }} points)
                                 </div> 
                                 <div class="fs-6 lh-1 fw-bold theme text-center mt-0 md:mt-2">
-                                    <span v-if="tour.pax == 1">/ Person</span>
-                                    <span v-else>For {{ tour.pax }} Person</span>
+                                    <span v-if="tour.pax == 1">{{ props.translations.per_person || '/ Person' }}</span>
+                                    <span v-else>{{ getPersonText(tour.pax) }}</span>
                                 </div>
                             </div>
                         </div>
@@ -264,7 +264,7 @@
                                 @click="changePage(tours.current_page - 1)"
                                 :disabled="!tours.prev_page_url"
                                 >
-                                Previous
+                                {{ props.translations.previous || 'Previous' }}
                                 </button>
                             </li>
 
@@ -277,7 +277,7 @@
                                 @click="changePage(tours.current_page + 1)"
                                 :disabled="!tours.next_page_url"
                                 >
-                                Next
+                                {{ props.translations.next || 'Next' }}
                                 </button>
                             </li>
                             </ul>
@@ -292,6 +292,13 @@
 <script setup>
 import { ref, computed, onMounted, reactive } from 'vue';
 import axios from 'axios';
+
+const props = defineProps({
+    translations: {
+        type: Object,
+        default: () => ({})
+    }
+});
 
 const loading = ref(false);
 const has_filters = ref(false);
@@ -502,6 +509,27 @@ const formattedDateRange = computed(() => {
 const getPrimaryImage = (images) => {
     const primary = images.find(image => image.primary === 1);
     return primary ? primary.url : images[0].url;
+};
+
+const getPersonText = (count) => {
+    const template = props.translations.for_person || 'For :count Person';
+    return template.replace(':count', count);
+};
+
+// Helper function for localized country names
+const getLocalizedCountry = (country) => {
+    if (!country || !props.translations) return country;
+    
+    const countryKey = country.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[countryKey] || country;
+};
+
+// Helper function for localized city names
+const getLocalizedCity = (city) => {
+    if (!city || !props.translations) return city;
+    
+    const cityKey = city.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[cityKey] || city;
 };
 
 const formatDate = (date) => {
