@@ -274,9 +274,23 @@
     });
   }
 
+  const loadGoogleMaps = (callback) => {
+    if (window.google && window.google.maps) {
+      callback();
+      return;
+    }
 
+    const script = document.createElement('script');
+    script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI&libraries=places';
+    script.async = true;
+    script.defer = true;
+    script.onload = callback;
+    document.head.appendChild(script);
+  }
+
+  
   onMounted(() => {
-    initMap();
+    loadGoogleMaps(initMap);
   })
 
 </script>
