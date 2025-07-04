@@ -21,6 +21,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use function Laravel\Prompts\select;
+use Livewire\Attributes\Validate;
 
 class HotelAdminForm extends Component
 {
@@ -33,6 +34,8 @@ class HotelAdminForm extends Component
     public $email;
     public $address;
     public $city;
+    public $province;
+    public $postal;
     public $country;
     public $starRating;
     public $contractExpiration;
@@ -82,7 +85,7 @@ class HotelAdminForm extends Component
         ['index' => 5, 'value' => 'facilities', 'title' => 'Facilities'],
     ];
 
-    public $propertyTypes = [];
+    public $propertyTypes;
     public $countries = [];
     public $userTypes = [];
     public $categories = [];
@@ -108,6 +111,8 @@ class HotelAdminForm extends Component
             $this->email = $hotel->email ?? '';
             $this->address = $hotel->address ?? '';
             $this->city = $hotel->city ?? '';
+            $this->province = $hotel->province ?? '';
+            $this->postal = $hotel->postal ?? '';
             $this->country = $hotel->country ?? '';
             $this->starRating = $hotel->starRating ?? '';
             $this->contractExpiration = $hotel->contractExpiration ?? '';
@@ -219,8 +224,11 @@ class HotelAdminForm extends Component
                 $this->validate([
                     'address' => ['required', 'string', 'max:255'],
                     'city' => ['required', 'string', 'max:255'],
+                    'province' => ['nullable', 'string', 'max:255'],
+                    'postal' => ['nullable', 'string', 'max:20'],
                     'country' => ['required'],
                 ]);
+                
                 break;
             }
             case 'affiliation':
@@ -281,6 +289,8 @@ class HotelAdminForm extends Component
             'description' => $this->description ?? '',
             'address' => $this->address ?? '',
             'city' => $this->city ?? '',
+            'province' => $this->province ?? '',
+            'postal' => $this->postal ?? '',
             'country' => $this->country ?? '',
             'latitude' => $this->latitude ?? 0,
             'longitude' => $this->longitude ?? 0,
@@ -318,6 +328,7 @@ class HotelAdminForm extends Component
             'description' => $this->description ?? '',
             'address' => $this->address ?? '',
             'city' => $this->city ?? '',
+            'province' => $this->province ?? '',
             'country' => $this->country ?? '',
             'latitude' => $this->latitude ?? 0,
             'longitude' => $this->longitude ?? 0,
@@ -613,6 +624,14 @@ class HotelAdminForm extends Component
     }
     public function changeCity($event) {
         $this->city = $event;
+    }
+
+    public function changeProvice($event) {
+        $this->province = $event;
+    }
+
+    public function changePostal($event) {
+        $this->postal = $event;
     }
 
     public function changeCountry($event) {

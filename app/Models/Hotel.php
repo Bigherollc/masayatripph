@@ -22,6 +22,7 @@ class Hotel extends Model
         'email',
         'address',
         'city',
+        'province',
         'country',
         'starRating',
         'contractExpiration',
