@@ -1,5 +1,4 @@
 @extends('customer.components.layout')
-@inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotels')
 
 @section('customPageCSS')
@@ -366,10 +365,10 @@
                         <div class="col-md-6 col-lg-3">
                             <div class="position-relative">
                                 <label for="destination"
-                                       class="text-dark custom-label">{{ $masaya->translate('Destination') }}</label>
+                                       class="text-dark custom-label">{{ __('messages.destination') }}</label>
                                 <input type="text" name="destination" id="destination"
                                        value="{{ Request::get('destination') }}" autocomplete="off"
-                                       placeholder="{{ $masaya->translate('Where are you going?') }}">
+                                       placeholder="{{ __('messages.where_are_you_going') }}">
 
                                 <div id="hotel-list"
                                      class="position-absolute w-100 rounded bg-white shadow border d-none animate__animated">
@@ -389,9 +388,9 @@
 
                         <div class="col-md-6 col-lg-6">
                             <label for="date"
-                                   class="text-dark custom-label">{{ $masaya->translate('Check In - Out') }}</label>
+                                   class="text-dark custom-label">{{ __('messages.check_in_out') }}</label>
                             <input type="text" class="customInput" name="dates" required id="date"
-                                   placeholder="{{ $masaya->translate('Select date range') }}"
+                                   placeholder="{{ __('messages.select_date_range') }}"
                                    value="{{ Request::get('dates') }}">
                         </div>
 
@@ -448,7 +447,7 @@
                                               d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                                     </svg>
 
-                                    <div>{{ $masaya->translate('Search') }}</div>
+                                    <div>{{ __('messages.search') }}</div>
                                 </button>
                             </div>
                         </div>
@@ -497,12 +496,12 @@
                             {{-- <form action="{{ Module::has('Hotels') ? '/hotels' : '/listHotel' }}" method="GET" id="searchProperty" class="gap-4 p-2"> --}}
                             <div class="w-100 bg-white border rounded">
                                 <div class="w-100 p-3  border-b ">
-                                    <div class="custom-font-h1 text-start">{{ $masaya->translate('Filter by:') }} </div>
+                                    <div class="custom-font-h1 text-start">{{ __('messages.filter_by') }} </div>
                                 </div>
                                 {{--PROPERTY TYPE--}}
                                 <div class="w-100 p-3 border-b">
                                     <div
-                                        class="custom-font-h2 text-start">{{ $masaya->translate('Property Type') }} </div>
+                                        class="custom-font-h2 text-start">{{ __('messages.property_type') }} </div>
                                     <div class="mt-2">
                                         <div class="d-flex flex-column gap-2">
                                             @foreach ($propertyTypes as $propertyType)
@@ -512,7 +511,7 @@
                                                     @if (!empty(Request::get('propertyType')) && in_array($propertyType['id'], Request::get('propertyType')) == 1)
                                                         {{ 'checked' }}
                                                         @endif />
-                                                    <small>{{ $masaya->translate($propertyType['propertyType']) }}</small>
+                                                    <small>{{ $propertyType['propertyType'] }}</small>
                                                     <span class="ms-auto">{{ $propertyType['count'] }}</span>
                                                 </div>
                                             @endforeach
@@ -522,7 +521,7 @@
                                 {{--BUDGET--}}
                                 <div class="w-100 p-3 border-b">
                                     <div
-                                        class="custom-font-h2 text-start">{{ $masaya->translate('Your Budget (per night)') }} </div>
+                                        class="custom-font-h2 text-start">{{ __('messages.your_budget_per_night') }} </div>
                                     <div class="mt-2">
                                         <div class="wrapper">
                                             <div class="values">
@@ -544,7 +543,7 @@
                                 {{--RATING--}}
                                 <div class="w-100 p-3 border-b">
                                     <div
-                                        class="custom-font-h2 text-start">{{ $masaya->translate('Star Rating') }} </div>
+                                        class="custom-font-h2 text-start">{{ __('messages.star_rating') }} </div>
                                     <div class="mt-2">
                                         @for ($i = 1; $i <= 5; $i++)
                                             <div class="d-flex gap-2 mb-1">
@@ -564,14 +563,14 @@
                                 {{--REVIEW SCORE--}}
                                 <div class="w-100 p-3 border-b">
                                     <div
-                                        class="custom-font-h2 text-start">{{ $masaya->translate('Review Score') }} </div>
+                                        class="custom-font-h2 text-start">{{ __('messages.review_score') }} </div>
                                     <div class="mt-2">
                                     </div>
                                 </div>
                                 {{--HOTEL AMENITY--}}
                                 <div class="w-100 p-3 border-b">
                                     <div
-                                        class="custom-font-h2 text-start">{{ $masaya->translate('Hotel Amenity') }} </div>
+                                        class="custom-font-h2 text-start">{{ __('messages.hotel_amenity') }} </div>
                                     <div class="mt-2">
                                     </div>
                                 </div>
@@ -602,7 +601,7 @@
                         <div class="trend-content p-3 position-relative">
 
                             <div class=" d-flex flex-column">
-                                <small class="theme text-truncate"> {{ $hotel['city'] }}
+                                <small class="theme text-truncate">asd {{ $hotel['city'] }}
                                     , {{ $hotel['country'] }}</small>
                                 <a class="text-truncate w-100 fs-5" style="font-weight:550;"
                                    href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel['id']) }}?destination={{ Request::get('destination') }}&dates={{ Request::get('dates') }}">{{ $hotel['hotelName'] }}
@@ -623,11 +622,11 @@
                                         class="fa fa-star @if ($hotel['starRating'] >= 5) {{ 'checked' }} @endif"></span>
                                 </div>
                                 <div class="tooltip-content-auto border">
-                                    {{ $hotel['starRating'] }}-star property.
+                                    {{ __('messages.star_property', ['rating' => $hotel['starRating']]) }}
                                 </div>
                             </div>
                             <div class="d-flex flex-column gap-1">
-                                <small class="mt-3" style="font-size:12px">From</small>
+                                <small class="mt-3" style="font-size:12px">{{ __('messages.from') }}</small>
                                 <div class="tooltip-main d-flex flex-column gap-1">
                                     <div
                                         class="fs-6 lh-1 fw-bold theme"> {{ $masaya->convert($hotel['room'][0]['minPrice']) }}
@@ -636,17 +635,16 @@
                                     </div>
 
                                     <div class="tooltip-content border">
-                                        Use <b>{{ number_format($hotel['room'][0]['masayaPoints']) }}</b> Masaya points
-                                        to book this hotel!
+                                        {{ __('messages.use_masaya_points_to_book', ['points' => number_format($hotel['room'][0]['masayaPoints'])]) }}
                                         @if (Auth::user())
-                                            <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
+                                            <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points_here') }}</a>.
                                         @else
                                             <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
-                                               class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                               class="fw-bold theme">{{ __('messages.log_in_to_purchase_masaya_points') }}</a>.
                                         @endif
                                     </div>
                                 </div>
-                                <small class="" style="font-size:12px">Per Night</small>
+                                <small class="" style="font-size:12px">{{ __('messages.per_night') }}</small>
                             </div>
                         </div>
                     </div>

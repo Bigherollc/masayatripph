@@ -35,11 +35,11 @@
               </span>
             </div>
             <div class="tooltip-content-auto border">
-              {{ restaurant?.rating > 0 ? 'Received ' + restaurant?.rating + ' ratings from guests.' : 'No reviews yet.' }}
+              {{ restaurant?.rating > 0 ? translations?.received_ratings_from_guests?.replace(':count', restaurant?.rating) || 'Received ' + restaurant?.rating + ' ratings from guests.' : translations?.no_reviews_yet || 'No reviews yet.' }}
             </div>
           </div>
           <div class="">|</div>
-          <div class="">{{ restaurant?.reservations }} reservations</div>
+          <div class="">{{ restaurant?.reservations }} {{ translations?.reservations || 'reservations' }}</div>
         </div>
 
         <!-- Discount Time Slots -->
@@ -56,5 +56,6 @@
 
   defineProps({
     restaurant: Object,
+    translations: Object,
   });
 </script>

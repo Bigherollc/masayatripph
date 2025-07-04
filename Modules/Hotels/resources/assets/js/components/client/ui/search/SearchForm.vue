@@ -5,7 +5,7 @@
         <div class="search-container px-2 pt-4 shadow rounded">
           <div class="row px-0 md:px-2 g-2 g-md-3 customSearch position-relative">
 						<div class="col-12">
-							<HotelField />
+							<HotelField :translations="props.translations" />
 						</div>
 						<!-- <div class="col-lg-6">
 							<CityField />
@@ -13,19 +13,19 @@
 
             <!-- Date Picker -->
             <div class="col-lg-6">
-              <DateField />
+              <DateField :translations="props.translations" />
             </div>
 
             <!-- Occupancy -->
             <div class="col-lg-6 col-sm-12">
-              <OccupancyField />
+              <OccupancyField :translations="props.translations" />
             </div>
           </div>
 
           <!-- Search Button -->
           <Button
             @click="searchHotels()"
-            label="Search"
+            :label="props.translations.search || 'Search'"
             icon="pi pi-search"
             :loading="loading"
             class="search-btn w-6"
@@ -45,7 +45,15 @@
 	import useState from '../../../../store/useState';
   import DateField from './DateField.vue';
 
-	const { destination, dates, adults, childrens, rooms } = useState();
+	// Define props to receive translations
+	const props = defineProps({
+		translations: {
+			type: Object,
+			default: () => ({})
+		}
+	});
+
+	const { destination, dates, adults, childrens, rooms, loading } = useState();
 
   const formatDate = (date) => {
     if (!date) return null;

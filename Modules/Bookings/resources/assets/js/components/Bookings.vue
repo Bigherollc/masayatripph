@@ -50,10 +50,10 @@
                                     <img :src="data.transaction.hotel.image"  class="w-100 shadow-sm">
                                 </div>
                                 <a class="text-truncate w-100 fs-6" style="font-weight:550;"
-                                    :href="`/bookings/details/${data.id}`">{{data.transaction.hotel.name }}
+                                    :href="`/bookings/details/${data.id}`">{{ getLocalizedHotelName(data.transaction.hotel.name) }}
                                 </a>
                                 <small class="theme one-truncated">
-                                    {{data.transaction.hotel.city }}, {{ data.transaction.hotel.country }}
+                                    {{ getLocalizedCity(data.transaction.hotel.city) }}, {{ getLocalizedCountry(data.transaction.hotel.country) }}
                                 </small>
                             </div>
                         </div>
@@ -68,7 +68,7 @@
                                     :href="`/bookings/details/${data.id}`">{{data.transaction.voucher.name }}
                                 </a>
                                 <small class="theme one-truncated">
-                                    {{data.transaction.voucher.city }}, {{ data.transaction.voucher.country }}
+                                    {{ getLocalizedCity(data.transaction.voucher.city) }}, {{ getLocalizedCountry(data.transaction.voucher.country) }}
                                 </small>
                             </div>
                         </div>
@@ -131,6 +131,33 @@
     });
 
     const loading = ref(false);
+    
+    // Helper function for localized country names
+    const getLocalizedCountry = (country) => {
+        if (!country || !props.translations) return country;
+        
+        const countryKey = country.toLowerCase().replace(/\s+/g, '_');
+        return props.translations[countryKey] || country;
+    };
+
+    // Helper function for localized city names
+    const getLocalizedCity = (city) => {
+        if (!city || !props.translations) return city;
+        
+        const cityKey = city.toLowerCase().replace(/\s+/g, '_');
+        return props.translations[cityKey] || city;
+    };
+
+    // Helper function for localized hotel names
+    const getLocalizedHotelName = (hotelName) => {
+        if (!hotelName || !props.translations) return hotelName;
+        
+        const hotelKey = hotelName.toLowerCase()
+            .replace(/\s+/g, '_')
+            .replace(/[^\w_]/g, '');
+        return props.translations[hotelKey] || hotelName;
+    };
+    
     const filters = ref({
         id: null,
         date: null,

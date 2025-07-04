@@ -6,7 +6,7 @@
     <!-- Restaurant Grid -->
     <div class="row container mx-auto px-0 py-4" style="z-index: 1">
       <!-- Popular Heading -->
-      <h5 v-if="!loading && restaurants.total > 0">Popular</h5>
+      <h5 v-if="!loading && restaurants.total > 0">{{ props.translations?.popular || 'Popular' }}</h5>
       
       <div class="col-sm-12" v-if="loading">
         <div class="w-100 h-100 d-flex justify-content-center mt-5">
@@ -16,10 +16,10 @@
               role="status"
               style="width: 3rem; height: 3rem"
             >
-              <span class="visually-hidden">Loading...</span>
+              <span class="visually-hidden">{{ props.translations?.loading || 'Loading...' }}</span>
             </div>
             <div class="fs-5 lh-1 theme my-3">
-              Searching restaurants, please wait ....
+              {{ props.translations?.searching_restaurants_please_wait || 'Searching restaurants, please wait ....' }}
             </div>
           </div>
         </div>
@@ -31,7 +31,7 @@
         <div class="w-100 h-100 d-flex justify-content-center mt-5">
           <div class="d-flex flex-column text-center align-items-center">
             <i class="fas fa-times-circle fa-3x text-danger"></i>
-            <div class="fs-5 lh-1 theme my-3">No restaurant match.</div>
+            <div class="fs-5 lh-1 theme my-3">{{ props.translations?.no_restaurant_match || 'No restaurant match.' }}</div>
           </div>
         </div>
       </div>
@@ -40,6 +40,7 @@
         v-for="restaurant in restaurants.data"
         :key="restaurant.id"
         :restaurant="restaurant"
+        :translations="props.translations"
         v-if="!loading"
       />
     </div>
@@ -85,6 +86,10 @@
   import axios from "axios";
   import SearchForm from "./ui/SearchForm.vue";
   import Listings from "./ui/Listings.vue";
+
+  const props = defineProps({
+    translations: Object,
+  });
 
   const loading = ref(true);
   const restaurants = ref({});

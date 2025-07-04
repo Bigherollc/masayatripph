@@ -1,7 +1,7 @@
 <template>
 	<div ref="occupancyWrapperRef">
 		<button @click="toggleOccupancy" type="button" class="btn custom-btn w-100 h-100">
-			<span>{{ adults }} adults</span> . <span>{{ childrens }}</span> children . <span>{{ rooms }}</span> room
+			<span>{{ adults }} {{ props.translations.adults || 'adults' }}</span> . <span>{{ childrens }}</span> {{ props.translations.children || 'children' }} . <span>{{ rooms }}</span> {{ props.translations.room || 'room' }}
 		</button>
 
 		<div
@@ -14,7 +14,7 @@
 			<div class="d-flex flex-column gap-3">
 				<!-- Room Count -->
 				<div class="d-flex justify-content-between align-items-center" style="height: 40px">
-					<span class="fw-medium">Room</span>
+					<span class="fw-medium">{{ props.translations.room || 'Room' }}</span>
 					<div class="d-flex gap-3 justify-content-center align-items-center">
 						<Button @click="setOccupancy('rooms', -1)" icon="fa-solid fa-minus" :disabled="rooms === 1" class="occupancy-button" size="large" raised />
 						<span class="occupancy-text">{{ rooms }}</span>
@@ -24,7 +24,7 @@
 
 				<!-- Adults Count -->
 				<div class="d-flex justify-content-between align-items-center">
-					<span class="fw-medium">Adults</span>
+					<span class="fw-medium">{{ props.translations.adults || 'Adults' }}</span>
 					<div class="d-flex gap-3 justify-content-center align-items-center">
 						<Button @click="setOccupancy('adults', -1)" icon="fa-solid fa-minus" :disabled="adults === 1" class="occupancy-button" size="large" raised />
 						<span class="occupancy-text">{{ adults }}</span>
@@ -34,7 +34,7 @@
 
 				<!-- Children Count -->
 				<div class="d-flex justify-content-between align-items-center">
-					<span class="fw-medium">Children</span>
+					<span class="fw-medium">{{ props.translations.children || 'Children' }}</span>
 					<div class="d-flex gap-3">
 						<Button @click="setOccupancy('childrens', -1)" icon="fa-solid fa-minus" :disabled="childrens === 0" class="occupancy-button" size="large" raised />
 						<span class="occupancy-text">{{ childrens }}</span>
@@ -52,7 +52,7 @@
             binary
             @change="toggleGroupRates"
           />
-          <div>Exclusive Group Rates</div>
+          <div>{{ props.translations.exclusive_group_rates || 'Exclusive Group Rates' }}</div>
           <GroupRatesDialog
             ref="groupRatesRef"
             :destination="destination"
@@ -72,6 +72,14 @@
 	import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
   import GroupRatesDialog from "../../dialogs/GroupRatesDialog"
   import useState from '../../../../store/useState';
+
+	// Define props to receive translations
+	const props = defineProps({
+		translations: {
+			type: Object,
+			default: () => ({})
+		}
+	});
 
 	const occupancyWrapperRef = ref(null);
 	const showOccupancy = ref(false);

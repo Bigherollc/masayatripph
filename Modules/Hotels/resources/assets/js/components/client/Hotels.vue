@@ -1,10 +1,10 @@
 <template>
   <div>
-    <Search />
+    <Search :translations="props.translations" />
 
     <div class="row container mx-auto py-4" style="z-index: 1">
       <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pt-0 md:px-4 md:pt-3">
-        <Filter />
+        <Filter :translations="props.translations" />
       </div>
 
       <!-- Loading State -->
@@ -12,15 +12,15 @@
         <div class="w-100 h-100 d-flex justify-content-center mt-5">
           <div class="d-flex flex-column text-center align-items-center">
             <div class="spinner-border theme" role="status" style="width: 3rem; height: 3rem">
-              <span class="visually-hidden">Loading...</span>
+              <span class="visually-hidden">{{ props.translations.loading || 'Loading...' }}</span>
             </div>
-            <div class="fs-5 lh-1 theme my-3">Searching hotels, please wait ....</div>
+            <div class="fs-5 lh-1 theme my-3">{{ props.translations.searching_hotels_please_wait || 'Searching hotels, please wait ....' }}</div>
           </div>
         </div>
       </div>
 
       <div class="col-sm-12 col-lg-9 p-2" v-else>
-        <Listings />
+        <Listings :translations="props.translations" />
       </div>
     </div>
   </div>
@@ -51,6 +51,10 @@
     },
     rooms: {
       type: Number
+    },
+    translations: {
+      type: Object,
+      default: () => ({})
     },
   });
 

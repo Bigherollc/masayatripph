@@ -35,7 +35,7 @@
                            <div style="border-radius: 10px; overflow: hidden" class="card mb-4">
                                <img :src="details?.transaction.hotel.image" style="height: 250px;width: 100%;  object-fit: cover" class="img-fluid"/>
                                <div class="card-body">
-                                   <div class="fs-5 fw-bold text-dark">{{ details?.transaction.hotel.name }}</div>
+                                   <div class="fs-5 fw-bold text-dark">{{ getLocalizedHotelName(details?.transaction.hotel.name) }}</div>
 
                                    <div class="d-flex gap-1 text-dark">
                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -46,7 +46,7 @@
                                                  d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
                                        </svg>
                                        <p class="custom-font-h6">{{ details?.transaction.hotel.address }}
-                                           {{ details?.transaction.hotel.city }}, {{ details?.transaction.hotel.country }}</p>
+                                           {{ getLocalizedCity(details?.transaction.hotel.city) }}, {{ getLocalizedCountry(details?.transaction.hotel.country) }}</p>
                                    </div>
                                    <div class="d-flex gap-1 text-dark">
                                        <div class="flex " style="padding-top: 5px;">
@@ -568,6 +568,32 @@ const details = ref(null);
 const cancelling = ref(false);
 const reason = ref(null);
 const mapContainer = ref(null);
+
+// Helper function for localized country names
+const getLocalizedCountry = (country) => {
+    if (!country || !props.translations) return country;
+    
+    const countryKey = country.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[countryKey] || country;
+};
+
+// Helper function for localized city names
+const getLocalizedCity = (city) => {
+    if (!city || !props.translations) return city;
+    
+    const cityKey = city.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[cityKey] || city;
+};
+
+// Helper function for localized hotel names
+const getLocalizedHotelName = (hotelName) => {
+    if (!hotelName || !props.translations) return hotelName;
+    
+    const hotelKey = hotelName.toLowerCase()
+        .replace(/\s+/g, '_')
+        .replace(/[^\w_]/g, '');
+    return props.translations[hotelKey] || hotelName;
+};
 
 onMounted(() => {
     fetchBookingDetails();

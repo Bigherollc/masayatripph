@@ -38,6 +38,14 @@
 <script setup>
 	import { ref, onMounted, onBeforeUnmount } from 'vue';
 	import useState from '../../../../store/useState';
+
+	// Define props to receive translations
+	const props = defineProps({
+		translations: {
+			type: Object,
+			default: () => ({})
+		}
+	});
 	
 	const datePickerWrapperRef = ref(null);
 	const showDatePicker = ref(false);
