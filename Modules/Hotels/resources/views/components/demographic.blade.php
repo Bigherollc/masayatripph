@@ -16,33 +16,41 @@
                     @enderror
                 </div>
 
-
-                <div class="mb-3" hidden>
+                <div class="mb-3">
                     <label for="city" class="form-label required">City <span class="text-danger">*</span></label>
-                    <input wire:input="changeCity($event.target.value)" type="text" id="city" name="city"
-                        class="form-control required-field" id="city" value="{{ $city }}" required>
+                    <input wire:model.defer="city" type="text" id="city" name="city"
+                        class="form-control required-field" required>
                     @error('city')
+                        <small style="color:red">{{ $message }}</small>
+                    @enderror
+
+                </div>
+
+                <div class="mb-3">
+                    <label for="province" class="form-label required">Province <span class="text-danger">*</span></label>
+                    <input wire:input="changeProvice($event.target.value)" type="text" id="province" name="city"
+                        class="form-control required-field" id="city" value="{{ $province }}" required>
+                    @error('province')
                         <small style="color:red">{{ $message }}</small>
                     @enderror
                 </div>
 
-                <div class="mb-3" hidden>
+                <div class="mb-3">
+                    <label for="postal" class="form-label required">Postal code <span class="text-danger">*</span></label>
+                    <input wire:input="changePostal($event.target.value)" type="text" id="postal" name="postal"
+                        class="form-control required-field" id="city" value="{{ $postal }}" required>
+                    @error('postal')
+                        <small style="color:red">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
                     <label for="country" class="form-label required">Country <span class="text-danger">*</span></label>
                     <input wire:input="changeCountry($event.target.value)" type="text" id="country" name="country"
                         class="form-control required-field" id="country" value="{{ $country }}" required>
                     @error('country')
                         <small style="color:red">{{ $message }}</small>
-                    @enderror
-                    {{-- <select wire:input="changeCountry($event.target.value)" name="country" id="country" class="form-control required-field"
-                        required>
-                        <option style="display: none" value="">Select country</option>
-                        @foreach ($countries as $country)
-                            <option value="{{ $country['name'] }}"
-                                @if ($country['name'] == old('country')) {{ 'selected' }} @endif>{{ $country['name'] }}
-                            </option>
-                        @endforeach
-
-                    </select> --}}
+                    @enderror                    
                 </div>
                 <div class="mb-3">
                     <label for="latitude" class="form-label required">Pin Hotel Location</label>
@@ -182,6 +190,7 @@
 
             // ✅ Set city and country directly from address components
             place.address_components.forEach((component) => {
+                console.log(component)
                 if (component.types.includes("locality")) {
                     document.getElementById("city").value = component.long_name;
                     document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
@@ -189,6 +198,16 @@
                 if (component.types.includes("country")) {
                     document.getElementById("country").value = component.long_name;
                     document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
+                }
+
+                if (component.types.includes("postal_code")) {
+                    document.getElementById("postal").value = component.long_name;
+                    document.getElementById("postal").dispatchEvent(new Event('input', { bubbles: true }));
+                }
+
+                if (component.types.includes("administrative_area_level_1")) {
+                    document.getElementById("province").value = component.long_name;
+                    document.getElementById("province").dispatchEvent(new Event('input', { bubbles: true }));
                 }
             });
 
