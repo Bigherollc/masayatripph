@@ -21,6 +21,10 @@ return [
     'popular' => 'Popular',
     'masaya_trip' => 'Masaya trip',
     
+    // Coming Soon Page
+    'coming_soon' => 'Coming Soon',
+    'coming_soon_description' => "Stay tuned! We're working on some amazing new features to enhance your experience. Check back soon to see what's new!",
+    
     // Home Page Specific
     'find_perfect_stay' => 'Find your perfect stay with us today.',
     'discover_next_adventure' => 'Discover and book your next adventure in just a few clicks.',
@@ -39,6 +43,13 @@ return [
     'insurances' => 'Insurances',
     'car_rentals' => 'Car Rentals',
     'coupons' => 'Coupons',
+    'coupons_and_deals' => 'Coupons and Deals',
+    'coupons_and_deals_description' => 'Discover amazing discounts and exclusive offers to make your travels more affordable and enjoyable.',
+    'applicable_products' => 'Applicable Products',
+    'deals' => 'Deals',
+    'claim_coupon' => 'Claim Coupon',
+    'coupon_successfully_claimed' => 'Coupon successfully claimed.',
+    'no_coupons_or_deals_available' => 'No coupons or deals are currently available.',
     'profile' => 'Profile',
     'masaya_points' => 'Masaya Points',
 
@@ -429,5 +440,53 @@ return [
     'no_restaurant_match' => 'No restaurant match.',
     'popular_restaurants_near_you' => 'Popular Restaurants near you',
     'no_restaurants_match' => 'No restaurants match.',
+
+    // Coupon products
+    'product_hotel' => 'Hotel',
+    'product_tour' => 'Tour',
+    'product_dining' => 'Dining',
+
+    // Coupon categories
+    'category_hotel' => 'Hotel',
+    'category_hotel_' => 'Hotel',
+    'category_last_minute_sale' => 'Last Minute Sale',
+    'category_membership' => 'Membership',
+    'category_coupons' => 'Coupons',
+    'category_limited_time_offers' => 'Limited Time Offers',
+    'category_special_campaigns' => 'Special Campaigns',
+    'category_flash_sales' => 'Flash Sales',
+    'category_seasonal_deals' => 'Seasonal Deals',
+    'category_holiday_specials' => 'Holiday Specials',
+    'category_vip_offers' => 'VIP Offers',
+    'category_early_bird' => 'Early Bird',
+
+    // Coupon/Deal names
+    'coupon_flash_sale' => 'Flash Sale',
+    'coupon_hotel_hot_deals' => 'Hotel Hot Deals',
+    'coupon_last_minute_hotel_deals' => 'Last Minute Hotel Deals',
+    'coupon_weekend_getaway' => 'Weekend Getaway',
+    'coupon_summer_special' => 'Summer Special',
+    'coupon_holiday_package' => 'Holiday Package',
+    'coupon_early_bird_special' => 'Early Bird Special',
+    'coupon_vip_exclusive' => 'VIP Exclusive',
+    'coupon_member_discount' => 'Member Discount',
+    'coupon_limited_time_offer' => 'Limited Time Offer',
+
+    // Coupon descriptions
+    'coupon_desc_flash_sale_member' => 'Flash Sale Deals for Member Exclusive program',
+    'coupon_desc_hotel_hot_deals_member' => 'Hotel Hot Deals for members',
+    'coupon_desc_last_minute_hotel' => 'Last minute hotel deals for travelers',
+    'coupon_desc_weekend_getaway' => 'Weekend getaway packages',
+    'coupon_desc_summer_special' => 'Summer special offers',
+    'coupon_desc_holiday_package' => 'Holiday package deals',
+    'coupon_desc_early_bird_special' => 'Early bird special discounts',
+    'coupon_desc_vip_exclusive' => 'VIP exclusive member benefits',
+    'coupon_desc_member_discount' => 'Member discount programs',
+    'coupon_desc_limited_time_offer' => 'Limited time special offers',
+
+    // Button labels
+    'get_deal' => 'Get Deal',
+    'book_now' => 'Book Now',
+    'view_offer' => 'View Offer',
 ];
 

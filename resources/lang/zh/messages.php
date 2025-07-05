@@ -21,6 +21,10 @@ return [
     'popular' => '熱門',
     'masaya_trip' => 'Masaya 之旅',
     
+    // Coming Soon Page
+    'coming_soon' => '即將推出',
+    'coming_soon_description' => '敬請期待！我們正在開發一些令人驚嘆的新功能來提升您的體驗。請稍後回來查看最新消息！',
+    
     // Home Page Specific
     'find_perfect_stay' => '今天就來找到您的完美住宿吧。',
     'discover_next_adventure' => '只需幾次點擊，發現並預訂您的下一次冒險。',
@@ -39,6 +43,13 @@ return [
     'insurances' => '保險',
     'car_rentals' => '租車',
     'coupons' => '優惠券',
+    'coupons_and_deals' => '優惠券和優惠',
+    'coupons_and_deals_description' => '發現驚人的折扣和獨家優惠，讓您的旅行更加實惠和愉快。',
+    'applicable_products' => '適用產品',
+    'deals' => '優惠',
+    'claim_coupon' => '領取優惠券',
+    'coupon_successfully_claimed' => '優惠券已成功領取。',
+    'no_coupons_or_deals_available' => '目前沒有可用的優惠券或優惠。',
     'profile' => '個人資料',
     'masaya_points' => 'Masaya 積分',
 
@@ -647,4 +658,52 @@ return [
     'no_restaurant_match' => '沒有找到符合的餐廳。',
     'popular_restaurants_near_you' => '您附近的熱門餐廳',
     'no_restaurants_match' => '沒有找到符合的餐廳。',
+
+    // Coupon products
+    'product_hotel' => '酒店',
+    'product_tour' => '旅遊',
+    'product_dining' => '餐飲',
+
+    // Coupon categories
+    'category_hotel' => '酒店',
+    'category_hotel_' => '酒店',
+    'category_last_minute_sale' => '最後一分鐘特價',
+    'category_membership' => '會員計劃',
+    'category_coupons' => '優惠券',
+    'category_limited_time_offers' => '限時優惠',
+    'category_special_campaigns' => '特別活動',
+    'category_flash_sales' => '閃購特賣',
+    'category_seasonal_deals' => '季節性優惠',
+    'category_holiday_specials' => '節日特惠',
+    'category_vip_offers' => 'VIP優惠',
+    'category_early_bird' => '早鳥優惠',
+
+    // Coupon/Deal names
+    'coupon_flash_sale' => '閃購特賣',
+    'coupon_hotel_hot_deals' => '酒店熱門優惠',
+    'coupon_last_minute_hotel_deals' => '最後一分鐘酒店優惠',
+    'coupon_weekend_getaway' => '週末短假',
+    'coupon_summer_special' => '夏日特惠',
+    'coupon_holiday_package' => '假期套餐',
+    'coupon_early_bird_special' => '早鳥特惠',
+    'coupon_vip_exclusive' => 'VIP專享',
+    'coupon_member_discount' => '會員折扣',
+    'coupon_limited_time_offer' => '限時優惠',
+
+    // Coupon descriptions
+    'coupon_desc_flash_sale_member' => '會員專享閃購特賣優惠',
+    'coupon_desc_hotel_hot_deals_member' => '會員專享酒店熱門優惠',
+    'coupon_desc_last_minute_hotel' => '旅客最後一分鐘酒店優惠',
+    'coupon_desc_weekend_getaway' => '週末短假套餐',
+    'coupon_desc_summer_special' => '夏日特別優惠',
+    'coupon_desc_holiday_package' => '假期套餐優惠',
+    'coupon_desc_early_bird_special' => '早鳥特別折扣',
+    'coupon_desc_vip_exclusive' => 'VIP會員專享福利',
+    'coupon_desc_member_discount' => '會員折扣計劃',
+    'coupon_desc_limited_time_offer' => '限時特別優惠',
+
+    // Button labels
+    'get_deal' => '獲取優惠',
+    'book_now' => '立即預訂',
+    'view_offer' => '查看優惠',
 ];

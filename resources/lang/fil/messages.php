@@ -34,6 +34,10 @@ return [
     'popular' => 'Sikat',
     'masaya_trip' => 'Masaya trip',
     
+    // Coming Soon Page
+    'coming_soon' => 'Paparating Na',
+    'coming_soon_description' => 'Maghintay! Ginagawa namin ang mga nakakagulat na bagong features para mapahusay ang inyong experience. Bumalik na lang para makita kung ano ang bago!',
+    
     // Home Page Specific
     'find_perfect_stay' => 'Hanapin ang iyong perpektong matutuluyan sa amin ngayon.',
     'discover_next_adventure' => 'Tuklasin at mag-book ng inyong susunod na adventure sa ilang click lang.',
@@ -52,6 +56,13 @@ return [
     'insurances' => 'Mga Insurance',
     'car_rentals' => 'Car Rentals',
     'coupons' => 'Mga Coupon',
+    'coupons_and_deals' => 'Mga Coupon at Deals',
+    'coupons_and_deals_description' => 'Tuklasin ang mga nakakagulat na diskwento at eksklusibong mga alok para mas maging abot-kaya at masaya ang inyong mga paglalakbay.',
+    'applicable_products' => 'Mga Angkop na Produkto',
+    'deals' => 'Mga Deal',
+    'claim_coupon' => 'Kunin ang Coupon',
+    'coupon_successfully_claimed' => 'Matagumpay na nakuha ang coupon.',
+    'no_coupons_or_deals_available' => 'Walang available na mga coupon o deals sa ngayon.',
     'profile' => 'Profile',
     'masaya_points' => 'Masaya Points',
 
@@ -442,4 +453,52 @@ return [
     'no_restaurant_match' => 'Walang makitang restaurant.',
     'popular_restaurants_near_you' => 'Mga Sikat na Restaurant malapit sa inyo',
     'no_restaurants_match' => 'Walang makitang restaurant.',
+
+    // Coupon products
+    'product_hotel' => 'Hotel',
+    'product_tour' => 'Tour',
+    'product_dining' => 'Dining',
+
+    // Coupon categories
+    'category_hotel' => 'Hotel',
+    'category_hotel_' => 'Hotel',
+    'category_last_minute_sale' => 'Last Minute Sale',
+    'category_membership' => 'Membership',
+    'category_coupons' => 'Mga Coupon',
+    'category_limited_time_offers' => 'Limited Time Offers',
+    'category_special_campaigns' => 'Mga Special Campaign',
+    'category_flash_sales' => 'Flash Sales',
+    'category_seasonal_deals' => 'Seasonal Deals',
+    'category_holiday_specials' => 'Holiday Specials',
+    'category_vip_offers' => 'VIP Offers',
+    'category_early_bird' => 'Early Bird',
+
+    // Coupon/Deal names
+    'coupon_flash_sale' => 'Flash Sale',
+    'coupon_hotel_hot_deals' => 'Hotel Hot Deals',
+    'coupon_last_minute_hotel_deals' => 'Last Minute Hotel Deals',
+    'coupon_weekend_getaway' => 'Weekend Getaway',
+    'coupon_summer_special' => 'Summer Special',
+    'coupon_holiday_package' => 'Holiday Package',
+    'coupon_early_bird_special' => 'Early Bird Special',
+    'coupon_vip_exclusive' => 'VIP Exclusive',
+    'coupon_member_discount' => 'Member Discount',
+    'coupon_limited_time_offer' => 'Limited Time Offer',
+
+    // Coupon descriptions
+    'coupon_desc_flash_sale_member' => 'Flash Sale Deals para sa Member Exclusive program',
+    'coupon_desc_hotel_hot_deals_member' => 'Hotel Hot Deals para sa mga members',
+    'coupon_desc_last_minute_hotel' => 'Last minute hotel deals para sa mga travelers',
+    'coupon_desc_weekend_getaway' => 'Weekend getaway packages',
+    'coupon_desc_summer_special' => 'Summer special offers',
+    'coupon_desc_holiday_package' => 'Holiday package deals',
+    'coupon_desc_early_bird_special' => 'Early bird special discounts',
+    'coupon_desc_vip_exclusive' => 'VIP exclusive member benefits',
+    'coupon_desc_member_discount' => 'Member discount programs',
+    'coupon_desc_limited_time_offer' => 'Limited time special offers',
+
+    // Button labels
+    'get_deal' => 'Kunin ang Deal',
+    'book_now' => 'Book Na',
+    'view_offer' => 'Tingnan ang Offer',
 ];
