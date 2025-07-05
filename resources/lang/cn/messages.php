@@ -44,6 +44,9 @@ return [
 
     // Search Form Specific
     'where_to' => '去哪里？',
+    'select_location' => '选择位置',
+    'your_location' => '您的位置',
+    'search_restaurants_at' => '在:location搜索餐厅',
     'search' => '搜索',
     'travel_date' => '旅行日期',
     'number_of_travellers' => '旅行者人数',
@@ -202,6 +205,9 @@ return [
     // Singapore
     'singapore_city' => '新加坡',
     'sentosa' => '圣淘沙',
+    
+    // Hong Kong
+    'hong_kong' => '香港',
     
     // Vietnam
     'ho_chi_minh_city' => '胡志明市',
@@ -632,4 +638,6 @@ return [
     'popular' => '热门',
     'searching_restaurants_please_wait' => '正在搜索餐厅，请稍候....',
     'no_restaurant_match' => '没有找到符合的餐厅。',
+    'popular_restaurants_near_you' => '您附近的热门餐厅',
+    'no_restaurants_match' => '没有找到符合的餐厅。',
 ];

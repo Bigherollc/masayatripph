@@ -439,6 +439,23 @@
                 'reservations' => __('messages.reservations'),
                 'received_ratings_from_guests' => __('messages.received_ratings_from_guests'),
                 'no_reviews_yet' => __('messages.no_reviews_yet'),
+                'select_location' => __('messages.select_location'),
+                'your_location' => __('messages.your_location'),
+                'search_restaurants_at' => __('messages.search_restaurants_at'),
+                'search' => __('messages.search'),
+                'popular_restaurants_near_you' => __('messages.popular_restaurants_near_you'),
+                'no_restaurants_match' => __('messages.no_restaurants_match'),
+                
+                // City translations
+                'singapore' => __('messages.singapore'),
+                'hong_kong' => __('messages.hong_kong'),
+                'kuala_lumpur' => __('messages.kuala_lumpur'),
+                'bangkok' => __('messages.bangkok'),
+                'manila' => __('messages.manila'),
+                'cebu' => __('messages.cebu'),
+                'davao' => __('messages.davao'),
+                'baguio' => __('messages.baguio'),
+                'pattaya' => __('messages.pattaya'),
             ]) }}"
         />
     </div>

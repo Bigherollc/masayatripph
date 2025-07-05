@@ -57,6 +57,9 @@ return [
 
     // Search Form Specific
     'where_to' => 'Saan pupunta?',
+    'select_location' => 'Pumili ng lokasyon',
+    'your_location' => 'inyong lokasyon',
+    'search_restaurants_at' => 'Maghanap ng mga restaurant sa :location',
     'search' => 'Hanapin',
     'travel_date' => 'Petsa ng Paglalakbay',
     'number_of_travellers' => 'Bilang ng mga Manlalakbay',
@@ -222,6 +225,9 @@ return [
     // Singapore
     'singapore_city' => 'Singapore',
     'sentosa' => 'Sentosa',
+    
+    // Hong Kong
+    'hong_kong' => 'Hong Kong',
     
     // Vietnam
     'ho_chi_minh_city' => 'Ho Chi Minh City',
@@ -434,4 +440,6 @@ return [
     'popular' => 'Sikat',
     'searching_restaurants_please_wait' => 'Naghahanap ng mga restaurant, mangyaring maghintay....',
     'no_restaurant_match' => 'Walang makitang restaurant.',
+    'popular_restaurants_near_you' => 'Mga Sikat na Restaurant malapit sa inyo',
+    'no_restaurants_match' => 'Walang makitang restaurant.',
 ];

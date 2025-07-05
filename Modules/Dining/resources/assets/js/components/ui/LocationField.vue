@@ -9,6 +9,7 @@
                 @input="filterLocations"
                 @blur="handleInputBlur"
                 class="form-control"
+                :placeholder="props.translations?.select_location || 'Select location'"
             />
         </div>
 
@@ -20,7 +21,7 @@
                 class="dropdown-option"
                 @click="selectLocation(locationItem)"
             >
-                <span>{{ locationItem }}</span>
+                <span>{{ translateCityName(locationItem) }}</span>
             </div>
         </div>
     </div>
@@ -33,6 +34,10 @@ import InputText from "primevue/inputtext";
 // Props and Emits
 const props = defineProps({
     initialLocation: String, // Initial location passed from parent
+    translations: {
+        type: Object,
+        default: () => ({})
+    }
 });
 const emit = defineEmits(["citySelected"]);
 
@@ -59,13 +64,24 @@ watch(
     () => props.initialLocation,
     (newLocation) => {
         if (newLocation) {
-            location.value = newLocation; // Set the input field value
+            location.value = translateCityName(newLocation); // Set the translated input field value
             if (!cities.value.includes(newLocation)) {
                 cities.value.unshift(newLocation); // Add the geocoded location to the dropdown list
             }
         }
     },
     { immediate: true }
+);
+
+// Watch for changes to translations and update the input field display
+watch(
+    () => props.translations,
+    () => {
+        if (props.initialLocation) {
+            location.value = translateCityName(props.initialLocation);
+        }
+    },
+    { deep: true }
 );
 
 // // Set default location to "Manila" if no location is selected
@@ -104,9 +120,18 @@ const filterLocations = () => {
 
 // Select a location from the dropdown
 const selectLocation = (locationItem) => {
-    location.value = locationItem; // Set the selected location
+    location.value = translateCityName(locationItem); // Set the translated location name
     showDropdown.value = false; // Hide the dropdown
-    emit("citySelected", locationItem); // Emit the selected city
+    emit("citySelected", locationItem); // Emit the original city name for API calls
+};
+
+// Helper function to translate city names
+const translateCityName = (cityName) => {
+    if (!cityName || !props.translations) return cityName;
+    
+    // Convert city name to translation key
+    const cityKey = cityName.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[cityKey] || cityName;
 };
 </script>
 

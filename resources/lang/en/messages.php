@@ -44,6 +44,9 @@ return [
 
     // Search Form Specific
     'where_to' => 'Where to?',
+    'select_location' => 'Select location',
+    'your_location' => 'your location',
+    'search_restaurants_at' => 'Search restaurants at :location',
     'search' => 'Search',
     'travel_date' => 'Travel Date',
     'number_of_travellers' => 'Number of Travellers',
@@ -209,6 +212,9 @@ return [
     // Singapore
     'singapore_city' => 'Singapore',
     'sentosa' => 'Sentosa',
+    
+    // Hong Kong
+    'hong_kong' => 'Hong Kong',
     
     // Vietnam
     'ho_chi_minh_city' => 'Ho Chi Minh City',
@@ -421,5 +427,7 @@ return [
     'popular' => 'Popular',
     'searching_restaurants_please_wait' => 'Searching restaurants, please wait....',
     'no_restaurant_match' => 'No restaurant match.',
+    'popular_restaurants_near_you' => 'Popular Restaurants near you',
+    'no_restaurants_match' => 'No restaurants match.',
 ];
 
