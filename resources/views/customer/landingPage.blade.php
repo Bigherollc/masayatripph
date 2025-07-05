@@ -481,7 +481,7 @@
                         @foreach ($featuredHotels as $featuredHotel)
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ $featuredHotel['hotelName'] }} Image">
+                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['hotelName'])), [], null, $featuredHotel['hotelName']) }} Image">
                                         <div class="trend-image position-relative">
                                             @if($featuredHotel->image_thumbnail())
                                                 <div class="card-bg-img" style="background-image: url('{{ getImageResource($featuredHotel->image_thumbnail()) }}')">
@@ -493,10 +493,10 @@
                                     </a>
                                     <div class="trend-content p-3 position-relative">
 
-                                        <small class="theme "> {{ $featuredHotel['city'] }}, {{ $featuredHotel['country'] }}</small>
+                                        <small class="theme "> {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['city'])), [], null, $featuredHotel['city']) }}, {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['country'])), [], null, $featuredHotel['country']) }}</small>
                                         <div class="d-flex">
                                             <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
-                                                {{ $featuredHotel['hotelName'] }}
+                                                {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['hotelName'])), [], null, $featuredHotel['hotelName']) }}
                                             </a>
                                         </div>
 
