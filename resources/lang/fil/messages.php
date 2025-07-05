@@ -18,6 +18,8 @@ return [
     'hotel_booking_subtitle' => 'Tuklasin ang tamang hotel para sa iyong kaginhawaan at saya. Naghihintay ang iyong perpektong bakasyon!',
     'home' => 'Tahanan',
     'hotel' => 'Hotel',
+    'resort' => 'Resort',
+    'airbnb' => 'AirBNB',
     'destination' => 'Destinasyon',
     'tour' => 'Paglilibot',
     'tours' => 'Mga Paglilibot',

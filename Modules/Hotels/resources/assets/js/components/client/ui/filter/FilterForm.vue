@@ -16,7 +16,7 @@
 								:disabled="loading"
 								@change="searchHotels(true)"
 							/>
-							<small>{{ property.name }}</small>
+							<small>{{ translatePropertyType(property.name) }}</small>
 							<span class="ms-auto">{{ property.count }}</span>
 						</div>
 					</div>
@@ -463,6 +463,43 @@
 		
 		// Try to get translation, fallback to original name
 		return props.translations[key] || categoryName;
+	};
+
+	// Method to translate property type names
+	const translatePropertyType = (propertyTypeName) => {
+		if (!propertyTypeName) return '';
+		
+		// Specific mappings for property types
+		const specificMappings = {
+			'Hotel': 'hotel',
+			'Resort': 'resort',
+			'AirBNB': 'airbnb',
+			'Airbnb': 'airbnb',
+			'酒店': 'hotel',
+			'度假村': 'resort',
+			'民宿': 'airbnb'
+		};
+	
+		// Check for specific mapping first
+		if (specificMappings[propertyTypeName]) {
+			const mappedKey = specificMappings[propertyTypeName];
+			return props.translations[mappedKey] || propertyTypeName;
+		}
+		
+		// Convert property type name to translation key
+		const key = propertyTypeName.toLowerCase()
+			.replace(/\s+/g, '_')
+			.replace(/[()]/g, '')
+			.replace(/,/g, '')
+			.replace(/-/g, '_')
+			.replace(/\./g, '')   // Remove dots
+			.replace(/'/g, '')    // Remove apostrophes
+			.replace(/\//g, '_')  // Replace slashes with underscore
+			.replace(/_+/g, '_')  // Replace multiple underscores with single
+			.replace(/^_|_$/g, ''); // Remove leading/trailing underscores
+		
+		// Try to get translation, fallback to original name
+		return props.translations[key] || propertyTypeName;
 	};
 </script>
 

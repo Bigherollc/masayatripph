@@ -5,6 +5,8 @@ return [
     'welcome_message' => '今天就来找到您的完美住宿吧。',
     'home' => '家',
     'hotel' => '酒店',
+    'resort' => '度假村',
+    'airbnb' => '民宿',
     'destination' => '目的地',
     'tour' => '旅游',
     'tours' => '旅游',

@@ -5,6 +5,8 @@ return [
     'welcome_message' => 'Find your perfect stay with us today.',
     'home' => 'Home',
     'hotel' => 'Hotel',
+    'resort' => 'Resort',
+    'airbnb' => 'AirBNB',
     'destination' => 'Destination',
     'tour' => 'Tour',
     'tours' => 'Tours',

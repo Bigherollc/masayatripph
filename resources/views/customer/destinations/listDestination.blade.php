@@ -121,7 +121,7 @@
                         oninput="filterDestinations()">
                     <datalist id="datalistOptions">
                         @foreach ($destinations as $destination)
-                            <option value="{{ $destination['country'] }}"></option>
+                            <option value="{{ __($destination['country']) }}"></option>
                         @endforeach
                     </datalist>
                 </div>
@@ -157,11 +157,11 @@
                     $cols = $col > 4 ? 4 : $col; // Ensure no more than 4 columns for larger screens
                 @endphp
                 @foreach ($destinations as $destination)
-                    <div class="col-sm-12 col-md-6 col-lg-{{$cols}} destination-card-container" data-country="{{ $destination['country'] }}">
+                    <div class="col-sm-12 col-md-6 col-lg-{{$cols}} destination-card-container" data-country="{{ __($destination['country']) }}" data-original-country="{{ $destination['country'] }}">>
                         <a href="/destinationDetail/{{ $destination['id'] }}?destination={{ $destination['country'] }}">
                             <div class="destination-card rounded" style="background-image: url('{{ $destination['images'][0] }}');">
                                 <div class="destination-card-content">
-                                    <div class="fs-1 fw-bold text-white">{{ $destination['country'] }}</div>
+                                    <div class="fs-1 fw-bold text-white">{{ __('messages.' . strtolower(trim($destination['country']))) }}</div>
                                 </div>
                                 @if($destinationCount && count($destinationCount))
                                     <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} {{ __('messages.hotels') }} | {{ $destinationCount[$i]['tours'] }} {{ __('messages.tours') }}</div>
@@ -185,12 +185,18 @@
 
             destinationCards.forEach(card => {
                 const country = card.getAttribute('data-country').toLowerCase();
-                if (country.includes(searchInput) || searchInput === '') {
+                const originalCountry = card.getAttribute('data-original-country').toLowerCase();
+                
+                if (country.includes(searchInput) || originalCountry.includes(searchInput) || searchInput === '') {
                     card.style.display = 'block';
                 } else {
                     card.style.display = 'none';
                 }
             });
+        }
+
+        function search() {
+            filterDestinations();
         }
     </script>
 
