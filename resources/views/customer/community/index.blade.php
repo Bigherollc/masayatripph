@@ -1,6 +1,6 @@
 @extends('customer.components.layout')
 @inject('masaya', 'App\Services\MasayaServices')
-@section('title', 'Masaya Trip - Community')
+@section('title', __('messages.masaya_trip_community'))
 
 @section('customPageCSS')
     <style>
@@ -66,12 +66,11 @@
         <div class="container">
             <div class="row align-items-center">
                 <div class="d-flex flex-column align-items-center align-items-lg-start col-lg-5 col-xl-7 gap-3">
-                    <span class="subtext text-lg-start text-center">Unlock Amazing Adventures</span>
-                    <h2 class="text-lg-start text-center">Book Exciting Tours & Experiences</h2>
+                    <span class="subtext text-lg-start text-center">{{ __('messages.unlock_amazing_adventures') }}</span>
+                    <h2 class="text-lg-start text-center">{{ __('messages.book_exciting_tours_experiences') }}</h2>
                     <p class="text-lg-start text-center">
-                        Explore the best attractions and local activities at your destination. From city tours to adventure trips, choose from a wide variety of tickets for
-                        guided tours and self-paced exploration that make your trip memorable.</p>
-                    <a href="#articles" class="d-inline-flex nir-btn-black px-5">Explore</a>
+                        {{ __('messages.explore_best_attractions_description') }}</p>
+                    <a href="#articles" class="d-inline-flex nir-btn-black px-5">{{ __('messages.explore') }}</a>
                 </div>
                 <div class="col-lg-7 col-xl-5 d-flex justify-content-center overflow-hidden pt-lg-0 pt-5">
                     <div id="shuffle-grid" class="grid-container"></div>
@@ -82,35 +81,34 @@
     <section id="articles">
         <div class="container">
             <div class="row g-3">
-                <x-article-card articleID="ph-1" image="{{ asset('images/community/ph/beach.jpg') }}" title="Top 10 Best Destinations in the Philippines "
-                    description=" The Philippines is a breathtaking archipelago that boasts some of the most stunning landscapes and vibrant cultures in the world. With over 7,000+ islands to explore, it’s a
-                            paradise for travelers seeking adventure, relaxation, and unforgettable experiences. Here’s a guide to the top destinations in the Philippines that you simply cannot miss."
+                <x-article-card articleID="ph-1" image="{{ asset('images/community/ph/beach.jpg') }}" title="{{ __('messages.article_ph_1_title') }}"
+                    description="{{ __('messages.article_ph_1_description') }}"
                     style="col-lg-7" />
 
-                <x-article-card articleID="ph-2" image="{{ asset('images/community/ph/mandarin.jpg') }}" title="Must visit Dive Spots in the Philippines "
-                    description="A a diver's paradise, offering some of the most breathtaking underwater experiences in the world. With its diverse marine life and stunning coral reefs, here are the must-visit diving sites in the Philippines, along with the best times to visit, how to get there, and their location addresses. Discover these incredible spots with Masaya Trip Ph and immerse yourself in unforgettable underwater adventures!"
+                <x-article-card articleID="ph-2" image="{{ asset('images/community/ph/mandarin.jpg') }}" title="{{ __('messages.article_ph_2_title') }}"
+                    description="{{ __('messages.article_ph_2_description') }}"
                     style="col-lg-5" />
 
-                <x-article-card articleID="ph-3" image="{{ asset('images/community/ph/henann2.jpg') }}" title="Top 10 Most Beautiful Beach Resorts in the Philippines "
-                    description="The Philippines is a tropical paradise known for its stunning beaches and luxurious resorts. Here’s a guide to the 10 Most Beautiful Beach Resorts in the Philippines, featuring top destinations like Bohol, Boracay, Siargao, and Nay Palad Hideaway."
+                <x-article-card articleID="ph-3" image="{{ asset('images/community/ph/henann2.jpg') }}" title="{{ __('messages.article_ph_3_title') }}"
+                    description="{{ __('messages.article_ph_3_description') }}"
                     style="col-12" />
 
 
-                <x-article-card articleID="bali-1" image="{{ asset('images/community/idn/beachView.webp') }}" title="Best of Bali"
-                    description='Bali, often referred to as the "Island of the Gods," is a tropical paradise known for its stunning landscapes, rich culture, and vibrant lifestyle. Whether you’re seeking adventure, relaxation, or spiritual enlightenment, Bali has something for everyone. Here’s a comprehensive guide to the best of Bali, including the best time to visit and top destinations on the island.'
+                <x-article-card articleID="bali-1" image="{{ asset('images/community/idn/beachView.webp') }}" title="{{ __('messages.article_bali_1_title') }}"
+                    description="{{ __('messages.article_bali_1_description') }}"
                     style="col-lg-5" />
 
 
 
-                <x-article-card articleID="bali-2" image="{{ asset('images/community/idn/muliaCourt.webp') }}" title="Best Bali Cafés to Check Out"
-                    description="Bali, frequently referred to as the Island of Gods, apart from its stunning landscapes, is getting acknowledged for its thriving gastronomy. Bali has developed into a food paradise, with a wide variety of visually pleasing cafés serving both local specialties and foreign fare. If you don’t know which cafés to try, scroll through our list of five of the island's greatest cafés, each of which provides a distinctive eating experience."
+                <x-article-card articleID="bali-2" image="{{ asset('images/community/idn/muliaCourt.webp') }}" title="{{ __('messages.article_bali_2_title') }}"
+                    description="{{ __('messages.article_bali_2_description') }}"
                     style="col-lg-7" />
 
-                <x-article-card articleID="china-1" image="{{ asset('images/community/china/China Article 1/Shanghai Skyline 2.jpg') }}" title="Best IG-Worthy Spots in China"
-                    description="China is a vast country filled with stunning landscapes, rich history, and vibrant culture. Here’s a detailed guide to the best IG-worthy spots and things to do in China, focusing on top destinations like Zhangjiajie, Chongqing, Xi'an (Terracotta Warriors), Shanghai, and Xiamen. Each section includes highlights, best times to visit, how to get there, and estimated costs for a 5-day, 4-night tour."
+                <x-article-card articleID="china-1" image="{{ asset('images/community/china/China Article 1/Shanghai Skyline 2.jpg') }}" title="{{ __('messages.article_china_1_title') }}"
+                    description="{{ __('messages.article_china_1_description') }}"
                     style="col-lg-7" />
-                <x-article-card articleID="china-2" image="{{ asset('images/community/china/China Article 2/Fall.jpg') }}" title="China's Best IG-Worthy Spots: A Seasonal Guide"
-                    description="China is a treasure trove of stunning landscapes and cultural landmarks, making it a perfect destination for Instagram enthusiasts. Here’s a comprehensive guide to the best IG-worthy spots and things to do in China, organized by season, including top destinations near Manila, how to get there, the best time to visit, and estimated costs for a 5-day, 4-night tour featuring Zhangjiajie, Chongqing, Harbin, Shanghai, and Xiamen."
+                <x-article-card articleID="china-2" image="{{ asset('images/community/china/China Article 2/Fall.jpg') }}" title="{{ __('messages.article_china_2_title') }}"
+                    description="{{ __('messages.article_china_2_description') }}"
                     style="col-lg-5" />
             </div>
         </div>

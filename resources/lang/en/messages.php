@@ -488,5 +488,31 @@ return [
     'get_deal' => 'Get Deal',
     'book_now' => 'Book Now',
     'view_offer' => 'View Offer',
+
+    // Community page
+    'masaya_trip_community' => 'Masaya Trip - Community',
+    'unlock_amazing_adventures' => 'Unlock Amazing Adventures',
+    'book_exciting_tours_experiences' => 'Book Exciting Tours & Experiences',
+    'explore_best_attractions_description' => 'Explore the best attractions and local activities at your destination. From city tours to adventure trips, choose from a wide variety of tickets for guided tours and self-paced exploration that make your trip memorable.',
+    'explore' => 'Explore',
+    'see_more' => 'See More',
+
+    // Article titles
+    'article_ph_1_title' => 'Top 10 Best Destinations in the Philippines',
+    'article_ph_2_title' => 'Must visit Dive Spots in the Philippines',
+    'article_ph_3_title' => 'Top 10 Most Beautiful Beach Resorts in the Philippines',
+    'article_bali_1_title' => 'Best of Bali',
+    'article_bali_2_title' => 'Best Bali Cafés to Check Out',
+    'article_china_1_title' => 'Best IG-Worthy Spots in China',
+    'article_china_2_title' => 'China\'s Best IG-Worthy Spots: A Seasonal Guide',
+
+    // Article descriptions
+    'article_ph_1_description' => 'The Philippines is a breathtaking archipelago that boasts some of the most stunning landscapes and vibrant cultures in the world. With over 7,000+ islands to explore, it\'s a paradise for travelers seeking adventure, relaxation, and unforgettable experiences. Here\'s a guide to the top destinations in the Philippines that you simply cannot miss.',
+    'article_ph_2_description' => 'A diver\'s paradise, offering some of the most breathtaking underwater experiences in the world. With its diverse marine life and stunning coral reefs, here are the must-visit diving sites in the Philippines, along with the best times to visit, how to get there, and their location addresses. Discover these incredible spots with Masaya Trip Ph and immerse yourself in unforgettable underwater adventures!',
+    'article_ph_3_description' => 'The Philippines is a tropical paradise known for its stunning beaches and luxurious resorts. Here\'s a guide to the 10 Most Beautiful Beach Resorts in the Philippines, featuring top destinations like Bohol, Boracay, Siargao, and Nay Palad Hideaway.',
+    'article_bali_1_description' => 'Bali, often referred to as the "Island of the Gods," is a tropical paradise known for its stunning landscapes, rich culture, and vibrant lifestyle. Whether you\'re seeking adventure, relaxation, or spiritual enlightenment, Bali has something for everyone. Here\'s a comprehensive guide to the best of Bali, including the best time to visit and top destinations on the island.',
+    'article_bali_2_description' => 'Bali, frequently referred to as the Island of Gods, apart from its stunning landscapes, is getting acknowledged for its thriving gastronomy. Bali has developed into a food paradise, with a wide variety of visually pleasing cafés serving both local specialties and foreign fare. If you don\'t know which cafés to try, scroll through our list of five of the island\'s greatest cafés, each of which provides a distinctive eating experience.',
+    'article_china_1_description' => 'China is a vast country filled with stunning landscapes, rich history, and vibrant culture. Here\'s a detailed guide to the best IG-worthy spots and things to do in China, focusing on top destinations like Zhangjiajie, Chongqing, Xi\'an (Terracotta Warriors), Shanghai, and Xiamen. Each section includes highlights, best times to visit, how to get there, and estimated costs for a 5-day, 4-night tour.',
+    'article_china_2_description' => 'China is a treasure trove of stunning landscapes and cultural landmarks, making it a perfect destination for Instagram enthusiasts. Here\'s a comprehensive guide to the best IG-worthy spots and things to do in China, organized by season, including top destinations near Manila, how to get there, the best time to visit, and estimated costs for a 5-day, 4-night tour featuring Zhangjiajie, Chongqing, Harbin, Shanghai, and Xiamen.',
 ];
 

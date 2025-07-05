@@ -501,4 +501,30 @@ return [
     'get_deal' => 'Kunin ang Deal',
     'book_now' => 'Book Na',
     'view_offer' => 'Tingnan ang Offer',
+
+    // Community page
+    'masaya_trip_community' => 'Masaya Trip - Community',
+    'unlock_amazing_adventures' => 'I-unlock ang mga Amazing Adventures',
+    'book_exciting_tours_experiences' => 'Mag-book ng mga Exciting Tours & Experiences',
+    'explore_best_attractions_description' => 'I-explore ang mga pinakamagandang attractions at local activities sa inyong destination. Mula sa city tours hanggang sa adventure trips, pumili mula sa malawakang variety ng tickets para sa guided tours at self-paced exploration na magagawang memorable ang inyong trip.',
+    'explore' => 'I-explore',
+    'see_more' => 'Tingnan pa',
+
+    // Article titles
+    'article_ph_1_title' => 'Top 10 Best Destinations sa Philippines',
+    'article_ph_2_title' => 'Must visit Dive Spots sa Philippines',
+    'article_ph_3_title' => 'Top 10 Most Beautiful Beach Resorts sa Philippines',
+    'article_bali_1_title' => 'Best of Bali',
+    'article_bali_2_title' => 'Best Bali Cafés na dapat i-check out',
+    'article_china_1_title' => 'Best IG-Worthy Spots sa China',
+    'article_china_2_title' => 'China\'s Best IG-Worthy Spots: A Seasonal Guide',
+
+    // Article descriptions
+    'article_ph_1_description' => 'Ang Philippines ay isang nakakamangha na archipelago na may pinakamagagandang tanawin at vibrant na kultura sa mundo. Sa mahigit 7,000+ islands na pwedeng i-explore, ito ay isang paradise para sa mga travelers na naghahanap ng adventure, relaxation, at unforgettable experiences. Narito ang guide sa top destinations sa Philippines na hindi ninyo dapat palampasin.',
+    'article_ph_2_description' => 'Isang diver\'s paradise, na nag-o-offer ng pinakamagandang underwater experiences sa mundo. Sa diverse marine life at stunning coral reefs, narito ang mga must-visit diving sites sa Philippines, kasama ang best times to visit, paano makarating doon, at ang location addresses. I-discover ang mga incredible spots na ito with Masaya Trip Ph at mag-immerse sa unforgettable underwater adventures!',
+    'article_ph_3_description' => 'Ang Philippines ay isang tropical paradise na kilala sa stunning beaches at luxurious resorts. Narito ang guide sa 10 Most Beautiful Beach Resorts sa Philippines, featuring top destinations tulad ng Bohol, Boracay, Siargao, at Nay Palad Hideaway.',
+    'article_bali_1_description' => 'Si Bali, na madalas tinatawag na "Island of the Gods," ay isang tropical paradise na kilala sa stunning landscapes, rich culture, at vibrant lifestyle. Kung naghahanap kayo ng adventure, relaxation, o spiritual enlightenment, may something for everyone ang Bali. Narito ang comprehensive guide sa best of Bali, kasama ang best time to visit at top destinations sa island.',
+    'article_bali_2_description' => 'Si Bali, na madalas tinatawag na Island of Gods, bukod sa stunning landscapes, ay nagiging kilala rin sa thriving gastronomy. Naging food paradise ang Bali, na may malawakang variety ng visually pleasing cafés na nag-se-serve ng local specialties at foreign fare. Kung hindi ninyo alam kung aling cafés ang dapat subukan, scroll through sa aming list ng lima sa pinakamagandang cafés sa island, na bawat isa ay nag-p-provide ng distinctive eating experience.',
+    'article_china_1_description' => 'Ang China ay isang malawakang bansa na puno ng stunning landscapes, rich history, at vibrant culture. Narito ang detailed guide sa best IG-worthy spots at things to do sa China, focusing sa top destinations tulad ng Zhangjiajie, Chongqing, Xi\'an (Terracotta Warriors), Shanghai, at Xiamen. Ang bawat section ay may highlights, best times to visit, paano makarating doon, at estimated costs para sa 5-day, 4-night tour.',
+    'article_china_2_description' => 'Ang China ay isang treasure trove ng stunning landscapes at cultural landmarks, na ginagawang perfect destination para sa Instagram enthusiasts. Narito ang comprehensive guide sa best IG-worthy spots at things to do sa China, organized by season, kasama ang top destinations malapit sa Manila, paano makarating doon, best time to visit, at estimated costs para sa 5-day, 4-night tour featuring Zhangjiajie, Chongqing, Harbin, Shanghai, at Xiamen.',
 ];
