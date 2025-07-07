@@ -7,3 +7,15 @@ if (!function_exists('isModuleActive')) {
         return in_array($module, config('modules.active', []));
     }
 }
+
+
+if (!function_exists('formatTotal')) {
+    function formatTotal($totalPrice , $membershipDiscount)
+    {
+        if($membershipDiscount == "0") {
+            return $totalPrice;
+        }
+        $discountValue = $totalPrice / $membershipDiscount;
+        return $totalPrice - $discountValue;        
+    }
+}
