@@ -3,7 +3,7 @@
 @section('title', 'Masaya Trip - Hotel Checkout')
 
 @section('customPageCSS')
-    {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
+     @vite(['Modules/Hotels/resources/assets/sass/app.scss'], 'build-hotel')
     {{ module_vite('build-checkout', 'resources/assets/sass/app.scss') }}
 @endsection
 @section('content')
@@ -35,7 +35,7 @@
 
 
 @section('customPageJS')
-    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
+    @vite(['Modules/Hotels/resources/assets/js/app.js'], 'build-hotel')
     {{ module_vite('build-checkout', 'resources/assets/js/app.js') }}
 @endsection
 

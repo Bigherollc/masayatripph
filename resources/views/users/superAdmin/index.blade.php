@@ -30,7 +30,7 @@
         }
 
     </style>
-    @vite(['resources/assets/sass/app.scss'], 'build-super-admins')
+    @vite(['Modules/SuperAdmins/resources/assets/sass/app.scss'], 'build-super-admins')
 @endsection
 
 
@@ -135,7 +135,7 @@
 @endsection
 
 @section('customPageJS')
-        @vite(['resources/assets/js/app.js'], 'build-super-admins')
+       @vite(['Modules/SuperAdmins/resources/assets/js/app.js'], 'build-super-admins')
 
         {{-- Selectize Email Tags Plugin --}}
         <script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script> 

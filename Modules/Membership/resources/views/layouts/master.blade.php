@@ -19,7 +19,7 @@
 
     {{-- Vite CSS --}}
     {{-- {{ module_vite('build-membership', 'resources/assets/sass/app.scss', storage_path('vite.hot')) }} --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-membership')
     @livewireStyles
     <!-- Favicon -->
     <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">

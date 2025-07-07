@@ -424,7 +424,7 @@
             }
         }
     </style>
-    {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
+     @vite(['Modules/Hotels/resources/assets/sass/app.scss'], 'build-hotel')
 @endsection
 @section('content')
 <div id="app-hotels">
@@ -440,5 +440,5 @@
 @endsection
 
 @section('customPageJS')
-    {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
+    @vite(['Modules/Hotels/resources/assets/js/app.js'], 'build-hotel')
 @endsection

@@ -77,8 +77,8 @@
             margin-top: 0;
         }
     </style>
-    @vite(['resources/assets/sass/app.scss'], 'build-dining')
-    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
+    @vite(['Modules/Dining/resources/assets/sass/app.scss'], 'build-dining')
+   @vite(['Modules/Checkout/resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
     @php
@@ -136,8 +136,8 @@
 
 
 @section('customPageJS')
-    @vite(['resources/assets/js/app.js'], 'build-dining')
-    @vite(['resources/assets/js/app.js'], 'build-checkout')
+    @vite(['Modules/Dining/resources/assets/js/app.js'], 'build-dining')
+    @vite(['Modules/Checkout/resources/assets/js/app.js'], 'build-checkout')
     <script>
     </script>
 @endsection

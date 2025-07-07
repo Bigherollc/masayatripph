@@ -22,8 +22,8 @@
             background-size: cover;
         }
     </style>
-    {{ module_vite('build-tours', 'resources/assets/sass/app.scss') }}
-    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
+    @vite(['Modules/Touts/resources/assets/sass/app.scss'], 'build-tours')
+   @vite(['Modules/Checkout/resources/assets/sass/app.scss'], 'build-checkout')
 
 @endsection
 @section('content')
@@ -88,7 +88,7 @@
 
 @section('customPageJS')
     {{ module_vite('build-tours', 'resources/assets/js/app.js') }}
-    @vite(['resources/assets/js/app.js'], 'build-checkout')
+    @vite(['Modules/Checkout/resources/assets/js/app.js'], 'build-checkout')
 
 @endsection
 

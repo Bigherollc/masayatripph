@@ -105,6 +105,7 @@
             "php artisan module:enable StorageSetting",
             "php artisan module:enable Room",
             "php artisan module:enable MenuPlus",
+            "php artisan module:enable MailTemplates",
             "composer dump-autoload"
         ],
         "build": [

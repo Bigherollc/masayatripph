@@ -423,7 +423,7 @@
             }
         }
     </style>
-    @vite(['resources/assets/sass/app.scss'], 'build-dining')
+    @vite(['Modules/Dining/resources/assets/sass/app.scss'], 'build-dining')
     <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&libraries=places"></script>
 @endsection
 
@@ -435,5 +435,5 @@
 @endsection
 
 @section('customPageJS')
-    @vite(['resources/assets/js/app.js'], 'build-dining')
+     @vite(['Modules/Dining/resources/assets/js/app.js'], 'build-dining')
 @endsection

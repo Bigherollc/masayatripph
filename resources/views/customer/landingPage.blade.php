@@ -391,7 +391,7 @@
         }
     </style>
 
-    @vite('resources/assets/sass/app.scss', 'build-bookings')
+    @vite('resources/sass/app.scss', 'build-dashboards')
 
 @endsection
 @section('content')
@@ -628,7 +628,7 @@
     {{-- Search Destination --}}
     @include('customer.components.searchScript')
 
-    @vite('resources/assets/js/app.js', 'build-bookings')
+    @vite('resources/js/app.js', 'build-dashboards')
 
 
 

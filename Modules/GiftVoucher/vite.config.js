@@ -3,16 +3,17 @@ import laravel from 'laravel-vite-plugin';
 import { readdirSync, statSync } from 'fs';
 import { join,relative,dirname } from 'path';
 import { fileURLToPath } from 'url';
+import path from 'path';
 
 export default defineConfig({
     build: {
-        outDir: '../../public/build-giftvoucher',
+        outDir:  path.resolve(__dirname, '../../public/build-giftvoucher'),
         emptyOutDir: true,
         manifest: true,
     },
     plugins: [
         laravel({
-            publicDirectory: '../../public',
+            publicDirectory: path.resolve(__dirname, '../../public'),
             buildDirectory: 'build-giftvoucher',
             input: [
                 __dirname + '/resources/assets/sass/app.scss',
