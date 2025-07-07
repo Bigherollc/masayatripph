@@ -245,7 +245,7 @@
                           <tfoot class="bg-title">
                               <tr>
                                   <th class="font-weight-bold white">Total</th>
-                                  <th class="font-weight-bold white"  id="total_price">{{ $masaya->convert($transaction['totalPrice'] - ($transaction['totalPrice'] / $membershipDiscount)) }}</th>
+                                  <th class="font-weight-bold white"  id="total_price">{{ $masaya->convert(formatTotal($transaction['totalPrice'], $membershipDiscount)) }}</th>
                               </tr>
                           </tfoot>
                       </table>

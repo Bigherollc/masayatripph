@@ -160,7 +160,7 @@
             <td>Discount</td>
             <td class="theme2">
               {{ currency }}
-              {{ (Number(transaction.unitPrice) / Number(membershipDiscount)) }}
+              {{ formatDiscount(transaction.unitPrice, membershipDiscount) }}
             </td>
           </tr>
         </tbody>
@@ -169,7 +169,7 @@
             <th class="font-weight-bold white">Total</th>
             <th class="font-weight-bold white">
               {{ currency }}
-              {{ transaction.unitPrice - (Number(transaction.unitPrice) / Number(membershipDiscount)) }}
+              {{ formatTotal(transaction.unitPrice, membershipDiscount) }}
             </th>
           </tr>
         </tfoot>
@@ -233,6 +233,22 @@ const totalPrice = computed(() => {
 
 const totalVoucher = ref(0);
 const totalDiscount = ref(0);
+
+const formatDiscount = (unitPrice, membershipDiscount) => {  
+  if (membershipDiscount == "0") {
+    return "0.00";
+  }
+  const discountValue = unitPrice / Number(membershipDiscount);
+  return new Intl.NumberFormat().format(discountValue);
+};
+
+const formatTotal = (unitPrice, membershipDiscount) => {  
+  if (membershipDiscount == "0") {
+    return new Intl.NumberFormat().format(unitPrice);
+  }
+  const totalValue = unitPrice - (unitPrice / Number(membershipDiscount));
+  return new Intl.NumberFormat().format(totalValue);
+};
 
 const updateStateFromLocalStorage = () => {
   console.log(
