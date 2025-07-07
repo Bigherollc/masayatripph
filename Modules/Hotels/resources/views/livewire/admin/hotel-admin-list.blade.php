@@ -1,5 +1,5 @@
 @section('customPageCSS')
-    @vite(['resources/assets/sass/app.scss'], 'build-hotel')
+    @vite(['Modules/Hotels/resources/assets/sass/app.scss'], 'build-hotel')
 @endsection
 
 <div >
@@ -76,7 +76,7 @@
 </div>
 
 @section('customPageJS')
-    @vite(['resources/assets/js/app.js'], 'build-hotel')
+    @vite(['Modules/Hotels/resources/assets/js/app.js'], 'build-hotel')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const button = document.getElementsByClassName('close');

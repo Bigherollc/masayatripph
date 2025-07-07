@@ -1,16 +1,17 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
+import path from 'path';
 
 export default defineConfig({
     build: {
-        outDir: '../../public/build-masaya-points',
+        outDir:  path.resolve(__dirname, '../../public/build-masaya-points'),
         emptyOutDir: true
     },
     plugins: [
         laravel({
             hotFile: '../../storage-setting/masaya-points-vite.hot',
-            publicDirectory: '../../public',
+            publicDirectory: path.resolve(__dirname, '../../public'),
             buildDirectory: 'build-masaya-points',
             input: [
                 __dirname + '/resources/assets/sass/app.scss',

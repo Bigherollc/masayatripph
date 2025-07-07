@@ -23,8 +23,8 @@
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @vite(['resources/css/navigation.css', 'resources/js/navigation.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
+    @vite(['resources/css/navigation.css', 'resources/js/navigation.js'], 'build-root')
 
     {{-- Additional Page Specific CSS --}}
     @yield('customPageCSS')

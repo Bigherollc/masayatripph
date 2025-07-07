@@ -422,7 +422,7 @@
             }
         }
     </style>
-    @vite(['resources/assets/sass/app.scss'], 'build-dining')
+    @vite(['Modules/Dining/resources/assets/sass/app.scss'], 'build-dining')
 @endsection
 
 @section('content')
@@ -432,7 +432,7 @@
 @endsection
 
 @section('customPageJS')
-    @vite(['resources/assets/js/app.js'], 'build-dining')
+    @vite(['Modules/Dining/resources/assets/js/app.js'], 'build-dining')
     <script
     src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI&libraries=places"
     async defer

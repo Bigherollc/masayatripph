@@ -27,5 +27,6 @@
     "RatePlans": true,
     "RoomTypes": true,
     "RestaurantManagers": true,
-    "MenuPlus": true
+    "MenuPlus": true,
+    "MailTemplates": true
 }

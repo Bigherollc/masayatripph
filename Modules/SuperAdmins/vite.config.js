@@ -1,16 +1,17 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
+import path from 'path';
 
 export default defineConfig({
     build: {
-        outDir: '../../public/build-super-admins',
+        outDir:  path.resolve(__dirname, '../../public/build-super-admins'),
         emptyOutDir: true
     },
     plugins: [
         laravel({
             hotFile: '../../storage-setting/super-admins-vite.hot',
-            publicDirectory: '../../public',
+            publicDirectory: path.resolve(__dirname, '../../public'),
             buildDirectory: 'build-super-admins',
             input: [
                 __dirname + '/resources/assets/sass/app.scss',

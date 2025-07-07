@@ -2,7 +2,7 @@
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Tours')
 @section('customPageCSS')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+@vite(['resources/css/app.css', 'resources/js/app.js'], 'build-tours')
 {{ module_vite('build-tours', 'resources/assets/sass/app.scss') }}
 @endsection
 @section('content')

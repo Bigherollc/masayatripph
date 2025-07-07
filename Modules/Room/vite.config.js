@@ -1,16 +1,17 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
+import path from 'path';
 
 export default defineConfig({
     build: {
-        outDir: '../../public/build-room',
+        outDir:  path.resolve(__dirname, '../../public/build-room'),
         emptyOutDir: true
     },
     plugins: [
         laravel({
             hotFile: '../../storage-setting/room-vite.hot',
-            publicDirectory: '../../public',
+            publicDirectory: path.resolve(__dirname, '../../public'),
             buildDirectory: 'build-room',
             input: [
                 __dirname + '/resources/assets/sass/app.scss',

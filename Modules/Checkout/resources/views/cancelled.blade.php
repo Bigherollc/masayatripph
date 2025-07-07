@@ -208,8 +208,8 @@
         }
 
     </style>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
+    @vite(['resources/css/app.css', 'build-checkout'])
+    @vite(['Modules/Hotels/resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
     {{--    <div style="height: 50vh;" class="container py-8 d-flex justify-content-center align-items-center">--}}
@@ -309,7 +309,7 @@
     </div>
 @endsection
 @section('customPageJS')
-    @vite(['resources/assets/js/app.js'], 'build-checkout')
+     @vite(['Modules/Checkout/resources/assets/js/app.js'], 'build-checkout')
 
     <script>
         (g => {

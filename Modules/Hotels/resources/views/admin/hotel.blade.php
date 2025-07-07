@@ -3,7 +3,7 @@
 @section('title', 'Hotels')
 
 @section('customPageCSS')
-    @vite(['resources/assets/sass/app.scss'], 'build-hotel')
+    @vite(['Modules/Hotels/resources/assets/sass/app.scss'], 'build-hotel')
 @endsection
 
 @php
@@ -74,7 +74,7 @@ if(Auth::user()->hasPermissionTo('hotel management delete'))
 @endsection
 
 @section('customPageJS')
-    @vite(['resources/assets/js/app.js'], 'build-hotel')
+    @vite(['Modules/Hotels/resources/assets/js/app.js'], 'build-hotel')
 @endsection
 
 

@@ -151,7 +151,7 @@
             color: #6c757d;
         }
     </style>
-    @vite('resources/assets/sass/app.scss', 'build-bookings')
+     @vite(['Modules/SuperAdmins/resources/assets/sass/app.scss'], 'build-bookings')
 @endsection
 @section('content')
 <section class="trending pt-0">
