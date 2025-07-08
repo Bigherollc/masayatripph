@@ -1,6 +1,14 @@
 <li class="nav-item">
     <a class="nav-link" data-toggle="collapse" href="#restaurantManagerMenu">
         <i data-feather="user-check"></i> Restaurant Management
+        @if(Auth::guard('admin')->check())
+            @php
+                $inactiveCount = \Modules\RestaurantManagers\Models\RestaurantManager::where('is_active', false)->count();
+            @endphp
+            @if($inactiveCount > 0)
+                <span class="badge bg-danger ms-2">{{ $inactiveCount }}</span>
+            @endif
+        @endif
     </a>
 
     <div id="restaurantManagerMenu"

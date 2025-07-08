@@ -339,6 +339,9 @@ class RestaurantPersonnelManager extends Component
             
             $status = $newStatus ? 'activated' : 'deactivated';
             session()->flash('success', "Personnel {$status} successfully!");
+            
+            // Dispatch event to refresh the page so navigation count updates
+            $this->dispatch('refresh-page');
         }
     }
 
