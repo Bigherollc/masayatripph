@@ -1655,5 +1655,86 @@ class RolePermissionsSeeder extends Seeder
             ]
         );
     
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'mail create',
+                'module' => 'mailtemplates'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'mail list',
+                'module' => 'mailtemplates'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'mail edit',
+                'module' => 'mailtemplates'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'mail delete',
+                'module' => 'mailtemplates'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'mail templates create',
+                'module' => 'mailtemplates'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+    
+        Permission::updateOrCreate(
+            [
+                'name' => 'mail templates edit',
+                'module' => 'mailtemplates'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+    
+        Permission::updateOrCreate(
+            [
+                'name' => 'mail templates list',
+                'module' => 'mailtemplates'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+    
+        Permission::updateOrCreate(
+            [
+                'name' => 'mail templates delete',
+                'module' => 'mailtemplates'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+    
     }
 }

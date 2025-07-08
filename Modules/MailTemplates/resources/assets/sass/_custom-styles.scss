@@ -153,34 +153,6 @@ a {
     fill: #d4e1e7;
 }
 
-
-.sidebar {
-	border:none;
-	.nav-item {
-		a {
-
-			&.active {
-				color: $primary;
-
-				svg {
-					fill: $primary;
-				}
-			}
-
-			color: #2a5164;
-
-			svg {
-				width: 1.3rem;
-				height: 1.3rem;
-				margin-right: 15px;
-				fill: #c3cbd3;
-			}
-
-		}
-	}
-}
-
-
 .statistics-items {
 	> div:last-child {
 		border-right:0 !important;
@@ -188,18 +160,6 @@ a {
 }
 
 // Example: Hide starting at `min-width: 0`, and then show at the `sm` breakpoint
-
-@include media-breakpoint-down(md) {
-  .sidebar {
-    border-bottom: solid 1px #d5dfe9;
-  }
-
-  .statistics-items {
-		> div {
-			border-right:0 !important;
-		}
-	}
-}
 
 
 .font-weight-sixhundred {

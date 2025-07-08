@@ -99,6 +99,8 @@
 
         @include('partials.navigation.masayapoints-menu')
 
+        @include('partials.navigation.mailtemplates-menu')
+
         @include('partials.navigation.settings-menu')
     </ul>
 </nav>
