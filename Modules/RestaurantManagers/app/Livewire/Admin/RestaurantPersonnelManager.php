@@ -123,10 +123,10 @@ class RestaurantPersonnelManager extends Component
         // For partner users, automatically set their restaurant
         if (Auth::guard('partner')->check()) {
             $currentUser = Auth::guard('partner')->user();
-            $restaurantManager = $currentUser->restaurantManagers()->where('is_active', true)->first();
-            
-            if ($restaurantManager) {
-                $this->restaurant_id = $restaurantManager->restaurant_id;
+            // Get the first active restaurant assigned to the current user (many-to-many)
+            $restaurantModel = $currentUser->restaurants()->where('is_active', true)->first();
+            if ($restaurantModel) {
+                $this->restaurant_id = $restaurantModel->id;
             }
         }
         
@@ -177,13 +177,13 @@ class RestaurantPersonnelManager extends Component
 
     public function store()
     {
-        // For partner users, automatically set the restaurant_id to their own restaurant
+        // For partner users, automatically set the restaurant_id to their own restaurant (many-to-many)
         $isPartner = Auth::guard('partner')->check();
         if ($isPartner) {
             $currentUser = Auth::guard('partner')->user();
-            
-            if ($currentUser && $currentUser->restaurant_id) {
-                $this->restaurant_id = $currentUser->restaurant_id;
+            $restaurantModel = $currentUser->restaurants()->where('is_active', true)->first();
+            if ($restaurantModel) {
+                $this->restaurant_id = $restaurantModel->id;
             } else {
                 session()->flash('error', 'You are not assigned to any restaurant.');
                 return;
@@ -198,20 +198,20 @@ class RestaurantPersonnelManager extends Component
             'lastName' => $this->lastName,
             'email' => $this->email,
             'password' => Hash::make($this->password),
-            'restaurant_id' => $this->restaurant_id,
             'role' => $this->role,
             'joined_date' => now(),
             'is_active' => $this->is_active,
             'is_primary' => $this->is_primary,
         ]);
 
+        // Attach the restaurant to the manager (many-to-many)
+        $manager->restaurants()->attach($this->restaurant_id);
+
         // Assign role based on personnel role
         $roleName = $this->role === 'manager' ? 'Restaurant Manager' : 'Restaurant Staff';
-        
         $role = Role::where('name', $roleName)
             ->where('guard_name', 'partner')
             ->first();
-            
         if ($role) {
             $manager->assignRole($role);
         }
@@ -265,7 +265,6 @@ class RestaurantPersonnelManager extends Component
         }
 
         $manager = RestaurantManager::find($this->selectedManagerId);
-
         if (!$manager) {
             session()->flash('error', 'Personnel record not found.');
             return;
@@ -282,12 +281,13 @@ class RestaurantPersonnelManager extends Component
             'firstName' => $this->firstName,
             'lastName' => $this->lastName,
             'email' => $this->email,
-            'restaurant_id' => $this->restaurant_id,
             'role' => $this->role,
             'is_active' => $this->is_active,
             'is_primary' => $this->is_primary,
         ]);
 
+        // Sync the restaurant assignment (many-to-many)
+        $manager->restaurants()->sync([$this->restaurant_id]);
         session()->flash('success', 'Personnel updated successfully!');
         $this->closeEditModal();
     }
@@ -365,7 +365,7 @@ class RestaurantPersonnelManager extends Component
 
     public function render()
     {
-        $query = RestaurantManager::with(['restaurant']);
+        $query = RestaurantManager::with(['restaurants']);
 
         // Apply authorization-based filtering
         $isAdmin = Auth::guard('admin')->check();
@@ -373,18 +373,22 @@ class RestaurantPersonnelManager extends Component
         
         // Apply data filtering based on user type
         if (!$isAdmin && $isPartner) {
-            // Partner users (restaurant managers) can only see personnel from their own restaurant
+            // Partner users (restaurant managers) can only see personnel from their assigned restaurants
             $currentUser = Auth::guard('partner')->user();
-            
-            if ($currentUser && $currentUser->restaurant_id) {
-                // Filter to only show personnel from the same restaurant
-                $query->where('restaurant_id', $currentUser->restaurant_id);
+            if ($currentUser) {
+                $restaurantIds = $currentUser->restaurants()->pluck('restaurant.id')->toArray();
+                if (!empty($restaurantIds)) {
+                    $query->whereHas('restaurants', function ($q) use ($restaurantIds) {
+                        $q->whereIn('restaurant_manager_restaurant.restaurant_id', $restaurantIds);
+                    });
+                } else {
+                    // If partner user has no restaurant assignment, show no results
+                    $query->whereRaw('1 = 0');
+                }
             } else {
-                // If partner user has no restaurant assignment, show no results
                 $query->whereRaw('1 = 0');
             }
         }
-        // Admin users can see all personnel (no additional filtering needed)
 
         // Apply search filter
         if ($this->search) {
@@ -392,7 +396,7 @@ class RestaurantPersonnelManager extends Component
                 $q->where('firstName', 'like', '%' . $this->search . '%')
                   ->orWhere('lastName', 'like', '%' . $this->search . '%')
                   ->orWhere('email', 'like', '%' . $this->search . '%');
-            })->orWhereHas('restaurant', function ($q) {
+            })->orWhereHas('restaurants', function ($q) {
                 $q->where('name', 'like', '%' . $this->search . '%');
             });
         }
@@ -408,14 +412,18 @@ class RestaurantPersonnelManager extends Component
             $query->where('is_active', $this->filterStatus);
         }
 
-        // Apply franchise filter (only for admin view) - REMOVED
-        // Franchise filter removed as requested
-
-        // Apply restaurant filter (only for admin view)
-        if ($isAdmin && $this->filterRestaurant) {
-            $query->where('restaurant_id', $this->filterRestaurant);
+        // Apply restaurant filter (avoid ambiguous column by specifying pivot table)
+        if ($this->filterRestaurant) {
+            $query->whereHas('restaurants', function ($q) {
+                $q->where('restaurant_manager_restaurant.restaurant_id', $this->filterRestaurant);
+            }, '>=', 1);
         }
 
+        // Exclude the current user from the personnel list (for partner users)
+        $currentUser = Auth::guard('partner')->user();
+        if ($currentUser) {
+            $query->where('id', '!=', $currentUser->id);
+        }
         $personnel = $query->latest()->paginate(15);
 
         // Get data for dropdowns based on current view mode
@@ -424,14 +432,8 @@ class RestaurantPersonnelManager extends Component
             $restaurants = Restaurant::all();
         } else {
             // Partner users only see their own restaurant data
-            $currentUser = Auth::guard('partner')->user();
-            
-            if ($currentUser && $currentUser->restaurant_id) {
-                // Only show the restaurant they are assigned to
-                $restaurants = Restaurant::where('id', $currentUser->restaurant_id)->get();
-            } else {
-                $restaurants = collect();
-            }
+            $currentUser = Auth::guard('partner')->user();            
+            $restaurants = $currentUser->restaurants()->get();
         }
 
         // Get statistics based on user permissions

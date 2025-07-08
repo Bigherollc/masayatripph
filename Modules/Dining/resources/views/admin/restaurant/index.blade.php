@@ -128,7 +128,7 @@
 
                             </div>
                             @if (
-                                (Auth::guard('admin')->check() && Auth::guard('admin')->user()->hasPermissionTo('restaurant create'))
+                                (Auth::guard('admin')->check() && Auth::guard('admin')->user()->hasPermissionTo('restaurant create')) || Auth::guard('partner')->check()
                             )
                                 <div class="float-right">
                                     <a href="{{ route($url . '.restaurant.create') }}" class="btn btn-primary px-4 mt-0 mb-3"><i

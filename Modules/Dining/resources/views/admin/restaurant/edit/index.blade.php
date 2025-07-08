@@ -176,10 +176,10 @@
     $backText = 'Back';
     
     if ($isAdmin && $adminUser) {
-        if ($adminUser->hasRole('superadmin')) {
+        if ($adminUser->hasRole('Super Admin')) {
             $backRoute = Route::has('admin.dining.restaurant.index') ? route('admin.dining.restaurant.index') : '#';
             $backText = 'Back to Restaurants list';
-        } elseif ($adminUser->hasRole('admin')) {
+        } elseif ($adminUser->hasRole('Admin')) {
             $backRoute = Route::has('admin.dining.restaurant.management.show') ? route('admin.dining.restaurant.management.show') : '#';
             $backText = 'Back to Restaurant Details';
         }

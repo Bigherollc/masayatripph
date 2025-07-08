@@ -134,12 +134,14 @@ class RestaurantManagersAuthController extends Controller
             'lastName' => $validatedData['lastName'],
             'email' => $validatedData['email'],
             'password' => Hash::make($validatedData['password']),
-            'restaurant_id' => $restaurantId,
             'role' => $designation,
             'joined_date' => now(),
             'is_primary' => true,
             'is_active' => false, // Inactive until validated
         ]);
+
+        // Attach the restaurant to the manager (many-to-many)
+        $manager->restaurants()->attach($restaurantId);
 
         // Assign role to manager
         $role = Role::where('name', 'Restaurant Manager')

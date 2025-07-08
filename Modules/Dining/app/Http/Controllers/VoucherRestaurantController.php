@@ -42,17 +42,36 @@ class VoucherRestaurantController extends Controller
         $isAdmin = Auth::guard('admin')->check();
         
         $vouchersQuery = VoucherRestaurant::select('*')->with(['restaurant']);
-        
-        // If partner user, filter to only their restaurant's vouchers
+        // If partner user, filter to only their assigned restaurants' vouchers (many-to-many)
         if ($isPartner) {
             $user = Auth::guard('partner')->user();
-            if ($user && $user->restaurant_id) {
-                $restaurantId = $user->restaurant_id;
-                $vouchersQuery->where('restaurant_id', $restaurantId);
+            $restaurantIds = [];
+            if ($user) {
+                // Get all related restaurant IDs via many-to-many
+                $restaurantIds = $user->restaurants()->pluck('restaurant.id')->toArray();
+            }
+            if (!empty($restaurantIds)) {
+                $vouchersQuery->whereIn('restaurant_id', $restaurantIds);
+            } else {
+                $vouchersQuery->whereRaw('1 = 0'); // No access if not assigned
             }
         }
 
         $vouchers = $vouchersQuery
+            // Filter vouchers for partner users to only their related restaurants
+            ->when($isPartner, function ($query) {
+                $user = Auth::guard('partner')->user();
+                if ($user) {
+                    $restaurantIds = $user->restaurants()->pluck('restaurant.id')->toArray();
+                    if (!empty($restaurantIds)) {
+                        $query->whereIn('restaurant_id', $restaurantIds);
+                    } else {
+                        $query->whereRaw('1 = 0');
+                    }
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+            })
             // Sort by voucher_restaurant table
             ->when($sortField !== 'restaurant', function ($query) use ($sortField, $sortDirection) {
                 return $query->orderBy($sortField, $sortDirection);
@@ -76,9 +95,12 @@ class VoucherRestaurantController extends Controller
         // Handle restaurants based on user type
         if ($isPartner) {
             $user = Auth::guard('partner')->user();
-            $restaurants = collect([]);
-            if ($user && $user->restaurant_id) {
-                $restaurants = collect([Restaurant::find($user->restaurant_id)]);
+            $restaurants = collect();
+            if ($user) {
+                $restaurantIds = $user->restaurants()->pluck('restaurant.id')->toArray();
+                if (!empty($restaurantIds)) {
+                    $restaurants = Restaurant::whereIn('id', $restaurantIds)->orderBy('name')->get();
+                }
             }
         } else {
             $restaurants = Restaurant::orderBy('name')->get();

@@ -40,10 +40,11 @@ class RestaurantController extends Controller
 
         $partnerUser = Auth::guard('partner')->user();
         if ($partnerUser && $partnerUser->hasRole('Restaurant Manager')) {
-            // If the user is a restaurant manager, filter by their restaurant
-            $restaurantId = $partnerUser->restaurant_id;
-            if ($restaurantId) {
-                $query->where('id', $restaurantId);
+            $restaurantIds = $partnerUser->restaurants()->pluck('restaurant.id')->toArray();
+            if (!empty($restaurantIds)) {
+                $query->whereIn('id', $restaurantIds);
+            } else {
+                $query->whereRaw('1 = 0');
             }
         }
 
@@ -183,6 +184,14 @@ class RestaurantController extends Controller
         $data = $request->all();
         $restaurant = Restaurant::create($data);
 
+        // If partner user, attach the restaurant to the manager
+        if (Auth::guard('partner')->check()) {
+            $manager = Auth::guard('partner')->user();
+            if ($manager) {
+                $manager->restaurants()->attach($restaurant->id);
+            }
+        }
+
         // Handle featured image upload
         if ($request->hasFile('featured_image')) {
             $file = $request->file('featured_image');
@@ -227,10 +236,10 @@ class RestaurantController extends Controller
         }
 
         // Redirect based on authenticated guard
-        if (Auth::guard('admin')->check()) {
-            return redirect()->route('admin.dining.restaurant.index');
-        } elseif (Auth::guard('partner')->check()) {
+        if (Auth::guard('partner')->check()) {
             return redirect()->route('partner.restaurant.index');
+        } elseif (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.restaurant.index');
         }
 
         // Fallback redirect
@@ -322,6 +331,14 @@ class RestaurantController extends Controller
         $restaurant = Restaurant::findOrFail($id);
         $restaurant->update($data);
 
+        // If partner user, sync the restaurant with the manager
+        if (Auth::guard('partner')->check()) {
+            $manager = Auth::guard('partner')->user();
+            if ($manager) {
+                $manager->restaurants()->syncWithoutDetaching([$restaurant->id]);
+            }
+        }
+
         $removed_images = json_decode($data['remove_image'], true);
 
         if (json_last_error() === JSON_ERROR_NONE && is_array($removed_images)) {
@@ -375,10 +392,10 @@ class RestaurantController extends Controller
         }        
 
         // Redirect based on authenticated guard
-        if (Auth::guard('admin')->check()) {
-            return redirect()->route('admin.dining.restaurant.index');
-        } elseif (Auth::guard('partner')->check()) {
+        if (Auth::guard('partner')->check()) {
             return redirect()->route('partner.restaurant.index');
+        } elseif (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dining.restaurant.index');
         }
 
         // Fallback redirect
@@ -390,8 +407,18 @@ class RestaurantController extends Controller
      */
     public function destroy($id)
     {
-        Restaurant::destroy($id);
+        $restaurant = Restaurant::find($id);
+        if (!$restaurant) return redirect()->back();
 
+        // If partner user, detach the restaurant from the manager
+        if (Auth::guard('partner')->check()) {
+            $manager = Auth::guard('partner')->user();
+            if ($manager) {
+                $manager->restaurants()->detach($restaurant->id);
+            }
+        }
+
+        $restaurant->delete();
         return redirect()->back();
     }
 

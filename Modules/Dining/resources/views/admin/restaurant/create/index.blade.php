@@ -160,6 +160,34 @@
 
 @endsection
 
+@php
+    // Define route helpers based on guard
+    $isAdmin = Auth::guard('admin')->check();
+    $isPartner = Auth::guard('partner')->check();
+    $adminUser = Auth::guard('admin')->user();
+    
+    // Determine the back route based on user type and role
+    $backRoute = '#';
+    
+    if ($isAdmin && $adminUser) {
+        $backRoute = Route::has('admin.dining.restaurant.index') ? route('admin.dining.restaurant.index') : '#';
+    } elseif ($isPartner) {
+        $backRoute = Route::has('partner.restaurant.index') ? route('partner.restaurant.index') : '#';
+    }
+    
+    // Update route for form
+    $updateRoute = '#';
+    try {
+        if ($isAdmin && Route::has('admin.dining.restaurant.store')) {
+            $updateRoute = route('admin.dining.restaurant.store', $restaurant->id);
+        } elseif ($isPartner && Route::has('partner.restaurant.store')) {
+            $updateRoute = route('partner.restaurant.store', $restaurant->id);
+        }
+    } catch (Exception $e) {
+        // Fallback to # if routes fail
+    }
+@endphp
+
 @section('content')
 <div class="page-wrapper">
     <div class="page-content-tab">
@@ -179,7 +207,7 @@
             <div class="row mb-2">
                 <div class="col-12">
                     <div class="mb-0 float-left">
-                        <a href="{{ route('restaurant.index') }}" class="btn btn-primary m-1">
+                        <a href="{{ $backRoute }}" class="btn btn-primary m-1">
                             <i class="fa fa-arrow-left"></i>
                             <span> Back to Restaurants list</span>
                         </a>
@@ -216,7 +244,7 @@
                                 aria-selected="false">Schedule</button>
                         </li>
                     </ul>                    
-                    <form id="restaurantForm" autocomplete="off" action="{{ route('admin.dining.restaurant.store') }}" method="POST" enctype="multipart/form-data">
+                    <form id="restaurantForm" autocomplete="off" action="{{ Auth::guard('partner')->check() ? route('partner.restaurant.store') : route('admin.dining.restaurant.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="tab-content" id="pills-tabContent">
                             {{-- RESPONSE MESSAGE STARTS HERE --}}

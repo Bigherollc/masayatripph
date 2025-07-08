@@ -29,30 +29,6 @@
     <div class="card mb-4">
         <div class="card-body">
             <div class="row g-3">
-                <!-- View Mode Tabs -->
-                <div class="col-md-12 mb-3">
-                    <ul class="nav nav-pills">
-                        <li class="nav-item">
-                            <button wire:click="setViewMode('all')" 
-                                    class="nav-link @if($viewMode === 'all') active @endif">
-                                <i class="fas fa-users"></i> All Personnel
-                            </button>
-                        </li>
-                        <li class="nav-item">
-                            <button wire:click="setViewMode('managers')" 
-                                    class="nav-link @if($viewMode === 'managers') active @endif">
-                                <i class="fas fa-user-tie"></i> Managers Only
-                            </button>
-                        </li>
-                        <li class="nav-item">
-                            <button wire:click="setViewMode('staff')" 
-                                    class="nav-link @if($viewMode === 'staff') active @endif">
-                                <i class="fas fa-user"></i> Staff Only
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-
                 <!-- Filters -->
                 <div class="col-md-3">
                     <label for="search" class="form-label">Search</label>
@@ -60,7 +36,6 @@
                            placeholder="Search users or restaurants...">
                 </div>
                 
-                @if($viewMode === 'all')
                 <div class="col-md-2">
                     <label for="filterRole" class="form-label">Role</label>
                     <select wire:model.live="filterRole" class="form-control" id="filterRole">
@@ -69,7 +44,6 @@
                         <option value="staff">Staff</option>
                     </select>
                 </div>
-                @endif
 
                 <div class="col-md-2">
                     <label for="filterStatus" class="form-label">Status</label>
@@ -80,8 +54,6 @@
                     </select>
                 </div>
 
-                @if($isAdmin)
-                <!-- Additional filters for admin users only -->
                 <div class="col-md-2">
                     <label for="filterRestaurant" class="form-label">Restaurant</label>
                     <select wire:model.live="filterRestaurant" class="form-control" id="filterRestaurant">
@@ -91,7 +63,6 @@
                         @endforeach
                     </select>
                 </div>
-                @endif
             </div>
         </div>
     </div>
@@ -110,9 +81,7 @@
                     <thead class="table-light">
                         <tr>
                             <th class="border-0">User</th>
-                            @if($isAdmin)
                             <th class="border-0">Restaurant</th>
-                            @endif
                             <th class="border-0">Role</th>
                             <th class="border-0">Joined Date</th>
                             <th class="border-0">Status</th>
@@ -130,11 +99,9 @@
                                         </div>
                                     </div>
                                 </td>
-                                @if($isAdmin)
                                 <td class="py-3">
-                                    <span class="text-dark">{{ $person->restaurant->name ?? 'N/A' }}</span>
+                                    <span class="text-dark">{{ $person->restaurants->first()->name ?? 'N/A' }}</span>
                                 </td>
-                                @endif
                                 <td class="py-3">
                                     @if($person->role === 'manager')
                                         <span class="badge bg-primary text-white fw-bold" style="font-size: 0.85rem; padding: 0.5rem 0.75rem;">Manager</span>
@@ -283,7 +250,9 @@
                                 <label for="role" class="form-label">Role <span class="text-danger">*</span></label>
                                 <select wire:model="role" class="form-control @error('role') is-invalid @enderror" id="role">
                                     <option value="staff">Staff</option>
+                                    @if($isAdmin)
                                     <option value="manager">Manager</option>
+                                    @endif
                                 </select>
                                 @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
@@ -371,7 +340,9 @@
                                 <label for="edit_role" class="form-label">Role <span class="text-danger">*</span></label>
                                 <select wire:model="role" class="form-control @error('role') is-invalid @enderror" id="edit_role">
                                     <option value="staff">Staff</option>
+                                    @if($isAdmin)
                                     <option value="manager">Manager</option>
+                                    @endif
                                 </select>
                                 @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>

@@ -45,10 +45,10 @@ class RestaurantManager extends Authenticatable
     /**
      * Get the restaurant that this manager manages.
      */
-    public function restaurant(): BelongsTo
-    {
-        return $this->belongsTo(\Modules\Dining\Models\Restaurant::class);
-    }
+    // public function restaurant(): BelongsTo
+    // {
+    //     return $this->belongsTo(\Modules\Dining\Models\Restaurant::class);
+    // }
 
     /**
      * Get the restaurants that this manager is associated with.

@@ -4,7 +4,7 @@
     </a>
 
     <div id="diningMenu"
-        class="collapse {{ Request::is('partner/restaurant') || Request::is('partner/vouchers') || Request::is('partner/dashboard') ? 'show' : '' }}"
+        class="collapse {{ !Request::is('partner/restaurant/personnel') && (Request::is('partner/restaurant*') || Request::is('partner/vouchers*') || Request::is('partner/dashboard')) ? 'show' : '' }}"
         style="padding-left: 30px;">
 
         @if(isset($partnerUser) && $partnerUser && ($partnerUser->hasRole('Restaurant Manager') || $partnerUser->hasRole('Restaurant Staff')))
