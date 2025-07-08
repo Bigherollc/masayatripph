@@ -444,6 +444,13 @@
                     input.value = '';
                 });
             });
+            
+            Livewire.on('refresh-page', () => {
+                // Refresh the page to update navigation counts
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000); // Small delay to show success message first
+            });
         });
     </script>
 </div>
