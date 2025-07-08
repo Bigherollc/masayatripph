@@ -58,26 +58,6 @@ class RolePermissionsSeeder extends Seeder
                 'guard_name' => 'admin'
             ]
         );
-        
-        Role::updateOrCreate(
-            [
-                'name' => 'Restaurant Manager'
-            ],
-            [
-                'guard_name' => 'partner',
-                'description' => 'Role for managing restaurant operations and staff'
-            ]
-        );
-
-        Role::updateOrCreate(
-            [
-                'name' => 'Restaurant Staff',
-    	    ],
-            [
-                'guard_name' => 'partner',
-                'description' => 'Role for restaurant staff who can scan vouchers and perform basic operations'
-            ]
-        );
 
         //Permissions
         //Dashboard
