@@ -126,7 +126,7 @@
                                 <td class="py-3">
                                     <div class="d-flex align-items-center">
                                         <div>
-                                            <div class="fw-bold">{{ $person->user->firstName }} {{ $person->user->lastName }}</div>
+                                            <div class="fw-bold">{{ $person->firstName }} {{ $person->lastName }}</div>
                                         </div>
                                     </div>
                                 </td>

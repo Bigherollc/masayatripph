@@ -87,7 +87,7 @@ return [
 
         'partners' => [
             'driver' => 'eloquent',
-            'model' => App\Models\User::class,
+            'model' => Modules\RestaurantManagers\Models\RestaurantManager::class,
         ],
     ],
 

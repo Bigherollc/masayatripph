@@ -50,8 +50,18 @@
 
             <!-- QR Code Scanner -->
             <div v-if="showScanner" class="mt-2 text-center">
-              <div class="scanner-container">
-                <qrcode-stream @decode="onDecode" @init="onInit" @error="onError"></qrcode-stream>
+              <div class="scanner-container d-flex align-items-center justify-content-center">
+                <qrcode-stream 
+                  @decode="onDecode" 
+                  @init="onInit" 
+                  @error="onError"
+                  :constraints="{ video: { facingMode: 'environment' } }"
+                >
+                  <div class="text-muted">
+                    <i class="fas fa-camera fa-2x mb-2"></i>
+                    <p>Initializing camera...</p>
+                  </div>
+                </qrcode-stream>
               </div>
             </div>
           </div>
@@ -140,14 +150,35 @@ const onDecode = (decodedString) => {
   }
 };
 
-const onInit = (promise) => {
-  promise.catch((error) => {
-    qrError.value = error.message;
-  });
+const onInit = async (promise) => {
+  try {
+    await promise;
+    qrError.value = ""; // Clear any previous errors
+  } catch (error) {
+    console.error('QR Scanner initialization error:', error);
+    
+    if (error.name === 'NotAllowedError') {
+      qrError.value = "Camera access denied. Please allow camera access and try again.";
+    } else if (error.name === 'NotFoundError') {
+      qrError.value = "No camera found. Please ensure your device has a camera.";
+    } else if (error.name === 'NotSupportedError') {
+      qrError.value = "Camera not supported in this browser.";
+    } else if (error.name === 'NotReadableError') {
+      qrError.value = "Camera is already in use by another application.";
+    } else if (error.name === 'OverconstrainedError') {
+      qrError.value = "Camera constraints not supported.";
+    } else {
+      qrError.value = `Camera error: ${error.message}`;
+    }
+    
+    showScanner.value = false;
+  }
 };
 
 const onError = (error) => {
-  qrError.value = error.message;
+  console.error('QR Scanner error:', error);
+  qrError.value = `Scanner error: ${error.message}`;
+  showScanner.value = false;
 };
 
 const applyVoucherCode = async () => {

@@ -41,7 +41,7 @@ class RestaurantController extends Controller
         $partnerUser = Auth::guard('partner')->user();
         if ($partnerUser && $partnerUser->hasRole('Restaurant Manager')) {
             // If the user is a restaurant manager, filter by their restaurant
-            $restaurantId = $partnerUser->restaurantManagers()->active()->first()?->restaurant_id;
+            $restaurantId = $partnerUser->restaurant_id;
             if ($restaurantId) {
                 $query->where('id', $restaurantId);
             }

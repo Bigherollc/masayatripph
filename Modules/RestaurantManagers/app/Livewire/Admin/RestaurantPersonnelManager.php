@@ -5,8 +5,6 @@ namespace Modules\RestaurantManagers\Livewire\Admin;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\RestaurantManagers\Models\RestaurantManager;
-use App\Models\User;
-use App\Models\DiningUser;
 use Modules\Dining\Models\Restaurant;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
@@ -147,6 +145,9 @@ class RestaurantPersonnelManager extends Component
         $manager = RestaurantManager::find($managerId);
         if ($manager) {
             $this->selectedManagerId = $manager->id;
+            $this->firstName = $manager->firstName;
+            $this->lastName = $manager->lastName;
+            $this->email = $manager->email;
             $this->restaurant_id = $manager->restaurant_id;
             $this->role = $manager->role;
             $this->is_active = $manager->is_active;
@@ -180,10 +181,9 @@ class RestaurantPersonnelManager extends Component
         $isPartner = Auth::guard('partner')->check();
         if ($isPartner) {
             $currentUser = Auth::guard('partner')->user();
-            $restaurantManager = $currentUser->restaurantManagers()->where('is_active', true)->first();
             
-            if ($restaurantManager) {
-                $this->restaurant_id = $restaurantManager->restaurant_id;
+            if ($currentUser && $currentUser->restaurant_id) {
+                $this->restaurant_id = $currentUser->restaurant_id;
             } else {
                 session()->flash('error', 'You are not assigned to any restaurant.');
                 return;
@@ -192,14 +192,17 @@ class RestaurantPersonnelManager extends Component
 
         $this->validate();
 
-        // Create new user (matching the registration pattern)
-        $user = User::create([
+        // Create new restaurant manager directly
+        $manager = RestaurantManager::create([
             'firstName' => $this->firstName,
             'lastName' => $this->lastName,
             'email' => $this->email,
-            'userTypeId' => 3, // Restaurant Manager user type (same as registration)
             'password' => Hash::make($this->password),
-            'email_verified_at' => now(), // Auto-verify admin created users
+            'restaurant_id' => $this->restaurant_id,
+            'role' => $this->role,
+            'joined_date' => now(),
+            'is_active' => $this->is_active,
+            'is_primary' => $this->is_primary,
         ]);
 
         // Assign role based on personnel role
@@ -210,36 +213,8 @@ class RestaurantPersonnelManager extends Component
             ->first();
             
         if ($role) {
-            $user->assignRole($role);
+            $manager->assignRole($role);
         }
-
-        $this->createManagerRecord($user->id);
-    }
-
-    private function createManagerRecord($userId)
-    {
-        // If setting as primary, remove primary status from other managers of the same restaurant
-        if ($this->is_primary) {
-            RestaurantManager::where('restaurant_id', $this->restaurant_id)
-                ->update(['is_primary' => false]);
-        }
-
-        // Create the restaurant manager entry (same as registration)
-        RestaurantManager::create([
-            'user_id' => $userId,
-            'restaurant_id' => $this->restaurant_id,
-            'role' => $this->role,
-            'joined_date' => now(),
-            'is_active' => $this->is_active,
-            'is_primary' => $this->is_primary,
-        ]);
-
-        // Create the dining user entry (same as registration)
-        DiningUser::create([
-            'userId' => $userId,
-            'restaurantId' => $this->restaurant_id,
-            'designation' => ucfirst($this->role),
-        ]);
 
         $roleLabel = ucfirst($this->role);
         session()->flash('success', "{$roleLabel} created and assigned successfully!");
@@ -260,16 +235,18 @@ class RestaurantPersonnelManager extends Component
         if ($isPartner) {
             // For partner users, ensure they can only assign to their own restaurant
             $currentUser = Auth::guard('partner')->user();
-            $restaurantManager = $currentUser->restaurantManagers()->where('is_active', true)->first();
             
-            if ($restaurantManager) {
-                $this->restaurant_id = $restaurantManager->restaurant_id;
+            if ($currentUser && $currentUser->restaurant_id) {
+                $this->restaurant_id = $currentUser->restaurant_id;
             } else {
                 session()->flash('error', 'You are not assigned to any restaurant.');
                 return;
             }
             
             $this->validate([
+                'firstName' => 'required|string|max:255',
+                'lastName' => 'required|string|max:255',
+                'email' => 'required|email|unique:restaurant_managers,email,' . $this->selectedManagerId,
                 'role' => 'required|in:owner,manager,staff',
                 'is_active' => 'boolean',
                 'is_primary' => 'boolean',
@@ -277,6 +254,9 @@ class RestaurantPersonnelManager extends Component
         } else {
             // Admin validation
             $this->validate([
+                'firstName' => 'required|string|max:255',
+                'lastName' => 'required|string|max:255',
+                'email' => 'required|email|unique:restaurant_managers,email,' . $this->selectedManagerId,
                 'restaurant_id' => 'required|exists:restaurant,id',
                 'role' => 'required|in:owner,manager,staff',
                 'is_active' => 'boolean',
@@ -299,6 +279,9 @@ class RestaurantPersonnelManager extends Component
         }
 
         $manager->update([
+            'firstName' => $this->firstName,
+            'lastName' => $this->lastName,
+            'email' => $this->email,
             'restaurant_id' => $this->restaurant_id,
             'role' => $this->role,
             'is_active' => $this->is_active,
@@ -333,9 +316,6 @@ class RestaurantPersonnelManager extends Component
             
             // Update the RestaurantManager status
             $manager->update(['is_active' => $newStatus]);
-            
-            // Also update the User status to match
-            $manager->user->update(['status' => $newStatus]);
             
             $status = $newStatus ? 'activated' : 'deactivated';
             session()->flash('success', "Personnel {$status} successfully!");
@@ -385,7 +365,7 @@ class RestaurantPersonnelManager extends Component
 
     public function render()
     {
-        $query = RestaurantManager::with(['user', 'restaurant']);
+        $query = RestaurantManager::with(['restaurant']);
 
         // Apply authorization-based filtering
         $isAdmin = Auth::guard('admin')->check();
@@ -395,11 +375,10 @@ class RestaurantPersonnelManager extends Component
         if (!$isAdmin && $isPartner) {
             // Partner users (restaurant managers) can only see personnel from their own restaurant
             $currentUser = Auth::guard('partner')->user();
-            $restaurantManager = $currentUser->restaurantManagers()->where('is_active', true)->first();
             
-            if ($restaurantManager) {
+            if ($currentUser && $currentUser->restaurant_id) {
                 // Filter to only show personnel from the same restaurant
-                $query->where('restaurant_id', $restaurantManager->restaurant_id);
+                $query->where('restaurant_id', $currentUser->restaurant_id);
             } else {
                 // If partner user has no restaurant assignment, show no results
                 $query->whereRaw('1 = 0');
@@ -409,7 +388,7 @@ class RestaurantPersonnelManager extends Component
 
         // Apply search filter
         if ($this->search) {
-            $query->whereHas('user', function ($q) {
+            $query->where(function ($q) {
                 $q->where('firstName', 'like', '%' . $this->search . '%')
                   ->orWhere('lastName', 'like', '%' . $this->search . '%')
                   ->orWhere('email', 'like', '%' . $this->search . '%');
@@ -446,11 +425,10 @@ class RestaurantPersonnelManager extends Component
         } else {
             // Partner users only see their own restaurant data
             $currentUser = Auth::guard('partner')->user();
-            $restaurantManager = $currentUser->restaurantManagers()->where('is_active', true)->first();
             
-            if ($restaurantManager) {
+            if ($currentUser && $currentUser->restaurant_id) {
                 // Only show the restaurant they are assigned to
-                $restaurants = Restaurant::where('id', $restaurantManager->restaurant_id)->get();
+                $restaurants = Restaurant::where('id', $currentUser->restaurant_id)->get();
             } else {
                 $restaurants = collect();
             }
@@ -469,10 +447,9 @@ class RestaurantPersonnelManager extends Component
         } else {
             // Partner sees only their restaurant's statistics
             $currentUser = Auth::guard('partner')->user();
-            $restaurantManager = $currentUser->restaurantManagers()->where('is_active', true)->first();
             
-            if ($restaurantManager) {
-                $restaurantId = $restaurantManager->restaurant_id;
+            if ($currentUser && $currentUser->restaurant_id) {
+                $restaurantId = $currentUser->restaurant_id;
                 $stats = [
                     'total' => RestaurantManager::where('restaurant_id', $restaurantId)->count(),
                     'owners' => RestaurantManager::where('restaurant_id', $restaurantId)->where('role', 'owner')->count(),

@@ -22,23 +22,20 @@ class RestaurantManagerAuth
             return redirect()->route('partner.loginForm')->with('error', 'Please login as a restaurant manager.');
         }
 
-        $user = Auth::guard('partner')->user();
+        $manager = Auth::guard('partner')->user();
 
-        // Check if user has Restaurant Manager system role
-        if (!$user->hasRole('Restaurant Manager')) {
+        // Check if manager has Restaurant Manager system role
+        if (!$manager->hasRole('Restaurant Manager')) {
             Auth::guard('partner')->logout();
             return redirect()->route('partner.loginForm')->with('error', 'Access denied. You are not registered as a restaurant manager.');
         }
 
-        // Check if user has a restaurant manager record with valid role
-        $restaurantManager = $user->restaurantManagers()->active()->first();
-        
-        if ($restaurantManager && !in_array($restaurantManager->role, ['owner', 'manager', 'staff'])) {
+        // Check if manager has valid role and is active
+        if (!$manager->is_active || !in_array($manager->role, ['owner', 'manager', 'staff'])) {
             Auth::guard('partner')->logout();
-            return redirect()->route('partner.loginForm')->with('error', 'Access denied. Invalid restaurant manager role.');
+            return redirect()->route('partner.loginForm')->with('error', 'Access denied. Your account is inactive or has an invalid role.');
         }
 
-        // Allow access if user has system role (even if no restaurant manager record exists yet)
         return $next($request);
     }
 }

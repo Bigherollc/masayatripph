@@ -46,8 +46,8 @@ class VoucherRestaurantController extends Controller
         // If partner user, filter to only their restaurant's vouchers
         if ($isPartner) {
             $user = Auth::guard('partner')->user();
-            if ($user && $user->diningDetails()) {
-                $restaurantId = $user->diningDetails()->restaurantId;
+            if ($user && $user->restaurant_id) {
+                $restaurantId = $user->restaurant_id;
                 $vouchersQuery->where('restaurant_id', $restaurantId);
             }
         }
@@ -77,8 +77,8 @@ class VoucherRestaurantController extends Controller
         if ($isPartner) {
             $user = Auth::guard('partner')->user();
             $restaurants = collect([]);
-            if ($user && $user->diningDetails()) {
-                $restaurants = collect([Restaurant::find($user->diningDetails()->restaurantId)]);
+            if ($user && $user->restaurant_id) {
+                $restaurants = collect([Restaurant::find($user->restaurant_id)]);
             }
         } else {
             $restaurants = Restaurant::orderBy('name')->get();

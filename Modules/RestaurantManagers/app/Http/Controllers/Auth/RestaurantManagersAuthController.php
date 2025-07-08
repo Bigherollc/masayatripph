@@ -4,13 +4,11 @@ namespace Modules\RestaurantManagers\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Country;
-use Modules\RestaurantManagers\Models\RestaurantManager;
-use App\Models\User;
-use App\Models\DiningUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Modules\Dining\Models\Restaurant;
+use Modules\RestaurantManagers\Models\RestaurantManager;
 use Spatie\Permission\Models\Role;
 
 class RestaurantManagersAuthController extends Controller
@@ -22,41 +20,46 @@ class RestaurantManagersAuthController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
-            'email' => 'required',
+        $credentials = $request->validate([
+            'email' => 'required|email',
             'password' => 'required',
         ]);
 
-        if (auth()->guard('partner')->attempt($request->only('email', 'password'))) {
-            $user = auth()->guard('partner')->user();
-            
-            // Check if user status is active
-            if (!$user->status) {
-                $request->session()->flush();
-                return redirect()->route('partner.loginForm')->with(['error' => 'Your account is still under verification. We are validating that the provided details are correct and that you actually work at the restaurant in a manager position. You will be notified once your account is approved.'])->withInput();
-            }
+        // Attempt to authenticate using the partner guard
+        if (Auth::guard('partner')->attempt($credentials, $request->boolean('remember'))) {
+            $manager = Auth::guard('partner')->user();
 
-            // Check if user has a restaurant manager record with valid role
-            $restaurantManager = $user->restaurantManagers()->where('is_active', true)->first();
-            
-            if ($restaurantManager && in_array($restaurantManager->role, ['owner', 'manager', 'staff'])) {
-                $request->session()->regenerate();
+            // Debug: Log manager attributes
+            \Log::info('Manager attributes:', $manager->getAttributes());
+
+            // Check if manager is active - handle potential field access issues
+            try {
+                $isActive = $manager->is_active ?? false;
+                \Log::info('Manager is_active status:', ['is_active' => $isActive]);
                 
-                // Redirect based on user role
-                if ($restaurantManager->role === 'staff') {
-                    return redirect()->route('partner.restaurant.qr');
-                } else {
-                    // For owners and managers, redirect to dashboard
-                    return redirect()->route('partner.dashboard');
+                if (!$isActive) {
+                    \Log::info('Manager is not active, logging out and redirecting with error');
+                    Auth::guard('partner')->logout();
+                    return back()->withErrors([
+                        'email' => 'Your account is still under verification. We are validating that the provided details are correct and that you actually work at the restaurant in a manager position. You will be notified once your account is approved.',
+                    ])->withInput($request->except('password'));
                 }
+            } catch (\Exception $e) {
+                // If there's an issue accessing is_active, log the error
+                \Log::error('Error accessing is_active:', ['error' => $e->getMessage()]);
+                Auth::guard('partner')->logout();
+                return back()->withErrors([
+                    'email' => 'There was an issue accessing your account status. Please contact support.',
+                ])->withInput($request->except('password'));
             }
 
-            // If no restaurant manager record, deny access
-            auth()->guard('partner')->logout();
-            return redirect()->route('partner.loginForm')->with(['error' => 'Access Denied. You are not registered as a restaurant manager.'])->withInput();
+            $request->session()->regenerate();
+            return redirect()->intended(route('partner.dashboard'));
         }
 
-        return redirect()->route('partner.loginForm')->with(['error' => 'Invalid Credentials'])->withInput();
+        return back()->withErrors([
+            'email' => 'The provided credentials do not match our records.',
+        ]);
     }
 
     public function logout(Request $request)
@@ -85,7 +88,7 @@ class RestaurantManagersAuthController extends Controller
         $rules = [
             'firstName' => 'required|string|max:255',
             'lastName' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
+            'email' => 'required|string|email|max:255|unique:restaurant_managers,email',
             'password' => 'required|string|min:8|confirmed',
         ];
         
@@ -98,25 +101,7 @@ class RestaurantManagersAuthController extends Controller
             $rules['restaurant_id'] = 'required|exists:restaurant,id';
         }
         
-        $request->validate($rules);
-
-        // Create the user (inactive by default, pending validation)
-        $user = User::create([
-            'firstName' => $request->firstName,
-            'lastName' => $request->lastName,
-            'email' => $request->email,
-            'userTypeId' => 3, // Restaurant Manager user type
-            'password' => Hash::make($request->password),
-            'status' => false, // Inactive until validated
-        ]);
-
-        $role = Role::where('name', 'Restaurant Manager')
-            ->where('guard_name', 'partner')
-            ->first();
-            
-        if ($role) {
-            $user->assignRole($role);
-        }
+        $validatedData = $request->validate($rules);
 
         // Default role is 'manager'
         $designation = 'manager';
@@ -125,7 +110,7 @@ class RestaurantManagersAuthController extends Controller
         $restaurantId = null;
         
         if ($isCreatingNew) {
-            $contry = Country::where('code', 'PH')->first();
+            $country = Country::where('code', 'PH')->first();
 
             // User is creating a new restaurant
             $restaurant = Restaurant::create([
@@ -134,7 +119,7 @@ class RestaurantManagersAuthController extends Controller
                 'city' => $request->input('restaurant_city', ''),
                 'is_active' => true,
                 'is_featured' => false,
-                'country_id' => $contry->id,
+                'country_id' => $country->id,
             ]);
             
             $restaurantId = $restaurant->id;
@@ -143,9 +128,12 @@ class RestaurantManagersAuthController extends Controller
             $restaurantId = $request->input('restaurant_id');
         }
 
-        // Create the restaurant manager entry with restaurant assignment (inactive until validated)
-        RestaurantManager::create([
-            'user_id' => $user->id,
+        // Create new restaurant manager directly (inactive until validated)
+        $manager = RestaurantManager::create([
+            'firstName' => $validatedData['firstName'],
+            'lastName' => $validatedData['lastName'],
+            'email' => $validatedData['email'],
+            'password' => Hash::make($validatedData['password']),
             'restaurant_id' => $restaurantId,
             'role' => $designation,
             'joined_date' => now(),
@@ -153,12 +141,14 @@ class RestaurantManagersAuthController extends Controller
             'is_active' => false, // Inactive until validated
         ]);
 
-        // Create the dining user entry
-        DiningUser::create([
-            'userId' => $user->id,
-            'restaurantId' => $restaurantId,
-            'designation' => ucfirst($designation),
-        ]);
+        // Assign role to manager
+        $role = Role::where('name', 'Restaurant Manager')
+            ->where('guard_name', 'partner')
+            ->first();
+            
+        if ($role) {
+            $manager->assignRole($role);
+        }
 
         // Don't log the user in - they need validation first
         $successMessage = $isCreatingNew 
@@ -167,13 +157,4 @@ class RestaurantManagersAuthController extends Controller
             
         return redirect()->route('partner.loginForm')->with('success', $successMessage);
     }
-
-    // public function dashboard()
-    // {
-    //     $manager = auth()->user()->restaurantManager;
-    //     return view('restaurantmanagers::partner', [
-    //         'manager' => $manager,
-    //         'pageType' => 'withHeader',
-    //     ]);
-    // }
 }
