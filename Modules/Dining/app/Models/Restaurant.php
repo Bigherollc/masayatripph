@@ -151,4 +151,17 @@ class Restaurant extends Model
     {
         return $this->hasOne(\Modules\RestaurantManagers\Models\RestaurantManager::class, 'restaurantId');
     }
+
+    /**
+     * Many-to-Many relationship with RestaurantManager
+     */
+    public function managers()
+    {
+        return $this->belongsToMany(
+            \Modules\RestaurantManagers\Models\RestaurantManager::class,
+            'restaurant_manager_restaurant',
+            'restaurant_id',
+            'restaurant_manager_id'
+        );
+    }
 }

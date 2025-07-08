@@ -14,14 +14,14 @@ class PartnerController extends Controller
      */
     public function __invoke(Request $request)
     {
-        $user = Auth::guard('partner')->user();
+        $manager = Auth::guard('partner')->user();
 
-        if (!$user || !$user->hasRole('Restaurant Manager')) {
+        if (!$manager || !$manager->hasRole('Restaurant Manager')) {
             return redirect()->route('partner.loginForm');
         }
 
-        // Get the restaurant manager record for this user
-        $manager = $user->restaurantManagers()->with('restaurant')->active()->first();
+        // Load the restaurant relationship
+        $manager->load('restaurant');
 
         // Determine the designation based on the restaurant manager role
         $designation = 'Restaurant Manager'; // Default
@@ -30,13 +30,13 @@ class PartnerController extends Controller
         }
 
         $data = [
-            'id'          => $user->id,
-            'name'        => $user->firstName . ' ' . $user->lastName,
+            'id'          => $manager->id,
+            'name'        => $manager->firstName . ' ' . $manager->lastName,
             'designation' => $designation,
-            'restaurant'  => $manager && $manager->restaurant ? $manager->restaurant : null,
+            'restaurant'  => $manager->restaurant,
             'manager'     => $manager,
-            'hasRestaurant' => $manager && $manager->restaurant_id !== null,
-            'role'        => $manager ? $manager->role : null,
+            'hasRestaurant' => $manager->restaurant_id !== null,
+            'role'        => $manager->role,
             'validRoles'  => ['owner', 'manager', 'staff'],
         ];
 

@@ -1,5 +1,7 @@
-@extends('dining::layouts.partner-layout')
+@extends('layout')
+
 @section('title', 'Masaya Trip - Restaurant Dashboard')
+
 @section('customPageCSS')
     <style>
         .custom-font-h1 {

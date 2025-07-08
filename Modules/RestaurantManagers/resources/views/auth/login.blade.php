@@ -29,6 +29,15 @@
                                         {{ session('error') }}
                                     </div>
                                 @endif
+                                @if ($errors->any())
+                                    <div class="alert alert-danger" role="alert">
+                                        <ul class="mb-0">
+                                            @foreach ($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
 
                                 <form class="form-horizontal auth-form my-4" method="POST"
                                     action="{{ route('partner.login') }}">
