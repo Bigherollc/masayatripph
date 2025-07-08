@@ -71,9 +71,9 @@ class DiningController extends Controller
         $user = Auth::user();
 
         if (! empty($user)) {
-            if (! $user->isDiningAdmin()) {
-                abort(403);
-            }
+            // if (!$user->isDiningAdmin()) {
+            //     abort(403);
+            // }
 
             $restaurant = $user->diningDetails()->restaurant;
 

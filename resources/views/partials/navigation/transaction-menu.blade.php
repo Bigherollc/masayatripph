@@ -1,4 +1,4 @@
-@if($user->hasAnyPermission([
+@if($user && $user->hasAnyPermission([
     'hotel transactions list',
     'tour transactions list',
     'dining transactions list',
@@ -21,34 +21,34 @@
     <div id="transactionsMenu" class="collapse {{ $isTransactionsNavigationActive ? 'show' : ''
     }}" style="padding-left: 30px;">
 
-        @if($user->hasPermissionTo('hotel transactions list'))
+        @if($user && $user->hasPermissionTo('hotel transactions list'))
         <a class="nav-link {{ request()->is('transaction/room*') ? 'active' : '' }}" href="/transaction/room">
             Hotel
         </a>
         @endif
 
-        @if($user->hasPermissionTo('tour transactions list'))
+        @if($user && $user->hasPermissionTo('tour transactions list'))
         <a class="nav-link {{ request()->is('transaction/travelPackage*') ? 'active' : '' }}"
             href="/transaction/travelPackage">
             Tour
         </a>
         @endif
 
-        @if($user->hasPermissionTo('dining transactions list'))
+        @if($user && $user->hasPermissionTo('dining transactions list'))
         <a class="nav-link {{ request()->is('diningTransactionDetail*') ? 'active' : '' }}"
             href="/diningTransactionDetail">
             Dining
         </a>
         @endif
 
-        @if($user->hasPermissionTo('transportation transactions list'))
+        @if($user && $user->hasPermissionTo('transportation transactions list'))
         <a class="nav-link {{ request()->is('transaction/transportation*') ? 'active' : '' }}"
             href="/transaction/transportation">
             Transportation
         </a>
         @endif
 
-        @if($user->hasPermissionTo('visa transactions list'))
+        @if($user && $user->hasPermissionTo('visa transactions list'))
         <a class="nav-link {{ request()->is('visaTransactionDetail*') ? 'active' : '' }}"
             href="/visaTransactionDetail">
             Visa

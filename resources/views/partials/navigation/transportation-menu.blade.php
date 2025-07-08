@@ -1,4 +1,4 @@
-@if($user->hasAnyPermission([
+@if($user && $user->hasAnyPermission([
     'transportation category list',
     'transportation voucher list',
     'transportation voucher user reviews list'
@@ -15,19 +15,19 @@
 
     <div id="transportationMenu" class="collapse {{ $isTransportationMenuActive ? 'show' : '' }}" style="padding-left: 30px;">
 
-        @if($user->hasPermissionTo('transportation category list'))
+        @if($user && $user->hasPermissionTo('transportation category list'))
             <a class="nav-link {{ request()->is('transportationCategory*') ? 'active' : '' }}" href="/transportationCategory">
                 Transportation Category
             </a>
         @endif
 
-        @if($user->hasPermissionTo('transportation voucher list'))
+        @if($user && $user->hasPermissionTo('transportation voucher list'))
             <a class="nav-link {{ request()->is('transportation') || request()->is('transportation/*') ? 'active' : '' }}" href="/transportation">
                 Vouchers
             </a>
         @endif
 
-        @if($user->hasPermissionTo('transportation voucher user reviews list'))
+        @if($user && $user->hasPermissionTo('transportation voucher user reviews list'))
             <a class="nav-link {{ request()->is('voucherUserReview/transportation') ? 'active' : '' }}" href="/voucherUserReview/transportation">
                 Voucher User Reviews
             </a>

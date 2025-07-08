@@ -1,0 +1,29 @@
+{
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "watch-dev": "vite build --mode=development --watch",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "axios": "^1.1.2",
+    "laravel-vite-plugin": "^1.0",
+    "postcss": "^8.3.7",
+    "sass": "^1.69.5",
+    "vite": "^5.0"
+  },
+  "dependencies": {
+    "@primevue/themes": "^4.2.5",
+    "primeflex": "^3.3.1",
+    "primeicons": "^7.0.0",
+    "primevue": "^4.2.5",
+    "stripe": "^17.4.0-beta.2",
+    "vue": "^3.5.13",
+    "vue-tel-input": "^9.3.0",
+    "vue3-click-away": "^1.2.4",
+    "vuex": "^4.0.2"
+  }
+}

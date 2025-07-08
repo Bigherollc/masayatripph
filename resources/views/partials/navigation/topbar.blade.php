@@ -19,18 +19,53 @@
                 <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
                    aria-haspopup="false" aria-expanded="false">
                     <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
-                    <span class="ml-2 nav-user-name hidden-sm">{{ auth()->guard('admin')->user()->firstName }}<i class="mdi mdi-chevron-down"></i> </span>
+                    <span class="ml-2 nav-user-name hidden-sm">
+                        @if(auth()->guard('partner')->check())
+                            {{ auth()->guard('partner')->user()->firstName }}
+                        @elseif(auth()->guard('web')->check())
+                            {{ auth()->guard('web')->user()->firstName }}
+                        @elseif(auth()->guard('admin')->check())
+                            {{ auth()->guard('admin')->user()->firstName }}
+                        @else
+                            Guest
+                        @endif
+                        <i class="mdi mdi-chevron-down"></i>
+                    </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
-                    @if(auth()->user()->role_name != 'Hotel Manager')
+                    @if(auth()->guard('partner')->check())
+                        <a href="/partner/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i>Profile</a>
+                    @elseif(auth()->guard('admin')->check() && auth()->guard('admin')->user()->role_name != 'Hotel Manager')
                         <a href="/admin/employee/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i>Employee Profile</a>
                     @else
                         <a href="/user/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i> Profile</a>
                     @endif
 
-                    <form method="POST" action="{{ route('logout') }}">
+                    @php
+                        // Determine the correct logout route based on user type
+                        $logoutRoute = 'logout'; // Default admin logout
+                        
+                        // Check partner guard first for restaurant managers
+                        if(auth()->guard('partner')->check()) {
+                            $logoutRoute = 'partner.logout';
+                        }
+                        // Check web guard for other web users
+                        elseif(auth()->guard('web')->check()) {
+                            $user = auth()->guard('web')->user();
+                            if($user->hasRole('Restaurant Manager')) {
+                                $logoutRoute = 'partner.logout';
+                            }
+                        }
+                        // Then check admin guard for employees
+                        elseif(auth()->guard('admin')->check()) {
+                            // Use default logout for admin employees
+                        }
+                    @endphp
+
+                    <form method="POST" action="{{ route($logoutRoute) }}">
                         @csrf
-                        <button class="dropdown-item" type="submit"><i class="mr-2 dripicons-exit text-muted"></i> Logout</button>
+                        <button class="dropdown-item" type="submit"><i class="mr-2 dripicons-exit text-muted"></i>
+                            Logout</button>
                     </form>
                 </div>
             </li>

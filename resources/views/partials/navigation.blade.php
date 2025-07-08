@@ -423,8 +423,28 @@
                     </li>
                 @endif
 
-                @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
-
+                @if (auth()->user()->hasAnyPermission(['restaurant managers list', 'restaurant managers create', 'restaurant managers update', 'restaurant managers delete', 'user restaurant assign', 'user restaurant list']))
+                    <li>
+                        <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                            <a href="#restaurant-managers">
+                                <i data-feather="user-check" class="align-self-center menu-icon icon-dual"></i>
+                                <span>Restaurant Manager</span>
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                                <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                            </svg>
+                        </button>
+                        <ul class="sub-menu">
+                        <div>
+                            @if(auth()->user()->hasPermissionTo('restaurant managers list'))
+                            <li><a class="{{ Request::is('admin/restaurant-managers') || Request::is('admin/restaurant-managers/*') ? 'active mm-active' : '' }}" href="/admin/restaurant-managers">Restaurant Managers</a></li>
+                            @endif
+                            @if(auth()->guard('admin')->check() && auth()->guard('admin')->user()->hasPermissionTo('user restaurant assign'))
+                            <li><a class="{{ Request::is('admin/user-restaurant/create') || Request::is('admin/user-restaurant/*') ? 'active mm-active' : '' }}" href="{{ route('admin.user-restaurant.create') }}">User Restaurant Assignments</a></li>
+                            @endif
+                        </div>
+                        </ul>
+                    </li>
                 @endif
 
                 @include('masayapoints::partials.navigation-menu')
@@ -502,10 +522,10 @@
                 <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
                    aria-haspopup="false" aria-expanded="false">
                     <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
-                    <span class="ml-2 nav-user-name hidden-sm">{{ auth()->user()->firstName }}<i class="mdi mdi-chevron-down"></i> </span>
+                    <span class="ml-2 nav-user-name hidden-sm">{{ auth()->guard('admin')->check() ? auth()->guard('admin')->user()->firstName : 'Guest' }}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
-                    @if(auth()->user()->role_name != 'Hotel Manager')
+                    @if(auth()->guard('admin')->check() && auth()->guard('admin')->user()->role_name != 'Hotel Manager')
                         <a href="/admin/employee/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i>Employee Profile</a>
                     @else
                         <a href="/user/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i> Profile</a>
