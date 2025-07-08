@@ -10,6 +10,7 @@
                     <LocationField
                         @citySelected="updateLocation"
                         :initialLocation="location.name"
+                        :translations="props.translations"
                     />
                 </div>
                 <div class="search-container p-3 shadow rounded">
@@ -25,13 +26,13 @@
                                 @focus="toggleDropdown"
                                 @input="filterRestaurantsByKeyword"
                                 @blur="closeDropdown"
-                                :placeholder="`Search restaurants at ${location.name || 'your location'}`"
+                                :placeholder="searchPlaceholder"
                             />
                             <!-- Updated Dropdown Suggestions -->
                             <div v-if="showDropdown" class="popper-destination">
                                 <div class="row">
                                     <div class="col-md-12 d-flex flex-column gap-2">
-                                        <label>Popular Restaurants near you</label>
+                                        <label>{{ props.translations?.popular_restaurants_near_you || 'Popular Restaurants near you' }}</label>
                                         <div v-if="loading" class="d-flex justify-content-center">
                                             <i class="fa-solid fa-spinner spinner"></i>
                                         </div>
@@ -53,7 +54,7 @@
                                                 </div>
                                             </div>
                                             <div v-else class="text-center text-muted">
-                                                No restaurants match.
+                                                {{ props.translations?.no_restaurants_match || 'No restaurants match.' }}
                                             </div>
                                         </div>
                                     </div>
@@ -65,7 +66,7 @@
                         <div class="col-md-3 col-sm-12">
                             <Button
                                 @click="handleSearch"
-                                label="Search"
+                                :label="props.translations?.search || 'Search'"
                                 icon="pi pi-search"
                                 :loading="loading"
                                 :disabled="loading || !searchQuery"
@@ -83,9 +84,17 @@
 
 <script setup>
 import LocationField from './LocationField.vue';
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, watch, computed } from "vue";
 import InputText from "primevue/inputtext";
+import Button from "primevue/button";
 import axios from "axios";
+
+const props = defineProps({
+    translations: {
+        type: Object,
+        default: () => ({})
+    }
+});
 
 const emit = defineEmits(["onSearch"]);
 
@@ -109,6 +118,36 @@ const mouseOveredRestaurant = ref({});
 const updateLocation = (city) => {
     location.value.name = city; // Update only the location name
 };
+
+// Helper function to translate city names
+const translateCityName = (cityName) => {
+    if (!cityName || !props.translations) return cityName;
+    
+    // Convert city name to translation key
+    const cityKey = cityName.toLowerCase().replace(/\s+/g, '_');
+    return props.translations[cityKey] || cityName;
+};
+
+// Helper function to get the translated search placeholder
+const searchPlaceholder = computed(() => {
+    const translatedLocation = location.value.name ? 
+        translateCityName(location.value.name) : 
+        (props.translations?.your_location || 'your location');
+    
+    const searchTemplate = props.translations?.search_restaurants_at || 'Search restaurants at :location';
+    const result = searchTemplate.replace(':location', translatedLocation);
+    
+    // Debug logging
+    console.log('SearchPlaceholder computed:', {
+        locationName: location.value.name,
+        translatedLocation,
+        searchTemplate,
+        result,
+        translations: props.translations
+    });
+    
+    return result;
+});
 
 // Fetch restaurants for the dropdown
 const fetchRestaurants = async () => {

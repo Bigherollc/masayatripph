@@ -99,7 +99,7 @@
                                 :disabled="loading"
                                 @change="searchTours(true)"
                             />
-                            <small>{{ type.label }}</small>
+                            <small>{{ translateTourTypeLabel(type.label) }}</small>
                             </div>
 
                             <div
@@ -113,7 +113,7 @@
                                     :disabled="loading"
                                     @change="searchTours(true)"
                                 />
-                                <small>{{ filter.label }}</small>
+                                <small>{{ translateTourTypeLabel(filter.label) }}</small>
                             </div>
 
                             <div
@@ -127,7 +127,7 @@
                                     :disabled="loading"
                                     @change="searchTours(true)"
                                 />
-                                <small>{{ tag.label }}</small>
+                                <small>{{ translateTourTypeLabel(tag.label) }}</small>
                             </div>
                         </div>
                         </div>
@@ -537,6 +537,38 @@ const formatDate = (date) => {
   const newDate = new Date(date);
   newDate.setHours(0, 0, 0, 0); // Set time to 00:00:00 (midnight)
   return newDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }); // Format as yyyy-mm-dd
+};
+
+// Helper function for tour type labels
+const translateTourTypeLabel = (label) => {
+    if (!label || !props.translations) return label;
+    
+    // Specific mappings for tour type labels
+    const specificMappings = {
+        'Group Inclusive Tour (GIT)': 'group_inclusive_tour_git',
+        'Free Independent Tourist (FIT)': 'free_independent_tourist_fit',
+        'With Accommodation': 'with_accommodation',
+        'With Transportation': 'with_transportation'
+    };
+    
+    // Check for specific mapping first
+    if (specificMappings[label]) {
+        const mappedKey = specificMappings[label];
+        return props.translations[mappedKey] || label;
+    }
+    
+    // Convert label to translation key as fallback
+    const key = label.toLowerCase()
+        .replace(/\s+/g, '_')
+        .replace(/[()]/g, '')
+        .replace(/,/g, '')
+        .replace(/-/g, '_')
+        .replace(/\./g, '')
+        .replace(/'/g, '')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, '');
+    
+    return props.translations[key] || label;
 };
 
 </script>

@@ -537,7 +537,7 @@
         function confirmChangePlan(event, action) {
             event.preventDefault();
 
-            let confirmAction = confirm(`Are you sure you want to ${action} your plan?`);
+            let confirmAction = confirm("{{ __('messages.confirm_change_plan') }}".replace(':action', action));
             if (confirmAction) {
                 window.location.href = event.currentTarget.href; // Proceed if confirmed
             }
@@ -545,7 +545,7 @@
         function confirmBuyPlan(event, action) {
             event.preventDefault();
 
-            let confirmAction = confirm(`Are you sure you want to ${action} this plan?`);
+            let confirmAction = confirm("{{ __('messages.confirm_buy_plan') }}".replace(':action', action));
             if (confirmAction) {
                 window.location.href = event.currentTarget.href; // Proceed if confirmed
             }

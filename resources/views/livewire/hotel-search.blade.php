@@ -8,8 +8,8 @@
                         <div class="col-md-6 col-lg-3">
                             <div class="position-relative">
                                 <label for="destination"
-                                       class="text-dark custom-label">{{ $masaya->translate('Destination') }} </label>
-                                        <input type="text" wire:model="search_destination" name="search_destination" id="destination" autocomplete="off" placeholder="{{ $masaya->translate('Where are you going?') }}">
+                                       class="text-dark custom-label">{{ __('destination') }} </label>
+                                        <input type="text" wire:model="search_destination" name="search_destination" id="destination" autocomplete="off" placeholder="{{ __('where_are_you_going') }}">
 
                                 <div style="z-index: 9999999" id="hotel-list"
                                      class="position-absolute w-100 rounded bg-white shadow border d-none animate__animated">
@@ -18,10 +18,10 @@
                                              data-search="{{ strtolower($hotel['hotelName']) }} {{ strtolower($hotel['address']) }} {{ strtolower($hotel['city']) }} {{ strtolower($hotel['country']) }}"
                                              data-hotel="{{ $hotel['hotelName'] }}"
                                              wire:click="$set('search_destination', '{{ $hotel['hotelName'] }}')">
-                                            <div class="text-dark one-truncated px-3">{{ $hotel['hotelName'] }}</div>
-                                            <p class="custom-font-h7 one-truncated px-3">{{ $hotel['address'] }} {{ $hotel['city'] }}
+                                            <div class="text-dark one-truncated px-3">{{ __($hotel['hotelName']) }}</div>
+                                            <p class="custom-font-h7 one-truncated px-3">{{ $hotel['address'] }} {{ __($hotel['city']) }}
                                                 ,
-                                                {{ $hotel['country'] }}</p>
+                                                {{ __($hotel['country']) }}</p>
                                         </div>
                                     @endforeach
                                 </div>
@@ -30,10 +30,10 @@
 
                         <div class="col-md-6 col-lg-6">
                             <label for="date" class="text-dark custom-label">
-                                {{ $masaya->translate('Check In - Out') }}
+                                {{ __('check_in_out') }}
                             </label>
                             <input type="text" wire:model.live.debounce.500="dateRange" class="customInput" name="dates" required id="date"
-                                   placeholder="{{ $masaya->translate('Select date range') }}">
+                                   placeholder="{{ __('select_date_range') }}">
                         </div>
 
                         <div class="col-md-6 col-lg-3">
@@ -47,7 +47,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                               d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                                     </svg>
-                                    <div>{{ $masaya->translate('Search') }}</div>
+                                    <div>{{ __('search') }}</div>
                                 </button>
                             </div>
                         </div>
@@ -60,12 +60,12 @@
         <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pe-0 pe-lg-2 pt-2">
             <div class="w-100 bg-white border rounded" style="z-index: 1">
                 <div class="w-100 p-3  border-b ">
-                    <div class="custom-font-h1 text-start">{{ $masaya->translate('Filter by:') }} </div>
+                    <div class="custom-font-h1 text-start">{{ __('filter_by') }} </div>
                 </div>
                 {{--PROPERTY TYPE--}}
                 <div class="w-100 p-3 border-b">
                     <div
-                        class="custom-font-h2 text-start">{{ $masaya->translate('Property Type') }} </div>
+                        class="custom-font-h2 text-start">{{ __('property_type') }} </div>
                     <div class="mt-2">
                         <div class="d-flex flex-column gap-2">
                             @foreach ($propertyTypes as $property)
@@ -75,7 +75,7 @@
                                     @if (in_array($property['id'],$propertyType))
                                         {{ 'checked' }}
                                         @endif />
-                                    <small>{{ $masaya->translate($property['propertyType']) }}</small>
+                                    <small>{{ __($property['propertyType']) }}</small>
                                     <span class="ms-auto">{{ $property['hotel_count'] }}</span>
                                 </div>
                             @endforeach
@@ -85,14 +85,14 @@
                 {{--BUDGET--}}
                 <div class="w-100 p-3 border-b">
                     <div
-                        class="custom-font-h2 text-start">{{ $masaya->translate('Your Budget (per night)') }} </div>
+                        class="custom-font-h2 text-start">{{ __('your_budget_per_night') }} </div>
                     <div class="mt-2 pb-3">
                         <div class="wrapper">
                             <div class="values">
-                                <span>From </span><span id="range1">
+                                <span>{{ __('from') }} </span><span id="range1">
                                                     {{$masaya->convert(0)}}
                                                 </span>
-                                <span> to </span>
+                                <span> {{ __('to') }} </span>
                                 <span id="range2"> {{$masaya->convert(15000)}}</span>
                             </div>
                             <div class="container">
@@ -113,7 +113,7 @@
                 {{--RATING--}}
                 <div class="w-100 p-3 border-b">
                     <div
-                        class="custom-font-h2 text-start">{{ $masaya->translate('Star Rating') }} </div>
+                        class="custom-font-h2 text-start">{{ __('star_rating') }} </div>
                     <div class="mt-2">
                         @for ($i = 1; $i <= 5; $i++)
                             <div class="d-flex gap-2 mb-1">
@@ -153,7 +153,7 @@
                 {{--HOTEL AMENITY--}}
                 <div class="w-100 p-3 border-b">
                     <div
-                        class="custom-font-h2 text-start">{{ $masaya->translate('Hotel Amenity') }} </div>
+                        class="custom-font-h2 text-start">{{ __('hotel_amenity') }} </div>
                     <div class="mt-2 filter_section">
                         <div class="d-flex flex-column gap-2">
                             @foreach ($facilities as $category)
@@ -166,7 +166,7 @@
                                             data-target="facility-group-{{ $category['id'] }}"
                                         />
                                         <strong>
-                                            <small>{{ $masaya->translate($category['category']) }}</small>
+                                            <small>{{ __($category['category']) }}</small>
                                         </strong>
                                     </div>
 
@@ -181,7 +181,7 @@
                                                     name="$search_facility[]"
                                                     value="{{ $facility['id'] }}"
                                                 >
-                                                <small>{{ $facility['facility'] }}</small>
+                                                <small>{{ __($facility['facility']) }}</small>
                                             </div>
                                         @endforeach
                                     </div>
@@ -213,10 +213,10 @@
                             <div class="trend-content p-3 position-relative">
 
                                 <div class=" d-flex flex-column">
-                                    <small class="theme text-truncate"> {{ $hotel['city'] }}
-                                        , {{ $hotel['country'] }}</small>
+                                    <small class="theme text-truncate"> {{ __($hotel['city']) }}
+                                        , {{ __($hotel['country']) }}</small>
                                     <a class="text-truncate w-100 fs-5" style="font-weight:550;"
-                                       href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}?destination={{ Request::get('destination') }}&dates={{ Request::get('dates') }}">{{ $hotel['hotelName'] }}
+                                       href="/hotelPage/{{ Crypt::encryptString($hotel['id']) }}?destination={{ Request::get('destination') }}&dates={{ Request::get('dates') }}">{{ __($hotel['hotelName']) }}
                                     </a>
                                 </div>
 
@@ -234,31 +234,30 @@
                                             class="fa fa-star @if ($hotel['starRating'] >= 5) {{ 'checked' }} @endif"></span>
                                     </div>
                                     <div class="tooltip-content-auto border">
-                                        {{ $hotel['starRating'] }}-star property.
+                                        {{ __(':rating-star property.', ['rating' => $hotel['starRating']]) }}
                                     </div>
                                 </div>
                                 <div class="d-flex flex-column gap-1">
-                                    <small class="mt-3" style="font-size:12px">From</small>
+                                    <small class="mt-3" style="font-size:12px">{{ __('from') }}</small>
                                     <div class="tooltip-main d-flex flex-column gap-1">
                                         <div
                                             class="fs-6 lh-1 fw-bold theme"> {{ $masaya->convert($hotel['room_price']) }}
                                             /
-                                            {{ number_format($hotel['room_point']) }}pts
+                                            {{ number_format($hotel['room_point']) }}{{ __('pts') }}
                                         </div>
 
                                         <div class="tooltip-content border">
-                                            Use <b>0</b> Masaya points
-                                            to book this hotel!
+                                            {{ __('use_masaya_points_to_book', ['points' => '0']) }}
                                             @if (Auth::user())
-                                                <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>
+                                                <a href="/masayaPoints" class="fw-bold theme">{{ __('buy_masaya_points_here') }}</a>
                                                 .
                                             @else
                                                 <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
-                                                   class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                                   class="fw-bold theme">{{ __('log_in_to_purchase_masaya_points') }}</a>.
                                             @endif
                                         </div>
                                     </div>
-                                    <small class="" style="font-size:12px">Per Night</small>
+                                    <small class="" style="font-size:12px">{{ __('per_night') }}</small>
                                 </div>
                             </div>
                         </div>

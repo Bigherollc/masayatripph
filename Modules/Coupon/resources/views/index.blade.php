@@ -235,11 +235,10 @@
                  class=" hero-content tw-flex tw-items-end tw-py-10">
                 <div class="container">
                     <div class="fs-1 text-white ">
-                        Coupons and Deals
+                        {{ __('messages.coupons_and_deals') }}
                     </div>
                     <div class="text-white">
-                        Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium animi blanditiis culpa
-                        dicta dolore ducimus.
+                        {{ __('messages.coupons_and_deals_description') }}
                     </div>
                 </div>
             </div>

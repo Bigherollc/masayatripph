@@ -47,6 +47,12 @@
             'previous' => __('messages.previous'),
             'next' => __('messages.next'),
             
+            // Tour type specific translations
+            'group_inclusive_tour_git' => __('messages.group_inclusive_tour_git'),
+            'free_independent_tourist_fit' => __('messages.free_independent_tourist_fit'),
+            'with_accommodation' => __('messages.with_accommodation'),
+            'with_transportation' => __('messages.with_transportation'),
+            
             // Country names
             'indonesia' => __('messages.indonesia'),
             'philippines' => __('messages.philippines'),

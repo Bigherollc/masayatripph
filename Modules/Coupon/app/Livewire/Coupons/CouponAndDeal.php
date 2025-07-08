@@ -25,13 +25,45 @@ class CouponAndDeal extends Component
 
     public function mount()
     {
-        $this->product_list = Coupon::$PRODUCTS;
+        // Translate product titles
+        $this->product_list = array_map(function ($product) {
+            return [
+                'value' => $product['value'],
+                'title' => __('messages.product_' . $product['value']),
+            ];
+        }, Coupon::$PRODUCTS);
+
+        // Translate category names using translation keys
         $this->category_list = CouponCategory::orderBy('name')->get()->map(function ($category) {
+            // Map category names to translation keys
+            $translationKey = $this->getCategoryTranslationKey($category->name);
             return [
                 'value' => $category->id,
-                'title' => $category->name,
+                'title' => __($translationKey),
             ];
         })->toArray();
+    }
+
+    /**
+     * Map category names to translation keys
+     */
+    private function getCategoryTranslationKey($categoryName)
+    {
+        $categoryMappings = [
+            'Hotel' => 'messages.category_hotel',
+            'Last Minute Sale' => 'messages.category_last_minute_sale',
+            'Membership' => 'messages.category_membership',
+            'Coupons' => 'messages.category_coupons',
+            'Limited Time Offers' => 'messages.category_limited_time_offers',
+            'Special Campaigns' => 'messages.category_special_campaigns',
+            'Flash Sales' => 'messages.category_flash_sales',
+            'Seasonal Deals' => 'messages.category_seasonal_deals',
+            'Holiday Specials' => 'messages.category_holiday_specials',
+            'VIP Offers' => 'messages.category_vip_offers',
+            'Early Bird' => 'messages.category_early_bird',
+        ];
+
+        return $categoryMappings[$categoryName] ?? 'messages.category_' . strtolower(str_replace(' ', '_', $categoryName));
     }
 
     public function updatedFilterProducts()
@@ -71,7 +103,7 @@ class CouponAndDeal extends Component
     {
        if( Auth::check()){
            auth()->user()->coupons()->attach($id);
-           session()->flash('success', 'Coupon successfully claimed.');
+           session()->flash('success', __('messages.coupon_successfully_claimed'));
        }else{
 
        }

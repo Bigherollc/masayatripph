@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- Search Bar Component -->
-    <SearchForm @onSearch="handleSeach" />
+    <SearchForm @onSearch="handleSeach" :translations="props.translations" />
 
     <!-- Restaurant Grid -->
     <div class="row container mx-auto px-0 py-4" style="z-index: 1">

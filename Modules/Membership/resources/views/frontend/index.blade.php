@@ -1,5 +1,5 @@
 @extends('customer.components.layout')
-@section('title', 'Masaya Trip - Membership')
+@section('title', __('messages.masaya_trip_membership'))
 @section('customPageCSS')
     <style>
         .hero {
@@ -223,17 +223,16 @@
                      class=" hero-content tw-flex  tw-py-10">
                     <div class="container">
                         <div class="fs-1 text-white ">
-                            Hello, {{auth()->user()->title}} {{auth()->user()->firstName}}
+                            {{ __('messages.hello', ['title' => auth()->user()->title, 'firstName' => auth()->user()->firstName]) }}
                         </div>
                         <div class="fs-1 text-white ">
-                            Welcome to {{config('app.name')}}
+                            {{ __('messages.welcome_to', ['app' => config('app.name')]) }}
                         </div>
                         <div class="text-white">
-                            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium animi blanditiis culpa
-                            dicta dolore ducimus.
+                            {{ __('messages.membership_welcome_description') }}
                         </div>
                         <div class="text-white">
-                            Lets get going
+                            {{ __('messages.lets_get_going') }}
                         </div>
                     </div>
                 </div>
@@ -251,9 +250,9 @@
                     <div class="tw-ml-4">
 
                             <p class="tw-text-2xl">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->name))}}
-                                Member</p>
+                                {{ __('messages.member') }}</p>
 
-                        <p class="">Your membership number: {{auth()->user()->membership_number}}</p>
+                        <p class="">{{ __('messages.your_membership_number') }}: {{auth()->user()->membership_number}}</p>
                     </div>
                 </div>
             </div>
@@ -292,11 +291,10 @@
                      class=" hero-content tw-flex tw-items-end tw-py-10">
                     <div class="container">
                         <div class="fs-1 text-white ">
-                            Membership
+                            {{ __('messages.membership') }}
                         </div>
                         <div class="text-white">
-                            Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium animi blanditiis culpa
-                            dicta dolore ducimus.
+                            {{ __('messages.membership_page_description') }}
                         </div>
                     </div>
                 </div>
@@ -308,13 +306,10 @@
     <div
         class="container {{\Illuminate\Support\Facades\Auth::check() ? 'tw-pt-32' : 'tw-pt-12'}} tw-flex tw-flex-col tw-space-y-4">
         <div class="fs-2 ">
-            Experience Exceptional Travel with {{config('app.name')}}
+            {{ __('messages.experience_exceptional_travel') }}
         </div>
         <div class="tw-max-6xl">
-            Masaya Trip is an innovative online travel agency dedicated to providing exceptional tour experiences. We
-            specialize in creating personalized itineraries that ensure each traveler enjoys a unique adventure tailored
-            to their interests and preferences. Our team is passionate about travel and committed to delivering
-            memorable experiences for every customer.
+            {{ __('messages.masaya_trip_description') }}
         </div>
 
 
@@ -331,13 +326,12 @@
         <div class="container tw-mt-36">
             <div class="row">
                 <div class="col-md-6 tw-py-4 mt-2">
-                    <p class="tw-text-2xl">Update your details</p>
-                    <p>We just need to verify your mobile phone number and email address so we can provide a truly
-                        personalised experience.</p>
+                    <p class="tw-text-2xl">{{ __('messages.update_your_details') }}</p>
+                    <p>{{ __('messages.verify_contact_info') }}</p>
                     <div class="tw-pt-16 tw-flex">
                         <a href="/membership/my-account"
                            class="hover:tw-underline tw-bg-pink-500 tw-text-white hover:tw-text-white tw-py-5 tw-px-8 tw-block">
-                            Profile Overview
+                            {{ __('messages.profile_overview') }}
                         </a>
                     </div>
                 </div>
@@ -354,15 +348,13 @@
                          alt="epic rewards banner" class="reward-banner">
                 </div>
                 <div class="col-md-6 tw-py-4 mt-2">
-                    <p class="tw-text-2xl">Manage your bookings</p>
-                    <p>From now on, you can sign in with your Cathay account to manage all your bookings in one place
-                        and
-                        enjoy priority online check-in up to 48 hours in advance.</p>
-                    <p>Link up your booking now to start managing your booking online as a Cathay member.</p>
+                    <p class="tw-text-2xl">{{ __('messages.manage_your_bookings') }}</p>
+                    <p>{{ __('messages.manage_bookings_description') }}</p>
+                    <p>{{ __('messages.link_booking_description') }}</p>
                     <div class="tw-pt-16 tw-flex">
                         <a href="/membership/my-account"
                            class="tw-bg-pink-500 hover:tw-underline tw-text-white hover:tw-text-white tw-py-5 tw-px-8 tw-block">
-                            Manage bookings
+                            {{ __('messages.manage_bookings') }}
                         </a>
                     </div>
                 </div>
@@ -371,56 +363,42 @@
         <div class="container tw-mt-36">
             <div class="col-md-12 tw-p-12 tw-bg-pink-50">
                 <div>
-                    <p class="tw-text-2xl mb-2">Experience Exceptional Travel with Masaya Trip</p>
-                    <p>Masaya Trip is an innovative online travel agency dedicated to providing exceptional tour
-                        experiences. We specialize in creating personalized itineraries that ensure each traveler enjoys
-                        a unique adventure tailored to their interests and preferences. Our team is passionate about
-                        travel and committed to delivering memorable experiences for every customer.
+                    <p class="tw-text-2xl mb-2">{{ __('messages.experience_exceptional_travel') }}</p>
+                    <p>{{ __('messages.masaya_trip_description') }}
                     </p>
                 </div>
                 <div class="tw-mt-8">
-                    <p class="tw-text-2xl mb-2">Membership Benefits</p>
-                    <p>Joining the Masaya Membership Program unlocks a world of exclusive benefits designed to enhance
-                        your travel experience:</p>
+                    <p class="tw-text-2xl mb-2">{{ __('messages.membership_benefits') }}</p>
+                    <p>{{ __('messages.membership_benefits_intro') }}</p>
                     <ol>
-                        <li>1. Tailored Itineraries Just for You
-                            Enjoy access to customized itineraries that reflect your personal travel style. Whether you
-                            seek cultural immersion, adventure, or relaxation, our expert team will craft a journey that
-                            resonates with your desires.
+                        <li>1. {{ __('messages.tailored_itineraries_title') }}
+                            {{ __('messages.tailored_itineraries_description') }}
                         </li>
-                        <li>2. Exclusive Discounts and Offers
-                            As a member, you will receive special discounts on tours, accommodations, and activities,
-                            allowing you to explore at a more affordable price.
+                        <li>2. {{ __('messages.exclusive_discounts_title') }}
+                            {{ __('messages.exclusive_discounts_description') }}
 
                         </li>
-                        <li>3. Members-Only Earning Program
+                        <li>3. {{ __('messages.members_only_earning_title') }}
                             <ul>
-                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Buy-In for Points: Earn
-                                    points with every booking you make through Masaya Trip. The more you travel, the
-                                    more points you accumulate!
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>{{ __('messages.buy_in_for_points_title') }}: {{ __('messages.buy_in_for_points_description') }}
                                 </li>
-                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Redeem Exclusive Deals:
-                                    Use your points to unlock special deals and discounts available only to members.
-                                    Enjoy unique experiences at no extra cost!
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>{{ __('messages.redeem_exclusive_deals_title') }}:
+                                    {{ __('messages.redeem_exclusive_deals_description') }}
                                 </li>
                             </ul>
                         </li>
-                        <li>4. Level Up Your Membership Tier
+                        <li>4. {{ __('messages.level_up_membership_title') }}
                             <ul>
-                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>As you earn points, you
-                                    can level up to higher membership tiers that offer even more benefits and
-                                    privileges.
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>{{ __('messages.level_up_description') }}
                                 </li>
-                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Each tier comes with its
-                                    own set of exclusive rewards, including additional discounts, priority access to new
-                                    tours, and personalized concierge services.
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>{{ __('messages.tier_rewards_description') }}
                                 </li>
                             </ul>
                         </li>
                     </ol>
                 </div>
                 <div>
-                    <p>SOMETHING WE CAN CONSIDER ON THE LATER PART
+                    <p>{{ __('messages.future_consideration_note') }}
                     </p>
                 </div>
             </div>
@@ -431,22 +409,18 @@
                     <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
                          alt="epic rewards banner" class="reward-banner">
                     <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
-                        <p class="tw-text-xl tw-text-black mb-2">How It Work</p>
+                        <p class="tw-text-xl tw-text-black mb-2">{{ __('messages.how_it_works') }}</p>
                         <ol class="list-disc">
-                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Sign Up: Join the Masaya
-                                Membership Program by filling out a simple registration form.
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>{{ __('messages.sign_up_step') }}: {{ __('messages.sign_up_description') }}
                             </li>
-                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Personalize Your Experience:
-                                Share your travel preferences and interests with our team.
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>{{ __('messages.personalize_step') }}:
+                                {{ __('messages.personalize_description') }}
                             </li>
-                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Earn Points: Start earning
-                                points with every booking and enjoy exclusive deals as you accumulate rewards.
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>{{ __('messages.earn_points_step') }}: {{ __('messages.earn_points_description') }}
                             </li>
-                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Level Up: Reach new
-                                membership tiers for enhanced benefits as you earn more points.
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>{{ __('messages.level_up_step') }}: {{ __('messages.level_up_step_description') }}
                             </li>
-                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Explore: Embark on your
-                                unique adventure with confidence, knowing you have support every step of the way.
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>{{ __('messages.explore_step') }}: {{ __('messages.explore_description') }}
                             </li>
                         </ol>
                     </div>
@@ -455,11 +429,9 @@
                     <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
                          alt="epic rewards banner" class="reward-banner">
                     <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
-                        <p class="tw-text-xl tw-text-black mb-2">Join Us Today!</p>
+                        <p class="tw-text-xl tw-text-black mb-2">{{ __('messages.join_us_today') }}</p>
                         <p>
-                            Embark on an unforgettable journey with Masaya Trip. Join our membership program today and
-                            unlock exclusive benefits that will transform your travel experience. Discover the beauty of
-                            incredible destinations through personalized adventures that create lasting memories!
+                            {{ __('messages.join_us_description') }}
                         </p>
                     </div>
                 </div>
@@ -481,7 +453,7 @@
                         </div>
                         <div class="text-center mt-6">
                             <button type="button"  class="tw-bg-[#f614cd] tw-text-white hover:tw-underline hover:tw-text-white tw-px-16 tw-py-5 ">
-                                Click here to become a member
+                                {{ __('messages.click_to_become_member') }}
                             </button>
                         </div>
                     </a>
