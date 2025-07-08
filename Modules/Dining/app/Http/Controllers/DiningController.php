@@ -70,21 +70,18 @@ class DiningController extends Controller
     {
         $user = Auth::user();
 
-        if (! empty($user)) {
-            // if (!$user->isDiningAdmin()) {
-            //     abort(403);
-            // }
-
-            $restaurant = $user->diningDetails()->restaurant;
+        if (!empty($user)) {
+            $restaurant = $user->restaurants->first();
 
             $data = [
                 'id'          => $user->id,
                 'name'        => $user->firstName . ' ' . $user->lastName,
-                'designation' => $user->diningDetails()->designation,
+                'designation' => $user->role,
                 'restaurant'  => $restaurant,
             ];
+            $pageType = 'noHeader';
 
-            return view('dining::partner', compact('data'));
+            return view('dining::partner', compact('data', 'pageType'));
         }
     }
 
