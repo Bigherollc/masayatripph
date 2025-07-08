@@ -35,52 +35,57 @@
         }
 
      </style>
+  <div class="page-wrapper">
+        <div class="page-content-tab">
+            <div class="container-fluid">
+            <div class="col-lg-12 col-md-12">
+                <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ route('templateList') }}">Templates</a></li>
+                    <li class="breadcrumb-item active">{{ ucfirst($skeleton['type']) }}</li>
+                    <li class="breadcrumb-item active">{{ ucfirst($skeleton['name']) }}</li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ ucfirst($skeleton['skeleton']) }}</li>
+                </ol>
+                </nav>
+                    <div class="container">
+                        <div class="row my-4">
+                            
+                            <div class="col-md-12">
 
-<div class="col-lg-12 col-md-12">
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('templateList') }}">Templates</a></li>
-        <li class="breadcrumb-item active">{{ ucfirst($skeleton['type']) }}</li>
-        <li class="breadcrumb-item active">{{ ucfirst($skeleton['name']) }}</li>
-        <li class="breadcrumb-item active" aria-current="page">{{ ucfirst($skeleton['skeleton']) }}</li>
-      </ol>
-    </nav>
-        <div class="container">
-            <div class="row my-4">
-                
-                <div class="col-md-12">
+                                <div class="card mb-2">
+                                    <div class="card-header p-3" style="border-bottom:1px solid #e7e7e7e6;">
+                                        <button type="button" class="btn btn-primary float-right save-template">Create</button>
+                                        <button type="button" class="btn btn-secondary float-right preview-toggle mr-2"><i class="far fa-eye"></i> Preview</button>
+                                    </div>
+                                </div>
 
-                    <div class="card mb-2">
-                        <div class="card-header p-3" style="border-bottom:1px solid #e7e7e7e6;">
-                            <button type="button" class="btn btn-primary float-right save-template">Create</button>
-                            <button type="button" class="btn btn-secondary float-right preview-toggle mr-2"><i class="far fa-eye"></i> Preview</button>
+                                <div class="card">
+                                
+                                <ul class="nav nav-pills" id="pills-tab" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Editor</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Plain Text</a>
+                                </li>
+                                </ul>
+                                <div class="tab-content" id="pills-tabContent">
+                                <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                    <textarea id="template_editor" cols="30" rows="10">{{ $skeleton['template'] }}</textarea>
+                                </div>
+                                <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
+                                    <textarea id="plain_text" cols="30" rows="10"></textarea>
+                                </div>
+                                </div>
+
+                                </div>
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="card">
-                    
-                    <ul class="nav nav-pills" id="pills-tab" role="tablist">
-                      <li class="nav-item">
-                        <a class="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Editor</a>
-                      </li>
-                      <li class="nav-item">
-                        <a class="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Plain Text</a>
-                      </li>
-                    </ul>
-                    <div class="tab-content" id="pills-tabContent">
-                      <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                        <textarea id="template_editor" cols="30" rows="10">{{ $skeleton['template'] }}</textarea>
-                      </div>
-                      <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
-                        <textarea id="plain_text" cols="30" rows="10"></textarea>
-                      </div>
-                    </div>
-
-                    </div>
+                    </div>       
                 </div>
             </div>
-        </div>       
- </div>
+        </div>
+    </div>
 
 <script type="text/javascript">
 

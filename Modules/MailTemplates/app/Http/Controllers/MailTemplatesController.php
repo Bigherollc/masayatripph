@@ -2,6 +2,7 @@
 
 namespace Modules\MailTemplates\Http\Controllers;
 
+use Auth;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\App;
@@ -20,8 +21,8 @@ class MailTemplatesController extends Controller
         $mailables = MailEclipse::getMailables();
 
         $mailables = (null !== $mailables) ? $mailables->sortBy('name') : collect([]);
-
-        return view(MailEclipse::VIEW_NAMESPACE.'::sections.mailables', compact('mailables'));
+        $pageType = 'withHeader';
+        return view(MailEclipse::VIEW_NAMESPACE.'::sections.mailables', compact('mailables','pageType'));
     }
 
     public function generateMailable(Request $request)
@@ -110,5 +111,17 @@ class MailTemplatesController extends Controller
         $email = $request->get('email') ?? config('maileclipse.test_mail');
 
         MailEclipse::sendTest($request->get('name'), $email);
+    }
+
+    private function getPermission(): array
+    {
+        return [
+            'can_view' => Auth::guard('admin')->user()->hasPermissionTo('mail list'),
+            'can_create' => Auth::guard('admin')->user()->hasPermissionTo('mail create'),
+            'can_update' => Auth::guard('admin')->user()->hasPermissionTo('mail edit'),
+            'can_delete' => Auth::guard('admin')->user()->hasPermissionTo('mail delete'),
+            'can_update_delete' => Auth::guard('admin')->user()->hasPermissionTo('mail edit') ||
+                Auth::guard('admin')->user()->hasPermissionTo('mail delete'),
+        ];
     }
 }

@@ -1,13 +1,7 @@
-<!doctype html>
-<html lang="en">
+@extends('layout')
 
-<head>
-    <title>MailEclipse - @yield('title')</title>
-    <!-- Required meta tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <!-- Fonts -->
+@section('title', 'Mailt Templates')
+@section('customPageCSS')
     <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,800,800i,900,900i" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
@@ -41,33 +35,18 @@
     <script async defer src="https://buttons.github.io/buttons.js"></script>
     @vite(['Modules/MailTemplates/resources/assets/sass/app.scss'], 'build-mailtemplates')
 
-</head>
+@endsection
 
-<body>
+@section('content')
+@php( $pageType = 'withHeader')
+                @if ( request()->route()->getName() !== 'newTemplate' && 
+                    request()->route()->getName() !== 'editMailable' &&
+                    request()->route()->getName() !== 'viewTemplate'
+                    )
 
-    @include('mailtemplates::layout.header')
-        
-    <div class="container mt-5">
-        <div class="row">
+                @endif
 
-            @if ( request()->route()->getName() !== 'newTemplate' && 
-                  request()->route()->getName() !== 'editMailable' &&
-                  request()->route()->getName() !== 'viewTemplate'
-                )
-
-                @include('mailtemplates::layout.sidebar')
-
-            @endif
-
-            @yield('content')
-            
-
-        </div>
-        @include('mailtemplates::layout.footer')
-    </div>
+                @yield('content')
 
     @vite(['Modules/MailTemplates/resources/assets/sass/app.js'], 'build-mailtemplates')
-
-</body>
-
-</html>
+@endsection

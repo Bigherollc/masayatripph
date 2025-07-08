@@ -33,141 +33,150 @@
         .view_data_param {
             cursor: pointer;
         }
+        .breadcrumb .breadcrumb-item+.breadcrumb-item:before {
+            content: '|';
+            color: #6c757d;
+        }
 
      </style>
-
-<div class="col-lg-12 col-md-12">
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        {{-- <li class="breadcrumb-item"><a href="#">Home</a></li> --}}
-        <li class="breadcrumb-item"><a href="{{ route('mailableList') }}">Mailables</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('viewMailable', ['name' => $name]) }}">{{ $name }}</a></li>
-        <li class="breadcrumb-item active">Edit template</li>
-      </ol>
-    </nav>
-        <div class="container">
-            <div class="row my-4">
-                <div class="col-12 mb-2 d-block d-lg-none">
-                    <div id="accordion">
-                      <div class="card">
-                        <div class="card-header" id="headingOne">
-                          <h5 class="mb-0 dropdown-toggle" style="cursor: pointer;" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                            Details
-                          </h5>
-                        </div>
-
-                        <div id="collapseOne" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
-                          <div class="card-body">
-                            <p style="font-size: .9em;"><b class="font-weight-sixhundred">Mailable:</b> <a href="{{ route('viewMailable', ['name' => $name]) }}">{{ $name }}</a></p>
-                            <p style="font-size: .9em;"><b class="font-weight-sixhundred">Namespace:</b> {{ $templateData['namespace'] }}</p>
-                            <p style="font-size: .9em;"><b class="font-weight-sixhundred">{{ $templateData['is_markdown'] ? 'Markdown' : 'View' }}:</b> {{ $templateData['template_name'] }}</p>
-                        </div>
-                        </div>
-                      </div>
-                    </div>
-                </div>
-                <div class="col-lg-9 col-md-12">
-                    <div class="card mb-2">
-                        <div class="card-header p-3" style="border-bottom:1px solid #e7e7e7e6;">
-                            <button type="button" class="btn btn-success float-right save-template">Update</button>
-                            <button type="button" class="btn btn-secondary float-right preview-toggle mr-2"><i class="far fa-eye"></i> Preview</button>
-                            <button type="button" class="btn btn-light mr-2 save-draft disabled">Save Draft</button>
-                            <button type="button" class="btn btn-info float-right mr-2 send-test"><svg fill="#fff" width="20" enable-background="new 0 0 24 24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="m8.75 17.612v4.638c0 .324.208.611.516.713.077.025.156.037.234.037.234 0 .46-.11.604-.306l2.713-3.692z"/>
-                                    <path d="m23.685.139c-.23-.163-.532-.185-.782-.054l-22.5 11.75c-.266.139-.423.423-.401.722.023.3.222.556.505.653l6.255 2.138 13.321-11.39-10.308 12.419 10.483 3.583c.078.026.16.04.242.04.136 0 .271-.037.39-.109.19-.116.319-.311.352-.53l2.75-18.5c.041-.28-.077-.558-.307-.722z"/>
-                                </svg> {{ __('Send Test') }}</button>
-                        </div>
-                    </div>
-
-                    <div class="card">
-
-                    <ul class="nav nav-pills" id="pills-tab" role="tablist">
-                      <li class="nav-item">
-                        <a class="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Editor</a>
-                      </li>
-                      <li class="nav-item">
-                        <a class="nav-link {{ !is_null($templateData['text_template']) ? '' : 'disabled' }}" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Plain Text</a>
-                      </li>
-                    </ul>
-                    <div class="tab-content" id="pills-tabContent">
-
-
-                      <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                        <div class="p-3" style="border-top: 1px solid #ccc;">
-                        @foreach($templateData['view_data'] as $param)
-
-                               @if (isset($param['data']['type']) && $param['data']['type'] === 'model')
-                                    <div class="btn-group dropright">
-                                      <button type="button" class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" maileclipse-data-toggle="tooltip" data-placement="top" title="Elequent Model">
-                                        <i class="fas fa-database mr-1"></i>{{ $param['key'] }}
-                                      </button>
-                                      <div class="dropdown-menu">
-
-                                        <!-- Dropdown menu links -->
-                                        @if ( !$param['data']['attributes']->isEmpty() )
-                                                <a class="dropdown-item view_data_param" param-key="{{ $param['key'] }}" href="#param">{{ $param['key'] }}</a>
-                                                <div class="dropdown-divider"></div>
-                                            @foreach( $param['data']['attributes'] as $key => $val )
-                                                <a class="dropdown-item is-attribute view_data_param" param-parent-key="{{ $param['key'] }}" param-key="{{ $key }}" href="#param">{{ $key }}</a>
-                                            @endforeach
-
-                                            @else
-
-                                            <span class="dropdown-item">No attributes found</span>
-
-                                        @endif
-
-                                      </div>
+<div class="page-wrapper">
+        <div class="page-content-tab">
+            <div class="container-fluid">
+            <div class="col-lg-12 col-md-12">
+                <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    {{-- <li class="breadcrumb-item"><a href="#">Home</a></li> --}}
+                    <li class="breadcrumb-item"><a href="{{ route('mailableList') }}">Mailables</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('viewMailable', ['name' => $name]) }}">{{ $name }}</a></li>
+                    <li class="breadcrumb-item active">Edit template</li>
+                </ol>
+                </nav>
+                    <div class="container">
+                        <div class="row my-4">
+                            <div class="col-12 mb-2 d-block d-lg-none">
+                                <div id="accordion">
+                                <div class="card">
+                                    <div class="card-header" id="headingOne">
+                                    <h5 class="mb-0 dropdown-toggle" style="cursor: pointer;" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                        Details
+                                    </h5>
                                     </div>
 
-                                    @elseif(isset($param['data']['type']) && $param['data']['type'] === 'elequent-collection')
+                                    <div id="collapseOne" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
+                                    <div class="card-body">
+                                        <p style="font-size: .9em;"><b class="font-weight-sixhundred">Mailable:</b> <a href="{{ route('viewMailable', ['name' => $name]) }}">{{ $name }}</a></p>
+                                        <p style="font-size: .9em;"><b class="font-weight-sixhundred">Namespace:</b> {{ $templateData['namespace'] }}</p>
+                                        <p style="font-size: .9em;"><b class="font-weight-sixhundred">{{ $templateData['is_markdown'] ? 'Markdown' : 'View' }}:</b> {{ $templateData['template_name'] }}</p>
+                                    </div>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-9 col-md-12">
+                                <div class="card mb-2">
+                                    <div class="card-header p-3" style="border-bottom:1px solid #e7e7e7e6;">
+                                        <button type="button" class="btn btn-success float-right save-template">Update</button>
+                                        <button type="button" class="btn btn-secondary float-right preview-toggle mr-2"><i class="far fa-eye"></i> Preview</button>
+                                        <button type="button" class="btn btn-light mr-2 save-draft disabled">Save Draft</button>
+                                        <button type="button" class="btn btn-info float-right mr-2 send-test"><svg fill="#fff" width="20" enable-background="new 0 0 24 24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="m8.75 17.612v4.638c0 .324.208.611.516.713.077.025.156.037.234.037.234 0 .46-.11.604-.306l2.713-3.692z"/>
+                                                <path d="m23.685.139c-.23-.163-.532-.185-.782-.054l-22.5 11.75c-.266.139-.423.423-.401.722.023.3.222.556.505.653l6.255 2.138 13.321-11.39-10.308 12.419 10.483 3.583c.078.026.16.04.242.04.136 0 .271-.037.39-.109.19-.116.319-.311.352-.53l2.75-18.5c.041-.28-.077-.558-.307-.722z"/>
+                                            </svg> {{ __('Send Test') }}</button>
+                                    </div>
+                                </div>
 
-                                        <button type="button" class="btn btn-info btn-sm view_data_param" maileclipse-data-toggle="tooltip" data-placement="top" title="Elequent Collection" param-key="{{ $param['key'] }}">
-                                        <i class="fa fa-table mr-1" aria-hidden="true"></i>{{ $param['key'] }}
-                                        </button>
+                                <div class="card">
 
-                                    @elseif(isset($param['data']['type']) && $param['data']['type'] === 'collection')
+                                <ul class="nav nav-pills" id="pills-tab" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Editor</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link {{ !is_null($templateData['text_template']) ? '' : 'disabled' }}" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Plain Text</a>
+                                </li>
+                                </ul>
+                                <div class="tab-content" id="pills-tabContent">
 
-                                        <button type="button" class="btn btn-success btn-sm view_data_param" maileclipse-data-toggle="tooltip" data-placement="top" title="Collection" param-key="{{ $param['key'] }}">
-                                        <i class="fa fa-table mr-1" aria-hidden="true"></i>{{ $param['key'] }}
-                                        </button>
 
-                                    @else
+                                <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                    <div class="p-3" style="border-top: 1px solid #ccc;">
+                                    @foreach($templateData['view_data'] as $param)
 
-                                        <button type="button" class="btn btn-secondary btn-sm view_data_param" maileclipse-data-toggle="tooltip" data-placement="top" title="Simple Variable" param-key="{{ $param['key'] }}">
-                                        <i class="fa fa-anchor mr-1" aria-hidden="true"></i>{{ $param['key'] }}
-                                        </button>
+                                        @if (isset($param['data']['type']) && $param['data']['type'] === 'model')
+                                                <div class="btn-group dropright">
+                                                <button type="button" class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" maileclipse-data-toggle="tooltip" data-placement="top" title="Elequent Model">
+                                                    <i class="fas fa-database mr-1"></i>{{ $param['key'] }}
+                                                </button>
+                                                <div class="dropdown-menu">
 
+                                                    <!-- Dropdown menu links -->
+                                                    @if ( !$param['data']['attributes']->isEmpty() )
+                                                            <a class="dropdown-item view_data_param" param-key="{{ $param['key'] }}" href="#param">{{ $param['key'] }}</a>
+                                                            <div class="dropdown-divider"></div>
+                                                        @foreach( $param['data']['attributes'] as $key => $val )
+                                                            <a class="dropdown-item is-attribute view_data_param" param-parent-key="{{ $param['key'] }}" param-key="{{ $key }}" href="#param">{{ $key }}</a>
+                                                        @endforeach
+
+                                                        @else
+
+                                                        <span class="dropdown-item">No attributes found</span>
+
+                                                    @endif
+
+                                                </div>
+                                                </div>
+
+                                                @elseif(isset($param['data']['type']) && $param['data']['type'] === 'elequent-collection')
+
+                                                    <button type="button" class="btn btn-info btn-sm view_data_param" maileclipse-data-toggle="tooltip" data-placement="top" title="Elequent Collection" param-key="{{ $param['key'] }}">
+                                                    <i class="fa fa-table mr-1" aria-hidden="true"></i>{{ $param['key'] }}
+                                                    </button>
+
+                                                @elseif(isset($param['data']['type']) && $param['data']['type'] === 'collection')
+
+                                                    <button type="button" class="btn btn-success btn-sm view_data_param" maileclipse-data-toggle="tooltip" data-placement="top" title="Collection" param-key="{{ $param['key'] }}">
+                                                    <i class="fa fa-table mr-1" aria-hidden="true"></i>{{ $param['key'] }}
+                                                    </button>
+
+                                                @else
+
+                                                    <button type="button" class="btn btn-secondary btn-sm view_data_param" maileclipse-data-toggle="tooltip" data-placement="top" title="Simple Variable" param-key="{{ $param['key'] }}">
+                                                    <i class="fa fa-anchor mr-1" aria-hidden="true"></i>{{ $param['key'] }}
+                                                    </button>
+
+                                                @endif
+
+                                        @endforeach
+                                    </div>
+                                    <textarea id="template_editor" cols="30" rows="10">{{ $templateData['template'] }}</textarea>
+                                </div>
+                                <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
+                                    @if(!is_null($templateData['text_template']))
+                                        <textarea id="plain_text" cols="30" rows="10">{{ $templateData['text_template'] }}</textarea>
                                     @endif
+                                </div>
+                                </div>
 
-                            @endforeach
-                        </div>
-                        <textarea id="template_editor" cols="30" rows="10">{{ $templateData['template'] }}</textarea>
-                      </div>
-                      <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
-                        @if(!is_null($templateData['text_template']))
-                            <textarea id="plain_text" cols="30" rows="10">{{ $templateData['text_template'] }}</textarea>
-                        @endif
-                      </div>
-                    </div>
-
-                    </div>
-                </div>
-                <div class="col-lg-3 d-none d-lg-block">
-                    <div class="card">
-                        <div class="card-header"><h5>Details</h5></div>
-                        <div class="card-body">
-                            <p style="font-size: .9em;"><b class="font-weight-sixhundred">Mailable:</b> <a href="{{ route('viewMailable', ['name' => $name]) }}">{{ $name }}</a></p>
-                            <p style="font-size: .9em;"><b class="font-weight-sixhundred">Namespace:</b> {{ $templateData['namespace'] }}</p>
-                            <p style="font-size: .9em;"><b class="font-weight-sixhundred">{{ $templateData['is_markdown'] ? 'Markdown' : 'View' }}:</b> {{ $templateData['template_name'] }}</p>
-                            <!-- <p class="text-danger"><i class="fas fa-trash align-middle"></i><a href="#">Send to trash</a></p> -->
-                            {{-- <p class="text-danger"><i class="fas fa-trash"></i> Delete Template</p> --}}
+                                </div>
+                            </div>
+                            <div class="col-lg-3 d-none d-lg-block">
+                                <div class="card">
+                                    <div class="card-header"><h5>Details</h5></div>
+                                    <div class="card-body">
+                                        <p style="font-size: .9em;"><b class="font-weight-sixhundred">Mailable:</b> <a href="{{ route('viewMailable', ['name' => $name]) }}">{{ $name }}</a></p>
+                                        <p style="font-size: .9em;"><b class="font-weight-sixhundred">Namespace:</b> {{ $templateData['namespace'] }}</p>
+                                        <p style="font-size: .9em;"><b class="font-weight-sixhundred">{{ $templateData['is_markdown'] ? 'Markdown' : 'View' }}:</b> {{ $templateData['template_name'] }}</p>
+                                        <!-- <p class="text-danger"><i class="fas fa-trash align-middle"></i><a href="#">Send to trash</a></p> -->
+                                        {{-- <p class="text-danger"><i class="fas fa-trash"></i> Delete Template</p> --}}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
- </div>
+    </div>
 
 <script type="text/javascript">
 
