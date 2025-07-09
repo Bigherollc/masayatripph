@@ -38,15 +38,7 @@
 @endsection
 
 @section('content')
-@php( $pageType = 'withHeader')
-                @if ( request()->route()->getName() !== 'newTemplate' && 
-                    request()->route()->getName() !== 'editMailable' &&
-                    request()->route()->getName() !== 'viewTemplate'
-                    )
-
-                @endif
-
-                @yield('content')
-
+    @php( $pageType = 'withHeader')
+    @yield('content')
     @vite(['Modules/MailTemplates/resources/assets/sass/app.js'], 'build-mailtemplates')
 @endsection

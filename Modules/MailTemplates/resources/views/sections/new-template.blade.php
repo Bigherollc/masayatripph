@@ -8,6 +8,8 @@
 <div class="page-wrapper">
         <div class="page-content-tab">
             <div class="container-fluid">
+                <div class="col-md-12 row mailtemplate-cover">
+                    @include('mailtemplates::layout.sidebar')
                     <div class="col-lg-10 col-md-12">
                         <nav aria-label="breadcrumb">
                         <ol class="breadcrumb">
@@ -151,6 +153,7 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
                     </div>
                 </div>
             </div>
