@@ -231,7 +231,9 @@ class MailEclipse
      */
     public static function getTemplates(): Collection
     {
-        return collect(json_decode(file_get_contents(self::getTemplatesFile())));
+        $data = collect(json_decode(file_get_contents(self::getTemplatesFile())));
+        return $data;
+
     }
 
     /**
@@ -521,7 +523,6 @@ class MailEclipse
                     } else {
                         $viewData = self::getMailableViewData(new $mailableClass, $mailableData);
                     }
-
                     $fqcns[$i] = [
                         'data' => $mailableData,
                         'markdown' => self::getMarkdownViewName($mailableData),
