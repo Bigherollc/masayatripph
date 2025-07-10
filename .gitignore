@@ -27,3 +27,4 @@ Dockerfile
 /public/hot
 /Modules/*/vendor
 *.sql
+masayatrip.code-workspace

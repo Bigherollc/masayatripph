@@ -12,8 +12,8 @@ class MembershipSettingController extends Controller
 
     public function __construct()
     {
-        // $this->middleware(['permission:membership settings list,admin'])->only('index');
-        // $this->middleware(['permission:membership settings update,admin'])->only(['edit', 'create', 'store']);
+        $this->middleware(['permission:membership settings list,admin'])->only('index');
+        $this->middleware(['permission:membership settings update,admin'])->only(['edit', 'create', 'store']);
     }
 
     public function index()

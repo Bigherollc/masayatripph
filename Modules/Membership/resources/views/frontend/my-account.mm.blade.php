@@ -376,41 +376,7 @@
                     <div class="tab-pane" id="bookings" role="tabpanel" aria-labelledby="bookings">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
                             <div id="app-bookings">
-                                <bookings :translations="{{ json_encode([
-                                    // Country names
-                                    'indonesia' => __('messages.indonesia'),
-                                    'philippines' => __('messages.philippines'),
-                                    'singapore' => __('messages.singapore'),
-                                    'thailand' => __('messages.thailand'),
-                                    'malaysia' => __('messages.malaysia'),
-                                    'vietnam' => __('messages.vietnam'),
-                                    'singapore_city' => __('messages.singapore_city'),
-                                    
-                                    // Major Southeast Asian cities
-                                    'manila' => __('messages.manila'),
-                                    'city_of_manila' => __('messages.city_of_manila'),
-                                    'cebu' => __('messages.cebu'),
-                                    'davao' => __('messages.davao'),
-                                    'boracay' => __('messages.boracay'),
-                                    'palawan' => __('messages.palawan'),
-                                    'baguio' => __('messages.baguio'),
-                                    'malay' => __('messages.malay'),
-                                    'bangkok' => __('messages.bangkok'),
-                                    'phuket' => __('messages.phuket'),
-                                    'chiang_mai' => __('messages.chiang_mai'),
-                                    'pattaya' => __('messages.pattaya'),
-                                    'jakarta' => __('messages.jakarta'),
-                                    'bali' => __('messages.bali'),
-                                    'yogyakarta' => __('messages.yogyakarta'),
-                                    'ubud' => __('messages.ubud'),
-                                    'kuala_lumpur' => __('messages.kuala_lumpur'),
-                                    'penang' => __('messages.penang'),
-                                    'langkawi' => __('messages.langkawi'),
-                                    'ho_chi_minh_city' => __('messages.ho_chi_minh_city'),
-                                    'hanoi' => __('messages.hanoi'),
-                                    'da_nang' => __('messages.da_nang'),
-                                    'hoi_an' => __('messages.hoi_an'),
-                                ]) }}" />
+                                <bookings />
                             </div>
                         </div>
                     </div>

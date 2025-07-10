@@ -9260,16 +9260,16 @@
         },
         {
             "name": "yansongda/pay",
-            "version": "v3.7.14",
+            "version": "v3.7.16",
             "source": {
                 "type": "git",
                 "url": "https://github.com/yansongda/pay.git",
-                "reference": "a000bd7dec9c98f64e70173559b9656702b21a79"
+                "reference": "f24aea15bbfc2ec23b1201168d81f73a99433a8f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yansongda/pay/zipball/a000bd7dec9c98f64e70173559b9656702b21a79",
-                "reference": "a000bd7dec9c98f64e70173559b9656702b21a79",
+                "url": "https://api.github.com/repos/yansongda/pay/zipball/f24aea15bbfc2ec23b1201168d81f73a99433a8f",
+                "reference": "f24aea15bbfc2ec23b1201168d81f73a99433a8f",
                 "shasum": ""
             },
             "require": {
@@ -9329,7 +9329,7 @@
                 "issues": "https://github.com/yansongda/pay/issues",
                 "source": "https://github.com/yansongda/pay"
             },
-            "time": "2025-04-12T02:09:16+00:00"
+            "time": "2025-06-12T05:51:47+00:00"
         },
         {
             "name": "yansongda/supports",
