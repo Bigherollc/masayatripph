@@ -2,7 +2,7 @@
     @if(count($data) > 0)
         @foreach($data as $voucher)
             <div class="col-md-6 mb-4">
-                <div class="card shadow-sm border rounded p-3" style="border-radius: 12px;">
+                <div class="card shadow-sm border rounded p-3 {{ $voucher->is_fully_used ? 'opacity-50' : '' }}" style="border-radius: 12px;">
                     <div class="d-flex">
                         {{-- Left Column: QR & Links --}}
                         <div class="me-4" style="min-width: 180px; max-width: 200px;">
@@ -11,12 +11,17 @@
                                     {!! QrCode::format('svg')->size(124)->generate($voucher->unique_identifier) !!}
                                 </div>
 
-                                <button onclick="downloadVoucher('{{ $voucher->id }}', '{{ $voucher->restaurant_name ?? 'Restaurant' }}', '{{ $voucher->discount ?? 'Discount' }}', '{{ $voucher->unique_identifier }}')" 
-                                   class="btn btn-outline-primary btn-sm mt-2 ml-2" 
-                                   style="width: 140px;">
-                                    <i class="fa fa-download me-1"></i>Download
-                                    
-                                </button>
+                                @if(!$voucher->is_fully_used)
+                                    <button onclick="downloadVoucher('{{ $voucher->id }}', '{{ $voucher->restaurant_name ?? 'Restaurant' }}', '{{ $voucher->discount ?? 'Discount' }}', '{{ $voucher->unique_identifier }}')" 
+                                       class="btn btn-outline-primary btn-sm mt-2 ml-2" 
+                                       style="width: 140px;">
+                                        <i class="fa fa-download me-1"></i>Download
+                                    </button>
+                                @else
+                                    <button class="btn btn-secondary btn-sm mt-2 ml-2" disabled style="width: 140px;">
+                                        <i class="fa fa-ban me-1"></i>Fully Used
+                                    </button>
+                                @endif
                             </div>
                         </div>
 
@@ -28,8 +33,8 @@
                             </div>
 
                             <div class="d-flex flex-column gap-2">
-                                <div><i class="fa fa-link me-2 text-primary"></i>Website URL</div>
-                                <div><i class="fa fa-chart-bar me-2 text-primary"></i>{{ rand(1, 5) }} Scans</div>
+                                <div><i class="fa fa-chart-bar me-2 text-primary"></i>Used: {{ $voucher->usage_count ?? 0 }}/{{ $voucher->usage_limit ?? 1 }}</div>
+                                <div><i class="fa fa-clock me-2 text-success"></i>{{ $voucher->remaining_usage ?? 1 }} Remaining</div>
                             </div>
                         </div>
                     </div>

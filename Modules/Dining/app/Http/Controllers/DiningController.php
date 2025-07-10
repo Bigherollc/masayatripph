@@ -103,10 +103,13 @@ class DiningController extends Controller
             ]);
         }
 
-        if ($userVoucher->is_redeem) {
+        // Check if voucher can still be used
+        if (!$userVoucher->canBeUsed()) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Voucher already redeemed',
+                'message' => $userVoucher->is_redeem 
+                    ? 'Voucher already fully redeemed' 
+                    : 'Voucher has no remaining uses',
             ]);
         }
 
@@ -120,22 +123,63 @@ class DiningController extends Controller
 
     public function redeemUserVoucher(UserVoucher $userVoucher)
     {
+        // Check if voucher is already fully redeemed (old logic for backward compatibility)
         if ($userVoucher->is_redeem) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'Voucher already redeemed',
+                'message' => 'Voucher already fully redeemed',
+            ]);
+        }
+
+        // Check if voucher can still be used (new usage-based logic)
+        if (!$userVoucher->canBeUsed()) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Voucher has no remaining uses',
             ]);
         }
 
         $user = Auth::user();
-        $userVoucher->is_redeem = true;
+        
+        // Use the voucher (increment usage count)
+        $wasUsed = $userVoucher->useVoucher();
+        
+        if (!$wasUsed) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Unable to use voucher - no remaining uses',
+            ]);
+        }
+
+        // Update processed_by for tracking who processed this usage
         $userVoucher->processed_by = $user->id;
+        
+        // If this was the last use, mark as fully redeemed
+        if ($userVoucher->remaining_usage <= 0) {
+            $userVoucher->is_redeem = true;
+        }
+        
         $userVoucher->save();
+
+        // Prepare response message based on remaining usage
+        $message = 'Voucher successfully used';
+        if ($userVoucher->remaining_usage > 0) {
+            $message .= ". {$userVoucher->remaining_usage} uses remaining.";
+        } else {
+            $message .= ". Voucher is now fully used.";
+        }
 
         return response()->json([
             'status'  => 'success',
-            'message' => 'Voucher successfully redeemed',
+            'message' => $message,
+            'voucher' => [
+                'id' => $userVoucher->id,
+                'usage_count' => $userVoucher->usage_count,
+                'usage_limit' => $userVoucher->usage_limit,
+                'remaining_usage' => $userVoucher->remaining_usage,
+                'is_fully_used' => $userVoucher->is_fully_used,
+                'is_redeem' => $userVoucher->is_redeem,
+            ]
         ]);
     }
-
 }

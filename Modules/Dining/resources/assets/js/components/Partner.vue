@@ -20,36 +20,55 @@
       <div class="col-md-8">
         <div class="card shadow-sm p-3 mb-4">
           <div class="card-body">
-            <!-- Voucher Code Input and Apply Button -->
-            <div class="mb-3">
-              <label for="voucherCode" class="form-label fw-bold">Voucher Code</label>
-              <div class="d-flex justify-content-center">
-                <InputText type="text" class="form-control w-75 me-2" id="voucherCode" v-model="voucherCode" placeholder="Enter voucher code" />
-                <Button class="btn" @click="applyVoucherCode" :disabled="showScanner || applyVoucherIsLoading">
+            <!-- Manual Code Entry Toggle Button -->
+            <div class="mb-3 text-center" v-if="!showManualEntry">
+              <Button variant="outlined" class="btn btn-outline-secondary" severity="secondary" @click="toggleManualEntry" :disabled="showScanner || applyVoucherIsLoading || redeemVoucherIsLoading">
+                <i class="fas fa-keyboard me-2"></i>
+                Enter Code Manually
+              </Button>
+            </div>
+
+            <!-- Voucher Code Input and Apply Button (Hidden by default) -->
+            <div class="mb-3" v-if="showManualEntry">
+              <div class="text-center mb-3">
+                <label for="voucherCode" class="form-label fw-bold">Voucher Code</label>
+              </div>
+              <div class="d-flex justify-content-center mb-3">
+                <InputText type="text" class="form-control w-75" id="voucherCode" v-model="voucherCode" placeholder="Enter voucher code" />
+              </div>
+              <div class="d-flex justify-content-center gap-4">
+                <Button variant="outlined" class="btn btn-sm btn-outline-secondary mr-lg-2" severity="secondary" @click="toggleManualEntry">
+                  <i class="fas fa-times me-1"></i>
+                  Cancel
+                </Button>
+                <Button class="btn btn-sm btn-primary" severity="primary" @click="applyVoucherCode" :disabled="showScanner || applyVoucherIsLoading">
                   <span>APPLY CODE</span>
                 </Button>
               </div>
             </div>
 
-            <!-- Scan Voucher QR Button and Error Message -->
-            <div class="mt-3 d-flex flex-column align-items-center">
-              <button class="btn btn-primary btn-lg" @click="toggleScanner" :disabled="showScanner || applyVoucherIsLoading || redeemVoucherIsLoading">
+            <!-- Scan Voucher QR Button and Error Message (Hidden when manual entry is active) -->
+            <div class="mt-3 d-flex flex-column align-items-center" v-if="!showManualEntry">
+              <Button class="btn btn-primary btn-lg" severity="primary" @click="toggleScanner" :disabled="showScanner || applyVoucherIsLoading || redeemVoucherIsLoading">
                 <span v-if="showScanner" class="d-flex align-items-center">
                   Scanning QR...
                   <span class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></span>
                 </span>
                 <span v-else>
+                  <i class="fas fa-qrcode me-2"></i>
                   Scan Voucher QR
                 </span>
-              </button>
-              <div class="notification-container mt-2 d-flex align-items-center justify-content-center text-center">
-                <div v-if="qrError" class="text-danger">{{ qrError }}</div>
-                <div v-if="qrSuccess" class="text-success">{{ qrSuccess }}</div>
-              </div>
+              </Button>
             </div>
 
-            <!-- QR Code Scanner -->
-            <div v-if="showScanner" class="mt-2 text-center">
+            <!-- Notification Messages (Always visible) -->
+            <div class="notification-container mt-2 d-flex align-items-center justify-content-center text-center">
+              <div v-if="qrError" class="text-danger">{{ qrError }}</div>
+              <div v-if="qrSuccess" class="text-success">{{ qrSuccess }}</div>
+            </div>
+
+            <!-- QR Code Scanner (Centered) -->
+            <div v-if="showScanner" class="mt-3 d-flex justify-content-center">
               <div class="scanner-container d-flex align-items-center justify-content-center">
                 <qrcode-stream 
                   @decode="onDecode" 
@@ -57,7 +76,7 @@
                   @error="onError"
                   :constraints="cameraConstraints"
                 >
-                  <div class="text-muted">
+                  <div class="text-muted text-center">
                     <i class="fas fa-camera fa-2x mb-2"></i>
                     <p>Initializing camera...</p>
                   </div>
@@ -90,9 +109,9 @@
               <small class="text-muted">Expiry Date: {{ formatDate(currentVoucher.expiry_date) }}</small>
             </div>
             <div class="text-center mt-3">
-              <button class="btn btn-success btn-lg" @click="redeemVoucher" :disabled="redeemVoucherIsLoading">
+              <Button variant="outlined" class="btn btn-success btn-lg" @click="redeemVoucher" :disabled="redeemVoucherIsLoading">
                 <span>REDEEM</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -115,6 +134,7 @@ const voucherCode = ref("");
 const qrError = ref("");
 const qrSuccess = ref("");
 const showScanner = ref(false);
+const showManualEntry = ref(false);
 const applyVoucherIsLoading = ref(false);
 const redeemVoucherIsLoading = ref(false);
 const currentVoucher = ref(null);
@@ -136,6 +156,17 @@ const cameraConstraints = ref({
   }
 });
 
+const toggleManualEntry = () => {
+  showManualEntry.value = !showManualEntry.value;
+  if (!showManualEntry.value) {
+    // Clear form when hiding manual entry
+    voucherCode.value = "";
+    qrError.value = "";
+    qrSuccess.value = "";
+    currentVoucher.value = null;
+  }
+};
+
 const toggleScanner = () => {
   showScanner.value = !showScanner.value;
   qrError.value = "";
@@ -152,12 +183,14 @@ const toggleScanner = () => {
   }
 };
 
-const onDecode = (decodedString) => {
+const onDecode = async (decodedString) => {
   if (decodedString.trim()) {
     voucherCode.value = decodedString.trim();
     showScanner.value = false;
     qrError.value = "";
-    applyVoucherCode();
+    
+    // Automatically redeem after successful scan
+    await applyAndRedeemVoucherCode();
   } else {
     qrError.value = "QR scan failed. Please try again.";
     qrSuccess.value = "";
@@ -195,6 +228,88 @@ const onError = (error) => {
   showScanner.value = false;
 };
 
+const applyAndRedeemVoucherCode = async () => {
+  if (!voucherCode.value) {
+    qrError.value = "Please enter a valid voucher code.";
+    currentVoucher.value = null;
+    return;
+  }
+
+  applyVoucherIsLoading.value = true;
+  try {
+    // First, get the voucher details
+    const response = await axios.get(`/api/v1/dining/partner/voucher/${voucherCode.value}`);
+    const data = response.data;
+
+    if (data.status === 'error') {
+      qrError.value = data.message;
+      qrSuccess.value = "";
+      currentVoucher.value = null;
+      return;
+    }
+
+    const voucher = data.voucher;
+    
+    // Check if voucher can be used
+    if (voucher.is_fully_used) {
+      qrError.value = "This voucher has been fully used.";
+      qrSuccess.value = "";
+      currentVoucher.value = null;
+      return;
+    }
+
+    // Set current voucher for display
+    currentVoucher.value = {
+      id: voucher.id,
+      code: voucher.unique_identifier,
+      type: voucher.voucher_restaurant.discount_type,
+      value: voucher.voucher_restaurant.discount_value,
+      currency: "₱",
+      expiry_date: voucher.voucher_restaurant.validity_to,
+      usage_limit: voucher.usage_limit,
+      usage_count: voucher.usage_count,
+      remaining_usage: voucher.remaining_usage
+    };
+    
+    // Automatically redeem the voucher
+    const redeemResponse = await axios.post(`/api/v1/dining/partner/voucher/${voucher.id}`);
+    const redeemData = redeemResponse.data;
+
+    if (redeemData.status === 'success') {
+      // Update the current voucher data
+      currentVoucher.value.usage_count = redeemData.voucher.usage_count;
+      currentVoucher.value.remaining_usage = redeemData.voucher.remaining_usage;
+      
+      if (redeemData.voucher.is_fully_used) {
+        qrSuccess.value = "Voucher redeemed successfully! This voucher is now fully used.";
+        // Keep voucher visible for a moment, then clear
+        setTimeout(() => {
+          currentVoucher.value = null;
+          voucherCode.value = "";
+        }, 3000);
+      } else {
+        qrSuccess.value = `Voucher redeemed successfully! ${redeemData.voucher.remaining_usage} uses remaining.`;
+        // Clear after showing success
+        setTimeout(() => {
+          currentVoucher.value = null;
+          voucherCode.value = "";
+          qrSuccess.value = "";
+        }, 3000);
+      }
+    } else {
+      qrError.value = redeemData.message;
+    }
+
+  } catch (error) {
+    qrError.value = error.response?.data?.message || "An error occurred while processing the voucher.";
+    qrSuccess.value = "";
+    currentVoucher.value = null;
+  } finally {
+    applyVoucherIsLoading.value = false;
+  }
+};
+
+// Keep the original applyVoucherCode for manual entry (without auto-redeem)
 const applyVoucherCode = async () => {
   if (!voucherCode.value) {
     qrError.value = "Please enter a valid voucher code.";
@@ -215,18 +330,31 @@ const applyVoucherCode = async () => {
     }
 
     const voucher = data.voucher;
+    
+    // Check if voucher can be used
+    if (voucher.is_fully_used) {
+      qrError.value = "This voucher has been fully used.";
+      qrSuccess.value = "";
+      currentVoucher.value = null;
+      return;
+    }
+
     currentVoucher.value = {
       id: voucher.id,
       code: voucher.unique_identifier,
       type: voucher.voucher_restaurant.discount_type,
       value: voucher.voucher_restaurant.discount_value,
       currency: "₱",
-      expiry_date: voucher.voucher_restaurant.validity_to
+      expiry_date: voucher.voucher_restaurant.validity_to,
+      usage_limit: voucher.usage_limit,
+      usage_count: voucher.usage_count,
+      remaining_usage: voucher.remaining_usage
     };
-    qrSuccess.value = `Code ${voucher.unique_identifier} applied successfully.`;
+    
+    qrSuccess.value = `Code ${voucher.unique_identifier} applied successfully. ${voucher.remaining_usage} uses remaining.`;
     qrError.value = "";
   } catch (error) {
-    qrError.value = error.response.data.message || "An error occurred while applying the voucher code.";
+    qrError.value = error.response?.data?.message || "An error occurred while applying the voucher code.";
     qrSuccess.value = "";
     currentVoucher.value = null;
   } finally {
@@ -242,26 +370,28 @@ const redeemVoucher = async () => {
     const response = await axios.post(`/api/v1/dining/partner/voucher/${currentVoucher.value.id}`);
     const data = response.data;
 
-    if (data.status === 'error') {
+    if (data.status === 'success') {
+      // Update the current voucher data
+      currentVoucher.value.usage_count = data.voucher.usage_count;
+      currentVoucher.value.remaining_usage = data.voucher.remaining_usage;
+      
+      if (data.voucher.is_fully_used) {
+        qrSuccess.value = "Voucher used successfully! This voucher is now fully used.";
+        currentVoucher.value = null;
+      } else {
+        qrSuccess.value = `Voucher used successfully! ${data.voucher.remaining_usage} uses remaining.`;
+      }
+    } else {
       qrError.value = data.message;
-      qrSuccess.value = "";
-      return;
     }
-
-    qrSuccess.value = "Voucher successfully redeemed.";
-    qrError.value = "";
-    currentVoucher.value = null;
-    voucherCode.value = "";
   } catch (error) {
     qrError.value = error.response.data.message || "An error occurred while redeeming the voucher.";
-    qrSuccess.value = "";
   } finally {
     redeemVoucherIsLoading.value = false;
   }
 };
 
 const formatDate = (dateString) => moment(dateString).format('MMM DD, YYYY');
-
 </script>
 
 <style scoped>
@@ -272,6 +402,7 @@ const formatDate = (dateString) => moment(dateString).format('MMM DD, YYYY');
   padding: 10px;
   width: 275px;
   height: 275px;
+  margin: 0 auto; /* Center the scanner container */
 }
 
 .notification-container {
