@@ -11,26 +11,12 @@
                                     {!! QrCode::format('svg')->size(124)->generate($voucher->unique_identifier) !!}
                                 </div>
 
-                                <a href="{{ $voucher->url ?? '#' }}" class="btn btn-success btn-sm my-2 ml-2" target="_blank"
-                                   style="width: 140px; font-weight: 600;">
-                                    SCAN ME
-                                </a>
-
-                                {{-- QR Short & Full URLs aligned with QR image --}}
-                                <div class="text-muted small" style="width: 170px; margin: 0 auto;">
-                                    <div class="d-flex align-items-start">
-                                        <i class="fa fa-link me-1 text-success"></i>
-                                        <span>{{ $voucher->short_url ?? 'qr.link/' . substr($voucher->unique_identifier, 0, 6) }}</span>
-                                    </div>
-                                    <div class="d-flex align-items-start">
-                                        <i class="fa fa-globe me-1 text-success"></i>
-                                        <span>{{ $voucher->full_url ?? 'https://qr.io/' . substr($voucher->unique_identifier, 0, 8) }}</span>
-                                    </div>
-                                </div>
-
-                                <a href="#" class="btn btn-outline-primary btn-sm mt-2 ml-2" style="width: 140px;">
+                                <button onclick="downloadVoucher('{{ $voucher->id }}', '{{ $voucher->restaurant_name ?? 'Restaurant' }}', '{{ $voucher->discount ?? 'Discount' }}', '{{ $voucher->unique_identifier }}')" 
+                                   class="btn btn-outline-primary btn-sm mt-2 ml-2" 
+                                   style="width: 140px;">
                                     <i class="fa fa-download me-1"></i>Download
-                                </a>
+                                    
+                                </button>
                             </div>
                         </div>
 
@@ -44,8 +30,6 @@
                             <div class="d-flex flex-column gap-2">
                                 <div><i class="fa fa-link me-2 text-primary"></i>Website URL</div>
                                 <div><i class="fa fa-chart-bar me-2 text-primary"></i>{{ rand(1, 5) }} Scans</div>
-                                <div><i class="fa fa-edit me-2 text-primary"></i>Edit Content</div>
-                                <div><i class="fa fa-archive me-2 text-primary"></i>Archive</div>
                             </div>
                         </div>
                     </div>
@@ -58,3 +42,105 @@
         </div>
     @endif
 </div>
+
+{{-- Add this script at the bottom of the file --}}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+function downloadVoucher(voucherId, restaurantName, discount, voucherCode) {
+    // Debug: Log the parameters to see what's being passed
+    console.log('Parameters:', { voucherId, restaurantName, discount, voucherCode });
+    
+    // Create a temporary container for the voucher design
+    const tempContainer = document.createElement('div');
+    tempContainer.style.position = 'fixed';
+    tempContainer.style.top = '-9999px';
+    tempContainer.style.left = '-9999px';
+    tempContainer.style.width = '400px';
+    tempContainer.style.height = '500px';
+    tempContainer.style.backgroundColor = 'white';
+    tempContainer.style.fontFamily = 'Arial, sans-serif';
+    
+    // Generate QR code SVG
+    const qrCodeSvg = `{!! QrCode::format('svg')->size(280)->generate('PLACEHOLDER_CODE') !!}`.replace('PLACEHOLDER_CODE', voucherCode);
+    
+    tempContainer.innerHTML = `
+        <div style="
+            width: 400px;
+            height: 500px;
+            background: white;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        ">
+            <div style="
+                width: 280px;
+                height: 280px;
+                margin-bottom: 30px;
+                padding: 10px;
+                background: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            ">
+                ${qrCodeSvg}
+            </div>
+            
+            <div style="text-align: center; width: 100%;">
+                <div style="
+                    font-size: 24px; 
+                    font-weight: bold; 
+                    color: #212529; 
+                    margin-bottom: 10px;
+                    line-height: 1.2;
+                    word-wrap: break-word;
+                ">
+                    ${restaurantName || 'Restaurant Name'}
+                </div>
+                <div style="
+                    font-size: 18px; 
+                    color: #6c757d; 
+                    font-weight: 500;
+                    word-wrap: break-word;
+                ">
+                    ${discount || 'No Discount'}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(tempContainer);
+    
+    // Generate and download the image
+    html2canvas(tempContainer, {
+        backgroundColor: '#ffffff',
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        width: 400,
+        height: 500
+    }).then(canvas => {
+        // Create download link
+        const link = document.createElement('a');
+        link.download = `${restaurantName.toLowerCase().replace(/\s+/g, '-')}-voucher-${voucherCode}.png`;
+        link.href = canvas.toDataURL('image/png');
+        
+        // Trigger download
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Clean up
+        document.body.removeChild(tempContainer);
+    }).catch(error => {
+        console.error('Error generating voucher image:', error);
+        alert('Error generating voucher image. Please try again.');
+        document.body.removeChild(tempContainer);
+    });
+}
+</script>
