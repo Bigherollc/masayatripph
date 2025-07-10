@@ -8,9 +8,9 @@ class MembershipUserController extends Controller
 {
     public function __construct()
     {
-        // $this->middleware(['permission:membership users list,admin'])->only('index');
-        // $this->middleware(['permission:membership users create,admin'])->only('create');
-        // $this->middleware(['permission:membership users update,admin'])->only(['edit']);
+        $this->middleware(['permission:membership users list,admin'])->only('index');
+        $this->middleware(['permission:membership users create,admin'])->only('create');
+        $this->middleware(['permission:membership users update,admin'])->only(['edit']);
     }
 
     public function index()
