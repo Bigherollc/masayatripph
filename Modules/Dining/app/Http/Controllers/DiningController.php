@@ -128,11 +128,8 @@ class DiningController extends Controller
         }
 
         $user = Auth::user();
-        if ($user->isDiningAdmin()) {
-            $userVoucher->processed_by = $user->id;
-        }
-
         $userVoucher->is_redeem = true;
+        $userVoucher->processed_by = $user->id;
         $userVoucher->save();
 
         return response()->json([
