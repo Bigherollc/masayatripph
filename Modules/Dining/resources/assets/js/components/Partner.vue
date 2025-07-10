@@ -55,7 +55,7 @@
                   @decode="onDecode" 
                   @init="onInit" 
                   @error="onError"
-                  :constraints="{ video: { facingMode: 'environment' } }"
+                  :constraints="cameraConstraints"
                 >
                   <div class="text-muted">
                     <i class="fas fa-camera fa-2x mb-2"></i>
@@ -121,6 +121,20 @@ const currentVoucher = ref(null);
 const address = props.data.restaurant.street_address && props.data.restaurant.city 
   ? `${props.data.restaurant.street_address}, ${props.data.restaurant.city}` 
   : '(not set)';
+const cameraConstraints = ref({
+  video: {
+    facingMode: 'environment',
+    focusMode: 'continuous',
+    width: { ideal: 1280 },
+    height: { ideal: 720 },
+    advanced: [
+      { focusMode: 'continuous' },
+      { focusMode: 'single-shot' },
+      { focusDistance: { min: 0.1, max: Infinity } },
+      { torch: false }
+    ]
+  }
+});
 
 const toggleScanner = () => {
   showScanner.value = !showScanner.value;
