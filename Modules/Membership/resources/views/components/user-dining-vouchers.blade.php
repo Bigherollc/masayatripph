@@ -48,104 +48,158 @@
     @endif
 </div>
 
-{{-- Add this script at the bottom of the file --}}
+{{-- Use qrious library instead - more reliable --}}
+<script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 function downloadVoucher(voucherId, restaurantName, discount, voucherCode) {
     // Debug: Log the parameters to see what's being passed
     console.log('Parameters:', { voucherId, restaurantName, discount, voucherCode });
     
-    // Create a temporary container for the voucher design
-    const tempContainer = document.createElement('div');
-    tempContainer.style.position = 'fixed';
-    tempContainer.style.top = '-9999px';
-    tempContainer.style.left = '-9999px';
-    tempContainer.style.width = '400px';
-    tempContainer.style.height = '500px';
-    tempContainer.style.backgroundColor = 'white';
-    tempContainer.style.fontFamily = 'Arial, sans-serif';
+    // Check if QRious library is loaded
+    if (typeof QRious === 'undefined') {
+        console.error('QRious library not loaded');
+        alert('QR Code library not loaded. Please refresh the page and try again.');
+        return;
+    }
     
-    // Generate QR code SVG
-    const qrCodeSvg = `{!! QrCode::format('svg')->size(280)->generate('PLACEHOLDER_CODE') !!}`.replace('PLACEHOLDER_CODE', voucherCode);
+    // Check if html2canvas library is loaded
+    if (typeof html2canvas === 'undefined') {
+        console.error('html2canvas library not loaded');
+        alert('Image generation library not loaded. Please refresh the page and try again.');
+        return;
+    }
     
-    tempContainer.innerHTML = `
-        <div style="
-            width: 400px;
-            height: 500px;
-            background: white;
-            padding: 20px;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-            border-radius: 15px;
-        ">
+    try {
+        // Create a temporary container for the voucher design
+        const tempContainer = document.createElement('div');
+        tempContainer.style.position = 'fixed';
+        tempContainer.style.top = '-9999px';
+        tempContainer.style.left = '-9999px';
+        tempContainer.style.width = '400px';
+        tempContainer.style.height = '500px';
+        tempContainer.style.backgroundColor = 'white';
+        tempContainer.style.fontFamily = 'Arial, sans-serif';
+        
+        // Generate QR code using QRious library
+        const qr = new QRious({
+            value: voucherCode,
+            size: 280,
+            level: 'M'
+        });
+        
+        const qrCodeDataUrl = qr.toDataURL();
+        
+        tempContainer.innerHTML = `
             <div style="
-                width: 280px;
-                height: 280px;
-                margin-bottom: 30px;
-                padding: 10px;
+                width: 400px;
+                height: 500px;
                 background: white;
+                padding: 20px;
+                box-sizing: border-box;
                 display: flex;
+                flex-direction: column;
                 align-items: center;
                 justify-content: center;
+                position: relative;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+                border-radius: 15px;
             ">
-                ${qrCodeSvg}
+                <div style="
+                    width: 280px;
+                    height: 280px;
+                    margin-bottom: 30px;
+                    padding: 10px;
+                    background: white;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                ">
+                    <img src="${qrCodeDataUrl}" style="width: 280px; height: 280px;" />
+                </div>
+                
+                <div style="text-align: center; width: 100%;">
+                    <div style="
+                        font-size: 24px; 
+                        font-weight: bold; 
+                        color: #212529; 
+                        margin-bottom: 10px;
+                        line-height: 1.2;
+                        word-wrap: break-word;
+                    ">
+                        ${restaurantName || 'Restaurant Name'}
+                    </div>
+                    <div style="
+                        font-size: 18px; 
+                        color: #6c757d; 
+                        font-weight: 500;
+                        word-wrap: break-word;
+                    ">
+                        ${discount || 'No Discount'}
+                    </div>
+                </div>
             </div>
+        `;
+        
+        document.body.appendChild(tempContainer);
+        
+        // Generate and download the image
+        html2canvas(tempContainer, {
+            backgroundColor: '#ffffff',
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            width: 400,
+            height: 500
+        }).then(canvas => {
+            // Create download link
+            const link = document.createElement('a');
+            const fileName = `${restaurantName.toLowerCase().replace(/\s+/g, '-')}-voucher-${voucherCode}.png`;
+            link.download = fileName;
+            link.href = canvas.toDataURL('image/png');
             
-            <div style="text-align: center; width: 100%;">
-                <div style="
-                    font-size: 24px; 
-                    font-weight: bold; 
-                    color: #212529; 
-                    margin-bottom: 10px;
-                    line-height: 1.2;
-                    word-wrap: break-word;
-                ">
-                    ${restaurantName || 'Restaurant Name'}
-                </div>
-                <div style="
-                    font-size: 18px; 
-                    color: #6c757d; 
-                    font-weight: 500;
-                    word-wrap: break-word;
-                ">
-                    ${discount || 'No Discount'}
-                </div>
-            </div>
-        </div>
-    `;
-    
-    document.body.appendChild(tempContainer);
-    
-    // Generate and download the image
-    html2canvas(tempContainer, {
-        backgroundColor: '#ffffff',
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        width: 400,
-        height: 500
-    }).then(canvas => {
-        // Create download link
-        const link = document.createElement('a');
-        link.download = `${restaurantName.toLowerCase().replace(/\s+/g, '-')}-voucher-${voucherCode}.png`;
-        link.href = canvas.toDataURL('image/png');
+            // Trigger download
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Clean up
+            document.body.removeChild(tempContainer);
+            
+            console.log('Voucher downloaded successfully:', fileName);
+        }).catch(error => {
+            console.error('Error generating voucher image:', error);
+            alert('Error generating voucher image. Please try again.');
+            document.body.removeChild(tempContainer);
+        });
         
-        // Trigger download
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        
-        // Clean up
-        document.body.removeChild(tempContainer);
-    }).catch(error => {
-        console.error('Error generating voucher image:', error);
-        alert('Error generating voucher image. Please try again.');
-        document.body.removeChild(tempContainer);
-    });
+    } catch (error) {
+        console.error('Error in downloadVoucher function:', error);
+        alert('Error generating voucher. Please try again.');
+    }
 }
+
+// Wait for libraries to load before allowing downloads
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded, checking for libraries...');
+    
+    // Check if libraries are loaded
+    let checkInterval = setInterval(function() {
+        if (typeof QRious !== 'undefined' && typeof html2canvas !== 'undefined') {
+            console.log('QRious and html2canvas libraries loaded successfully');
+            clearInterval(checkInterval);
+        }
+    }, 100);
+    
+    // Stop checking after 10 seconds
+    setTimeout(function() {
+        clearInterval(checkInterval);
+        if (typeof QRious === 'undefined') {
+            console.error('QRious library failed to load');
+        }
+        if (typeof html2canvas === 'undefined') {
+            console.error('html2canvas library failed to load');
+        }
+    }, 10000);
+});
 </script>
