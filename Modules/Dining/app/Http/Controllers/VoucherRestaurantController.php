@@ -272,7 +272,6 @@ class VoucherRestaurantController extends Controller
                 ]);
             }
 
-
             $voucher = VoucherRestaurant::find($request->voucherId);
             if (!$voucher) {
                 return response()->json([
@@ -301,6 +300,8 @@ class VoucherRestaurantController extends Controller
                 'voucher_restaurant_id' => $voucher->id,
                 'unique_identifier' => Str::uuid()->toString(),
                 'transaction_id' => $transaction->id,
+                'usage_limit' => $voucher->usage_limit_person ?? 1,
+                'usage_count' => 0,
             ]);
 
             TransactionActionHistory::create([

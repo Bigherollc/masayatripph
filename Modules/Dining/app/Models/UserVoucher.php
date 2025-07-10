@@ -22,6 +22,8 @@ class UserVoucher extends Model
         'is_redeem',
         'processed_by',
         'transaction_id',
+        'usage_limit',
+        'usage_count',
     ];
 
     /**
@@ -40,7 +42,7 @@ class UserVoucher extends Model
      * @var array
      */
     protected $appends = [
-        'restaurant_name', 'discount_type', 'discount_value', 'voucher_image', 'discount'
+        'restaurant_name', 'discount_type', 'discount_value', 'voucher_image', 'discount', 'remaining_usage', 'is_fully_used'
     ];
 
     public function voucherRestaurant()
@@ -119,5 +121,35 @@ class UserVoucher extends Model
         }
 
         return null;
+    }
+
+    public function getRemainingUsageAttribute()
+    {
+        return max(0, ($this->usage_limit ?? 1) - ($this->usage_count ?? 0));
+    }
+
+    public function getIsFullyUsedAttribute()
+    {
+        return $this->remaining_usage <= 0;
+    }
+
+    /**
+     * Use the voucher (increment usage count)
+     */
+    public function useVoucher()
+    {
+        if ($this->remaining_usage > 0) {
+            $this->increment('usage_count');
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Check if voucher can be used
+     */
+    public function canBeUsed()
+    {
+        return $this->remaining_usage > 0 && !$this->is_redeem;
     }
 }
