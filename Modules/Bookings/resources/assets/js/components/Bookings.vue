@@ -4,8 +4,7 @@
             <div class="fs-5  text-dark">
                 Manage Bookings
             </div>
-            <p>Manage your hotel reservations and tour bookings all in one place for a seamless
-                experience.</p>
+            <p>Manage your hotel reservations and tour bookings all in one place for a seamless experience.</p>
         </div>
         <div class="col-12 my-4">
             <div class="d-flex flex-column md:flex-row justify-content-between gap-1 md:gap-3">
@@ -44,7 +43,6 @@
                 <Column header="Hotel / Tour Details" style="width: 30%"  class="text-center">
                     <template #body="{ data }">
                         <div v-if="data.type == 'Hotel'" class="d-flex align-items-center">
-
                             <div class="d-flex flex-column align-items-center justify-content-center text-center  p-1">
                                 <div class="w-4 surface-500 mb-2">
                                     <img :src="data.transaction.hotel.image"  class="w-100 shadow-sm">
@@ -58,8 +56,6 @@
                             </div>
                         </div>
                         <div v-else class="d-flex align-items-center">
-
-
                             <div class="d-flex flex-column align-items-center justify-content-center text-center  p-1">
                                 <div class="w-4 surface-500 mb-2">
                                     <img :src="data.transaction.voucher.images[0].url" class="w-100">
@@ -195,13 +191,17 @@
             }
         }
 
+        // Handle booking type - send 'all' to backend which will include both hotels and tours
+        // since the backend filters out other transaction types anyway
+        let booking_type = filters.value.type;
+
         try {
             const response = await axios.get('/api/bookings',{
                 params: {
                     page: page,
                     booking_id: filters.value.id,
                     booking_period: booking_period,
-                    booking_type: filters.value.type,
+                    booking_type: booking_type,
                     booking_status: filters.value.status
                 }
             });

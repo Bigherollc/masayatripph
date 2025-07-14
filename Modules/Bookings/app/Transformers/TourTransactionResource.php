@@ -14,7 +14,15 @@ class TourTransactionResource extends JsonResource
      */
     public function toArray(Request $request): array
     {       
-        $transaction = $this->transactionTravelPackageDetail[0];
+        // Add null checks before accessing array elements
+        $transactionDeal = $this->transactionDeal;
+        
+        if (!$transactionDeal || $transactionDeal->count() === 0) {
+            return [];
+        }
+        
+        $firstDeal = $transactionDeal[0];        
+        $transaction = $firstDeal->transactionTravelPackageDetail[0];
         $travel_package = $transaction->travelPackage;
         $voucher = $travel_package->voucher;
         $merchant = $travel_package->merchant;

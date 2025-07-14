@@ -51,7 +51,9 @@ class RatePlansController extends Controller
     public function create($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
@@ -86,7 +88,9 @@ class RatePlansController extends Controller
     public function store(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
@@ -117,7 +121,9 @@ class RatePlansController extends Controller
     public function show($id, $hotelId)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($hotelId);
             $id = Crypt::decryptString($id);
@@ -173,7 +179,9 @@ class RatePlansController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::guard('admin')->user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
@@ -204,7 +212,9 @@ class RatePlansController extends Controller
     public function delete($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 

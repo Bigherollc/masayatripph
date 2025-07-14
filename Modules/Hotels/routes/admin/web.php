@@ -48,7 +48,7 @@ Route::middleware(['auth:admin'])->prefix('hotel')->group(function () {
 
     Route::prefix('/bookings')->group(function () {
         Route::get('/{id?}', [TransactionController::class, 'getHotelBookings']);
-        Route::post('/updateBooking/{id}', [TransactionController::class, 'updateBooking']);
+        Route::put('/{id}', [TransactionController::class, 'updateBooking']);
     });
 
     // Route::prefix('/roomType')->controller(RoomTypeController::class)->group(function () {

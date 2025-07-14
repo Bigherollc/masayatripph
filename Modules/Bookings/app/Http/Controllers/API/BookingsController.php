@@ -17,12 +17,11 @@ class BookingsController extends Controller
 
     public function bookings(Request $request)
     {
-
-
         $booking_id = $request->booking_id;
         $booking_type = $request->booking_type;
         $booking_period = $request->booking_period;
         $booking_status = $request->booking_status;
+        
         if($booking_status == 'upcoming'){
             $statuses = [TransactionStatus::paid()];
         } else if($booking_status == 'completed'){
@@ -36,16 +35,16 @@ class BookingsController extends Controller
         $bookings = Transaction::query()
             ->with([
                 'transactionDeal' => function($query) {
-                    $query->select('id', 'transactionId', 'transactionTypeId'); // Select necessary fields
+                    $query->select('id', 'transactionId', 'transactionTypeId');
                     $query->with([
-                        'transactionType:id,transactionType', // Only select necessary fields in transactionType
+                        'transactionType:id,transactionType',
                         'transactionHotelDetail' => function($query) {
                             $query->with([
-                                'hotel:id,hotelName,city,country', // Select necessary hotel columns
+                                'hotel:id,hotelName,city,country',
                                 'room' => function($query) {
                                     $query->select('id', 'roomTypeId');
                                     $query->with([
-                                        'roomType:id,type,bedConfiguration,description', // Select necessary hotel columns
+                                        'roomType:id,type,bedConfiguration,description',
                                         'roomType.roomImage'
                                     ]);
                                 }
@@ -68,13 +67,15 @@ class BookingsController extends Controller
                     ]);
                 }
             ])
-            ->where('userId',auth()->user()->id)
-            ->whereIn('transactionStatusId',$statuses)
+            ->where('userId', auth()->user()->id)
+            ->whereIn('transactionStatusId', $statuses)
+            ->whereHas('transactionDeal') // Ensure transaction has deals
             ->when($booking_id != null, function ($q) use($booking_id) {
                 $q->where('transactionNumber', 'LIKE', '%' . $booking_id . '%');
+            }, function ($q) {
+                $q->whereNotNull('transactionNumber');
             })
             ->when($booking_period != null && count($booking_period) > 0, function ($q) use($booking_period, $statuses) {
-
                 if(count($booking_period) == 1){
                     $q->whereHas('transactionDeal.transactionHotelDetail', function ($q) use ($booking_period) {
                             $q->whereDate('checkIn', Carbon::parse($booking_period[0])->format('Y-m-d'));
@@ -88,7 +89,12 @@ class BookingsController extends Controller
                             ->whereDate('checkOut', '<=',Carbon::parse($booking_period[1])->format('Y-m-d'));
                     });
                 }
-                $q->whereIn('transactionStatusId',$statuses);
+                $q->whereIn('transactionStatusId', $statuses);
+            })
+            ->when($booking_type == 'all', function ($q) {
+                $q->whereHas('transactionDeal', function ($q) {
+                    $q->whereIn('transactionTypeId', [1, 2]);
+                });
             })
             ->when($booking_type != 'all', function ($q) use($booking_type) {
                 $q->whereHas('transactionDeal', function ($q) use ($booking_type) {
@@ -98,9 +104,14 @@ class BookingsController extends Controller
             })
             ->get();
 
-            return response()->json([
-                'bookings' => BookingResource::collection($bookings)
-            ], 200);
+        // Filter out transactions without transactionDeal to prevent errors
+        $validBookings = $bookings->filter(function ($booking) {
+            return $booking->transactionDeal && $booking->transactionDeal->count() > 0;
+        });
+
+        return response()->json([
+            'bookings' => BookingResource::collection($validBookings)
+        ], 200);
     }
 
     public function details($id)
@@ -122,24 +133,24 @@ class BookingsController extends Controller
     public function cancel(Request $request, $id)
     {
         try {
-
-
             $id = Crypt::decryptString($id);
             $reason = $request->reason;
             $transaction = Transaction::with(['user','transactionDeal.transactionType'])->find($id);
-            if($transaction){
+            
+            if($transaction && $transaction->transactionDeal && $transaction->transactionDeal->count() > 0){
                 $type = $transaction->transactionDeal[0]->transactionType->transactionType;
                 if($type == 'Hotel'){
-                    (new HotelBookingService)->cancel($transaction->load('transactionDeal.transactionHotelDetail'),$reason);
+                    (new HotelBookingService)->cancel($transaction->load('transactionDeal.transactionHotelDetail'), $reason);
                 } else {
-
+                    // Handle other types
                 }
+            } else {
+                return response()->json(['error' => 'Transaction or transaction deals not found'], 404);
             }
 
             return response()->json(['message' => 'Successfully Cancelled!', 'transaction' => $transaction], 200);
         } catch (\Exception $e) {
             DB::rollBack();
-
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
