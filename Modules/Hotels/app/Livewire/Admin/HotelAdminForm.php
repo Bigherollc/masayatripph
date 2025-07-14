@@ -22,6 +22,7 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use function Laravel\Prompts\select;
 use Livewire\Attributes\Validate;
+use Intervention\Image\Laravel\Facades\Image;
 
 class HotelAdminForm extends Component
 {
@@ -375,7 +376,23 @@ class HotelAdminForm extends Component
                 foreach ($this->featured_image as $image) {
                     $fileName = $image->getClientOriginalName();
                     $filePath = 'hotel_images/' . $fileName;
-                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+
+                    $upload = $image;                    
+                    $image = Image::read($image); 
+
+                    
+                    $originalWidth = $image->width();
+                    $originalHeight = $image->height();
+                    
+                    $image = $image->resize(
+                        intval($originalWidth * 0.5),
+                        intval($originalHeight * 0.5)
+                    );
+
+                    $savedPath = StorageService::storeToMultipleDisk(
+                        $filePath,
+                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                    );
     
                     HotelImage::create([
                         'hotelId' => $hotel->id,
@@ -389,7 +406,28 @@ class HotelAdminForm extends Component
                 foreach ($this->additional_images as $image) {
                     $fileName = $image->getClientOriginalName();
                     $filePath = 'hotel_images/' . $fileName;
-                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+                    
+                    $upload = $image;                    
+                    $image = Image::read($image); 
+
+                    
+                    $originalWidth = $image->width();
+                    $originalHeight = $image->height();
+                    
+                    $image = $image->resize(
+                        intval($originalWidth * 0.5),
+                        intval($originalHeight * 0.5)
+                    );
+
+                    $savedPath = StorageService::storeToMultipleDisk(
+                        $filePath,
+                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                    );
+
+                    $savedPath = StorageService::storeToMultipleDisk(
+                        $filePath,
+                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                    );
     
                     HotelImage::create([
                         'hotelId' => $hotel->id,
@@ -467,7 +505,23 @@ class HotelAdminForm extends Component
                 foreach ($this->featured_image as $image) {
                     $fileName = $image->getClientOriginalName();
                     $filePath = 'hotel_images/' . $fileName;
-                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+                    
+                    $upload = $image;                    
+                    $image = Image::read($image); 
+
+                    
+                    $originalWidth = $image->width();
+                    $originalHeight = $image->height();
+                    
+                    $image = $image->resize(
+                        intval($originalWidth * 0.5),
+                        intval($originalHeight * 0.5)
+                    );
+
+                    $savedPath = StorageService::storeToMultipleDisk(
+                        $filePath,
+                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                    );
 
                     HotelImage::create([
                         'hotelId' => $hotel->id,
@@ -481,7 +535,23 @@ class HotelAdminForm extends Component
                 foreach ($this->additional_images as $image) {
                     $fileName = $image->getClientOriginalName();
                     $filePath = 'hotel_images/' . $fileName;
-                    $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+                    
+                    $upload = $image;                    
+                    $image = Image::read($image); 
+
+                    
+                    $originalWidth = $image->width();
+                    $originalHeight = $image->height();
+                    
+                    $image = $image->resize(
+                        intval($originalWidth * 0.5),
+                        intval($originalHeight * 0.5)
+                    );
+
+                    $savedPath = StorageService::storeToMultipleDisk(
+                        $filePath,
+                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                    );
     
                     HotelImage::create([
                         'hotelId' => $hotel->id,
