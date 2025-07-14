@@ -6,9 +6,11 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
 use Modules\StorageSetting\Models\StorageSetting;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-
+use Intervention\Image\Facades\Image;
 class StorageService
 {
+
+    
 
     public static function storeToMultipleDisk(string $filePath, string $fileContent, array $options = []): string
     {

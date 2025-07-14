@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Modules\Hotels\Services\HotelQueryService;
 use Modules\RoomTypes\Services\RoomTypeServices;
-
+use Intervention\Image\Laravel\Facades\Image;
 class RoomTypesController extends Controller
 {
     protected $hotelQueryService;
@@ -126,9 +126,26 @@ class RoomTypesController extends Controller
                     }
                 }
 
+                $upload = $image;                    
+                $image = Image::read($image); 
+
+                
+                $originalWidth = $image->width();
+                $originalHeight = $image->height();
+                
+                $image = $image->resize(
+                    intval($originalWidth * 0.5),
+                    intval($originalHeight * 0.5)
+                );
+
+                $savedPath = StorageService::storeToMultipleDisk(
+                    'room_images',
+                    $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                );
+
                 RoomImage::create([
                     'roomTypeId' => $id,
-                    'imagePath' => StorageService::storeToMultipleDisk('room_images',$image),
+                    'imagePath' => $savedPath,
                     'status' => 1,
                     'isPrimary' => 1
                 ]);
@@ -153,9 +170,27 @@ class RoomTypesController extends Controller
                 }
 
                 foreach ($images as $image) {
+
+                    $upload = $image;                    
+                    $image = Image::read($image); 
+
+                    
+                    $originalWidth = $image->width();
+                    $originalHeight = $image->height();
+                    
+                    $image = $image->resize(
+                        intval($originalWidth * 0.5),
+                        intval($originalHeight * 0.5)
+                    );
+
+                    $savedPath = StorageService::storeToMultipleDisk(
+                        'room_images',
+                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                    );
+
                     RoomImage::create([
                         'roomTypeId' => $id,
-                        'imagePath' => StorageService::storeToMultipleDisk('room_images',$image),
+                        'imagePath' => $savedPath,
                         'status' => 1,
                         'isPrimary' => 0
                     ]);
@@ -262,6 +297,7 @@ class RoomTypesController extends Controller
                         'pageType' => 'withHeader',
                     ]);
                 }
+                
                 $image = $request->file('featured_image');
                 RoomImage::where('roomTypeId',$id)->where('roomTypeId',$id)
                     ->where('isPrimary',1)
@@ -270,9 +306,27 @@ class RoomTypesController extends Controller
                 $fileName = $image->getClientOriginalName();
                 $filePath = 'room_images/' . $fileName;
 
+
+                $upload = $image;                    
+                $image = Image::read($image); 
+
+                
+                $originalWidth = $image->width();
+                $originalHeight = $image->height();
+                
+                $image = $image->resize(
+                    intval($originalWidth * 0.5),
+                    intval($originalHeight * 0.5)
+                );
+
+                $savedPath = StorageService::storeToMultipleDisk(
+                    $filePath,
+                    $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                );
+
                 RoomImage::create([
                    'roomTypeId' => $id,
-                   'imagePath' => StorageService::storeToMultipleDisk($filePath,$image->get()),
+                   'imagePath' => $savedPath,
                    'status' => 1,
                    'isPrimary' => 1
                 ]);
@@ -294,9 +348,27 @@ class RoomTypesController extends Controller
                 foreach ($images as $image) {
                     $fileName = $image->getClientOriginalName();
                     $filePath = 'room_images/' . $fileName;
+
+                    $upload = $image;                    
+                    $image = Image::read($image); 
+
+                    
+                    $originalWidth = $image->width();
+                    $originalHeight = $image->height();
+                    
+                    $image = $image->resize(
+                        intval($originalWidth * 0.5),
+                        intval($originalHeight * 0.5)
+                    );
+
+                    $savedPath = StorageService::storeToMultipleDisk(
+                        $filePath,
+                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                    );
+
                     RoomImage::create([
                         'roomTypeId' => $id,
-                        'imagePath' => StorageService::storeToMultipleDisk($filePath,$image->get()),
+                        'imagePath' => $savedPath,
                         'status' => 1,
                         'isPrimary' => 0
                     ]);
