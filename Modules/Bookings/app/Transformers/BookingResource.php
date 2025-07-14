@@ -17,14 +17,9 @@ class BookingResource extends JsonResource
     {
 
         $transaction_deal = $this->transactionDeal[0];
-        if($this->transactionStatusId == 3){
-            $status = 'Upcoming';
-        } else if($this->transactionStatusId == 6 || $this->transactionStatusId == 6){
-            $status = 'Completed';
-        } else {
-            $status = 'Cancelled';
-        }
-
+        
+        // Determine status based on transaction status and date logic
+        $status = $this->determineBookingStatus($transaction_deal);
 
         return [
             'id' => Crypt::encryptString($this->id),
@@ -44,5 +39,58 @@ class BookingResource extends JsonResource
             'cancellation_reason' => $this->reasonForCancellation,
             'transaction' => $transaction_deal->transactionTypeId == 1 ? new HotelTransactionResource($transaction_deal) : new TourTransactionResource($transaction_deal)
         ];
+    }
+
+    /**
+     * Determine booking status based on transaction status and dates
+     */
+    private function determineBookingStatus($transaction_deal)
+    {
+        // First check if it's cancelled or already marked as used
+        if ($this->transactionStatusId == 6) {
+            return 'Completed';
+        }
+        
+        // If it's not paid (status 3), it can't be upcoming or completed
+        if ($this->transactionStatusId != 3) {
+            return 'Cancelled';
+        }
+
+        // For paid bookings (status 3), determine based on dates
+        $now = Carbon::now();
+        $completionTime = Carbon::today()->setTime(12, 0, 0); // 12:00 PM today
+
+        if ($transaction_deal->transactionTypeId == 1) {
+            // Hotel booking - check checkout date
+            $hotel_details = $transaction_deal->transactionHotelDetail;
+            if ($hotel_details && count($hotel_details) > 0) {
+                $checkOutDate = Carbon::parse($hotel_details[0]->checkOut);
+                
+                // If checkout date has passed or it's past 12 PM on checkout day
+                if ($checkOutDate->isPast() || 
+                    ($checkOutDate->isToday() && $now->greaterThanOrEqualTo($completionTime))) {
+                    return 'Completed';
+                }
+                
+                return 'Upcoming';
+            }
+        } else {
+            // Tour booking - check desired date
+            $tour_details = $transaction_deal->transactionTravelPackageDetail;
+            if ($tour_details && count($tour_details) > 0) {
+                $desiredDate = Carbon::parse($tour_details[0]->desiredDate);
+                
+                // If desired date has passed or it's past 12 PM on the desired day
+                if ($desiredDate->isPast() || 
+                    ($desiredDate->isToday() && $now->greaterThanOrEqualTo($completionTime))) {
+                    return 'Completed';
+                }
+                
+                return 'Upcoming';
+            }
+        }
+
+        // Fallback to original logic if dates are not available
+        return 'Upcoming';
     }
 }

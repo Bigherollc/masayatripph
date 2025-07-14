@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Transaction\HotelTransactionResource;
+use App\Models\ActionHistory;
 use App\Models\Hotel;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
@@ -93,7 +94,9 @@ class TransactionController extends Controller
     public function index2(Request $request, $type)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             if (empty($request->input('dates'))) {
@@ -174,7 +177,9 @@ class TransactionController extends Controller
     public function create($type)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $response = $client->request('GET', config('app.url') . '/api/user/list/3', [
@@ -235,7 +240,9 @@ class TransactionController extends Controller
     public function store(Request $request, $type)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             // $response = $client->request('GET', config('app.url').'/api/transaction/number', [
@@ -301,7 +308,9 @@ class TransactionController extends Controller
     public function show($type, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
@@ -413,7 +422,9 @@ class TransactionController extends Controller
     {
         try {
             // return $request->all();
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $response = $client->request('PUT', config('app.url') . '/api/transaction/update/' . $id, [
@@ -460,7 +471,9 @@ class TransactionController extends Controller
     public function delete($type, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
@@ -485,7 +498,9 @@ class TransactionController extends Controller
     public function cancel(Request $request, $type, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $id = Crypt::decryptString($id);
@@ -513,7 +528,9 @@ class TransactionController extends Controller
     public function getHotelRooms($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $year = date('Y');
@@ -540,7 +557,9 @@ class TransactionController extends Controller
     public function getRoomDates(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $response = $client->request('GET', config('app.url') . '/api/public/room/dates/' . $request->input('roomTypeId') . '/' . $request->input('ratePlanId'), [
                 'headers' => [
                     'Accept' => 'application/json',
@@ -560,7 +579,9 @@ class TransactionController extends Controller
     public function getUserPoints($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $response = $client->request('GET', config('app.url') . '/api/customer/profile/' . $id, [
                 'headers' => [
@@ -581,7 +602,9 @@ class TransactionController extends Controller
     public function getHotelBookings2($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
@@ -667,6 +690,11 @@ class TransactionController extends Controller
         }
             
         $transaction->where('transactions.transactionStatusId', 3)
+            ->whereIn('transactionDeals.transactionTypeId', function ($query) {
+                $query->select('id')
+                    ->from('transactionTypes')
+                    ->where('transactionType', 'Hotel');
+            })
             ->groupBy('transactions.id');
 
         // Apply filters based on status
@@ -693,24 +721,65 @@ class TransactionController extends Controller
     public function updateBooking($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $masayaServices = new MasayaServices;
+            $used = TransactionStatus::used();
+            
+            // Check if the status exists
+            if (!$used) {
+                return redirect()->back()->with([
+                    'error' => 'Transaction status "Used" not found in database',
+                    'pageType' => 'withHeader',
+                ]);
+            }
+            
+            $transaction = Transaction::find($id);
+            
+            // Check if transaction exists
+            if (!$transaction) {
+                return redirect()->back()->with([
+                    'error' => 'Transaction not found',
+                    'pageType' => 'withHeader',
+                ]);
+            }
+            
+            // Calculate Masaya Points if payment method is not Masaya Points
+            if ($transaction->paymentMethod != 'Masaya Points') {
+                try {
+                    $currency = $transaction->currency == 'EP' ? 'PHP' : $transaction->currency;
+                    $masayaPoints = $masayaServices->convertToUsd($currency, $transaction->totalPrice);
+                    $transaction->accumulatedMasayaPoints = $masayaPoints;
+                } catch (\Exception $e) {
+                    // Log the currency conversion error but continue with the booking update
+                    \Log::warning('Failed to calculate Masaya Points during booking update: ' . $e->getMessage());
+                    // Set a default points value or keep the existing value
+                    $transaction->accumulatedMasayaPoints = $transaction->accumulatedMasayaPoints ?? 0;
+                }
+            }
+            
+            $transaction->transactionStatusId = $used;
+            $transaction->save();
 
-            $response = $client->request('POST', config('app.url') . '/api/transaction/updateBooking/' . $id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer ' . $token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $currentUserId = Auth::id();
+            if ($currentUserId && \App\Models\User::find($currentUserId)) {
+                ActionHistory::create([
+                    'userId' => $currentUserId,
+                    'action' => 'Update Booking Status to Used',
+                    'description' => 'Update the booking status with transaction number of '.$transaction->transactionNumber.' to used.',
+                ]);
+            } else {
+                \Log::warning('Could not create ActionHistory: No users found in database and current user not authenticated');
+            }
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Booking Status Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+        } catch (\Exception $e) {
+            return redirect()->back()->with([
+                'error' => $e->getMessage(),
+                'pageType' => 'withHeader',
+            ]);
         }
     }
 

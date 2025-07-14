@@ -169,7 +169,9 @@
                                                         </td>
                                                     @endif
                                                 </tr>
-                                                @include('modals.updateBooking')
+                                                @include('modals.updateBooking', [
+                                                    'id' => $booking->id,
+                                                ])
                                                 @include('modals.cancel', [
                                                     'id' => $booking->id,
                                                     'name' => $booking->transactionNumber,

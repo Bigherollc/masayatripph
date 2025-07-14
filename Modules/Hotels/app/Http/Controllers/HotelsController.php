@@ -117,7 +117,9 @@ class HotelsController extends Controller
             $token      = Auth::user()->createToken('auth_token')->plainTextToken;
             $customerId = Auth::user()->id;
             $id         = Crypt::decryptString($id);
-            $client     = new \GuzzleHttp\Client();
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $response   = $client->request('GET', config('app.url') . '/api/customer/profile/' . $customerId, [
                 'headers' => [
                     'Accept'        => 'application/json',

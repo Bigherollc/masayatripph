@@ -13,7 +13,9 @@ class HotelUserReviewController extends Controller
     public function index(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $responseUserReviews = $client->request('GET', config('app.url').'/api/hotelUserReviews', [
@@ -48,7 +50,9 @@ class HotelUserReviewController extends Controller
     public function reviewsByHotelId($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $hotelId = Crypt::decryptString($id);
 
@@ -83,7 +87,9 @@ class HotelUserReviewController extends Controller
     public function create()
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $responseHotels = $client->request('GET', config('app.url').'/api/public/hotel', [
@@ -115,7 +121,9 @@ class HotelUserReviewController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $response = $client->request('POST', config('app.url').'/api/hotelUserReviews/store', [
@@ -149,7 +157,9 @@ class HotelUserReviewController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
             $responseReviews = $client->request('GET', config('app.url').'/api/hotelUserReviews/show/'.$id, [
@@ -192,7 +202,9 @@ class HotelUserReviewController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
             $response = $client->request('PUT', config('app.url').'/api/hotelUserReviews/update/'.$id, [
@@ -226,7 +238,9 @@ class HotelUserReviewController extends Controller
     public function approve($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
             $response = $client->request('GET', config('app.url').'/api/hotelUserReviews/approve/'.$id, [
@@ -250,7 +264,9 @@ class HotelUserReviewController extends Controller
     public function unapprove($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
             $response = $client->request('GET', config('app.url').'/api/hotelUserReviews/unapprove/'.$id, [
@@ -274,7 +290,9 @@ class HotelUserReviewController extends Controller
     public function filterByHotel(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             if ($request->hotelId == 'All') {
@@ -318,7 +336,9 @@ class HotelUserReviewController extends Controller
     public function approveMany(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $ids = explode(',', $request->input('id'));
@@ -345,7 +365,9 @@ class HotelUserReviewController extends Controller
     public function unapproveMany(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $ids = explode(',', $request->input('id'));

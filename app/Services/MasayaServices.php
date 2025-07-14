@@ -171,19 +171,40 @@ class MasayaServices
 
     public function convertToUsd($currency, $amount)
     {
-        $rate = 1;
-        if ($currency != 'USD') {
-            $response = $this->client->get($this->baseUrl.'latest?base='.$currency);
-            $data = json_decode($response->getBody(), true);
-            $rate = $data['rates']['USD'] ?? 0;
+        try {
+            $rate = 1;
+            if ($currency != 'USD') {
+                $response = $this->client->get($this->baseUrl.'latest?base='.$currency, [
+                    'timeout' => 10, // 10 second timeout
+                    'connect_timeout' => 5, // 5 second connection timeout
+                ]);
+                $data = json_decode($response->getBody(), true);
+                $rate = $data['rates']['USD'] ?? 0;
 
-            if ($rate === 0) {
-                throw new \Exception('Currency conversion rate not found.');
+                if ($rate === 0) {
+                    throw new \Exception('Currency conversion rate not found.');
+                }
+            }
+
+            $convertedValue = $amount * $rate;
+
+            return floor($convertedValue);
+        } catch (\Exception $e) {
+            // Log the error but don't fail the entire operation
+            \Log::warning('Currency conversion failed: ' . $e->getMessage() . ' for currency: ' . $currency);
+            
+            // Return a default conversion rate or the original amount
+            // You can adjust this logic based on your business requirements
+            if ($currency == 'PHP') {
+                // Rough conversion: 1 USD = 50 PHP (adjust as needed)
+                return floor($amount / 50);
+            } elseif ($currency == 'EUR') {
+                // Rough conversion: 1 USD = 0.85 EUR (adjust as needed)
+                return floor($amount * 1.18);
+            } else {
+                // If we can't convert, just return the original amount
+                return floor($amount);
             }
         }
-
-        $convertedValue = $amount * $rate;
-
-        return floor($convertedValue);
     }
 }

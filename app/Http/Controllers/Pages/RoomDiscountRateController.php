@@ -13,7 +13,9 @@ class RoomDiscountRateController extends Controller
     public function index($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $hotelId = Crypt::decryptString($id);
@@ -50,7 +52,9 @@ class RoomDiscountRateController extends Controller
     public function create($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
             $hotelId = Crypt::decryptString($id);
@@ -79,7 +83,9 @@ class RoomDiscountRateController extends Controller
     public function store(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
@@ -112,7 +118,9 @@ class RoomDiscountRateController extends Controller
     public function show(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
@@ -147,7 +155,9 @@ class RoomDiscountRateController extends Controller
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
             $status = $request->input('status') == 'on' ? 1 : 0;
@@ -182,7 +192,9 @@ class RoomDiscountRateController extends Controller
     public function destroy($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
@@ -207,7 +219,9 @@ class RoomDiscountRateController extends Controller
     public function activate($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 
@@ -232,7 +246,9 @@ class RoomDiscountRateController extends Controller
     public function deactivate($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
+            $client = new \GuzzleHttp\Client([
+                'verify' => config('app.env') === 'local'? false : true,
+            ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
 

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Coupon\Livewire\Coupons\CouponList;
+use Modules\Hotels\Console\Commands\PopulateHotelsCommand;
 use Modules\Hotels\Livewire\Admin\HotelAdminForm;
 use Modules\Hotels\Livewire\Admin\HotelAdminList;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -32,6 +33,13 @@ class HotelsServiceProvider extends ServiceProvider
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->name, 'database/migrations'));
         $this->registerLivewireComponent();
+
+        // Register commands
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                PopulateHotelsCommand::class,
+            ]);
+        }
     }
 
     public function registerLivewireComponent()

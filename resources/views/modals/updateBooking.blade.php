@@ -1,5 +1,5 @@
 <!-- Modal -->
-<div class="modal fade" id="updateBooking{{$booking->id}}" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+<div class="modal fade" id="updateBooking{{$id}}" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-md">
         <div class="modal-content">
             <div class="modal-header">
@@ -12,7 +12,8 @@
                 </button>
             </div>
 
-            <form autocomplete="off" action="/hotel/updateBooking/{{$booking->id}}" method="POST">
+            <form autocomplete="off" action="/hotel/bookings/{{$id}}" method="POST">
+                @method('PUT')
                 @csrf
                 <div class="modal-body">
                     <p>Are you sure you want to update the status for this booking?</p>
