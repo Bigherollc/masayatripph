@@ -417,12 +417,7 @@ class HotelAdminForm extends Component
                     $image = $image->resize(
                         intval($originalWidth * 0.5),
                         intval($originalHeight * 0.5)
-                    );
-
-                    $savedPath = StorageService::storeToMultipleDisk(
-                        $filePath,
-                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
-                    );
+                    );                    
 
                     $savedPath = StorageService::storeToMultipleDisk(
                         $filePath,
