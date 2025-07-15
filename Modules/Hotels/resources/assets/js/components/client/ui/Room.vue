@@ -170,7 +170,7 @@ const bookNow = async (room) => {
             window.location.href = data.checkout_url;
         })
     } catch (error) {
-        toast.add({severity: 'error', summary: 'Error', detail: error.response.data.message, life: 3000});
+        toast.add({severity: 'error', summary: 'Error', detail: error.response.data.message, life: 10000});
         processing.value = false;
         model.value = false;
     }

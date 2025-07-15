@@ -451,23 +451,76 @@ const nextStep = (step) => {
 };
 
 const saveCustomerInformation = async () => {
-  await axios
-    .post("/api/hotels/customer-information", {
-      transaction_id: props.transaction.id,
-      room_guests:  [
-          {
-              "full_name": props.auth.name,
-              "email": props.auth.email,
-              "type": "adult"
-          },
-      ],
-      special_request: special_request.value,
-      special_request_option: special_request_option.value,
-    })
-    .then((res) => {
-      nextStep(2);
-      console.log();
-    });
+  try {
+    await axios
+      .post("/api/hotels/customer-information", {
+        transaction_id: props.transaction.id,
+        room_guests:  [
+            {
+                "full_name": props.auth.name,
+                "email": props.auth.email,
+                "type": "adult"
+            },
+        ],
+        special_request: special_request.value,
+        special_request_option: special_request_option.value,
+      })
+      .then((res) => {
+        // Success - show success message and proceed to next step
+        toast.add({
+          severity: "success",
+          summary: "Success",
+          detail: "Customer information saved successfully!",
+          life: 3000,
+        });
+        nextStep(2);
+      });
+  } catch (error) {
+    // Handle errors from the API
+    if (error.response) {
+      const { status, data } = error.response;
+      
+      if (status === 400) {
+        // Handle timezone validation error (check-in time has passed)
+        toast.add({
+          severity: "error",
+          summary: "Booking No Longer Valid",
+          detail: data.message || "This booking is no longer valid as the check-in time has passed. Please make a new booking.",
+          life: 5000,
+        });
+        
+        // Optionally redirect to booking page or refresh
+        setTimeout(() => {
+          window.location.href = "/hotels";
+        }, 3000);
+        
+      } else if (status === 404) {
+        // Handle transaction not found error
+        toast.add({
+          severity: "error",
+          summary: "Transaction Not Found",
+          detail: data.message || "Transaction not found. Please try again.",
+          life: 3000,
+        });
+      } else {
+        // Handle other API errors
+        toast.add({
+          severity: "error",
+          summary: "Error",
+          detail: data.message || "An error occurred while saving customer information. Please try again.",
+          life: 3000,
+        });
+      }
+    } else {
+      // Handle network or other errors
+      toast.add({
+        severity: "error",
+        summary: "Network Error",
+        detail: "Unable to connect to the server. Please check your internet connection and try again.",
+        life: 3000,
+      });
+    }
+  }
 };
 const processBooking = async () => {
   try {
@@ -515,6 +568,43 @@ const processBooking = async () => {
     }
   } catch (error) {
     console.error("Error during checkout:", error.message);
+    
+    // Handle API errors
+    if (error.response) {
+      const { status, data } = error.response;
+      
+      if (status === 400 && data.message && data.message.includes("check-in time")) {
+        // Handle timezone validation error during booking process
+        toast.add({
+          severity: "error",
+          summary: "Booking No Longer Valid",
+          detail: data.message || "This booking is no longer valid as the check-in time has passed. Please make a new booking.",
+          life: 5000,
+        });
+        
+        // Redirect to hotels page after showing error
+        setTimeout(() => {
+          window.location.href = "/hotels";
+        }, 3000);
+        
+      } else {
+        // Handle other API errors
+        toast.add({
+          severity: "error",
+          summary: "Booking Error",
+          detail: data.message || "An error occurred during the booking process. Please try again.",
+          life: 3000,
+        });
+      }
+    } else {
+      // Handle network or other errors
+      toast.add({
+        severity: "error",
+        summary: "Network Error",
+        detail: "Unable to process your booking. Please check your internet connection and try again.",
+        life: 3000,
+      });
+    }
   } finally {
     processing.value = false;
   }

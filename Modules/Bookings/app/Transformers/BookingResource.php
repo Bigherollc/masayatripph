@@ -2,6 +2,7 @@
 
 namespace Modules\Bookings\Transformers;
 
+use App\Helpers\TimezoneHelper;
 use App\Services\MasayaServices;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -68,7 +69,7 @@ class BookingResource extends JsonResource
                 $hotel = $hotelDetail->hotel;
                 
                 // Get user's timezone from request or use a sensible default
-                $bookingTimezone = $this->getUserTimezone($request ?? request());
+                $bookingTimezone = TimezoneHelper::getUserTimezone($request ?? request());
                 
                 // Parse check-in date and convert to user's timezone
                 $checkInDate = Carbon::parse($hotelDetail->checkIn)->setTimezone($bookingTimezone);
@@ -108,34 +109,5 @@ class BookingResource extends JsonResource
 
         // Fallback to original logic if dates are not available
         return 'Upcoming';
-    }
-
-    /**
-     * Get user's timezone from various sources
-     */
-    private function getUserTimezone($request = null)
-    {
-        // Try to get timezone from request header (sent by frontend)
-        if ($request && $request->header('X-Timezone')) {
-            return $request->header('X-Timezone');
-        }
-        
-        // Try to get timezone from request parameter
-        if ($request && $request->input('timezone')) {
-            return $request->input('timezone');
-        }
-        
-        // Try to get timezone from session
-        if (session()->has('user_timezone')) {
-            return session('user_timezone');
-        }
-        
-        // Try to get timezone from authenticated user if available
-        if (auth()->check() && auth()->user()->timezone) {
-            return auth()->user()->timezone;
-        }
-        
-        // Default fallback - you can make this configurable
-        return 'Asia/Manila'; // or config('app.default_user_timezone', 'UTC')
     }
 }

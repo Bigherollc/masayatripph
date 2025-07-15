@@ -1,6 +1,7 @@
 <?php
 namespace Modules\Hotels\Http\Controllers\Api;
 
+use App\Helpers\TimezoneHelper;
 use App\Http\Controllers\Controller;
 use App\Models\FacilityCategory;
 use App\Models\GuestInformation;
@@ -112,6 +113,19 @@ class HotelsController extends Controller
                     ->orWhereRaw('LOWER(city) = ?', ["city of $destination"]);
             });
         }
+
+        // Get user's timezone for proper date/time comparison
+        $userTimezone = TimezoneHelper::getUserTimezone($request);
+        $currentDateTime = Carbon::now($userTimezone);
+        $checkInDate = Carbon::parse($dates[0], $userTimezone);
+        
+        // Exclude hotels where check-in time has passed
+        $hotelsQuery->where(function ($query) use ($checkInDate, $currentDateTime, $userTimezone) {
+            $query->whereRaw('? < CONCAT(?, " ", IFNULL(checkIn, "12:00:00"))', [
+                $currentDateTime->format('Y-m-d H:i:s'),
+                $checkInDate->format('Y-m-d')
+            ]);
+        });
 
         // Availability and filter conditions
         $rooms        = (int) $request->input('rooms', 1);
@@ -235,12 +249,25 @@ class HotelsController extends Controller
             ? Carbon::parse($request->endDate)->format('Y-m-d')
             : Carbon::parse($startDate)->addDay()->format('Y-m-d');
 
+            // Get user's timezone for proper date/time comparison
+            $userTimezone = TimezoneHelper::getUserTimezone($request);
+            $currentDateTime = Carbon::now($userTimezone);
+            $checkInDate = Carbon::parse($startDate, $userTimezone);
+
             $rooms = Room::query()
                 ->where('hotelId', $id)
                 ->where('status', 1)
                 ->whereBetween('date', [$startDate, $endDate])
                 ->where('sellingPrice', '>', 0)
                 ->where('masayaPoints', '>', 0)
+                // Exclude rooms where check-in time has passed
+                ->where(function ($query) use ($checkInDate, $currentDateTime, $hotel) {
+                    $query->whereRaw('? < CONCAT(?, " ", IFNULL((SELECT checkIn FROM hotels WHERE id = ?), "12:00:00"))', [
+                        $currentDateTime->format('Y-m-d H:i:s'),
+                        $checkInDate->format('Y-m-d'),
+                        $hotel->id
+                    ]);
+                })
                 ->whereHas('ratePlan', fn($q) => $q->where('status', 1))
                 ->whereHas('roomType', fn($q) => $q
                         ->where('status', 1)
@@ -302,6 +329,29 @@ class HotelsController extends Controller
             $startDate = Carbon::parse($request->input('startDate'))->format('Y-m-d');
             $endDate   = Carbon::parse($request->input('endDate'))->format('Y-m-d');
             $nights    = Carbon::parse($startDate)->diffInDays(Carbon::parse($endDate));
+
+            // Get user's timezone for proper date/time comparison
+            $userTimezone = TimezoneHelper::getUserTimezone($request);
+            $currentDateTime = Carbon::now($userTimezone);
+            $checkInDate = Carbon::parse($startDate, $userTimezone);
+
+            // Get hotel information to check check-in time
+            $roomTypeId = $request->input('roomTypeId');
+            $hotel = Room::where('roomTypeId', $roomTypeId)
+                ->with('roomType.hotel')
+                ->first()
+                ->roomType
+                ->hotel;
+
+            // Check if current time has passed the check-in time for today
+            if ($checkInDate->isToday()) {
+                $hotelCheckInTime = $hotel->checkIn ?? '12:00:00';
+                $checkInDateTime = Carbon::parse($checkInDate->format('Y-m-d') . ' ' . $hotelCheckInTime, $userTimezone);
+                
+                if ($currentDateTime->gte($checkInDateTime)) {
+                    return response()->json(['message' => 'Check-in time has passed for today. Please select a different date.'], 400);
+                }
+            }
 
             // Build the query
             $query = Room::with(['discountRate', 'roomType'])
@@ -619,15 +669,51 @@ class HotelsController extends Controller
 
     public function saveCustomerInformation(Request $request)
     {
-
         $transaction_id = $request['transaction_id'];
+        
+        // Get the transaction with hotel details to validate booking is still valid
+        $transaction = Transaction::with([
+            'transactionDeal.transactionHotelDetail.room.roomType.hotel'
+        ])->find($transaction_id);
+        
+        if (!$transaction) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Transaction not found'
+            ], 404);
+        }
+        
+        // Get hotel details for timezone validation
+        $hotelDetail = $transaction->transactionDeal[0]->transactionHotelDetail[0] ?? null;
+        
+        if ($hotelDetail) {
+            $hotel = $hotelDetail->room->roomType->hotel;
+            $checkInDate = $hotelDetail->checkIn;
+            
+            // Get user's timezone for proper date/time comparison
+            $userTimezone = TimezoneHelper::getUserTimezone($request);
+            $currentDateTime = Carbon::now($userTimezone);
+            $checkInDateCarbon = Carbon::parse($checkInDate, $userTimezone);
+            
+            // Check if current time has passed the check-in time for today's bookings
+            if ($checkInDateCarbon->isToday()) {
+                $hotelCheckInTime = $hotel->checkIn ?? '12:00:00';
+                $checkInDateTime = Carbon::parse($checkInDateCarbon->format('Y-m-d') . ' ' . $hotelCheckInTime, $userTimezone);
+                
+                if ($currentDateTime->gte($checkInDateTime)) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'This booking is no longer valid as the check-in time has passed. Please make a new booking.'
+                    ], 400);
+                }
+            }
+        }
 
         GuestInformation::where('transactionId', $transaction_id)->delete();
         foreach ($request['room_guests'] as $rooms) {
             if (! is_array($rooms) && ! is_object($rooms)) {
                 continue;
             }
-
 
             $rooms = array_is_list($rooms) ? $rooms : [$rooms];
 
@@ -644,16 +730,19 @@ class HotelsController extends Controller
                         'email'         => $guest->email ?? $guest['email'] ?? null,
                         'type'          => 'adult',
                     ]);
-
                 }
             }
         }
 
-        $transaction = Transaction::find($transaction_id);
         $transaction->update([
             'additional_request' => $request['special_request_option'] ?? null,
             'specialRequest'     => $request['special_request'] ?? null,
         ]);
+        
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Customer information saved successfully'
+        ], 200);
     }
 
     public function facilities()
