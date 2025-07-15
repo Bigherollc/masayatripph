@@ -7,7 +7,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use Modules\Coupon\Models\Coupon;
 use Modules\Coupon\Models\CouponCategory;
-
+use Intervention\Image\Laravel\Facades\Image;
 
 class CouponForm extends Component
 {
@@ -130,10 +130,25 @@ class CouponForm extends Component
         // Save featured images (assuming it's multiple)
         if (!empty($this->featured_image)) {
             foreach ($this->featured_image as $image) {
-                $fileName = $image->getClientOriginalName();
-                $filePath = 'coupon_images/' . $fileName;
+                $fileName = $image->getClientOriginalName();                
 
-                $savedPath = StorageService::storeToMultipleDisk($filePath, $image->get());
+                $upload = $image;                    
+                $image = Image::read($image); 
+
+                
+                $originalWidth = $image->width();
+                $originalHeight = $image->height();
+                
+                $image = $image->resize(
+                    intval($originalWidth * 0.5),
+                    intval($originalHeight * 0.5)
+                );                    
+                
+
+                $savedPath = StorageService::storeToMultipleDisk(
+                    $fileName,
+                    $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                );                
 
                 // Update the coupon's image path — you might want to store as JSON/array if multiple
                 $coupon->update([
