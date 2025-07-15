@@ -114,19 +114,6 @@ class HotelsController extends Controller
             });
         }
 
-        // Get user's timezone for proper date/time comparison
-        $userTimezone = TimezoneHelper::getUserTimezone($request);
-        $currentDateTime = Carbon::now($userTimezone);
-        $checkInDate = Carbon::parse($dates[0], $userTimezone);
-        
-        // Exclude hotels where check-in time has passed
-        $hotelsQuery->where(function ($query) use ($checkInDate, $currentDateTime, $userTimezone) {
-            $query->whereRaw('? < CONCAT(?, " ", IFNULL(checkIn, "12:00:00"))', [
-                $currentDateTime->format('Y-m-d H:i:s'),
-                $checkInDate->format('Y-m-d')
-            ]);
-        });
-
         // Availability and filter conditions
         $rooms        = (int) $request->input('rooms', 1);
         $adults       = (int) $request->input('adults', 1);
