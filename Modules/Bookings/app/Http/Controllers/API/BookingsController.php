@@ -40,7 +40,7 @@ class BookingsController extends Controller
                         'transactionType:id,transactionType',
                         'transactionHotelDetail' => function($query) {
                             $query->with([
-                                'hotel:id,hotelName,city,country',
+                                'hotel:id,hotelName,city,country,checkIn,checkOut',
                                 'room' => function($query) {
                                     $query->select('id', 'roomTypeId');
                                     $query->with([
@@ -102,6 +102,7 @@ class BookingsController extends Controller
                     $q->where('transactionTypeId', $transactionTypeId);
                 });
             })
+            ->orderBy('created_at', 'desc')
             ->get();
 
         // Filter out transactions without transactionDeal to prevent errors

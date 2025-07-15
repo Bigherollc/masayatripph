@@ -61,14 +61,30 @@ class BookingResource extends JsonResource
         $completionTime = Carbon::today()->setTime(12, 0, 0); // 12:00 PM today
 
         if ($transaction_deal->transactionTypeId == 1) {
-            // Hotel booking - check checkout date
+            // Hotel booking - check check-in date and time
             $hotel_details = $transaction_deal->transactionHotelDetail;
             if ($hotel_details && count($hotel_details) > 0) {
-                $checkOutDate = Carbon::parse($hotel_details[0]->checkOut);
+                $hotelDetail = $hotel_details[0];
+                $hotel = $hotelDetail->hotel;
                 
-                // If checkout date has passed or it's past 12 PM on checkout day
-                if ($checkOutDate->isPast() || 
-                    ($checkOutDate->isToday() && $now->greaterThanOrEqualTo($completionTime))) {
+                // Get user's timezone from request or use a sensible default
+                $bookingTimezone = $this->getUserTimezone($request ?? request());
+                
+                // Parse check-in date and convert to user's timezone
+                $checkInDate = Carbon::parse($hotelDetail->checkIn)->setTimezone($bookingTimezone);
+                
+                // Get hotel's check-in time (default to 12:00 PM if not available)
+                $checkInTime = $hotel && $hotel->checkIn ? 
+                    Carbon::parse($hotel->checkIn)->format('H:i:s') : '12:00:00';
+                
+                // Combine check-in date with check-in time in user's timezone
+                $checkInDateTime = Carbon::parse($checkInDate->format('Y-m-d') . ' ' . $checkInTime, $bookingTimezone);
+                
+                // Get current time in user's timezone
+                $nowInUserTimezone = Carbon::now($bookingTimezone);
+                
+                // If current date and time is greater than check-in date and time
+                if ($nowInUserTimezone->greaterThan($checkInDateTime)) {
                     return 'Completed';
                 }
                 
@@ -92,5 +108,34 @@ class BookingResource extends JsonResource
 
         // Fallback to original logic if dates are not available
         return 'Upcoming';
+    }
+
+    /**
+     * Get user's timezone from various sources
+     */
+    private function getUserTimezone($request = null)
+    {
+        // Try to get timezone from request header (sent by frontend)
+        if ($request && $request->header('X-Timezone')) {
+            return $request->header('X-Timezone');
+        }
+        
+        // Try to get timezone from request parameter
+        if ($request && $request->input('timezone')) {
+            return $request->input('timezone');
+        }
+        
+        // Try to get timezone from session
+        if (session()->has('user_timezone')) {
+            return session('user_timezone');
+        }
+        
+        // Try to get timezone from authenticated user if available
+        if (auth()->check() && auth()->user()->timezone) {
+            return auth()->user()->timezone;
+        }
+        
+        // Default fallback - you can make this configurable
+        return 'Asia/Manila'; // or config('app.default_user_timezone', 'UTC')
     }
 }
