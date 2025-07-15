@@ -11,6 +11,7 @@ use Modules\Dining\Models\Franchise;
 use Modules\Dining\Models\Restaurant;
 use Modules\Dining\Models\RestaurantImage;
 use Modules\Dining\Models\RestaurantSchedule;
+use Intervention\Image\Laravel\Facades\Image;
 
 class RestaurantController extends Controller
 {
@@ -194,14 +195,31 @@ class RestaurantController extends Controller
 
         // Handle featured image upload
         if ($request->hasFile('featured_image')) {
-            $file = $request->file('featured_image');
+            $file = $request->file('featured_image');                        
+
+            $upload = $file;                    
+            $image = Image::read($file); 
+
+            
+            $originalWidth = $image->width();
+            $originalHeight = $image->height();
+            
+            $image = $image->resize(
+                intval($originalWidth * 0.5),
+                intval($originalHeight * 0.5)
+            );                    
+
             $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
-            $path = StorageService::storeToMultipleDisk($fileName, $file->get());
+
+            $savedPath = StorageService::storeToMultipleDisk(
+                $fileName,
+                $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+            );
 
             // Store the image in the database
             RestaurantImage::create([
                 'restaurant_id' => $restaurant->id,
-                'path' => $path,
+                'path' => $savedPath,
                 'file_name' => basename($fileName), // Extract the file name without the directory
                 'is_featured' => 1, // Additional images are not featured
             ]);
@@ -348,13 +366,29 @@ class RestaurantController extends Controller
         // Handle featured image uploads
         if ($request->hasFile('featured_image')) {
             $file = $request->file('featured_image');
+            $upload = $file;                    
+            $image = Image::read($file); 
+
+            
+            $originalWidth = $image->width();
+            $originalHeight = $image->height();
+            
+            $image = $image->resize(
+                intval($originalWidth * 0.5),
+                intval($originalHeight * 0.5)
+            );                    
+
             $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
-            $path = StorageService::storeToMultipleDisk($fileName, $file->get());
+
+            $savedPath = StorageService::storeToMultipleDisk(
+                $fileName,
+                $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+            );
 
             // Store the image in the database
             RestaurantImage::create([
                 'restaurant_id' => $restaurant->id,
-                'path' => $path,
+                'path' => $savedPath,
                 'file_name' => basename($fileName), // Extract the file name without the directory
                 'is_featured' => 1, // Additional images are not featured
             ]);
