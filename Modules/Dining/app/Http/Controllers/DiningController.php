@@ -79,7 +79,7 @@ class DiningController extends Controller
                 'designation' => $user->role,
                 'restaurant'  => $restaurant,
             ];
-            $pageType = 'noHeader';
+            $pageType = 'withHeader';
 
             return view('dining::partner', compact('data', 'pageType'));
         }
