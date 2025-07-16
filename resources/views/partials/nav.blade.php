@@ -81,7 +81,7 @@
             </li>
         @endif
 
-        @if($partnerUser && $partnerUser->hasRole('Restaurant Manager'))
+        @if($partnerUser && ($partnerUser->hasRole('Restaurant Manager') || $partnerUser->hasRole('Restaurant Staff')))
             {{-- Partner/Restaurant Manager only sees restaurant-related menus --}}
             @include('partials.navigation.partner.dining-menu')
             @include('partials.navigation.partner.restaurant-manager-menu')

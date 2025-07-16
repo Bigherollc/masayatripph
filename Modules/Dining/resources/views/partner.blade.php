@@ -385,9 +385,15 @@
 @endsection
 
 @section('content')
-    <div id="dining-app">
-        <partner :data="{{ json_encode($data) }}" ></partner>
+<div class="page-wrapper">
+    <div class="page-content-tab">
+        <div class="container-fluid">
+            <div id="dining-app">
+                <partner :data="{{ json_encode($data) }}" ></partner>
+            </div>
+        </div>
     </div>
+</div>
 @endsection
 
 @section('customPageJS')

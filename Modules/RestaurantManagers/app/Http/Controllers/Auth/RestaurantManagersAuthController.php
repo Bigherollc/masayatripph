@@ -54,11 +54,9 @@ class RestaurantManagersAuthController extends Controller
             }
 
             $request->session()->regenerate();
-            if ($manager->role === 'staff') {
-                return redirect()->intended(route('partner.restaurant.qr'));
-            } else {
+            
                 return redirect()->intended(route('partner.dashboard'));
-            }
+    
         }
 
         return back()->withErrors([
