@@ -3,7 +3,7 @@
 namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Auth;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Modules\Dining\Http\Requests\VoucherRestaurantRequest;
 use Modules\Dining\Models\Restaurant;
@@ -41,7 +41,7 @@ class VoucherRestaurantController extends Controller
         $isPartner = Auth::guard('partner')->check();
         $isAdmin = Auth::guard('admin')->check();
         
-        $vouchersQuery = VoucherRestaurant::select('*')->with(['restaurant']);
+        $vouchersQuery = VoucherRestaurant::select('*')->with(['restaurant', 'userVouchers']);
         // If partner user, filter to only their assigned restaurants' vouchers (many-to-many)
         if ($isPartner) {
             $user = Auth::guard('partner')->user();
@@ -381,5 +381,110 @@ class VoucherRestaurantController extends Controller
         }
 
         return redirect()->back()->with('success', 'Bulk action applied successfully.');
+    }
+
+    /**
+     * Export redeemed vouchers to CSV
+     */
+    public function exportRedeemed()
+    {
+        // Handle different user guards
+        $isPartner = Auth::guard('partner')->check();
+        $isAdmin = Auth::guard('admin')->check();
+        
+        // Base query to get vouchers with their user vouchers that have usage_count > 0
+        $query = VoucherRestaurant::with([
+            'restaurant', 
+            'userVouchers' => function ($query) {
+                $query->where('usage_count', '>', 0)->with('user');
+            }
+        ]);
+
+        // If partner user, filter to only their assigned restaurants' vouchers
+        if ($isPartner) {
+            $user = Auth::guard('partner')->user();
+            $restaurantIds = [];
+            if ($user) {
+                $restaurantIds = $user->restaurants()->pluck('restaurant.id')->toArray();
+            }
+            if (!empty($restaurantIds)) {
+                $query->whereIn('restaurant_id', $restaurantIds);
+            } else {
+                $query->whereRaw('1 = 0'); // No access if not assigned
+            }
+        }
+
+        $vouchers = $query->get();
+
+        // Create CSV content
+        $csvData = [];
+        $csvData[] = [
+            'Voucher ID',
+            'Voucher Name',
+            'Voucher Code',
+            'Restaurant Name',
+            'Discount Type',
+            'Discount Value',
+            'Selling Price',
+            'Unique Identifier',
+            'Total Usage Count',
+            'Status'
+        ];
+
+        foreach ($vouchers as $voucher) {
+            if ($voucher->userVouchers->count() > 0) {
+                // Group user vouchers by unique_identifier
+                $groupedVouchers = $voucher->userVouchers->groupBy('unique_identifier');
+                
+                foreach ($groupedVouchers as $uniqueIdentifier => $userVouchersGroup) {
+                    $totalUsageForGroup = $userVouchersGroup->sum('usage_count');
+                    
+                    $csvData[] = [
+                        $voucher->id,
+                        $voucher->name,
+                        $voucher->unique,
+                        $voucher->restaurant->name,
+                        ucfirst($voucher->discount_type),
+                        $voucher->discount_value,
+                        $voucher->selling_price,
+                        $uniqueIdentifier,
+                        $totalUsageForGroup,
+                        $voucher->status ? 'Active' : 'Inactive'
+                    ];
+                }
+            } else {
+                // If no user vouchers with usage, create a single row showing 0 usage
+                $csvData[] = [
+                    $voucher->id,
+                    $voucher->name,
+                    $voucher->unique,
+                    $voucher->restaurant->name,
+                    ucfirst($voucher->discount_type),
+                    $voucher->discount_value,
+                    $voucher->selling_price,
+                    'N/A',
+                    0,
+                    $voucher->status ? 'Active' : 'Inactive'
+                ];
+            }
+        }
+
+        // Generate CSV file
+        $filename = 'voucher_usage_by_identifier_' . date('Y-m-d_H-i-s') . '.csv';
+        
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ];
+
+        $callback = function() use ($csvData) {
+            $file = fopen('php://output', 'w');
+            foreach ($csvData as $row) {
+                fputcsv($file, $row);
+            }
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 }

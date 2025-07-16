@@ -146,5 +146,6 @@ Route::middleware(['auth:admin'])
             Route::put('{id}', 'update')->name('update');
             Route::delete('{id}', 'destroy')->name('destroy');
             Route::post('/bulk-action', 'bulkAction')->name('bulk-action');
+            Route::get('/export', 'exportRedeemed')->name('export');
         });
 });

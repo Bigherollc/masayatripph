@@ -133,6 +133,17 @@
                         <div class="card-header">
                             <h5>General Information</h5>
                             <small>Items with (<span style="color:red">*</span>) are required.</small>
+                            <div class="float-right">
+                                <a href="{{ 
+                                    $isAdmin && Route::has('admin.dining.vouchers.export') 
+                                        ? route('admin.dining.vouchers.export') 
+                                        : ($isPartner && Route::has('partner.vouchers.export') 
+                                            ? route('partner.vouchers.export') 
+                                            : '#')
+                                }}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-download"></i> Export Redeemed Vouchers
+                                </a>
+                            </div>
                         </div>
 
                         {{-- Voucher List --}}
@@ -315,6 +326,7 @@
                                                     </a>
                                                 </th>
                                                 <th>Discount Type & Value</th>
+                                                <th>Redeemed</th>
                                                 <th>Usage Limit (Coupon)</th>
                                                 <th>Usage Limit (Person)</th>
                                                 <th>Selling Price</th>
@@ -339,6 +351,7 @@
                                                 <td>{{ $voucher->masaya_points }}</td>
                                                 <td>{{ $voucher->restaurant->name }}</td>
                                                 <td>{{ ucfirst($voucher->discount_type) }} ~ {{ $voucher->discount_value }}</td>
+                                                <td>{{ $voucher->userVouchers->sum('usage_count') }}</td>
                                                 <td>{{ $voucher->usage_limit_coupon }}</td>
                                                 <td>{{ $voucher->usage_limit_person }}</td>
                                                 <td>{{ $voucher->selling_price }}</td>
