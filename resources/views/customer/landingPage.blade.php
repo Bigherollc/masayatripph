@@ -493,10 +493,10 @@
                                     </a>
                                     <div class="trend-content p-3 position-relative">
 
-                                        <small class="theme "> {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['city'])), [], null, $featuredHotel['city']) }}, {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['country'])), [], null, $featuredHotel['country']) }}</small>
+                                        <small class="theme ">@autotransCity($featuredHotel['city']), @autotransCountry($featuredHotel['country'])</small>
                                         <div class="d-flex">
                                             <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
-                                                {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['hotelName'])), [], null, $featuredHotel['hotelName']) }}
+                                                @autotransHotel(trim($featuredHotel['hotelName']))
                                             </a>
                                         </div>
 
@@ -572,7 +572,7 @@
                             <div class="destination-card rounded" style=" background-image: url('{{ $destination['images'][0] }}');">
                                 <div class="destination-card-content">
                                     <h1 class="fw-bold text-white">
-                                        {{ __('messages.' . strtolower(str_replace(' ', '_', $destination['country'])), [], null, $destination['country']) }}
+                                        @autotransCountry($destination['country'])
                                     </h1>
                                 </div>
                                 @if(count($destinationCount))
