@@ -89,11 +89,11 @@
                                 @endif
                                 {{-- ENDS HERE --}}
 
-                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->voucherCreate == 1)
+                                
                                 <div class="float-right">
                                     <a href="/merchant/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add merchant</a>
                                 </div>
-                                @endif
+                                
 
                                 <div class="table-responsive dash-social">
                                     <table id="merchantTable" class="table">
@@ -106,9 +106,9 @@
                                                 <th>Email</th>
                                                 <th>Status</th>
                                                 <th>Created At</th>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->voucherUpdate == 1)
+                                                
                                                 <th width="10%">Actions</th>
-                                                @endif
+                                          
                                             </tr>
 
                                         </thead>
@@ -129,7 +129,7 @@
                                                     @endif
                                                 </td>
                                                 <td>{{ date('F j, Y g:i a ', strtotime($merchant['created_at'])) }}</td>
-                                                @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->voucherUpdate == 1)
+                                                
                                                 <td>
                                                     <div class="btn-group" role="group">
                                                         <a href="/merchant/edit/{{Crypt::encryptString($merchant['id'])}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
@@ -146,7 +146,7 @@
                                                         </div>
                                                     @endif
                                                 </td>
-                                                @endif
+                                                
                                                 @include('modals.activate', [
                                                     'id' => $merchant['id'],
                                                     'name' => $merchant['merchantName'],
