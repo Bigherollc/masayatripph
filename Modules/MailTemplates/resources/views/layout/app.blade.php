@@ -33,12 +33,12 @@
     @endif
 
     <script async defer src="https://buttons.github.io/buttons.js"></script>
-    @vite(['Modules/MailTemplates/resources/assets/sass/app.scss'], 'build-mailtemplates')
+    @vite(['resources/assets/sass/app.scss'], 'build-mailtemplates')
 
 @endsection
 
 @section('content')
     @php( $pageType = 'withHeader')
     @yield('content')
-    @vite(['Modules/MailTemplates/resources/assets/js/app.js'], 'build-mailtemplates')
+    @vite(['resources/assets/js/app.js'], 'build-mailtemplates')
 @endsection

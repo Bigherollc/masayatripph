@@ -3,11 +3,11 @@
 @section('title', 'Hotel - Room')
 
 @section('customPageCSS')
-@vite(['Modules/Room/resources/assets/sass/app.scss'], 'build-room')
+@vite(['resources/assets/sass/app.scss'], 'build-room')
 @endsection
 
 @section('customPageJS')
-   @vite(['Modules/Room/resources/assets/js/app.js'], 'build-room')
+   @vite(['resources/assets/js/app.js'], 'build-room')
 @endsection
 @section('content')
 

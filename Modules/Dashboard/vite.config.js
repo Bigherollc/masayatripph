@@ -14,8 +14,8 @@ export default defineConfig({
             publicDirectory: path.resolve(__dirname, '../../public'),
             buildDirectory: 'build-dashboards',
            input: [
-                'Modules/Dashboard/resources/assets/sass/app.scss',
-                'Modules/Dashboard/resources/assets/js/app.js',
+                'resources/assets/sass/app.scss',
+                'resources/assets/js/app.js',
             ],
             refresh: true,
         }),

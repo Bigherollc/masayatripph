@@ -381,7 +381,7 @@
             }
         }
     </style>
-    @vite(['Modules/Dining/resources/assets/sass/app.scss'], 'build-dining')
+    @vite(['resources/assets/sass/app.scss'], 'build-dining')
 @endsection
 
 @section('content')
@@ -397,5 +397,5 @@
 @endsection
 
 @section('customPageJS')
-    @vite(['Modules/Dining/resources/assets/js/app.js'], 'build-dining')
+    @vite(['resources/assets/js/app.js'], 'build-dining')
 @endsection

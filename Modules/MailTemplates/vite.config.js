@@ -15,8 +15,8 @@ export default defineConfig({
             publicDirectory: path.resolve(__dirname, '../../public'),
             buildDirectory: 'build-mailtemplates',
             input: [
-                'Modules/MailTemplates/resources/assets/sass/app.scss',
-                'Modules/MailTemplates/resources/assets/js/app.js'
+                'resources/assets/sass/app.scss',
+                'resources/assets/js/app.js'
             ],
             refresh: true,
         }),

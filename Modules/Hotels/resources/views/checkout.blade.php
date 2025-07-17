@@ -68,8 +68,8 @@
         }
     </style>
   {{-- {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }} --}}
-    @vite(['Modules/Hotels/resources/assets/sass/app.scss'], 'build-hotel')
-    @vite(['Modules/Checkout/resources/assets/sass/app.scss'], 'build-checkout')
+    @vite(['resources/assets/sass/app.scss'], 'build-hotel')
+    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 
 @endsection
 @section('content')
@@ -265,7 +265,7 @@
 
 @section('customPageJS')
 {{ module_vite('build-hotel', 'resources/assets/js/app.js') }}
-@vite(['Modules/Checkout/resources/assets/js/app.js'], 'build-checkout')
+@vite(['resources/assets/js/app.js'], 'build-checkout')
 <script>
    window.addEventListener("load", (e) => {
     localStorage.removeItem('totalDiscount')

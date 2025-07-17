@@ -151,7 +151,7 @@
             color: #6c757d;
         }
     </style>
-     @vite(['Modules/SuperAdmins/resources/assets/sass/app.scss'], 'build-bookings')
+     @vite(['resources/assets/sass/app.scss'], 'build-bookings')
 @endsection
 @section('content')
 <section class="trending pt-0">
@@ -193,7 +193,7 @@
 
 
 @section('customPageJS')
-    @vite('resources/assets/js/app.js', 'build-bookings')
+    @vite(['resources/assets/js/app.js'], 'build-bookings')
     <script
         src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async"
         async

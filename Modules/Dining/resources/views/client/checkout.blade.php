@@ -21,8 +21,8 @@
             background-size: cover;
         }
     </style>
-    @vite(['Modules/Dining/resources/assets/sass/app.scss'], 'build-dining')
-    @vite(['Modules/Checkout/resources/assets/sass/app.scss'], 'build-checkout')
+    @vite(['resources/assets/sass/app.scss'], 'build-dining')
+    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
     @php
@@ -87,8 +87,8 @@
 
 
 @section('customPageJS')
-     @vite(['Modules/Dining/resources/assets/js/app.js'], 'build-dining')
-     @vite(['Modules/Checkout/resources/assets/js/app.js'], 'build-checkout')
+     @vite(['resources/assets/js/app.js'], 'build-dining')
+     @vite(['resources/assets/js/app.js'], 'build-checkout')
     <script>
         window.addEventListener("load", (e) => {
             localStorage.removeItem('totalDiscount')

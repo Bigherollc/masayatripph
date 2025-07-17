@@ -213,7 +213,7 @@
 
     </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-checkout')
-   @vite(['Modules/Checkout/resources/assets/sass/app.scss'], 'build-checkout')
+   @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
     <div class="container py-8">
@@ -357,5 +357,5 @@
     </div>
 @endsection
 @section('customPageJS')
-    @vite(['Modules/Checkout/resources/assets/js/app.js'], 'build-checkout')
+    @vite(['resources/assets/js/app.js'], 'build-checkout')
 @endsection
