@@ -87,8 +87,8 @@
 
 
 @section('customPageJS')
-    @vite(['resources/assets/js/app.js'], 'build-dining')
-    @vite(['resources/assets/js/app.js'], 'build-checkout')
+     @vite(['resources/assets/js/app.js'], 'build-dining')
+     @vite(['resources/assets/js/app.js'], 'build-checkout')
     <script>
         window.addEventListener("load", (e) => {
             localStorage.removeItem('totalDiscount')

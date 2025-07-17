@@ -22,8 +22,8 @@
             background-size: cover;
         }
     </style>
-    {{ module_vite('build-tours', 'resources/assets/sass/app.scss') }}
-    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
+    @vite(['resources/assets/sass/app.scss'], 'build-tours')
+   @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 
 @endsection
 @section('content')

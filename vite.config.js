@@ -21,7 +21,7 @@ export default defineConfig({
                 "resources/css/navigation.css",
             ],
             refresh: true,
-            buildDirectory: "build-dashboards",
+            buildDirectory: "build-root",
         }),
         vue(),
         viteStaticCopy({

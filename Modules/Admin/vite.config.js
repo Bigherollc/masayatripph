@@ -3,16 +3,17 @@ import laravel from 'laravel-vite-plugin';
 import { readdirSync, statSync } from 'fs';
 import { join,relative,dirname } from 'path';
 import { fileURLToPath } from 'url';
+import path from 'path';
 
 export default defineConfig({
     build: {
-        outDir: '../../public/build-admin',
+        outDir:  path.resolve(__dirname, '../../public/build-admin'),
         emptyOutDir: true,
         manifest: true,
     },
     plugins: [
         laravel({
-            publicDirectory: '../../public',
+            publicDirectory: path.resolve(__dirname, '../../public'),
             buildDirectory: 'build-admin',
             input: [
                 __dirname + '/resources/assets/sass/app.scss',

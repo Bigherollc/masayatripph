@@ -462,5 +462,5 @@
 @endsection
 
 @section('customPageJS')
-    @vite(['resources/assets/js/app.js'], 'build-dining')
+     @vite(['resources/assets/js/app.js'], 'build-dining')
 @endsection

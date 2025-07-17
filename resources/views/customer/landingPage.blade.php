@@ -392,8 +392,8 @@
     </style>
 
     @vite('resources/assets/sass/app.scss', 'build-bookings')
-
 @endsection
+
 @section('content')
     {{-- <x-language-prompt /> --}}
 

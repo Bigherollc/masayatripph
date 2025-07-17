@@ -135,7 +135,7 @@
 @endsection
 
 @section('customPageJS')
-        @vite(['resources/assets/js/app.js'], 'build-super-admins')
+       @vite(['resources/assets/js/app.js'], 'build-super-admins')
 
         {{-- Selectize Email Tags Plugin --}}
         <script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script> 

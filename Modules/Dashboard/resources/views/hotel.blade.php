@@ -3,7 +3,7 @@
 @section('title', 'Dashboard - Hotel')
 
 @section('customPageCSS')
-    @vite('resources/assets/sass/app.scss', 'build-dashboards')
+     @vite(['resources/assets/sass/app.scss'], 'build-dashboards')
 @endsection
 
 @section('content')

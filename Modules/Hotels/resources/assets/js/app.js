@@ -6,11 +6,11 @@ import { definePreset } from '@primevue/themes';
 import VueTelInput from 'vue-tel-input';
 import VueClickAway from "vue3-click-away";
 
-import Hotels from './components/client/Hotels';
-import Rooms from './components/client/Rooms';
-import Booking from './components/client/Booking';
-import Checkout from './components/client/Checkout.vue';
-import HotelAdmin from './components/admin/Hotel.vue';
+import Hotels from '../js/components/client/Hotels.vue';
+import Rooms from '../js/components/client/Rooms.vue';
+import Booking from '../js/components/client/Booking.vue';
+import Checkout from '../js/components/client/Checkout.vue';
+import HotelAdmin from '../js/components/admin/Hotel.vue';
 
 // PrimeVue Components
 import Button from 'primevue/button';

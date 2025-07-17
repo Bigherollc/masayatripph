@@ -1,20 +1,21 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import vue from '@vitejs/plugin-vue';
+import path from 'path';
 
 export default defineConfig({
     build: {
-        outDir: '../../public/build-dashboards',
+        outDir:  path.resolve(__dirname, '../../public/build-dashboards'),
         emptyOutDir: true
     },
     plugins: [
         laravel({
             hotFile: '../../storage-setting/dashboards-vite.hot',
-            publicDirectory: '../../public',
+            publicDirectory: path.resolve(__dirname, '../../public'),
             buildDirectory: 'build-dashboards',
-            input: [
-                __dirname + '/resources/assets/sass/app.scss',
-                __dirname + '/resources/assets/js/app.js'
+           input: [
+                'resources/assets/sass/app.scss',
+                'resources/assets/js/app.js',
             ],
             refresh: true,
         }),

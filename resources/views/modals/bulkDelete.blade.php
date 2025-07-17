@@ -13,7 +13,6 @@
             </div>
 
             @php
-            dd($superAdmins);
             @endphp
 
             <div class="modal-body">

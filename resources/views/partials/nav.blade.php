@@ -12,7 +12,7 @@
         width: 270px;
         padding: 6px 6px 60px 6px;
         background-color: #506ee4;
-        position: fixed;
+        position: fixed;    
         top: 0;
         align-self: start;
         transition: .3s ease-in-out;
@@ -98,6 +98,7 @@
             @include('partials.navigation.staff-management-menu')
             @include('partials.navigation.membership-menu')
             @include('partials.navigation.masayapoints-menu')
+            @include('partials.navigation.mailtemplates-menu')
             @include('partials.navigation.settings-menu')
         @endif
     </ul>

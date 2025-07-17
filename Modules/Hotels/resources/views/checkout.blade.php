@@ -67,7 +67,8 @@
             display: inline;
         }
     </style>
-  {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }}
+  {{-- {{ module_vite('build-hotel', 'resources/assets/sass/app.scss') }} --}}
+    @vite(['resources/assets/sass/app.scss'], 'build-hotel')
     @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 
 @endsection

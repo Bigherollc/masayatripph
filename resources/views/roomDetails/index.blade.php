@@ -7,7 +7,7 @@
 @endsection
 
 @section('customPageJS')
-    @vite(['resources/assets/js/app.js'], 'build-room')
+   @vite(['resources/assets/js/app.js'], 'build-room')
 @endsection
 @section('content')
 

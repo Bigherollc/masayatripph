@@ -240,7 +240,7 @@
 
 <script setup>
 import {ref, computed, onMounted, onBeforeUnmount, watch, nextTick} from "vue"
-import GroupRatesDialog from "./dialogs/GroupRatesDialog";
+import GroupRatesDialog from "./dialogs/GroupRatesDialog.vue";
 import axios from "axios"
 import {debounce, isEmpty} from "lodash"
 import Room from './ui/Room.vue'
