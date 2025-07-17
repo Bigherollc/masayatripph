@@ -49,6 +49,23 @@ class AppServiceProvider extends ServiceProvider
             }
         }
         Paginator::useBootstrap();
+
+        // Register custom Blade directive for auto-translation
+        \Blade::directive('autotrans', function ($expression) {
+            return "<?php echo \App\Helpers\AutoTranslationHelper::translateImmediate($expression, app()->getLocale()); ?>";
+        });
+
+        \Blade::directive('autotransCity', function ($expression) {
+            return "<?php echo \App\Helpers\AutoTranslationHelper::translateImmediate($expression, app()->getLocale(), 'city'); ?>";
+        });
+
+        \Blade::directive('autotransCountry', function ($expression) {
+            return "<?php echo \App\Helpers\AutoTranslationHelper::translateImmediate($expression, app()->getLocale(), 'country'); ?>";
+        });
+
+        \Blade::directive('autotransHotel', function ($expression) {
+            return "<?php echo \App\Helpers\AutoTranslationHelper::translateImmediate($expression, app()->getLocale(), 'hotel'); ?>";
+        });
     }
 
     public function overideDefaultMailConfig()
