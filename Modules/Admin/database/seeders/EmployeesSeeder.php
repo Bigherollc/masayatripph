@@ -19,6 +19,9 @@ class EmployeesSeeder extends Seeder
     {
         $country = Country::where('code', self::PH_CODE)->first();
 
+        // Delete existing employee with this email first
+        Employee::where('email', 'daniel@bighero.ai')->delete();
+
         $admin = Employee::create([
             'first_name' => 'Daniel',
             'last_name' => 'Ray',
