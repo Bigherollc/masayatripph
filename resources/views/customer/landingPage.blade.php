@@ -391,7 +391,7 @@
         }
     </style>
 
-    @vite('resources/sass/app.scss', 'build-dashboards')
+    @vite('resources/sass/app.scss')
 
 @endsection
 @section('content')
@@ -628,7 +628,7 @@
     {{-- Search Destination --}}
     @include('customer.components.searchScript')
 
-    @vite('resources/js/app.js', 'build-dashboards')
+    @vite('resources/js/app.js')
 
 
 
