@@ -6,16 +6,17 @@ import path from 'path';
 export default defineConfig({
     build: {
         outDir:  path.resolve(__dirname, '../../public/build-mailtemplates'),
-        emptyOutDir: true
+        emptyOutDir: true,
+        manifest: 'manifest.json'
     },
     plugins: [
         laravel({
-            hotFile: '../../storage-setting/checkout-vite.hot',
+            hotFile: '../../storage-setting/mailtemplates-vite.hot',
             publicDirectory: path.resolve(__dirname, '../../public'),
-            buildDirectory: 'build-hotel',
+            buildDirectory: 'build-mailtemplates',
             input: [
-                __dirname + '/resources/assets/sass/app.scss',
-                __dirname + '/resources/assets/js/app.js'
+                'Modules/MailTemplates/resources/assets/sass/app.scss',
+                'Modules/MailTemplates/resources/assets/js/app.js'
             ],
             refresh: true,
         }),
@@ -37,7 +38,7 @@ export default defineConfig({
     server: {
         hot: true,
         host: 'masayatriph.test',
-        hotFile: '../../storage-setting/checkout-vite.hot',
+        hotFile: '../../storage-setting/mailtemplates-vite.hot',
         watch: {
             usePolling: true,
           }

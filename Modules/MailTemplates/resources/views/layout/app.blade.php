@@ -40,5 +40,5 @@
 @section('content')
     @php( $pageType = 'withHeader')
     @yield('content')
-    @vite(['Modules/MailTemplates/resources/assets/sass/app.js'], 'build-mailtemplates')
+    @vite(['Modules/MailTemplates/resources/assets/js/app.js'], 'build-mailtemplates')
 @endsection
