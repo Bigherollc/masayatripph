@@ -394,7 +394,7 @@ class HotelAdminForm extends Component
                         $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
                     );
     
-                    HotelImage::create([
+                    HotelImage::firstOrCreate([
                         'hotelId' => $hotel->id,
                         'imagePath' => $savedPath,
                         'isPrimary' => 1,
@@ -403,6 +403,7 @@ class HotelAdminForm extends Component
             }
 
             if (count($this->additional_images)) {
+                logger($this->additional_images);
                 foreach ($this->additional_images as $image) {
                     $fileName = $image->getClientOriginalName();
                     $filePath = 'hotel_images/' . $fileName;
@@ -424,7 +425,7 @@ class HotelAdminForm extends Component
                         $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
                     );
     
-                    HotelImage::create([
+                    HotelImage::firstOrCreate([
                         'hotelId' => $hotel->id,
                         'imagePath' => $savedPath,
                         'isPrimary' => 0,
@@ -518,7 +519,7 @@ class HotelAdminForm extends Component
                         $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
                     );
 
-                    HotelImage::create([
+                    HotelImage::firstOrCreate([
                         'hotelId' => $hotel->id,
                         'imagePath' => $savedPath,
                         'isPrimary' => 1,
@@ -548,7 +549,7 @@ class HotelAdminForm extends Component
                         $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
                     );
     
-                    HotelImage::create([
+                    HotelImage::firstOrCreate([
                         'hotelId' => $hotel->id,
                         'imagePath' => $savedPath,
                         'isPrimary' => 0,
