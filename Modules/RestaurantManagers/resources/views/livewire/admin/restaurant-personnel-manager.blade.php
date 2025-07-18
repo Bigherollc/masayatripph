@@ -131,19 +131,22 @@
                                 <td class="py-3">
                                     <div class="d-flex gap-2 align-items-center">
                                         <button wire:click="openEditModal({{ $person->id }})" 
-                                                class="btn btn-sm text-primary border-0 p-2" title="Edit">
-                                            <i class="fas fa-edit" style="font-size: 1.1rem;"></i>
+                                                class="btn btn-sm border-0 bg-transparent text-primary d-flex align-items-center px-2" title="Edit">
+                                                <i class="fas fa-pen" style= "margin-right: 6px;"></i>
+                                                <span class="fw-bold">EDIT</span>
                                         </button>
                                         
                                         <button wire:click="toggleStatus({{ $person->id }})" 
-                                                class="btn btn-sm text-{{ $person->is_active ? 'warning' : 'success' }} border-0 p-2" 
+                                                class="btn btn-sm text-{{ $person->is_active ? 'success' : 'muted' }} border-0 p-2" 
                                                 title="{{ $person->is_active ? 'Deactivate' : 'Activate' }}">
-                                            <i class="fas fa-{{ $person->is_active ? 'ban' : 'check' }}" style="font-size: 1.1rem;"></i>
+                                            <i class="fa-solid {{ $person->is_active ? 'fa-toggle-on' : 'fa-toggle-off' }} fa-1x"></i>
                                         </button>
+
                                         
                                         <button wire:click="openDeleteModal({{ $person->id }})" 
-                                                class="btn btn-sm text-danger border-0 p-2" title="Remove">
-                                            <i class="fas fa-trash" style="font-size: 1.1rem;"></i>
+                                                class="btn btn-sm border-0 bg-transparent text-danger d-flex align-items-center px-2" title="Delete">
+                                            <i class="fas fa-trash" style="margin-right: 6px;"></i>
+                                            <span class="fw-bold">Delete</span>
                                         </button>
                                     </div>
                                 </td>
