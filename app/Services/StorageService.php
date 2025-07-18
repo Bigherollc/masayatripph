@@ -12,8 +12,7 @@ class StorageService
 
     public static function storeToMultipleDisk(string $filePath, string $fileContent, array $options = []): string
     {
-        $activeDisks = StorageSetting::where('active', 1)->get();
-        $storedPath = '';
+        $activeDisks = StorageSetting::where('active', 1)->get();        
 
         foreach ($activeDisks as $storage) {
             // Check if options exist for the specific disk (e.g., 'wasabi')
@@ -29,7 +28,7 @@ class StorageService
             ]);
 
 
-            $storedPath = Storage::disk($storage->disk)->put($filePath, $fileContent);
+            Storage::disk($storage->disk)->put($filePath, $fileContent);
         }
 
         return $filePath;
