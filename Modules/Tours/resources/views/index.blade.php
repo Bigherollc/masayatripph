@@ -1,7 +1,7 @@
 @extends('tours::layouts.master')
 @section('title', 'Masaya Trip - Tours')
 @section('customPageCSS')
-    @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-tours')
+    @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.js'], 'build-tours')
 <style>
 .headerBg {
     position: relative;
