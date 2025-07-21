@@ -293,43 +293,6 @@
                 </div>
             </div>
         </div>
-        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
-        <div  style="z-index: 2 !important;" class="md:tw-relative container tw-shadow">
-            <div class="tw-bg-pink-50 md:tw-absolute tw-flex tw-p-8  md:tw-p-16 -tw-top-[25rem] tw-right-16 md:tw-w-[500px] tw-rounded  tw-flex-col tw-bg-[#F8F9FA]  tw-text-slate-600 ">
-                <div >
-                    <p class="tw-text-2xl tw-text-slate-900">{{auth()->user()->lastName}}, {{auth()->user()->firstName}}</p>
-                    <div class="d-flex align-items-center gx-2">
-                        @if(isset(auth()->user()->membership_plan) && count(auth()->user()->membership_plan))
-                            {{--                            <img style="height: 20px" src="{{asset('assets/images/plans/'.strtolower(auth()->user()->membership_plan[0]->name).'.png')}}" class="tw-mr-2">--}}
-                            <span class="tw-mr-2">{{ ucfirst(strtolower(auth()->user()->membership_plan[0]->label_display)) }} </span>  |
-                        @endif
-                        <span class="tw-ml-2">{{auth()->user()->membership_number}}</span>
-                    </div>
-
-                </div>
-                <div class="tw-grid tw-grid-cols-2 mt-2">
-                    <div>
-                        <p class="tw-text-slate-900  tw-text-xl">Masaya Points</p>
-                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">{{ number_format($masaya_points->available_points ?? 0) }}</p>
-                    </div>
-                    {{-- <div>
-                        <p class="tw-text-slate-900 tw-text-xl">Epic Points</p>
-                        <p class="tw-text-2xl tw-font-semibold tw-text-slate-900">0</p>
-                    </div> --}}
-                </div>
-                <hr class="my-1">
-                <div class="my-3 tw-grid tw-grid-cols-2">
-                    {{--                        <a href="/membership/my-account#bookings" class="tw-text-pink-400 tw-underline">Latest transaction </a>--}}
-                    <a href="/membership/my-account#masaya-points" class="tw-text-pink-400 tw-underline">Buy Masaya Points </a>
-                    {{--<a href="#" class="tw-text-pink-400 tw-underline">Buy Epic Points </a>--}}
-                </div>
-                <div class="tw-bg-pink-100 tw-p-4 tw-text-slate-600 ">
-                    <p class="tw-text-xl tw-text-pink-400">Your "Year in Review" is ready!</p>
-                    <p>Explore your travel achievements now.</p>
-                </div>
-            </div>
-        </div>
-        @endif
     </div>
     <div class="container py-8 mb-11 mt-8">
 

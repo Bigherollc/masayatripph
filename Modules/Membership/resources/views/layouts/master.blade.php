@@ -17,10 +17,6 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-    {{-- Vite CSS --}}
-    {{-- {{ module_vite('build-membership', 'resources/assets/sass/app.scss', storage_path('vite.hot')) }} --}}
-    {{-- @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-membership') --}}
-    @vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.js'], 'build-membership')
     @livewireStyles
     <!-- Favicon -->
     <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
