@@ -11,7 +11,7 @@
                         <img src="{{ getImageResource($url['imagePath']) }}" class="tw-w-full tw-h-full tw-object-cover tw-rounded-md tw-border tw-cursor-pointer">
                         <button class="tw-absolute tw-opacity-90 hover:tw-opacity-100 tw-top-1 tw-right-1 tw-bg-red-500 tw-text-white tw-rounded-full tw-w-5 tw-h-5 tw-flex tw-items-center tw-justify-center tw-text-sm tw-font-bold tw-shadow-md"
                                 onclick="removeImage(this, {{ $url['id'] }}, '{{ $name }}')">
-                            &times; {{$url['id']}}
+                            &times;
                         </button>
                     </div>
                 @endforeach

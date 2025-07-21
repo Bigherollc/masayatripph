@@ -180,9 +180,6 @@
                                     </div>
 
                                     <div class="col-md-12">
-                                        <pre>
-                                            {{json_encode($roomType['room_image'])}}
-                                        </pre>
                                         <x-form.file-picker :urls="collect($roomType['room_image'])->where('isPrimary',1)"  label="Featured Image" required name="featured_image"/>
                                     </div>
                                     <div class="col-md-12">
