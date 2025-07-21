@@ -40,12 +40,10 @@ class RestaurantController extends Controller
             });
 
         $partnerUser = Auth::guard('partner')->user();
-        if ($partnerUser && $partnerUser->hasRole('Restaurant Manager')) {
+        if ($partnerUser) {
             $restaurantIds = $partnerUser->restaurants()->pluck('restaurant.id')->toArray();
             if (!empty($restaurantIds)) {
                 $query->whereIn('id', $restaurantIds);
-            } else {
-                $query->whereRaw('1 = 0');
             }
         }
 
