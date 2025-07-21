@@ -6,7 +6,8 @@ import path from 'path';
 export default defineConfig({
     build: {
         outDir:  path.resolve(__dirname, '../../public/build-membership'),
-        emptyOutDir: true
+        emptyOutDir: true,
+        manifest: true,
     },
     plugins: [
         laravel({
