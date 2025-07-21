@@ -295,20 +295,38 @@ class VoucherRestaurantController extends Controller
                 'transactionTypeId' => $transactionTypeId,
             ]);
 
-            UserVoucher::create([
-                'user_id' => auth()->user()->id,
-                'voucher_restaurant_id' => $voucher->id,
-                'unique_identifier' => Str::uuid()->toString(),
-                'transaction_id' => $transaction->id,
-                'usage_limit' => $voucher->usage_limit_person ?? 1,
-                'usage_count' => 0,
-            ]);
+            // Check if user already has this voucher
+            $existingUserVoucher = UserVoucher::where('user_id', Auth::user()->id)
+                ->where('voucher_restaurant_id', $voucher->id)
+                ->first();
+
+            if ($existingUserVoucher) {
+                // Update existing voucher - increase usage limit
+                $existingUserVoucher->update([
+                    'usage_limit' => $existingUserVoucher->usage_limit + ($voucher->usage_limit_person ?? 1),
+                    'transaction_id' => $transaction->id, // Update to latest transaction
+                ]);
+
+                $actionDescription = 'Additional voucher usage added to existing voucher (Total usage limit: ' . $existingUserVoucher->usage_limit . ')';
+            } else {
+                // Create new voucher record
+                UserVoucher::create([
+                    'user_id' => Auth::user()->id,
+                    'voucher_restaurant_id' => $voucher->id,
+                    'unique_identifier' => Str::uuid()->toString(),
+                    'transaction_id' => $transaction->id,
+                    'usage_limit' => $voucher->usage_limit_person ?? 1,
+                    'usage_count' => 0,
+                ]);
+
+                $actionDescription = 'New voucher has been added to cart';
+            }
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
-                'userId' => auth()->user()->id,
+                'userId' => Auth::user()->id,
                 'action' => 'Added to Cart',
-                'description' => 'Voucher has been added to cart'
+                'description' => $actionDescription
             ]);
 
             DB::commit();
