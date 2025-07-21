@@ -92,13 +92,7 @@ class RoomTypeController extends Controller
             $roomType->childMax = $request->input('childMax');
             $roomType->childMin = $request->input('childMin');
             $roomType->status = $request->input('status');
-            $roomType->save();
-
-            ActionHistory::create([
-                'userId' => auth()->id(),
-                'action' => 'Update Room Type',
-                'description' => 'Updated '.$request->input('type').' in Room Types',
-            ]);
+            $roomType->save();            
 
             return response()->json(['message' => 'Room Type Updated!'], 200);
         } catch (\Exception $e) {
