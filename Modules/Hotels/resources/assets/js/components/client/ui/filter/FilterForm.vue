@@ -23,31 +23,7 @@
 				</div>
 			</Section>
 		</div>
-
-		<!-- Price Range -->
-		<div class="w-100 p-3 border-b">
-			<Section :title="props.translations.your_budget_per_night || 'Your Budget (per night)'" class="custom-font-h2 text-start">
-				<div class="mt-2 pb-3">
-					<div class="wrapper">
-						<div class="values">
-							<span>{{ props.translations.from || 'From' }} </span>
-							<span id="range1">{{ priceRange[0] }}</span>
-							<span> {{ props.translations.to || 'to' }} </span>
-							<span id="range2">{{ priceRange[1] }}</span>
-						</div>
-						<div class="p-3">
-							<Slider
-								v-model="priceRange"
-								range
-								class="w-100"
-								:max="20000"
-								@slideend="searchHotels(true)"
-							/>
-						</div>
-					</div>
-				</div>
-			</Section>
-		</div>
+	
 
 		<!-- Star Rating -->
 		<div class="w-100 p-3 border-b">

@@ -78,7 +78,7 @@ class HotelSearch extends Component
             })
             ->propertyType($this->propertyType)
             ->rating($this->rating)
-            ->roomPrice($this->minPrice, $this->maxPrice)
+            // ->roomPrice($this->minPrice, $this->maxPrice)
             ->paginate(12);
 
         $propertyTypes = HotelPropertyType::withCount('hotel')->get();
