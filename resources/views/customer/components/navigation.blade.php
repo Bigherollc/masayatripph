@@ -91,8 +91,8 @@
                         </a>
                     </div>
                     <!-- Collect the nav links, forms, and other content for toggling -->
-                    @if (!Auth::guard('partner'))
-                    <div class="navbar-collapse1 d-flex align-items-center" id="bs-example-navbar-collapse-1">
+                    <div class="navbar-collapse1 d-flex align-items-center w-100" id="bs-example-navbar-collapse-1">
+                        @if (!Auth::guard('partner')->user())
                         <ul class="nav navbar-nav custom-nav-item" id="responsive-menu">
                             <li><a href="/">{{ __('messages.home') }}</a></li>
                             <li>
@@ -223,8 +223,8 @@
                                 </li>
                             @endif
                         </ul>
-                    </div>    
-                    @endif
+                        @endif
+                    </div>
                     
                     <!-- /.navbar-collapse -->
                     {{-- <div class="float-right d-flex">
@@ -250,7 +250,7 @@
                     </div> --}}
                     <div class="register-login d-flex align-items-center">
                         @if (Auth::user())
-                            @if (Auth::guard('partner'))
+                            @if (Auth::guard('partner')->user())
                                 <ul class="nav navbar-nav" id="responsive-menu">
                                     <li class="submenu dropdown">
                                         <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"

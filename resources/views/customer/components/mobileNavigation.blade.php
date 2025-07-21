@@ -80,7 +80,7 @@
     <div class="xmark-icon"><i class="fa-solid fa-xmark close_button" style="color: #F614CD"></i></div>
 
     <ul id="responsive-menu1" class="navigation-list">
-        @if (!Auth::guard('partner'))
+        @if (!Auth::guard('partner')->user())
         <li>
             <i class="fa-solid fa-house"></i>
             <a href="/">{{ __('messages.home') }}</a>
@@ -176,7 +176,7 @@
                 </div>
                 <ul class="text-center overflow-hidden align-self-end" id="user_list"
                     style="max-height: 0px; transition-duration: 600ms; white-space:nowrap; ">
-                    @if (Auth::guard('partner'))
+                    @if (Auth::guard('partner')->user())
                     <li style=" padding: 5px !important;"><a href="/partner/restaurant">Restaurant</a></li>
                     <li style=" padding: 5px !important;"><a href="/partner/vouchers">Vouchers</a></li>
                     <li style=" padding: 5px !important;"><a href="/partner/restaurant/personnel">Personnel</a></li>
