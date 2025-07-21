@@ -91,6 +91,7 @@
                         </a>
                     </div>
                     <!-- Collect the nav links, forms, and other content for toggling -->
+                    @if (!Auth::guard('partner'))
                     <div class="navbar-collapse1 d-flex align-items-center" id="bs-example-navbar-collapse-1">
                         <ul class="nav navbar-nav custom-nav-item" id="responsive-menu">
                             <li><a href="/">{{ __('messages.home') }}</a></li>
@@ -222,7 +223,9 @@
                                 </li>
                             @endif
                         </ul>
-                    </div>
+                    </div>    
+                    @endif
+                    
                     <!-- /.navbar-collapse -->
                     {{-- <div class="float-right d-flex">
                         <a href="#" data-bs-toggle="modal" data-bs-target="#languageSelector"
@@ -247,7 +250,7 @@
                     </div> --}}
                     <div class="register-login d-flex align-items-center">
                         @if (Auth::user())
-                            @if (Auth::user()->isSuperAdmin() || Auth::user()->isDiningAdmin() || Auth::user()->isHotelAdmin())
+                            @if (Auth::guard('partner'))
                                 <ul class="nav navbar-nav" id="responsive-menu">
                                     <li class="submenu dropdown">
                                         <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
@@ -261,8 +264,11 @@
                                             {{--                                        <i class="icon-arrow-down" aria-hidden="true"></i></a>--}}
                                             <ul class="dropdown-menu text-center p-3">
                                                 <li>
-                                                @if (Auth::user()->isDiningAdmin())
-                                                    <a href="/dining/partner">{{ __('messages.partner_dashboard') }}</a>
+                                                @if (Auth::guard('partner'))
+                                                    <a style="text-decoration: underline !important;" class="tw-text-pink-400 tw-underline" href="/partner/restaurant">Restaurant</a>
+                                                    <a style="text-decoration: underline !important;" class="tw-text-pink-400 tw-underline" href="/partner/vouchers">Vouchers</a>
+                                                    <a style="text-decoration: underline !important;" class="tw-text-pink-400 tw-underline" href="/partner/restaurant/personnel">Personnel</a>
+                                                    <a style="text-decoration: underline !important;" class="tw-text-pink-400 tw-underline" href="/partner/restaurant/qr">QR Code</a>
                                                 @else
                                                     <a href="/dashboard">{{ __('messages.admin_dashboard') }}</a>
                                                 @endif

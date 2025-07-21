@@ -1,10 +1,16 @@
 <style>
     .close_button {
-        font-size: 28px
+        font-size: 28px;
+        cursor: pointer;
     }
 
     .active {
         right: 0 !important;
+        transition-duration: 300ms;
+    }
+
+    .mobile-nav-menu:not(.active) {
+        right: -100% !important;
         transition-duration: 300ms;
     }
 
@@ -23,6 +29,12 @@
     }
 
     #masaya_list.masaya_show {
+        transition-duration: 600ms !important;
+        max-height: 200px !important;
+        padding-top: 10px
+    }
+
+    #user_list.user_show {
         transition-duration: 600ms !important;
         max-height: 200px !important;
         padding-top: 10px
@@ -68,6 +80,7 @@
     <div class="xmark-icon"><i class="fa-solid fa-xmark close_button" style="color: #F614CD"></i></div>
 
     <ul id="responsive-menu1" class="navigation-list">
+        @if (!Auth::guard('partner'))
         <li>
             <i class="fa-solid fa-house"></i>
             <a href="/">{{ __('messages.home') }}</a>
@@ -94,7 +107,7 @@
         </li>
         <li class="flex-column gap-0">
             <div class="d-flex masaya_menu" id="masaya_menu"
-                style="display: flex; align-items: center; gap: 40px; width: 180px;">
+                style="display: flex; align-items: center; gap: 40px; width: 180px; cursor: pointer;">
                 <img src="{{ asset('images/masaya-favicon.png') }}" class="img-fluid" alt="image"
                     style="height: 20px">
                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center">
@@ -149,17 +162,31 @@
                 </a>
             </div>
         </li>
+        @endif
+        
         @if (Auth::user())
-            <li class="submenu dropdown d-block d-xl-none">
-                <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
-                    aria-expanded="false">
-                    {{ Auth::user()->firstName }} {{ Auth::user()->lastName }}
-                    <i class="icon-arrow-down" aria-hidden="true"></i></a>
-                <ul class="dropdown-menu text-center">
-                    <li><a href="/profile">{{ __('messages.profile') }}</a></li>
-                    <li><a href="/masayaPoints">{{ __('messages.masaya_points') }}</a></li>
-                    <li><a href="/listBooking">{{ __('messages.my_bookings') }}</a></li>
-                    <li><a href="/me/logout">{{ __('messages.logout') }}</a></li>
+            <li class="submenu dropdown d-block d-xl-none flex-column gap-0">
+                <div class="d-flex user_menu" id="user_menu"
+                    style="display: flex; align-items: center; gap: 40px; cursor: pointer;">
+                    <i class="fa-solid fa-user"></i>
+                    <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center">
+                        {{ Auth::user()->firstName }} {{ Auth::user()->lastName }}
+                        <i class="icon-arrow-down" aria-hidden="true" style="transition-duration: 300ms;"></i>
+                    </a>
+                </div>
+                <ul class="text-center overflow-hidden align-self-end" id="user_list"
+                    style="max-height: 0px; transition-duration: 600ms; white-space:nowrap; ">
+                    @if (Auth::guard('partner'))
+                    <li style=" padding: 5px !important;"><a href="/partner/restaurant">Restaurant</a></li>
+                    <li style=" padding: 5px !important;"><a href="/partner/vouchers">Vouchers</a></li>
+                    <li style=" padding: 5px !important;"><a href="/partner/restaurant/personnel">Personnel</a></li>
+                    <li style=" padding: 5px !important;"><a href="/partner/restaurant/qr">QR Code</a></li>
+                    @else
+                    <li style=" padding: 5px !important;"><a href="/profile">{{ __('messages.profile') }}</a></li>
+                    <li style=" padding: 5px !important;"><a href="/masayaPoints">{{ __('messages.masaya_points') }}</a></li>
+                    <li style=" padding: 5px !important;"><a href="/listBooking">{{ __('messages.my_bookings') }}</a></li>
+                    @endif
+                    <li style=" padding: 5px !important; padding-bottom: 0px !important;"><a href="/me/logout">{{ __('messages.logout') }}</a></li>
                 </ul>
             </li>
         @else
@@ -172,4 +199,96 @@
     </ul>
 </div>
 
-<script></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle masaya dropdown
+    const masayaMenu = document.getElementById('masaya_menu');
+    const masayaList = document.getElementById('masaya_list');
+
+    const openButton = document.querySelector('.slicknav_menu');
+    const closeButton = document.querySelector('.close_button');
+    const mobileNav = document.getElementById('#mobile_nav');
+    const dropdownMenu = document.querySelector('#user_menu .dropdown-toggle');
+
+    if (dropdownMenu) {
+        dropdownMenu.addEventListener('click', function(e) {
+            e.preventDefault();
+            const userList = document.getElementById('user_list');
+            userList.classList.toggle('user_show');
+            const arrow = dropdownMenu.querySelector('.icon-arrow-down');
+            if (arrow) {
+                arrow.classList.toggle('icon_rotate');
+            }
+        });
+        return;        
+    }
+
+    if (openButton) {
+        openButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            mobileNav.classList.add('active');
+            console.log('Open button clicked'); // Debug log
+        });
+        return;
+    }
+
+    if (closeButton) {
+        closeButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Close button clicked'); // Debug log
+            mobileNav.classList.remove('active');
+            console.log('Active class removed, classes:', mobileNav.className); // Debug log
+        });
+        return;
+    }
+
+    
+    if (masayaMenu && masayaList) {
+        masayaMenu.addEventListener('click', function(e) {
+            e.preventDefault();
+            masayaList.classList.toggle('masaya_show');
+            const arrow = masayaMenu.querySelector('.icon-arrow-down');
+            if (arrow) {
+                arrow.classList.toggle('icon_rotate');
+            }
+        });
+    }
+
+    // Handle user dropdown - Fixed: uncommented and cleaned up
+    const userMenu = document.getElementById('user_menu');
+    const userList = document.getElementById('user_list');
+    
+    if (userMenu && userList) {
+        userMenu.addEventListener('click', function(e) {
+            e.preventDefault();
+            userList.classList.toggle('user_show');
+            const arrow = userMenu.querySelector('.icon-arrow-down');
+            if (arrow) {
+                arrow.classList.toggle('icon_rotate');
+            }
+        });
+    }
+
+    // Handle clicking outside to close menu
+    if (mobileNav) {
+        mobileNav.addEventListener('click', function(e) {
+            if (e.target === mobileNav) {
+                console.log('Background clicked'); // Debug log
+                mobileNav.classList.remove('active');
+            }
+        });
+    }
+
+    // Also try alternative selectors for close button
+    const xmarkIcon = document.querySelector('.xmark-icon');
+    if (xmarkIcon && mobileNav) {
+        xmarkIcon.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('X mark icon clicked'); // Debug log
+            mobileNav.classList.remove('active');
+        });
+    }
+});
+</script>

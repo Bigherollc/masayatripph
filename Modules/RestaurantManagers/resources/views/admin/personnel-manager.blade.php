@@ -1,11 +1,11 @@
-@extends('layout')
+@extends(Auth::guard('partner') ? 'dining::layouts.partner-layout' : 'layout')
 
 @section('title', config('app.name') . ' - Restaurant Personnel Management')
 
 @section('content')
     <div class="page-wrapper">
         <div class="page-content-tab">
-            <div class="container-fluid">
+            <div class="{{ Auth::guard('partner') ? 'container' : 'container-fluid' }}">
                 @livewire('restaurant-managers::admin.restaurant-personnel-manager')
             </div>
         </div>

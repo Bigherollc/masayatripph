@@ -1,4 +1,4 @@
-@extends('layout')
+@extends(Auth::guard('partner') ? 'dining::layouts.partner-layout' : 'layout')
 
 @section('title', 'Dining')
 @section('customPageCSS')
@@ -110,8 +110,9 @@
 <div class="page-wrapper">
     <!-- Page Content-->
     <div class="page-content-tab">
-        <div class="container-fluid">
+        <div class="{{ Auth::guard('partner') ? 'container' : 'container-fluid' }}">
             <!-- Page-Title -->
+            @if(!Auth::guard('partner'))
             <div class="row">
                 <div class="col-sm-12">
                     <div class="page-title-box">
@@ -125,6 +126,7 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             <!-- Page Content -->
             <div class="row">

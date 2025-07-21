@@ -1,4 +1,4 @@
-@extends('layout')
+@extends('dining::layouts.partner-layout')
 
 @section('title', 'Masaya Trip - Restaurant Dashboard')
 
