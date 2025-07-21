@@ -8,6 +8,7 @@ use Livewire\Component;
 use Modules\Admin\Models\Employee;
 use Modules\RolePermissions\Models\Role;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
 
 class FormEmployee extends Component
 {
@@ -31,13 +32,17 @@ class FormEmployee extends Component
         return [
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $this->id,
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('employees', 'email')->ignore($this->id),
+            ],
             'mobile_number' => 'nullable|string|max:255',
             'employee_id' => 'required|string|max:255',
             'country_id' => 'required|exists:countries,id',
             'selectedRole' => 'required|string|max:255',
             'password' => [
-                Rule::when(!$this->id, 'required'), // required when creating
+               Rule::when(!$this->id, 'required'), // required when creating
                 Rule::when($this->id, 'nullable'), // nullable when updating
                 'min:8'
             ],
@@ -46,42 +51,46 @@ class FormEmployee extends Component
 
     public function createEmployee()
     {
-        $this->validate();
+        try {
+            // Manual check for create case only (not update)
+            if (!$this->id && Employee::where('email', $this->email)->exists()) {
+                $this->addError('email', 'The email address is already in use.');
+                return;
+            }
 
-        $employeeData = [
-            'first_name' => $this->first_name,
-            'last_name' => $this->last_name,
-            'email' => $this->email,
-            'mobile_number' => ltrim($this->mobile_number, '0'),
-            'employee_id' => $this->employee_id,
-            'country_id' => $this->country_id
-        ];
+            $this->validate();
 
-        if ($this->id) {
-            $this->employee = Employee::findOrFail($this->id);
-            $this->employee->update($employeeData);
+            $employeeData = [
+                'first_name' => $this->first_name,
+                'last_name' => $this->last_name,
+                'email' => $this->email,
+                'mobile_number' => ltrim($this->mobile_number, '0'),
+                'employee_id' => $this->employee_id,
+                'country_id' => $this->country_id
+            ];
+
+            if ($this->id) {
+                $this->employee = Employee::findOrFail($this->id);
+                $this->employee->update($employeeData);
+            } else {
+                $employeeData['password'] = bcrypt($this->password);
+                $this->employee = Employee::create($employeeData);
+            }
+
             $this->employee->syncRoles($this->selectedRole);
-        } else {
-            $employeeData = array_merge(
-                $employeeData, 
-                [
-                    'password' => bcrypt($this->password)
-                ]
-            );
-            $this->employee = Employee::create($employeeData);
-            $this->employee->syncRoles($this->selectedRole);
+
+            session()->flash('success', 'Employee saved successfully.');
+            $this->reset();
+
+        } catch (\Exception $e) {
+            Log::error('Error creating/updating employee: ' . $e->getMessage());
+            $this->addError('general', 'An unexpected error occurred. Please try again.');
         }
-
-        session()->flash('success', 'Role assign to employee successfully.');
-
-        $this->reset();
     }
 
     public function create()
     {
         $this->createEmployee();
-
-        return redirect()->to(url()->previous());
     }
 
     public function createAnother()
@@ -107,12 +116,10 @@ class FormEmployee extends Component
             $this->country_id = $this->employee->country_id;
             $this->selectedRole = $this->employee->getRoleNames()->first();
         }
-
         // Exclude Super Admin role
         $this->roles = Role::where('name', '!=', 'Super Admin')->pluck('name');
 
-        $this->countries = Country::select(['name','id'])->get();
-        $this->countries = $this->countries->map(function ($country) {
+        $this->countries = Country::select(['name','id'])->get()->map(function ($country) {
             return [
                 'value' => $country->id,
                 'title' => $country->name,
