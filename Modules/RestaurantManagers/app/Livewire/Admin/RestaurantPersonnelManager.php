@@ -371,22 +371,14 @@ class RestaurantPersonnelManager extends Component
         $isAdmin = Auth::guard('admin')->check();
         $isPartner = Auth::guard('partner')->check();
         
-        // Apply data filtering based on user type
-        if (!$isAdmin && $isPartner) {
-            // Partner users (restaurant managers) can only see personnel from their assigned restaurants
-            $currentUser = Auth::guard('partner')->user();
-            if ($currentUser) {
-                $restaurantIds = $currentUser->restaurants()->pluck('restaurant.id')->toArray();
-                if (!empty($restaurantIds)) {
-                    $query->whereHas('restaurants', function ($q) use ($restaurantIds) {
-                        $q->whereIn('restaurant_manager_restaurant.restaurant_id', $restaurantIds);
-                    });
-                } else {
-                    // If partner user has no restaurant assignment, show no results
-                    $query->whereRaw('1 = 0');
-                }
-            } else {
-                $query->whereRaw('1 = 0');
+        // Partner users (restaurant managers) can only see personnel from their assigned restaurants
+        $currentUser = Auth::guard('partner')->user();
+        if ($currentUser) {
+            $restaurantIds = $currentUser->restaurants()->pluck('restaurant.id')->toArray();
+            if (!empty($restaurantIds)) {
+                $query->whereHas('restaurants', function ($q) use ($restaurantIds) {
+                    $q->whereIn('restaurant_manager_restaurant.restaurant_id', $restaurantIds);
+                });
             }
         }
 
@@ -420,60 +412,22 @@ class RestaurantPersonnelManager extends Component
         }
 
         // Exclude the current user from the personnel list (for partner users)
-        $currentUser = Auth::guard('partner')->user();
         if ($currentUser) {
             $query->where('id', '!=', $currentUser->id);
         }
+
         $personnel = $query->latest()->paginate(15);
 
         // Get data for dropdowns based on current view mode
-        if ($isAdmin) {
-            // Admin can see all restaurants
-            $restaurants = Restaurant::all();
-        } else {
-            // Partner users only see their own restaurant data
-            $currentUser = Auth::guard('partner')->user();            
+        if ($currentUser) {
             $restaurants = $currentUser->restaurants()->get();
-        }
-
-        // Get statistics based on user permissions
-        if ($isAdmin) {
-            // Admin sees all statistics
-            $stats = [
-                'total' => RestaurantManager::count(),
-                'owners' => RestaurantManager::where('role', 'owner')->count(),
-                'managers' => RestaurantManager::where('role', 'manager')->count(),
-                'staff' => RestaurantManager::where('role', 'staff')->count(),
-                'active' => RestaurantManager::where('is_active', true)->count(),
-            ];
         } else {
-            // Partner sees only their restaurant's statistics
-            $currentUser = Auth::guard('partner')->user();
-            
-            if ($currentUser && $currentUser->restaurant_id) {
-                $restaurantId = $currentUser->restaurant_id;
-                $stats = [
-                    'total' => RestaurantManager::where('restaurant_id', $restaurantId)->count(),
-                    'owners' => RestaurantManager::where('restaurant_id', $restaurantId)->where('role', 'owner')->count(),
-                    'managers' => RestaurantManager::where('restaurant_id', $restaurantId)->where('role', 'manager')->count(),
-                    'staff' => RestaurantManager::where('restaurant_id', $restaurantId)->where('role', 'staff')->count(),
-                    'active' => RestaurantManager::where('restaurant_id', $restaurantId)->where('is_active', true)->count(),
-                ];
-            } else {
-                $stats = [
-                    'total' => 0,
-                    'owners' => 0,
-                    'managers' => 0,
-                    'staff' => 0,
-                    'active' => 0,
-                ];
-            }
+            $restaurants = Restaurant::all();
         }
 
         return view('restaurantmanagers::livewire.admin.restaurant-personnel-manager', [
             'personnel' => $personnel,
             'restaurants' => $restaurants,
-            'stats' => $stats,
             'isAdmin' => $isAdmin,
             'isPartner' => $isPartner,
             'canSwitchViews' => false, // Remove view switching functionality
