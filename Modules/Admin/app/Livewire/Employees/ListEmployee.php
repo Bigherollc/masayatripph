@@ -12,7 +12,14 @@ class ListEmployee extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
 
     public $columns = [
         ['field' => 'id', 'title' => 'ID'],
@@ -21,38 +28,49 @@ class ListEmployee extends Component
         ['field' => 'mobile_number', 'title' => 'Mobile #'],
         ['field' => 'role_name', 'title' => 'Role'],
         ['field' => 'country_name', 'title' => 'Country'],
-        ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '10%'],
-        ['field' => 'updated_at', 'title' => 'Date Updated', 'type' => 'datetime', 'width' => '10%'],
+        ['field' => 'created_at', 'title' => 'Date Created'],
+        ['field' => 'updated_at', 'title' => 'Date Updated'],
     ];
+
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
 
     public function render()
     {
         $data = Employee::query()
-            ->whereDoesntHave('roles', function ($query) {
-                $query->where('name', 'Super Admin');
-            })
+            ->whereDoesntHave('roles', fn($q) => $q->where('name', 'Super Admin'))
             ->where(function ($query) {
-                $query->where('employee_id', 'like', '%'.$this->search.'%')
-                    ->orWhere('first_name', 'like', '%'.$this->search.'%')
-                    ->orWhere('last_name', 'like', '%'.$this->search.'%')
-                    ->orWhere('email', 'like', '%'.$this->search.'%')
-                    ->orWhere('mobile_number', 'like', '%'.$this->search.'%')
-                    ->orWhereHas('country', function ($query) {
-                        $query->where('name', 'like', '%'.$this->search.'%');
-                    });
+                $query->where('employee_id', 'like', '%' . $this->search . '%')
+                      ->orWhere('first_name', 'like', '%' . $this->search . '%')
+                      ->orWhere('last_name', 'like', '%' . $this->search . '%')
+                      ->orWhere('email', 'like', '%' . $this->search . '%')
+                      ->orWhere('mobile_number', 'like', '%' . $this->search . '%')
+                      ->orWhereHas('country', fn($q) =>
+                          $q->where('name', 'like', '%' . $this->search . '%')
+                      );
             })
-            ->paginate(10);
-            
-        return view('admin::livewire.employee.list-employee', ['data' => $data]);
+            ->paginate((int) $this->perPage); // Ensure it's treated as integer
+
+        return view('admin::livewire.employee.list-employee', compact('data'));
     }
 
     public function destroy($id)
     {
         $employee = Employee::notDefault()->find($id);
 
-        $employee->syncRoles([]);
-        $employee->delete();
-
-        session()->flash('success', 'Data deleted successfully.');
+        if ($employee) {
+            $employee->syncRoles([]);
+            $employee->delete();
+            session()->flash('success', 'Data deleted successfully.');
+        }
     }
 }
