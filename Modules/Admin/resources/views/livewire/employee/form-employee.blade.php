@@ -20,9 +20,7 @@
         <x-form.textinput name="password" type="password" label="Password" placeholder="Enter password"/>
     </div>
     @endif
-    <div class="col-6">
-        <x-form.textinput name="employee_id" type="text" label="Employee ID" placeholder="Enter employee id"/>
-    </div>
+    
     <div class="col-6">
         <x-form.textinput name="mobile_number" label="Mobile Numbers" placeholder="Enter mobile number"/>
     </div>
@@ -43,9 +41,7 @@
             @enderror
         </div>
     </div>
-    <div class="col-6">
-        <x-form.selectinput name="country_id" :options="$countries" label="Country" placeholder="Select country"/>
-    </div>
+    
     <div class="col-12 mt-4">
         <button class="btn btn-primary" wire:click="create">{{$id ? 'Update' : 'Create'}}</button>
         {{--@if(!$id)
