@@ -112,7 +112,63 @@
                                         @include('modals.resetPassword', ['id' => $employee->id, 'name' => $employee->name, 'action' => '/user/reset/'.$employee->id])   
                                     @endforeach
                                 </tbody>
-                            </table>                    
+                            </table>  
+                          
+                                <div class="d-flex justify-content-center align-items-center mt-4 gap-4">
+
+                                    <!-- Pagination Arrows -->
+                                    <nav>
+                                        <ul class="pagination mb-0" style="gap: 50px;">
+                                            <li>
+                                                <a href="#"
+                                                    wire:click.prevent="setPage(1)"
+                                                    class="text-gray"
+                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                    &laquo;
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#"
+                                                    wire:click.prevent="previousPage"
+                                                    class="text-gray"
+                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                    &lsaquo;
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#"
+                                                    wire:click.prevent="nextPage"
+                                                    class="text-gray"
+                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                    &rsaquo;
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#"
+                                                    wire:click.prevent="setPage({{ $data->lastPage() }})"
+                                                    class="text-gray"
+                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                    &raquo;
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </nav>
+
+                                 <!-- Per Page Dropdown -->
+                                <div style="margin-left: 30px;">
+                                    <select wire:model.lazy="perPage" id="perPage"
+                                        class="form-select"
+                                        style="width: 100px; height: 42px; font-size: 1rem; border-radius: 8px; padding: 6px 10px;">
+                                        <option value="5">5</option>
+                                        <option value="10">10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                    </select>
+                                </div>
+
+
+                            </div>
                         </div>                                         
                     </div><!--end card-body--> 
                 </div><!--end card--> 
