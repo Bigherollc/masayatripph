@@ -270,36 +270,6 @@ const applyAndRedeemVoucherCode = async () => {
       usage_count: voucher.usage_count,
       remaining_usage: voucher.remaining_usage
     };
-    
-    // Automatically redeem the voucher
-    const redeemResponse = await axios.post(`/api/v1/dining/partner/voucher/${voucher.id}`);
-    const redeemData = redeemResponse.data;
-
-    if (redeemData.status === 'success') {
-      // Update the current voucher data
-      currentVoucher.value.usage_count = redeemData.voucher.usage_count;
-      currentVoucher.value.remaining_usage = redeemData.voucher.remaining_usage;
-      
-      if (redeemData.voucher.is_fully_used) {
-        qrSuccess.value = "Voucher redeemed successfully! This voucher is now fully used.";
-        // Keep voucher visible for a moment, then clear
-        setTimeout(() => {
-          currentVoucher.value = null;
-          voucherCode.value = "";
-        }, 3000);
-      } else {
-        qrSuccess.value = `Voucher redeemed successfully! ${redeemData.voucher.remaining_usage} uses remaining.`;
-        // Clear after showing success
-        setTimeout(() => {
-          currentVoucher.value = null;
-          voucherCode.value = "";
-          qrSuccess.value = "";
-        }, 3000);
-      }
-    } else {
-      qrError.value = redeemData.message;
-    }
-
   } catch (error) {
     qrError.value = error.response?.data?.message || "An error occurred while processing the voucher.";
     qrSuccess.value = "";
@@ -374,12 +344,22 @@ const redeemVoucher = async () => {
       // Update the current voucher data
       currentVoucher.value.usage_count = data.voucher.usage_count;
       currentVoucher.value.remaining_usage = data.voucher.remaining_usage;
-      
+
       if (data.voucher.is_fully_used) {
-        qrSuccess.value = "Voucher used successfully! This voucher is now fully used.";
-        currentVoucher.value = null;
+        qrSuccess.value = "Voucher redeemed successfully! This voucher is now fully used.";
+        // Keep voucher visible for a moment, then clear
+        setTimeout(() => {
+          currentVoucher.value = null;
+          voucherCode.value = "";
+        }, 3000);
       } else {
-        qrSuccess.value = `Voucher used successfully! ${data.voucher.remaining_usage} uses remaining.`;
+        qrSuccess.value = `Voucher redeemed successfully! ${data.voucher.remaining_usage} uses remaining.`;
+        // Clear after showing success
+        setTimeout(() => {
+          currentVoucher.value = null;
+          voucherCode.value = "";
+          qrSuccess.value = "";
+        }, 3000);
       }
     } else {
       qrError.value = data.message;
