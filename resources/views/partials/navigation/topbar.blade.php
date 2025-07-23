@@ -19,7 +19,7 @@
                 <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
                    aria-haspopup="false" aria-expanded="false">
                     <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
-                    <span class="ml-2 nav-user-name hidden-sm">
+                    <span class="ml-2 nav-user-name">
                         @if(auth()->guard('partner')->check())
                             {{ auth()->guard('partner')->user()->firstName }}
                         @elseif(auth()->guard('web')->check())

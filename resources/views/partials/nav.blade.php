@@ -67,6 +67,12 @@
         /* max-height: 500px;
         overflow-y: auto; */
     }
+
+    @media (max-width: 1024px) {
+        .sidebar {
+            display: none !important; /* Hide sidebar on small screens */
+        }       
+    }
 </style>
 <nav class="sidebar d-flex flex-column">
     <div class="sidebar-header">
@@ -105,3 +111,7 @@
 </nav>
 
 @include('partials.navigation.topbar')
+
+@if($partnerUser && ($partnerUser->hasRole('Restaurant Manager') || $partnerUser->hasRole('Restaurant Staff')))
+    @include('partials.navigation.partner.footer')
+@endif

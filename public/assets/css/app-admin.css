@@ -11550,10 +11550,10 @@ File: Topbar
   .topbar .topbar-left .logo-lg {
     display: none !important;
   }
-
+/* 
   .topbar .navbar-custom {
     margin-left: 70px;
-  }
+  } */
 
   .topbar .app-search .form-control,
   .topbar .app-search .form-control:focus {

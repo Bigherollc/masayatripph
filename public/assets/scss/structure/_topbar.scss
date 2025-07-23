@@ -190,7 +190,7 @@ File: Topbar
           }
       }
       .navbar-custom {
-          margin-left: $leftbar-width-collapsed;
+          // margin-left: $leftbar-width-collapsed;
       }
       .app-search {
           .form-control,
@@ -210,7 +210,7 @@ File: Topbar
 @media (max-width: 767px){
   .app-search,
   .hidden-sm {
-      display: none;
+      display: block !important;
   }
 }
 
