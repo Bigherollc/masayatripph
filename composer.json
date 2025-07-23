@@ -33,6 +33,7 @@
         "simplesoftwareio/simple-qrcode": "^4.2",
         "spatie/laravel-newsletter": "^5.2",
         "spatie/laravel-permission": "^6.17",
+        "spatie/laravel-sitemap": "^7.3",
         "stichoza/google-translate-php": "*",
         "stripe/stripe-php": "^16.6",
         "symfony/http-client": "^7.2",
