@@ -674,9 +674,9 @@ File: Topbar
   .topbar .topbar-left .logo-lg {
     display: none !important;
   }
-  .topbar .navbar-custom {
+  /* .topbar .navbar-custom {
     margin-left: 70px;
-  }
+  } */
   .topbar .app-search .form-control,
   .topbar .app-search .form-control:focus {
     width: 230px;
@@ -11685,10 +11685,10 @@ File: RTL Stucture
 }
 
 @media (max-width: 1024px) {
-  .topbar .navbar-custom {
+  /* .topbar .navbar-custom {
     margin-right: 70px;
     margin-left: 0;
-  }
+  } */
 }
 
 @media (min-width: 992px) {
