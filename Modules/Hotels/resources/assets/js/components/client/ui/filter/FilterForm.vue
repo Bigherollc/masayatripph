@@ -202,393 +202,94 @@
 	const translateFacilityName = (facilityName) => {
 		if (!facilityName) return '';
 		
-		// First, check for specific mappings for database values
-		const specificFacilityMappings = {
-			'Restaurant: On-site dining with local and international cuisine.': 'restaurant__on_site_dining_with_local_and_international_cuisine',
-			'Bar/Lounge: For drinks and casual socializing.': 'bar_lounge__for_drinks_and_casual_socializing',
-			'Room Service: In-room dining options.': 'room_service__in_room_dining_options',
-			'Cafe/Coffee Shop: Casual dining and beverages.': 'cafe_coffee_shop__casual_dining_and_beverages',
-			'Rooftop Bar/Restaurant: With views of the city or landscape.': 'rooftop_bar_restaurant__with_views_of_the_city_or_landscape',
-			'Poolside Bar': 'poolside_bar',
-			'Coffee Shop/Cafe': 'coffee_shop_cafe',
-			'Room Service (24/7)': 'room_service_24_7',
-			'Minibar in Room': 'minibar_in_room',
-			'Vending Machines': 'vending_machines',
-			'Restaurant': 'restaurant',
-			'Bar': 'bar',
-			'Cafe': 'cafe',
-			'Room Service': 'room_service',
-			'Minibar': 'minibar',
-			// Wellness and recreation facilities
-			'Swimming Pool: Outdoor or indoor pools, sometimes with a poolside bar.': 'swimming_pool__outdoor_or_indoor_pools_sometimes_with_a_poolside_bar',
-			'Fitness Center/Gym: Equipped with exercise machines and weights.': 'fitness_center_gym__equipped_with_exercise_machines_and_weights',
-			'Spa/Massage Services: Various treatments, sauna, steam room.': 'spa_massage_services__various_treatments_sauna_steam_room',
-			'Jacuzzi/Hot Tub': 'jacuzzi_hot_tub',
-			// Business facilities
-			'Business Center: Computers, printers, and other office services.': 'business_center__computers_printers_and_other_office_services',
-			'Meeting Rooms: Equipped with audiovisual technology.': 'meeting_rooms__equipped_with_audiovisual_technology',
-			'Conference Halls: For larger events and seminars.': 'conference_halls__for_larger_events_and_seminars',
-			// Family-friendly amenities
-			'Kids Club: Activities and entertainment for children.': 'kids_club__activities_and_entertainment_for_children',
-			'Childcare Services: Babysitting or nanny services.': 'childcare_services__babysitting_or_nanny_services',
-			'Family Rooms: Larger rooms or suites for families.': 'family_rooms__larger_rooms_or_suites_for_families',
-			// Additional services
-			'Laundry Services: Washing, drying, and ironing.': 'laundry_services__washing_drying_and_ironing',
-			'Airport Shuttle: Transportation to and from the airport.': 'airport_shuttle__transportation_to_and_from_the_airport',
-			'Tours and Travel Desk: Assistance with sightseeing and booking tours.': 'tours_and_travel_desk__assistance_with_sightseeing_and_booking_tours',
-			'Currency Exchange: For international travelers.': 'currency_exchange__for_international_travelers',
-			'Dry Cleaning: Professional cleaning services.': 'dry_cleaning__professional_cleaning_services',
-			'Wheelchair Access: Ramps, elevators, accessible rooms.': 'wheelchair_access__ramps_elevators_accessible_rooms',
-			'Accessible Bathrooms: Grab bars and roll-in showers.': 'accessible_bathrooms__grab_bars_and_roll_in_showers',
-			// Property Services amenities
-			'Adult-only property': 'adult_only_property',
-			'Couples only': 'couples_only',
-			'Exterior-corridor': 'exterior_corridor',
-			'Security [24-hour]': 'twenty_four_hour_security',
-			'Check-in/out [private]': 'contactless_check_in_check_out',
-			'Front desk [24-hour]': 'twenty_four_hour_check_in',
-			'Check-in/out [express]': 'express_check_in_check_out',
-			'Pets allowed': 'pet_friendly',
-			'Check-in [24-hour]': 'twenty_four_hour_check_in',
-			'Buzzer/wireless intercom': 'secure_parking',
-			'Dog-friendly': 'pet_friendly',
-			'Cat-friendly': 'pet_friendly',
-			'Pet-friendly [charges apply]': 'pet_friendly',
-			'Pets allowed for free': 'pet_friendly',
-			'Safety/security feature': 'twenty_four_hour_security',
-			'Allergy-free rooms': 'non_smoking_rooms',
-			'Soundproof rooms': 'non_smoking_rooms',
-			'CCTV outside property': 'cctv_in_common_areas',
-			'CCTV in common areas': 'cctv_in_common_areas',
-			'Smoke alarms': 'no_smoking',
-			'Fire extinguisher': 'twenty_four_hour_security',
-			'Non-smoking rooms': 'non_smoking_rooms',
-			'Pet facilities': 'pet_friendly',
-			'Litter boxes': 'pet_friendly',
-			'Off-leash areas': 'pet_friendly',
-			'Pet-sitting services': 'pet_friendly',
-			'Pet grooming services': 'pet_friendly',
-			'Service animals are welcome': 'pet_friendly',
-			'Pet bowls': 'pet_friendly',
-			'Café design room': 'cafe',
-			'Couple\'s room': 'couples_only',
-			'Mirrored room': 'non_smoking_rooms',
-			'Nightclub design room': 'non_smoking_rooms',
-			'Party design room': 'non_smoking_rooms',
-			'Princess design room': 'non_smoking_rooms',
-			'Women-only property': 'adult_only_property',
-			'Duplex room': 'non_smoking_rooms',
-			'Entire home': 'non_smoking_rooms',
-			'Hotel chain': 'non_smoking_rooms',
-			'Proposal spot': 'couples_only',
-			'Filming locations': 'non_smoking_rooms',
-			'Private Beach': 'private_beach',
-			'Interior-corridor': 'interior_corridor',
-			'COVID-19 Safe': 'covid_19_safe',
-			'Airport Transfer': 'airport_transfer',
-			'No Smoking': 'no_smoking',
-			'Secure Parking': 'secure_parking',
-			'Early Check-in Available': 'early_check_in_available',
-			'Late Check-out Available': 'late_check_out_available',
-			// Safety and Security amenities
-			'In-Room Safe: For valuables.': 'in_room_safe_for_valuables',
-			'24-Hour Security: Surveillance and security personnel.': 'twenty_four_hour_security_surveillance_and_security_personnel',
-			'Smoke Detectors: For fire safety.': 'smoke_detectors_for_fire_safety',
-			'Unique or Luxurious Additions': 'unique_or_luxurious_additions',
-			'Private Beach Access: For coastal properties.': 'private_beach_access_for_coastal_properties',
-			'Golf Course: On-site or nearby.': 'golf_course_on_site_or_nearby',
-			'天台酒吧/餐廳：可欣賞城市或風景': 'rooftop_bar_restaurant_with_views_of_the_city_or_landscape',
-			'Helipad: For helicopter arrivals.': 'helipad_for_helicopter_arrivals',
-			'In-Room Safe': 'in_room_safe',
-			'24-Hour Security': 'twenty_four_hour_security',
-			'Smoke Detectors': 'smoke_detectors',
-			'Private Beach Access': 'private_beach_access',
-			'Golf Course': 'golf_course',
-			'Rooftop Bar/Restaurant': 'rooftop_bar_restaurant',
-			'Helipad': 'helipad',
-
-			// Services and Conveniences amenities
-			'Elevator': 'elevator',
-			'Facilities for disabled guests': 'facilities_for_disabled_guests',
-			'Contactless check-in/out': 'contactless_check_in_check_out',
-			'Food delivery': 'food_delivery',
-			'Chapel': 'chapel',
-			'Shrine': 'shrine',
-			'Convenience store': 'convenience_store',
-			'Daily housekeeping': 'daily_housekeeping',
-			'Fireplace': 'fireplace',
-			'Gift/souvenir shop': 'gift_souvenir_shop',
-			'Infirmary': 'infirmary',
-			'Laundromat': 'laundromat',
-			'Postal service': 'postal_service',
-			'Luggage storage-setting': 'luggage_storage_setting',
-			'Laundry service': 'laundry_service',
-			'Dry cleaning': 'dry_cleaning',
-			'Concierge': 'concierge',
-			'Safety deposit boxes': 'safety_deposit_boxes',
-			'Library': 'library',
-			'Cash withdrawal': 'cash_withdrawal',
-			'Currency exchange': 'currency_exchange',
-			'Salon': 'salon',
-			'Shops': 'shops',
-			'Smoking area': 'smoking_area',
-			'Lockers': 'lockers',
-			'Doorman': 'doorman',
-			'Smoke-free property': 'smoke_free_property',
-			'Xerox/fax in business center': 'xerox_fax_in_business_center',
-			'Grooming service': 'grooming_service',
-			'Meeting/banquet facilities': 'meeting_banquet_facilities',
-			'Ironing service': 'ironing_service',
-			'Terrace': 'terrace',
-			'Invoice provided': 'invoice_provided',
-			'Air conditioning in public area': 'air_conditioning_in_public_area',
-			'Heating in public area': 'heating_in_public_area',
-			'On-site event hosting': 'on_site_event_hosting',
-			'Beam projector': 'beam_projector',
-			'Essential condiments': 'essential_condiments',
-			'服務與便利': 'services_and_conveniences',
-			'服务与便利': 'services_and_conveniences',
-			'Services and Conveniences': 'services_and_conveniences',
-			
-			// Getting Around amenities
-			'Car power charging station': 'car_power_charging_station',
-			'Taxi service': 'taxi_service',
-			'Car park': 'car_park',
-			'Valet parking': 'valet_parking',
-			'Airport transfer': 'airport_transfer',
-			'Rental car': 'rental_car',
-			'Shuttle service': 'shuttle_service',
-			'Car park [on-site]': 'car_park_on_site',
-			'Car park [nearby]': 'car_park_nearby',
-			'Car park [free of charge]': 'car_park_free_of_charge',
-			'Car park [charges apply]': 'car_park_charges_apply',
-			'Bicycle parking': 'bicycle_parking',
-			'交通便利': 'getting_around',
-			'交通便利': 'getting_around',
-			'Getting Around': 'getting_around',
-			
-			// Entertainment amenities
-			'Ticket services': 'ticket_services',
-			'Casino': 'casino',
-			'Tours': 'tours',
-			'Nightclub': 'nightclub',
-			'Beach': 'beach',
-			'Hammam': 'hammam',
-			'Body scrub': 'body_scrub',
-			'Body wrap': 'body_wrap',
-			'Foot bath': 'foot_bath',
-			'On-site activity': 'on_site_activity',
-			'on-site entertainment': 'on_site_entertainment',
-			'Pub crawl': 'pub_crawl',
-			'Private BBQ facilities': 'private_bbq_facilities',
-			'Hinoki bath': 'hinoki_bath',
-			'Massage chair': 'massage_chair',
-			'Massage bed': 'massage_bed',
-			'Jokgu field': 'jokgu_field',
-			'Korean sauna': 'korean_sauna',
-			'Complimentary movies': 'complimentary_movies',
-			'Glamping': 'glamping',
-			'In-room computer': 'in_room_computer',
-			'娛樂': 'entertainment',
-			'娱乐': 'entertainment',
-			'Entertainment': 'entertainment',
-			
-			// Internet Access amenities
-			'Free Wi-Fi in all rooms!': 'free_wifi_in_all_rooms',
-			'Wi-Fi [portable rental]': 'wifi_portable_rental',
-			'Wi-Fi in public areas': 'wifi_in_public_areas',
-			'Internet [LAN]': 'internet_lan',
-			'Internet services': 'internet_services',
-			'網路接入': 'internet_access',
-			'网络接入': 'internet_access',
-			'Internet Access': 'internet_access',
-			
-			// Kids Zone amenities
-			'Kids meal': 'kids_meal',
-			'Kids safety features': 'kids_safety_features',
-			'Family room': 'family_room',
-			'Babysitting service': 'babysitting_service',
-			'Kids facilities': 'kids_facilities',
-			'Kids Club': 'kids_club',
-			'Kids Playground': 'kids_playground',
-			'Childcare': 'childcare',
-			'Children Activities': 'children_activities',
-			'Kids Pool': 'kids_pool',
-			'兒童餐': 'kids_meal',
-			'儿童餐': 'kids_meal',
-			'兒童安全設施': 'kids_safety_features',
-			'儿童安全设施': 'kids_safety_features',
-			'家庭房': 'family_room',
-			'保姆服務': 'babysitting_service',
-			'保姆服务': 'babysitting_service',
-			'兒童設施': 'kids_facilities',
-			'儿童设施': 'kids_facilities',
-			'兒童專區': 'kids_zone',
-			'儿童专区': 'kids_zone',
-			'Kids Zone': 'kids_zone',
-			
-			// Cleanliness and Safety amenities
-			'Daily disinfection in common areas': 'daily_disinfection_in_common_areas',
-			'Protective screens in common areas': 'protective_screens_in_common_areas',
-			'Physical distancing of at least 1 meter': 'physical_distancing_of_at_least_1_meter',
-			'First aid kit': 'first_aid_kit',
-			'Free face masks': 'free_face_masks',
-			'Hand sanitizer': 'hand_sanitizer',
-			'Face coverings on staff': 'face_coverings_on_staff',
-			'Hygiene certification': 'hygiene_certification',
-			'Sterilizing equipment': 'sterilizing_equipment',
-			'Staff trained in safety protocol': 'staff_trained_in_safety_protocol',
-			'Safe dining setup': 'safe_dining_setup',
-			'Body thermometer': 'body_thermometer',
-			'Doctor/nurse on call': 'doctor_nurse_on_call',
-			'Temperature check for guests and staff': 'temperature_check_for_guests_and_staff',
-			'Daily disinfection in all rooms': 'daily_disinfection_in_all_rooms',
-			'Sanitized kitchen and tableware items': 'sanitized_kitchen_and_tableware_items',
-			'Breakfast takeaway service': 'breakfast_takeaway_service',
-			'Individually-wrapped food options': 'individually_wrapped_food_options',
-			'Hot water linen and laundry washing': 'hot_water_linen_and_laundry_washing',
-			'Shared stationery removed': 'shared_stationery_removed',
-			'Cashless payment service': 'cashless_payment_service',
-			'Hotel room service app': 'hotel_room_service_app',
-			'Anti-viral cleaning products': 'anti_viral_cleaning_products',
-			'Rooms sanitized between stays': 'rooms_sanitized_between_stays',
-			'Professional-grade sanitizing services': 'professional_grade_sanitizing_services',
-			'Room sanitization opt-out available': 'room_sanitization_opt_out_available',
-			'Breakfast in room': 'breakfast_in_room',
-			'Guest rooms seal after sanitization': 'guest_rooms_seal_after_sanitization',
-			'清潔與安全': 'cleanliness_and_safety',
-			'清洁与安全': 'cleanliness_and_safety',
-			'Cleanliness and Safety': 'cleanliness_and_safety',
-			
-			// Property Types
-			'Hotel': 'hotel',
-			'Resort': 'resort',
-			'AirBNB': 'airbnb',
-			'酒店': 'hotel',
-			'度假村': 'resort',
-			'民宿': 'airbnb',
-			
-			// Reception/Front Desk
-			'Reception/Front Desk: 24-hour service, concierge, luggage storage-setting.': 'reception_front_desk_24_hour_service_concierge_luggage_storage_setting',
-			'Reception/Front Desk: 24-hour service, concierge, luggage storage.': 'reception_front_desk_24_hour_service_concierge_luggage_storage'
-		};
-	
-	// Check for specific mapping first
-	if (specificFacilityMappings[facilityName]) {
-		const mappedKey = specificFacilityMappings[facilityName];
-		return props.translations[mappedKey] || facilityName;
-	}
-	
-	// Convert facility name to translation key
-	const key = facilityName.toLowerCase()
-		.replace(/\s+/g, '_')
-		.replace(/[()]/g, '')
-		.replace(/,/g, '')
-		.replace(/-/g, '_')
-		.replace(/:/g, '__')  // Replace colons with double underscore
-		.replace(/\./g, '')   // Remove dots
-		.replace(/'/g, '')    // Remove apostrophes
-		.replace(/\//g, '_')  // Replace slashes with underscore
-		.replace(/_+/g, '_')  // Replace multiple underscores with single
-		.replace(/^_|_$/g, ''); // Remove leading/trailing underscores
-	
-		// Try to get translation, fallback to original name
-		return props.translations[key] || facilityName;
+		// Convert facility name to translation key
+		const key = generateTranslationKey(facilityName);
+		
+		// Get translation from props
+		const translation = props.translations[key];
+		
+		// Check if translation exists and is not just the key returned by Laravel
+		if (translation && !translation.startsWith('messages.')) {
+			return translation;
+		}
+		
+		// Fallback to original facility name
+		return facilityName;
 	};
 
 	// Method to translate facility category names
 	const translateFacilityCategory = (categoryName) => {
 		if (!categoryName) return '';
 		
-		// Specific mappings for category names
-		const specificMappings = {
-			'Wellness and Recreation': 'wellness_and_recreation',
-			'Business Facilities': 'business_facilities',
-			'Family-Friendly Amenities': 'family_friendly_amenities',
-			'Additional Services': 'additional_services',
-			'Property Services': 'property_services',
-			'Safety and Security': 'safety_and_security',
-			'Services and Conveniences': 'services_and_conveniences',
-			'Getting Around': 'getting_around',
-			'Entertainment': 'entertainment',
-			'Internet Access': 'internet_access',
-			'物業類型': 'property_type',
-			'物业类型': 'property_type',
-			'Property Type': 'property_type',
-			'兒童專區': 'kids_zone',
-			'儿童专区': 'kids_zone',
-			'Kids Zone': 'kids_zone',
-			"Children's Area": 'kids_zone',
-			'清潔與安全': 'cleanliness_and_safety',
-			'清洁与安全': 'cleanliness_and_safety',
-			'Cleanliness and Safety': 'cleanliness_and_safety',
-			'服務與便利': 'services_and_conveniences',
-			'服务与便利': 'services_and_conveniences',
-			'交通便利': 'getting_around',
-			'娛樂': 'entertainment',
-			'娱乐': 'entertainment',
-			'網路接入': 'internet_access',
-			'网络接入': 'internet_access',
-		};
-	
-		// Check for specific mapping first
-		if (specificMappings[categoryName]) {
-			const mappedKey = specificMappings[categoryName];
-			return props.translations[mappedKey] || categoryName;
+		// Convert category name to translation key
+		const key = generateTranslationKey(categoryName);
+		
+		// Get translation from props
+		const translation = props.translations[key];
+		
+		// Check if translation exists and is not just the key returned by Laravel
+		if (translation && !translation.startsWith('messages.')) {
+			return translation;
 		}
 		
-		// Convert category name to translation key
-		const key = categoryName.toLowerCase()
-			.replace(/\s+/g, '_')
-			.replace(/[()]/g, '')
-			.replace(/,/g, '')
-			.replace(/-/g, '_')
-			.replace(/:/g, '__')  // Replace colons with double underscore
-			.replace(/\./g, '')   // Remove dots
-			.replace(/'/g, '')    // Remove apostrophes
-			.replace(/\//g, '_')  // Replace slashes with underscore
-			.replace(/_+/g, '_')  // Replace multiple underscores with single
-			.replace(/^_|_$/g, ''); // Remove leading/trailing underscores
-		
-		// Try to get translation, fallback to original name
-		return props.translations[key] || categoryName;
+		// Fallback to original category name
+		return categoryName;
 	};
 
 	// Method to translate property type names
 	const translatePropertyType = (propertyTypeName) => {
 		if (!propertyTypeName) return '';
 		
-		// Specific mappings for property types
-		const specificMappings = {
-			'Hotel': 'hotel',
-			'Resort': 'resort',
-			'AirBNB': 'airbnb',
-			'Airbnb': 'airbnb',
-			'酒店': 'hotel',
-			'度假村': 'resort',
-			'民宿': 'airbnb'
-		};
-	
-		// Check for specific mapping first
-		if (specificMappings[propertyTypeName]) {
-			const mappedKey = specificMappings[propertyTypeName];
-			return props.translations[mappedKey] || propertyTypeName;
+		// Convert property type name to translation key
+		const key = generateTranslationKey(propertyTypeName);
+		
+		// Get translation from props
+		const translation = props.translations[key];
+		
+		// Check if translation exists and is not just the key returned by Laravel
+		if (translation && !translation.startsWith('messages.')) {
+			return translation;
 		}
 		
-		// Convert property type name to translation key
-		const key = propertyTypeName.toLowerCase()
-			.replace(/\s+/g, '_')
-			.replace(/[()]/g, '')
-			.replace(/,/g, '')
-			.replace(/-/g, '_')
-			.replace(/\./g, '')   // Remove dots
-			.replace(/'/g, '')    // Remove apostrophes
-			.replace(/\//g, '_')  // Replace slashes with underscore
-			.replace(/_+/g, '_')  // Replace multiple underscores with single
-			.replace(/^_|_$/g, ''); // Remove leading/trailing underscores
-		
-		// Try to get translation, fallback to original name
-		return props.translations[key] || propertyTypeName;
+		// Fallback to original property type name
+		return propertyTypeName;
+	};
+
+	// Centralized method to generate translation keys
+	const generateTranslationKey = (text) => {
+		return text.toLowerCase()
+			.replace(/\s+/g, '_')                    // Replace spaces with underscores
+			.replace(/[()]/g, '')                    // Remove parentheses
+			.replace(/,/g, '')                       // Remove commas
+			.replace(/-/g, '_')                      // Replace hyphens with underscores
+			.replace(/:/g, '__')                     // Replace colons with double underscore
+			.replace(/\./g, '')                      // Remove dots
+			.replace(/'/g, '')                       // Remove apostrophes
+			.replace(/\//g, '_')                     // Replace slashes with underscore
+			.replace(/\[|\]/g, '')                   // Remove square brackets
+			.replace(/!/g, '')                       // Remove exclamation marks
+			.replace(/&/g, '_and_')                  // Replace & with _and_
+			.replace(/\+/g, '_plus_')                // Replace + with _plus_
+			.replace(/%/g, '_percent_')              // Replace % with _percent_
+			.replace(/@/g, '_at_')                   // Replace @ with _at_
+			.replace(/#/g, '_hash_')                 // Replace # with _hash_
+			.replace(/\$/g, '_dollar_')              // Replace $ with _dollar_
+			.replace(/\*/g, '_star_')                // Replace * with _star_
+			.replace(/\^/g, '_caret_')               // Replace ^ with _caret_
+			.replace(/~/g, '_tilde_')                // Replace ~ with _tilde_
+			.replace(/`/g, '_backtick_')             // Replace ` with _backtick_
+			.replace(/\|/g, '_pipe_')                // Replace | with _pipe_
+			.replace(/\\/g, '_backslash_')           // Replace \ with _backslash_
+			.replace(/"/g, '')                       // Remove double quotes
+			.replace(/</g, '_less_than_')            // Replace < with _less_than_
+			.replace(/>/g, '_greater_than_')         // Replace > with _greater_than_
+			.replace(/\?/g, '_question_')            // Replace ? with _question_
+			.replace(/=/g, '_equals_')               // Replace = with _equals_
+			.replace(/\+/g, '_plus_')                // Replace + with _plus_
+			.replace(/;/g, '_semicolon_')            // Replace ; with _semicolon_
+			.replace(/_+/g, '_')                     // Replace multiple underscores with single
+			.replace(/^_|_$/g, '')                   // Remove leading/trailing underscores
+			.trim();                                 // Trim any remaining whitespace
 	};
 </script>
 

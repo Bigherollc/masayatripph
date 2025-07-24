@@ -3,12 +3,12 @@
     $siteSetting = $generalSetting->where('category', 'site_settings')->first();
     $footerSetting = $generalSetting->where('category', 'footer_setting')->first();
 
-    $values = (array) $footerSetting->payload;
+    $values = $footerSetting ? (array) $footerSetting->payload : [];
 
     $allEmpty = collect($values)->every(function ($value) {
         return empty($value) && $value !== 0 && $value !== '0';
     });
-    $footerLinks = $footerSetting->payload ?? [];
+    $footerLinks = $footerSetting?->payload ?? [];
     $quickLinks = $footerLinks['quick_links'] ?? [];
     $totalLinks = count($quickLinks);
     $columnsCount = 2;
@@ -103,7 +103,7 @@
                     <p class="m-0 white">{{ $footerSetting->payload['credits_webpage'] }}</p>
                 </div>
                 <div class="social-links py-1">
-                    @if(isset($footerSetting->payload['social_links']))
+                    @if($footerSetting && isset($footerSetting->payload['social_links']))
                         <ul class="d-flex gap-3">
                             @foreach($footerSetting->payload['social_links'] as $socialLink)
                                 <li>
