@@ -1,7 +1,12 @@
 <template>
 	<div class="w-100 bg-white border rounded" style="z-index: 1">
 		<div class="w-100 p-3 border-b">
-			<div class="custom-font-h1 text-start">{{ props.translations.filter_by || 'Filter by:' }}</div>
+			<div class="custom-font-h1 text-start">
+				{{ props.translations.filter_by || 'Filter by:' }}
+				<span v-if="isTranslating" class="spinner ms-2 text-primary">
+					<i class="fa fa-spinner fa-spin"></i>
+				</span>
+			</div>
 		</div>
 
 		<!-- Property Type -->
@@ -98,27 +103,25 @@
 		</div>
 
 		<!-- Hotel Amenities -->
-		<div v-for="category in facilities" :key="category.id">
-			<div class="w-100 p-3 border-b"   v-if="category.facility.some(p => p.count > 0)">
-				<Section :title="translateFacilityCategory(category.category)" class="custom-font-h2 text-start" :has-show-all-button="true">
-					<div class="d-flex flex-column gap-3">
-						<div v-for="facility in category.facility" :key="facility.id">
-							<!-- Facility -->
-							<div  v-if="facility.count > 0" class="d-flex align-items-start gap-2">
-								<Checkbox 
-									v-model="selectedFacilities" 
-									:value="facility.id" 
-									:disabled="loading" 
-									@change="searchHotels(true)"
-								/>
-								<small>{{ translateFacilityName(facility.facility) }}</small>
-								<span class="ms-auto">{{ facility.count }}</span>
-							</div>
-						</div>
-					</div>
-				</Section>
-			</div>
-		</div>
+		<div class="w-100 p-3 border-b" v-for="category in translatedFacilities" :key="category.id">
+            <Section :title="category.translatedCategory || category.category" class="custom-font-h2 text-start" :has-show-all-button="true">
+                <div class="d-flex flex-column gap-3">
+                    <div v-for="facility in category.translatedFacilityItems || category.facility" :key="facility.id">
+                        <!-- Facility -->
+                        <div class="d-flex align-items-start gap-2">
+                            <Checkbox 
+                                v-model="selectedFacilities" 
+                                :value="facility.id" 
+                                :disabled="loading" 
+                                @change="searchHotels(true)"
+                            />
+                            <small>{{ facility.translatedFacility || facility.facility }}</small>
+                            <span class="ms-auto">{{ facility.count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </Section>
+        </div>
 	</div>
 </template>
 
@@ -126,12 +129,17 @@
 	import { ref, computed, watch, onMounted } from 'vue'
 	import useState from '../../../../store/useState';
 	import Section from './Section.vue';
+	import { useGoogleTranslate } from '../../../../composables/useGoogleTranslate';
 
 	// Define props to receive translations
 	const props = defineProps({
 		translations: {
 			type: Object,
 			default: () => ({})
+		},
+		currentLanguage: {
+			type: String,
+			default: 'en'
 		}
 	});
 
@@ -198,99 +206,135 @@
 		searchHotels(true)
 	}
 
-	// Method to translate facility names
-	const translateFacilityName = (facilityName) => {
-		if (!facilityName) return '';
-		
-		// Convert facility name to translation key
-		const key = generateTranslationKey(facilityName);
-		
-		// Get translation from props
-		const translation = props.translations[key];
-		
-		// Check if translation exists and is not just the key returned by Laravel
-		if (translation && !translation.startsWith('messages.')) {
-			return translation;
+	// Initialize Google Translate composable
+	const { 
+		translateText, 
+		translateBatch, 
+		isTranslating, 
+		setLanguage, 
+		getCacheStats,
+		clearCacheForLanguage,
+		translationCount
+	} = useGoogleTranslate();
+
+	// Reactive stores for translated values
+	const translatedPropertyTypes = ref([]);
+	const translatedFacilities = ref([]);
+
+	// Set current language
+	setLanguage(props.currentLanguage);
+
+	// Watch for language changes and re-translate
+	watch(() => props.currentLanguage, (newLanguage) => {
+		setLanguage(newLanguage);
+		translateAllContent();
+	});
+
+	// Watch for data changes and translate
+	watch([propertyTypes, facilities], () => {
+		translateAllContent();
+	}, { deep: true });
+
+	// Function to translate all content using batch translation
+	const translateAllContent = async () => {
+		if (props.currentLanguage === 'en') {
+			// If English, just copy original data
+			translatedPropertyTypes.value = propertyTypes.value || [];
+			translatedFacilities.value = facilities.value || [];
+			return;
 		}
-		
-		// Fallback to original facility name
-		return facilityName;
+
+		try {
+			// Set translation language
+			setLanguage(props.currentLanguage);
+
+			// Collect all texts that need translation
+			const textsToTranslate = [];
+			
+			// Property type names
+			if (propertyTypes.value) {
+				propertyTypes.value.forEach(property => {
+					if (property.name && !textsToTranslate.includes(property.name)) {
+						textsToTranslate.push(property.name);
+					}
+				});
+			}
+			
+			// Facility category names and facility names
+			if (facilities.value) {
+				facilities.value.forEach(category => {
+					if (category.category && !textsToTranslate.includes(category.category)) {
+						textsToTranslate.push(category.category);
+					}
+					if (category.facility) {
+						category.facility.forEach(facility => {
+							if (facility.facility && !textsToTranslate.includes(facility.facility)) {
+								textsToTranslate.push(facility.facility);
+							}
+						});
+					}
+				});
+			}
+
+			// Remove duplicates and empty strings
+			const uniqueTexts = [...new Set(textsToTranslate)].filter(text => text && text.trim());
+
+			// Use batch translation for efficiency (now with chunking support)
+			if (uniqueTexts.length > 0) {
+				const translationResults = await translateBatch(uniqueTexts, props.currentLanguage, 'en');
+
+				// Apply translations to property types
+				if (propertyTypes.value) {
+					const translatedPropTypes = propertyTypes.value.map(property => ({
+						...property,
+						translatedName: translationResults[property.name] || property.name
+					}));
+					translatedPropertyTypes.value = translatedPropTypes;
+				}
+
+				// Apply translations to facilities
+				if (facilities.value) {
+					const translatedFacs = facilities.value.map(category => {
+						const translatedFacilityItems = category.facility ? category.facility.map(facility => ({
+							...facility,
+							translatedFacility: translationResults[facility.facility] || facility.facility
+						})) : [];
+
+						return {
+							...category,
+							translatedCategory: translationResults[category.category] || category.category,
+							translatedFacilityItems
+						};
+					});
+					translatedFacilities.value = translatedFacs;
+				}
+			} else {
+				translatedPropertyTypes.value = propertyTypes.value || [];
+				translatedFacilities.value = facilities.value || [];
+			}
+		} catch (error) {
+			// Fallback to original data on error
+			translatedPropertyTypes.value = propertyTypes.value || [];
+			translatedFacilities.value = facilities.value || [];
+		}
 	};
 
-	// Method to translate facility category names
-	const translateFacilityCategory = (categoryName) => {
-		if (!categoryName) return '';
-		
-		// Convert category name to translation key
-		const key = generateTranslationKey(categoryName);
-		
-		// Get translation from props
-		const translation = props.translations[key];
-		
-		// Check if translation exists and is not just the key returned by Laravel
-		if (translation && !translation.startsWith('messages.')) {
-			return translation;
-		}
-		
-		// Fallback to original category name
-		return categoryName;
-	};
+	// Initialize translations on mount
+	onMounted(() => {
+		translateAllContent();
+	});
 
-	// Method to translate property type names
-	const translatePropertyType = (propertyTypeName) => {
-		if (!propertyTypeName) return '';
-		
-		// Convert property type name to translation key
-		const key = generateTranslationKey(propertyTypeName);
-		
-		// Get translation from props
-		const translation = props.translations[key];
-		
-		// Check if translation exists and is not just the key returned by Laravel
-		if (translation && !translation.startsWith('messages.')) {
-			return translation;
+	// Watch for language changes and re-translate
+	watch(() => props.currentLanguage, (newLanguage, oldLanguage) => {
+		if (newLanguage !== oldLanguage) {
+			translateAllContent();
 		}
-		
-		// Fallback to original property type name
-		return propertyTypeName;
-	};
+	});
 
-	// Centralized method to generate translation keys
-	const generateTranslationKey = (text) => {
-		return text.toLowerCase()
-			.replace(/\s+/g, '_')                    // Replace spaces with underscores
-			.replace(/[()]/g, '')                    // Remove parentheses
-			.replace(/,/g, '')                       // Remove commas
-			.replace(/-/g, '_')                      // Replace hyphens with underscores
-			.replace(/:/g, '__')                     // Replace colons with double underscore
-			.replace(/\./g, '')                      // Remove dots
-			.replace(/'/g, '')                       // Remove apostrophes
-			.replace(/\//g, '_')                     // Replace slashes with underscore
-			.replace(/\[|\]/g, '')                   // Remove square brackets
-			.replace(/!/g, '')                       // Remove exclamation marks
-			.replace(/&/g, '_and_')                  // Replace & with _and_
-			.replace(/\+/g, '_plus_')                // Replace + with _plus_
-			.replace(/%/g, '_percent_')              // Replace % with _percent_
-			.replace(/@/g, '_at_')                   // Replace @ with _at_
-			.replace(/#/g, '_hash_')                 // Replace # with _hash_
-			.replace(/\$/g, '_dollar_')              // Replace $ with _dollar_
-			.replace(/\*/g, '_star_')                // Replace * with _star_
-			.replace(/\^/g, '_caret_')               // Replace ^ with _caret_
-			.replace(/~/g, '_tilde_')                // Replace ~ with _tilde_
-			.replace(/`/g, '_backtick_')             // Replace ` with _backtick_
-			.replace(/\|/g, '_pipe_')                // Replace | with _pipe_
-			.replace(/\\/g, '_backslash_')           // Replace \ with _backslash_
-			.replace(/"/g, '')                       // Remove double quotes
-			.replace(/</g, '_less_than_')            // Replace < with _less_than_
-			.replace(/>/g, '_greater_than_')         // Replace > with _greater_than_
-			.replace(/\?/g, '_question_')            // Replace ? with _question_
-			.replace(/=/g, '_equals_')               // Replace = with _equals_
-			.replace(/\+/g, '_plus_')                // Replace + with _plus_
-			.replace(/;/g, '_semicolon_')            // Replace ; with _semicolon_
-			.replace(/_+/g, '_')                     // Replace multiple underscores with single
-			.replace(/^_|_$/g, '')                   // Remove leading/trailing underscores
-			.trim();                                 // Trim any remaining whitespace
-	};
+	// Watch for data changes and re-translate if needed
+	watch([propertyTypes, facilities], () => {
+		translateAllContent();
+	}, { deep: true });
 </script>
 
 <style scoped>

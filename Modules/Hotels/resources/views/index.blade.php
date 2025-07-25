@@ -437,6 +437,7 @@
         :translations="{{ json_encode(collect(config('hotels.hotel_translations'))->mapWithKeys(function($translationKey, $key) {
             return [$key => __($translationKey)];
         })) }}"
+        :current-language="{{ json_encode(app()->getLocale()) }}"
     />
 </div>
 

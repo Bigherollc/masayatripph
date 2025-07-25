@@ -4,6 +4,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
+        "serve":"php artisan serve",
+        "clear-cache": "php artisan optimize:clear",
         "build:all": "npm-run-all --parallel build-*",
         "build-Membership": "cd Modules/Membership && npm install && npm run build",
         "build-PaymentGateways": "cd Modules/PaymentGateways && npm install && npm run build",
