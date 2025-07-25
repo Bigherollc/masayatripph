@@ -4,6 +4,7 @@
         font-family: 'FontAwesome', sans-serif;
     }
 </style>
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 @endpush
 
 <div class="page-wrapper">
@@ -14,7 +15,7 @@
             <div class="row">
                 <div class="col-sm-12">
                     <div class="page-title-box">
-                        <h4 class="page-title">Footer Setting</h4>
+                        <h4 class="page-title">Footer Setting</h4>                        
                     </div>
                 </div>
             </div>
@@ -27,41 +28,16 @@
                                 <div class="alert alert-success">
                                     {{ session('success') }}
                                 </div>
-                                @endif
-                                <form wire:submit.prevent="store" enctype="multipart/form-data">
-                                    @csrf
-                                    <div class="h5 pb-2">Contact Info</div>
-                                    <div class="form-group">
-                                        <label for="contact_phone">Phone Number</label>
-                                        <input type="text" wire:model.defer="contact_phone" class="form-control">
-                                        @error('contact_phone')
-                                        <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="contact_location">Location</label>
-                                        <input type="text" wire:model.defer="contact_location" class="form-control">
-                                        @error('contact_location')
-                                        <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="contact_email">Email</label>
-                                        <input type="email" wire:model.defer="contact_email" class="form-control">
-                                        @error('contact_email')
-                                        <span class="text-danger">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="contact_website">Website</label>
-                                        <input type="text" wire:model.defer="contact_website" class="form-control">
-                                        @error('contact_website')
-                                        <span class="text-danger">{{ $message }}</span>
-                                        @enderror
+                                @endif                                
+                                <form id="templateForm" enctype="multipart/form-data">
+                                    @csrf                                                                        
+                                    <div wire:ignore id="editorContainer" wire:key="{{ time() }}">                          
+                                        <div id="footer-editor" style="height: 400px;">
+                                            {!! $template_content !!}
+                                        </div>
                                     </div>
 
                                     <hr />
-
                                     <div class="h5 pb-2">Quick Links</div>
                                     <div id="quickLinklistWithHandle" class="list-group">
                                         @foreach ($quick_links as $index => $link)
@@ -261,75 +237,103 @@
         </div>
     </div>
 </div>
-
 @push('js')
 <script src="https://raw.githack.com/SortableJS/Sortable/master/Sortable.js"></script>
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script src="https://unpkg.com/quill-html-edit-button@2.2.6/dist/quill.htmlEditButton.min.js"></script>
 
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const socialLinklistWithHandle = document.getElementById('socialLinklistWithHandle');
-    let isUpdatingSocial = false;
+<script>        
 
-    const quickLinklistWithHandle = document.getElementById('quickLinklistWithHandle');
-    let isUpdatingQuick = false;
-
-    const sortable = Sortable.create(socialLinklistWithHandle, {
-        handle: '.fa-arrows-up-down', // Drag handle
-        animation: 150,
-        onStart: () => {
-            if (isUpdatingSocial) {
-                sortable.option('disabled', true); // Disable dragging
+    document.addEventListener('DOMContentLoaded', () => {        
+        const quill = new Quill('#footer-editor', {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline', 'strike'],
+                    ['blockquote', 'code-block'],
+                    ['link', 'image'],
+                    [{ 'header': 1 }, { 'header': 2 }],
+                    [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                    [{ 'indent': '-1' }, { 'indent': '+1' }],
+                    [{ 'size': ['small', false, 'large', 'huge'] }],
+                    [{ 'color': [] }, { 'background': [] }],
+                    [{ 'align': [] }],
+                    ['clean']
+                ]
             }
-        },
-        onEnd: (event) => {
-            if (!isUpdatingSocial) {
-                // Get the new order of the items
-                const newOrder = Array.from(listWithHandle.children).map((child) => child.getAttribute('data-id'));
+        }); 
+        
+        // On form submit
+        document.getElementById('templateForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            @this.call('store', quill.root.innerHTML);
+        });
 
-                // Set the flag to true to indicate the update is in progress
-                isUpdatingSocial = true;
+        
+        const socialLinklistWithHandle = document.getElementById('socialLinklistWithHandle');
+        let isUpdatingSocial = false;
 
-                // Emit the new order to Livewire
-                @this.call('updateOrder', newOrder).then(() => {
-                    // Re-enable dragging after the update is complete
-                    isUpdating = false;
-                    sortable.option('disabled', false); // Enable dragging
-                }).catch(() => {
-                    // Handle errors and re-enable dragging
-                    isUpdating = false;
-                    sortable.option('disabled', false);
-                });
-            }
-        },
+        const quickLinklistWithHandle = document.getElementById('quickLinklistWithHandle');
+        let isUpdatingQuick = false;
+
+        const sortable = Sortable.create(socialLinklistWithHandle, {
+            handle: '.fa-arrows-up-down', // Drag handle
+            animation: 150,
+            onStart: () => {
+                if (isUpdatingSocial) {
+                    sortable.option('disabled', true); // Disable dragging
+                }
+            },
+            onEnd: (event) => {
+                if (!isUpdatingSocial) {
+                    // Get the new order of the items
+                    const newOrder = Array.from(listWithHandle.children).map((child) => child.getAttribute('data-id'));
+
+                    // Set the flag to true to indicate the update is in progress
+                    isUpdatingSocial = true;
+
+                    // Emit the new order to Livewire
+                    @this.call('updateOrder', newOrder).then(() => {
+                        // Re-enable dragging after the update is complete
+                        isUpdating = false;
+                        sortable.option('disabled', false); // Enable dragging
+                    }).catch(() => {
+                        // Handle errors and re-enable dragging
+                        isUpdating = false;
+                        sortable.option('disabled', false);
+                    });
+                }
+            },
+        });
+
+        const sortableQuick = Sortable.create(quickLinklistWithHandle, {
+            handle: '.fa-arrows-up-down', // Assuming the same handle class
+            animation: 150,
+            onStart: () => {
+                if (isUpdatingQuick) {
+                    sortableQuick.option('disabled', true);
+                }
+            },
+            onEnd: (event) => {
+                if (!isUpdatingQuick) {
+                    // Get the order of the items
+                    const newOrder = Array.from(quickLinklistWithHandle.children).map((child) => child.getAttribute('data-id'));
+
+                    // Set the flag to true to indicate update is in progress
+                    isUpdatingQuick = true;
+
+                    @this.call('updateQuickLinksOrder', newOrder).then(() => {
+                        isUpdatingQuick = false;
+                        sortableQuick.option('disabled', false);
+                    }).catch(() => {
+                        isUpdatingQuick = false;
+                        sortableQuick.option('disabled', false);
+                    });
+                }
+            },
+        });
+
     });
-
-    const sortableQuick = Sortable.create(quickLinklistWithHandle, {
-        handle: '.fa-arrows-up-down', // Assuming the same handle class
-        animation: 150,
-        onStart: () => {
-            if (isUpdatingQuick) {
-                sortableQuick.option('disabled', true);
-            }
-        },
-        onEnd: (event) => {
-            if (!isUpdatingQuick) {
-                // Get the order of the items
-                const newOrder = Array.from(quickLinklistWithHandle.children).map((child) => child.getAttribute('data-id'));
-
-                // Set the flag to true to indicate update is in progress
-                isUpdatingQuick = true;
-
-                @this.call('updateQuickLinksOrder', newOrder).then(() => {
-                    isUpdatingQuick = false;
-                    sortableQuick.option('disabled', false);
-                }).catch(() => {
-                    isUpdatingQuick = false;
-                    sortableQuick.option('disabled', false);
-                });
-            }
-        },
-    });
-
-});
 </script>
 @endpush

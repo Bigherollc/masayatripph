@@ -22,82 +22,16 @@
 
 <!-- footer starts -->
 <footer style="background-image: url({{ asset('customer/images/background_pattern.png') }}); padding: 54px 0 24px 0; padding: 84px 0 24px 0;">
-    <div class="section-shape top-0" style="background-image: url({{ asset('customer/images/shape8.png') }});"></div>
-    {{$allEmpty ? 'All empty' : 'not empty'}}
+    <div class="section-shape top-0" style="background-image: url({{ asset('customer/images/shape8.png') }});"></div>    
     @if(!$allEmpty)  
     <div class="footer-upper pt-5">
         <div class="container">
             <div class="row ">
                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-5 pt-5">                                                              
-                    <div class="footer-about">
-                        <a href="/">
-                            @if ($siteSetting && isset($siteSetting->payload['footer_light_logo']))
-                                <img src="{{ Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['footer_light_logo'], now()->addMinutes(30)) }}"
-                                    alt="image">
-                            @else
-                                <img src="{{ asset('images/masaya-logo.png') }}" class="footer-logo" alt="image">
-                            @endif
-                        </a>
-                       @if ($footerSetting)
-                            <ul class="d-flex flex-column gap-3 mt-2">
-                                @if (!empty($footerSetting->payload['contact_phone']))
-                                    <li class="text-white">
-                                        <strong>{{ __('messages.phone_number') }}:</strong>
-                                        {{ $footerSetting->payload['contact_phone'] }}
-                                    </li>
-                                @endif
+                    <div id="markdown-preview"
+                        data-markdown="{{ htmlentities($footerSetting->payload['footer_markdown']) }}">
+                    </div>
 
-                                @if (!empty($footerSetting->payload['contact_location']))
-                                    <li class="text-white">
-                                        <strong>{{ __('messages.location') }}:</strong>
-                                        {{ $footerSetting->payload['contact_location'] }}
-                                    </li>
-                                @endif
-
-                                @if (!empty($footerSetting->payload['contact_email']))
-                                    <li class="text-white">
-                                        <strong>{{ __('messages.email') }}:</strong>
-                                        <a href="mailto:{{ $footerSetting->payload['contact_email'] }}" class="text-white">
-                                            {{ $footerSetting->payload['contact_email'] }}
-                                        </a>
-                                    </li>
-                                @endif
-
-                                @if (!empty($footerSetting->payload['contact_website']))
-                                    <li class="text-white">
-                                        <strong>{{ __('messages.website') }}:</strong>
-                                        <a href="{{ Str::startsWith($footerSetting->payload['contact_website'], ['http://', 'https://']) 
-                                                    ? $footerSetting->payload['contact_website'] 
-                                                    : 'https://' . $footerSetting->payload['contact_website'] }}"
-                                        class="text-white">
-                                            {{ $footerSetting->payload['contact_website'] }}
-                                        </a>
-                                    </li>
-                                @endif
-                            </ul>
-                        @else
-                            <ul class="d-flex flex-column gap-3 mt-2">
-                                <li class="text-white">
-                                    <strong>{{ __('messages.phone_number') }}:</strong>
-                                    +63 917 1131791 / +63 2 88019702
-                                </li>
-                                <li class="text-white">
-                                    <strong>{{ __('messages.location') }}:</strong>
-                                    Unit 604 Alabang Business Tower, 1216 Acacia Avenue, Madrigal Business Park, Ayala Alabang, Muntinlupa City, 1780
-                                </li>
-                                <li class="text-white">
-                                    <strong>{{ __('messages.email') }}:</strong>
-                                    <a href="mailto:booking@masayatrip.com" class="text-white">booking@masayatrip.com</a>
-                                </li>
-                                <li class="text-white">
-                                    <strong>{{ __('messages.website') }}:</strong>
-                                    <a href="https://www.masayatrip.com/" class="text-white">www.masayatrip.com</a>
-                                </li>
-                            </ul>
-                        @endif
-
-
-                    </div>                    
                 </div>
                 <div class="col-xl-4 col-lg-3 col-md-6 col-sm-12 mb-5 pt-5">
                     <h3 class="text-white">{{ __('messages.quick_link') }}</h3>                    
@@ -214,3 +148,22 @@
 
     <div id="particles-js"></div>
 </footer>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const previewEl = document.getElementById('markdown-preview');
+        const rawMarkdown = previewEl.dataset.markdown || '';
+
+        // Decode twice to remove &amp; and others
+        const parser = new DOMParser();
+        let decoded = parser.parseFromString(rawMarkdown, 'text/html').documentElement.textContent;
+        decoded = parser.parseFromString(decoded, 'text/html').documentElement.textContent;
+
+        // Replace &nbsp; and non-breaking spaces
+        decoded = decoded.replace(/&nbsp;| /g, ' ');
+
+        // Collapse excessive spacing
+        decoded = decoded.replace(/\s{2,}/g, ' ');
+
+        previewEl.innerHTML = decoded.trim();
+    });
+</script>

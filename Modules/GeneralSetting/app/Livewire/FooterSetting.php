@@ -15,6 +15,7 @@ class FooterSetting extends Component
     public $footer_custom_css, $footer_custom_js, $footer_custom_html;
     public $social_links = [];
     public $quick_links = [];
+    public string $template_content = '';
 
     public function mount()
     {
@@ -29,11 +30,17 @@ class FooterSetting extends Component
             $this->credits_webpage = $payload['credits_webpage'] ?? '';
             $this->social_links = $payload['social_links'] ?? [];
             $this->quick_links = $payload['quick_links'] ?? [];
+            $this->template_content = $payload['footer_markdown'] ?? '';
 
             $this->footer_custom_css = $generalSetting->footer_custom_css ?? '';
             $this->footer_custom_js = $generalSetting->footer_custom_js ?? '';
             $this->footer_custom_html = $generalSetting->footer_custom_html ?? '';
         }
+    }
+
+    public function updateFooterContent($content)
+    {
+        $this->template_content = $content;
     }
 
     /*
@@ -128,7 +135,7 @@ class FooterSetting extends Component
     /**
      * This function is used to store the footer settings.
      */
-    public function store()
+    public function store($template_content)
     {
         $this->validate([
             'contact_phone' => 'required|string',
@@ -163,6 +170,7 @@ class FooterSetting extends Component
         $payload['credits_webpage'] = $this->credits_webpage;
         $payload['social_links'] = $this->social_links;
         $payload['quick_links'] = $this->quick_links;
+        $payload['footer_markdown'] = $template_content;
 
         $generalSetting->payload = $payload;
         $generalSetting->footer_custom_css = $this->footer_custom_css;
