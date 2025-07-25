@@ -6,6 +6,7 @@ const client = {
   state: {
     loading: false,
     hasFilters: false,
+    currency_sign: '',
     hotels: {
       data: [],
       current_page: 1,
@@ -23,7 +24,7 @@ const client = {
       adults: 2,
       childrens: 0,
       rooms: 1,
-      priceRange: [0, 15000],
+      priceRange: [0, 0],
       selectedPropertyTypes: [],
       selectedRatings: [],
       selectedFacilities: [],
@@ -51,7 +52,7 @@ const client = {
             destination: state.filters.destination,
             city: state.filters.city,
             minPrice: state.filters.priceRange[0],
-            maxPrice: state.filters.priceRange[1],
+            maxPrice: state.filters.priceRange[1] || 15000,
             dates: state.filters.dates.map(formatDate),
             adults: state.filters.adults,
             childrens: state.filters.childrens,
@@ -64,20 +65,33 @@ const client = {
 
         commit('SET_STATE', {
           hotels: response.data.hotels,
+          filters:{
+            ...state.filters,
+            priceRange:[response.data.hotels.max_price,response.data.hotels.max_price],
+          },
+          currency_sign:response.data.hotels.currency_sign,
           propertyTypes: response.data.propertyTypes,
           facilities: response.data.facilities,
           hasFilters,
         });
+
       } catch (error) {
         console.error('Error fetching hotels:', error);
       } finally {
         commit('SET_STATE', { loading: false });
       }
     },
-    async fetchFeaturedHotels({ commit }) {
+    async fetchFeaturedHotels({ commit, state }) {
       try {
         const response = await axios.get('/api/hotels/all?featured=1');
-        commit('SET_STATE', { featuredHotels: response.data.hotels });
+        commit('SET_STATE', { 
+            featuredHotels: response.data.hotels,
+            filters:{
+              ...state.filters,
+              priceRange:[response.data.minPrice,response.data.maxPrice],
+            },
+            currency_sign:response.data.currency_sign
+          });
       } catch (error) {
         console.error('Error fetching featured hotels:', error);
       }

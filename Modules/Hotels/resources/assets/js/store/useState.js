@@ -7,6 +7,7 @@ export default function useState() {
   // State Bindings (Scoped to the client store)
   const loading = computed(() => store.state.client.loading);
   const hasFilters = computed(() => store.state.client.hasFilters);
+  const currencysign = computed(() => store.state.client.currency_sign);
 
   // Computed properties for filters
   const rooms = computed(() => store.state.client.filters.rooms);  
@@ -98,6 +99,7 @@ export default function useState() {
     selectedFacilities,
     selectedPropertyTypes,
     selectedRatings,
+    currencysign,
 
     // Actions
     searchHotels,
