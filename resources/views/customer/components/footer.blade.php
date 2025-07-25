@@ -100,7 +100,7 @@
         <div class="container">
             <div class="copyright-inner rounded p-3 d-md-flex align-items-center justify-content-between">
                 <div class="copyright-text">
-                    <p class="m-0 white">{{ __('messages.default_copyright') }}</p>
+                    <p class="m-0 white">{{ $footerSetting->payload['credits_webpage'] }}</p>
                 </div>
                 <div class="social-links py-1">
                     @if(isset($footerSetting->payload['social_links']))
