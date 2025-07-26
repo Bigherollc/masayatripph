@@ -55,9 +55,14 @@
 			<div class="mt-6 px-2 row">
 				<div class="filter-price-boxes col-md-5 px-1">
 					<label class="block custom-font-h2 text-start">MIN</label>
-					<div class="price-display-box">
+					<div class="price-display-box d-flex justify-content-between align-items-center">
 						<span class="text-start">{{ currencysign }}</span>
-						<span class="pull-right">{{ minSliderValue }}</span>
+						<input 
+							type="number"
+							v-model="minSliderValue"
+							style="text-align: right;"
+							@blur="searchHotels(true)"
+						/>
 					</div>
 				</div>
 				<div class="filter-price-boxes col-md-2 items-center justify-center">
@@ -66,9 +71,14 @@
 				</div>
 				<div class="filter-price-boxes col-md-5 px-1">
 					<label class="block custom-font-h2 text-start">MAX</label>
-					<div class="price-display-box">
+					<div class="price-display-box d-flex justify-content-between align-items-center">
 						<span class="text-start">{{ currencysign }}</span>
-						<span class="pull-right">{{ maxSliderValue }}</span>
+						<input 
+							type="number"
+							v-model="maxSliderValue"
+							style="text-align: right;"
+							@blur="searchHotels(true)"
+						/>
 					</div>
 				</div>
 			</div>
@@ -140,16 +150,13 @@
 	const minSliderValue = ref(0);
 	const maxSliderValue = ref(0);
 	const sliderMaxValue = ref(0)
-	
+	let start  = true;
 	watch(priceRange, (newRange) => {
 		if (!newRange || newRange.length !== 2) return;
 		if(maxSliderValue.value == 0){
 			maxSliderValue.value = newRange[1];
-		}
-		if(sliderMaxValue.value == 0){
 			sliderMaxValue.value = newRange[1];
 		}
-		
 	}, { immediate: true });
 
 	
@@ -166,7 +173,7 @@
 		}
 	})
 
-	// Ensure sliders don’t overlap
+	
 	watch(minSliderValue, (newVal) => {
 	if (maxSliderValue.value - newVal <= minGap) {
 		minSliderValue.value = maxSliderValue.value - minGap
@@ -180,6 +187,10 @@
 			maxSliderValue.value = minSliderValue.value + minGap
 		}
 		priceRange.value = [minSliderValue.value, maxSliderValue.value];
+		if(start){
+			handleSliderRelease();
+			start = false
+		}
 	})
 
 	// Optional: Auto-trigger search when max is released (use @mouseup)
