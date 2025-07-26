@@ -85,6 +85,18 @@ class Room extends Model
         return $masayaService->convert($this->attributes['sellingPrice'])->format();
     }
 
+    public function getConvertedPriceRawAttribute()
+    {
+        $masayaService = new MasayaServices();
+
+        // Ensure price exists before conversion
+        if (!isset($this->attributes['sellingPrice']) || $this->attributes['sellingPrice'] <= 0) {
+            return '0.00';
+        }
+
+        return $masayaService->convertValue($this->attributes['sellingPrice']);
+    }
+
     public function getEncryptedIdAttribute()
     {
         return Crypt::encryptString($this->id);

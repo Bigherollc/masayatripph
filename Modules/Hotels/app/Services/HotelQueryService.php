@@ -4,6 +4,7 @@ namespace Modules\Hotels\Services;
 
 use App\Models\Hotel;
 use App\Models\ActionHistory;
+use App\Models\Room;
 
 class HotelQueryService
 {
@@ -124,6 +125,36 @@ class HotelQueryService
                 }
             ])
             ->get();
+    }
+
+    /**
+     * Get all featured hotels price range with their primary image and filtered rooms.
+     *
+     * @param bool $featured
+     * 
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getFeaturedPriceRange($featured = true)
+    {
+        $today = date(format: 'Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
+
+       $rooms = Room::where('status', 1)
+                ->where('date', '>=', $today)
+                ->where('availability', '>', 0)
+                ->where('sellingPrice', '>', 0)
+                ->whereHas('hotel', function ($q) use ($featured) {
+                    $q->where('hotels.status', 1)
+                    ->where('isFeatured', $featured);
+                })
+                ->whereHas('ratePlan', function ($q) {
+                    $q->where('status', 1);
+                })
+                ->whereHas('hotel.roomType') // Indirect roomType check
+                ->get();
+
+        return $rooms->map(fn ($room) => round((float) $room->converted_price_raw, 2));
+
     }
 
     /**

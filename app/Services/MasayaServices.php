@@ -8,6 +8,7 @@ use App\Helpers\TranslateTextHelper;
 use App\Models\Country;
 use App\Models\Hotel;
 use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
 
@@ -147,7 +148,12 @@ class MasayaServices
             Session::put('currency', 'PHP');
         }
 
-        return new Money($amount * $rate, new Currency(Session::get('currency')), true);
+        $money =  new Money($amount * $rate, new Currency(Session::get('currency')), true);
+        $symbol = $money->getCurrency()->getSymbol();
+        
+        Session::put('currency_sign', $symbol);
+
+        return $money;
     }
 
     public function convertValue($amount)
@@ -164,6 +170,22 @@ class MasayaServices
             }
         } else {
             Session::put('currency', 'PHP');
+        }
+
+        return $amount * $rate;
+    }
+
+    public function convertToPHPValue($amount){
+        $toCurrency = Session::get('currency') ? Session::get('currency') : 'PHP';
+        $rate = 1;
+        if ($toCurrency != 'PHP') {
+            $response = $this->client->get($this->baseUrl.'latest?base='.$toCurrency);
+            $data = json_decode($response->getBody(), true);
+            $rate = $data['rates']['PHP'] ?? 0;
+
+            if ($rate === 0) {
+                throw new \Exception('Currency conversion rate not found.');
+            }
         }
 
         return $amount * $rate;

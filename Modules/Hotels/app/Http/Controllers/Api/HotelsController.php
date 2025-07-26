@@ -39,10 +39,12 @@ use Modules\PaymentGateways\Services\PaymentGatewayService;
 class HotelsController extends Controller
 {
     protected HotelQueryService $hotelQueryService;
+    protected MasayaServices $masayaServices;
 
-    public function __construct(HotelQueryService $hotelQueryService)
+    public function __construct(HotelQueryService $hotelQueryService, MasayaServices $masayaServices)
     {
         $this->hotelQueryService = $hotelQueryService;
+        $this->masayaServices = $masayaServices;
     }
     
     public function all(Request $request)
@@ -50,6 +52,7 @@ class HotelsController extends Controller
         $featured = $request->featured;
 
         $hotels = $this->hotelQueryService->getFeatured(featured: (bool) $request->featured);
+        $priceRange = $this->hotelQueryService->getFeaturedPriceRange(featured: (bool) $request->featured);
 
         // $hotels = Hotel::query()
         //     ->when($request->filled('featured'), function ($query) use ($featured) {
@@ -60,6 +63,9 @@ class HotelsController extends Controller
 
         return response()->json([
             'hotels' => HotelResource::collection($hotels),
+            'minPrice' => $priceRange->min(),
+            'maxPrice' => $priceRange->max(),
+            'currency_sign' => Session::get('currency_sign')
         ], 200);
     }
 
@@ -118,8 +124,10 @@ class HotelsController extends Controller
         $rooms        = (int) $request->input('rooms', 1);
         $adults       = (int) $request->input('adults', 1);
         $adultPerRoom = ceil($adults / $rooms);
-        $minPrice     = (float) $request->input('minPrice', 0);
-        $maxPrice     = (float) $request->input('maxPrice', 999999);
+        $minPrice     = $request->input('minPrice', 0);
+        $minPrice     = $request->input('minPrice', 0);
+        $minPrice     = $minPrice > 0 ? $this->masayaServices->convertToPHPValue((float) $minPrice) : 0;
+        $maxPrice     = $this->masayaServices->convertToPHPValue((float) $request->input('maxPrice', 999999));
         $startDate    = $dates[0];
         $endDate      = $dates[1];
 
@@ -129,7 +137,7 @@ class HotelsController extends Controller
             $query->where('status', 1)
                 ->whereBetween('date', [$startDate, $endDate])
                 ->availableWithin($startDate, $endDate, $rooms)
-                // ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
+                ->whereBetween('sellingPrice', [$minPrice, $maxPrice])
                 ->where('masayaPoints', '>', 0)
                 ->whereHas('ratePlan', fn($q) => $q->where('status', 1))
                 ->whereHas('roomType', fn($q) => $q->where('adultMax', '>=', $adultPerRoom))
@@ -156,6 +164,21 @@ class HotelsController extends Controller
                     ->whereHas('roomType', fn($q) => $q->where('adultMax', '>=', $adultPerRoom))
                     ->groupBy('hotelId');
             }]);
+
+        $priceRange = (clone $hotelsQuery)
+                ->whereHas('room', fn ($q) => $q->availableWithin($startDate, $endDate, $rooms))
+                ->with(['room' => fn ($q) => $q->availableWithin($startDate, $endDate, $rooms)])
+                ->select('hotels.*')
+                ->get()
+                ->flatMap(function ($hotel) {
+                    return $hotel->room->map(fn ($room) => round((float) $room->converted_price_raw, 2));
+                })
+                ->pipe(function ($convertedPrices) {
+                    return (object)[
+                        'minPrice' => $convertedPrices->min(),
+                        'maxPrice' => $convertedPrices->max(),
+                    ];
+                });
 
         // Get filtered hotel IDs
         $hotelIds = $hotelsQuery->pluck('id');
@@ -185,6 +208,9 @@ class HotelsController extends Controller
                 'last_page'     => $hotels->lastPage(),
                 'next_page_url' => $hotels->nextPageUrl(),
                 'prev_page_url' => $hotels->previousPageUrl(),
+                'min_price' => $priceRange->minPrice,
+                'max_price' => $priceRange->maxPrice,
+                'currency_sign' => Session::get('currency_sign')
             ],
             'propertyTypes' => PropertyResource::collection($propertyTypesData),
             'facilities'    => FacilityResource::collection($facilitiesData),

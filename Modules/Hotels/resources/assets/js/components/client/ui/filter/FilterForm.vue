@@ -6,25 +6,73 @@
 
 		<!-- Property Type -->
 		<div class="w-100 p-3 border-b">
-			<Section :title="props.translations.property_type || 'Property Type'" class="custom-font-h2 text-start">
+			<Section v-if="propertyTypes.some(p => p.count > 0)" :title="props.translations.property_type || 'Property Type'" class="custom-font-h2 text-start">
 				<div class="mt-2">
 					<div class="d-flex flex-column gap-3">
-						<div v-for="property in propertyTypes" :key="property.id" class="d-flex align-items-center gap-2">
-							<Checkbox
-								v-model="selectedPropertyTypes"
-								:value="property.id"
-								:disabled="loading"
-								@change="searchHotels(true)"
-							/>
-							<small>{{ translatePropertyType(property.name) }}</small>
-							<span class="ms-auto">{{ property.count }}</span>
+						<div v-for="property in propertyTypes" :key="property.id" >
+							<div v-if="property.count > 0" class="d-flex align-items-center gap-2">
+								<Checkbox
+									v-model="selectedPropertyTypes"
+									:value="property.id"
+									:disabled="loading"
+									@change="searchHotels(true)"
+								/>
+								<small>{{ translatePropertyType(property.name) }}</small>
+								<span class="ms-auto">{{ property.count }}</span>
+							</div>
 						</div>
 					</div>
 				</div>
 			</Section>
 		</div>
 	
-
+		<!-- BUDGET  -->
+		<div class="w-100 p-3 border-b">
+			<div class="custom-font-h2 text-start">{{ props.translations.your_budget_per_night }}</div>
+			<div class="mt-2">
+				<div class="wrapper">
+					<div class="container">
+						<div class="slider-track" :style="sliderTrackStyle"></div>
+						<input
+							type="range"
+							min="0"
+							:max="sliderMaxValue"
+							step="1"
+							v-model="minSliderValue"
+							@mouseup="handleSliderRelease"
+						/>
+						<input
+							type="range"
+							min="0"
+							:max="sliderMaxValue"
+							step="1"
+							v-model="maxSliderValue"
+							@mouseup="handleSliderRelease"
+						/>
+					</div>
+				</div>
+			</div>
+			<div class="mt-6 px-2 row">
+				<div class="filter-price-boxes col-md-5 px-1">
+					<label class="block custom-font-h2 text-start">MIN</label>
+					<div class="price-display-box">
+						<span class="text-start">{{ currencysign }}</span>
+						<span class="pull-right">{{ minSliderValue }}</span>
+					</div>
+				</div>
+				<div class="filter-price-boxes col-md-2 items-center justify-center">
+					<label class="block custom-font-h2 text-start">&nbsp;</label>
+					<span class="text-xl font-bold">&ndash;</span>
+				</div>
+				<div class="filter-price-boxes col-md-5 px-1">
+					<label class="block custom-font-h2 text-start">MAX</label>
+					<div class="price-display-box">
+						<span class="text-start">{{ currencysign }}</span>
+						<span class="pull-right">{{ maxSliderValue }}</span>
+					</div>
+				</div>
+			</div>
+		</div>
 		<!-- Star Rating -->
 		<div class="w-100 p-3 border-b">
 			<Section :title="props.translations.star_rating || 'Star Rating'" class="custom-font-h2 text-start">
@@ -40,29 +88,32 @@
 		</div>
 
 		<!-- Hotel Amenities -->
-		<div class="w-100 p-3 border-b" v-for="category in facilities" :key="category.id">
-			<Section :title="translateFacilityCategory(category.category)" class="custom-font-h2 text-start" :has-show-all-button="true">
-				<div class="d-flex flex-column gap-3">
-					<div v-for="facility in category.facility" :key="facility.id">
-						<!-- Facility -->
-						<div class="d-flex align-items-start gap-2">
-							<Checkbox 
-								v-model="selectedFacilities" 
-								:value="facility.id" 
-								:disabled="loading" 
-								@change="searchHotels(true)"
-							/>
-							<small>{{ translateFacilityName(facility.facility) }}</small>
-							<span class="ms-auto">{{ facility.count }}</span>
+		<div v-for="category in facilities" :key="category.id">
+			<div class="w-100 p-3 border-b"   v-if="category.facility.some(p => p.count > 0)">
+				<Section :title="translateFacilityCategory(category.category)" class="custom-font-h2 text-start" :has-show-all-button="true">
+					<div class="d-flex flex-column gap-3">
+						<div v-for="facility in category.facility" :key="facility.id">
+							<!-- Facility -->
+							<div  v-if="facility.count > 0" class="d-flex align-items-start gap-2">
+								<Checkbox 
+									v-model="selectedFacilities" 
+									:value="facility.id" 
+									:disabled="loading" 
+									@change="searchHotels(true)"
+								/>
+								<small>{{ translateFacilityName(facility.facility) }}</small>
+								<span class="ms-auto">{{ facility.count }}</span>
+							</div>
 						</div>
 					</div>
-				</div>
-			</Section>
+				</Section>
+			</div>
 		</div>
 	</div>
 </template>
 
 <script setup>
+	import { ref, computed, watch, onMounted } from 'vue'
 	import useState from '../../../../store/useState';
 	import Section from './Section.vue';
 
@@ -81,9 +132,60 @@
 		facilities,
 		selectedPropertyTypes,
 		priceRange,
+		currencysign,
 		selectedFacilities,
 		searchHotels,
 	} = useState();
+	
+	const minSliderValue = ref(0);
+	const maxSliderValue = ref(0);
+	const sliderMaxValue = ref(0)
+	
+	watch(priceRange, (newRange) => {
+		if (!newRange || newRange.length !== 2) return;
+		if(maxSliderValue.value == 0){
+			maxSliderValue.value = newRange[1];
+		}
+		if(sliderMaxValue.value == 0){
+			sliderMaxValue.value = newRange[1];
+		}
+		
+	}, { immediate: true });
+
+	
+	const minGap = 0
+
+	// Computed percentage values for gradient
+	const percent1 = computed(() => (minSliderValue.value / sliderMaxValue.value) * 100);
+	const percent2 = computed(() => (maxSliderValue.value / sliderMaxValue.value) * 100);
+
+	// Computed background style for slider track
+	const sliderTrackStyle = computed(() => {
+		return {
+			background: `linear-gradient(to right, #dadae5 ${percent1.value}%, #3264fe ${percent1.value}%, #3264fe ${percent2.value}%, #dadae5 ${percent2.value}%)`
+		}
+	})
+
+	// Ensure sliders don’t overlap
+	watch(minSliderValue, (newVal) => {
+	if (maxSliderValue.value - newVal <= minGap) {
+		minSliderValue.value = maxSliderValue.value - minGap
+	}
+		priceRange.value = [minSliderValue.value, maxSliderValue.value];
+
+	})
+
+	watch(maxSliderValue, (newVal) => {
+		if (newVal - minSliderValue.value <= minGap) {
+			maxSliderValue.value = minSliderValue.value + minGap
+		}
+		priceRange.value = [minSliderValue.value, maxSliderValue.value];
+	})
+
+	// Optional: Auto-trigger search when max is released (use @mouseup)
+	function handleSliderRelease() {
+		searchHotels(true)
+	}
 
 	// Method to translate facility names
 	const translateFacilityName = (facilityName) => {
