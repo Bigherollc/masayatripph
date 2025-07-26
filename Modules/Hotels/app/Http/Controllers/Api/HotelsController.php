@@ -166,8 +166,8 @@ class HotelsController extends Controller
             }]);
 
         $priceRange = (clone $hotelsQuery)
-                ->whereHas('room', fn ($q) => $q->availableWithin($startDate, $endDate, $rooms))
-                ->with(['room' => fn ($q) => $q->availableWithin($startDate, $endDate, $rooms)])
+                ->whereHas('room')
+                ->with('room')
                 ->select('hotels.*')
                 ->get()
                 ->flatMap(function ($hotel) {
