@@ -5,6 +5,7 @@ namespace Modules\Preference\Providers;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Modules\Preference\Console\Commands\UpdateCurrencyRates;
 use Modules\Preference\Livewire\Admin\Currency\CurrencyForm;
 use Modules\Preference\Livewire\Admin\Currency\CurrencyList;
 use Modules\Preference\Livewire\Admin\Language\LanguageForm;
@@ -68,7 +69,9 @@ class PreferenceServiceProvider extends ServiceProvider
      */
     protected function registerCommands(): void
     {
-        // $this->commands([]);
+        $this->commands([
+            UpdateCurrencyRates::class,
+        ]);
     }
 
     /**

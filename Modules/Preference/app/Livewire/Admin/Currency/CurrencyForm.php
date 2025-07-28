@@ -2,6 +2,7 @@
 
 namespace Modules\Preference\Livewire\Admin\Currency;
 
+use Illuminate\Support\Facades\Http;
 use Livewire\Attributes\Rule;
 use Livewire\Component;
 use Modules\Preference\Models\Currency;
@@ -70,5 +71,56 @@ class CurrencyForm extends Component
     public function cancel()
     {
         $this->reset();
+    }
+
+    public function fetchCurrencyRate()
+    {
+        if (!$this->code) {
+            session()->flash('error', 'Please enter a currency code first.');
+            return;
+        }
+
+        try {
+            $apiKey = config('app.currency_api_key') ?? env('CURRENCY_API_KEY');
+            
+            if (!$apiKey) {
+                session()->flash('error', 'Currency API key not found in environment variables.');
+                return;
+            }
+
+            $currencyCode = strtoupper($this->code);
+            
+            // If it's USD, set rate to 1.0 directly
+            if ($currencyCode === 'USD') {
+                $this->convert_rate = 1.0;
+                session()->flash('success', "Exchange rate set to 1.0 for USD (base currency).");
+                return;
+            }
+
+            $response = Http::withOptions([
+                'verify' => false, // Disable SSL verification for local development
+                'timeout' => 30,
+            ])->get('https://api.freecurrencyapi.com/v1/latest', [
+                'apikey' => $apiKey,
+                'currencies' => $currencyCode
+            ]);
+
+            if ($response->successful()) {
+                $rates = $response->json('data');
+                
+                if (isset($rates[$currencyCode])) {
+                    $rate = $rates[$currencyCode];
+                    $this->convert_rate = $rate;
+                    
+                    session()->flash('success', "Exchange rate fetched successfully for {$currencyCode}: {$rate}");
+                } else {
+                    session()->flash('error', "Currency code '{$currencyCode}' not found in API data.");
+                }
+            } else {
+                session()->flash('error', 'Failed to fetch exchange rate. API Error: ' . $response->status());
+            }
+        } catch (\Exception $e) {
+            session()->flash('error', 'Error fetching exchange rate: ' . $e->getMessage());
+        }
     }
 }
