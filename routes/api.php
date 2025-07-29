@@ -1173,3 +1173,29 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     });
 });
 Route::get('/export-report', [ReportExportController::class, 'export']);
+
+// Google Translate API routes
+Route::prefix('translate')->group(function () {
+    Route::post('/', [\App\Http\Controllers\Api\TranslationController::class, 'translate']);
+    Route::post('/batch', [\App\Http\Controllers\Api\TranslationController::class, 'translateBatch']);
+    Route::post('/detect', [\App\Http\Controllers\Api\TranslationController::class, 'detectLanguage']);
+    Route::get('/languages', [\App\Http\Controllers\Api\TranslationController::class, 'getSupportedLanguages']);
+    Route::get('/test', function() {
+        try {
+            $service = app(\App\Services\GoogleTranslateService::class);
+            $result = $service->translate('Hello World', 'ko', 'en');
+            return response()->json([
+                'success' => true,
+                'original' => 'Hello World',
+                'translated' => $result,
+                'service_working' => true
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage(),
+                'service_working' => false
+            ]);
+        }
+    });
+});
