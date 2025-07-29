@@ -1022,9 +1022,9 @@
                             </div>
                             <small id="tncRegisterError" hidden style="color: red">You must agree to the terms and privacy policy to register.</small>
                         </div>
-                        <div class="g-recaptcha" data-sitekey="{{ config('services.nocaptcha.sitekey') }}"></div>
-                        @if ($errors->has('g-recaptcha-response'))
-                            <span class="text-danger">{{ $errors->first('g-recaptcha-response') }}</span>
+                        <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response">
+                        @if ($errors->has('recaptcha'))
+                            <span class="text-danger">{{ $errors->first('recaptcha') }}</span>
                         @endif
                         <div class="col-12 mt-5">
                             <div class="comment-btn mb-2 pb-2 border-b">
@@ -1044,7 +1044,13 @@
 @endsection
 
 
-{!! NoCaptcha::renderJs() !!}
-
-
+<script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.sitekey') }}"></script>
+<script>
+    grecaptcha.ready(function () {
+        grecaptcha.execute('{{ config('services.recaptcha.sitekey') }}', { action: 'form_submit' })
+            .then(function (token) {
+                document.getElementById('g-recaptcha-response').value = token;
+            });
+    });
+</script>
 

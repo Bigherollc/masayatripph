@@ -19,18 +19,30 @@ use Illuminate\Support\Str;
 use Modules\EmailTemplates\Events\UserRegistered;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\Membership\Models\MembershipUser;
-
+use Illuminate\Support\Facades\Http;
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
+
+        $response = Http::asForm()->post(config('services.recaptcha.url'), [
+            'secret' => config('services.recaptcha.secret'),
+            'response' => $request->input('g-recaptcha-response'),
+            'remoteip' => $request->ip(),
+        ]);
+
+        $result = $response->json();
+
+        if (!($result['success'] ?? false) || ($result['score'] ?? 0) < 0.5) {
+            return back()->withErrors(['recaptcha' => 'reCAPTCHA verification failed.'])->withInput();
+        }
+
         $request->validate([
             'firstName' => 'required|string',
             'lastName' => 'required|string',
             'email' => 'required|string|email|unique:users',
             'password' => 'required|string|confirmed',
             'birthday' => 'required',
-            'g-recaptcha-response' => 'required|captcha',
         ]);
         $customerId = UserType::customer();
         $token = Str::random(60);
