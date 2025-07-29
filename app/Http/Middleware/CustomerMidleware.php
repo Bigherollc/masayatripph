@@ -20,6 +20,11 @@ class CustomerMidleware
             return $next($request);
         }
 
+        // Store the full URL including query parameters
+        $fullUrl = $request->fullUrl();
+        \Log::info('CustomerMidleware storing URL: ' . $fullUrl);
+        session()->put('url.intended', $fullUrl);
+        
         return redirect('/');
     }
 }

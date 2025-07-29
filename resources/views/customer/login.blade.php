@@ -238,6 +238,9 @@
                 {{-- ENDS HERE --}}
                 <form action="/me/login" method="POST" id="formLogin">
                     @csrf
+                    <!-- Store current URL for redirect after login -->
+                    <input type="hidden" name="intended_url" value="{{ url()->full() }}">
+                    
                     <div class="form-group mb-2">
                         <label for="email" class="text-dark mb-0"> Email</label>
                         <input type="email" name="email" class="form-control customInput" id="emailLogin" placeholder="{{ $masaya->translate('Email Address') }}"
@@ -269,6 +272,19 @@
 
 
 <script>
+    // Set the intended URL field to the current page when the login modal is opened
+    document.addEventListener('DOMContentLoaded', function() {
+        const loginModal = document.getElementById('loginModal');
+        if (loginModal) {
+            loginModal.addEventListener('show.bs.modal', function () {
+                const intendedUrlField = document.querySelector('input[name="intended_url"]');
+                if (intendedUrlField) {
+                    intendedUrlField.value = window.location.href;
+                }
+            });
+        }
+    });
+
     // function submitRegister() {
 
     //     var tnc = document.getElementById('tncRegister').checked
