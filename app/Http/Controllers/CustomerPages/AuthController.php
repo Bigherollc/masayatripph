@@ -27,14 +27,21 @@ class AuthController extends Controller
 
         $response = Http::asForm()->post(config('services.recaptcha.url'), [
             'secret' => config('services.recaptcha.secret'),
-            'response' => $request->input('g-recaptcha-response'),
+            'response' => $request->input('recaptcha_token'),
             'remoteip' => $request->ip(),
         ]);
 
         $result = $response->json();
+        logger()->info('reCAPTCHA request:', [
+            'status' => $request->all(),
+        ]);
+
+        logger()->info('reCAPTCHA verification result:', [
+            'success' => $result
+        ]);
 
         if (!($result['success'] ?? false) || ($result['score'] ?? 0) < 0.5) {
-            return back()->withErrors(['recaptcha' => 'reCAPTCHA verification failed.'])->withInput();
+            return back()->withErrors(['recaptcha_token' => 'reCAPTCHA verification failed.'])->withInput();
         }
 
         $request->validate([

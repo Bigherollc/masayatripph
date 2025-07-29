@@ -1022,13 +1022,17 @@
                             </div>
                             <small id="tncRegisterError" hidden style="color: red">You must agree to the terms and privacy policy to register.</small>
                         </div>
-                        <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response">
-                        @if ($errors->has('recaptcha'))
+                        <input type="hidden" name="recaptcha_token" name="g-recaptcha-response" id="g-recaptcha-response">
+                        @if ($errors->has('recaptcha_token'))
                             <span class="text-danger">{{ $errors->first('recaptcha') }}</span>
                         @endif
                         <div class="col-12 mt-5">
                             <div class="comment-btn mb-2 pb-2 border-b">
-                                <button type="submit" class="nir-btn " >Register</button>
+                                <button type="submit"                      
+                                    data-sitekey="{{ config('services.recaptcha.sitekey') }}" 
+                                    data-callback='onSubmit' 
+                                    data-action='submit'
+                                class="nir-btn " >Register</button>
                             </div>
                         </div>
                     </div>
@@ -1046,10 +1050,17 @@
 
 <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.sitekey') }}"></script>
 <script>
+
+    function onSubmit(token) {
+        document.getElementById("signUp").submit();
+    }
+
+    
     grecaptcha.ready(function () {
         grecaptcha.execute('{{ config('services.recaptcha.sitekey') }}', { action: 'form_submit' })
             .then(function (token) {
                 document.getElementById('g-recaptcha-response').value = token;
+                console.log('Recaptcha token generated:', token);
             });
     });
 </script>
