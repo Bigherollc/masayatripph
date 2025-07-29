@@ -20,9 +20,13 @@ class CurrencyList extends Component
         ['field' => 'id', 'title' => 'ID'],
         ['field' => 'name', 'title' => 'Name'],
         ['field' => 'code', 'title' => 'Code'],
-        ['field' => 'symbol', 'title' => 'Symbol'],
+        ['field' => 'symbol', 'title' => 'Symbol'],        
         ['field' => 'is_active', 'title' => 'Activate','type'=>'activate'],
         ['field' => 'convert_rate', 'title' => 'Convert Rate (1 USD = ?)'],
+        ['field' => 'points_value', 'title' => '1 Point to Currency'],
+        ['field' => 'currency_value', 'title' => 'Currency to 1 Point'],
+        ['field' => 'currency_ratio', 'title' => 'Currency Ratio'],
+
     ];
     public function render()
     {

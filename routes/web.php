@@ -188,7 +188,9 @@ Route::get('/translate', [HomePageController::class, 'translate'])->name('transl
 | Auth and General
 |--------------------------------------------------------------------------
 */
-Route::post('/me/register', [AuthController::class, 'register'])->name('customer.register');
+Route::post('/me/register', [AuthController::class, 'register'])
+    ->middleware('throttle:register,5,1')
+    ->name('customer.register');
 Route::post('/me/login', [AuthController::class, 'login'])->name('login');
 Route::get('/language/{lang}', [HomePageController::class, 'language']);
 Route::post('/set-language', [HomePageController::class, 'setLanguage'])->name('setLanguage');

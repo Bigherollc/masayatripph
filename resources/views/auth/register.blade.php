@@ -95,6 +95,14 @@
                     @endif
                 @endif
                 {{-- ENDS HERE --}}
+
+                @if ($errors->has('message') && $errors->first('message') == 'Too many requests.')
+                    <div class="alert alert-danger mb-5 pb-2 pt-2 px-2 rounded" role="alert">
+                        <i data-feather="alert-triangle" class="align-self-center menu-icon"></i>
+                        <small class="font-weight-bold mb-2">Too many requests. Please try again later.</small>
+                    </div>
+                @endif
+                
                 <form action="/me/register" method="POST" id="signUp">
                     @csrf
                     <div class="row g-3">
@@ -1014,6 +1022,10 @@
                             </div>
                             <small id="tncRegisterError" hidden style="color: red">You must agree to the terms and privacy policy to register.</small>
                         </div>
+                        {!! NoCaptcha::display() !!}
+                        @if ($errors->has('g-recaptcha-response'))
+                            <span class="text-danger">{{ $errors->first('g-recaptcha-response') }}</span>
+                        @endif
                         <div class="col-12 mt-5">
                             <div class="comment-btn mb-2 pb-2 border-b">
                                 <button type="submit" class="nir-btn " >Register</button>
@@ -1032,7 +1044,7 @@
 @endsection
 
 
-
+{!! NoCaptcha::renderJs() !!}
 
 
 
