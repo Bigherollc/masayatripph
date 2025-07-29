@@ -19,7 +19,7 @@
     </div>
     <div class="col-md-6">
         <x-form.textinput name="symbol" label="Symbol" placeholder="Enter symbol"/>
-    </div>
+    </div>    
     <div class="col-md-6">
         <div class="form-group">
             <label for="convert_rate">Convert Rate (1 USD = ?)</label>
@@ -43,6 +43,15 @@
                 <span class="text-danger">{{ $message }}</span>
             @enderror
         </div>
+    </div>
+    <div class="col-md-6">
+        <x-form.textinput name="points_value" label="Points per currency" placeholder="Enter points per currency"/>
+    </div>
+    <div class="col-md-6">
+        <x-form.textinput name="currency_value" label="Currency per points" placeholder="Enter currency per points"/>
+    </div>
+    <div class="col-md-6">
+        <x-form.textinput name="currency_ratio" label="Currency Ratio" placeholder="Enter currency ratio"/>
     </div>
 
     <div class="col-12 mt-4">

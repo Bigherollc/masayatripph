@@ -19,6 +19,9 @@ class CurrencyForm extends Component
     public $symbol;
     public $status;
     public $convert_rate;
+    public $points_value;
+    public $currency_value;
+    public $currency_ratio;
 
     public function rules()
     {
@@ -27,6 +30,9 @@ class CurrencyForm extends Component
             'code' => 'required|max:255|unique:currencies,code,' . ($this->id ?? 'NULL') . ',id',
             'symbol' => 'required|max:255',
             'convert_rate' => 'required',
+            'points_value' => 'required|numeric',
+            'currency_value' => 'required|numeric',
+            'currency_ratio' => 'required|numeric',
         ];
     }
     public function render()
@@ -43,6 +49,9 @@ class CurrencyForm extends Component
             $this->code = $this->currency->code;
             $this->symbol = $this->currency->symbol;
             $this->convert_rate = $this->currency->convert_rate;
+            $this->points_value = $this->currency->points_value;
+            $this->currency_value = $this->currency->currency_value;
+            $this->currency_ratio = $this->currency->currency_ratio;
         }
     }
 
@@ -53,7 +62,10 @@ class CurrencyForm extends Component
             'name' => $this->name,
             'code' => $this->code,
             'symbol' => $this->symbol,
-            'convert_rate' => $this->convert_rate
+            'convert_rate' => $this->convert_rate,
+            'points_value' => $this->points_value,
+            'currency_value' => $this->currency_value,
+            'currency_ratio' => $this->currency_ratio,
         ];
 
         if($this->id){

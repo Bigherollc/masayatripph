@@ -46,4 +46,12 @@ return [
     'google_maps' => [
         'api_key' => env('GOOGLE_MAPS_API_KEY'),
     ],
+    'google_translate' => [
+        'api_key' => env('GOOGLE_TRANSLATE_API_KEY'),
+    ],
+    'nocaptcha' => [
+        'sitekey' => env('NOCAPTCHA_SITEKEY', '6LeHIpMrAAAAAKP9thzFL8TW2wplmSHPnGFmNsee'),
+        'secret' => env('NOCAPTCHA_SECRET', '6LeHIpMrAAAAAERqA-qt681raZc_spaLAzgXj23w'),
+    ],
+
 ];

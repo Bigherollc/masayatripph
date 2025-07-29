@@ -30,6 +30,7 @@ class AuthController extends Controller
             'email' => 'required|string|email|unique:users',
             'password' => 'required|string|confirmed',
             'birthday' => 'required',
+            'g-recaptcha-response' => 'required|captcha',
         ]);
         $customerId = UserType::customer();
         $token = Str::random(60);
