@@ -83,7 +83,7 @@ class AuthController extends Controller
         event(new UserRegistered($user));
         Auth::login($user);
 
-        return redirect('/');
+        return $this->authenticated($request, $user);
     }
 
     public function login(Request $request)
@@ -108,7 +108,7 @@ class AuthController extends Controller
                         } elseif (Auth::user()->isDiningAdmin()) {
                             return redirect('dining/partner');
                         } else {
-                            return redirect('/');
+                            return $this->authenticated($request, $user);
                         }
                     }
                     
@@ -119,7 +119,8 @@ class AuthController extends Controller
                         ];
                         $otpServices->generateOTP($user->id, $emailBody);
                         $userId = Crypt::encryptString($user->id);
-                        Session::put('successRedirectUrl', url()->previous());
+                        // Keep the intended URL that was stored by middleware
+                        // Session::put('successRedirectUrl', url()->previous());
 
                         return redirect('/otp/'.$userId);
                     }
@@ -129,7 +130,7 @@ class AuthController extends Controller
                     } elseif (Auth::user()->isDiningAdmin()) {
                         return redirect('dining/partner');
                     } else {
-                        return redirect('/');
+                        return $this->authenticated($request, $user);
                     }
                 } else {
                     $response = ['message' => 'Error', 'errors' => [['Incorrect password.']]];
@@ -162,7 +163,7 @@ class AuthController extends Controller
     public function otp(Request $request, $id)
     {
         try {
-            $successRedirectUrl = Session::get('successRedirectUrl') == null ? env('APP_URL') : Session::get('successRedirectUrl');
+            $successRedirectUrl = session('url.intended', '/');
 
             return view('customer.otp', ['id' => $id, 'successRedirectUrl' => $successRedirectUrl]);
 
@@ -201,7 +202,7 @@ class AuthController extends Controller
                     return redirect('/dining/partner');
                 };
 
-                return redirect($request->input('successRedirectUrl'));
+                return $this->authenticated($request, $user);
             } else {
                 return redirect()->back()->withInput()->with([
                     'otpMessage' => $otpLogin,
@@ -232,5 +233,44 @@ class AuthController extends Controller
         } while (User::where('membership_number', $number)->exists());
 
         return $number;
+    }
+
+    /**
+     * The user has been authenticated.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  mixed  $user
+     * @return mixed
+     */
+    protected function authenticated(Request $request, $user)
+    {
+        // First try to get the URL from the form submission
+        $intendedUrl = $request->input('intended_url');
+        
+        // If not available, try the session
+        if (!$intendedUrl) {
+            $intendedUrl = session('url.intended');
+        }
+        
+        // Log for debugging
+        \Log::info('Login redirect - Form intended URL: ' . $request->input('intended_url'));
+        \Log::info('Login redirect - Session intended URL: ' . session('url.intended'));
+        \Log::info('Login redirect - Previous URL: ' . url()->previous());
+        
+        // Check if we have a valid URL to redirect to
+        if ($intendedUrl && 
+            !str_contains($intendedUrl, '/me/login') && 
+            !str_contains($intendedUrl, '/login') && 
+            $intendedUrl !== route('home') && 
+            $intendedUrl !== url('/')) {
+                
+            // Clear the intended URL from session
+            session()->forget('url.intended');
+            
+            return redirect($intendedUrl);
+        }
+        
+        // Default fallback to homepage
+        return redirect('/');
     }
 }

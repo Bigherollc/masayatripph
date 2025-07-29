@@ -38,7 +38,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             '/payment-gateways/stripe/webhook',
         ]);
-        $middleware->redirectGuestsTo(fn (Request $request) => route('home'));
+        $middleware->redirectGuestsTo(function (Request $request) {
+            // Store the intended URL before redirecting
+            $currentUrl = $request->url();
+            session()->put('url.intended', $currentUrl);
+            \Log::info('Storing intended URL: ' . $currentUrl);
+            return route('home');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
