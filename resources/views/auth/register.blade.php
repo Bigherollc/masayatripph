@@ -1022,7 +1022,7 @@
                             </div>
                             <small id="tncRegisterError" hidden style="color: red">You must agree to the terms and privacy policy to register.</small>
                         </div>
-                        {!! NoCaptcha::display() !!}
+                        <div class="g-recaptcha" data-sitekey="{{ config('services.nocaptcha.sitekey') }}"></div>
                         @if ($errors->has('g-recaptcha-response'))
                             <span class="text-danger">{{ $errors->first('g-recaptcha-response') }}</span>
                         @endif
