@@ -11,10 +11,10 @@
 
 		<!-- Property Type -->
 		<div class="w-100 p-3 border-b">
-			<Section v-if="propertyTypes.some(p => p.count > 0)" :title="props.translations.property_type || 'Property Type'" class="custom-font-h2 text-start">
+			<Section v-if="translatedPropertyTypes.some(p => p.count > 0)" :title="props.translations.property_type || 'Property Type'" class="custom-font-h2 text-start">
 				<div class="mt-2">
 					<div class="d-flex flex-column gap-3">
-						<div v-for="property in propertyTypes" :key="property.id" >
+						<div v-for="property in translatedPropertyTypes" :key="property.id" >
 							<div v-if="property.count > 0" class="d-flex align-items-center gap-2">
 								<Checkbox
 									v-model="selectedPropertyTypes"
@@ -22,7 +22,7 @@
 									:disabled="loading"
 									@change="searchHotels(true)"
 								/>
-								<small>{{ translatePropertyType(property.name) }}</small>
+								<small>{{ property.translatedName || property.name }}</small>
 								<span class="ms-auto">{{ property.count }}</span>
 							</div>
 						</div>
