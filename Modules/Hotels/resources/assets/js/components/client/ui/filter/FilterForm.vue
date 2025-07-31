@@ -64,8 +64,10 @@
 						<span class="text-start">{{ currencysign }}</span>
 						<input 
 							type="number"
+							min="0"
 							v-model="minSliderValue"
 							style="text-align: right;"
+							@input="handleMinInput"
 							@blur="searchHotels(true)"
 						/>
 					</div>
@@ -104,24 +106,24 @@
 
 		<!-- Hotel Amenities -->
 		<div class="w-100 p-3 border-b" v-for="category in translatedFacilities" :key="category.id">
-            <Section :title="category.translatedCategory || category.category" class="custom-font-h2 text-start" :has-show-all-button="true">
-                <div class="d-flex flex-column gap-3">
-                    <div v-for="facility in category.translatedFacilityItems || category.facility" :key="facility.id">
-                        <!-- Facility -->
-                        <div class="d-flex align-items-start gap-2">
-                            <Checkbox 
-                                v-model="selectedFacilities" 
-                                :value="facility.id" 
-                                :disabled="loading" 
-                                @change="searchHotels(true)"
-                            />
-                            <small>{{ facility.translatedFacility || facility.facility }}</small>
-                            <span class="ms-auto">{{ facility.count }}</span>
-                        </div>
-                    </div>
-                </div>
-            </Section>
-        </div>
+			<Section :title="category.translatedCategory || category.category" class="custom-font-h2 text-start" :has-show-all-button="true">
+				<div class="d-flex flex-column gap-3">
+					<div v-for="facility in category.translatedFacilityItems || category.facility" :key="facility.id">
+						<!-- Facility -->
+						<div class="d-flex align-items-start gap-2">
+							<Checkbox 
+								v-model="selectedFacilities" 
+								:value="facility.id" 
+								:disabled="loading" 
+								@change="searchHotels(true)"
+							/>
+							<small>{{ facility.translatedFacility || facility.facility }}</small>
+							<span class="ms-auto">{{ facility.count }}</span>
+						</div>
+					</div>
+				</div>
+			</Section>
+		</div>
 	</div>
 </template>
 
@@ -169,6 +171,11 @@
 
 	
 	const minGap = 0
+
+	// Prevent negative min input
+	function handleMinInput() {
+	if (minSliderValue.value < 0) minSliderValue.value = 0;
+	}
 
 	// Computed percentage values for gradient
 	const percent1 = computed(() => (minSliderValue.value / sliderMaxValue.value) * 100);
@@ -409,4 +416,54 @@
 				transform: rotate(360deg);
 			}
 	}
+
+/* Firefox-only slider styles */
+@-moz-document url-prefix() {
+  .container {
+	position: relative;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	margin-top: 30px;
+  }
+  input[type="range"] {
+	appearance: none;
+	width: 100%;
+	height: 6px;
+	background: transparent;
+	outline: none;
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	margin-top: -4px;
+  }
+  input[type="range"]::-moz-range-thumb {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #3264fe;
+	border: 2px solid #fff;
+	box-shadow: 0 2px 6px rgba(50,100,254,0.2);
+	cursor: pointer;
+	transition: background 0.3s;
+	margin-top: -6px; 
+	margin-left: -2px; 
+	margin-right: -2px;
+  }
+  input[type="range"]::-moz-range-thumb:hover {
+	background: #274fc1;
+  }
+  input[type="range"]::-moz-range-track {
+	height: 6px;
+	border-radius: 3px;
+	background: transparent;
+  }
+  input[type="range"]::-moz-focus-outer {
+	border: 0;
+  }
+  input[type="range"]:focus {
+	outline: none;
+  }
+}
 </style>
