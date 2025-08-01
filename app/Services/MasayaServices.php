@@ -20,7 +20,10 @@ class MasayaServices
 
     public function __construct()
     {
-        $this->client = new Client;
+        $this->client = new Client([
+            'verify' => false, // Disable SSL verification for local development
+            'timeout' => 30,
+        ]);
         $this->baseUrl = 'https://api.frankfurter.app/';
     }
 
@@ -136,13 +139,25 @@ class MasayaServices
     {
         $toCurrency = Session::get('currency') ? Session::get('currency') : 'PHP';
         $rate = 1;
+        
+        // Check if we have a cached rate for this session
+        $cacheKey = 'currency_rate_' . $toCurrency;
+        $cachedRate = Session::get($cacheKey);
+        
         if ($toCurrency != 'PHP') {
-            $response = $this->client->get($this->baseUrl.'latest?base=PHP');
-            $data = json_decode($response->getBody(), true);
-            $rate = $data['rates'][$toCurrency] ?? 0;
+            if ($cachedRate) {
+                $rate = $cachedRate;
+            } else {
+                $response = $this->client->get($this->baseUrl.'latest?base=PHP');
+                $data = json_decode($response->getBody(), true);
+                $rate = $data['rates'][$toCurrency] ?? 0;
 
-            if ($rate === 0) {
-                throw new \Exception('Currency conversion rate not found.');
+                if ($rate === 0) {
+                    throw new \Exception('Currency conversion rate not found.');
+                }
+                
+                // Cache the rate for this session (valid for 1 hour)
+                Session::put($cacheKey, $rate);
             }
         } else {
             Session::put('currency', 'PHP');
@@ -160,25 +175,50 @@ class MasayaServices
     {
         $toCurrency = Session::get('currency') ? Session::get('currency') : 'PHP';
         $rate = 1;
+        
+        // Check if we have a cached rate for this session
+        $cacheKey = 'currency_rate_' . $toCurrency;
+        $cachedRate = Session::get($cacheKey);
+        
         if ($toCurrency != 'PHP') {
-            $response = $this->client->get($this->baseUrl.'latest?base=PHP');
-            $data = json_decode($response->getBody(), true);
-            $rate = $data['rates'][$toCurrency] ?? 0;
+            if ($cachedRate) {
+                $rate = $cachedRate;
+            } else {
+                $response = $this->client->get($this->baseUrl.'latest?base=PHP');
+                $data = json_decode($response->getBody(), true);
+                $rate = $data['rates'][$toCurrency] ?? 0;
 
-            if ($rate === 0) {
-                throw new \Exception('Currency conversion rate not found.');
+                if ($rate === 0) {
+                    throw new \Exception('Currency conversion rate not found.');
+                }
+                
+                // Cache the rate for this session
+                Session::put($cacheKey, $rate);
             }
         } else {
             Session::put('currency', 'PHP');
         }
 
-        return $amount * $rate;
+        return ceil($amount * $rate);
     }
 
     public function convertToPHPValue($amount){
         $toCurrency = Session::get('currency') ? Session::get('currency') : 'PHP';
+        
+        // If the session currency is PHP, no conversion needed
+        if ($toCurrency == 'PHP') {
+            return ceil($amount);
+        }
+        
         $rate = 1;
-        if ($toCurrency != 'PHP') {
+        
+        // Check if we have a cached rate for this session
+        $cacheKey = 'currency_rate_to_php_' . $toCurrency;
+        $cachedRate = Session::get($cacheKey);
+        
+        if ($cachedRate) {
+            $rate = $cachedRate;
+        } else {
             $response = $this->client->get($this->baseUrl.'latest?base='.$toCurrency);
             $data = json_decode($response->getBody(), true);
             $rate = $data['rates']['PHP'] ?? 0;
@@ -186,9 +226,12 @@ class MasayaServices
             if ($rate === 0) {
                 throw new \Exception('Currency conversion rate not found.');
             }
+            
+            // Cache the rate for this session
+            Session::put($cacheKey, $rate);
         }
 
-        return $amount * $rate;
+        return ceil($amount * $rate);
     }
 
     public function convertToUsd($currency, $amount)

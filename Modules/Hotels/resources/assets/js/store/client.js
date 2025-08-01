@@ -1,6 +1,9 @@
 import axios from 'axios';
 import { mapGetters } from 'vuex';
 
+// Create a cancel token source for managing API requests
+let cancelTokenSource = null;
+
 const client = {
   namespaced: true,
   state: {
@@ -43,16 +46,38 @@ const client = {
   },
   actions: {
     async fetchHotels({ commit, state }, { hasFilters = false, page = 1 }) {
+      // Cancel any existing request
+      if (cancelTokenSource) {
+        cancelTokenSource.cancel('New request initiated');
+      }
+      
+      // Create new cancel token
+      cancelTokenSource = axios.CancelToken.source();
+      
       commit('SET_STATE', { loading: true });
 
       try {
+        console.log({
+            page,
+            destination: state.filters.destination,
+            city: state.filters.city,
+            minPrice: state.filters.priceRange[0],
+            maxPrice: state.filters.priceRange[1] || (state.currency_sign === '₱' ? 63630 : 15000),
+            dates: state.filters.dates.map(formatDate),
+            adults: state.filters.adults,
+            childrens: state.filters.childrens,
+            rooms: state.filters.rooms,
+            propertyType: state.filters.selectedPropertyTypes,
+            ratings: state.filters.selectedRatings,
+            facilities: state.filters.selectedFacilities,
+          })
         const response = await axios.get('/api/hotels/search', {
           params: {
             page,
             destination: state.filters.destination,
             city: state.filters.city,
             minPrice: state.filters.priceRange[0],
-            maxPrice: state.filters.priceRange[1] || 15000,
+            maxPrice: state.filters.priceRange[1] || (state.currency_sign === '₱' ? 63630 : 15000),
             dates: state.filters.dates.map(formatDate),
             adults: state.filters.adults,
             childrens: state.filters.childrens,
@@ -61,24 +86,32 @@ const client = {
             ratings: state.filters.selectedRatings,
             facilities: state.filters.selectedFacilities,
           },
+          cancelToken: cancelTokenSource.token,
         });
 
         commit('SET_STATE', {
           hotels: response.data.hotels,
           filters:{
             ...state.filters,
-            priceRange:[response.data.hotels.max_price,response.data.hotels.max_price],
+            priceRange:[response.data.hotels.min_price || 0, response.data.hotels.max_price],
           },
           currency_sign:response.data.hotels.currency_sign,
           propertyTypes: response.data.propertyTypes,
           facilities: response.data.facilities,
           hasFilters,
+          loading: false, // Set loading to false on success
         });
 
       } catch (error) {
-        console.error('Error fetching hotels:', error);
+        if (axios.isCancel(error)) {
+          console.log('Request cancelled:', error.message);
+          // Don't set loading to false here - let the new request handle it
+          return;
+        }
+        console.error('Error fetching hotels: asdf', error);
+        commit('SET_STATE', { loading: false }); // Set loading to false on error
       } finally {
-        commit('SET_STATE', { loading: false });
+        cancelTokenSource = null; // Reset cancel token
       }
     },
     async fetchFeaturedHotels({ commit, state }) {

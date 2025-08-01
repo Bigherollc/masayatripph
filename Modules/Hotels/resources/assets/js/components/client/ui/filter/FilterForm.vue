@@ -44,7 +44,6 @@
 							:max="sliderMaxValue"
 							step="1"
 							v-model="minSliderValue"
-							@mouseup="handleSliderRelease"
 						/>
 						<input
 							type="range"
@@ -52,7 +51,6 @@
 							:max="sliderMaxValue"
 							step="1"
 							v-model="maxSliderValue"
-							@mouseup="handleSliderRelease"
 						/>
 					</div>
 				</div>
@@ -68,7 +66,7 @@
 							v-model="minSliderValue"
 							style="text-align: right;"
 							@input="handleMinInput"
-							@blur="searchHotels(true)"
+							@blur="debouncedSearchHotels"
 						/>
 					</div>
 				</div>
@@ -84,7 +82,7 @@
 							type="number"
 							v-model="maxSliderValue"
 							style="text-align: right;"
-							@blur="searchHotels(true)"
+							@blur="debouncedSearchHotels"
 						/>
 					</div>
 				</div>
@@ -128,7 +126,7 @@
 </template>
 
 <script setup>
-	import { ref, computed, watch, onMounted } from 'vue'
+	import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 	import useState from '../../../../store/useState';
 	import Section from './Section.vue';
 	import { useGoogleTranslate } from '../../../../composables/useGoogleTranslate';
@@ -161,11 +159,38 @@
 	const maxSliderValue = ref(0);
 	const sliderMaxValue = ref(0)
 	let start  = true;
+	let isInitializing = true; // Flag to track initialization phase
+	
+	// Debouncing variables
+	let debounceTimer = null;
+	const debounceDelay = 300; // 300ms delay
+	
+	// Function to debounce API calls
+	const debouncedSearchHotels = () => {
+		if (debounceTimer) {
+			clearTimeout(debounceTimer);
+		}
+		
+		debounceTimer = setTimeout(() => {
+			searchHotels(true);
+		}, debounceDelay);
+	};
+	
+	// Cleanup debounce timer on component unmount
+	onBeforeUnmount(() => {
+		if (debounceTimer) {
+			clearTimeout(debounceTimer);
+		}
+	});
 	watch(priceRange, (newRange) => {
 		if (!newRange || newRange.length !== 2) return;
 		if(maxSliderValue.value == 0){
 			maxSliderValue.value = newRange[1];
 			sliderMaxValue.value = newRange[1];
+			// Mark initialization as complete after setting initial values
+			setTimeout(() => {
+				isInitializing = false;
+			}, 100);
 		}
 	}, { immediate: true });
 
@@ -190,11 +215,15 @@
 
 	
 	watch(minSliderValue, (newVal) => {
-	if (maxSliderValue.value - newVal <= minGap) {
-		minSliderValue.value = maxSliderValue.value - minGap
-	}
+		if (maxSliderValue.value - newVal <= minGap) {
+			minSliderValue.value = maxSliderValue.value - minGap
+		}
 		priceRange.value = [minSliderValue.value, maxSliderValue.value];
-
+		
+		// Only trigger search if not in initial setup phase
+		if (!isInitializing) {
+			debouncedSearchHotels();
+		}
 	})
 
 	watch(maxSliderValue, (newVal) => {
@@ -202,15 +231,22 @@
 			maxSliderValue.value = minSliderValue.value + minGap
 		}
 		priceRange.value = [minSliderValue.value, maxSliderValue.value];
+		
 		if(start){
 			handleSliderRelease();
 			start = false
+		} else if (!isInitializing) {
+			debouncedSearchHotels();
 		}
 	})
 
 	// Optional: Auto-trigger search when max is released (use @mouseup)
 	function handleSliderRelease() {
-		searchHotels(true)
+		// Clear any pending debounced search and search immediately
+		if (debounceTimer) {
+			clearTimeout(debounceTimer);
+		}
+		searchHotels(true);
 	}
 
 	// Initialize Google Translate composable
