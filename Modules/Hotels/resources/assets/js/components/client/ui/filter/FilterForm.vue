@@ -11,10 +11,10 @@
 
 		<!-- Property Type -->
 		<div class="w-100 p-3 border-b">
-			<Section v-if="propertyTypes.some(p => p.count > 0)" :title="props.translations.property_type || 'Property Type'" class="custom-font-h2 text-start">
+			<Section v-if="translatedPropertyTypes.some(p => p.count > 0)" :title="props.translations.property_type || 'Property Type'" class="custom-font-h2 text-start">
 				<div class="mt-2">
 					<div class="d-flex flex-column gap-3">
-						<div v-for="property in propertyTypes" :key="property.id" >
+						<div v-for="property in translatedPropertyTypes" :key="property.id" >
 							<div v-if="property.count > 0" class="d-flex align-items-center gap-2">
 								<Checkbox
 									v-model="selectedPropertyTypes"
@@ -22,7 +22,7 @@
 									:disabled="loading"
 									@change="searchHotels(true)"
 								/>
-								<small>{{ translatePropertyType(property.name) }}</small>
+								<small>{{ property.translatedName || property.name }}</small>
 								<span class="ms-auto">{{ property.count }}</span>
 							</div>
 						</div>
@@ -44,7 +44,6 @@
 							:max="sliderMaxValue"
 							step="1"
 							v-model="minSliderValue"
-							@mouseup="handleSliderRelease"
 						/>
 						<input
 							type="range"
@@ -52,7 +51,6 @@
 							:max="sliderMaxValue"
 							step="1"
 							v-model="maxSliderValue"
-							@mouseup="handleSliderRelease"
 						/>
 					</div>
 				</div>
@@ -64,9 +62,11 @@
 						<span class="text-start">{{ currencysign }}</span>
 						<input 
 							type="number"
+							min="0"
 							v-model="minSliderValue"
 							style="text-align: right;"
-							@blur="searchHotels(true)"
+							@input="handleMinInput"
+							@blur="debouncedSearchHotels"
 						/>
 					</div>
 				</div>
@@ -82,7 +82,7 @@
 							type="number"
 							v-model="maxSliderValue"
 							style="text-align: right;"
-							@blur="searchHotels(true)"
+							@blur="debouncedSearchHotels"
 						/>
 					</div>
 				</div>
@@ -104,29 +104,29 @@
 
 		<!-- Hotel Amenities -->
 		<div class="w-100 p-3 border-b" v-for="category in translatedFacilities" :key="category.id">
-            <Section :title="category.translatedCategory || category.category" class="custom-font-h2 text-start" :has-show-all-button="true">
-                <div class="d-flex flex-column gap-3">
-                    <div v-for="facility in category.translatedFacilityItems || category.facility" :key="facility.id">
-                        <!-- Facility -->
-                        <div class="d-flex align-items-start gap-2">
-                            <Checkbox 
-                                v-model="selectedFacilities" 
-                                :value="facility.id" 
-                                :disabled="loading" 
-                                @change="searchHotels(true)"
-                            />
-                            <small>{{ facility.translatedFacility || facility.facility }}</small>
-                            <span class="ms-auto">{{ facility.count }}</span>
-                        </div>
-                    </div>
-                </div>
-            </Section>
-        </div>
+			<Section :title="category.translatedCategory || category.category" class="custom-font-h2 text-start" :has-show-all-button="true">
+				<div class="d-flex flex-column gap-3">
+					<div v-for="facility in category.translatedFacilityItems || category.facility" :key="facility.id">
+						<!-- Facility -->
+						<div class="d-flex align-items-start gap-2">
+							<Checkbox 
+								v-model="selectedFacilities" 
+								:value="facility.id" 
+								:disabled="loading" 
+								@change="searchHotels(true)"
+							/>
+							<small>{{ facility.translatedFacility || facility.facility }}</small>
+							<span class="ms-auto">{{ facility.count }}</span>
+						</div>
+					</div>
+				</div>
+			</Section>
+		</div>
 	</div>
 </template>
 
 <script setup>
-	import { ref, computed, watch, onMounted } from 'vue'
+	import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 	import useState from '../../../../store/useState';
 	import Section from './Section.vue';
 	import { useGoogleTranslate } from '../../../../composables/useGoogleTranslate';
@@ -159,16 +159,48 @@
 	const maxSliderValue = ref(0);
 	const sliderMaxValue = ref(0)
 	let start  = true;
+	let isInitializing = true; // Flag to track initialization phase
+	
+	// Debouncing variables
+	let debounceTimer = null;
+	const debounceDelay = 300; // 300ms delay
+	
+	// Function to debounce API calls
+	const debouncedSearchHotels = () => {
+		if (debounceTimer) {
+			clearTimeout(debounceTimer);
+		}
+		
+		debounceTimer = setTimeout(() => {
+			searchHotels(true);
+		}, debounceDelay);
+	};
+	
+	// Cleanup debounce timer on component unmount
+	onBeforeUnmount(() => {
+		if (debounceTimer) {
+			clearTimeout(debounceTimer);
+		}
+	});
 	watch(priceRange, (newRange) => {
 		if (!newRange || newRange.length !== 2) return;
 		if(maxSliderValue.value == 0){
 			maxSliderValue.value = newRange[1];
 			sliderMaxValue.value = newRange[1];
+			// Mark initialization as complete after setting initial values
+			setTimeout(() => {
+				isInitializing = false;
+			}, 100);
 		}
 	}, { immediate: true });
 
 	
 	const minGap = 0
+
+	// Prevent negative min input
+	function handleMinInput() {
+	if (minSliderValue.value < 0) minSliderValue.value = 0;
+	}
 
 	// Computed percentage values for gradient
 	const percent1 = computed(() => (minSliderValue.value / sliderMaxValue.value) * 100);
@@ -183,11 +215,15 @@
 
 	
 	watch(minSliderValue, (newVal) => {
-	if (maxSliderValue.value - newVal <= minGap) {
-		minSliderValue.value = maxSliderValue.value - minGap
-	}
+		if (maxSliderValue.value - newVal <= minGap) {
+			minSliderValue.value = maxSliderValue.value - minGap
+		}
 		priceRange.value = [minSliderValue.value, maxSliderValue.value];
-
+		
+		// Only trigger search if not in initial setup phase
+		if (!isInitializing) {
+			debouncedSearchHotels();
+		}
 	})
 
 	watch(maxSliderValue, (newVal) => {
@@ -195,15 +231,22 @@
 			maxSliderValue.value = minSliderValue.value + minGap
 		}
 		priceRange.value = [minSliderValue.value, maxSliderValue.value];
+		
 		if(start){
 			handleSliderRelease();
 			start = false
+		} else if (!isInitializing) {
+			debouncedSearchHotels();
 		}
 	})
 
 	// Optional: Auto-trigger search when max is released (use @mouseup)
 	function handleSliderRelease() {
-		searchHotels(true)
+		// Clear any pending debounced search and search immediately
+		if (debounceTimer) {
+			clearTimeout(debounceTimer);
+		}
+		searchHotels(true);
 	}
 
 	// Initialize Google Translate composable
@@ -409,4 +452,54 @@
 				transform: rotate(360deg);
 			}
 	}
+
+/* Firefox-only slider styles */
+@-moz-document url-prefix() {
+  .container {
+	position: relative;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	margin-top: 30px;
+  }
+  input[type="range"] {
+	appearance: none;
+	width: 100%;
+	height: 6px;
+	background: transparent;
+	outline: none;
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+	margin-top: -4px;
+  }
+  input[type="range"]::-moz-range-thumb {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #3264fe;
+	border: 2px solid #fff;
+	box-shadow: 0 2px 6px rgba(50,100,254,0.2);
+	cursor: pointer;
+	transition: background 0.3s;
+	margin-top: -6px; 
+	margin-left: -2px; 
+	margin-right: -2px;
+  }
+  input[type="range"]::-moz-range-thumb:hover {
+	background: #274fc1;
+  }
+  input[type="range"]::-moz-range-track {
+	height: 6px;
+	border-radius: 3px;
+	background: transparent;
+  }
+  input[type="range"]::-moz-focus-outer {
+	border: 0;
+  }
+  input[type="range"]:focus {
+	outline: none;
+  }
+}
 </style>
