@@ -11,7 +11,7 @@
         </thead>
         <tbody>
         @if(isset($data))
-            @if(count($data) > 0)
+            @if(($data instanceof \Illuminate\Pagination\AbstractPaginator ? $data->total() : count($data)) > 0)
                 @foreach($data as $item)
                     <tr>
                         @foreach($columns as $column)
@@ -109,7 +109,5 @@
         @endif
         </tbody>
     </table>
-    <div>
-        {{ $data->links() }}
-    </div>
+    {{-- Pagination handled in parent view --}}
 </div>

@@ -16,6 +16,10 @@ class ListMembershipUser extends Component
     protected $paginationTheme = 'bootstrap';
 
     public $search;
+    public $perPage = 10;
+    protected $queryString = [
+        'perPage' => ['except' => 10],
+    ];
 
     public $columns = [
         ['field' => 'membership_number', 'title' => 'Member ID', 'width' => '10%'],
@@ -26,6 +30,11 @@ class ListMembershipUser extends Component
         ['field' => 'created_at', 'title' => 'Date Created', 'type' => 'datetime', 'width' => '15%'],
         ['field' => 'updated_at', 'title' => 'Date Updated', 'type' => 'datetime', 'width' => '15%'],
     ];
+
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
 
     public function render()
     {
@@ -38,7 +47,7 @@ class ListMembershipUser extends Component
                 $query->orWhere('membership_plans.name', 'like', '%' . $this->search . '%');
             })
             ->select('users.id as id','membership_users.created_at','membership_users.updated_at', 'users.email' ,'users.firstName','users.membership_number', 'users.lastName', 'membership_plans.name as plan')
-            ->paginate(10);
+            ->paginate($this->perPage);
 
         return view('membership::livewire.membership-user.list-membership-user', ['data' => $data]);
     }
