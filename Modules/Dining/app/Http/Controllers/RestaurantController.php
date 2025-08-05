@@ -410,6 +410,7 @@ class RestaurantController extends Controller
 
         // Delete existing schedules
         $restaurant->schedules()->delete();
+        // dd($request->is_24_7);
 
         // Insert new schedules
         if (isset($data['days'])) {
@@ -418,7 +419,7 @@ class RestaurantController extends Controller
                     'days' => $day,
                     'opening_times' => $data['opening_times'][$day] ?? null,
                     'closing_times' => $data['closing_times'][$day] ?? null,
-                    'is_24_7' => $request->has('is_24_7') ? true : false,
+                    'is_24_7' => $request->is_24_7 ? true : false,
                 ]);
             }
         }        

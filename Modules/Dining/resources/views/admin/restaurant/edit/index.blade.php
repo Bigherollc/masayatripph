@@ -232,40 +232,11 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-12">
-
-                    <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-general-tab" data-bs-toggle="pill"
-                                data-bs-target="#pills-general" type="button" role="tab" aria-controls="pills-general"
-                                aria-selected="true">General</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-demographic-tab" data-bs-toggle="pill"
-                                data-bs-target="#pills-demographic" type="button" role="tab"
-                                aria-controls="pills-demographic" aria-selected="false">Demographic</button>
-                        </li>
-                        {{-- <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-contact-tab" data-bs-toggle="pill"
-                                data-bs-target="#pills-contact" type="button" role="tab" aria-controls="pills-contact"
-                                aria-selected="false">Contact</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-contract-tab" data-bs-toggle="pill"
-                                data-bs-target="#pills-contract" type="button" role="tab" aria-controls="pills-contract"
-                                aria-selected="false">Contract</button>
-                        </li> --}}
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="pills-schedule-tab" data-bs-toggle="pill"
-                                data-bs-target="#pills-schedule" type="button" role="tab" aria-controls="pills-schedule"
-                                aria-selected="false">Schedule</button>
-                        </li>
-                    </ul>
+                <div class="col-12">                    
 
                     <form id="restaurantForm" autocomplete="off" action="{{ $updateRoute }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                        @method('PUT')
-                        <div class="tab-content" id="pills-tabContent">
+                        @method('PUT')                        
                             {{-- RESPONSE MESSAGE STARTS HERE --}}
                             @if(session('response'))
                                 @if(session('response')['message'] != "Error")
@@ -301,23 +272,13 @@
                                     </div>
                                 @endif
                             @endif
-                            {{-- PAGE OF THE TABS --}}
-                            <div class="tab-pane fade active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
-                                @include('dining::admin.restaurant.edit.general', ['restaurant' => $restaurant, 'franchises' => $franchises])
-                            </div>
-                            <div class="tab-pane fade" id="pills-demographic" role="tabpanel" aria-labelledby="pills-demographic-tab">
-                                @include('dining::admin.restaurant.edit.demographic', ['restaurant' => $restaurant])
-                            </div>
-                            {{-- <div class="tab-pane fade" id="pills-contract" role="tabpanel" aria-labelledby="pills-contract-tab">
-                                @include('dining::admin.restaurant.edit.contract', ['restaurant' => $restaurant])
-                            </div>
-                            <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
-                                @include('dining::admin.restaurant.edit.contact', ['restaurant' => $restaurant])
-                            </div> --}}
-                            <div class="tab-pane fade" id="pills-schedule" role="tabpanel" aria-labelledby="pills-schedule-tab">
-                                @include('dining::admin.restaurant.edit.schedule', ['restaurant' => $restaurant])
-                            </div>
-                        </div>
+                            
+
+                            @include('dining::admin.restaurant.edit.general', ['restaurant' => $restaurant, 'franchises' => $franchises])
+                            @include('dining::admin.restaurant.edit.demographic', ['restaurant' => $restaurant])
+                            {{-- @include('dining::admin.restaurant.edit.contact', ['restaurant' => $restaurant]) --}}
+                            {{-- @include('dining::admin.restaurant.edit.contract', ['restaurant' => $restaurant]) --}}
+                            @include('dining::admin.restaurant.edit.schedule', ['restaurant' => $restaurant])                                                 
 
                         <button type="submit" id="submit" class="btn btn-success m-1">
                             <span> Submit </span>
