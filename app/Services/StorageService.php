@@ -40,10 +40,19 @@ class StorageService
     public static function getTemporaryUrl(string $filePath, array $options = []): string
     {
         if (empty($filePath)) {
-            return '';
+            return asset('assets/images/sample.jpg');
         }
 
         $storage = StorageSetting::where('default', 1)->first();
+        
+        if (!$storage) {
+            return asset('assets/images/sample.jpg');
+        }
+
+        // Check if we're in local environment - skip S3 operations entirely
+        if (env('APP_ENV') === 'local') {
+            return asset('storage/' . $filePath);
+        }
 
         // Apply Wasabi-specific options only if it's the default disk
         $diskOptions = $options[$storage->disk] ?? [];
@@ -55,21 +64,33 @@ class StorageService
             'secret' => $storage->secret ?? null,
             'region' => $diskOptions['region'] ?? $storage->region ?? null,
             'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
+            'http' => [
+                'timeout' => 3,
+                'connect_timeout' => 2,
+            ],
         ]);
 
-        // Check if file exists before generating URL
-        if (env('APP_ENV') === 'local') {
-            return asset('storage/' . $filePath);
+        // Skip file existence check entirely and try to generate URL directly
+        // This avoids the expensive exists() call that's causing timeouts
+        try {
+            // Set a very short timeout for the entire operation
+            $timeoutStart = microtime(true);
+            
+            $url = Storage::disk($storage->disk)->temporaryUrl(
+                $filePath,
+                now()->addHour()
+            );
+            
+            // If generation takes too long, return placeholder
+            if ((microtime(true) - $timeoutStart) > 2) {
+                return asset('assets/images/sample.jpg');
+            }
+            
+            return $url;
+        } catch (\Exception $e) {
+            // If temporary URL generation fails, return placeholder
+            return asset('assets/images/sample.jpg');
         }
-        
-        if (!Storage::disk($storage->disk)->exists($filePath)) {
-            return '';
-        }
-
-        return Storage::disk($storage->disk)->temporaryUrl(
-            $filePath,
-            now()->addHour()
-        );
     }
 
     public static function download(string $filePath, array $options = []): StreamedResponse
