@@ -49,22 +49,22 @@ class HotelsController extends Controller
     
     public function all(Request $request)
     {
+        // Set currency from request if provided, otherwise keep session currency
+        if ($request->has('currency')) {
+            Session::put('currency', $request->input('currency'));
+        }
+        
         $featured = $request->featured;
 
         $hotels = $this->hotelQueryService->getFeatured(featured: (bool) $request->featured);
-        $priceRange = $this->hotelQueryService->getFeaturedPriceRange(featured: (bool) $request->featured);
-
-        // $hotels = Hotel::query()
-        //     ->when($request->filled('featured'), function ($query) use ($featured) {
-        //         $query->where('isFeatured', $featured);
-        //     })
-        //     ->orderBy('hotelName')
-        //     ->get();
+        
+        // Get the actual maximum price range from all available rooms
+        $priceRange = $this->hotelQueryService->getGlobalPriceRange();
 
         return response()->json([
             'hotels' => HotelResource::collection($hotels),
-            'minPrice' => $priceRange->min(),
-            'maxPrice' => $priceRange->max(),
+            'minPrice' => $priceRange->min() ?? 0,
+            'maxPrice' => $priceRange->max() ?? 999999,
             'currency_sign' => Session::get('currency_sign')
         ], 200);
     }
@@ -98,11 +98,19 @@ class HotelsController extends Controller
 
     public function search(Request $request)
     {
+        // Set currency from request if provided, otherwise keep session currency
+        if ($request->has('currency')) {
+            Session::put('currency', $request->input('currency'));
+        }
+        
         $dates = $request->input('dates', [
             now()->format('Y-m-d'),
             now()->copy()->addDay()->format('Y-m-d'),
         ]);
         session(['startDate' => $dates[0], 'endDate' => $dates[1]]);
+
+        // Get overall price range FIRST (for slider bounds)
+        $overallPriceRange = $this->getOverallPriceRange($dates[0], $dates[1]);
 
         $hotelsQuery = Hotel::query();
 
@@ -127,7 +135,7 @@ class HotelsController extends Controller
         $minPrice     = $request->input('minPrice', 0);
         $minPrice     = $request->input('minPrice', 0);
         $minPrice     = $minPrice > 0 ? $this->masayaServices->convertToPHPValue((float) $minPrice) : 0;
-        $maxPrice     = $this->masayaServices->convertToPHPValue((float) $request->input('maxPrice', 999999));
+        $maxPrice     = $this->masayaServices->convertToPHPValue((float) $request->input('maxPrice', $overallPriceRange->maxPrice ?? 999999));
         $startDate    = $dates[0];
         $endDate      = $dates[1];
 
@@ -165,21 +173,6 @@ class HotelsController extends Controller
                     ->groupBy('hotelId');
             }]);
 
-        $priceRange = (clone $hotelsQuery)
-                ->whereHas('room')
-                ->with('room')
-                ->select('hotels.*')
-                ->get()
-                ->flatMap(function ($hotel) {
-                    return $hotel->room->map(fn ($room) => round((float) $room->converted_price_raw, 2));
-                })
-                ->pipe(function ($convertedPrices) {
-                    return (object)[
-                        'minPrice' => $convertedPrices->min(),
-                        'maxPrice' => $convertedPrices->max(),
-                    ];
-                });
-
         // Get filtered hotel IDs
         $hotelIds = $hotelsQuery->pluck('id');
 
@@ -208,13 +201,40 @@ class HotelsController extends Controller
                 'last_page'     => $hotels->lastPage(),
                 'next_page_url' => $hotels->nextPageUrl(),
                 'prev_page_url' => $hotels->previousPageUrl(),
-                'min_price' => $priceRange->minPrice,
-                'max_price' => $priceRange->maxPrice,
+                'min_price' => $overallPriceRange->minPrice ?? 0,
+                'max_price' => $overallPriceRange->maxPrice ?? 999999,
                 'currency_sign' => Session::get('currency_sign')
             ],
             'propertyTypes' => PropertyResource::collection($propertyTypesData),
             'facilities'    => FacilityResource::collection($facilitiesData),
         ], 200);
+    }
+
+    /**
+     * Get the overall price range for all available hotels (for slider bounds)
+     */
+    private function getOverallPriceRange($startDate, $endDate)
+    {
+        $rooms = Room::where('status', 1)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->where('availability', '>', 0)
+            ->where('sellingPrice', '>', 0)
+            ->where('masayaPoints', '>', 0)
+            ->whereHas('hotel', function ($q) {
+                $q->where('status', 1);
+            })
+            ->whereHas('ratePlan', function ($q) {
+                $q->where('status', 1);
+            })
+            ->whereHas('roomType')
+            ->get();
+
+        $convertedPrices = $rooms->map(fn ($room) => round((float) $room->converted_price_raw, 2));
+
+        return (object)[
+            'minPrice' => $convertedPrices->min() ?? 0,
+            'maxPrice' => $convertedPrices->max() ?? 999999,
+        ];
     }
 
     public function groupRates(Request $request)
