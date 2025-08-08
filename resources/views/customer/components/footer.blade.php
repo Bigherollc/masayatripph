@@ -29,7 +29,7 @@
             <div class="row ">
                 <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-5 pt-5">                                                              
                     <div id="markdown-preview"
-                        data-markdown="{{ htmlentities($footerSetting->payload['footer_markdown']) }}">
+                        data-markdown="{{ htmlentities($footerSetting->payload['footer_markdown'] ?? '') }}">
                     </div>
 
                 </div>
