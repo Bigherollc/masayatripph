@@ -158,6 +158,32 @@ class HotelQueryService
     }
 
     /**
+     * Get global price range from all available rooms (for slider bounds)
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getGlobalPriceRange()
+    {
+        $today = date(format: 'Y-m-d');
+
+        $rooms = Room::where('status', 1)
+                ->where('date', '>=', $today)
+                ->where('availability', '>', 0)
+                ->where('sellingPrice', '>', 0)
+                ->where('masayaPoints', '>', 0)
+                ->whereHas('hotel', function ($q) {
+                    $q->where('status', 1);
+                })
+                ->whereHas('ratePlan', function ($q) {
+                    $q->where('status', 1);
+                })
+                ->whereHas('roomType')
+                ->get();
+
+        return $rooms->map(fn ($room) => round((float) $room->converted_price_raw, 2));
+    }
+
+    /**
      * Fetch a hotel by its ID with related data.
      *
      * @param int $id
