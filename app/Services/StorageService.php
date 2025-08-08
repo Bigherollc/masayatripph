@@ -58,6 +58,10 @@ class StorageService
         ]);
 
         // Check if file exists before generating URL
+        if (env('APP_ENV') === 'local') {
+            return asset('storage/' . $filePath);
+        }
+        
         if (!Storage::disk($storage->disk)->exists($filePath)) {
             return '';
         }
