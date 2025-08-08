@@ -208,7 +208,6 @@
         }
 
     </style>
-    @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-checkout')
     @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')

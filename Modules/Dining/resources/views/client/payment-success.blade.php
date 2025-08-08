@@ -78,7 +78,6 @@
         }
     </style>
     @vite(['resources/assets/sass/app.scss'], 'build-dining')
-   @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
     @php
@@ -137,7 +136,6 @@
 
 @section('customPageJS')
     @vite(['resources/assets/js/app.js'], 'build-dining')
-    @vite(['resources/assets/js/app.js'], 'build-checkout')
     <script>
     </script>
 @endsection
