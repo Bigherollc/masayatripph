@@ -46,18 +46,18 @@ class HotelsController extends Controller
         $this->hotelQueryService = $hotelQueryService;
         $this->masayaServices = $masayaServices;
     }
-    
+
     public function all(Request $request)
     {
         // Set currency from request if provided, otherwise keep session currency
         if ($request->has('currency')) {
             Session::put('currency', $request->input('currency'));
         }
-        
+
         $featured = $request->featured;
 
         $hotels = $this->hotelQueryService->getFeatured(featured: (bool) $request->featured);
-        
+
         // Get the actual maximum price range from all available rooms
         $priceRange = $this->hotelQueryService->getGlobalPriceRange();
 
@@ -102,7 +102,7 @@ class HotelsController extends Controller
         if ($request->has('currency')) {
             Session::put('currency', $request->input('currency'));
         }
-        
+
         $dates = $request->input('dates', [
             now()->format('Y-m-d'),
             now()->copy()->addDay()->format('Y-m-d'),
@@ -182,14 +182,23 @@ class HotelsController extends Controller
         // Property Types used by the filtered hotels
         $propertyTypesData = HotelPropertyType::withCount(['hotel' => function ($query) use ($hotelIds) {
             $query->whereIn('id', $hotelIds);
-        }])->get();        
-
-        // Facilities linked to the filtered hotels
-        $facilitiesData = FacilityCategory::with(['facility' => function ($query) use ($hotelIds) {
-            $query->withCount(['hotelFacility as hotel_count' => function ($q) use ($hotelIds) {
-                $q->whereIn('hotelId', $hotelIds);
-            }]);
         }])->get();
+
+        // Facilities used by the filtered hotels
+        $facilitiesData = FacilityCategory::with([
+            'facility' => function ($query) use ($hotelIds) {
+                $query->withCount([
+                    'hotelFacility as hotel_count' => function ($q) use ($hotelIds) {
+                        $q->whereIn('hotelId', $hotelIds);
+                    }
+                ])
+                ->having('hotel_count', '>', 0); // hide facilities with count <= 0
+            }
+        ])
+        ->whereHas('facility.hotelFacility', function ($q) use ($hotelIds) {
+            $q->whereIn('hotelId', $hotelIds);
+        }) // keep categories that have at least one facility with count > 0
+        ->get();
 
         return response()->json([
             'message'       => 'success',
@@ -380,7 +389,7 @@ class HotelsController extends Controller
             if ($checkInDate->isToday()) {
                 $hotelCheckInTime = $hotel->checkIn ?? '12:00:00';
                 $checkInDateTime = Carbon::parse($checkInDate->format('Y-m-d') . ' ' . $hotelCheckInTime, $userTimezone);
-                
+
                 if ($currentDateTime->gte($checkInDateTime)) {
                     return response()->json(['message' => 'Check-in time has passed for today. Please select a different date.'], 400);
                 }
@@ -703,36 +712,36 @@ class HotelsController extends Controller
     public function saveCustomerInformation(Request $request)
     {
         $transaction_id = $request['transaction_id'];
-        
+
         // Get the transaction with hotel details to validate booking is still valid
         $transaction = Transaction::with([
             'transactionDeal.transactionHotelDetail.room.roomType.hotel'
         ])->find($transaction_id);
-        
+
         if (!$transaction) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Transaction not found'
             ], 404);
         }
-        
+
         // Get hotel details for timezone validation
         $hotelDetail = $transaction->transactionDeal[0]->transactionHotelDetail[0] ?? null;
-        
+
         if ($hotelDetail) {
             $hotel = $hotelDetail->room->roomType->hotel;
             $checkInDate = $hotelDetail->checkIn;
-            
+
             // Get user's timezone for proper date/time comparison
             $userTimezone = TimezoneHelper::getUserTimezone($request);
             $currentDateTime = Carbon::now($userTimezone);
             $checkInDateCarbon = Carbon::parse($checkInDate, $userTimezone);
-            
+
             // Check if current time has passed the check-in time for today's bookings
             if ($checkInDateCarbon->isToday()) {
                 $hotelCheckInTime = $hotel->checkIn ?? '12:00:00';
                 $checkInDateTime = Carbon::parse($checkInDateCarbon->format('Y-m-d') . ' ' . $hotelCheckInTime, $userTimezone);
-                
+
                 if ($currentDateTime->gte($checkInDateTime)) {
                     return response()->json([
                         'status' => 'error',
@@ -771,7 +780,7 @@ class HotelsController extends Controller
             'additional_request' => $request['special_request_option'] ?? null,
             'specialRequest'     => $request['special_request'] ?? null,
         ]);
-        
+
         return response()->json([
             'status' => 'success',
             'message' => 'Customer information saved successfully'
