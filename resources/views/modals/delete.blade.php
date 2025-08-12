@@ -3,7 +3,7 @@
     <div class="modal-dialog modal-dialog-centered modal-md">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title"> 
+                <h4 class="modal-title">
                 Delete {{ $type }}
                 </h4>
 
@@ -12,10 +12,12 @@
                 </button>
             </div>
 
-            <form autocomplete="off" action="{{ $action }}">
+            <form autocomplete="off" action="{{ $action }}" method="POST">
+                @csrf
+                @method('DELETE')
                 <div class="modal-body">
                     <p>Are you sure you want to delete {{ $name }} ?</p>
-                    
+
                     <div class="row justify-content-between">
                         <div class="col-md-4">
                             <a href="#" data-dismiss="modal" class="btn btn-sm btn-primary" style="width:100px;">Cancel</a>

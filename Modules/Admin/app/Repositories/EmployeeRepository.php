@@ -22,13 +22,13 @@ class EmployeeRepository extends Repository
         $this->actionHistory = $actionHistory;
     }
 
-    public function activate($request, $id) 
+    public function activate($request, $id)
     {
         $employee = $this->employee->notDefault()->find($id);
 
         if (! $employee) {
             session()->flash('success', 'Unable to proceed for the super admin role.');
-            
+
             return;
         }
 
@@ -78,6 +78,32 @@ class EmployeeRepository extends Repository
             DB::rollBack();
             throw $e;
         }
+
+        return $employee;
+    }
+
+    public function delete($id)
+    {
+        $employee = $this->employee->notDefault()->find($id);
+
+        if (! $employee) {
+            session()->flash('error', 'Unable to proceed for the super admin role or employee not found.');
+            return;
+        }
+
+        DB::transaction(function () use ($employee) {
+            $fullName = trim($employee->firstName . ' ' . $employee->lastName);
+
+            // log BEFORE delete so you can still use the name
+            $this->actionHistory->create([
+                'userId'      => auth()->id(),
+                'action'      => 'Delete Employee',
+                'description' => "Deleted {$fullName} from Employees",
+            ]);
+
+            // soft delete (sets deleted_at)
+            $employee->delete();
+        });
 
         return $employee;
     }

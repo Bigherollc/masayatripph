@@ -89,7 +89,10 @@ class EmployeeController extends Controller
      */
     public function destroy($id)
     {
-        //
+        return redirect()->back()->with([
+            'response' => $this->employeeRepository->delete($id),
+            'pageType' => 'withHeader',
+        ]);
     }
 
     public function activate(Request $request, $id)
@@ -108,7 +111,7 @@ class EmployeeController extends Controller
         ]);
     }
 
-    public function employeeProfile(Request $request) 
+    public function employeeProfile(Request $request)
     {
         try {
             $id = Auth::id();
