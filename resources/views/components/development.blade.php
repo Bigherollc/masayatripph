@@ -51,7 +51,7 @@
     }
 </style>
 
-<div class="overlay" id="popupOverlay">
+{{-- <div class="overlay" id="popupOverlay">
     <div class="popup">
         <button class="close-btn" onclick="closePopup()">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
@@ -65,23 +65,23 @@
         </div>
 
     </div>
-</div>
+</div> --}}
 
 <script>
     // Check if the popup has been closed before
-    document.addEventListener("DOMContentLoaded", () => {
-        if (localStorage.getItem("popupClosed") === "true") {
-            document.getElementById("popupOverlay").style.display = "none";
-        }
-    });
+    // document.addEventListener("DOMContentLoaded", () => {
+    //     if (localStorage.getItem("popupClosed") === "true") {
+    //         document.getElementById("popupOverlay").style.display = "none";
+    //     }
+    // });
 
-    function closePopup() {
-        const overlay = document.getElementById("popupOverlay");
-        overlay.classList.add("fade-out");
-        setTimeout(() => {
-            overlay.style.display = "none";
+    // function closePopup() {
+    //     const overlay = document.getElementById("popupOverlay");
+    //     overlay.classList.add("fade-out");
+    //     setTimeout(() => {
+    //         overlay.style.display = "none";
 
-            localStorage.setItem("popupClosed", "true");
-        }, 300);
-    }
+    //         localStorage.setItem("popupClosed", "true");
+    //     }, 300);
+    // }
 </script>
