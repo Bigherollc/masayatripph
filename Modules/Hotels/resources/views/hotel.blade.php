@@ -823,7 +823,15 @@
 
 {{--    <script src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}"></script>--}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-/bQdsTh/da6pkI1MST/rWKFNjaCP5gBSY4sEBT38Q/9RBh9AH40zEOg7Hlq2THRZ" crossorigin="anonymous"></script>
-{{--    <script>--}}
+
+    <script>
+        let popover = new bootstrap.Popover(document.querySelector('.example-popover'), {
+            container: 'body',
+            html: true,
+            content: document.getElementById('mypopover-content'),
+        });
+    </script>
+    {{--    <script>--}}
 {{--        let map;--}}
 {{--        let marker;--}}
 {{--        let latitude = parseFloat("<?php echo $hotel['latitude']; ?>")--}}
@@ -868,7 +876,7 @@
 {{--            container: 'body',--}}
 {{--            html: true,--}}
 {{--            content: document.getElementById('mypopover-content'),--}}
-{{--        });--}}
+{{--       });
 
 {{--        window.onload = initMap;--}}
 
