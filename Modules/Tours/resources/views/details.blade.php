@@ -2,8 +2,9 @@
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Tours')
 @section('customPageCSS')
-@vite(['resources/css/app.css', 'resources/js/app.js'], 'build-tours')
-{{ module_vite('build-tours', 'resources/assets/sass/app.scss') }}
+@vite(['resources/assets/sass/app.scss', 'resources/assets/js/app.js'], 'build-tours')
+{{-- {{ module_vite('build-tours', 'resources/assets/sass/app.scss') }} --}}
+{{-- @vite(['resources/assets/sass/app.scss'], 'build-tours') --}}
 @endsection
 @section('content')
 <section class="trending pt-0">
