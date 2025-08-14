@@ -54,11 +54,11 @@
                                 <tr>
                                     <th>Employee ID</th>
                                     <th>Name</th>
-                                    <th>Email</th>  
-                                    <th>Mobile No</th>  
+                                    <th>Email</th>
+                                    <th>Mobile No</th>
                                     <th>Role</th>
                                     <th>Status</th>
-                                    <th>Created At</th> 
+                                    <th>Created At</th>
                                     <th>Actions</th>
                                 </tr><!--end tr-->
                                 </thead>
@@ -78,83 +78,82 @@
                                                 @endif
                                             </td>
                                             <td>{{ date('F j, Y g:i a ', strtotime($employee->created_at)) }}</td>
-                                            @if (auth()->guard('admin')->user()->hasRole('Super Admin'))
+                                            @if (auth()->guard('admin')->user()->hasRole('Super Admin')
+                                                || auth()->guard('admin')->user()->hasRole('Admin')
+                                                || auth()->guard('admin')->user()->hasRole('Super-admin')
+                                                )
                                             <td>
+                                                <input type="hidden" id="employee_{{$employee->id}}_name" value="{{$employee->name}}">
+                                                <input type="hidden" id="employee_{{$employee->id}}_deactivate_action" value="{{route('admin.employees.deactivate', ['id' => $employee->id])}}">
+                                                <input type="hidden" id="employee_{{$employee->id}}_activate_action" value="{{route('admin.employees.activate', ['id' => $employee->id])}}">
+                                                <input type="hidden" id="employee_{{$employee->id}}_reset_action" value={{"/user/reset/".$employee->id}}>
+                                                <input type="hidden" id="employee_{{$employee->id}}_delete_action" value="{{route('admin.employees.destroy', ['id' => $employee->id])}}">
+                                                <input type="hidden" id="employee_{{$employee->id}}_type" value="User">
                                                 <div class="btn-group" role="group">
                                                     <a href="{{ route('admin.employees.edit', $employee->id) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit Employee"></i></a>
                                                 </div>
                                                 @if($employee->status)
                                                     <div class="btn-group" role="group">
-                                                        <a href="#" data-toggle="modal" data-target="#deactivateModal{{$employee->id}}" type="button" class="mr-2"><i class="fas fa-lock text-warning font-16" title="Deactivate Employee"></i></a>
+                                                        <a href="#" data-toggle="modal" onclick="deactivateEmployee({{$employee->id}})" data-target="#deactivateModal" type="button" class="mr-2"><i class="fas fa-lock text-warning font-16" title="Deactivate Employee"></i></a>
                                                     </div>
-                                                @else  
+                                                @else
                                                     <div class="btn-group" role="group">
-                                                        <a href="#" data-toggle="modal" data-target="#activateModal{{$employee->id}}" type="button" class="mr-2"><i class="fas fa-lock-open text-success font-16" title="Activate Employee"></i></a>
+                                                        <a href="#" data-toggle="modal" onclick="activateEmployee({{$employee->id}})" data-target="#activateModal{{$employee->id}}" type="button" class="mr-2"><i class="fas fa-lock-open text-success font-16" title="Activate Employee"></i></a>
                                                     </div>
                                                 @endif
                                                 <div class="btn-group" role="group">
-                                                    <a href="#" data-toggle="modal" data-target="#resetModal{{$employee->id}}" type="button" class="mr-2"><i class="fas fa-key text-info font-16" title="Reset Employee"></i></a>
+                                                    <a href="#" data-toggle="modal" onclick="resetEmployee({{$employee->id}})" data-target="#resetModal" type="button" class="mr-2"><i class="fas fa-key text-info font-16" title="Reset Employee"></i></a>
                                                 </div>
                                                 <div class="btn-group" role="group">
-                                                    <a href="#" data-toggle="modal" data-target="#deleteModal{{$employee->id}}" type="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete Employee"></i></a>
+                                                    <a href="#" data-toggle="modal" onclick="deleteEmployee({{$employee->id}})" data-target="#deleteModal" type="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete Employee"></i></a>
                                                 </div>
                                             </td>
                                             @endif
                                         </tr><!--end tr-->
-                                        @include('modals.activate', ['id' => $employee->id, 'name' => $employee->name, 'type' => 'User', 'action' => route('admin.employees.activate', ['id' => $employee->id])])
 
-                                        @include('modals.deactivate',['id' => $employee->id, 'name' => $employee->name, 'type' => 'User', 'action' => route('admin.employees.deactivate', ['id' => $employee->id])])
-
-                                        @include('modals.deactivateMany', ['type' => 'Users'])
-
-                                        @include('modals.delete',['id' => $employee->id, 'name' => $employee->name, 'type' => 'User', 'action' => route('admin.employees.destroy', ['id' => $employee->id])])
-
-                                        @include('modals.resetPassword', ['id' => $employee->id, 'name' => $employee->name, 'action' => '/user/reset/'.$employee->id])   
                                     @endforeach
                                 </tbody>
-                            </table>  
-                          
-                                <div class="d-flex justify-content-center align-items-center mt-4 gap-4">
+                            </table>
 
-                                    <!-- Pagination Arrows -->
-                                    <nav>
-                                        <ul class="pagination mb-0" style="gap: 50px;">
-                                            <li>
-                                                <a href="#"
-                                                    wire:click.prevent="setPage(1)"
-                                                    class="text-gray"
-                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
-                                                    &laquo;
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a href="#"
-                                                    wire:click.prevent="previousPage"
-                                                    class="text-gray"
-                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
-                                                    &lsaquo;
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a href="#"
-                                                    wire:click.prevent="nextPage"
-                                                    class="text-gray"
-                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
-                                                    &rsaquo;
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a href="#"
-                                                    wire:click.prevent="setPage({{ $data->lastPage() }})"
-                                                    class="text-gray"
-                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
-                                                    &raquo;
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </nav>
-
-                                 <!-- Per Page Dropdown -->
+                            <div class="d-flex justify-content-center align-items-center mt-4 gap-4">
+                                <!-- Pagination Arrows -->
+                                <nav>
+                                    <ul class="pagination mb-0" style="gap: 50px;">
+                                        <li>
+                                            <a href="#"
+                                                wire:click.prevent="setPage(1)"
+                                                class="text-gray"
+                                                style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                &laquo;
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#"
+                                                wire:click.prevent="previousPage"
+                                                class="text-gray"
+                                                style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                &lsaquo;
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#"
+                                                wire:click.prevent="nextPage"
+                                                class="text-gray"
+                                                style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                &rsaquo;
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="#"
+                                                wire:click.prevent="setPage({{ $data->lastPage() }})"
+                                                class="text-gray"
+                                                style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                &raquo;
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                                <!-- Per Page Dropdown -->
                                 <div style="margin-left: 30px;">
                                     <select wire:model.lazy="perPage" id="perPage"
                                         class="form-select"
@@ -166,14 +165,20 @@
                                         <option value="100">100</option>
                                     </select>
                                 </div>
-
-
                             </div>
-                        </div>                                         
-                    </div><!--end card-body--> 
-                </div><!--end card--> 
-            </div> <!--end col-->                               
-        </div><!--end row--> 
+                            {{-- @include('modals.activate', ['id' => $employee->id, 'name' => $employee->name, 'type' => 'User', 'action' => route('admin.employees.activate', ['id' => $employee->id])]) --}}
+                            @include('modals.deactivateCustom')
+                            @include('modals.activateCustom')
+                            @include('modals.deleteCustom')
+                            @include('modals.resetPasswordCustom')
+                            {{-- @include('modals.deactivateMany', ['type' => 'Users'])
+                            @include('modals.delete',['id' => $employee->id, 'name' => $employee->name, 'type' => 'User', 'action' => route('admin.employees.destroy', ['id' => $employee->id])])
+                            @include('modals.resetPassword', ['id' => $employee->id, 'name' => $employee->name, 'action' => '/user/reset/'.$employee->id]) --}}
+                        </div>
+                    </div><!--end card-body-->
+                </div><!--end card-->
+            </div> <!--end col-->
+        </div><!--end row-->
     </div>
 </div>
 
