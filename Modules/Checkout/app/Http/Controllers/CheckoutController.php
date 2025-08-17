@@ -63,8 +63,13 @@ class CheckoutController extends Controller
 
                 $deals = TransactionDeal::where('transactionId', $transaction->id)->first();
 
-                if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
-                    Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                try {
+                    if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                        Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                    }
+
+                } catch (\Throwable $th) {
+                    //throw $th;
                 }
 
                 if($deals && $deals->transactionTypeId === 2){
@@ -130,8 +135,12 @@ class CheckoutController extends Controller
                         ]);
                 }
 
-                if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
-                    Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                try {
+                    if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                        Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                    }
+                }catch (\Throwable $th) {
+                    //throw $th;
                 }
             }else{
                 return redirect('/');
