@@ -71,9 +71,35 @@
         color: #f614cd !important;
         /*text-decoration: underline !important;*/
     }
-</style>
-<header class="main_header_area">
+    .birthday-notification {
+        background: linear-gradient(90deg, #ff8a00, #e52e71);
+        color: white;
+        text-align: center;
+        padding: 10px;
+        font-weight: bold;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        animation: pulse 2s infinite;
+    }
 
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+        100% { transform: scale(1); }
+    }
+
+</style>
+<script>
+    function dismissBirthday() {
+        document.getElementById('birthdayNotification').style.display = 'none';
+    }
+</script>
+<header class="main_header_area">
+    @if(($showBirthdayNotification ?? false))
+        <div class="alert alert-success alert-dismissible fade show birthday-notification"
+            role="alert" id="birthdayNotification">{{$birthdayNotification}}
+            <button type="button" class="btn-close" aria-label="Close" onclick="dismissBirthday()"></button>
+        </div>
+    @endif
     <div class="header_menu" id="header_menu" style="z-index: 0">
         <nav class="navbar navbar-default">
             <div class="container">
