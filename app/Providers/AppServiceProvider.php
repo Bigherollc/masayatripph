@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Modules\GeneralSetting\Models\SocialLogin;
 
@@ -66,6 +67,14 @@ class AppServiceProvider extends ServiceProvider
         \Blade::directive('autotransHotel', function ($expression) {
             return "<?php echo \App\Helpers\AutoTranslationHelper::translateImmediate($expression, app()->getLocale(), 'hotel'); ?>";
         });
+
+        View::composer('*', function ($view) {
+            $birthdayNotification = session('birthday_notification', false);
+            $birthdayNotificationMessage = session('birthday_notification_message', '');
+            $view->with('showBirthdayNotification', $birthdayNotification);
+            $view->with('birthdayNotification', $birthdayNotificationMessage);
+        });
+
     }
 
     public function overideDefaultMailConfig()
