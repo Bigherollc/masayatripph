@@ -24,24 +24,25 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        if (app()->environment('production')) {
+             $response = Http::asForm()->post(config('services.recaptcha.url'), [
+                'secret' => config('services.recaptcha.secret'),
+                'response' => $request->input('recaptcha_token'),
+                'remoteip' => $request->ip(),
+            ]);
 
-        $response = Http::asForm()->post(config('services.recaptcha.url'), [
-            'secret' => config('services.recaptcha.secret'),
-            'response' => $request->input('recaptcha_token'),
-            'remoteip' => $request->ip(),
-        ]);
+            $result = $response->json();
+            logger()->info('reCAPTCHA request:', [
+                'status' => $request->all(),
+            ]);
 
-        $result = $response->json();
-        logger()->info('reCAPTCHA request:', [
-            'status' => $request->all(),
-        ]);
+            logger()->info('reCAPTCHA verification result:', [
+                'success' => $result
+            ]);
 
-        logger()->info('reCAPTCHA verification result:', [
-            'success' => $result
-        ]);
-
-        if (!($result['success'] ?? false) || ($result['score'] ?? 0) < 0.5) {
-            return back()->withErrors(['recaptcha_token' => 'reCAPTCHA verification failed.'])->withInput();
+            if (!($result['success'] ?? false) || ($result['score'] ?? 0) < 0.5) {
+                return back()->withErrors(['recaptcha_token' => 'reCAPTCHA verification failed.'])->withInput();
+            }
         }
 
         $request->validate([
@@ -91,7 +92,7 @@ class AuthController extends Controller
                     [
                         'total_points' => $masayaSetting->signup_reward,
                         'available_points' => $masayaSetting->signup_reward
-                    ]                    
+                    ]
                 );
             }
 
@@ -99,7 +100,7 @@ class AuthController extends Controller
                 'user_id' => $user->id,
                 'plan_id' => $request->input('plan_id')
             ]);
-        }   
+        }
         event(new UserRegistered($user));
         Auth::login($user);
 
@@ -120,7 +121,7 @@ class AuthController extends Controller
                 if (Hash::check($request->password, $user->password)) {
                     $generalSetting = GeneralSetting::where('category', 'site_settings')->first();
                     $otp = isset($generalSetting?->payload['otp']) && $generalSetting?->payload['otp'] == "0" ? 0 : 1;
-                    
+
                     if($otp == 0){
                         Auth::login($user);
                         if (Auth::user()->isSuperAdmin()) {
@@ -131,7 +132,7 @@ class AuthController extends Controller
                             return $this->authenticated($request, $user);
                         }
                     }
-                    
+
                     if($user->otp == 1) {
                         $emailBody = [
                             'subject' => 'Login with Masaya Trip - OTP',
@@ -266,30 +267,30 @@ class AuthController extends Controller
     {
         // First try to get the URL from the form submission
         $intendedUrl = $request->input('intended_url');
-        
+
         // If not available, try the session
         if (!$intendedUrl) {
             $intendedUrl = session('url.intended');
         }
-        
+
         // Log for debugging
         \Log::info('Login redirect - Form intended URL: ' . $request->input('intended_url'));
         \Log::info('Login redirect - Session intended URL: ' . session('url.intended'));
         \Log::info('Login redirect - Previous URL: ' . url()->previous());
-        
+
         // Check if we have a valid URL to redirect to
-        if ($intendedUrl && 
-            !str_contains($intendedUrl, '/me/login') && 
-            !str_contains($intendedUrl, '/login') && 
-            $intendedUrl !== route('home') && 
+        if ($intendedUrl &&
+            !str_contains($intendedUrl, '/me/login') &&
+            !str_contains($intendedUrl, '/login') &&
+            $intendedUrl !== route('home') &&
             $intendedUrl !== url('/')) {
-                
+
             // Clear the intended URL from session
             session()->forget('url.intended');
-            
+
             return redirect($intendedUrl);
         }
-        
+
         // Default fallback to homepage
         return redirect('/');
     }
