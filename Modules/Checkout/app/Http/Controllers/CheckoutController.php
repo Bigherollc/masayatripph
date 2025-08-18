@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Mail;
 use Modules\Checkout\Services\AirwallexService;
 use Modules\Coupon\Models\UserCoupon;
 use Modules\Dining\Emails\VoucherMail;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
 
 class CheckoutController extends Controller
 {
@@ -50,8 +51,8 @@ class CheckoutController extends Controller
     public function payWithMasaya($id, Request $request)
     {
         try {
-
             if( MasayaPointService::deductPoints(auth()->user(),(int)$request['amount'])){
+
                 $transaction = Transaction::find($id);
 
                 $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
@@ -68,8 +69,20 @@ class CheckoutController extends Controller
                         Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
                     }
 
-                } catch (\Throwable $th) {
+                } catch (\Exception $th) {
                     //throw $th;
+                }
+
+                $paidTransactions = Transaction::where('userId', auth()->user()->id)
+                    ->where('transactionStatusId', $status->id)
+                    ->count();
+
+                if($paidTransactions === 1){
+                    $settings = MasayaPointsSetting::find(1);
+
+                    if ($settings) {
+                        MasayaPointService::setPoints(auth()->user(),$settings->first_purchase_reward);
+                    }
                 }
 
                 if($deals && $deals->transactionTypeId === 2){
@@ -77,8 +90,9 @@ class CheckoutController extends Controller
                 }else{
                     return $this->success($id);
                 }
-            }
-            else{
+
+
+            }else{
                 return response()->json([
                     'message' => 'Insufficient Masaya Points'
                 ], 402);
@@ -139,7 +153,7 @@ class CheckoutController extends Controller
                     if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
                         Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
                     }
-                }catch (\Throwable $th) {
+                }catch (\Exception $th) {
                     //throw $th;
                 }
             }else{
