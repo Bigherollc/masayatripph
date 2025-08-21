@@ -225,7 +225,28 @@ const props = defineProps({
   },
 });
 console.log(props.user_voucher);
-const discountedMasayaAmount = ref(props.masaya_points);
+const discountedMasayaAmount = computed(() => {
+  const discountDecimal = parseFloat(props.membershipDiscount) / 100;
+  let discounted = 0;
+  if (discountDecimal > 0) {
+    const discountPoints = discountDecimal * parseFloat(props.masaya_points);
+    discounted = parseFloat(props.masaya_points - discountPoints).toFixed();
+  }
+//   if (coupon.value) {
+//     let val = coupon.value;
+//     if (val.type === "percentage") {
+//       let discountPercentage =
+//         parseInt(val.value) * parseFloat(props.masaya_points);
+//       discounted = parseFloat(
+//         props.masaya_points - discountPercentage
+//       ).toFixed();
+//     } else if (val.type === "fixed") {
+//       discounted = parseFloat(discounted - val.value).toFixed();
+//     }
+//   }
+
+  return discounted > 0 ? discounted : parseFloat(props.masaya_points).toFixed();
+});
 
 const totalPrice = computed(() => {
   return props.transaction.totalPrice;
@@ -234,7 +255,7 @@ const totalPrice = computed(() => {
 const totalVoucher = ref(0);
 const totalDiscount = ref(0);
 
-const formatDiscount = (unitPrice, membershipDiscount) => {  
+const formatDiscount = (unitPrice, membershipDiscount) => {
   if (membershipDiscount == "0") {
     return "0.00";
   }
@@ -242,7 +263,7 @@ const formatDiscount = (unitPrice, membershipDiscount) => {
   return new Intl.NumberFormat().format(discountValue);
 };
 
-const formatTotal = (unitPrice, membershipDiscount) => {  
+const formatTotal = (unitPrice, membershipDiscount) => {
   if (membershipDiscount == "0") {
     return new Intl.NumberFormat().format(unitPrice);
   }

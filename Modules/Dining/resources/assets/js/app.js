@@ -3,11 +3,11 @@ import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 import { definePreset } from '@primevue/themes';
 
-import Dining from "./components/Dining";
-import Restaurant from "./components/Restaurant";
-import Partner from "./components/Partner";
-import Checkout from "./components/Checkout";
-import CheckoutDetail from "./components/CheckoutDetail";
+import Dining from "./components/Dining.vue";
+import Restaurant from "./components/Restaurant.vue";
+import Partner from "./components/Partner.vue";
+import Checkout from "./components/Checkout.vue";
+import CheckoutDetail from "./components/CheckoutDetail.vue";
 
 // PrimeVue Components
 import Button from 'primevue/button';

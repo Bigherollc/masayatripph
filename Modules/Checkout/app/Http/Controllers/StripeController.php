@@ -84,7 +84,7 @@ class StripeController extends Controller
                     if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
                         Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
                     }
-                } catch (\Throwable $th) {
+                } catch (\Exception $th) {
                     //throw $th;
                 }
             }
