@@ -236,6 +236,7 @@ const loadDropInElement = async (data) => {
 };
 
 const discountedMasayaAmount = computed(() => {
+  return parseFloat(props.masayaAmount).toFixed();
   const discountDecimal = parseFloat(props.membershipDiscount) / 100;
   let discounted = 0;
   if (discountDecimal > 0) {
@@ -319,6 +320,10 @@ onMounted(async () => {
   await makePaymentIntent();
   await getUserCoupons();
 });
+
+
+
+console.log("paymentGatewayOptions", paymentGatewayOptions);
 const accounting = (amount) => {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -349,7 +354,7 @@ const accounting = (amount) => {
           </template>
         </template>
       </Card>
-      <Card v-show="paymentOption !== 'masaya_points'" class="mt-4">
+      <Card v-show="paymentOption !== 'masaya_point'" class="mt-4">
         <template #title>
           <p>Apply Coupon</p>
         </template>
@@ -407,26 +412,31 @@ const accounting = (amount) => {
                 {{ accounting(parseFloat(discount).toFixed(2)) }}
               </p>
             </div>
-            <div class="flex justify-content-between">
-              <p>
+            <div class="flex justify-content-between" v-if="paymentOption !== 'masaya_point'">
+            <p>
                 Membership Discount
                 {{ `(${props.membershipDiscount}%)` }}
-              </p>
-              <p>
-                {{
-                  accounting(parseFloat(membershipDiscountAmount).toFixed(2))
-                }}
-              </p>
+            </p>
+            <p>
+                {{ accounting(parseFloat(membershipDiscountAmount).toFixed(2)) }}
+            </p>
             </div>
             <hr />
             <div class="flex justify-content-between">
               <p class="font-bold text-lg">Grand Total</p>
-              <p class="font-bold text-lg">
+              <p class="font-bold text-lg" v-if="paymentOption !== 'masaya_point'">
                 {{
                   accounting(
                     Number(parseFloat(amount).toFixed(2)) -
                       (Number(parseFloat(discount).toFixed(2)) +
                         Number(parseFloat(membershipDiscountAmount).toFixed(2)))
+                  )
+                }}
+              </p>
+              <p class="font-bold text-lg" v-if="paymentOption === 'masaya_point'">
+                {{
+                  accounting(
+                    Number(parseFloat(amount).toFixed(2))
                   )
                 }}
               </p>

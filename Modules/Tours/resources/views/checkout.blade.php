@@ -74,7 +74,13 @@
 
                 <div class="col-lg-5 mb-4 ps-ld-4">
 
-                    <tour-checkout-detail :masayaPrice="{{ (int) $masayaPoints }}" :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') ?? 'PHP' }}'" />
+                    <tour-checkout-detail
+                        :masayaPrice="{{ (int) $masayaPoints }}"
+                        :id="'{{ $id }}'"
+                        :authenticated="{{ auth()->check() ? 1 : 0 }}"
+                        :translations="{{ json_encode($translations) }}"
+                        :currency="'{{ session('currency') ?? 'PHP' }}'"
+                        :membership-discount="{{ $membershipDiscount }}"/>
 
                 </div>
             </div>
