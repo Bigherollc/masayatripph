@@ -58,7 +58,7 @@
                 <div class="d-flex flex-column justify-content-center align-items-center mb-5">
                     <div class="fs-3 fw-bold text-center text-dark">Register</div>
                     <p>Sign up to book all your services.</p>
-                    <div class="d-flex align-items-center">
+                    {{-- <div class="d-flex align-items-center">
                         @foreach($socialLogin as $login)
                             @if($login->status && $login->provider === 'google')
                                 <a class="btn btn-light btn-md d-flex align-items-center shadow-sm border rounded-pill px-3 py-1" href="{{ route('auth.social.redirect', ['social' => 'google']) }}">
@@ -73,7 +73,7 @@
                                 </a>
                             @endif
                         @endforeach
-                    </div>
+                    </div> --}}
                 </div>
                 {{-- RESPONSE MESSAGE STARTS HERE --}}
                 @if (session('response') !== null)
@@ -102,7 +102,7 @@
                         <small class="font-weight-bold mb-2">Too many requests. Please try again later.</small>
                     </div>
                 @endif
-                
+
                 <form action="/me/register" method="POST" id="signUp">
                     @csrf
                     <div class="row g-3">
@@ -1028,9 +1028,9 @@
                         @endif
                         <div class="col-12 mt-5">
                             <div class="comment-btn mb-2 pb-2 border-b">
-                                <button type="submit"                      
-                                    data-sitekey="{{ config('services.recaptcha.sitekey') }}" 
-                                    data-callback='onSubmit' 
+                                <button type="submit"
+                                    data-sitekey="{{ config('services.recaptcha.sitekey') }}"
+                                    data-callback='onSubmit'
                                     data-action='submit'
                                 class="nir-btn " >Register</button>
                             </div>
@@ -1055,7 +1055,7 @@
         document.getElementById("signUp").submit();
     }
 
-    
+
     grecaptcha.ready(function () {
         grecaptcha.execute('{{ config('services.recaptcha.sitekey') }}', { action: 'form_submit' })
             .then(function (token) {
