@@ -122,7 +122,7 @@
       class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4"
     >
       <h4>Your Price Summary</h4>
-      <div class="mb-1 text-dark custom-font-h2 pb-3">
+      <!-- <div class="mb-1 text-dark custom-font-h2 pb-3">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
@@ -139,7 +139,7 @@
         </svg>
         You can buy this using
         <b class="theme">{{ discountedMasayaAmount }} Masaya Points</b>.
-      </div>
+      </div> -->
 
       <table>
         <tbody>
@@ -156,20 +156,20 @@
               {{ new Intl.NumberFormat().format(transaction.unitPrice) }}
             </td>
           </tr>
-          <tr>
+          <!-- <tr>
             <td>Discount</td>
             <td class="theme2">
               {{ currency }}
               {{ formatDiscount(transaction.unitPrice, membershipDiscount) }}
             </td>
-          </tr>
+          </tr> -->
         </tbody>
         <tfoot class="bg-title">
           <tr>
             <th class="font-weight-bold white">Total</th>
             <th class="font-weight-bold white">
               {{ currency }}
-              {{ formatTotal(transaction.unitPrice, membershipDiscount) }}
+              {{ formatTotal(transaction.unitPrice, 0) }}
             </th>
           </tr>
         </tfoot>

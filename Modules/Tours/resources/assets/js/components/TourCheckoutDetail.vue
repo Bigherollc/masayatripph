@@ -119,7 +119,7 @@
       class="sidebar-item bg-white rounded box-shadow overflow-hidden p-3 mb-4"
     >
       <h4>Your Price Summary</h4>
-
+<!--
       <div class="mb-1 text-dark custom-font-h2 pb-3">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -137,7 +137,7 @@
         </svg>
         You can book this using
         <b class="theme">{{ discountedMasayaAmount }} Masaya Points</b>.
-      </div>
+      </div> -->
 
       <table>
         <tbody>
