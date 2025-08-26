@@ -84,8 +84,12 @@
                             </div>
                         </div>
 
+                        {{-- Featured image errors --}}
                         @error('featured_image')
-                        <small style="color:red">{{ $message }}</small>
+                            <small style="color:red">{{ $message }}</small>
+                        @enderror
+                        @error('featured_image.*')
+                            <small style="color:red">{{ $message }}</small>
                         @enderror
                     </div>
                 </div>
@@ -150,8 +154,12 @@
 
                         </div>
 
+                        {{-- Additional image errors --}}
                         @error('additional_images')
-                        <small style="color:red">{{ $message }}</small>
+                            <small style="color:red">{{ $message }}</small>
+                        @enderror
+                        @error('additional_images.*')
+                            <small style="color:red">{{ $message }}</small>
                         @enderror
                     </div>
                 </div>
