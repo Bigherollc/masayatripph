@@ -323,7 +323,7 @@ class TourForm extends Component
             case 'demographic':
                 $rules = [
                     'address' => 'required|string|max:255',
-                    'city' => 'required|string|max:255',
+                    // 'city' => 'required|string|max:255',
                     'country' => 'required|string|max:255',
                     'latitude' => 'required|',
                     'longitude' => 'required',
@@ -379,7 +379,7 @@ class TourForm extends Component
             $voucherData = [
                 'categoryId' => 2,
                 'quantity' => $this->quantity,
-                'city' => $this->city,
+                'city' => $this->city ?? '',
                 'country' => $this->country,
                 'validFrom' => $this->validFrom,
                 'validUntil' => $this->validTo,
@@ -474,7 +474,7 @@ class TourForm extends Component
             $voucherData = [
                 'categoryId' => 2,
                 'quantity' => $this->quantity,
-                'city' => $this->city,
+                'city' => $this->city ?? '',
                 'country' => $this->country,
                 'validFrom' => $this->validFrom,
                 'validUntil' => $this->validTo,
