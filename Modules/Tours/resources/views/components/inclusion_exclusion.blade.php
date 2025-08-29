@@ -22,6 +22,14 @@
                     @endforeach
                 </div>
                 <div class="row">
+                    <div class="col-12 mb-2">
+                      <label for="custom_inclusions" class="form-label required">Additonal Inclusions<span class="text-danger"></span></label>
+                        <textarea wire:model="custom_inclusions" name="custom_inclusions" id="custom_inclusions"
+                            placeholder="Enter inclusions" class="form-control mb-3"
+                            value=""></textarea>
+                    </div>
+                </div>
+                <div class="row">
                     <div class="col">
                         @error('inclusions')
                         <small style="color:red">{{ $message }}</small>
@@ -51,6 +59,14 @@
                             </label>
                         </div>
                     @endforeach
+                </div>
+                 <div class="row">
+                    <div class="col-12 mb-2">
+                      <label for="custom_exclusions" class="form-label required">Additional Exclusions<span class="text-danger"></span></label>
+                        <textarea wire:model="custom_exclusions" name="custom_exclusions" id="custom_exclusions"
+                            placeholder="Enter exclusions" class="form-control mb-3"
+                            value=""></textarea>
+                    </div>
                 </div>
                 <div class="row">
                     <div class="col">

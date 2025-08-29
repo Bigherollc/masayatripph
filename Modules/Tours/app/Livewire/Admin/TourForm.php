@@ -64,6 +64,10 @@ class TourForm extends Component
 
     public $itinerary;
 
+    public $custom_inclusions = null;
+
+    public $custom_exclusions = null;
+
     public $removed_images = [];
 
     public $featured_image_url = [];
@@ -126,6 +130,8 @@ class TourForm extends Component
             $this->masaya_points = $this->voucher->masayaPoints;
             $this->package_name = $this->voucher->voucherName;
             $this->description = $this->voucher->description;
+            $this->custom_inclusions = $this->voucher->custom_inclusions;
+            $this->custom_exclusions = $this->voucher->custom_exclusions;
 
             $this->higherActiveTab = 3;
         }
@@ -342,11 +348,11 @@ class TourForm extends Component
                 break;
 
             case 'inclusion_exclusion':
-                $rules = [
-                    'inclusions' => 'required|array|min:1',
-                    'exclusions' => 'required|array|min:1',
-                ];
-                $this->validate($rules);
+                // $rules = [
+                    // 'inclusions' => 'array|min:1',
+                    // 'exclusions' => 'required|array|min:1',
+                // ];
+                // $this->validate($rules);
 
                 $this->submit();
                 break;
@@ -389,6 +395,8 @@ class TourForm extends Component
                 'voucherName' => $this->package_name,
                 'description' => $this->description,
                 'status' => 1,
+                'custom_inclusions' => $this->custom_inclusions,
+                'custom_exclusions' => $this->custom_exclusions,
             ];
 
             $voucher = Voucher::create($voucherData);
@@ -484,6 +492,8 @@ class TourForm extends Component
                 'voucherName' => $this->package_name,
                 'description' => $this->description,
                 'status' => 1,
+                'custom_inclusions' => $this->custom_inclusions,
+                'custom_exclusions' => $this->custom_exclusions,
             ];
 
             $voucher = Voucher::find($this->id);

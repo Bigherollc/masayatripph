@@ -24,6 +24,8 @@ class Voucher extends Model
         'price',
         'description',
         'masayaPoints',
+        'custom_inclusions',
+        'custom_exclusions'
     ];
 
     public function voucherCategory()
