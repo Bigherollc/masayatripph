@@ -39,7 +39,10 @@ class TourList extends Component
         $this->subCategory = $subCategory;
         $this->touristType = $touristType;
     }
-
+    public function destroy($id)
+    {
+        TravelPackage::where('id', $id)->delete();
+    }
     public function render()
     {
         $data = TravelPackage::query()
