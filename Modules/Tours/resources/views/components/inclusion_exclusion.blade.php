@@ -6,7 +6,7 @@
                 <small>Select or create inclusions you want to highlight for this tour.</small>
             </div>
             <div class="card-body-main pt-4">
-                <div class="row" id="inclusionDiv">
+                {{-- <div class="row" id="inclusionDiv">
                     @foreach ($voucherInclusions as $inclusion)
                         <div class="col-4 mb-2">
                             <label class="container">
@@ -20,7 +20,7 @@
                             </label>
                         </div>
                     @endforeach
-                </div>
+                </div> --}}
                 <div class="row">
                     <div class="col-12 mb-2">
                       <label for="custom_inclusions" class="form-label required">Additonal Inclusions<span class="text-danger"></span></label>
@@ -45,7 +45,7 @@
                 <small>Select or create exclusion you want to highlight for this tour.</small>
             </div>
             <div class="card-body-main pt-4">
-                <div class="row" id="exclusionDiv">
+                {{-- <div class="row" id="exclusionDiv">
                     @foreach ($voucherExclusions as $exclusion)
                         <div class="col-4 mb-2">
                             <label class="container">
@@ -59,7 +59,7 @@
                             </label>
                         </div>
                     @endforeach
-                </div>
+                </div> --}}
                  <div class="row">
                     <div class="col-12 mb-2">
                       <label for="custom_exclusions" class="form-label required">Additional Exclusions<span class="text-danger"></span></label>
