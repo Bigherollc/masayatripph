@@ -308,17 +308,17 @@ class TourForm extends Component
 
                 if (is_null($this->id)) {
                     $rules['featured_image'] = ['required', 'array', 'max:1'];
-                    $rules['featured_image.*'] = ['image', 'max:5120'];
+                    $rules['featured_image.*'] = ['max:5120'];
 
                     $rules['additional_images'] = ['required', 'array'];
-                    $rules['additional_images.*'] = ['image', 'max:5120'];
+                    $rules['additional_images.*'] = ['max:5120'];
                 } else {
 
                     $rules['featured_image'] = ['nullable', 'array', 'max:1'];
-                    $rules['featured_image.*'] = ['image', 'max:5120'];
+                    $rules['featured_image.*'] = ['max:5120'];
 
                     $rules['additional_images'] = ['nullable', 'array'];
-                    $rules['additional_images.*'] = ['image', 'max:5120'];
+                    $rules['additional_images.*'] = ['max:5120'];
                 }
 
                 $this->validate($rules);
