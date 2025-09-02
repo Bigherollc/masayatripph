@@ -13,7 +13,7 @@ class TransactionDiningDetails extends Model
 
     protected $fillable = [
         'transactionDealsId',
-        'diningId',
+        'voucher_id',
         'voucherNo',
         'count',
         'consumedAt',

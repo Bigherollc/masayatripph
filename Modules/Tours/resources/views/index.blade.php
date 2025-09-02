@@ -28,7 +28,7 @@
 @endsection
 @section('content')
 <div id="app-tours">
-    <tours 
+    <tours
         :translations="{{ json_encode([
             'where_to' => __('messages.where_to'),
             'travel_date' => __('messages.travel_date'),
@@ -46,13 +46,13 @@
             'for_person' => __('messages.for_person'),
             'previous' => __('messages.previous'),
             'next' => __('messages.next'),
-            
+
             // Tour type specific translations
             'group_inclusive_tour_git' => __('messages.group_inclusive_tour_git'),
             'free_independent_tourist_fit' => __('messages.free_independent_tourist_fit'),
             'with_accommodation' => __('messages.with_accommodation'),
             'with_transportation' => __('messages.with_transportation'),
-            
+
             // Country names
             'indonesia' => __('messages.indonesia'),
             'philippines' => __('messages.philippines'),
@@ -61,7 +61,7 @@
             'malaysia' => __('messages.malaysia'),
             'vietnam' => __('messages.vietnam'),
             'singapore_city' => __('messages.singapore_city'),
-            
+
             // Major Southeast Asian cities
             'manila' => __('messages.manila'),
             'city_of_manila' => __('messages.city_of_manila'),

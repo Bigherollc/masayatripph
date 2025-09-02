@@ -461,7 +461,6 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::get('/delete/{id}', [UserController::class, 'delete']);
         Route::get('/reset/{id}', [UserController::class, 'reset']);
         Route::post('/deactivateMany', [UserController::class, 'deactivateMany']);
-        
         Route::get('/profile', [UserController::class, 'profile']);
         Route::get('/profile/edit/{id}', [UserController::class, 'editProfile']);
     });
@@ -547,7 +546,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
      |--------------------------------------------------------------------------
      */
     Route::prefix('diningTransactionDetail')->group(function () {
-        Route::get('', [TransactionDiningDetailsController::class, 'index']);
+        Route::get('', [TransactionDiningDetailsController::class, 'index'])->name('diningTransactionDetail.index');
         Route::get('/create', [TransactionDiningDetailsController::class, 'create']);
         Route::post('/store', [TransactionDiningDetailsController::class, 'store']);
         Route::get('/edit/{id}', [TransactionDiningDetailsController::class, 'edit']);

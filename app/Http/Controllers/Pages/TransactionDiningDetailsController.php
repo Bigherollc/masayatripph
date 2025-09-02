@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\Dining;
+use App\Models\TransactionDiningDetails;
+use App\Models\TransactionStatus;
+use App\Models\User;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,7 +14,7 @@ use Illuminate\Support\Facades\Crypt;
 
 class TransactionDiningDetailsController extends Controller
 {
-    public function index()
+    public function indexOld()
     {
         try {
             $client = new \GuzzleHttp\Client;
@@ -33,7 +37,23 @@ class TransactionDiningDetailsController extends Controller
         }
     }
 
-    public function create()
+    public function index()
+    {
+        try {
+            // Fetch transaction dining details directly from the database using Eloquent
+            $transactionDiningDetails = TransactionDiningDetails::all(); // Adjust this query as needed (e.g., with filters)
+
+            return view('dining.transactionDetail.index', [
+                'pageType' => 'withHeader',
+                'transactionDiningDetails' => $transactionDiningDetails,
+            ]);
+        } catch (\Exception $e) {
+            // Catch general exceptions and handle them
+            throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function createOld()
     {
         try {
             $client = new \GuzzleHttp\Client;
@@ -70,6 +90,29 @@ class TransactionDiningDetailsController extends Controller
                 'transactionStatuses' => $transactionStatuses,
             ]);
         } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function create()
+    {
+        try {
+            // Get users with a specific role (e.g., role_id = 3)
+            $users = User::where('status', 1)->get(); // Adjust field name if different
+
+            // Get all dining records
+            $dinings = Dining::all(); // Adjust model name if needed
+
+            // Get all transaction statuses
+            $transactionStatuses = TransactionStatus::all(); // Adjust model name if needed
+
+            return view('dining.transactionDetail.create', [
+                'pageType' => 'withHeader',
+                'users' => $users,
+                'dinings' => $dinings,
+                'transactionStatuses' => $transactionStatuses,
+            ]);
+        } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
     }

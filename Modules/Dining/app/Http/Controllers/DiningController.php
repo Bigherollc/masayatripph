@@ -34,8 +34,8 @@ class DiningController extends Controller
             // dd($transaction->userVouchers->first()->voucherRestaurant->masaya_points);
             $user_voucher       = $transaction->userVouchers->first();
             $userPlan           = strTolower(Auth::user()->plan->name);
-            $membershipDiscount = Auth::user()->hasMembership() ? $this->getMembershipDiscount() : 0;            
-            
+            $membershipDiscount = Auth::user()->hasMembership() ? $this->getMembershipDiscount() : 0;
+
             event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
             return view('dining::client.checkout', [
                 'transaction'         => $transaction,
@@ -107,8 +107,8 @@ class DiningController extends Controller
         if (!$userVoucher->canBeUsed()) {
             return response()->json([
                 'status'  => 'error',
-                'message' => $userVoucher->is_redeem 
-                    ? 'Voucher already fully redeemed' 
+                'message' => $userVoucher->is_redeem
+                    ? 'Voucher already fully redeemed'
                     : 'Voucher has no remaining uses',
             ]);
         }
@@ -140,10 +140,8 @@ class DiningController extends Controller
         }
 
         $user = Auth::user();
-        
         // Use the voucher (increment usage count)
         $wasUsed = $userVoucher->useVoucher();
-        
         if (!$wasUsed) {
             return response()->json([
                 'status'  => 'error',
@@ -153,12 +151,10 @@ class DiningController extends Controller
 
         // Update processed_by for tracking who processed this usage
         $userVoucher->processed_by = $user->id;
-        
         // If this was the last use, mark as fully redeemed
         if ($userVoucher->remaining_usage <= 0) {
             $userVoucher->is_redeem = true;
         }
-        
         $userVoucher->save();
 
         // Prepare response message based on remaining usage

@@ -430,7 +430,7 @@
 @section('content')
 
     <div id="dining-app">
-        <dining 
+        <dining
             :translations="{{ json_encode([
                 'popular' => __('messages.popular'),
                 'loading' => __('messages.loading'),
@@ -445,7 +445,7 @@
                 'search' => __('messages.search'),
                 'popular_restaurants_near_you' => __('messages.popular_restaurants_near_you'),
                 'no_restaurants_match' => __('messages.no_restaurants_match'),
-                
+
                 // City translations
                 'singapore' => __('messages.singapore'),
                 'hong_kong' => __('messages.hong_kong'),
