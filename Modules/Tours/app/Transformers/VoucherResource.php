@@ -25,8 +25,10 @@ class VoucherResource extends JsonResource
             'valid_until' => \Carbon\Carbon::parse($this->validUntil)->format('F d, Y'),
             'city' => $this->city,
             'country' => $this->country,
-            'package_inclusions' => PackageInclusionResource::collection($this->whenLoaded('packageInclusion')),
-            'package_exclusions' => PackageExclusionResource::collection($this->whenLoaded('packageExclusion')),
+            // 'package_inclusions' => PackageInclusionResource::collection($this->whenLoaded('packageInclusion')),
+            // 'package_exclusions' => PackageExclusionResource::collection($this->whenLoaded('packageExclusion')),
+            'package_inclusions' => $this->custom_inclusions !== "" ? $this->custom_inclusions : null,
+            'package_exclusions' => $this->custom_exclusions !== "" ? $this->custom_exclusions : null,
             'images' => ImageResource::collection($this->whenLoaded('voucherImage')),
             'expired' => \Carbon\Carbon::parse($this->validUntil)->isPast() ? true : false
         ];

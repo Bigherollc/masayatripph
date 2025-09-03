@@ -29,3 +29,4 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     Route::get('/stripe/get-key', [StripeController::class, 'getKey']);
 
 });
+Route::prefix('v1')->post('payment-webook', [CheckoutController::class,'handleAirwallex'])->name('payment.webook');

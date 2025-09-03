@@ -13,6 +13,7 @@ use App\Models\Room;
 use App\Models\Transaction;
 use App\Models\TransactionActionHistory;
 use App\Models\TransactionDeal;
+use App\Models\TransactionDiningDetails;
 use App\Models\TransactionStatus;
 use App\Models\TransactionType;
 use App\Models\User;
@@ -27,6 +28,7 @@ use Modules\Checkout\Services\AirwallexService;
 use Modules\Coupon\Models\UserCoupon;
 use Modules\Dining\Emails\VoucherMail;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
+use Modules\Preference\Models\Currency;
 
 class CheckoutController extends Controller
 {
@@ -37,6 +39,64 @@ class CheckoutController extends Controller
     {
         return view('checkout::index');
     }
+
+    public function handleAirwallex(Request $request)
+    {
+        $payload = $request->all();
+        $eventType = $payload['type'] ?? null;
+
+        // You may also validate the signature here
+        // $signature = $request->header('x-airwallex-signature');
+
+        if ($eventType === 'payment_intent.succeeded') {
+            $intent = $payload['data']['object'];
+
+            // Metadata you attached when creating intent
+            $transactionId = $intent['metadata']['transaction_id'] ?? null;
+
+            if ($transactionId) {
+                $transaction = Transaction::find($transactionId);
+
+                if ($transaction && $transaction->transactionStatusId !== 3) {
+                    $transaction->transactionStatusId = 3;
+                    $transaction->save();
+
+                    // ✅ Credit Masaya points
+                    $user = $transaction->user;
+                    $currency = session()->get('currency') ?? 'PHP';
+
+                    $currencyData = Currency::where('currency', $currency)->first();
+                    if($currencyData){
+
+                        if($currencyData->currency_ratio > 0){
+                            $pointsCredited = (int)($transaction->amount / $currencyData->currency_ratio);
+                            MasayaPointService::setPoints($user, $pointsCredited);
+                        }
+                    }
+
+                    // Optionally log it in a points ledger table
+                    // $user->transactions()->create([...]);
+                }
+            }
+        }
+
+        if ($eventType === 'payment_intent.failed') {
+            $intent = $payload['data']['object'];
+            $transactionId = $intent['metadata']['transaction_id'] ?? null;
+
+            if ($transactionId) {
+                $transaction = Transaction::find($transactionId);
+                if ($transaction) {
+                    $transaction->transactionStatusId = 4;
+                    $transaction->save();
+                }
+            }
+        }
+
+        // Always return 200 so Airwallex knows you received the event
+        return response()->json(['received' => true]);
+    }
+
     public function createIntent(Request $request,AirwallexService $airwallexService)
     {
         return $airwallexService->createPaymentIntent(
@@ -66,6 +126,13 @@ class CheckoutController extends Controller
 
                 try {
                     if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+                        // $transaction->userVouchers->first()->voucherRestaurant->name
+                        TransactionDiningDetails::create([
+                            'transactionDealsId' => $deals->id,
+                            'voucher_id' => $transaction->userVouchers->first()->id,
+                            'voucherNo' => $transaction->userVouchers->first()->unique_identifier,
+                            'count' => 1
+                        ]);
                         Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
                     }
 

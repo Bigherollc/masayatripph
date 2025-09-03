@@ -11,11 +11,11 @@
         request()->is('transaction/travelPackage*') ||
         request()->is('transaction/transportation*') ||
         request()->is('diningTransactionDetail*') ||
-        request()->is('visaTransactionDetail*');   
+        request()->is('visaTransactionDetail*');
 @endphp
 <li class="nav-item">
     <a class="nav-link {{ $isTransactionsNavigationActive ? 'active' : '' }}" data-toggle="collapse" href="#transactionsMenu">
-        <i data-feather="activity"></i> Transactions        
+        <i data-feather="activity"></i> Transactions
     </a>
 
     <div id="transactionsMenu" class="collapse {{ $isTransactionsNavigationActive ? 'show' : ''
@@ -36,7 +36,7 @@
 
         @if($user && $user->hasPermissionTo('dining transactions list'))
         <a class="nav-link {{ request()->is('diningTransactionDetail*') ? 'active' : '' }}"
-            href="/diningTransactionDetail">
+            href="{{ route('diningTransactionDetail.index') }}">
             Dining
         </a>
         @endif

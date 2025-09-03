@@ -41,13 +41,13 @@
                             <i class="fas fa-list-check fa-fw"></i>
                             <span class="font-bold whitespace-nowrap">Itinerary</span>
                         </Tab>
-                        <Tab value="1" as="div" class="d-flex align-items-center gap-2" v-show="tour.details.package_inclusions.length > 0">
+                        <Tab value="1" as="div" class="d-flex align-items-center gap-2" v-if="tour.details.package_inclusions != null">
                             <i class="fas fa-check fa-fw"></i>
-                            <span class="font-bold whitespace-nowrap">Inclusion</span>
+                            <span class="font-bold whitespace-nowrap">Inclusions</span>
                         </Tab>
-                        <Tab value="2" as="div" class="d-flex align-items-center gap-2" v-show="tour.details.package_exclusions.length > 0">
+                        <Tab value="2" as="div" class="d-flex align-items-center gap-2" v-if="tour.details.package_exclusions != null">
                             <i class="fas fa-times fa-fw"></i>
-                            <span class="font-bold whitespace-nowrap">Exclusion</span>
+                            <span class="font-bold whitespace-nowrap">Exclusions</span>
                         </Tab>
                         <Tab value="3" as="div" class="d-flex align-items-center gap-2" v-show="tour.accommodation != null">
                             <i class="fas fa-bed fa-fw"></i>
@@ -68,19 +68,24 @@
                         </TabPanel>
                         <TabPanel value="1" as="p" class="m-0">
                             <div class="d-flex flex-wrap gap-3 align-items-center">
-                                <div class="d-flex gap-2 align-items-center text-dark custom-font-h6" v-for="inclusion in tour.details.package_inclusions">
+                                <!-- <div class="d-flex gap-2 align-items-center text-dark custom-font-h6" v-for="inclusion in tour.details.package_inclusions">
                                     <i  :class="`${inclusion.details.icon != null ? inclusion.details.icon : 'fa fa-check'} fa-fw fs-5`"></i>
                                     <div>{{ inclusion.details.label }}</div>
+                                </div> -->
+                                <div class="d-flex flex-wrap gap-3 align-items-center">
+                                    {{ tour.details.package_inclusions }}
                                 </div>
                             </div>
                         </TabPanel>
                         <TabPanel value="2" as="p" class="m-0">
                             <div class="d-flex flex-wrap gap-3 align-items-center">
-                                <div class="d-flex gap-2 align-items-center text-dark custom-font-h6" v-for="exclusion in tour.details.package_exclusions">
+                                <!-- <div class="d-flex gap-2 align-items-center text-dark custom-font-h6" v-for="exclusion in tour.details.package_exclusions">
                                     <i  :class="`${exclusion.details.icon != null ? exclusion.details.icon : 'fa fa-check'} fa-fw fs-5`"></i>
                                     <div>{{ exclusion.details.label }}</div>
+                                </div> -->
+                                <div class="d-flex flex-wrap gap-3 align-items-center">
+                                    {{ tour.details.package_exclusions }}
                                 </div>
-
                             </div>
                         </TabPanel>
                         <TabPanel value="3" as="p" class="m-0">

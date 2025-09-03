@@ -169,7 +169,7 @@
                                         <div class="col-md-6">
                                             <label for="userId" class="form-label">User</label>
                                             <select name="userId" id="userId" class="form-control" required>
-                                                @foreach ($users['users'] as $user)
+                                                @foreach ($users as $user)
                                                     <option value="{{ $user['id'] }}">{{ $user['firstName'] }} {{ $user['lastName'] }}</option>
                                                 @endforeach
                                             </select>
