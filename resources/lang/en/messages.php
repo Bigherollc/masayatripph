@@ -20,11 +20,11 @@ return [
     'just_for_you' => 'just for you',
     'popular' => 'Popular',
     'masaya_trip' => 'Masaya trip',
-    
+
     // Coming Soon Page
     'coming_soon' => 'Coming Soon',
     'coming_soon_description' => "Stay tuned! We're working on some amazing new features to enhance your experience. Check back soon to see what's new!",
-    
+
     // Home Page Specific
     'find_perfect_stay' => 'Find your perfect stay with us today.',
     'discover_next_adventure' => 'Discover and book your next adventure in just a few clicks.',
@@ -68,7 +68,7 @@ return [
     'room' => 'Room',
     'rooms' => 'Rooms',
     'exclusive_group_rates' => 'Exclusive Group Rates',
-    
+
     // Hotel Search Specific
     'where_are_you_going' => 'Where are you going?',
     'check_in_out' => 'Check In - Out',
@@ -80,12 +80,12 @@ return [
     'use_masaya_points_to_book' => 'Use :points Masaya points to book this hotel!',
     'buy_masaya_points_here' => 'Buy masaya points here',
     'log_in_to_purchase_masaya_points' => 'Log in to purchase Masaya points!',
-    
+
     // Destination Specific
     'destination_guide' => 'Destination Guide',
     'destination_to_search' => 'Destination to search...',
     'discover_and_book_your_next_adventure' => 'Discover and book your next adventure in just a few clicks',
-    
+
     // Filter Specific
     'filter_by' => 'Filter by:',
     'property_type' => 'Property Type',
@@ -93,7 +93,7 @@ return [
     'star_rating' => 'Star Rating',
     'from' => 'From',
     'to' => 'to',
-    
+
     // Tours Specific
     'tours_type' => 'Tours Type',
     'inclusions' => 'Inclusions',
@@ -109,7 +109,7 @@ return [
     'for_person' => 'For :count Person',
     'previous' => 'Previous',
     'next' => 'Next',
-    
+
     // Hotel Amenities
     'swimming_pool' => 'Swimming Pool',
     'bed_with_pillows_and_bed_linens' => 'Bed (with pillows and bed linens)',
@@ -127,7 +127,7 @@ return [
     'in_room_safe_box' => 'In-room safe box',
     'bathroom_basic_amenities' => 'Bathroom basic Amenities',
     'standard_room_amenities' => 'Standard Room Amenities',
-    
+
     // Basic Hotel Facilities
     'basic_hotel_facilities' => 'Basic Hotel Facilities',
     'reception_front_desk_24_hour_service_concierge_luggage_storage' => 'Reception/Front Desk: 24-hour service, concierge, luggage storage.',
@@ -139,14 +139,14 @@ return [
     'air_condition' => 'Air Condition',
     'flat_screen_television_cable_or_satellite_channels' => 'Flat-screen Television: Cable or satellite channels.',
     'telephone_in_room_and_at_reception' => 'Telephone: In-room and at reception.',
-    
+
     // Dining and Beverage
     'dining_and_beverage' => 'Dining and Beverage',
     'restaurant_on_site_dining_with_local_and_international_cuisine' => 'Restaurant: On-site dining with local and international cuisine.',
     'bar_lounge_for_drinks_and_casual_socializing' => 'Bar/Lounge: For drinks and casual socializing.',
     'room_service_in_room_dining_options' => 'Room Service: In-room dining options.',
     'cafe_coffee_shop_casual_dining_and_beverages' => 'Cafe/Coffee Shop: Casual dining and beverages.',
-    
+
     'ages_18_or_above' => 'Ages 18 or above',
     'ages_0_17' => 'Ages 0-17',
     'my_bookings' => 'My Bookings',
@@ -186,7 +186,7 @@ return [
     'siargao' => 'Siargao',
     'bohol' => 'Bohol',
     'malay' => 'Malay',
-    
+
     // Thailand
     'bangkok' => 'Bangkok',
     'phuket' => 'Phuket',
@@ -196,7 +196,7 @@ return [
     'koh_samui' => 'Koh Samui',
     'hua_hin' => 'Hua Hin',
     'ayutthaya' => 'Ayutthaya',
-    
+
     // Indonesia
     'jakarta' => 'Jakarta',
     'bali' => 'Bali',
@@ -209,7 +209,7 @@ return [
     'canggu' => 'Canggu',
     'sanur' => 'Sanur',
     'lombok' => 'Lombok',
-    
+
     // Malaysia
     'kuala_lumpur' => 'Kuala Lumpur',
     'penang' => 'Penang',
@@ -219,14 +219,14 @@ return [
     'cameron_highlands' => 'Cameron Highlands',
     'kota_kinabalu' => 'Kota Kinabalu',
     'george_town' => 'George Town',
-    
+
     // Singapore
     'singapore_city' => 'Singapore',
     'sentosa' => 'Sentosa',
-    
+
     // Hong Kong
     'hong_kong' => 'Hong Kong',
-    
+
     // Vietnam
     'ho_chi_minh_city' => 'Ho Chi Minh City',
     'hanoi' => 'Hanoi',
@@ -254,7 +254,7 @@ return [
 
     // Footer Link Names
     'hotels_link' => 'Hotels',
-    'tours_link' => 'Tours', 
+    'tours_link' => 'Tours',
     'eaty_vouchers' => 'Eaty Voucher',
     'eaty_voucher' => 'Eaty Voucher',
     'buy_points' => 'Buy Points',
@@ -430,7 +430,7 @@ return [
     'loading' => 'Loading...',
     'searching_hotels_please_wait' => 'Searching hotels, please wait....',
     'no_available_rooms_found' => 'No available rooms found!',
-    
+
     // Dining/Restaurant specific
     'reservations' => 'reservations',
     'received_ratings_from_guests' => 'Received :count ratings from guests.',
@@ -524,7 +524,7 @@ return [
     'membership_welcome_description' => 'Discover amazing travel experiences and unlock exclusive benefits with our membership program.',
     'lets_get_going' => 'Let\'s get going',
     'membership' => 'Membership',
-    'membership_page_description' => 'Join our exclusive membership program and unlock amazing travel benefits.',
+    'membership_page_description' => 'Join Masaya Trip today to unlock a world of exclusive travel benefits and personalized experiences. Start creating lifelong memories with Masaya Trip membership.',
     'member' => 'Member',
     'your_membership_number' => 'Your membership number',
     'masaya_points' => 'Masaya Points',
@@ -540,8 +540,8 @@ return [
     'manage_bookings_description' => 'From now on, you can sign in with your account to manage all your bookings in one place and enjoy priority online check-in up to 48 hours in advance.',
     'link_booking_description' => 'Link up your booking now to start managing your booking online as a member.',
     'manage_bookings' => 'Manage bookings',
-    'experience_exceptional_travel' => 'Experience Exceptional Travel with Masaya Trip',
-    'masaya_trip_description' => 'Masaya Trip is an innovative online travel agency dedicated to providing exceptional tour experiences. We specialize in creating personalized itineraries that ensure each traveler enjoys a unique adventure tailored to their interests and preferences. Our team is passionate about travel and committed to delivering memorable experiences for every customer.',
+    'experience_exceptional_travel' => 'Experience exceptional travel with Masaya Trip\'s exclusive membership program',
+    'masaya_trip_description' => 'Join today to unlock a world of travel benefits, personalized itineraries, and unforgettable experiences. Whether you\'re a frequent traveler or planning your dream getaway, our membership offers exclusive discounts, priority access, and special perks tailored to your travel preferences. Join Masaya Trip today and start creating lifelong memories',
     'membership_benefits' => 'Membership Benefits',
     'membership_benefits_intro' => 'Joining the Masaya Membership Program unlocks a world of exclusive benefits designed to enhance your travel experience:',
     'tailored_itineraries_title' => 'Tailored Itineraries Just for You',
@@ -616,7 +616,7 @@ return [
     'on_site_event_hosting' => 'On-Site Event Hosting',
     'beam_projector' => 'Beam Projector',
     'essential_condiments' => 'Essential Condiments',
-    
+
     // Getting Around
     'car_power_charging_station' => 'Car Power Charging Station',
     'taxi_service' => 'Taxi Service',
@@ -629,7 +629,7 @@ return [
     'car_park_free_of_charge' => 'Car Park (Free of Charge)',
     'car_park_charges_apply' => 'Car Park (Charges Apply)',
     'bicycle_parking' => 'Bicycle Parking',
-    
+
     // Entertainment
     'ticket_services' => 'Ticket Services',
     'casino' => 'Casino',
@@ -652,14 +652,14 @@ return [
     'complimentary_movies' => 'Complimentary Movies',
     'glamping' => 'Glamping',
     'in_room_computer' => 'In-Room Computer',
-    
+
     // Internet Access
     'free_wifi_in_all_rooms' => 'Free Wi-Fi in All Rooms!',
     'wifi_portable_rental' => 'Wi-Fi (Portable Rental)',
     'wifi_in_public_areas' => 'Wi-Fi in Public Areas',
     'internet_lan' => 'Internet (LAN)',
     'internet_services' => 'Internet Services',
-    
+
     // Kids Zone
     'kids_meal' => 'Kids Meal',
     'kids_safety_features' => 'Kids Safety Features',
@@ -671,7 +671,7 @@ return [
     'children_activities' => 'Children Activities',
     'kids_pool' => 'Kids Pool',
     'kids_zone' => 'Kids Zone',
-    
+
     // Cleanliness and Safety
     'daily_disinfection_in_common_areas' => 'Daily Disinfection in Common Areas',
     'protective_screens_in_common_areas' => 'Protective Screens in Common Areas',
@@ -701,7 +701,7 @@ return [
     'room_sanitization_opt_out_available' => 'Room Sanitization Opt-Out Available',
     'breakfast_in_room' => 'Breakfast in Room',
     'guest_rooms_seal_after_sanitization' => 'Guest Rooms Seal After Sanitization',
-    
+
     // Property Services
     'adult_only_property' => 'Adult-Only Property',
     'couples_only' => 'Couples Only',
@@ -728,7 +728,7 @@ return [
     'helipad' => 'Helipad',
     'facilities_for_disabled_guests' => 'Facilities for Disabled Guests',
     'food_delivery' => 'Food Delivery',
-    
+
     // Missing translations that were causing issues
     'twenty_four_hour_security' => '24-Hour Security',
     'contactless_check_in_check_out' => 'Contactless Check-In/Out',
@@ -738,7 +738,7 @@ return [
     'non_smoking_rooms' => 'Non-Smoking Rooms',
     'pet_friendly' => 'Pet Friendly',
     'secure_parking' => 'Secure Parking',
-    
+
     // Reception/Front Desk
     'reception_front_desk_24_hour_service_concierge_luggage_storage_setting' => 'Reception/Front Desk: 24-hour service, concierge, luggage storage',
     'reception_front_desk_24_hour_service_concierge_luggage_storage' => 'Reception/Front Desk: 24-hour service, concierge, luggage storage',

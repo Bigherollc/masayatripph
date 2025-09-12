@@ -291,7 +291,7 @@
         <div class="col-md-12 tw-p-12 tw-bg-pink-50">
            <div>
                <p class="tw-text-2xl mb-2">Experience Exceptional Travel with Masaya Trip</p>
-               <p>Masaya Trip is an innovative online travel agency dedicated to providing exceptional tour experiences. We specialize in creating personalized itineraries that ensure each traveler enjoys a unique adventure tailored to their interests and preferences. Our team is passionate about travel and committed to delivering memorable experiences for every customer.
+               <p>Join today to unlock a world of travel benefits, personalized itineraries, and unforgettable experiences. Whether you're a frequent traveler or planning your dream getaway, our membership offers exclusive discounts, priority access, and special perks tailored to your travel preferences. Join Masaya Trip today and start creating lifelong memories
                </p>
            </div>
             <div class="tw-mt-8">

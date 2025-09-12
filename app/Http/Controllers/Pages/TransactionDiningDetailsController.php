@@ -41,7 +41,7 @@ class TransactionDiningDetailsController extends Controller
     {
         try {
             // Fetch transaction dining details directly from the database using Eloquent
-            $transactionDiningDetails = TransactionDiningDetails::all(); // Adjust this query as needed (e.g., with filters)
+            $transactionDiningDetails = TransactionDiningDetails::with(['transactionDeals', 'transactionDeals','transactionDeals.transaction.user', 'voucher.restaurant'])->get(); // Adjust this query as needed (e.g., with filters)
 
             return view('dining.transactionDetail.index', [
                 'pageType' => 'withHeader',
