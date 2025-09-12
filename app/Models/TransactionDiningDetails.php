@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Dining\Models\VoucherRestaurant;
 
 class TransactionDiningDetails extends Model
 {
@@ -24,8 +25,8 @@ class TransactionDiningDetails extends Model
         return $this->belongsTo(TransactionDeal::class, 'transactionDealsId', 'id');
     }
 
-    public function dining()
+    public function voucher()
     {
-        return $this->belongsTo(Dining::class, 'diningId', 'id');
+        return $this->belongsTo(VoucherRestaurant::class, 'voucher_id', 'id');
     }
 }

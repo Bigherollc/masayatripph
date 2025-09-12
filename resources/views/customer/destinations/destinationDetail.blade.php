@@ -304,7 +304,7 @@
                         <div class="text-dark one-truncated">{{ $masaya->translate('Hotels')}}</div>
                     </a>
                 </div>
-               
+
             </div>
         </div>
         <button class="btn scroll-btn prev-btn" onclick="scrollContent('left')" aria-label="Previous">
@@ -416,7 +416,7 @@
                                 <div class="trend-item rounded border box-shadow">
                                     <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel->id) }}">
                                         <div class="trend-image position-relative">
-                                            <div class="card-bg-img" style="background-image: url('{{ Storage::url($hotel->hotelImage[0]->imagePath) }}')">
+                                            <div class="card-bg-img" style="background-image: url('{{ getImageResource($hotel->hotelImage[0]->imagePath) }}')">
                                             </div>
                                             <div class="color-overlay">
                                             </div>
@@ -608,7 +608,7 @@
                                 </div>
                             </div>
                         </a>
-                 
+
                         <div class="trend-content p-3 position-relative">
 
                             <small class="theme ">Dining |
