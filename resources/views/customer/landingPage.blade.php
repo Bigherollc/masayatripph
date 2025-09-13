@@ -439,10 +439,10 @@
                     $translations = [
                         'hotels' => __('messages.hotels'),
                         'tours' => __('messages.tours'),
-                        'destinations' => __('messages.destination'),
+                        'destinations' => __('messages.dining'),
                         'where_to' => __('messages.where_to'),
                         'search' => __('messages.search'),
-                        'destination' => __('messages.destination'),
+                        'destination' => __('messages.dining'),
                         'travel_date' => __('messages.travel_date'),
                         'number_of_travellers' => __('messages.number_of_travellers'),
                         'destinations_we_serve' => __('messages.destinations_we_serve'),
