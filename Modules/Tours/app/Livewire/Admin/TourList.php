@@ -42,7 +42,14 @@ class TourList extends Component
     public function destroy($id)
     {
         TravelPackage::where('id', $id)->delete();
+
+        // Flash a success message if you want
+        session()->flash('success', 'Package deleted successfully.');
+
+        // Or just refresh pagination to avoid "empty page" issue
+        $this->resetPage();
     }
+
     public function render()
     {
         $data = TravelPackage::query()
