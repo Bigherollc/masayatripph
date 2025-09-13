@@ -7,7 +7,7 @@ return [
     'hotel' => 'Hotel',
     'resort' => 'Resort',
     'airbnb' => 'AirBNB',
-    'destination' => 'Destination',
+    'destination' => 'Dining',
     'tour' => 'Tour',
     'tours' => 'Tours',
     'dining' => 'Dining',
