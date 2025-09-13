@@ -84,10 +84,10 @@
             <i class="fa-solid fa-map"></i>
             <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}">{{ __('messages.tours') }}</a>
         </li>
-        <li>
+        {{-- <li>
             <i class="fa-brands fa-cc-visa"></i>
             <a href="/listVisa">{{ __('messages.visa') }}</a>
-        </li>
+        </li> --}}
         <li>
             <i class="fa-solid fa-utensils"></i>
             <a href="/dining">{{ __('messages.dining') }}</a>
