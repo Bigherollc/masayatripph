@@ -516,7 +516,7 @@
                                 <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($voucher->travelPackage->id) }}">
                                     <div class="trend-image position-relative">
                                         @if (count($voucher->voucherImage) > 0)
-                                            <div class="card-bg-img" style="background-image: url('{{ Storage::url($voucher->voucherImage[0]->imagePath) }}')"></div>
+                                            <div class="card-bg-img" style="background-image: url('{{ getImageResource($voucher->voucherImage[0]->imagePath) }}')"></div>
                                         @else
                                             <div class="card-bg-img" style="background-image: url('/images/masaya-favicon.png')"></div>
                                         @endif
