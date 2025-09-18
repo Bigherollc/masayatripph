@@ -301,8 +301,8 @@ class TourForm extends Component
                     'price' => 'required|numeric|min:0',
                     'masaya_points' => 'required|integer|min:0',
                     'quantity' => 'required|integer|min:0',
-                    'description' => 'required|string|max:1000',
-                    'itinerary' => 'required|string|max:1000',
+                    'description' => 'required|string',
+                    'itinerary' => 'required|string',
                 ];
 
 
@@ -340,8 +340,8 @@ class TourForm extends Component
 
             case 'accommodation_transportation':
                 $rules = [
-                    'transportation' => 'required|string|max:255',
-                    'accommodation' => 'required|string|max:1000',
+                    'transportation' => 'required|string',
+                    'accommodation' => 'required|string',
                 ];
 
                 $this->validate($rules);
