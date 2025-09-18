@@ -2,12 +2,12 @@
     <div class="position-relative">
         <div class="row px-0 md:px-2 g-2 g-md-3 pb-4">
             <div class="col-lg-12">
-                <Select 
-                    v-model="selectedDestination" 
-                    :options="destinations"  
-                    optionLabel="country" 
-                    :placeholder="props.translations.destination || 'Destination'" 
-                    class="w-full" 
+                <Select
+                    v-model="selectedDestination"
+                    :options="destinations"
+                    optionLabel="country"
+                    :placeholder="props.translations.destination || 'Destination'"
+                    class="w-full"
                 />
             </div>
         </div>
@@ -23,7 +23,7 @@
         />
     </div>
  </template>
- 
+
  <script setup>
     import { ref, onMounted } from "vue"
     import axios from "axios"
@@ -39,7 +39,7 @@
             default: () => ({})
         }
     })
-   
+
     const selectedDestination = ref("");
     const destinations = ref([]);
     const loading = ref(false);
@@ -54,12 +54,11 @@
     };
 
     const search = () => {
-        window.location.href = `/destinationDetail/${selectedDestination.value.id}?destination=${encodeURIComponent(
+        window.location.href = `/dining?${selectedDestination.value.id}&destination=${encodeURIComponent(
             selectedDestination.value.country
         )}`;
     };
 
 
  </script>
- 
- 
+

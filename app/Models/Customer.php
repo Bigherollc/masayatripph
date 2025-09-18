@@ -22,6 +22,7 @@ class Customer extends Authenticatable
         'country',
         'birthday',
         'passport',
+        'is_member'
     ];
 
     public function user()

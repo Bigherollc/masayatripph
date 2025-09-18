@@ -75,12 +75,14 @@ class AuthController extends Controller
         ]);
         $setPassword->save();
 
-        if ($request->has('is_member')) {
+
+        // if ($request->has('is_member')) {
             $customer = new Customer([
                 'userId' => $user->id,
                 'city' => $request->input('city'),
                 'country' => $request->input('country'),
                 'birthday' => $request->input('birthday'),
+                'is_member'=> $request->has('is_member') ? 1 : 0
             ]);
             $customer->save();
 
@@ -100,7 +102,7 @@ class AuthController extends Controller
                 'user_id' => $user->id,
                 'plan_id' => $request->input('plan_id')
             ]);
-        }
+        // }
         event(new UserRegistered($user));
         Auth::login($user);
 
