@@ -24,6 +24,7 @@ class TravelPackage extends Model
         'itinerary',
         'latitude',
         'longitude',
+        'isFeatured'
     ];
 
     public function voucher()

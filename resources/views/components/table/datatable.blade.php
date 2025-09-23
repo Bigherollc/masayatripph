@@ -72,6 +72,16 @@
                                         @endforeach
                                     </ul>
                                 </td>
+                            @elseif(isset($column['type']) && $column['type'] === 'is_featured')
+                               <td>
+                                    <label class="switch">
+                                        <input type="checkbox"
+                                            wire:click="setFeatured({{ $item->id }})"
+                                            {{ $featured[$item->id] ? 'checked' : '' }}>
+                                        <span class="slider-round"></span>
+                                    </label>
+                                </td>
+
                             @else
                                 <td>{{$value}}</td>
                             @endif

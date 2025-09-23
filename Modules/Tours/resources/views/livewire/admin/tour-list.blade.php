@@ -24,6 +24,7 @@
             :edit="$edit.'/'"
             :delete="true"
             :columns="$columns"
+            :featured="$featured"
             :data="$data"/>
     </div>
 </div>
