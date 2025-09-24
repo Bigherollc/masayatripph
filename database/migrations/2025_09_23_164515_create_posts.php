@@ -13,15 +13,14 @@ return new class extends Migration
     {
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('title');
+            $table->foreignId('user_id')->nullable()->constrained()->onDelete('cascade');
+            $table->foreignId('category_id')->nullable()->constrained('posts_category')->onDelete('set null');
+            $table->string('title')->nullable();
             $table->text('description')->nullable();
             $table->string('city')->nullable();
             $table->string('country')->nullable();
-            $table->unsignedInteger('like_count')->default(0);
-            $table->decimal('rating_avg', 3, 2)->default(0);
             $table->boolean('is_featured')->default(false);
-            $table->enum('status', ['0', '1', 'published'])->default('0'); // 0=draft,1=pending
+            $table->enum('status', ['0','1'])->nullable()->default('0'); // 0=draft,1=pending
             $table->timestamps();
         });
     }

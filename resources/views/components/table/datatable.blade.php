@@ -81,7 +81,12 @@
                                         <span class="slider-round"></span>
                                     </label>
                                 </td>
-
+                            @elseif(isset($column['type']) && $column['type'] === 'post_status')
+                                <td>
+                                    <span class="badge {{ $item->status == 1 ? 'bg-success' : 'bg-danger' }} tw-text-white">
+                                        {{ $item->status == 1 ? 'Active' : 'Inactive' }}
+                                    </span>
+                                </td>
                             @else
                                 <td>{{$value}}</td>
                             @endif

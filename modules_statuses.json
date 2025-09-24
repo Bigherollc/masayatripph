@@ -28,5 +28,8 @@
     "RoomTypes": true,
     "RestaurantManagers": true,
     "MenuPlus": true,
-    "MailTemplates": true
+    "MailTemplates": true,
+    "Community": true,
+    "Controller": true,
+    "CommunityCategoryController": true
 }
