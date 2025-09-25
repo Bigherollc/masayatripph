@@ -22,6 +22,7 @@ use App\Http\Controllers\Pages\CustomerController;
 use App\Http\Controllers\Pages\DashboardController;
 use App\Http\Controllers\Pages\DiningController;
 use App\Http\Controllers\Pages\FacilityCategoryController;
+use Symfony\Component\Process\Process;
 use App\Http\Controllers\Pages\FacilityController;
 use App\Http\Controllers\Pages\HotelAttendeeController;
 use App\Http\Controllers\Pages\HotelController as PageHotelController;
@@ -1046,6 +1047,31 @@ Route::get('run-migration/{key}', function ($key) {
         return response("<h3>All migrations executed</h3><pre>{$output}</pre>")
             ->header('Content-Type', 'text/html');
     }
+});
+
+
+Route::get('dump-autoload/{key}', function ($key) {
+    if ($key != config('app.migration_key')) {
+        abort(403, 'Unauthorized');
+    }
+
+    $composerHome = base_path('.composer');
+    if (!is_dir($composerHome)) {
+        mkdir($composerHome, 0755, true);
+    }
+
+    $process = new Process(['composer', 'dump-autoload'], base_path(), [
+        'COMPOSER_HOME' => $composerHome,
+    ]);
+    $process->run();
+
+    if (!$process->isSuccessful()) {
+        return response("<h3>Composer dump-autoload failed</h3><pre>{$process->getErrorOutput()}</pre>")
+            ->header('Content-Type', 'text/html');
+    }
+
+    return response("<h3>Composer dump-autoload executed</h3><pre>{$process->getOutput()}</pre>")
+        ->header('Content-Type', 'text/html');
 });
 
 require __DIR__ . '/auth.php';
