@@ -24,6 +24,7 @@ class TravelPackage extends Model
         'itinerary',
         'latitude',
         'longitude',
+        'isFeatured'
     ];
 
     public function voucher()
@@ -44,5 +45,12 @@ class TravelPackage extends Model
     public function transactionTravelPackageDetail()
     {
         return $this->hasMany(TransactionTravelPackageDetail::class, 'travelPackageId', 'id');
+    }
+
+    public function image_thumbnail()
+    {
+        $image = $this->image()->first();
+
+        return $image ? $image->imagePath : null;
     }
 }

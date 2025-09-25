@@ -35,6 +35,7 @@ class Restaurant extends Model
         'longitude',
         'name',
         'street_address',
+        'isFeatured'
     ];
 
     /**
@@ -56,7 +57,7 @@ class Restaurant extends Model
         'restaurant_image'
     ];
 
-    
+
 
     /**
      *  Custom Methods
@@ -127,7 +128,7 @@ class Restaurant extends Model
     {
         $featuredImage = optional($this->featuredImage()->first())->path;
         $image = $featuredImage ?? $this->image;
-    
+
         return $image ? getImageResource($image) : null;
     }
 

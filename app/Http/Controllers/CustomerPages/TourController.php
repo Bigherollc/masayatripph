@@ -5,6 +5,7 @@ namespace App\Http\Controllers\CustomerPages;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\TravelPackageController;
 use App\Http\Controllers\VoucherInclusionController;
+use App\Models\TravelPackage;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -356,6 +357,21 @@ class TourController extends Controller
 
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
+        }
+    }
+
+
+    public function getAllFeaturedTours(Request $request)
+    {
+        try {
+            $tours = TravelPackage::with(['image', 'voucher', 'merchant'])->where('isFeatured', 1)->get();
+
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'success', 'tours' => $tours], 200);
+            }
+            return $tours;
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

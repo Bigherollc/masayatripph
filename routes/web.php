@@ -551,6 +551,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::post('/store', [TransactionDiningDetailsController::class, 'store']);
         Route::get('/edit/{id}', [TransactionDiningDetailsController::class, 'edit']);
         Route::post('/update/{id}', [VoucherClaimStatusController::class, 'update']);
+        Route::get('/export', [TransactionDiningDetailsController::class, 'exportData'])->name('export');
     });
 
     /*

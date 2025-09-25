@@ -88,9 +88,18 @@
                                     @endif
                                 @endif
                                 {{-- ENDS HERE --}}
-                                <div class="float-right">
-                                    <a href="/diningTransactionDetail/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Dining Transaction</a>
+                                <div class="d-flex justify-content-end mb-3">
+                                    <!-- Export Transaction Button -->
+                                    <a href="/diningTransactionDetail/export" class="btn btn-secondary px-4">
+                                        <i class="mdi mdi-export mr-2"></i>Export Transaction
+                                    </a>
+
+                                    <!-- Add Dining Transaction Button -->
+                                    <a href="/diningTransactionDetail/create" class="btn btn-primary px-4 ml-2">
+                                        <i class="mdi mdi-plus-circle-outline mr-2"></i>Add Dining Transaction
+                                    </a>
                                 </div>
+
 
                                 <div class="table-responsive dash-social">
                                     <table id="diningTransactionTable" class="table">

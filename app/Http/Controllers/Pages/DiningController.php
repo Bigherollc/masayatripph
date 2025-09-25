@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Modules\Dining\Models\Restaurant;
 
 class DiningController extends Controller
 {
@@ -284,6 +285,23 @@ class DiningController extends Controller
             ]);
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
+        }
+    }
+
+
+    public function getAllFeaturedDining(Request $request)
+    {
+        try {
+            $today = date('Y-m-d');
+
+            $restaurants = Restaurant::with(['featuredImage', 'vouchers', 'country','schedules'])->where('isFeatured', 1)->get();
+
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'success', 'dining' => $restaurants], 200);
+            }
+            return $restaurants;
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 }

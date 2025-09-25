@@ -12,7 +12,7 @@
         width: 270px;
         padding: 6px 6px 60px 6px;
         background-color: #506ee4;
-        position: fixed;    
+        position: fixed;
         top: 0;
         align-self: start;
         transition: .3s ease-in-out;
@@ -71,7 +71,7 @@
     @media (max-width: 1024px) {
         .sidebar {
             display: none !important; /* Hide sidebar on small screens */
-        }       
+        }
     }
 </style>
 <nav class="sidebar d-flex flex-column">
@@ -93,6 +93,7 @@
             @include('partials.navigation.partner.restaurant-manager-menu')
         @else
             {{-- Admin users see all menus --}}
+            @include('partials.navigation.community-menu')
             @include('partials.navigation.hotel-menu')
             @include('partials.navigation.tours.index')
             @include('partials.navigation.dining-menu')
