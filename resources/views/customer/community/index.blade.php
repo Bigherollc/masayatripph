@@ -612,9 +612,6 @@
             </label>
         </div>
     </div>
-
-    ---
-
     <div class="filter-card">
         <h5>Filter by Categories</h5>
         <div class="form-check">
@@ -642,9 +639,6 @@
             </label>
         </div>
     </div>
-
-    ---
-
     <div class="filter-card">
         <h5>Filter by Author</h5>
         <div class="form-check">
