@@ -17,6 +17,7 @@ return [
     'enable_otp' => env('ENABLE_OTP', false), // TODO: Revert once SMTP issue is sorted
 
     'twilio_sid' => env('TWILIO_SID', 'AC5deb19a4ead35d3fa61d01a1d9476285'),
+    'migration_key' => env('MIGRATION_KEY','19a4eaq35d3fb'),
     'twilio_token' => env('TWILIO_TOKEN', '3814da9e5de741c91be0791ea225f2cd'),
     'twilio_phone' => env('TWILIO_PHONE', '+17172105799'),
 
