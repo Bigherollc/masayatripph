@@ -221,65 +221,66 @@ class TransactionDiningDetailsController extends Controller
         }
     }
 
-    public function update(Request $request, $id)
+    public function exportData(Request $request)
     {
-        try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $id = Crypt::decryptString($id);
+        $transactionDiningDetails = TransactionDiningDetails::with([
+            'dining.merchant',
+            'dining.voucher',
+            'transactionDeals.transaction.user'
+        ])->get();
 
-            $response = $client->request('GET', config('app.url').'/api/transaction/number', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $transactionNo = $response->getBody()->getContents();
-
-            $response = $client->request('GET', config('app.url').'/api/transactionDiningDetails/voucherNo', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'diningId' => $request->input('diningId'),
-                ],
-            ]);
-            $voucherNo = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('GET', config('app.url').'/api/dining', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $dinings = json_decode($response->getBody()->getContents(), true);
-
-            $response = $client->request('PUT', config('app.url').'/api/transactionDiningDetails/update/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'voucherNo' => str_replace('"', '', $voucherNo),
-                    'transactionNumber' => str_replace('"', '', $transactionNo),
-                    'userId' => $request->input('userId'),
-                    'paymentReferenceNo' => $request->input('paymentReferenceNo'),
-                    'transactionStatusId' => $request->input('transactionStatusId'),
-                    'consumedAt' => $request->input('consumedAt'),
-                    'roomId' => $request->input('roomId'),
-                    'quantity' => $request->input('quantity'),
-                    'diningId' => $request->input('diningId'),
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
-
-            return redirect()->back()->withInput()->with([
-                'response' => $response,
-                'pageType' => 'withHeader',
-            ]);
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+        if ($transactionDiningDetails->count() === 0) {
+            return back()->with('errors', 'No dining transactions found to export.');
         }
+
+        $fileName = 'dining_transactions_report.csv';
+
+        $headers = [
+            "Content-type"        => "text/csv",
+            "Content-Disposition" => "attachment; filename=$fileName",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+
+        $columns = ['SI', 'Transaction ID', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
+
+        $callback = function() use ($transactionDiningDetails, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+
+            $i = 0;
+            foreach ($transactionDiningDetails as $detail) {
+                $i++;
+                $merchantName = $detail->dining->merchant->merchantName ?? '';
+
+                $guestName = '';
+                if (isset($detail->transactionDeals->transaction->user)) {
+                    $guestName = ($detail->transactionDeals->transaction->user->firstName ?? '') . ' ' . ($detail->transactionDeals->transaction->user->lastName ?? '');
+                }
+
+                $voucherName = $detail->dining->voucher->voucherName ?? '';
+
+                $row = [
+                    'SI'             => $i,
+                    'Transaction ID' => $detail->id,
+                    'Merchant'       => $merchantName,
+                    'Guest Name'     => trim($guestName),
+                    'Voucher Name'   => $voucherName,
+                    'Voucher No'     => $detail->voucherNo,
+                    'Count'          => $detail->count,
+                    'Consumed At'    => $detail->consumedAt ? date('F j, Y g:i a', strtotime($detail->consumedAt)) : 'N/A',
+                    'Created At'     => date('F j, Y g:i a', strtotime($detail->created_at)),
+                ];
+
+                fputcsv($file, $row);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
+
 }

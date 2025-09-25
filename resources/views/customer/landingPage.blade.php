@@ -460,7 +460,7 @@
         </div>
     </div>
     {{-- Featured Hotels --}}
-    @if (!empty($featuredHotels))
+    @if (count($featuredHotels) > 0)
         <section class="trending">
             <div class="container">
                 <div class="row align-items-center justify-content-between mb-3 ">
@@ -476,7 +476,7 @@
                         </div>
                     </div>
                 </div>
-                @if(count($featuredHotels))
+                @if(count($featuredHotels) > 0)
                     <div class="item-slider">
                         @foreach ($featuredHotels as $featuredHotel)
                             <div class="px-2">
@@ -545,6 +545,185 @@
             </div>
         </section>
     @endif
+
+
+    {{-- Featured Hotels --}}
+    @if (count($featuredTours) > 0)
+        <section class="trending">
+            <div class="container">
+                <div class="row align-items-center justify-content-between mb-3 ">
+                    <div class="col-12">
+                        <div class="section-title text-center text-lg-start">
+                            <div class="fs-2 text-dark">
+                                {{ __('messages.featured') }}
+                                <b class="theme">{{ __('messages.tours') }}</b> {{ __('messages.just_for_you') }}
+                            </div>
+                            <p>
+                                {{-- {{ __('messages.hotel_booking_subtitle') }} --}}
+                                Book the best Tour Packages for your next adventure
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                @if(count($featuredTours) > 0)
+                    <div class="item-slider">
+                        @foreach ($featuredTours as $featuredTour)
+                            <div class="px-2">
+                                <div class="trend-item rounded border box-shadow">
+                                    <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($featuredTour['id']) }}" aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredTour['voucher']['city'])), [], null, $featuredTour['voucher']['country']) }} Image">
+                                        <div class="trend-image position-relative">
+                                            @if($featuredTour->image_thumbnail())
+                                                <div class="card-bg-img" style="background-image: url('{{ getImageResource($featuredTour->image_thumbnail()) }}')">
+                                                </div>
+                                                <div class="color-overlay">
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </a>
+                                    <div class="trend-content p-3 position-relative">
+
+                                        <small class="theme ">@autotransCity($featuredTour['voucher']['city']), @autotransCountry($featuredTour['voucher']['country'])</small>
+                                        <div class="d-flex">
+                                            <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($featuredTour['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                                @autotransHotel(trim($featuredTour['accommodation']))
+                                            </a>
+                                        </div>
+
+                                        <div class="tooltip-main d-flex align-items-center mb-1">
+                                            <div class="rating">
+                                                <span class="fa fa-star checked"></span>
+                                                <span class="fa fa-star checked"></span>
+                                                <span class="fa fa-star checked"></span>
+                                                <span class="fa fa-star checked"></span>
+                                                <span class="fa fa-star checked"></span>
+                                            </div>
+                                            <div class="tooltip-content-auto border text-center">
+                                                {{ __('messages.star_property', ['rating' => $featuredTour['starRating']]) }}
+                                            </div>
+                                        </div>
+
+                                        @if(is_array($featuredTour['voucher']) && count($featuredTour['voucher']) > 0)
+                                            <div class="d-flex flex-column gap-1">
+                                                <small class="mt-2" style="font-size:12px">{{ __('messages.from') }}</small>
+                                                <div class="tooltip-main">
+                                                    <div class=" fs-6 lh-1 fw-bold theme">
+                                                        {{ $masaya->convert($featuredTour['voucher']['price']) }} /
+                                                        {{ number_format($featuredTour['room']['masayaPoints']) }}pts
+
+                                                    </div>
+                                                    <div class="tooltip-content border">
+                                                        {{ __('messages.use_masaya_points', ['points' => number_format($featuredTour['room'][0]['masayaPoints'])]) }}
+                                                        @if (Auth::user())
+                                                            <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
+                                                        @else
+                                                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
+                                                        @endif
+                                                    </div>
+                                                </div>
+
+                                                <small class="" style="font-size:12px">{{ __('messages.per_night') }}</small>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+            </div>
+        </section>
+    @endif
+
+    {{-- Featured Dining --}}
+    @if (count($featuredDinings) > 0)
+        <section class="trending">
+            <div class="container">
+                <div class="row align-items-center justify-content-between mb-3 ">
+                    <div class="col-12">
+                        <div class="section-title text-center text-lg-start">
+                            <div class="fs-2 text-dark">
+                                {{ __('messages.featured') }}
+                                <b class="theme">{{ __('messages.dining') }}</b> {{ __('messages.just_for_you') }}
+                            </div>
+                            <p>
+                                {{-- {{ __('messages.hotel_booking_subtitle') }} --}}
+                                Book the best Dining Packages for you
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                @if(count($featuredDinings) > 0)
+                    <div class="item-slider">
+                        @foreach ($featuredDinings as $featuredDining)
+                            <div class="px-2">
+                                <div class="trend-item rounded border box-shadow">
+                                    {{-- <a href="{{ Module::has('Dining') ? '/dining' : '/diningPage' }}/{{ Crypt::encryptString($featuredDining['id']) }}" aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredDining['hotelName'])), [], null, $featuredDining['hotelName']) }} Image"> --}}
+                                    <a href="#">
+                                        <div class="trend-image position-relative">
+                                            @if($featuredDining->getRestaurantImageAttribute())
+                                                <div class="card-bg-img" style="background-image: url('{{ getImageResource($featuredDining->getRestaurantImageAttribute()) }}')">
+                                                </div>
+                                                <div class="color-overlay">
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </a>
+                                    <div class="trend-content p-3 position-relative">
+
+                                        <small class="theme ">@autotransCity($featuredDining['city']), @autotransCountry($featuredDining['country']['name'])</small>
+                                        <div class="d-flex">
+                                            <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredDining['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                                @autotransHotel(trim($featuredDining['name']))
+                                            </a>
+                                        </div>
+
+                                        <div class="tooltip-main d-flex align-items-center mb-1">
+                                            <div class="rating">
+                                                <span class="fa fa-star checked"></span>
+                                                <span class="fa fa-star checked"></span>
+                                                <span class="fa fa-star checked"></span>
+                                                <span class="fa fa-star checked"></span>
+                                                <span class="fa fa-star checked"></span>
+                                            </div>
+                                            <div class="tooltip-content-auto border text-center">
+                                                {{ __('messages.star_property', ['rating' => $featuredDining['starRating']]) }}
+                                            </div>
+                                        </div>
+
+                                        @if(is_array($featuredDining['vouchers']) && count($featuredDining['vouchers']) > 0)
+                                            <div class="d-flex flex-column gap-1">
+                                                <small class="mt-2" style="font-size:12px">{{ __('messages.from') }}</small>
+                                                <div class="tooltip-main">
+                                                    <div class=" fs-6 lh-1 fw-bold theme">
+                                                        {{ $masaya->convert($featuredDining['vouchers'][0]['selling_price']) }} /
+                                                        {{ number_format($featuredDining['vouchers'][0]['masaya_points']) }}pts
+
+                                                    </div>
+                                                    <div class="tooltip-content border">
+                                                        {{ __('messages.use_masaya_points', ['points' => number_format($featuredDining['vouchers'][0]['masayaPoints'])]) }}
+                                                        @if (Auth::user())
+                                                            <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
+                                                        @else
+                                                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
+                                                        @endif
+                                                    </div>
+                                                </div>
+
+                                                <small class="" style="font-size:12px">{{ __('messages.per_night') }}</small>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+            </div>
+        </section>
+    @endif
+
 
     {{-- Destination --}}
     <section class="trending pt-2">

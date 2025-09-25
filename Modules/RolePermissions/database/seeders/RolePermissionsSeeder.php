@@ -1584,7 +1584,7 @@ class RolePermissionsSeeder extends Seeder
             ],
             [
                 'guard_name' => 'admin'
-            ] 
+            ]
         );
 
         Permission::updateOrCreate(
@@ -1846,7 +1846,7 @@ class RolePermissionsSeeder extends Seeder
                 'guard_name' => 'admin'
             ]
         );
-    
+
         Permission::updateOrCreate(
             [
                 'name' => 'mail templates edit',
@@ -1856,7 +1856,7 @@ class RolePermissionsSeeder extends Seeder
                 'guard_name' => 'admin'
             ]
         );
-    
+
         Permission::updateOrCreate(
             [
                 'name' => 'mail templates list',
@@ -1866,11 +1866,21 @@ class RolePermissionsSeeder extends Seeder
                 'guard_name' => 'admin'
             ]
         );
-    
+
         Permission::updateOrCreate(
             [
                 'name' => 'mail templates delete',
                 'module' => 'mailtemplates'
+            ],
+            [
+                'guard_name' => 'admin'
+            ]
+        );
+
+        Permission::updateOrCreate(
+            [
+                'name' => 'Community Management',
+                'module' => 'Community'
             ],
             [
                 'guard_name' => 'admin'
