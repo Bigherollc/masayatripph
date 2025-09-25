@@ -2,7 +2,7 @@
 
 <li class="nav-item">
     <a class="nav-link" data-toggle="collapse" href="#couponMenu">
-        <i data-feather="tag"></i> Community Management
+        <i data-feather="tag"></i> Community
     </a>
 
     <div id="couponMenu"
@@ -10,13 +10,13 @@
         style="padding-left: 30px;">
         @if($user && $user->hasPermissionTo('coupons list'))
         <a class="nav-link {{ request()->is('community*') ? 'active' : '' }}" href="/admin/community">
-            Posts
+            Blogs
         </a>
         @endif
 
         @if($user && $user->hasPermissionTo('coupon categories list'))
         <a class="nav-link {{ request()->is('admin/community/category*') ? 'active' : '' }}" href="/admin/community/category">
-            Post Category
+            Categories
         </a>
         @endif
     </div>
