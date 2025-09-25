@@ -1049,12 +1049,20 @@ Route::get('run-migration/{key}', function ($key) {
     }
 });
 
+
 Route::get('dump-autoload/{key}', function ($key) {
     if ($key != config('app.migration_key')) {
         abort(403, 'Unauthorized');
     }
 
-    $process = new Process(['composer', 'dump-autoload']);
+    $composerHome = base_path('.composer');
+    if (!is_dir($composerHome)) {
+        mkdir($composerHome, 0755, true);
+    }
+
+    $process = new Process(['composer', 'dump-autoload'], base_path(), [
+        'COMPOSER_HOME' => $composerHome,
+    ]);
     $process->run();
 
     if (!$process->isSuccessful()) {
