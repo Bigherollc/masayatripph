@@ -419,7 +419,7 @@
                 @endif
             @else
                 <video autoplay muted loop id="vid">
-                    <source src="{{ asset('customer/images/tour.mp4') }}" type="video/mp4">
+                    <source src="{{ asset('customer/video/tour_banner.MP4') }}" type="video/mp4">
                 </video>
 
             @endif

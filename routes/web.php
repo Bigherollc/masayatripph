@@ -1017,5 +1017,35 @@ Route::get('test-pdf',function (){
     return $pdf->inline();
 });
 
+Route::get('run-migration/{key}', function ($key) {
+    if ($key != config('app.migration_key')) {
+        abort(403, 'Unauthorized');
+    }
+
+    $path = request()->query('path'); // pass ?path=filename
+
+    if ($path) {
+        // Run specific migration
+        Artisan::call('migrate', [
+            '--path'  => 'database/migrations/' . $path,
+            '--force' => true,
+        ]);
+
+        $output = Artisan::output();
+
+        return response("<h3>Specific migration executed: {$path}</h3><pre>{$output}</pre>")
+            ->header('Content-Type', 'text/html');
+    } else {
+        // Run all migrations
+        Artisan::call('migrate', [
+            '--force' => true,
+        ]);
+
+        $output = Artisan::output();
+
+        return response("<h3>All migrations executed</h3><pre>{$output}</pre>")
+            ->header('Content-Type', 'text/html');
+    }
+});
 
 require __DIR__ . '/auth.php';
