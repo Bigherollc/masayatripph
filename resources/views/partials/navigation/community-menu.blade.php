@@ -15,7 +15,7 @@
         @endif
 
         @if($user && $user->hasPermissionTo('coupon categories list'))
-        <a class="nav-link {{ request()->is('admin/community-category*') ? 'active' : '' }}" href="/admin/community/category">
+        <a class="nav-link {{ request()->is('admin/community-category*') ? 'active' : '' }}" href="/admin/community-category">
             Categories
         </a>
         @endif
