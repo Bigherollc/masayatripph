@@ -6,7 +6,7 @@
     </a>
 
     <div id="couponMenu"
-        class="collapse {{ request()->is('admin/community*') || request()->is('community/category*') ? 'show' : '' }}"
+        class="collapse {{ request()->is('admin/community*') || request()->is('community-category*') ? 'show' : '' }}"
         style="padding-left: 30px;">
         @if($user && $user->hasPermissionTo('coupons list'))
         <a class="nav-link {{ request()->is('community*') ? 'active' : '' }}" href="/admin/community">
@@ -15,7 +15,7 @@
         @endif
 
         @if($user && $user->hasPermissionTo('coupon categories list'))
-        <a class="nav-link {{ request()->is('admin/community/category*') ? 'active' : '' }}" href="/admin/community/category">
+        <a class="nav-link {{ request()->is('admin/community-category*') ? 'active' : '' }}" href="/admin/community/category">
             Categories
         </a>
         @endif
