@@ -7,6 +7,7 @@ use Modules\Community\Livewire\PostForm;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Modules\Community\Livewire\BlogManager;
 use Modules\Community\Livewire\CategoryForm;
 use Modules\Community\Livewire\CategoryManager;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -43,6 +44,9 @@ class CommunityServiceProvider extends ServiceProvider
 
         Livewire::component('community::category-manager', CategoryManager::class);
         Livewire::component('community::category-form', CategoryForm::class);
+
+        Livewire::component('community::community-blog', BlogManager::class);
+
     }
 
     /**
