@@ -78,6 +78,7 @@ use App\Http\Controllers\VoucherSalesController;
 use App\Http\Controllers\VoucherUserReviewController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Controllers\ReportExportController;
+use App\Http\Controllers\TransactionActionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -1199,3 +1200,5 @@ Route::prefix('translate')->group(function () {
         }
     });
 });
+
+Route::post('/handle-airwallex', [TransactionActionController::class, 'handleAirwallex'])->name('payment.callback');

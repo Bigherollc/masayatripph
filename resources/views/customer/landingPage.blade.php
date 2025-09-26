@@ -419,7 +419,7 @@
                 @endif
             @else
                 <video autoplay muted loop id="vid">
-                    <source src="{{ asset('customer/images/tour.mp4') }}" type="video/mp4">
+                    <source src="{{ asset('customer/video/tour_banner.MP4') }}" type="video/mp4">
                 </video>
 
             @endif
@@ -460,7 +460,7 @@
         </div>
     </div>
     {{-- Featured Hotels --}}
-    @if (!empty($featuredHotels))
+    @if (count($featuredHotels) > 0)
         <section class="trending">
             <div class="container">
                 <div class="row align-items-center justify-content-between mb-3 ">
@@ -476,7 +476,7 @@
                         </div>
                     </div>
                 </div>
-                @if(count($featuredHotels))
+                @if(count($featuredHotels) > 0)
                     <div class="item-slider">
                         @foreach ($featuredHotels as $featuredHotel)
                             <div class="px-2">
@@ -548,7 +548,7 @@
 
 
     {{-- Featured Hotels --}}
-    @if (!empty($featuredTours))
+    @if (count($featuredTours) > 0)
         <section class="trending">
             <div class="container">
                 <div class="row align-items-center justify-content-between mb-3 ">
@@ -565,7 +565,7 @@
                         </div>
                     </div>
                 </div>
-                @if(count($featuredTours))
+                @if(count($featuredTours) > 0)
                     <div class="item-slider">
                         @foreach ($featuredTours as $featuredTour)
                             <div class="px-2">
@@ -636,7 +636,7 @@
     @endif
 
     {{-- Featured Dining --}}
-    @if (!empty($featuredDinings))
+    @if (count($featuredDinings) > 0)
         <section class="trending">
             <div class="container">
                 <div class="row align-items-center justify-content-between mb-3 ">
@@ -653,7 +653,7 @@
                         </div>
                     </div>
                 </div>
-                @if(count($featuredDinings))
+                @if(count($featuredDinings) > 0)
                     <div class="item-slider">
                         @foreach ($featuredDinings as $featuredDining)
                             <div class="px-2">
