@@ -27,7 +27,7 @@ class PostForm extends Component
     public $category_list;
     public $status_list = [
         '0' => 'Draft',
-        '1' => 'Pending',
+        '1' => 'Published',
     ];
 
     public function rules()
