@@ -31,6 +31,7 @@
         "league/flysystem-aws-s3-v3": "^3.29",
         "livewire/livewire": "^3.5",
         "maatwebsite/excel": "^3.1",
+        "mews/purifier": "^3.4",
         "nwidart/laravel-modules": "^11.1",
         "outhebox/blade-flags": "^1.5",
         "simplesoftwareio/simple-qrcode": "^4.2",

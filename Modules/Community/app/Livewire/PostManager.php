@@ -15,7 +15,7 @@ class PostManager extends Component
     public $search;
     public $columns = [
         ['field' => 'title', 'title' => 'Title', ],
-        ['field' => 'description', 'title' => 'Description'],
+        // ['field' => 'description', 'title' => 'Description'],
         ['field' => 'city', 'title' => 'City'],
         ['field' => 'country', 'title' => 'Country'],
         ['field' => 'status', 'title' => 'Status', 'type' => 'post_status'],
