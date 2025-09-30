@@ -18,9 +18,9 @@
     /* Popup Box */
     .popup {
         background-color: white;
-        max-width: 30rem;
-        height: 30rem;
-        border-radius: 8px;
+        /* max-width: 30rem; */
+        /* height: 30rem; */
+        /* border-radius: 8px; */
         padding: 1rem;
         position: relative;
         text-align: center;
@@ -51,7 +51,7 @@
     }
 </style>
 
-{{-- <div class="overlay" id="popupOverlay">
+<div class="overlay" id="popupOverlay">
     <div class="popup">
         <button class="close-btn" onclick="closePopup()">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
@@ -59,29 +59,45 @@
             </svg>
 
         </button>
-        <div class="pt-4 pb-6 p-4">
-            <img src="{{ asset('images/landingAssets/construction.png') }}" alt="Construction" class="Construction">.
-            <p class="mt-2 fs-4 text-dark">We are currently building your next travel vacation. <b class="theme">Visit us again</b> for the latest updates.</p>
+        <a href="/register">
+
+        <div class="">
+            <img src="{{ asset('images/landingAssets/web-popup.png') }}" alt="Construction" class="Construction">.
+            {{-- <p class="mt-2 fs-4 text-dark">We are currently building your next travel vacation. <b class="theme">Visit us again</b> for the latest updates.</p> --}}
         </div>
+        </a>
 
     </div>
-</div> --}}
+</div>
 
 <script>
-    // Check if the popup has been closed before
-    // document.addEventListener("DOMContentLoaded", () => {
-    //     if (localStorage.getItem("popupClosed") === "true") {
-    //         document.getElementById("popupOverlay").style.display = "none";
-    //     }
-    // });
+    document.addEventListener("DOMContentLoaded", () => {
+        const overlay = document.getElementById("popupOverlay");
 
-    // function closePopup() {
-    //     const overlay = document.getElementById("popupOverlay");
-    //     overlay.classList.add("fade-out");
-    //     setTimeout(() => {
-    //         overlay.style.display = "none";
+        // ✅ Check if we are on the homepage
+        if (window.location.pathname === "/" || window.location.pathname === "/home") {
 
-    //         localStorage.setItem("popupClosed", "true");
-    //     }, 300);
-    // }
+            // ✅ Show popup only if not closed before
+            if (localStorage.getItem("popupClosed") === "true") {
+                overlay.style.display = "none";
+            } else {
+                overlay.style.display = "flex"; // Ensure it's visible
+            }
+        } else {
+            // Hide popup on all other pages
+            overlay.style.display = "none";
+        }
+    });
+
+    function closePopup() {
+        const overlay = document.getElementById("popupOverlay");
+        overlay.classList.add("fade-out");
+        setTimeout(() => {
+            overlay.style.display = "none";
+
+            // ✅ Remember user closed popup
+            localStorage.setItem("popupClosed", "true");
+        }, 300);
+    }
 </script>
+
