@@ -214,7 +214,7 @@ text-danger
                             <div class="mb-3">
                                 <label class="form-label">Blog Content</label>
 
-                                {{-- <div wire:ignore x-data="{ description: @entangle('description').defer }" x-init="tinymce.init({
+                                <div wire:ignore x-data="{ description: @entangle('description').defer }" x-init="tinymce.init({
                                     selector: '#post_description',
                                     height: 300,
                                     plugins: 'link lists image code table',
@@ -228,10 +228,10 @@ text-danger
                                             $wire.set('description', description); // push value into Livewire
                                         });
                                     }
-                                });"> --}}
+                                });">
                                     {{-- ❌ remove wire:model, ✅ use x-model to bind with Alpine --}}
-                                    {{-- <textarea id="post_description" x-model="description" class="form-control"></textarea> --}}
-                                {{-- </div> --}}
+                                    <textarea id="post_description" x-model="description" class="form-control"></textarea>
+                                </div>
 
                                 @error('description')
                                     <span class="text-danger">{{ $message }}</span>
