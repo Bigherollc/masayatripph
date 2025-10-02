@@ -1075,4 +1075,23 @@ Route::get('dump-autoload/{key}', function ($key) {
         ->header('Content-Type', 'text/html');
 });
 
+
+Route::get('build-assets/{key}', function ($key) {
+    if ($key != config('app.migration_key')) {
+        abort(403, 'Unauthorized');
+    }
+
+    $process = new Process(['npm', 'run', 'build:all'], base_path());
+    $process->setTimeout(300); // Adjust if your build takes longer
+    $process->run();
+
+    if (!$process->isSuccessful()) {
+        return response("<h3>npm run build:all failed</h3><pre>{$process->getErrorOutput()}</pre>")
+            ->header('Content-Type', 'text/html');
+    }
+
+    return response("<h3>npm run build:all executed successfully</h3><pre>{$process->getOutput()}</pre>")
+        ->header('Content-Type', 'text/html');
+});
+
 require __DIR__ . '/auth.php';
