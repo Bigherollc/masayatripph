@@ -1,7 +1,7 @@
 @extends('layout')
 
 @section('title', config('app.name').' - Edit Post')
-@section('customPageJS')
+{{-- @section('customPageJS')
 <script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
 
 <script>
@@ -11,7 +11,7 @@
         toolbar: 'undo redo | blocks | bold italic | alignleft aligncenter alignright | indent outdent | bullist numlist | code | table'
     });
 </script>
-@endsection
+@endsection --}}
 @section('content')
 <div class="page-wrapper">
     <div class="page-content-tab">

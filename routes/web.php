@@ -139,6 +139,7 @@ Route::get('/auth/facebook/callback', [SocialLoginController::class, 'facebookAu
 // Community
 Route::get('/', [HomePageController::class, 'index'])->name('home');
 Route::get('/community', [HomePageController::class, 'community'])->name('community');
+Route::get('/blog-detail/{id}', [HomePageController::class, 'blogDetail'])->name('blog-detail');
 Route::get('/article', function () {
     return view('customer.community.article');
 });

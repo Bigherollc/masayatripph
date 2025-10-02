@@ -2,9 +2,11 @@
 
 namespace Modules\Community\Livewire;
 
+use App\Models\Country;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\PostMedia;
+use App\Models\User;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -20,9 +22,11 @@ class PostForm extends Component
     public $status = '0';
     public $city;
     public $country;
+    public $countries = [];
+    public $users = [];
     public $is_featured = false;
     public $media = [];
-    public $media_files = [];
+    public $media_file;
 
     public $category_list;
     public $status_list = [
@@ -40,14 +44,15 @@ class PostForm extends Component
             'city'        => 'nullable|string|max:255',
             'country'     => 'nullable|string|max:255',
             'is_featured' => 'boolean',
-            'media_files.*'=> 'file|max:10',
+            'media_file'=> 'nullable|image|max:2048',
         ];
     }
 
     public function mount($post = null)
     {
         $this->category_list = PostCategory::orderBy('name')->get();
-
+        $this->countries = Country::get();
+        $this->users = User::get();
         if ($post) {
             $this->post = $post;
             $this->id = $post->id;
@@ -63,9 +68,10 @@ class PostForm extends Component
     }
 
     public function save()
-    {
+    {    $description = request()->input('description', $this->description);
+        // dd($description);
         $this->validate();
-
+        // dd($this->description);
         $data = [
             'title'       => $this->title,
             'description' => $this->description,
@@ -85,22 +91,21 @@ class PostForm extends Component
         }
 
         // Handle media uploads
-        if (!empty($this->media_files)) {
-            foreach ($this->media_files as $file) {
-                $path = $file->store('uploads/posts', 'public');
+        if (!empty($this->media_file)) {
+                $path = $this->media_file->store('uploads/posts', 'public');
                 PostMedia::create([
                     'post_id'     => $post->id,
-                    'media_type'  => $file->getClientMimeType(),
+                    'media_type'  => 'image',
                     'file_path'   => $path,
                     'caption'     => null,
                     'order_index' => 0
                 ]);
-            }
         }
 
         session()->flash('success', $this->id ? 'Post updated successfully.' : 'Post created successfully.');
         return redirect()->route('community.index');
     }
+
 
     public function cancel()
     {
