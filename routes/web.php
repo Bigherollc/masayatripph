@@ -1081,16 +1081,14 @@ Route::get('build-assets/{key}', function ($key) {
         abort(403, 'Unauthorized');
     }
 
-    $process = new Process(['npm', 'run', 'build:all'], base_path());
-    $process->setTimeout(300); // Adjust if your build takes longer
-    $process->run();
+    $output = shell_exec('cd ' . base_path() . ' && npm run build:all 2>&1');
 
-    if (!$process->isSuccessful()) {
-        return response("<h3>npm run build:all failed</h3><pre>{$process->getErrorOutput()}</pre>")
+    if (!$output) {
+        return response("<h3>npm run build:all failed or no output</h3>")
             ->header('Content-Type', 'text/html');
     }
 
-    return response("<h3>npm run build:all executed successfully</h3><pre>{$process->getOutput()}</pre>")
+    return response("<h3>npm run build:all executed successfully</h3><pre>{$output}</pre>")
         ->header('Content-Type', 'text/html');
 });
 
