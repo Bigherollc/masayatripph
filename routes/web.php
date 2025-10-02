@@ -1082,7 +1082,7 @@ Route::get('build-assets/{key}', function ($key) {
     }
 
     $process = new Process(['npm', 'run', 'build:all'], base_path());
-    $process->setTimeout(3000); // Adjust if your build takes longer
+    $process->setTimeout(300); // Adjust if your build takes longer
     $process->run();
 
     if (!$process->isSuccessful()) {
