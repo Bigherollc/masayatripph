@@ -106,6 +106,11 @@
                                     <i class="fas fa-edit text-primary font-16" title="Edit"></i>
                                 </a>
                             @endisset
+                             @isset($manage)
+                                <a href="{{$manage.$item[isset($id_key) ? $id_key : 'id']}}">
+                                    <i class="fas fa-home text-primary font-16" title="Manage"></i>
+                                </a>
+                            @endisset
                             @isset($delete)
                                 <a href="javascript:void(0);"
                                     onclick="if (confirm('Are you sure you want to delete this package?')) { @this.destroy({{ $item[$id_key ?? 'id'] }}) }">

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Tours\Http\Controllers\AdminToursController;
 use Modules\Tours\Http\Controllers\ToursController;
+use Modules\Tours\Http\Controllers\TravelPackageRates;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,6 +18,7 @@ use Modules\Tours\Http\Controllers\ToursController;
 Route::group(['middleware' => 'auth:admin'] ,function () {
     Route::group(['prefix' => 'admin'], function () {
         Route::group(['prefix' => 'tours'], function () {
+            Route::get('/manage-tour/{travelPackageId}', [AdminToursController::class,'manageTour'])->name('travel-package-rates');
             Route::get('/{category?}/{subCategory?}/{touristType?}', [AdminToursController::class, 'index']);
             Route::get('/{category?}/{subCategory?}/{touristType?}/create', [AdminToursController::class, 'create']);
             Route::get('/{category?}/{subCategory?}/{touristType?}/{id}/edit', [AdminToursController::class, 'edit']);
