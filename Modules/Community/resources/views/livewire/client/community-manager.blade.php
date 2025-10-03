@@ -113,13 +113,15 @@
                                             <div class="blog-card-footer">
                                                 <div class="engagement-icons">
                                                     <i class="fa fa-thumbs-up  @if (auth()->check()) @if ($this->hasReacted($blog->id, 'like')) text-danger @endif
-                                                            @else text-danger @endif cursor-pointer"
+@else
+text-danger @endif cursor-pointer"
                                                         wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
                                                     <span
                                                         class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
 
                                                     <i class="fa fa-thumbs-down @if (auth()->check()) @if ($this->hasReacted($blog->id, 'dislike')) text-danger @endif
-                                                            @else text-danger @endif cursor-pointer"
+@else
+text-danger @endif cursor-pointer"
                                                         wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"></i>
                                                     <span
                                                         class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
@@ -310,6 +312,7 @@
 
             let currentIndex = 0;
             const cardsPerView = getCardsPerView();
+            let autoScrollInterval;
 
             // Create dots based on number of cards
             function createDots() {
@@ -334,7 +337,7 @@
 
             // Update carousel position
             function updateCarousel() {
-                const cardWidth = cards[0].offsetWidth + 20; // card width + margin
+                const cardWidth = cards[0].offsetWidth + 20; // card width + gap
                 carousel.style.transform = `translateX(-${currentIndex * cardWidth}px)`;
 
                 // Update active dot
@@ -373,6 +376,17 @@
                 updateCarousel();
             }
 
+            // Auto-scroll functionality
+            function startAutoScroll() {
+                autoScrollInterval = setInterval(() => {
+                    nextSlide();
+                }, 5000); // Change slide every 5 seconds
+            }
+
+            function stopAutoScroll() {
+                clearInterval(autoScrollInterval);
+            }
+
             // Handle window resize
             function handleResize() {
                 const newCardsPerView = getCardsPerView();
@@ -388,9 +402,18 @@
             nextBtn.addEventListener('click', nextSlide);
             window.addEventListener('resize', handleResize);
 
+            // Auto-scroll event listeners
+            carousel.addEventListener('mouseenter', stopAutoScroll);
+            carousel.addEventListener('mouseleave', startAutoScroll);
+            prevBtn.addEventListener('mouseenter', stopAutoScroll);
+            nextBtn.addEventListener('mouseenter', stopAutoScroll);
+            prevBtn.addEventListener('mouseleave', startAutoScroll);
+            nextBtn.addEventListener('mouseleave', startAutoScroll);
+
             // Initialize
             createDots();
             updateCarousel();
+            startAutoScroll(); // Start auto-scroll
         });
     </script>
 @endsection
