@@ -11,15 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('user_voucher', function (Blueprint $table) {
-            // Drop the old foreign key constraint
-            $table->dropForeign(['processed_by']);
-            // Add new foreign key constraint to restaurant_managers table
-            $table->foreign('processed_by')
-                ->references('id')
-                ->on('restaurant_managers')
-                ->onDelete('cascade');
-        });
+        // Schema::table('user_voucher', function (Blueprint $table) {
+        //     // Drop the old foreign key constraint
+        //     $table->dropForeign(['processed_by']);
+        //     // Add new foreign key constraint to restaurant_managers table
+        //     $table->foreign('processed_by')
+        //         ->references('id')
+        //         ->on('restaurant_managers')
+        //         ->onDelete('cascade');
+        // });
     }
 
     /**
