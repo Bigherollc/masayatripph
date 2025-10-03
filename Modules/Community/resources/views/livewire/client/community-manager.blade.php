@@ -112,7 +112,7 @@
                                             </a>
                                             <div class="blog-card-footer">
                                                 <div class="engagement-icons">
-                                                    <i class="fa fa-thumbs-up  @if (auth()->check()) @if ($this->hasReacted($blog->id, 'like')) text-danger @endif
+                                                    <i class="fa fa-thumbs-up  @if (auth()->check()) @if ($this->hasReacted($blog->id, 'like')) text-primary @endif
 @else
 text-danger @endif cursor-pointer"
                                                         wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
