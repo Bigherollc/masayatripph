@@ -67,6 +67,8 @@ class PostForm extends Component
             $this->country = $post->country;
             $this->is_featured = $post->is_featured;
             $this->media = $post->media;
+            $this->user_id = $post->user_id;
+
         }
     }
 
@@ -106,16 +108,14 @@ class PostForm extends Component
             ]);
         }
 
-        if ($post->status == 1) {
-            $user = $post->user;
+        if ($this->status == 1) {
+            $user = User::where('id', $this->user_id)->first();
 
-            if ($user && !$user->has_first_post_reward) {
-                $post = Post::where('id', $post->id)
-                    ->first();
+            if ($user && $user->has_first_post_reward == 0) {
 
-                if ($post->status == 1) {
+                if ($this->status == 1) {
                     $settings = MasayaPointsSetting::first();
-                    $rewardAmount = $settings->first_post_reward ?? 0; // Use a clearer name
+                    $rewardAmount = $settings->sharing_reward;
 
                     if ($rewardAmount > 0) {
                         (new MasayaPointsService)->add($user->id, $rewardAmount, 'First Blog Reward');
