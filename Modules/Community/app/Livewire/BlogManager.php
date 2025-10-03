@@ -111,11 +111,10 @@ class BlogManager extends Component
 
     public function loadFeaturedBlogs()
     {
-        $this->featuredBlogs = Post::where('is_featured', true)
+        $this->featuredBlogs = Post::where('is_featured', 1)
             ->with(['user', 'category', 'media'])
             ->where('status', '1')
             ->latest()
-            ->limit(2)
             ->get();
     }
 

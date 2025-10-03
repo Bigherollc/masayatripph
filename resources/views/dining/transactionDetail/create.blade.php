@@ -176,10 +176,10 @@
                                         </div>
 
                                         <div class="col-md-6">
-                                            <label for="diningId" class="form-label">Dining</label>
-                                            <select name="diningId" id="diningId" class="form-control" required>
-                                                @foreach ($dinings as $dining)
-                                                    <option value="{{ $dining['id'] }}">{{ $dining['voucher']['voucherName'] }}</option>
+                                            <label for="voucherId" class="form-label">Voucher</label>
+                                            <select name="voucherId" id="voucherId" class="form-control" required>
+                                                @foreach ($vouchers as $voucher)
+                                                    <option value="{{ $voucher->id }}">{{ $voucher->name }}</option>
                                                 @endforeach
                                             </select>
                                         </div>

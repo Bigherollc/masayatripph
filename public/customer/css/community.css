@@ -200,7 +200,7 @@
     color: #555;
 }
 
-/* Featured Blogs */
+/* Featured Blogs - CAROUSEL VERSION */
 .featured-section {
     background-color: #fff;
     border-radius: 10px;
@@ -215,10 +215,16 @@
     text-align: center;
 }
 
-.featured-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: 30px;
+.featured-carousel-container {
+    position: relative;
+    overflow: hidden;
+    padding: 10px 0;
+}
+
+.featured-carousel {
+    display: flex;
+    transition: transform 0.5s ease;
+    gap: 20px;
 }
 
 .featured-card {
@@ -228,6 +234,8 @@
     align-items: center;
     gap: 20px;
     padding: 15px;
+    flex: 0 0 calc(33.333% - 13.333px);
+    min-width: 350px;
 }
 
 .featured-card-image {
@@ -247,6 +255,52 @@
 .featured-card-content span {
     font-size: 14px;
     color: #888;
+}
+
+/* Carousel Navigation */
+.carousel-nav {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    gap: 10px;
+}
+
+.carousel-nav button {
+    background-color: #f614cd;
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease;
+}
+
+.carousel-nav button:hover {
+    background-color: #d800b2;
+}
+
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+    gap: 8px;
+}
+
+.carousel-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #ddd;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.carousel-dot.active {
+    background-color: #f614cd;
 }
 
 /* Pagination */
@@ -287,8 +341,8 @@
         margin-bottom: 30px;
     }
 
-    .featured-grid {
-        grid-template-columns: 1fr;
+    .featured-card {
+        flex: 0 0 calc(50% - 10px);
     }
 }
 
@@ -306,14 +360,15 @@
         width: 100%;
         text-align: center;
     }
-}
 
-/* Add these styles to your existing <style> block */
+    .featured-card {
+        flex: 0 0 calc(100% - 10px);
+    }
+}
 
 /* Modal styles */
 .modal {
     display: none;
-    /* Hidden by default */
     position: fixed;
     z-index: 1000;
     left: 0;
@@ -463,8 +518,6 @@
     background-color: #f614cd;
 }
 
-/* Add these styles to your customPageCSS section */
-
 .form-check {
     display: flex;
     align-items: center;
@@ -491,7 +544,6 @@
 
 .form-check-input:checked::after {
     content: '\f00c';
-    /* Font Awesome checkmark icon */
     font-family: 'Font Awesome 5 Free';
     font-weight: 900;
     color: white;
@@ -514,7 +566,6 @@
     display: block;
 }
 
-/* Ensure the hover effect applies to the entire link */
 .blog-card-link:hover .blog-card {
     transform: translateY(-5px);
 }

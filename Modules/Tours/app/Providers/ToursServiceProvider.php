@@ -8,6 +8,7 @@ use Livewire\Livewire;
 use Modules\Coupon\Livewire\Coupons\CouponList;
 use Modules\Tours\Livewire\Admin\Domestic\DomesticTouList;
 use Modules\Tours\Livewire\Admin\Domestic\DomesticTourForm;
+use Modules\Tours\Livewire\Admin\ManageTour;
 use Modules\Tours\Livewire\Admin\TourList;
 use Modules\Tours\Livewire\Admin\TourForm;
 use Nwidart\Modules\Traits\PathNamespace;
@@ -40,6 +41,7 @@ class ToursServiceProvider extends ServiceProvider
     {
         Livewire::component('tours::tour-list', TourList::class);
         Livewire::component('tours::tour-form', TourForm::class);
+        Livewire::component('tours::manage_tour', ManageTour::class);
     }
 
     /**

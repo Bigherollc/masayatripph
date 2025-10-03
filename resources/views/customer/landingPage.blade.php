@@ -659,7 +659,7 @@
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
                                     {{-- <a href="{{ Module::has('Dining') ? '/dining' : '/diningPage' }}/{{ Crypt::encryptString($featuredDining['id']) }}" aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredDining['hotelName'])), [], null, $featuredDining['hotelName']) }} Image"> --}}
-                                    <a href="#">
+                                    <a href="/dining/restaurant/{{$featuredDining['id'] }}">
                                         <div class="trend-image position-relative">
                                             @if($featuredDining->getRestaurantImageAttribute())
                                                 <div class="card-bg-img" style="background-image: url('{{ getImageResource($featuredDining->getRestaurantImageAttribute()) }}')">

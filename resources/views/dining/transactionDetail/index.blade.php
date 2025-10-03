@@ -122,9 +122,9 @@
                                             @foreach ($transactionDiningDetails as $transactionDiningDetail)
                                                 <tr>
                                                     <td>{{ $transactionDiningDetail['id'] }}</td>
-                                                    <td>{{ $transactionDiningDetail['dining']['merchant']['merchantName']}}</td>
-                                                    <td>{{ $transactionDiningDetail['transaction_deals']['transaction']['user']['firstName'] . $transactionDiningDetail['transaction_deals']['transaction']['user']['lastName'] }}</td>
-                                                    <td>{{ $transactionDiningDetail['dining']['voucher']['voucherName'] }}</td>
+                                                    <td>{{ $transactionDiningDetail['voucher']['restaurant']['name']}}</td>
+                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['user']['firstName'] . $transactionDiningDetail['transactionDeals']['transaction']['user']['lastName'] }}</td>
+                                                    <td>{{ $transactionDiningDetail['voucher']['name'] }}</td>
                                                     <td>{{ $transactionDiningDetail['voucherNo']}}</td>
                                                     <td>{{ $transactionDiningDetail['count'] }}</td>
                                                     <td>{{ $transactionDiningDetail['consumedAt'] }}</td>

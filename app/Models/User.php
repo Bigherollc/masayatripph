@@ -44,6 +44,7 @@ class User extends Authenticatable
         'google_id',
         'facebook_id',
         'otp',
+        'has_first_post_reward'
     ];
 
     /**
