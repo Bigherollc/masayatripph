@@ -11,16 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('transactionDiningDetails', function (Blueprint $table) {
-            // First drop the old foreign key
-            $table->dropForeign(['voucher_id']);
+        // Schema::table('transactionDiningDetails', function (Blueprint $table) {
+        //     // First drop the old foreign key
+        //     $table->dropForeign(['voucher_id']);
 
-            // Then add the new foreign key pointing to voucher_restaurent
-            $table->foreign('voucher_id')
-                  ->references('id')
-                  ->on('voucher_restaurant')
-                  ->onDelete('cascade');
-        });
+        //     // Then add the new foreign key pointing to voucher_restaurent
+        //     $table->foreign('voucher_id')
+        //           ->references('id')
+        //           ->on('voucher_restaurant')
+        //           ->onDelete('cascade');
+        // });
     }
 
     /**
