@@ -55,8 +55,6 @@
                         <span class="visually-hidden">Next</span>
                     </button>
                 </div>
-            @else
-                <p class="text-center w-100">No featured blogs available yet.</p>
             @endif
         </div>
     </section>
