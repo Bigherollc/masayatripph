@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('travel_rates', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('travel_package_id')->constrained()->onDelete('cascade');
+            $table->foreignId('travel_package_id')->constrained('travelPackages')->onDelete('cascade');
             $table->integer('availability')->nullable();
             $table->date('date');
             $table->string('currency')->nullable();
