@@ -9,6 +9,8 @@ use App\Models\PostMedia;
 use App\Models\User;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
+use Modules\MasayaPoints\Services\MasayaPointsService;
 
 class PostForm extends Component
 {
@@ -27,6 +29,7 @@ class PostForm extends Component
     public $is_featured = false;
     public $media = [];
     public $media_file;
+    public $user_id;
 
     public $category_list;
     public $status_list = [
@@ -44,7 +47,7 @@ class PostForm extends Component
             'city'        => 'nullable|string|max:255',
             'country'     => 'nullable|string|max:255',
             'is_featured' => 'boolean',
-            'media_file'=> 'nullable|image|max:2048',
+            'media_file' => 'nullable|image|max:2048',
         ];
     }
 
@@ -68,10 +71,11 @@ class PostForm extends Component
     }
 
     public function save()
-    {    $description = request()->input('description', $this->description);
-        // dd($description);
+    {
+        $description = request()->input('description', $this->description);
+
         $this->validate();
-        // dd($this->description);
+
         $data = [
             'title'       => $this->title,
             'description' => $this->description,
@@ -80,7 +84,7 @@ class PostForm extends Component
             'city'        => $this->city,
             'country'     => $this->country,
             'is_featured' => $this->is_featured,
-            // 'user_id'     => auth()->id(),
+            'user_id'     => $this->user_id,
         ];
 
         if ($this->id) {
@@ -92,19 +96,42 @@ class PostForm extends Component
 
         // Handle media uploads
         if (!empty($this->media_file)) {
-                $path = $this->media_file->store('uploads/posts', 'public');
-                PostMedia::create([
-                    'post_id'     => $post->id,
-                    'media_type'  => 'image',
-                    'file_path'   => $path,
-                    'caption'     => null,
-                    'order_index' => 0
-                ]);
+            $path = $this->media_file->store('uploads/posts', 'public');
+            PostMedia::create([
+                'post_id'     => $post->id,
+                'media_type'  => 'image',
+                'file_path'   => $path,
+                'caption'     => null,
+                'order_index' => 0
+            ]);
         }
+
+        if ($post->status == 1) {
+            $user = $post->user;
+
+            if ($user && !$user->has_first_post_reward) {
+                $post = Post::where('id', $post->id)
+                    ->first();
+
+                if ($post->status == 1) {
+                    $settings = MasayaPointsSetting::first();
+                    $rewardAmount = $settings->first_post_reward ?? 0; // Use a clearer name
+
+                    if ($rewardAmount > 0) {
+                        (new MasayaPointsService)->add($user->id, $rewardAmount, 'First Blog Reward');
+
+                        $user->has_first_post_reward = 1;
+                        $user->save();
+                    }
+                }
+            }
+        }
+
 
         session()->flash('success', $this->id ? 'Post updated successfully.' : 'Post created successfully.');
         return redirect()->route('community.index');
     }
+
 
 
     public function cancel()

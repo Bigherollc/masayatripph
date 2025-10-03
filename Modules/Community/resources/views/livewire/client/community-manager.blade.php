@@ -18,24 +18,46 @@
     <section class="featured-section">
         <div class="container">
             <h3 class="text-center">Featured Blogs</h3>
-            <div class="featured-grid">
-                @forelse ($featuredBlogs as $featured)
-                    @php
-                        $image = $featured->media->first()
-                            ? Storage::url($featured->media->first()->file_path)
-                            : asset('customer/images/post_default_image.png');
-                    @endphp
-                    <div class="featured-card">
-                        <img src="{{ $image }}" alt="{{ $featured->title }}" class="featured-card-image">
-                        <div class="featured-card-content">
-                            <h5>{{ $featured->title }}</h5>
-                            <span>By {{ $featured->user->name ?? 'Unknown' }}</span>
-                        </div>
+
+            @if ($featuredBlogs->isNotEmpty())
+                <div id="featuredBlogsCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        @foreach ($featuredBlogs as $featured)
+                            <button type="button" data-bs-target="#featuredBlogsCarousel"
+                                data-bs-slide-to="{{ $loop->index }}" class="{{ $loop->first ? 'active' : '' }}"
+                                aria-current="true" aria-label="Slide {{ $loop->iteration }}"></button>
+                        @endforeach
                     </div>
-                @empty
-                    <p class="text-center w-100">No featured blogs available yet.</p>
-                @endforelse
-            </div>
+                    <div class="carousel-inner">
+                        @foreach ($featuredBlogs as $featured)
+                            @php
+                                $image = $featured->media->first()
+                                    ? Storage::url($featured->media->first()->file_path)
+                                    : asset('customer/images/post_default_image.png');
+                            @endphp
+                            <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                                <img src="{{ $image }}" class="d-block w-100" alt="{{ $featured->title }}">
+                                <div class="carousel-caption d-none d-md-block">
+                                    <h5>{{ $featured->title }}</h5>
+                                    <p>By {{ $featured->user->name ?? 'Unknown' }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#featuredBlogsCarousel"
+                        data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#featuredBlogsCarousel"
+                        data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+            @else
+                <p class="text-center w-100">No featured blogs available yet.</p>
+            @endif
         </div>
     </section>
 

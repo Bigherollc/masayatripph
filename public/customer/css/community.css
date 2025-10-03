@@ -518,3 +518,77 @@
 .blog-card-link:hover .blog-card {
     transform: translateY(-5px);
 }
+
+
+
+/* =========================================
+   Carousel Styles
+============================================ */
+
+/* This targets the main carousel container */
+#featuredBlogsCarousel {
+    border-radius: 10px; /* Matches the border-radius of your other cards */
+    overflow: hidden;    /* This is important to ensure the images respect the rounded corners */
+    background-color: #f0f0f0; /* A light background for when images are loading */
+}
+
+/* This is the most important rule to fix the broken image layout */
+.carousel-item img {
+    display: block;
+    width: 100%;
+    height: 450px;           /* Sets a consistent height for all slides */
+    object-fit: cover;       /* Ensures the image covers the entire area without stretching or squishing */
+    object-position: center; /* Centers the image within the frame */
+}
+
+/* Styles the caption to be more readable and stylish */
+.carousel-caption {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0)); /* Faded background */
+    text-align: left;    /* Aligns text to the left for a cleaner look */
+    width: 100%;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 40px 25px 20px 25px; /* Adds more padding */
+}
+
+/* Styles the previous/next arrow controls */
+.carousel-control-prev,
+.carousel-control-next {
+    background-color: rgba(0, 0, 0, 0.3);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%; /* Makes the controls circular */
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0 1rem; /* Adds space from the edges */
+}
+
+/* Styles the indicator dots at the bottom */
+.carousel-indicators [data-bs-target] {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    opacity: 0.8;
+    margin: 0 5px; /* Adds space between the dots */
+}
+
+/* Makes the active indicator dot match your theme color */
+.carousel-indicators .active {
+    opacity: 1;
+    background-color: #f614cd;
+}
+
+/* Responsive adjustment for smaller screens */
+@media (max-width: 768px) {
+    .carousel-item img {
+        height: 250px; /* A shorter height on mobile is better */
+    }
+    .carousel-caption h5 {
+        font-size: 1.1rem;
+    }
+    .carousel-caption p {
+        font-size: 0.9rem;
+    }
+}
