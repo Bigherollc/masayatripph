@@ -36,11 +36,11 @@ class ManageTour extends Component
 
     protected $rules = [
         'currency' => 'required',
-        'contractPrice' => 'required|numeric|min:0',
-        'markupPercentage' => 'required|numeric|min:0',
-        'sellingPrice' => 'required|numeric|min:0',
-        'points' => 'required|numeric|min:0',
-        'availability' => 'required|numeric|min:0',
+        'contractPrice' => 'nullable|numeric|min:0',
+        'markupPercentage' => 'nullable|numeric|min:0',
+        'sellingPrice' => 'nullable|numeric|min:0',
+        'points' => 'nullable|numeric|min:0',
+        'availability' => 'nullable|numeric|min:0',
     ];
 
     public function mount($id)
@@ -70,50 +70,6 @@ class ManageTour extends Component
             $this->selectedDays = array_diff($this->selectedDays, [$day]);
         } else {
             $this->selectedDays[] = $day;
-        }
-    }
-
-    // Automatically calculate sellingPrice & points when contractPrice changes
-    public function updatedContractPrice()
-    {
-        $this->calculateSellingPrice();
-    }
-
-    // Automatically calculate sellingPrice & points when markupPercentage changes
-    public function updatedMarkupPercentage()
-    {
-        $this->calculateSellingPrice();
-    }
-
-    // Automatically calculate points when sellingPrice changes
-    public function updatedSellingPrice()
-    {
-        if ($this->sellingPrice !== null && $this->sellingPrice !== '') {
-            $this->points = round(floatval($this->sellingPrice) / 1.2);
-        }
-    }
-
-    // Automatically calculate sellingPrice when points change
-    public function updatedPoints()
-    {
-        if ($this->points !== null && $this->points !== '') {
-            $this->sellingPrice = number_format(floatval($this->points) * 1.2, 2, '.', '');
-        }
-    }
-
-    // Common calculation used by other lifecycle hooks
-    public function calculateSellingPrice()
-    {
-        if (
-            $this->contractPrice !== null && $this->contractPrice !== '' &&
-            $this->markupPercentage !== null && $this->markupPercentage !== ''
-        ) {
-            $contract = floatval($this->contractPrice);
-            $markup = floatval($this->markupPercentage);
-
-            $selling = $contract * (1 + $markup / 100);
-            $this->sellingPrice = number_format($selling, 2, '.', '');
-            $this->points = round($selling / 1.2);
         }
     }
 
@@ -159,12 +115,12 @@ class ManageTour extends Component
 
         if ($direction === 'left') {
             // Move to earlier dates
-            $this->dateTableStart = $this->dateTableStart->subDays($days + 1);
-            $this->dateTableEnd   = $this->dateTableEnd->subDays($days + 1);
-        } else {
-            // Move to later dates
             $this->dateTableStart = $this->dateTableStart->addDays($days + 1);
             $this->dateTableEnd   = $this->dateTableEnd->addDays($days + 1);
+        } else {
+            // Move to later dates
+            $this->dateTableStart = $this->dateTableStart->subDays($days + 1);
+            $this->dateTableEnd   = $this->dateTableEnd->subDays($days + 1);
         }
 
         // Load rates only for the table view range
@@ -276,6 +232,7 @@ class ManageTour extends Component
         session()->flash('success', "Successfully updated {$updatedCount} dates!");
         $this->loadRates();
     }
+
 
     public function updateRate($index)
     {

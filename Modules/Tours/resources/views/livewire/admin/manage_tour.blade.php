@@ -74,7 +74,6 @@
                 </div>
             @endif
 
-            {{-- Inputs --}}
             <div class="row mb-3">
                 <div class="col">
                     <select wire:model="currency" class="form-control">
@@ -87,40 +86,31 @@
                         <span class="text-danger small">{{ $message }}</span>
                     @enderror
                 </div>
+
                 <div class="col">
-                    <input type="number" wire:model="contractPrice" class="form-control" placeholder="Contract Price"
-                        wire:change="calculateSellingPrice">
-                    @error('contractPrice')
-                        <span class="text-danger small">{{ $message }}</span>
-                    @enderror
+                    <input type="number" id="contractPrice" wire:model="contractPrice" class="form-control"
+                        placeholder="Contract Price">
                 </div>
+
                 <div class="col">
-                    <input type="number" wire:model="markupPercentage" class="form-control" placeholder="Markup %"
-                        wire:change="calculateSellingPrice">
-                    @error('markupPercentage')
-                        <span class="text-danger small">{{ $message }}</span>
-                    @enderror
+                    <input type="number" id="markupPercentage" wire:model="markupPercentage" class="form-control"
+                        placeholder="Markup %">
                 </div>
+
                 <div class="col">
-                    <input type="number" wire:model="sellingPrice" class="form-control" placeholder="Selling Price"
-                        wire:change="updatedSellingPrice">
-                    @error('sellingPrice')
-                        <span class="text-danger small">{{ $message }}</span>
-                    @enderror
+                    <input type="number" id="sellingPrice" wire:model="sellingPrice" class="form-control"
+                        placeholder="Selling Price">
                 </div>
+
                 <div class="col">
-                    <input type="number" wire:model="points" class="form-control" placeholder="Points"
-                        wire:change="updatedPoints">
-                    @error('points')
-                        <span class="text-danger small">{{ $message }}</span>
-                    @enderror
+                    <input type="number" id="points" readonly wire:model="points" class="form-control"
+                        placeholder="Points">
                 </div>
+
                 <div class="col">
                     <input type="number" wire:model="availability" class="form-control" placeholder="Availability">
-                    @error('availability')
-                        <span class="text-danger small">{{ $message }}</span>
-                    @enderror
                 </div>
+
                 <div class="col">
                     <button class="btn btn-primary w-100" wire:click="bulkUpdate" wire:loading.attr="disabled"
                         wire:target="bulkUpdate">
@@ -131,10 +121,12 @@
                     </button>
                 </div>
             </div>
+
+
+
         </div>
     </div>
 
-    {{-- Resort Room Rates --}}
     <div class="card">
         <div class="card-body">
             <h5 class="card-title">{{ $tour->voucher->voucherName ?? 'Tour Rates' }}</h5>
@@ -147,7 +139,7 @@
             </small>
 
             <div class="row mb-2 mt-3 align-items-center">
-                <div class="col d-flex gap-2">
+                <div class="col-6 d-flex gap-2">
                     <span class="form-control">
                         {{ $dateTableStart->format('d M Y') }} - {{ $dateTableEnd->format('d M Y') }}
                     </span>
@@ -249,8 +241,7 @@
                                 @foreach ($rates as $index => $rate)
                                     <td class="text-center">
                                         <input type="number" wire:model="rates.{{ $index }}.points"
-                                            class="form-control form-control-sm"
-                                            wire:change="updateRate({{ $index }})" placeholder="0">
+                                            class="form-control form-control-sm" readonly placeholder="0">
                                     </td>
                                 @endforeach
                             </tr>
@@ -330,41 +321,39 @@
 
 
 @section('customPageCSS')
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
-
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 @endsection
 
 @section('customPageJS')
-
     <script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 
     <script>
-            $('#dateRange').daterangepicker({
-                autoApply: false,
-                showDropdowns: true,
-                locale: {
-                    format: 'DD MMM YYYY',
-                    cancelLabel: 'Clear'
-                },
-                opens: 'center',
-                drops: 'down'
-            });
+        $('#dateRange').daterangepicker({
+            autoApply: false,
+            showDropdowns: true,
+            locale: {
+                format: 'DD MMM YYYY',
+                cancelLabel: 'Clear'
+            },
+            opens: 'center',
+            drops: 'down'
+        });
 
-            $('#dateRange').on('apply.daterangepicker', function(ev, picker) {
-                @this.set('dateRange', picker.startDate.format('DD MMM YYYY') + ' - ' + picker.endDate
-                    .format('DD MMM YYYY'));
-                // Auto-apply the range
-                setTimeout(() => {
-                    @this.call('changeDateRange');
-                }, 100);
-            });
+        $('#dateRange').on('apply.daterangepicker', function(ev, picker) {
+            @this.set('dateRange', picker.startDate.format('DD MMM YYYY') + ' - ' + picker.endDate
+                .format('DD MMM YYYY'));
+            // Auto-apply the range
+            setTimeout(() => {
+                @this.call('changeDateRange');
+            }, 100);
+        });
 
-            $('#dateRange').on('cancel.daterangepicker', function(ev, picker) {
-                $(this).val('');
-                @this.set('dateRange', '');
-            });
+        $('#dateRange').on('cancel.daterangepicker', function(ev, picker) {
+            $(this).val('');
+            @this.set('dateRange', '');
+        });
 
         // Cleanup on component unmount
         document.addEventListener('livewire:unload', function() {
@@ -372,5 +361,55 @@
                 $('#dateRange').daterangepicker('destroy');
             }
         });
+
+        function recalculateSellingPriceAndPoints(contractPrice, markupPercentage) {
+            contractPrice = parseFloat(contractPrice) || 0;
+            markupPercentage = parseFloat(markupPercentage) || 0;
+
+            let sellingPrice = contractPrice;
+            let points = null;
+
+            if (markupPercentage > 0) {
+                sellingPrice = contractPrice * (1 + markupPercentage / 100);
+                sellingPrice = parseFloat(sellingPrice.toFixed(2));
+                points = Math.round(sellingPrice / 1.2); // formula for points
+            }
+
+            return {
+                sellingPrice,
+                points
+            };
+        }
+
+        function setupRecalculation() {
+            const contractInput = document.getElementById("contractPrice");
+            const markupInput = document.getElementById("markupPercentage");
+            const sellingPriceInput = document.getElementById("sellingPrice");
+            const pointsInput = document.getElementById("points");
+
+            function updateValues() {
+                const contractPrice = contractInput.value;
+                const markupPercentage = markupInput.value;
+
+                const result = recalculateSellingPriceAndPoints(contractPrice, markupPercentage);
+
+                sellingPriceInput.value = result.sellingPrice;
+                pointsInput.value = result.points;
+
+                // Sync with Livewire properties
+                @this.set('sellingPrice', result.sellingPrice);
+                @this.set('points', result.points);
+            }
+
+            if (contractInput) {
+                contractInput.addEventListener("input", updateValues);
+            }
+            if (markupInput) {
+                markupInput.addEventListener("input", updateValues);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", setupRecalculation);
+    </script>
     </script>
 @endsection
