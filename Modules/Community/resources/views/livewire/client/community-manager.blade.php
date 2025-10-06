@@ -5,10 +5,10 @@
     @endif
 
     <section class="header-section">
-        <div class="container d-flex justify-content-between align-items-center">
+        <div class="community-container d-flex justify-content-between align-items-center">
             <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
             <div class="search-bar-container w-50">
-                <i class="fa fa-search"></i>
+                {{-- <i class="fa fa-search"></i> --}}
                 <input type="text" class="search-bar" placeholder="Search for blogs..."
                     wire:model.live.debounce.500ms="searchTerm">
             </div>
@@ -17,7 +17,7 @@
 
     @if (count($featuredBlogs) > 0)
         <section class="featured-section">
-            <div class="container">
+            <div class="community-container">
                 <h3 class="text-center">Featured Blogs</h3>
                 <div class="featured-carousel-container">
                     <div class="featured-carousel">
@@ -55,7 +55,7 @@
 
 
     <section class="blog-listing-section">
-        <div class="container">
+        <div class="community-container">
             <div class="row">
                 <div class="col-lg-3">
                     <div class="sidebar">
@@ -144,7 +144,7 @@ text-danger @endif cursor-pointer"
                         </div>
 
                         <section class="pagination-section">
-                            <div class="container">
+                            <div class="community-container">
                                 <div class="pagination">
                                     {{ $blogs->links() }}
                                 </div>
@@ -302,6 +302,9 @@ text-danger @endif cursor-pointer"
 
 
 @section('customPageJS')
+    <script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js"
+        referrerpolicy="origin"></script>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const carousel = document.querySelector('.featured-carousel');
