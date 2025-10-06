@@ -1,4 +1,4 @@
-.container {
+.community-container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 15px;
@@ -24,7 +24,7 @@
     background-color: #d800b2;
 }
 
-.search-bar-container {
+.search-bar-community-container {
     position: relative;
 }
 
@@ -42,7 +42,7 @@
     border-color: #f614cd;
 }
 
-.search-bar-container i {
+.search-bar-community-container i {
     position: absolute;
     left: 20px;
     top: 50%;
@@ -215,7 +215,7 @@
     text-align: center;
 }
 
-.featured-carousel-container {
+.featured-carousel-community-container {
     position: relative;
     overflow: hidden;
     padding: 10px 0;
@@ -352,7 +352,7 @@
         gap: 20px;
     }
 
-    .search-bar-container {
+    .search-bar-community-container {
         width: 100%;
     }
 
