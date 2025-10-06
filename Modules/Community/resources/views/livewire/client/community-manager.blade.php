@@ -11,10 +11,10 @@
                 <input type="text" class="search-bar" placeholder="Search for blogs..."
                     wire:model.live.debounce.500ms="searchTerm">
             </div>
-             @if (auth()->check())
-            <div>
-                <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
-            </div>
+            @if (auth()->check())
+                <div>
+                    <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
+                </div>
             @endif
         </div>
     </section>
@@ -92,11 +92,14 @@
                         </div>
                     </div>
                     <div wire:loading.remove wire:target="searchTerm">
+                        @if ($blogs && count($blogs) === 0)
+                            <p class="text-center w-100">No blogs found.</p>
+                        @endif
+
                         <div class="blog-content">
+                            <p class="">No blogs found.</p>
                             <div class="blog-grid">
-                                @if ($blogs && count($blogs) === 0)
-                                    <p class="text-center w-100">No blogs found.</p>
-                                @else
+                                @if ($blogs && count($blogs) > 0)
                                     @foreach ($blogs as $blog)
                                         <div class="blog-card">
                                             @php
@@ -117,15 +120,15 @@
                                             <div class="blog-card-footer">
                                                 <div class="engagement-icons">
                                                     <i class="fa fa-thumbs-up  @if (auth()->check()) @if ($this->hasReacted($blog->id, 'like')) text-primary @endif
-@else
-text-primary @endif cursor-pointer"
+                                                @else
+                                                text-primary @endif cursor-pointer"
                                                         wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
                                                     <span
                                                         class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
 
                                                     <i class="fa fa-thumbs-down @if (auth()->check()) @if ($this->hasReacted($blog->id, 'dislike')) text-danger @endif
-@else
-text-danger @endif cursor-pointer"
+                                                        @else
+                                                        text-danger @endif cursor-pointer"
                                                         wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"></i>
                                                     <span
                                                         class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
