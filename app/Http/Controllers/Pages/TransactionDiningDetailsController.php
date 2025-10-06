@@ -224,9 +224,10 @@ class TransactionDiningDetailsController extends Controller
     public function exportData(Request $request)
     {
         $transactionDiningDetails = TransactionDiningDetails::with([
-            'dining.merchant',
-            'dining.voucher',
-            'transactionDeals.transaction.user'
+            'transactionDeals',
+            'transactionDeals',
+            'transactionDeals.transaction.user',
+            'voucher.restaurant'
         ])->get();
 
         if ($transactionDiningDetails->count() === 0) {
@@ -252,15 +253,16 @@ class TransactionDiningDetailsController extends Controller
 
             $i = 0;
             foreach ($transactionDiningDetails as $detail) {
+
                 $i++;
-                $merchantName = $detail->dining->merchant->merchantName ?? '';
+                $merchantName = $detail->voucher->restaurant->name ?? '';
 
                 $guestName = '';
                 if (isset($detail->transactionDeals->transaction->user)) {
                     $guestName = ($detail->transactionDeals->transaction->user->firstName ?? '') . ' ' . ($detail->transactionDeals->transaction->user->lastName ?? '');
                 }
 
-                $voucherName = $detail->dining->voucher->voucherName ?? '';
+                $voucherName = $detail->voucher->name ?? '';
 
                 $row = [
                     'SI'             => $i,
