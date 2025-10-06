@@ -5,19 +5,23 @@
     @endif
 
     <section class="header-section">
-        <div class="community-container d-flex justify-content-between align-items-center">
-            <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
+        <div class="container d-flex justify-content-between align-items-center">
             <div class="search-bar-container w-50">
                 {{-- <i class="fa fa-search"></i> --}}
                 <input type="text" class="search-bar" placeholder="Search for blogs..."
                     wire:model.live.debounce.500ms="searchTerm">
             </div>
+             @if (auth()->check())
+            <div>
+                <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
+            </div>
+            @endif
         </div>
     </section>
 
     @if (count($featuredBlogs) > 0)
         <section class="featured-section">
-            <div class="community-container">
+            <div class="container">
                 <h3 class="text-center">Featured Blogs</h3>
                 <div class="featured-carousel-container">
                     <div class="featured-carousel">
@@ -55,7 +59,7 @@
 
 
     <section class="blog-listing-section">
-        <div class="community-container">
+        <div class="container">
             <div class="row">
                 <div class="col-lg-3">
                     <div class="sidebar">
@@ -114,7 +118,7 @@
                                                 <div class="engagement-icons">
                                                     <i class="fa fa-thumbs-up  @if (auth()->check()) @if ($this->hasReacted($blog->id, 'like')) text-primary @endif
 @else
-text-danger @endif cursor-pointer"
+text-primary @endif cursor-pointer"
                                                         wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
                                                     <span
                                                         class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
@@ -144,7 +148,7 @@ text-danger @endif cursor-pointer"
                         </div>
 
                         <section class="pagination-section">
-                            <div class="community-container">
+                            <div class="container">
                                 <div class="pagination">
                                     {{ $blogs->links() }}
                                 </div>
