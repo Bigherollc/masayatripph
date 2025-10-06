@@ -3,6 +3,10 @@
     padding: 0 15px;
 }
 
+.community-container {
+    max-width: 1200px;
+}
+
 .header-section {
     background-color: #fff;
     padding: 30px 0;

@@ -59,7 +59,7 @@
 
 
     <section class="blog-listing-section">
-        <div class="container">
+        <div class="container community-container">
             <div class="row">
                 <div class="col-lg-3">
                     <div class="sidebar">
@@ -97,7 +97,6 @@
                         @endif
 
                         <div class="blog-content">
-                            <p class="">No blogs found.</p>
                             <div class="blog-grid">
                                 @if ($blogs && count($blogs) > 0)
                                     @foreach ($blogs as $blog)
