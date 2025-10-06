@@ -48,7 +48,7 @@ class TransactionActionController extends Controller
 
                     if ($transaction) {
                         try {
-                            MasayaPointService::setPoints($transaction->userId, $points);
+                            MasayaPointService::setPoints($transaction->user, $points);
 
                             $customer = Customer::where('userId', $transaction->userId)->first();
                             if ($customer) {
