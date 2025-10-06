@@ -25,6 +25,7 @@ class TourList extends Component
         ['field' => 'validity_period', 'title' => 'Validity Period'],
         ['field' => 'city', 'title' => 'City'],
         ['field' => 'country', 'title' => 'Country'],
+        ['field' => 'isFeatured', 'title' => 'Featured','type' => 'is_featured'],
     ];
 
     public $category = null;
@@ -32,6 +33,9 @@ class TourList extends Component
     public $subCategory = null;
 
     public $touristType = null;
+
+    public $featured = [];
+
 
     public function mount($category = null, $subCategory = null, $touristType = null)
     {
@@ -48,6 +52,19 @@ class TourList extends Component
 
         // Or just refresh pagination to avoid "empty page" issue
         $this->resetPage();
+    }
+
+
+    public function setFeatured($id)
+    {
+        $tour = TravelPackage::findOrFail($id);
+
+        $tour->isFeatured = !$tour->isFeatured;
+        $tour->save();
+
+        $this->featured[$id] = $tour->isFeatured;
+
+        session()->flash('success', 'Package updated successfully.');
     }
 
     public function render()
@@ -74,6 +91,7 @@ class TourList extends Component
                 $query->where('travelPackages.touristCategory', $this->touristType);
             })
             ->select([
+                'travelPackages.isFeatured',
                 'vouchers.id',
                 'vouchers.voucherName as travelName',
                 DB::raw('CONCAT(
@@ -93,6 +111,10 @@ class TourList extends Component
                 'merchants.merchantName',
             ])
             ->paginate(10);
+
+            foreach ($data as $item) {
+                $this->featured[$item->id] = (bool) $item->isFeatured;
+            }
 
         return view('tours::livewire.admin.tour-list', compact('data'));
     }

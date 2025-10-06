@@ -24,6 +24,8 @@
             :edit="$edit.'/'"
             :delete="true"
             :columns="$columns"
+            :featured="$featured"
+            :manage="'/admin/tours/manage-tour/'"
             :data="$data"/>
     </div>
 </div>

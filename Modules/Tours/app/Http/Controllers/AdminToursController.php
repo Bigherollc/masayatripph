@@ -3,6 +3,7 @@
 namespace Modules\Tours\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\TravelPackage;
 
 class AdminToursController extends Controller
 {
@@ -42,4 +43,15 @@ class AdminToursController extends Controller
 
         return view('tours::admin.edit', $data);
     }
+    public function manageTour($id)
+    {
+
+        $travelPackage = TravelPackage::findOrFail($id);
+
+        return view('tours::admin.manage_tour', [
+            'pageType' => 'withHeader',
+            'travelPackage' => $travelPackage,
+        ]);
+    }
+
 }

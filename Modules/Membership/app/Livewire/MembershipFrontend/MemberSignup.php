@@ -161,7 +161,7 @@ class MemberSignup extends Component
 
         Auth::login($user);
         $this->reset();
-        return redirect()->to('/membership/welcome');
+        return redirect()->to('/membership/my-account#masaya-points');
     }
 
     public function back()

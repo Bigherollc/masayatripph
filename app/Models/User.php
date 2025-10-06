@@ -44,6 +44,7 @@ class User extends Authenticatable
         'google_id',
         'facebook_id',
         'otp',
+        'has_first_post_reward'
     ];
 
     /**
@@ -321,6 +322,11 @@ class User extends Authenticatable
     public function primaryRestaurant()
     {
         return $this->restaurantManagers()->primary()->active()->first()?->restaurant;
+    }
+
+
+    public function posts() {
+        return $this->hasMany(Post::class, 'user_id', 'id');
     }
 
 

@@ -72,6 +72,21 @@
                                         @endforeach
                                     </ul>
                                 </td>
+                            @elseif(isset($column['type']) && $column['type'] === 'is_featured')
+                               <td>
+                                    <label class="switch">
+                                        <input type="checkbox"
+                                            wire:click="setFeatured({{ $item->id }})"
+                                            {{ $featured[$item->id] ? 'checked' : '' }}>
+                                        <span class="slider-round"></span>
+                                    </label>
+                                </td>
+                            @elseif(isset($column['type']) && $column['type'] === 'post_status')
+                                <td>
+                                    <span class="badge {{ $item->status == 1 ? 'bg-success' : 'bg-danger' }} tw-text-white">
+                                        {{ $item->status == 1 ? 'Active' : 'Inactive' }}
+                                    </span>
+                                </td>
                             @else
                                 <td>{{$value}}</td>
                             @endif
@@ -89,6 +104,11 @@
                             @isset($edit)
                                 <a href="{{$edit.$item[isset($id_key) ? $id_key : 'id'].'/edit'}}">
                                     <i class="fas fa-edit text-primary font-16" title="Edit"></i>
+                                </a>
+                            @endisset
+                             @isset($manage)
+                                <a href="{{$manage.$item[isset($id_key) ? $id_key : 'id']}}">
+                                    <i class="fas fa-home text-primary font-16" title="Manage"></i>
                                 </a>
                             @endisset
                             @isset($delete)

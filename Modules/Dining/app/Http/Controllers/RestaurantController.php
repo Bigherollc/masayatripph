@@ -193,19 +193,19 @@ class RestaurantController extends Controller
 
         // Handle featured image upload
         if ($request->hasFile('featured_image')) {
-            $file = $request->file('featured_image');                        
+            $file = $request->file('featured_image');
 
-            $upload = $file;                    
-            $image = Image::read($file); 
+            $upload = $file;
+            $image = Image::read($file);
 
-            
+
             $originalWidth = $image->width();
             $originalHeight = $image->height();
-            
+
             $image = $image->resize(
                 intval($originalWidth * 0.5),
                 intval($originalHeight * 0.5)
-            );                    
+            );
 
             $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
 
@@ -364,17 +364,17 @@ class RestaurantController extends Controller
         // Handle featured image uploads
         if ($request->hasFile('featured_image')) {
             $file = $request->file('featured_image');
-            $upload = $file;                    
-            $image = Image::read($file); 
+            $upload = $file;
+            $image = Image::read($file);
 
-            
+
             $originalWidth = $image->width();
             $originalHeight = $image->height();
-            
+
             $image = $image->resize(
                 intval($originalWidth * 0.5),
                 intval($originalHeight * 0.5)
-            );                    
+            );
 
             $fileName = $this->generateRestaurantFileName($data['name'], $file->getClientOriginalExtension());
 
@@ -422,7 +422,7 @@ class RestaurantController extends Controller
                     'is_24_7' => $request->is_24_7 ? true : false,
                 ]);
             }
-        }        
+        }
 
         // Redirect based on authenticated guard
         if (Auth::guard('partner')->check()) {
@@ -483,7 +483,7 @@ class RestaurantController extends Controller
         if (!$adminUser || !$adminUser->restaurant()) {
             abort(403, 'Unauthorized access or no restaurant assigned.');
         }
-        
+
         $id = $adminUser->restaurant()->id;
 
         $restaurant = Restaurant::find($id);
@@ -579,4 +579,26 @@ class RestaurantController extends Controller
         // Add 'restaurants' as a prefix to the file name
         return "restaurants/{$restaurantName}-{$timestamp}-{$uniqueIdentifier}.{$fileExtension}";
     }
+
+
+    public function setFeatured(Request $request, $id)
+    {
+        try {
+            $restaurant = Restaurant::findOrFail($id);
+            $restaurant->isFeatured = $request->is_featured;
+            $restaurant->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Restaurant featured status updated successfully',
+                'is_featured' => $restaurant->isFeatured
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error updating featured status'
+            ], 500);
+        }
+    }
+
 }

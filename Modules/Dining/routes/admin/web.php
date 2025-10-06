@@ -27,6 +27,9 @@ Route::prefix('dining')->middleware('auth:sanctum')->group(function () {
 Route::middleware(['auth:admin'])->group(function () {
     // Group routes under the 'dining' prefix
     Route::prefix('dining')->group(function () {
+
+        // Route::patch('featured/{id}', [RestaurantController::class, 'setFeatured'])->name('is_featured');
+
         // Route::get('/checkout/{transactionId}', [DiningController::class, 'checkout'])->name('dining.checkout');
 
         // Route to display the list of dining options
@@ -131,6 +134,7 @@ Route::middleware(['auth:admin'])
                 Route::delete('{id}', 'destroy')->name('destroy');
                 Route::patch('{id}/activate', 'activate')->name('activate');
                 Route::patch('{id}/deactivate', 'deactivate')->name('deactivate');
+                Route::patch('featured/{id}', 'setFeatured')->name('is_featured');
         });
 
         // Group routes under the 'vouchers' prefix

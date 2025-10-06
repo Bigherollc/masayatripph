@@ -7,9 +7,11 @@ use App\Helpers\TranslateTextHelper;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\CountryController;
+use App\Http\Controllers\Pages\DiningController;
 use App\Http\Controllers\RoomTypeController;
 use App\Models\GeneralSetting;
 use App\Models\Hotel;
+use App\Models\Post;
 use App\Services\MasayaServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -52,7 +54,9 @@ class HomePageController extends Controller
         CountryController $countryController,
         RoomTypeController $roomTypeController,
         BannerController $bannerController,
-        \App\Http\Controllers\HotelController $hotelController)
+        \App\Http\Controllers\HotelController $hotelController,
+        TourController $tourController,
+        DiningController $diningController)
     {
         try {
 
@@ -82,11 +86,13 @@ class HomePageController extends Controller
                 // 'banners' => $bannerController->getActiveBanner($request),
                 'banners' => [],
                 'featuredHotels' => $hotelController->getAllFeaturedHotels($request),
+                'featuredTours'     => $tourController->getAllFeaturedTours($request),
+                'featuredDinings'    => $diningController->getAllFeaturedDining($request),
                 'listDestinations' => $listDestinations,
                 'destinationCount' => $destinations ?? [],
                 'generalSetting' => $generalSetting?->payload,
             ];
-            
+
             return view('customer.landingPage', $data);
 
         } catch (ClientException $e) {
@@ -97,6 +103,12 @@ class HomePageController extends Controller
     public function community()
     {
         return view('customer.community.index');
+    }
+
+    public function blogDetail($id)
+    {
+        $blog = Post::with(['user','media'])->where('status', '1')->findorfail($id);
+        return view('customer.community.detail',compact('blog'));
     }
 
     // public function search(Request $request)

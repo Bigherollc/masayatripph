@@ -22,6 +22,7 @@ use App\Http\Controllers\Pages\CustomerController;
 use App\Http\Controllers\Pages\DashboardController;
 use App\Http\Controllers\Pages\DiningController;
 use App\Http\Controllers\Pages\FacilityCategoryController;
+use Symfony\Component\Process\Process;
 use App\Http\Controllers\Pages\FacilityController;
 use App\Http\Controllers\Pages\HotelAttendeeController;
 use App\Http\Controllers\Pages\HotelController as PageHotelController;
@@ -138,6 +139,7 @@ Route::get('/auth/facebook/callback', [SocialLoginController::class, 'facebookAu
 // Community
 Route::get('/', [HomePageController::class, 'index'])->name('home');
 Route::get('/community', [HomePageController::class, 'community'])->name('community');
+Route::get('/blog-detail/{id}', [HomePageController::class, 'blogDetail'])->name('blog-detail');
 Route::get('/article', function () {
     return view('customer.community.article');
 });
@@ -551,6 +553,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::post('/store', [TransactionDiningDetailsController::class, 'store']);
         Route::get('/edit/{id}', [TransactionDiningDetailsController::class, 'edit']);
         Route::post('/update/{id}', [VoucherClaimStatusController::class, 'update']);
+        Route::get('/export', [TransactionDiningDetailsController::class, 'exportData'])->name('export');
     });
 
     /*
@@ -1016,5 +1019,77 @@ Route::get('test-pdf',function (){
     return $pdf->inline();
 });
 
+Route::get('run-migration/{key}', function ($key) {
+    if ($key != config('app.migration_key')) {
+        abort(403, 'Unauthorized');
+    }
+
+    $path = request()->query('path'); // pass ?path=filename
+
+    if ($path) {
+        // Run specific migration
+        Artisan::call('migrate', [
+            '--path'  => 'database/migrations/' . $path,
+            '--force' => true,
+        ]);
+
+        $output = Artisan::output();
+
+        return response("<h3>Specific migration executed: {$path}</h3><pre>{$output}</pre>")
+            ->header('Content-Type', 'text/html');
+    } else {
+        // Run all migrations
+        Artisan::call('migrate', [
+            '--force' => true,
+        ]);
+
+        $output = Artisan::output();
+
+        return response("<h3>All migrations executed</h3><pre>{$output}</pre>")
+            ->header('Content-Type', 'text/html');
+    }
+});
+
+
+Route::get('dump-autoload/{key}', function ($key) {
+    if ($key != config('app.migration_key')) {
+        abort(403, 'Unauthorized');
+    }
+
+    $composerHome = base_path('.composer');
+    if (!is_dir($composerHome)) {
+        mkdir($composerHome, 0755, true);
+    }
+
+    $process = new Process(['composer', 'dump-autoload'], base_path(), [
+        'COMPOSER_HOME' => $composerHome,
+    ]);
+    $process->run();
+
+    if (!$process->isSuccessful()) {
+        return response("<h3>Composer dump-autoload failed</h3><pre>{$process->getErrorOutput()}</pre>")
+            ->header('Content-Type', 'text/html');
+    }
+
+    return response("<h3>Composer dump-autoload executed</h3><pre>{$process->getOutput()}</pre>")
+        ->header('Content-Type', 'text/html');
+});
+
+
+Route::get('build-assets/{key}', function ($key) {
+    if ($key != config('app.migration_key')) {
+        abort(403, 'Unauthorized');
+    }
+
+    $output = shell_exec('cd ' . base_path() . ' && npm run build:all 2>&1');
+
+    if (!$output) {
+        return response("<h3>npm run build:all failed or no output</h3>")
+            ->header('Content-Type', 'text/html');
+    }
+
+    return response("<h3>npm run build:all executed successfully</h3><pre>{$output}</pre>")
+        ->header('Content-Type', 'text/html');
+});
 
 require __DIR__ . '/auth.php';
