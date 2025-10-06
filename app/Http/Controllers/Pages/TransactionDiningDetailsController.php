@@ -11,6 +11,7 @@ use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Modules\Dining\Models\VoucherRestaurant;
 
 class TransactionDiningDetailsController extends Controller
 {
@@ -102,6 +103,7 @@ class TransactionDiningDetailsController extends Controller
 
             // Get all dining records
             $dinings = Dining::all(); // Adjust model name if needed
+            $vouchers = VoucherRestaurant::all(); // Adjust model name if needed
 
             // Get all transaction statuses
             $transactionStatuses = TransactionStatus::all(); // Adjust model name if needed
@@ -111,6 +113,7 @@ class TransactionDiningDetailsController extends Controller
                 'users' => $users,
                 'dinings' => $dinings,
                 'transactionStatuses' => $transactionStatuses,
+                'vouchers' => $vouchers
             ]);
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
