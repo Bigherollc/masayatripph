@@ -176,8 +176,8 @@
                                         </div>
 
                                         <div class="col-md-6">
-                                            <label for="voucherId" class="form-label">Voucher</label>
-                                            <select name="voucherId" id="voucherId" class="form-control" required>
+                                            <label for="diningId" class="form-label">Voucher</label>
+                                            <select name="diningId" id="diningId" class="form-control" required>
                                                 @foreach ($vouchers as $voucher)
                                                     <option value="{{ $voucher->id }}">{{ $voucher->name }}</option>
                                                 @endforeach
