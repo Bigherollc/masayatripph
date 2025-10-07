@@ -605,7 +605,7 @@
                                         <div class="d-flex">
                                             <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($featuredTour['id']) }}"
                                                 class="text-truncate w-100 fs-5" style="font-weight:550;">
-                                                @autotransHotel(trim($featuredTour['accommodation']))
+                                                @autotransHotel(trim($featuredTour['voucher']['voucherName']))
                                             </a>
                                         </div>
 
