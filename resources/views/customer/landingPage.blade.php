@@ -695,8 +695,9 @@
                                             @endif --}}
 
                                             @if ($featuredDining->featuredImage->first())
+                                            <p>{{$featuredDining->featuredImage->first()->imagePath}}</p>
                                                 <div class="card-bg-img"
-                                                    style="background-image: url('{{ getImageResource($featuredDining->featuredImage->first()->imagePath) }}')">
+                                                    style="background-image: url('{{ getImageResource($featuredDining->featuredImage->first()->path) }}')">
                                                 </div>
                                                 <div class="color-overlay"></div>
                                             @endif
