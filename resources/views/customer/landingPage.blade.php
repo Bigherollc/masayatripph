@@ -410,7 +410,7 @@
                             @foreach ($banners as $banner)
                                 <div class="carousel-item " data-bs-interval="5000">
                                     <div class="hero-carousel"
-                                         style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
+                                        style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
                                     </div>
                                 </div>
                             @endforeach
@@ -452,10 +452,10 @@
                         'rooms' => __('messages.rooms'),
                         'exclusive_group_rates' => __('messages.exclusive_group_rates'),
                         'ages_18_or_above' => __('messages.ages_18_or_above'),
-                        'ages_0_17' => __('messages.ages_0_17')
+                        'ages_0_17' => __('messages.ages_0_17'),
                     ];
                 @endphp
-                <search :translations="{{ json_encode($translations) }}"/>
+                <search :translations="{{ json_encode($translations) }}" />
             </div>
         </div>
     </div>
@@ -476,18 +476,20 @@
                         </div>
                     </div>
                 </div>
-                @if(count($featuredHotels) > 0)
+                @if (count($featuredHotels) > 0)
                     <div class="item-slider">
                         @foreach ($featuredHotels as $featuredHotel)
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['hotelName'])), [], null, $featuredHotel['hotelName']) }} Image">
+                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}"
+                                        aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['hotelName'])), [], null, $featuredHotel['hotelName']) }} Image">
                                         <div class="trend-image position-relative">
-                                            @if($featuredHotel->image_thumbnail())
-                                                <div class="card-bg-img" style="background-image: url('{{ getImageResource($featuredHotel->image_thumbnail()) }}')">
+
+                                             @if ($featuredHotel->featured_image->first())
+                                                <div class="card-bg-img"
+                                                    style="background-image: url('{{ getImageResource($featuredHotel->featured_image->first()->imagePath) }}')">
                                                 </div>
-                                                <div class="color-overlay">
-                                                </div>
+                                                <div class="color-overlay"></div>
                                             @endif
                                         </div>
                                     </a>
@@ -495,27 +497,34 @@
 
                                         <small class="theme ">@autotransCity($featuredHotel['city']), @autotransCountry($featuredHotel['country'])</small>
                                         <div class="d-flex">
-                                            <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                            <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}"
+                                                class="text-truncate w-100 fs-5" style="font-weight:550;">
                                                 @autotransHotel(trim($featuredHotel['hotelName']))
                                             </a>
                                         </div>
 
                                         <div class="tooltip-main d-flex align-items-center mb-1">
                                             <div class="rating">
-                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 1) {{ 'checked' }} @endif"></span>
-                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 2) {{ 'checked' }} @endif"></span>
-                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 3) {{ 'checked' }} @endif"></span>
-                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 4) {{ 'checked' }} @endif"></span>
-                                                <span class="fa fa-star @if ($featuredHotel['starRating'] >= 5) {{ 'checked' }} @endif"></span>
+                                                <span
+                                                    class="fa fa-star @if ($featuredHotel['starRating'] >= 1) {{ 'checked' }} @endif"></span>
+                                                <span
+                                                    class="fa fa-star @if ($featuredHotel['starRating'] >= 2) {{ 'checked' }} @endif"></span>
+                                                <span
+                                                    class="fa fa-star @if ($featuredHotel['starRating'] >= 3) {{ 'checked' }} @endif"></span>
+                                                <span
+                                                    class="fa fa-star @if ($featuredHotel['starRating'] >= 4) {{ 'checked' }} @endif"></span>
+                                                <span
+                                                    class="fa fa-star @if ($featuredHotel['starRating'] >= 5) {{ 'checked' }} @endif"></span>
                                             </div>
                                             <div class="tooltip-content-auto border text-center">
                                                 {{ __('messages.star_property', ['rating' => $featuredHotel['starRating']]) }}
                                             </div>
                                         </div>
 
-                                        @if(is_array($featuredHotel['room']) && count($featuredHotel['room']) > 0)
+                                        @if (is_array($featuredHotel['room']) && count($featuredHotel['room']) > 0)
                                             <div class="d-flex flex-column gap-1">
-                                                <small class="mt-2" style="font-size:12px">{{ __('messages.from') }}</small>
+                                                <small class="mt-2"
+                                                    style="font-size:12px">{{ __('messages.from') }}</small>
                                                 <div class="tooltip-main">
                                                     <div class=" fs-6 lh-1 fw-bold theme">
                                                         {{ $masaya->convert($featuredHotel['room'][0]['minPrice']) }} /
@@ -525,14 +534,18 @@
                                                     <div class="tooltip-content border">
                                                         {{ __('messages.use_masaya_points', ['points' => number_format($featuredHotel['room'][0]['masayaPoints'])]) }}
                                                         @if (Auth::user())
-                                                            <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
+                                                            <a href="/masayaPoints"
+                                                                class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                         @else
-                                                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
+                                                            <a href="#" data-bs-toggle="modal"
+                                                                data-bs-target="#loginModal"
+                                                                class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
                                                         @endif
                                                     </div>
                                                 </div>
 
-                                                <small class="" style="font-size:12px">{{ __('messages.per_night') }}</small>
+                                                <small class=""
+                                                    style="font-size:12px">{{ __('messages.per_night') }}</small>
                                             </div>
                                         @endif
                                     </div>
@@ -565,26 +578,33 @@
                         </div>
                     </div>
                 </div>
-                @if(count($featuredTours) > 0)
+                @if (count($featuredTours) > 0)
                     <div class="item-slider">
                         @foreach ($featuredTours as $featuredTour)
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($featuredTour['id']) }}" aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredTour['voucher']['city'])), [], null, $featuredTour['voucher']['country']) }} Image">
+                                    <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($featuredTour['id']) }}"
+                                        aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredTour['voucher']['city'])), [], null, $featuredTour['voucher']['country']) }} Image">
                                         <div class="trend-image position-relative">
-                                            @if($featuredTour->image_thumbnail())
-                                                <div class="card-bg-img" style="background-image: url('{{ getImageResource($featuredTour->image_thumbnail()) }}')">
+                                            @if ($featuredTour->voucher->featured_image->first())
+                                                <div class="card-bg-img"
+                                                    style="background-image: url('{{ getImageResource($featuredTour->voucher->featured_image->first()->imagePath) }}')">
                                                 </div>
-                                                <div class="color-overlay">
-                                                </div>
+                                                <div class="color-overlay"></div>
                                             @endif
+
                                         </div>
                                     </a>
                                     <div class="trend-content p-3 position-relative">
 
-                                        <small class="theme ">@autotransCity($featuredTour['voucher']['city']), @autotransCountry($featuredTour['voucher']['country'])</small>
+                                        <small class="theme ">
+                                            @if (!empty($featuredTour['voucher']['city']))
+                                                @autotransCity($featuredTour['voucher']['city']),
+                                            @endif @autotransCountry($featuredTour['voucher']['country'])
+                                        </small>
                                         <div class="d-flex">
-                                            <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($featuredTour['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                            <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($featuredTour['id']) }}"
+                                                class="text-truncate w-100 fs-5" style="font-weight:550;">
                                                 @autotransHotel(trim($featuredTour['accommodation']))
                                             </a>
                                         </div>
@@ -602,9 +622,10 @@
                                             </div>
                                         </div>
 
-                                        @if(is_array($featuredTour['voucher']) && count($featuredTour['voucher']) > 0)
+                                        @if (is_array($featuredTour['voucher']) && count($featuredTour['voucher']) > 0)
                                             <div class="d-flex flex-column gap-1">
-                                                <small class="mt-2" style="font-size:12px">{{ __('messages.from') }}</small>
+                                                <small class="mt-2"
+                                                    style="font-size:12px">{{ __('messages.from') }}</small>
                                                 <div class="tooltip-main">
                                                     <div class=" fs-6 lh-1 fw-bold theme">
                                                         {{ $masaya->convert($featuredTour['voucher']['price']) }} /
@@ -614,14 +635,18 @@
                                                     <div class="tooltip-content border">
                                                         {{ __('messages.use_masaya_points', ['points' => number_format($featuredTour['room'][0]['masayaPoints'])]) }}
                                                         @if (Auth::user())
-                                                            <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
+                                                            <a href="/masayaPoints"
+                                                                class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                         @else
-                                                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
+                                                            <a href="#" data-bs-toggle="modal"
+                                                                data-bs-target="#loginModal"
+                                                                class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
                                                         @endif
                                                     </div>
                                                 </div>
 
-                                                <small class="" style="font-size:12px">{{ __('messages.per_night') }}</small>
+                                                <small class=""
+                                                    style="font-size:12px">{{ __('messages.per_night') }}</small>
                                             </div>
                                         @endif
                                     </div>
@@ -653,19 +678,27 @@
                         </div>
                     </div>
                 </div>
-                @if(count($featuredDinings) > 0)
+                @if (count($featuredDinings) > 0)
                     <div class="item-slider">
                         @foreach ($featuredDinings as $featuredDining)
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
                                     {{-- <a href="{{ Module::has('Dining') ? '/dining' : '/diningPage' }}/{{ Crypt::encryptString($featuredDining['id']) }}" aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredDining['hotelName'])), [], null, $featuredDining['hotelName']) }} Image"> --}}
-                                    <a href="/dining/restaurant/{{$featuredDining['id'] }}">
+                                    <a href="/dining/restaurant/{{ $featuredDining['id'] }}">
                                         <div class="trend-image position-relative">
-                                            @if($featuredDining->getRestaurantImageAttribute())
-                                                <div class="card-bg-img" style="background-image: url('{{ getImageResource($featuredDining->getRestaurantImageAttribute()) }}')">
+                                            {{-- @if ($featuredDining->getRestaurantImageAttribute())
+                                                <div class="card-bg-img"
+                                                    style="background-image: url('{{ getImageResource($featuredDining->getRestaurantImageAttribute()) }}')">
                                                 </div>
                                                 <div class="color-overlay">
                                                 </div>
+                                            @endif --}}
+
+                                            @if ($featuredDining->featuredImage->first())
+                                                <div class="card-bg-img"
+                                                    style="background-image: url('{{ getImageResource($featuredDining->featuredImage->first()->imagePath) }}')">
+                                                </div>
+                                                <div class="color-overlay"></div>
                                             @endif
                                         </div>
                                     </a>
@@ -673,7 +706,8 @@
 
                                         <small class="theme ">@autotransCity($featuredDining['city']), @autotransCountry($featuredDining['country']['name'])</small>
                                         <div class="d-flex">
-                                            <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredDining['id']) }}" class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                            <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredDining['id']) }}"
+                                                class="text-truncate w-100 fs-5" style="font-weight:550;">
                                                 @autotransHotel(trim($featuredDining['name']))
                                             </a>
                                         </div>
@@ -691,26 +725,32 @@
                                             </div>
                                         </div>
 
-                                        @if(is_array($featuredDining['vouchers']) && count($featuredDining['vouchers']) > 0)
+                                        @if (is_array($featuredDining['vouchers']) && count($featuredDining['vouchers']) > 0)
                                             <div class="d-flex flex-column gap-1">
-                                                <small class="mt-2" style="font-size:12px">{{ __('messages.from') }}</small>
+                                                <small class="mt-2"
+                                                    style="font-size:12px">{{ __('messages.from') }}</small>
                                                 <div class="tooltip-main">
                                                     <div class=" fs-6 lh-1 fw-bold theme">
-                                                        {{ $masaya->convert($featuredDining['vouchers'][0]['selling_price']) }} /
+                                                        {{ $masaya->convert($featuredDining['vouchers'][0]['selling_price']) }}
+                                                        /
                                                         {{ number_format($featuredDining['vouchers'][0]['masaya_points']) }}pts
 
                                                     </div>
                                                     <div class="tooltip-content border">
                                                         {{ __('messages.use_masaya_points', ['points' => number_format($featuredDining['vouchers'][0]['masayaPoints'])]) }}
                                                         @if (Auth::user())
-                                                            <a href="/masayaPoints" class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
+                                                            <a href="/masayaPoints"
+                                                                class="fw-bold theme">{{ __('messages.buy_masaya_points') }}</a>.
                                                         @else
-                                                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
+                                                            <a href="#" data-bs-toggle="modal"
+                                                                data-bs-target="#loginModal"
+                                                                class="fw-bold theme">{{ __('messages.login_to_purchase') }}</a>.
                                                         @endif
                                                     </div>
                                                 </div>
 
-                                                <small class="" style="font-size:12px">{{ __('messages.per_night') }}</small>
+                                                <small class=""
+                                                    style="font-size:12px">{{ __('messages.per_night') }}</small>
                                             </div>
                                         @endif
                                     </div>
@@ -748,14 +788,17 @@
                 @foreach ($listDestinations as $destination)
                     <div class="col-md-6 col-lg-4">
                         <a href="/destinationDetail/{{ $destination['id'] }}?destination={{ $destination['country'] }}">
-                            <div class="destination-card rounded" style=" background-image: url('{{ $destination['images'][0] }}');">
+                            <div class="destination-card rounded"
+                                style=" background-image: url('{{ $destination['images'][0] }}');">
                                 <div class="destination-card-content">
                                     <h1 class="fw-bold text-white">
                                         @autotransCountry($destination['country'])
                                     </h1>
                                 </div>
-                                @if(count($destinationCount))
-                                    <div class="destination-description">{{ $destinationCount[$i]['hotel'] }} {{ __('messages.hotels_count') }} | {{ $destinationCount[$i]['tours'] }} {{ __('messages.tours_count') }}</div>
+                                @if (count($destinationCount))
+                                    <div class="destination-description">{{ $destinationCount[$i]['hotel'] }}
+                                        {{ __('messages.hotels_count') }} | {{ $destinationCount[$i]['tours'] }}
+                                        {{ __('messages.tours_count') }}</div>
                                     <div class="destination-backdrop"></div>
                                 @endif
                             </div>
@@ -772,9 +815,11 @@
 
     <section class="">
         <div class="container">
-            <a href="{{ Auth::check() ? '/masayaPoints#epicPoints' : '#' }}" @unless (Auth::check()) data-bs-toggle="modal" data-bs-target="#loginModal" @endunless
-            class=" d-flex justify-content-center">
-                <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner" class="reward-banner">
+            <a href="{{ Auth::check() ? '/masayaPoints#epicPoints' : '#' }}"
+                @unless (Auth::check()) data-bs-toggle="modal" data-bs-target="#loginModal" @endunless
+                class=" d-flex justify-content-center">
+                <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
+                    class="reward-banner">
             </a>
         </div>
     </section>
@@ -798,9 +843,7 @@
 @endsection
 
 @section('jsPlugin')
-    <script src="{{ asset('customer/js/plugin.js') }}">
-
-    </script>
+    <script src="{{ asset('customer/js/plugin.js') }}"></script>
 @endsection
 
 @section('customPageJS')

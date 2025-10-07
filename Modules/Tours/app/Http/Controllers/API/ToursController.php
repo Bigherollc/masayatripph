@@ -343,7 +343,41 @@ class ToursController extends Controller
                 $description =  'Deduct '.$masaya_points_payment.' points for tour booking (Payment Reference # '.$payment_reference_no.')';
 
                 if((new MasayaPointsService)->deduct($transaction->userId,$masaya_points_payment,$description)){
+                     $transaction->load([
+                        'guestInformation',
+                        'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion',
+                        'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion',
+                        'transactionDeal.transactionTravelPackageDetail.travelPackage.merchant',
+                    ]);
 
+                    // Generate a proper transaction number or use fallback
+                    $transactionNumber = $transaction->transactionNumber ?? ('TXN-' . str_pad($transaction->id, 6, '0', STR_PAD_LEFT));
+
+                    // Get customer info (assuming relation user or available fields)
+                    $customerEmail = $transaction->user->email ?? $transaction->email ?? 'N/A';
+                    $customerMobile = $transaction->user->mobile ?? 'N/A';
+
+                    // Build the email body cleanly
+                    $emailBody = [
+                        'subject' => 'Masaya Trip: Confirm Voucher Booking - ' . $transactionNumber,
+                        'guestInformation' => $transaction->guestInformation,
+                        'voucherNos' => $transaction->transactionDeal[0]->transactionTravelPackageDetail,
+                        'travelPackageDetails' => $transaction->transactionDeal[0]->transactionTravelPackageDetail[0]->travelPackage,
+                        'voucherDetails' => $transaction->transactionDeal[0]->transactionTravelPackageDetail[0]->travelPackage->voucher,
+                        'inclusions' => $transaction->transactionDeal[0]->transactionTravelPackageDetail[0]->travelPackage->voucher->packageInclusion,
+                        'exclusions' => $transaction->transactionDeal[0]->transactionTravelPackageDetail[0]->travelPackage->voucher->packageExclusion,
+                        'merchantDetails' => $transaction->transactionDeal[0]->transactionTravelPackageDetail[0]->travelPackage->merchant,
+                        'transactionNo' => $transactionNumber,
+                        'paymentMethod' => 'Masaya Points',
+                        'amount' => $masaya_points_payment,
+                        'currency' => $transaction->currency ?? 'PHP',
+                        'paymentReferenceNo' => $payment_reference_no,
+                        'specialRequest' => $transaction->specialRequest ?? '',
+                        'customerMobile' => $customerMobile,
+                        'customerEmail' => $customerEmail,
+                        'voucherLink' => env('APP_URL') . '/tourBookingDetail/' . Crypt::encryptString($transaction->id),
+                        'desiredDate' => $transaction->transactionDeal[0]->transactionTravelPackageDetail[0]->desiredDate,
+                    ];
                     (new BookingService)->paid($transaction,$voucher,$travel_package_details,$payment_reference_no,'Masaya Points',$masaya_points_payment,'MP');
 
                     return response()->json([
