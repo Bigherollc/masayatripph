@@ -6,12 +6,16 @@
 
     <section class="header-section">
         <div class="container d-flex justify-content-between align-items-center">
-            <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
             <div class="search-bar-container w-50">
-                <i class="fa fa-search"></i>
+                {{-- <i class="fa fa-search"></i> --}}
                 <input type="text" class="search-bar" placeholder="Search for blogs..."
                     wire:model.live.debounce.500ms="searchTerm">
             </div>
+            @if (auth()->check())
+                <div>
+                    <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
+                </div>
+            @endif
         </div>
     </section>
 
@@ -55,7 +59,7 @@
 
 
     <section class="blog-listing-section">
-        <div class="container">
+        <div class="container community-container">
             <div class="row">
                 <div class="col-lg-3">
                     <div class="sidebar">
@@ -88,11 +92,13 @@
                         </div>
                     </div>
                     <div wire:loading.remove wire:target="searchTerm">
+                        @if ($blogs && count($blogs) === 0)
+                            <p class="text-center w-100">No blogs found.</p>
+                        @endif
+
                         <div class="blog-content">
                             <div class="blog-grid">
-                                @if ($blogs && count($blogs) === 0)
-                                    <p class="text-center w-100">No blogs found.</p>
-                                @else
+                                @if ($blogs && count($blogs) > 0)
                                     @foreach ($blogs as $blog)
                                         <div class="blog-card">
                                             @php
@@ -113,15 +119,15 @@
                                             <div class="blog-card-footer">
                                                 <div class="engagement-icons">
                                                     <i class="fa fa-thumbs-up  @if (auth()->check()) @if ($this->hasReacted($blog->id, 'like')) text-primary @endif
-@else
-text-danger @endif cursor-pointer"
+                                                @else
+                                                text-primary @endif cursor-pointer"
                                                         wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
                                                     <span
                                                         class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
 
                                                     <i class="fa fa-thumbs-down @if (auth()->check()) @if ($this->hasReacted($blog->id, 'dislike')) text-danger @endif
-@else
-text-danger @endif cursor-pointer"
+                                                        @else
+                                                        text-danger @endif cursor-pointer"
                                                         wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"></i>
                                                     <span
                                                         class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
@@ -302,6 +308,9 @@ text-danger @endif cursor-pointer"
 
 
 @section('customPageJS')
+    <script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js"
+        referrerpolicy="origin"></script>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const carousel = document.querySelector('.featured-carousel');

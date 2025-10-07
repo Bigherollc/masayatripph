@@ -1,7 +1,10 @@
 .container {
-    max-width: 1200px;
     margin: 0 auto;
     padding: 0 15px;
+}
+
+.community-container {
+    max-width: 1200px;
 }
 
 .header-section {
@@ -152,7 +155,7 @@
 }
 
 .blog-card-footer {
-    display: flex;
+    /* display: flex; */
     justify-content: space-between;
     align-items: center;
     padding: 15px 20px;
