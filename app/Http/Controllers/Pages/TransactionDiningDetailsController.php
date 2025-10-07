@@ -11,6 +11,7 @@ use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Modules\Dining\Models\VoucherRestaurant;
 
 class TransactionDiningDetailsController extends Controller
 {
@@ -102,6 +103,7 @@ class TransactionDiningDetailsController extends Controller
 
             // Get all dining records
             $dinings = Dining::all(); // Adjust model name if needed
+            $vouchers = VoucherRestaurant::all(); // Adjust model name if needed
 
             // Get all transaction statuses
             $transactionStatuses = TransactionStatus::all(); // Adjust model name if needed
@@ -111,6 +113,7 @@ class TransactionDiningDetailsController extends Controller
                 'users' => $users,
                 'dinings' => $dinings,
                 'transactionStatuses' => $transactionStatuses,
+                'vouchers' => $vouchers
             ]);
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
@@ -224,9 +227,10 @@ class TransactionDiningDetailsController extends Controller
     public function exportData(Request $request)
     {
         $transactionDiningDetails = TransactionDiningDetails::with([
-            'dining.merchant',
-            'dining.voucher',
-            'transactionDeals.transaction.user'
+            'transactionDeals',
+            'transactionDeals',
+            'transactionDeals.transaction.user',
+            'voucher.restaurant'
         ])->get();
 
         if ($transactionDiningDetails->count() === 0) {
@@ -252,15 +256,16 @@ class TransactionDiningDetailsController extends Controller
 
             $i = 0;
             foreach ($transactionDiningDetails as $detail) {
+
                 $i++;
-                $merchantName = $detail->dining->merchant->merchantName ?? '';
+                $merchantName = $detail->voucher->restaurant->name ?? '';
 
                 $guestName = '';
                 if (isset($detail->transactionDeals->transaction->user)) {
                     $guestName = ($detail->transactionDeals->transaction->user->firstName ?? '') . ' ' . ($detail->transactionDeals->transaction->user->lastName ?? '');
                 }
 
-                $voucherName = $detail->dining->voucher->voucherName ?? '';
+                $voucherName = $detail->voucher->name ?? '';
 
                 $row = [
                     'SI'             => $i,
