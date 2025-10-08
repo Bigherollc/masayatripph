@@ -17,6 +17,7 @@ use App\Models\TransactionTravelPackageDetail;
 use App\Models\TransactionType;
 use App\Models\TravelPackage;
 use App\Models\TravelPackageImage;
+use App\Models\TravelRate;
 use App\Models\Voucher;
 use App\Models\VoucherCategory;
 use App\Models\VoucherImage;
@@ -113,6 +114,17 @@ class ToursController extends Controller
             $tour_types = $request->tour_types;
             $filters = $request->filters;
 
+            // --- Rates logic start ---
+            $minPrice = (float) $request->input('minPrice', 0);
+            $maxPrice = (float) $request->input('maxPrice', 0);
+
+            $overallPriceRange = TravelRate::selectRaw('MIN(selling_price) as minPrice, MAX(selling_price) as maxPrice')
+                ->first();
+
+            $minPrice = $minPrice > 0 ? $minPrice : ($overallPriceRange->minPrice ?? 0);
+            $maxPrice = $maxPrice > 0 ? $maxPrice : ($overallPriceRange->maxPrice ?? 999999);
+            // --- Rates logic end ---
+
             $query = TravelPackage::with(['voucher','voucher.packageInclusion','voucher.voucherImage'])
                 ->whereIn('tourCategory', ['domestic', 'international'])
                 ->whereHas('voucher', function ($q) use ($request,$desired_date,$pax,$country,$city,$inclusions,$destination) {
@@ -120,6 +132,14 @@ class ToursController extends Controller
                         ->whereDate('validFrom', '<=', $desired_date->format('Y-m-d'))
                         ->where('status', 1)
                         ->where('quantity', '>', 0);
+
+                    // --- Rates availability filter start ---
+                    $q->whereHas('travelPackage.rates', function ($rateQuery) use ($desired_date) {
+                        $rateQuery->whereDate('date', $desired_date->format('Y-m-d'))
+                            ->where('availability', '>', 0);
+                    });
+                    // --- Rates availability filter end ---
+
                     $q->when($request->filled('destination'), function ($q) use($destination) {
                         $q->where(function ($q)  use($destination) {
                             $q->orWhere('voucherName', 'LIKE', '%' . $destination . '%')
@@ -154,8 +174,32 @@ class ToursController extends Controller
                     }
                 });
 
+            // --- Add rates min price eager load ---
+            $query->with(['rates' => function ($q) use ($desired_date, $minPrice, $maxPrice) {
+                $q->select('travel_package_id', DB::raw('MIN(selling_price) as min_price'), DB::raw('MIN(points) as points'))
+                    ->whereDate('date', $desired_date->format('Y-m-d'))
+                    ->whereBetween('selling_price', [$minPrice, $maxPrice])
+                    ->where('availability', '>', 0)
+                    ->groupBy('travel_package_id');
+            }]);
 
             $tours = $query->paginate(12);
+
+            if ($tours->isEmpty()) {
+                $tours = TravelPackage::with(['voucher','voucher.packageInclusion','voucher.voucherImage', 'rates' => function ($q) use ($desired_date, $minPrice, $maxPrice) {
+                        $q->select('travel_package_id', DB::raw('MIN(selling_price) as min_price'), DB::raw('MIN(points) as points'))
+                            ->whereDate('date', $desired_date->format('Y-m-d'))
+                            ->whereBetween('selling_price', [$minPrice, $maxPrice])
+                            ->where('availability', '>', 0)
+                            ->groupBy('travel_package_id');
+                    }])
+                    ->where('isFeatured', 1)
+                    ->whereHas('rates', function ($rateQuery) use ($desired_date) {
+                        $rateQuery->whereDate('date', $desired_date->format('Y-m-d'))
+                            ->where('availability', '>', 0);
+                    })
+                    ->paginate(12);
+            }
 
             return response()->json([
                 'message' => 'success',
@@ -167,6 +211,8 @@ class ToursController extends Controller
                     'last_page' => $tours->lastPage(),
                     'next_page_url' => $tours->nextPageUrl(),
                     'prev_page_url' => $tours->previousPageUrl(),
+                    'min_price' => $overallPriceRange->minPrice ?? 0,
+                    'max_price' => $overallPriceRange->maxPrice ?? 999999,
                 ]
             ], 200);
 
@@ -174,6 +220,8 @@ class ToursController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
+
 
     public function transactionDetails($id)
     {
