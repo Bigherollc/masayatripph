@@ -11,9 +11,14 @@
                 <input type="text" class="search-bar" placeholder="Search for blogs..."
                     wire:model.live.debounce.500ms="searchTerm">
             </div>
-            @if (auth()->check())
+            @if (Auth::check())
                 <div>
                     <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
+                </div>
+            @else
+                <div>
+                    <a href="#" class="write-blog-btn" data-bs-toggle="modal" data-bs-target="#loginModal">Write
+                        Blog</a>
                 </div>
             @endif
         </div>
@@ -118,30 +123,50 @@
                                             </a>
                                             <div class="blog-card-footer">
                                                 <div class="engagement-icons">
-                                                    <i class="fa fa-thumbs-up  @if (auth()->check()) @if ($this->hasReacted($blog->id, 'like')) text-primary @endif
-                                                @else
-                                                text-primary @endif cursor-pointer"
-                                                        wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
-                                                    <span
-                                                        class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
 
-                                                    <i class="fa fa-thumbs-down @if (auth()->check()) @if ($this->hasReacted($blog->id, 'dislike')) text-danger @endif
-                                                        @else
-                                                        text-danger @endif cursor-pointer"
-                                                        wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"></i>
-                                                    <span
-                                                        class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
 
-                                                    <i class="fa fa-share-alt cursor-pointer"
-                                                        wire:click="toggleShareMode({{ $blog->id }})"></i>
-                                                    <span
-                                                        class="share-count">{{ $this->getReactionCount($blog->id, 'shares_count') }}</span>
+                                                    @if (Auth::check())
+                                                        <i class="fa fa-thumbs-up
+                                                            {{ $this->hasReacted($blog->id, 'like') ? 'text-primary' : 'text-secondary' }}
+                                                            cursor-pointer"
+                                                            wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
+                                                    @else
+                                                        <i class="fa fa-thumbs-up text-secondary cursor-pointer"
+                                                        data-bs-toggle="modal" data-bs-target="#loginModal"></i>
+                                                    @endif
+                                                    <span class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
+
+
+
+                                                    @if (Auth::check())
+                                                        <i class="fa fa-thumbs-down
+                                                            {{ $this->hasReacted($blog->id, 'dislike') ? 'text-danger' : 'text-secondary' }}
+                                                            cursor-pointer"
+                                                            wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"></i>
+                                                    @else
+                                                        <i class="fa fa-thumbs-down text-secondary cursor-pointer"
+                                                        data-bs-toggle="modal" data-bs-target="#loginModal"></i>
+                                                    @endif
+                                                    <span class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
+
+
+
+                                                    @if (Auth::check())
+                                                        <i class="fa fa-share-alt text-secondary cursor-pointer"
+                                                            wire:click="toggleShareMode({{ $blog->id }})"></i>
+                                                    @else
+                                                        <i class="fa fa-share-alt text-secondary cursor-pointer"
+                                                        data-bs-toggle="modal" data-bs-target="#loginModal"></i>
+                                                    @endif
+                                                    <span class="share-count">{{ $this->getReactionCount($blog->id, 'shares_count') }}</span>
 
                                                 </div>
+
                                                 <div class="author-info">
                                                     <span>By {{ $blog->user->name ?? 'User' }}</span>
                                                 </div>
                                             </div>
+
 
                                         </div>
                                     @endforeach

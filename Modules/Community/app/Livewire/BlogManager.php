@@ -127,52 +127,62 @@ class BlogManager extends Component
 
     public function toggleShareMode($postId)
     {
-        $post = Post::find($postId);
+        $userId = auth()->id();
 
-        if ($post) {
-            $userId = auth()->id() ?? 4277;
-
-            PostReaction::create([
-                'post_id' => $postId,
-                'user_id' => $userId,
-                'type'    => 'share',
-            ]);
-
-            $this->shareUrl = route('blog-detail', $post->id);
+        if ( $userId &&  $userId != null){
             $this->shareMode = true;
 
-            $this->loadBlogs();
+            $post = Post::find($postId);
+
+            if ($post) {
+
+                PostReaction::create([
+                    'post_id' => $postId,
+                    'user_id' => $userId,
+                    'type'    => 'share',
+                ]);
+
+                $this->shareUrl = route('blog-detail', $post->id);
+                $this->shareMode = true;
+
+                $this->loadBlogs();
+            }
+        } else {
+            $this->shareMode = false;
         }
     }
 
 
     public function toggleReaction($postId, $type)
     {
-        $userId = auth()->id() ?? 4277;
+        $userId = auth()->id();
+        if ( $userId &&  $userId != null){
+            $existing = PostReaction::where('post_id', $postId)
+                ->where('user_id', $userId)
+                ->whereIn('type', ['like', 'dislike'])
+                ->first();
 
-        $existing = PostReaction::where('post_id', $postId)
-            ->where('user_id', $userId)
-            ->whereIn('type', ['like', 'dislike'])
-            ->first();
-
-        $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
-        if (!$existing) {
-            PostReaction::create([
-                'post_id' => $postId,
-                'user_id' => $userId,
-                'type'    => $dbType,
-            ]);
-            $this->updateReaction($postId, $type);
-        } elseif ($existing->type === $dbType) {
-            $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
-            $existing->delete();
-            $this->updateReaction($postId, $type, -1);
+            $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
+            if (!$existing) {
+                PostReaction::create([
+                    'post_id' => $postId,
+                    'user_id' => $userId,
+                    'type'    => $dbType,
+                ]);
+                $this->updateReaction($postId, $type);
+            } elseif ($existing->type === $dbType) {
+                $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
+                $existing->delete();
+                $this->updateReaction($postId, $type, -1);
+            } else {
+                $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
+                $existing->update(['type' => $dbType]);
+                PostReaction::where('post_id', $postId)->first();
+                $this->updateReaction($postId, $newType, -1);
+                $this->updateReaction($postId, $type);
+            }
         } else {
-            $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
-            $existing->update(['type' => $dbType]);
-            PostReaction::where('post_id', $postId)->first();
-            $this->updateReaction($postId, $newType, -1);
-            $this->updateReaction($postId, $type);
+            $this->shareMode = false;
         }
     }
     // public function updateReaction($postId, $type, $count = 1)
