@@ -109,7 +109,7 @@ class TourForm extends Component
 
     public function mount($category = null, $subCategory = null, $touristType = null, $id = null)
     {
-        dd($this->tabs);
+        // dd($this->tabs);
         $this->category = $category;
         $this->subCategory = $subCategory;
         $this->touristType = $touristType;

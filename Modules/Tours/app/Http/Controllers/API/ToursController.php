@@ -122,6 +122,126 @@ class ToursController extends Controller
         }
     }
 
+    // public function search(Request $request)
+    // {
+    //     try {
+
+    //         $destination = $request->destination;
+    //         $desired_date = $request->has('desired_date') ? Carbon::parse($request->desired_date) : Carbon::now();
+    //         $pax = $request->pax;
+    //         $country = $request->country;
+    //         $city = $request->city;
+    //         $inclusions = $request->inclusions;
+    //         $tour_types = $request->tour_types;
+    //         $filters = $request->filters;
+
+    //         // --- Rates logic start ---
+    //         $minPrice = (float) $request->input('minPrice', 0);
+    //         $maxPrice = (float) $request->input('maxPrice', 0);
+
+    //         $overallPriceRange = TravelRate::selectRaw('MIN(selling_price) as minPrice, MAX(selling_price) as maxPrice')
+    //             ->first();
+
+    //         $minPrice = $minPrice > 0 ? $minPrice : ($overallPriceRange->minPrice ?? 0);
+    //         $maxPrice = $maxPrice > 0 ? $maxPrice : ($overallPriceRange->maxPrice ?? 999999);
+    //         // --- Rates logic end ---
+
+    //         $query = TravelPackage::with(['voucher', 'voucher.packageInclusion', 'voucher.voucherImage'])
+    //             ->whereIn('tourCategory', ['domestic', 'international'])
+    //             ->whereHas('voucher', function ($q) use ($request, $desired_date, $pax, $country, $city, $inclusions, $destination) {
+    //                 $q->whereDate('validUntil', '>=', $desired_date->format('Y-m-d'))
+    //                     ->whereDate('validFrom', '<=', $desired_date->format('Y-m-d'))
+    //                     ->where('status', 1)
+    //                     ->where('quantity', '>', 0);
+
+    //                 // --- Rates availability filter start ---
+    //                 $q->whereHas('travelPackage.rates', function ($rateQuery) use ($desired_date) {
+    //                     $rateQuery->whereDate('date', $desired_date->format('Y-m-d'))
+    //                         ->where('availability', '>', 0);
+    //                 });
+    //                 // --- Rates availability filter end ---
+
+    //                 $q->when($request->filled('destination'), function ($q) use ($destination) {
+    //                     $q->where(function ($q)  use ($destination) {
+    //                         $q->orWhere('voucherName', 'LIKE', '%' . $destination . '%')
+    //                             ->orWhere('city', 'LIKE', '%' . $destination . '%')
+    //                             ->orWhere('country', 'LIKE', '%' . $destination . '%');
+    //                     });
+    //                 });
+    //                 $q->when($request->filled('pax'), function ($q) use ($pax) {
+    //                     $q->where('noOfPax', '>=', $pax);
+    //                 });
+    //                 $q->when($request->filled('inclusions') && count($inclusions) > 0, function ($q) use ($inclusions) {
+    //                     $q->whereHas('packageInclusion', function ($query) use ($inclusions) {
+    //                         $query->whereIn('voucherInclusionId', $inclusions);
+    //                     });
+    //                 });
+    //                 $q->when($request->filled('country'), function ($q) use ($country) {
+    //                     $q->where('country', $country);
+    //                 });
+    //                 $q->when($request->filled('city'), function ($q) use ($city) {
+    //                     $q->where('city', $city);
+    //                 });;
+    //             })
+    //             ->when($request->filled('tour_types') && count($tour_types) > 0, function ($q) use ($tour_types) {
+    //                 $q->whereIn('touristCategory', $tour_types);
+    //             })
+    //             ->when($request->filled('filters') && count($filters) > 0, function ($q) use ($filters) {
+    //                 if (in_array('accommodation', $filters)) {
+    //                     $q->whereNotNull('accommodation');
+    //                 }
+    //                 if (in_array('transportations', $filters)) {
+    //                     $q->whereNotNull('transportations');
+    //                 }
+    //             });
+
+    //         // --- Add rates min price eager load ---
+    //         $query->with(['rates' => function ($q) use ($desired_date, $minPrice, $maxPrice) {
+    //             $q->select('travel_package_id', DB::raw('MIN(selling_price) as min_price'), DB::raw('MIN(points) as points'))
+    //                 ->whereDate('date', $desired_date->format('Y-m-d'))
+    //                 ->whereBetween('selling_price', [$minPrice, $maxPrice])
+    //                 ->where('availability', '>', 0)
+    //                 ->groupBy('travel_package_id');
+    //         }]);
+
+    //         $tours = $query->paginate(12);
+
+    //         if ($tours->isEmpty()) {
+    //             $tours = TravelPackage::with(['voucher', 'voucher.packageInclusion', 'voucher.voucherImage', 'rates' => function ($q) use ($desired_date, $minPrice, $maxPrice) {
+    //                 $q->select('travel_package_id', DB::raw('MIN(selling_price) as min_price'), DB::raw('MIN(points) as points'))
+    //                     ->whereDate('date', $desired_date->format('Y-m-d'))
+    //                     ->whereBetween('selling_price', [$minPrice, $maxPrice])
+    //                     ->where('availability', '>', 0)
+    //                     ->groupBy('travel_package_id');
+    //             }])
+    //                 ->where('isFeatured', 1)
+    //                 ->whereHas('rates', function ($rateQuery) use ($desired_date) {
+    //                     $rateQuery->whereDate('date', $desired_date->format('Y-m-d'))
+    //                         ->where('availability', '>', 0);
+    //                 })
+    //                 ->paginate(12);
+    //         }
+
+    //         return response()->json([
+    //             'message' => 'success',
+    //             'tours' =>  [
+    //                 'data' =>  TourResource::collection($tours),
+    //                 'current_page' => $tours->currentPage(),
+    //                 'per_page' => $tours->perPage(),
+    //                 'total' => $tours->total(),
+    //                 'last_page' => $tours->lastPage(),
+    //                 'next_page_url' => $tours->nextPageUrl(),
+    //                 'prev_page_url' => $tours->previousPageUrl(),
+    //                 'min_price' => $overallPriceRange->minPrice ?? 0,
+    //                 'max_price' => $overallPriceRange->maxPrice ?? 999999,
+    //             ]
+    //         ], 200);
+    //     } catch (\Exception $e) {
+    //         return response()->json(['error' => $e->getMessage()], 500);
+    //     }
+    // }
+
+
     public function search(Request $request)
     {
         try {
@@ -135,58 +255,39 @@ class ToursController extends Controller
             $tour_types = $request->tour_types;
             $filters = $request->filters;
 
-            // --- Rates logic start ---
-            $minPrice = (float) $request->input('minPrice', 0);
-            $maxPrice = (float) $request->input('maxPrice', 0);
-
-            $overallPriceRange = TravelRate::selectRaw('MIN(selling_price) as minPrice, MAX(selling_price) as maxPrice')
-                ->first();
-
-            $minPrice = $minPrice > 0 ? $minPrice : ($overallPriceRange->minPrice ?? 0);
-            $maxPrice = $maxPrice > 0 ? $maxPrice : ($overallPriceRange->maxPrice ?? 999999);
-            // --- Rates logic end ---
-
-            $query = TravelPackage::with(['voucher', 'voucher.packageInclusion', 'voucher.voucherImage'])
+            $query = TravelPackage::with(['voucher','voucher.packageInclusion','voucher.voucherImage'])
                 ->whereIn('tourCategory', ['domestic', 'international'])
-                ->whereHas('voucher', function ($q) use ($request, $desired_date, $pax, $country, $city, $inclusions, $destination) {
-                    $q->whereDate('validUntil', '>=', $desired_date->format('Y-m-d'))
+                ->whereHas('voucher', function ($q) use ($request,$desired_date,$pax,$country,$city,$inclusions,$destination) {
+                    $q->whereDate('validUntil', '>=',$desired_date->format('Y-m-d'))
                         ->whereDate('validFrom', '<=', $desired_date->format('Y-m-d'))
                         ->where('status', 1)
                         ->where('quantity', '>', 0);
-
-                    // --- Rates availability filter start ---
-                    $q->whereHas('travelPackage.rates', function ($rateQuery) use ($desired_date) {
-                        $rateQuery->whereDate('date', $desired_date->format('Y-m-d'))
-                            ->where('availability', '>', 0);
-                    });
-                    // --- Rates availability filter end ---
-
-                    $q->when($request->filled('destination'), function ($q) use ($destination) {
-                        $q->where(function ($q)  use ($destination) {
+                    $q->when($request->filled('destination'), function ($q) use($destination) {
+                        $q->where(function ($q)  use($destination) {
                             $q->orWhere('voucherName', 'LIKE', '%' . $destination . '%')
                                 ->orWhere('city', 'LIKE', '%' . $destination . '%')
                                 ->orWhere('country', 'LIKE', '%' . $destination . '%');
                         });
                     });
-                    $q->when($request->filled('pax'), function ($q) use ($pax) {
-                        $q->where('noOfPax', '>=', $pax);
+                    $q->when($request->filled('pax'), function ($q) use($pax) {
+                        $q->where('noOfPax','>=',$pax);
                     });
-                    $q->when($request->filled('inclusions') && count($inclusions) > 0, function ($q) use ($inclusions) {
+                    $q->when($request->filled('inclusions') && count($inclusions) > 0, function ($q) use($inclusions) {
                         $q->whereHas('packageInclusion', function ($query) use ($inclusions) {
                             $query->whereIn('voucherInclusionId', $inclusions);
                         });
                     });
-                    $q->when($request->filled('country'), function ($q) use ($country) {
+                    $q->when($request->filled('country'), function ($q) use($country) {
                         $q->where('country', $country);
                     });
-                    $q->when($request->filled('city'), function ($q) use ($city) {
+                    $q->when($request->filled('city'), function ($q) use($city) {
                         $q->where('city', $city);
                     });;
                 })
-                ->when($request->filled('tour_types') && count($tour_types) > 0, function ($q) use ($tour_types) {
+                ->when($request->filled('tour_types') && count($tour_types) > 0, function ($q) use($tour_types) {
                     $q->whereIn('touristCategory', $tour_types);
                 })
-                ->when($request->filled('filters') && count($filters) > 0, function ($q) use ($filters) {
+                ->when($request->filled('filters') && count($filters) > 0, function ($q) use($filters) {
                     if (in_array('accommodation', $filters)) {
                         $q->whereNotNull('accommodation');
                     }
@@ -195,32 +296,8 @@ class ToursController extends Controller
                     }
                 });
 
-            // --- Add rates min price eager load ---
-            $query->with(['rates' => function ($q) use ($desired_date, $minPrice, $maxPrice) {
-                $q->select('travel_package_id', DB::raw('MIN(selling_price) as min_price'), DB::raw('MIN(points) as points'))
-                    ->whereDate('date', $desired_date->format('Y-m-d'))
-                    ->whereBetween('selling_price', [$minPrice, $maxPrice])
-                    ->where('availability', '>', 0)
-                    ->groupBy('travel_package_id');
-            }]);
 
             $tours = $query->paginate(12);
-
-            if ($tours->isEmpty()) {
-                $tours = TravelPackage::with(['voucher', 'voucher.packageInclusion', 'voucher.voucherImage', 'rates' => function ($q) use ($desired_date, $minPrice, $maxPrice) {
-                    $q->select('travel_package_id', DB::raw('MIN(selling_price) as min_price'), DB::raw('MIN(points) as points'))
-                        ->whereDate('date', $desired_date->format('Y-m-d'))
-                        ->whereBetween('selling_price', [$minPrice, $maxPrice])
-                        ->where('availability', '>', 0)
-                        ->groupBy('travel_package_id');
-                }])
-                    ->where('isFeatured', 1)
-                    ->whereHas('rates', function ($rateQuery) use ($desired_date) {
-                        $rateQuery->whereDate('date', $desired_date->format('Y-m-d'))
-                            ->where('availability', '>', 0);
-                    })
-                    ->paginate(12);
-            }
 
             return response()->json([
                 'message' => 'success',
@@ -232,15 +309,13 @@ class ToursController extends Controller
                     'last_page' => $tours->lastPage(),
                     'next_page_url' => $tours->nextPageUrl(),
                     'prev_page_url' => $tours->previousPageUrl(),
-                    'min_price' => $overallPriceRange->minPrice ?? 0,
-                    'max_price' => $overallPriceRange->maxPrice ?? 999999,
                 ]
             ], 200);
+
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
 
 
     public function transactionDetails($id)

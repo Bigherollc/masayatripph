@@ -105,7 +105,7 @@
                     @foreach ($media as $m)
                         <div class="col-md-3">
                             {{-- @if (str_contains($m->media_type, 'image')) --}}
-                                <img src="{{ getImageResource($blog->media->first()->file_path) }}" class="img-fluid" />
+                                <img src="{{ getImageResource($m->file_path) }}" class="img-fluid" />
                             {{-- @else
                                 <video controls class="w-100">
                                     <source src="{{ asset('storage/' . $m->file_path) }}" type="{{ $m->media_type }}">

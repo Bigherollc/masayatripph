@@ -29,6 +29,17 @@ class CategoryManager extends Component
         }
     }
 
+     public function destroy($id)
+    {
+        PostCategory::where('id', $id)->delete();
+
+        // Flash a success message if you want
+        session()->flash('success', 'Package deleted successfully.');
+
+        // Or just refresh pagination to avoid "empty page" issue
+        $this->resetPage();
+    }
+
     public function render()
     {
         $data = PostCategory::orderBy('id', 'desc')
