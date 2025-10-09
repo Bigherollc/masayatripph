@@ -442,7 +442,7 @@ class CheckoutController extends Controller
                 $cancellation = CancellationPolicy::where('hotelId', $transactionHotelDetail['hotelId'])->first();
             }
 
-            if ($cancellation) {
+            if (isset($cancellation)) {
                 $daysToCancel = $cancellation->daysToCancel;
                 $cancellationFee = $cancellation->cancellationFee;
                 if ($cancellationFee > 0) {
