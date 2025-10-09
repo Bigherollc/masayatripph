@@ -282,9 +282,10 @@
 
 
                             <button type="submit" class="btn btn-primary">
-                                <span wire:loading.remove>Publish Blog Post</span>
-                                <span wire:loading>Publishing...</span>
+                                <span wire:loading.remove wire:target="createBlog">Publish Blog Post</span>
+                                <span wire:loading wire:target="createBlog">Publishing...</span>
                             </button>
+
                         </form>
                     </div>
                 </div>

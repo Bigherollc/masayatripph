@@ -46,11 +46,11 @@ class BlogManager extends Component
     public $title, $country, $city, $category_id, $description, $image;
 
     protected $rules = [
-        'title'       => 'required|min:10|max:255',
+        'title'       => 'required|max:255',
         'country'     => 'required|string',
         'city'        => 'required|string',
         'category_id' => 'required|exists:posts_category,id',
-        'description' => 'required|min:50',
+        'description' => 'required',
         'image'       => 'nullable|image|max:2048',
     ];
 
@@ -86,10 +86,13 @@ class BlogManager extends Component
             ]);
         }
 
-        session()->flash('success', 'Post created successfully.');
 
-        // You may want to reset the properties after successful creation
         $this->reset(['title', 'country', 'city', 'category_id', 'description', 'image']);
+        $this->resetValidation();
+
+
+        $this->loadFeaturedBlogs();
+        $this->loadReactions();
 
         $this->closeModal();
     }
