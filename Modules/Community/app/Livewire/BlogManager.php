@@ -8,6 +8,7 @@ use App\Models\PostCategory;
 use App\Models\PostMedia;
 use App\Models\PostReaction;
 use App\Models\User;
+use App\Services\StorageService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -15,6 +16,7 @@ use Livewire\WithFileUploads;
 use Mews\Purifier\Facades\Purifier;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\MasayaPoints\Services\MasayaPointsService;
+use Intervention\Image\Laravel\Facades\Image;
 
 class BlogManager extends Component
 {
@@ -76,11 +78,31 @@ class BlogManager extends Component
 
         // FIX 3: Check $this->image (the public property) instead of $this->media_file
         if (!empty($this->image)) {
-            $path = $this->image->store('uploads/posts', 'public');
+                $fileName = $this->image->getClientOriginalName();
+                $filePath = 'uploads/posts/' . $fileName;
+
+                $upload = $this->image;
+                $image = Image::read($this->image);
+
+
+                $originalWidth = $image->width();
+                $originalHeight = $image->height();
+
+                $image = $image->resize(
+                    intval($originalWidth * 0.5),
+                    intval($originalHeight * 0.5)
+                );
+
+                $savedPath = StorageService::storeToMultipleDisk(
+                    $filePath,
+                    $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                );
+
+            // $path = $this->image->store('uploads/posts', 'public');
             PostMedia::create([
                 'post_id'     => $post->id,
                 'media_type'  => 'image',
-                'file_path'   => $path,
+                'file_path'   => $savedPath,
                 'caption'     => null,
                 'order_index' => 0
             ]);
@@ -135,7 +157,7 @@ class BlogManager extends Component
     {
         $userId = auth()->id();
 
-        if ( $userId &&  $userId != null){
+        if ($userId &&  $userId != null) {
 
             $post = Post::find($postId);
 
@@ -162,7 +184,7 @@ class BlogManager extends Component
     {
         $userId = auth()->id();
 
-        if ( $userId &&  $userId != null){
+        if ($userId &&  $userId != null) {
 
             $post = Post::find($postId);
 
@@ -191,7 +213,7 @@ class BlogManager extends Component
     public function toggleReaction($postId, $type)
     {
         $userId = auth()->id();
-        if ( $userId &&  $userId != null){
+        if ($userId &&  $userId != null) {
             $existing = PostReaction::where('post_id', $postId)
                 ->where('user_id', $userId)
                 ->whereIn('type', ['like', 'dislike'])
@@ -271,7 +293,7 @@ class BlogManager extends Component
         return true;
     }
 
-    public function hasReacted ($postId, $type)
+    public function hasReacted($postId, $type)
     {
         $userId = auth()->id();
 
@@ -302,9 +324,10 @@ class BlogManager extends Component
         }
 
         if ($this->searchTerm) {
-            $query->where(fn($q) =>
+            $query->where(
+                fn($q) =>
                 $q->where('title', 'like', "%{$this->searchTerm}%")
-                ->orWhere('description', 'like', "%{$this->searchTerm}%")
+                    ->orWhere('description', 'like', "%{$this->searchTerm}%")
             );
         }
 

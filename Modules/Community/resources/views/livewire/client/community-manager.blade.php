@@ -113,7 +113,7 @@
                                             @endphp
                                             <a href="{{ route('blog-detail', ['id' => $blog->id]) }}"
                                                 class="blog-card-link">
-                                                <img src="{{ $image }}" alt="{{ $blog->title }}"
+                                                <img src="{{ getImageResource($blog->media->first()->file_path) }}" alt="{{ $blog->title }}"
                                                     class="blog-card-image">
                                                 <div class="blog-card-content">
                                                     <span class="category">{{ $blog->country }}</span>

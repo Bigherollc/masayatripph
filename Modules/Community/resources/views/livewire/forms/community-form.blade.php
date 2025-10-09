@@ -91,7 +91,7 @@
         </div>
 
         <div class="form-group">
-            <label>Upload Media (Images/Videos)</label>
+            <label>Upload Media (Image)</label>
             <input type="file" wire:model="media_file" class="form-control" />
             @error('media_file')
                 <span class="text-danger">{{ $message }}</span>
@@ -104,13 +104,13 @@
                 <div class="row">
                     @foreach ($media as $m)
                         <div class="col-md-3">
-                            @if (str_contains($m->media_type, 'image'))
-                                <img src="{{ asset('storage/' . $m->file_path) }}" class="img-fluid" />
-                            @else
+                            {{-- @if (str_contains($m->media_type, 'image')) --}}
+                                <img src="{{ getImageResource($blog->media->first()->file_path) }}" class="img-fluid" />
+                            {{-- @else
                                 <video controls class="w-100">
                                     <source src="{{ asset('storage/' . $m->file_path) }}" type="{{ $m->media_type }}">
                                 </video>
-                            @endif
+                            @endif --}}
                         </div>
                     @endforeach
                 </div>
