@@ -134,11 +134,7 @@ class MasayaPointsController extends Controller
             "prms" => [
                 "cid" => $cid,
                 "pin" => $pin,
-                // "includePic" => "0",
-                // "includeWallet" => "0",
-                // "valPin" => "1",
-                "purpose" => "comp",
-                "billValue" => "1000"
+                "purpose" => "comp"
             ],
         ];
 
