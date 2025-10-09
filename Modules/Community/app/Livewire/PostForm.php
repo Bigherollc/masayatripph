@@ -101,11 +101,11 @@ class PostForm extends Component
         // Handle media uploads
         if (!empty($this->media_file)) {
 
-            $fileName = $this->image->getClientOriginalName();
+            $fileName = $this->media_file->getClientOriginalName();
                 $filePath = 'uploads/posts/' . $fileName;
 
-                $upload = $this->image;
-                $image = Image::read($this->image);
+                $upload = $this->media_file;
+                $image = Image::read($this->media_file);
 
 
                 $originalWidth = $image->width();

@@ -31,6 +31,17 @@ class PostManager extends Component
         }
     }
 
+    public function destroy($id)
+    {
+        Post::where('id', $id)->delete();
+
+        // Flash a success message if you want
+        session()->flash('success', 'Package deleted successfully.');
+
+        // Or just refresh pagination to avoid "empty page" issue
+        $this->resetPage();
+    }
+
     public function render()
     {
         $data = Post::with('user', 'category', 'media')
