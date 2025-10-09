@@ -135,14 +135,13 @@
 @endsection
 
 @section('content')
-    @php
-        $bgImage =
-            isset($blog->media[0]) && $blog->media[0]->file_path
-                ? getImageResource($blog->media[0]->file_path)
-                : 'https://images.unsplash.com/600*400';
+   @php
+        $image = $blog->media->first()
+            ? getImageResource($blog->media->first()->file_path)
+            : asset('customer/images/post_default_image.png');
     @endphp
     <div class="article-header"
-        style="background-image: url('{{ $bgImage }}'); background-size: cover; background-position: center;">
+        style="background-image: url('{{ $image }}'); background-size: cover; background-position: center;">
         <div class="position-absolute container bottom-0 text-white mb-3">
             <a href="{{ route('community') }}" class="text-white pb-2" style="z-index: 2; position: relative;">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
