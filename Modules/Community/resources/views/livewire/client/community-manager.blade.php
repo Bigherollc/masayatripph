@@ -108,12 +108,12 @@
                                         <div class="blog-card">
                                             @php
                                                 $image = $blog->media->first()
-                                                    ? Storage::url($blog->media->first()->file_path)
+                                                    ? getImageResource($blog->media->first()->file_path)
                                                     : asset('customer/images/post_default_image.png');
                                             @endphp
                                             <a href="{{ route('blog-detail', ['id' => $blog->id]) }}"
                                                 class="blog-card-link">
-                                                <img src="{{ getImageResource($blog->media->first()->file_path) }}" alt="{{ $blog->title }}"
+                                                <img src="{{ $image }}" alt="{{ $blog->title }}"
                                                     class="blog-card-image">
                                                 <div class="blog-card-content">
                                                     <span class="category">{{ $blog->country }}</span>
