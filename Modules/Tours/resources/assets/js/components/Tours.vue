@@ -1,5 +1,5 @@
 <template>
-    <div> 
+    <div>
         <form id="searchForm">
             <div style="z-index: 8" class="container-fluid px-2 headerBg">
                 <div class="container w-12 md:w-7 position-absolute top-50 start-50 translate-middle">
@@ -22,7 +22,7 @@
                                 <div v-if="showTypeAhead" class="popper-destination">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            
+
                                             <div v-if="loading" class="d-flex justify-content-center">
                                                 <i class="fa-solid fa-spinner spinner"></i>
                                             </div>
@@ -74,7 +74,7 @@
                         />
                     </div>
                 </div>
-                
+
             </div>
         </form>
         <div class="row container mx-auto py-4" style="z-index: 1">
@@ -228,7 +228,7 @@
                             </div>
                         </div>
 
-                        <div class="d-flex flex-column md:flex-row justify-content-between align-items-center my-3">
+                        <div class="flex-column md:flex-row justify-content-between align-items-center my-3">
                             <div>
                                 <a
                                     :href="`/tours/${tour.id}?destination=${encodeURIComponent(destination)}`"
@@ -241,8 +241,8 @@
                             <div class="d-flex flex-column">
                                 <div class="fs-6 lh-1 fw-bold theme">
                                     {{ tour.price }} ({{ tour.masaya_points }} points)
-                                </div> 
-                                <div class="fs-6 lh-1 fw-bold theme text-center mt-0 md:mt-2">
+                                </div>
+                                <div class="fs-6 lh-1 fw-bold theme mt-0">
                                     <span v-if="tour.pax == 1">{{ props.translations.per_person || '/ Person' }}</span>
                                     <span v-else>{{ getPersonText(tour.pax) }}</span>
                                 </div>
@@ -357,24 +357,24 @@ onMounted(() => {
     }
 
     tourTypes.value.push(
-        { 
+        {
             label: 'Group Inclusive Tour (GIT)',
-            value: 'git' 
+            value: 'git'
         },
-        { 
+        {
             label: 'Free Independent Tourist (FIT)',
-            value: 'fit' 
+            value: 'fit'
         }
     );
 
     filters.value.push(
-        { 
+        {
             label: 'With Accommodation',
-            value: 'accommodation' 
+            value: 'accommodation'
         },
-        { 
+        {
             label: 'With Transportation',
-            value: 'transportation' 
+            value: 'transportation'
         }
     );
 
@@ -395,7 +395,7 @@ const fetchLocations = async () => {
 
   } catch (error) {
     console.error('Error fetching locations:', error);
-  } 
+  }
 };
 
 const fetchInclusions = async () => {
@@ -404,7 +404,7 @@ const fetchInclusions = async () => {
     inclusions.value = response.data.inclusions;
   } catch (error) {
     console.error('Error fetching locations:', error);
-  } 
+  }
 };
 
 const searchTours = async (has_filter = false,page = 1) => {
@@ -519,7 +519,7 @@ const getPersonText = (count) => {
 // Helper function for localized country names
 const getLocalizedCountry = (country) => {
     if (!country || !props.translations) return country;
-    
+
     const countryKey = country.toLowerCase().replace(/\s+/g, '_');
     return props.translations[countryKey] || country;
 };
@@ -527,7 +527,7 @@ const getLocalizedCountry = (country) => {
 // Helper function for localized city names
 const getLocalizedCity = (city) => {
     if (!city || !props.translations) return city;
-    
+
     const cityKey = city.toLowerCase().replace(/\s+/g, '_');
     return props.translations[cityKey] || city;
 };
@@ -542,7 +542,7 @@ const formatDate = (date) => {
 // Helper function for tour type labels
 const translateTourTypeLabel = (label) => {
     if (!label || !props.translations) return label;
-    
+
     // Specific mappings for tour type labels
     const specificMappings = {
         'Group Inclusive Tour (GIT)': 'group_inclusive_tour_git',
@@ -550,13 +550,13 @@ const translateTourTypeLabel = (label) => {
         'With Accommodation': 'with_accommodation',
         'With Transportation': 'with_transportation'
     };
-    
+
     // Check for specific mapping first
     if (specificMappings[label]) {
         const mappedKey = specificMappings[label];
         return props.translations[mappedKey] || label;
     }
-    
+
     // Convert label to translation key as fallback
     const key = label.toLowerCase()
         .replace(/\s+/g, '_')
@@ -567,7 +567,7 @@ const translateTourTypeLabel = (label) => {
         .replace(/'/g, '')
         .replace(/_+/g, '_')
         .replace(/^_|_$/g, '');
-    
+
     return props.translations[key] || label;
 };
 

@@ -155,7 +155,7 @@
                 @endif
 
 
-                <form autocomplete="off" action="/diningTransactionDetail/update/{{Crypt::encryptString($transactionDiningDetail['id'])}}" method="POST">
+                <form autocomplete="off" action="/diningTransactionDetail/update-transaction/{{Crypt::encryptString($transactionDiningDetail->id)}}" method="POST">
                     <div class="row">
                         <div class="col-sm-12 ">
                             <div class="card p-2">
@@ -169,41 +169,41 @@
                                         <div class="col-md-6">
                                             <label for="userId" class="form-label">User</label>
                                             <select name="userId" id="userId" class="form-control" required>
-                                                @foreach ($users['users'] as $user)
-                                                    <option value="{{ $user['id'] }}" @if ($transactionDiningDetail['transaction_deals']['transaction']['user']['id'] == $user['id']) selected @endif>{{ $user['firstName'] }} {{ $user['lastName'] }}</option>
+                                                @foreach ($users as $user)
+                                                    <option value="{{ $user->id }}" @if ($transactionDiningDetail->transactionDeals->transaction->user->id == $user->id) selected @endif>{{ $user['firstName'] }} {{ $user['lastName'] }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
-                    
+
                                         <div class="col-md-6">
                                             <label for="diningId" class="form-label">Dining</label>
                                             <select name="diningId" id="diningId" class="form-control" required>
                                                 @foreach ($dinings as $dining)
-                                                    <option value="{{ $dining['id'] }}" @if ($transactionDiningDetail['dining']['id'] == $dining['id']) selected @endif>{{ $dining['voucher']['voucherName'] }}</option>
+                                                    <option value="{{ $dining->id }}" @if ($transactionDiningDetail->voucher_id == $dining->id) selected @endif>{{ $dining->name }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
-                    
+
                                         <div class="col-md-6">
                                             <label for="quantity" class="form-label">Quantity</label>
-                                            <input type="number" name="quantity" class="form-control" id="quantity" value="{{ $transactionDiningDetail['count'] }}" required>
+                                            <input type="number" name="quantity" class="form-control" id="quantity" value="{{$transactionDiningDetail->count}}" required>
                                         </div>
-                    
+
                                         <div class="col-md-6">
                                             <label for="paymentReferenceNo" class="form-label">Payment Reference No.</label>
-                                            <input type="text" name="paymentReferenceNo" class="form-control" id="paymentReferenceNo" value="{{ $transactionDiningDetail['transaction_deals']['transaction']['paymentReferenceNo'] }}" required>
+                                            <input type="text" name="paymentReferenceNo" class="form-control" id="paymentReferenceNo" value="{{$transactionDiningDetail->transactionDeals->transaction->paymentReferenceNo}}" required>
                                         </div>
-                    
+
                                         <div class="col-md-6">
                                             <label for="consumedAt" class="form-label">Consumed At</label>
-                                            <input type="date" name="consumedAt" class="form-control" id="consumedAt" value="{{ $transactionDiningDetail['consumedAt'] }}" required>
-                                        </div>        
+                                            <input type="date" name="consumedAt" class="form-control" id="consumedAt" value="{{$transactionDiningDetail->consumedAt}}" required>
+                                        </div>
 
                                         <div class="col-md-6">
                                             <label for="transactionStatusId" class="form-label">Payment Status</label>
                                             <select name="transactionStatusId" id="transactionStatusId" class="form-control">
                                                 @foreach ($transactionStatuses as $transactionStatus)
-                                                    <option value="{{ $transactionStatus['id'] }}" @if ($transactionDiningDetail['transaction_deals']['transaction']['transactionStatusId'] == $transactionStatus['id']) selected @endif>{{ $transactionStatus['transactionStatus'] }}</option>
+                                                    <option value="{{ $transactionStatus->id }}" @if ($transactionDiningDetail->transactionDeals->transaction->transactionStatusId == $transactionStatus->id) selected @endif>{{ $transactionStatus->transactionStatus }}</option>
                                                 @endforeach
                                             </select>
                                         </div>

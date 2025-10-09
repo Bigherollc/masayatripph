@@ -364,7 +364,7 @@ class TourController extends Controller
     public function getAllFeaturedTours(Request $request)
     {
         try {
-            $tours = TravelPackage::with(['image', 'voucher', 'merchant'])->where('isFeatured', 1)->get();
+            $tours = TravelPackage::with(['image', 'voucher', 'merchant','voucher.voucherImage'])->where('isFeatured', 1)->get();
 
             if ($request->wantsJson()) {
                 return response()->json(['message' => 'success', 'tours' => $tours], 200);

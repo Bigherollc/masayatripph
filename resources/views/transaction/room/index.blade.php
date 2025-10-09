@@ -160,7 +160,7 @@
                                     <small>Below are the list of transactions for all hotels.</small>
                                 @else
                                     <small>Below are the list of transactions
-                                        under {{ Auth::user()->hotelDetails()->hotel->hotelName }}.</small>
+                                        {{-- under {{ Auth::user()->hotelDetails()->hotel->hotelName }}.</small> --}}
                                 @endif
                             </div>
 
@@ -346,7 +346,7 @@
                         {{--                                                        </td>--}}
                         {{--                                                    @endif--}}
                         {{--                                                </tr><!--end tr-->--}}
-                        
+
                         @if(isset($transaction))
                         @include('modals.cancel', [
                             'id' => $transaction['id'],

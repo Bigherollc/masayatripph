@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class TravelRate extends Model
 {
@@ -17,4 +18,10 @@ class TravelRate extends Model
         'selling_price',
         'points',
     ];
+
+    public function travelPackage()
+    {
+        return $this->belongsTo(TravelPackage::class, 'travel_package_id', 'id');
+    }
+
 }

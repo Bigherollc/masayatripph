@@ -93,6 +93,8 @@ class HomePageController extends Controller
                 'generalSetting' => $generalSetting?->payload,
             ];
 
+            // dd($data['featuredTours']);
+
             return view('customer.landingPage', $data);
 
         } catch (ClientException $e) {

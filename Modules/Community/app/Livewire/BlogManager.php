@@ -13,6 +13,8 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use Mews\Purifier\Facades\Purifier;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
+use Modules\MasayaPoints\Services\MasayaPointsService;
 
 class BlogManager extends Component
 {
@@ -35,6 +37,7 @@ class BlogManager extends Component
     public $currentBlogId;
 
     public $shareUrl = '';
+    public $sharePostId = '';
 
     public $state = [];
     public $reactions = [];
@@ -43,11 +46,11 @@ class BlogManager extends Component
     public $title, $country, $city, $category_id, $description, $image;
 
     protected $rules = [
-        'title'       => 'required|min:10|max:255',
+        'title'       => 'required|max:255',
         'country'     => 'required|string',
         'city'        => 'required|string',
         'category_id' => 'required|exists:posts_category,id',
-        'description' => 'required|min:50',
+        'description' => 'required',
         'image'       => 'nullable|image|max:2048',
     ];
 
@@ -83,10 +86,13 @@ class BlogManager extends Component
             ]);
         }
 
-        session()->flash('success', 'Post created successfully.');
 
-        // You may want to reset the properties after successful creation
         $this->reset(['title', 'country', 'city', 'category_id', 'description', 'image']);
+        $this->resetValidation();
+
+
+        $this->loadFeaturedBlogs();
+        $this->loadReactions();
 
         $this->closeModal();
     }
@@ -127,52 +133,91 @@ class BlogManager extends Component
 
     public function toggleShareMode($postId)
     {
-        $post = Post::find($postId);
+        $userId = auth()->id();
 
-        if ($post) {
-            $userId = auth()->id() ?? 4277;
+        if ( $userId &&  $userId != null){
 
-            PostReaction::create([
-                'post_id' => $postId,
-                'user_id' => $userId,
-                'type'    => 'share',
-            ]);
+            $post = Post::find($postId);
 
-            $this->shareUrl = route('blog-detail', $post->id);
-            $this->shareMode = true;
+            if ($post) {
 
-            $this->loadBlogs();
+                // PostReaction::create([
+                //     'post_id' => $postId,
+                //     'user_id' => $userId,
+                //     'type'    => 'share',
+                // ]);
+
+                $this->shareUrl = route('blog-detail', $post->id);
+                $this->sharePostId = $postId;
+                $this->shareMode = true;
+                // $this->loadBlogs();
+            }
+        } else {
+            $this->shareMode = false;
+        }
+    }
+
+
+    public function toggleShareCount($postId, $type)
+    {
+        $userId = auth()->id();
+
+        if ( $userId &&  $userId != null){
+
+            $post = Post::find($postId);
+
+            if ($post) {
+
+                PostReaction::create([
+                    'post_id' => $postId,
+                    'user_id' => $userId,
+                    'type'    => 'share',
+                ]);
+
+                $settings = MasayaPointsSetting::first();
+                $rewardAmount = $settings->sharing_reward;
+
+                if ($rewardAmount > 0) {
+                    (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Sharing Reward');
+                }
+
+                $this->updateReaction($postId, $type);
+                $this->loadBlogs();
+            }
         }
     }
 
 
     public function toggleReaction($postId, $type)
     {
-        $userId = auth()->id() ?? 4277;
+        $userId = auth()->id();
+        if ( $userId &&  $userId != null){
+            $existing = PostReaction::where('post_id', $postId)
+                ->where('user_id', $userId)
+                ->whereIn('type', ['like', 'dislike'])
+                ->first();
 
-        $existing = PostReaction::where('post_id', $postId)
-            ->where('user_id', $userId)
-            ->whereIn('type', ['like', 'dislike'])
-            ->first();
-
-        $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
-        if (!$existing) {
-            PostReaction::create([
-                'post_id' => $postId,
-                'user_id' => $userId,
-                'type'    => $dbType,
-            ]);
-            $this->updateReaction($postId, $type);
-        } elseif ($existing->type === $dbType) {
-            $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
-            $existing->delete();
-            $this->updateReaction($postId, $type, -1);
+            $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
+            if (!$existing) {
+                PostReaction::create([
+                    'post_id' => $postId,
+                    'user_id' => $userId,
+                    'type'    => $dbType,
+                ]);
+                $this->updateReaction($postId, $type);
+            } elseif ($existing->type === $dbType) {
+                $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
+                $existing->delete();
+                $this->updateReaction($postId, $type, -1);
+            } else {
+                $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
+                $existing->update(['type' => $dbType]);
+                PostReaction::where('post_id', $postId)->first();
+                $this->updateReaction($postId, $newType, -1);
+                $this->updateReaction($postId, $type);
+            }
         } else {
-            $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
-            $existing->update(['type' => $dbType]);
-            PostReaction::where('post_id', $postId)->first();
-            $this->updateReaction($postId, $newType, -1);
-            $this->updateReaction($postId, $type);
+            $this->shareMode = false;
         }
     }
     // public function updateReaction($postId, $type, $count = 1)

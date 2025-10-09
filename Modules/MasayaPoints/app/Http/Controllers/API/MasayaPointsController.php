@@ -130,13 +130,11 @@ class MasayaPointsController extends Controller
         // dd($cid, $pin);
         $payload = [
             "cgrp" => "\$members",
-            "cmnd" => "login",
+            "cmnd" => "sendOTPbyMobile",
             "prms" => [
                 "cid" => $cid,
                 "pin" => $pin,
-                "includePic" => "0",
-                "includeWallet" => "0",
-                "valPin" => "1",
+                "purpose" => "comp"
             ],
         ];
 
@@ -218,6 +216,11 @@ class MasayaPointsController extends Controller
                 "success" => false,
                 "message" => $data['response']['error'] ?? "Redeem failed"
             ], 400);
+        }
+
+        if ($data['exitCode'] == 0) {
+            $userId = auth()->id();
+            (new MasayaPointsService)->add($userId, $points, 'Epic point Redeem Reward');
         }
 
         return response()->json([

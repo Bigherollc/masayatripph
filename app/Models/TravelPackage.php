@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class TravelPackage extends Model
 {
@@ -53,4 +54,10 @@ class TravelPackage extends Model
 
         return $image ? $image->imagePath : null;
     }
+
+    public function rates()
+    {
+        return $this->hasMany(TravelRate::class, 'travel_package_id', 'id');
+    }
+
 }

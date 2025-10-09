@@ -6,12 +6,21 @@
 
     <section class="header-section">
         <div class="container d-flex justify-content-between align-items-center">
-            <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
             <div class="search-bar-container w-50">
-                <i class="fa fa-search"></i>
+                {{-- <i class="fa fa-search"></i> --}}
                 <input type="text" class="search-bar" placeholder="Search for blogs..."
                     wire:model.live.debounce.500ms="searchTerm">
             </div>
+            @if (Auth::check())
+                <div>
+                    <a href="#" class="write-blog-btn" wire:click.prevent="toggleWriteMode">Write Blog</a>
+                </div>
+            @else
+                <div>
+                    <a href="#" class="write-blog-btn" data-bs-toggle="modal" data-bs-target="#loginModal">Write
+                        Blog</a>
+                </div>
+            @endif
         </div>
     </section>
 
@@ -55,7 +64,7 @@
 
 
     <section class="blog-listing-section">
-        <div class="container">
+        <div class="container community-container">
             <div class="row">
                 <div class="col-lg-3">
                     <div class="sidebar">
@@ -88,11 +97,13 @@
                         </div>
                     </div>
                     <div wire:loading.remove wire:target="searchTerm">
+                        @if ($blogs && count($blogs) === 0)
+                            <p class="text-center w-100">No blogs found.</p>
+                        @endif
+
                         <div class="blog-content">
                             <div class="blog-grid">
-                                @if ($blogs && count($blogs) === 0)
-                                    <p class="text-center w-100">No blogs found.</p>
-                                @else
+                                @if ($blogs && count($blogs) > 0)
                                     @foreach ($blogs as $blog)
                                         <div class="blog-card">
                                             @php
@@ -112,30 +123,53 @@
                                             </a>
                                             <div class="blog-card-footer">
                                                 <div class="engagement-icons">
-                                                    <i class="fa fa-thumbs-up  @if (auth()->check()) @if ($this->hasReacted($blog->id, 'like')) text-primary @endif
-@else
-text-danger @endif cursor-pointer"
-                                                        wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
+
+
+                                                    @if (Auth::check())
+                                                        <i class="fa fa-thumbs-up
+                                                            {{ $this->hasReacted($blog->id, 'like') ? 'text-primary' : 'text-secondary' }}
+                                                            cursor-pointer"
+                                                            wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
+                                                    @else
+                                                        <i class="fa fa-thumbs-up text-secondary cursor-pointer"
+                                                            data-bs-toggle="modal" data-bs-target="#loginModal"></i>
+                                                    @endif
                                                     <span
                                                         class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
 
-                                                    <i class="fa fa-thumbs-down @if (auth()->check()) @if ($this->hasReacted($blog->id, 'dislike')) text-danger @endif
-@else
-text-danger @endif cursor-pointer"
-                                                        wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"></i>
+
+
+                                                    @if (Auth::check())
+                                                        <i class="fa fa-thumbs-down
+                                                            {{ $this->hasReacted($blog->id, 'dislike') ? 'text-danger' : 'text-secondary' }}
+                                                            cursor-pointer"
+                                                            wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"></i>
+                                                    @else
+                                                        <i class="fa fa-thumbs-down text-secondary cursor-pointer"
+                                                            data-bs-toggle="modal" data-bs-target="#loginModal"></i>
+                                                    @endif
                                                     <span
                                                         class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
 
-                                                    <i class="fa fa-share-alt cursor-pointer"
-                                                        wire:click="toggleShareMode({{ $blog->id }})"></i>
+
+
+                                                    @if (Auth::check())
+                                                        <i class="fa fa-share-alt text-secondary cursor-pointer"
+                                                            wire:click="toggleShareMode({{ $blog->id }})"></i>
+                                                    @else
+                                                        <i class="fa fa-share-alt text-secondary cursor-pointer"
+                                                            data-bs-toggle="modal" data-bs-target="#loginModal"></i>
+                                                    @endif
                                                     <span
                                                         class="share-count">{{ $this->getReactionCount($blog->id, 'shares_count') }}</span>
 
                                                 </div>
+
                                                 <div class="author-info">
                                                     <span>By {{ $blog->user->name ?? 'User' }}</span>
                                                 </div>
                                             </div>
+
 
                                         </div>
                                     @endforeach
@@ -166,6 +200,7 @@ text-danger @endif cursor-pointer"
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="createBlog">
+                            <!-- Your existing form fields -->
                             <div class="mb-3">
                                 <label class="form-label">Blog Title</label>
                                 <input type="text" class="form-control" wire:model="title">
@@ -177,7 +212,6 @@ text-danger @endif cursor-pointer"
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Country</label>
-                                    {{-- <input type="text" class="form-control" wire:model="country"> --}}
                                     <select class="form-control" wire:model="country">
                                         <option value="">Select country</option>
                                         @foreach ($countries as $country)
@@ -214,45 +248,56 @@ text-danger @endif cursor-pointer"
                                 <label class="form-label">Image</label>
                                 <input type="file" class="form-control" wire:model="image">
                                 <div wire:loading wire:target="image" class="mt-2">Uploading...</div>
-                                @if ($image)
-                                    <img src="" width="120" class="mt-2">
-                                @endif
                                 @error('image')
                                     <span class="text-danger">{{ $message }}</span>
                                 @enderror
                             </div>
 
-                            <div class="mb-3">
-                                <label class="form-label">Blog Content</label>
-
-                                <div wire:ignore x-data="{ description: @entangle('description').defer }" x-init="tinymce.init({
-                                    selector: '#post_description',
-                                    height: 300,
-                                    plugins: 'link lists image code table',
-                                    toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
-                                    setup: function(editor) {
-                                        editor.on('init', function() {
-                                            editor.setContent(description || '');
-                                        });
-                                        editor.on('change blur keyup', function() {
-                                            description = editor.getContent();
-                                            $wire.set('description', description); // push value into Livewire
-                                        });
+                            <!-- Updated TinyMCE Section -->
+                            <div class="mb-3" wire:ignore x-data="{
+                                description: @entangle('description'),
+                                editor: null,
+                                initTinyMCE() {
+                                    if (this.editor) {
+                                        tinymce.remove(this.editor);
                                     }
-                                });">
-                                    {{-- ❌ remove wire:model, ✅ use x-model to bind with Alpine --}}
-                                    <textarea id="post_description" x-model="description" class="form-control"></textarea>
-                                </div>
+
+                                    this.editor = tinymce.init({
+                                        selector: '#post_description_' + Math.random().toString(36).substring(7),
+                                        height: 300,
+                                        plugins: 'link lists image code table',
+                                        toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+                                        setup: (editor) => {
+                                            editor.on('init', () => {
+                                                editor.setContent(this.description || '');
+                                            });
+
+                                            editor.on('change blur keyup', () => {
+                                                this.description = editor.getContent();
+                                            });
+                                        }
+                                    });
+                                },
+                                destroyTinyMCE() {
+                                    if (this.editor) {
+                                        tinymce.remove(this.editor);
+                                        this.editor = null;
+                                    }
+                                }
+                            }" x-init="initTinyMCE()"
+                                x-on:close-modal.window="destroyTinyMCE()">
+
+                                <label class="form-label">Blog Content</label>
+                                <textarea id="post_description" x-model="description" class="form-control"></textarea>
 
                                 @error('description')
                                     <span class="text-danger">{{ $message }}</span>
                                 @enderror
                             </div>
 
-
                             <button type="submit" class="btn btn-primary">
-                                <span wire:loading.remove>Publish Blog Post</span>
-                                <span wire:loading>Publishing...</span>
+                                <span wire:loading.remove wire:target="createBlog">Publish Blog Post</span>
+                                <span wire:loading wire:target="createBlog">Publishing...</span>
                             </button>
                         </form>
                     </div>
@@ -272,6 +317,7 @@ text-danger @endif cursor-pointer"
                 <div class="share-options d-flex gap-3">
                     <!-- Facebook Share -->
                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($shareUrl) }}"
+                        wire:click="toggleShareCount({{ $sharePostId }}, 'shares_count')"
                         class="share-btn facebook-btn btn btn-primary d-flex align-items-center gap-2" target="_blank"
                         rel="noopener noreferrer">
                         <i class="fa fa-facebook"></i> Facebook
@@ -279,13 +325,14 @@ text-danger @endif cursor-pointer"
 
                     <!-- Instagram Share -->
                     <a href="https://www.instagram.com/?url={{ urlencode($shareUrl) }}"
+                        wire:click="toggleShareCount({{ $sharePostId }}, 'shares_count')"
                         class="share-btn instagram-btn btn btn-danger d-flex align-items-center gap-2" target="_blank"
                         rel="noopener noreferrer">
                         <i class="fa fa-instagram"></i> Instagram
                     </a>
 
                     <!-- Copy Link -->
-                    <button type="button"
+                    <button type="button" wire:click="toggleShareCount({{ $sharePostId }}, 'shares_count')"
                         class="share-btn btn copy-btn btn-outline-secondary d-flex align-items-center gap-2"
                         onclick="navigator.clipboard.writeText('{{ $shareUrl }}'); alert('Link copied to clipboard!');">
                         <i class="fa fa-link"></i> Copy Link
@@ -302,118 +349,191 @@ text-danger @endif cursor-pointer"
 
 
 @section('customPageJS')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const carousel = document.querySelector('.featured-carousel');
-            const cards = document.querySelectorAll('.featured-card');
-            const prevBtn = document.getElementById('prevBtn');
-            const nextBtn = document.getElementById('nextBtn');
-            const dotsContainer = document.getElementById('carouselDots');
+<script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
 
-            let currentIndex = 0;
-            const cardsPerView = getCardsPerView();
-            let autoScrollInterval;
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let tinyMceEditor = null;
 
-            // Create dots based on number of cards
-            function createDots() {
-                dotsContainer.innerHTML = '';
-                const totalDots = Math.ceil(cards.length / cardsPerView);
+    // Function to initialize TinyMCE
+    function initTinyMCE() {
+        // Clean up existing editor
+        if (tinyMceEditor) {
+            tinymce.remove(tinyMceEditor);
+            tinyMceEditor = null;
+        }
 
-                for (let i = 0; i < totalDots; i++) {
-                    const dot = document.createElement('div');
-                    dot.classList.add('carousel-dot');
-                    if (i === 0) dot.classList.add('active');
-                    dot.addEventListener('click', () => goToSlide(i));
-                    dotsContainer.appendChild(dot);
-                }
-            }
+        // Find the textarea in the modal
+        const textarea = document.querySelector('#post_description');
+        if (!textarea) return;
 
-            // Determine how many cards to show based on screen width
-            function getCardsPerView() {
-                if (window.innerWidth <= 768) return 1;
-                if (window.innerWidth <= 991) return 2;
-                return 3;
-            }
+        // Generate unique ID to avoid conflicts
+        const uniqueId = 'post_description_' + Date.now();
+        textarea.id = uniqueId;
 
-            // Update carousel position
-            function updateCarousel() {
-                const cardWidth = cards[0].offsetWidth + 20; // card width + gap
-                carousel.style.transform = `translateX(-${currentIndex * cardWidth}px)`;
+        // Initialize TinyMCE
+        tinyMceEditor = tinymce.init({
+            selector: '#' + uniqueId,
+            height: 300,
+            plugins: 'link lists image code table',
+            toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+            setup: function(editor) {
+                // Set initial content from Livewire
+                const livewireComponent = @this;
+                editor.on('init', function() {
+                    if (livewireComponent.get('description')) {
+                        editor.setContent(livewireComponent.get('description'));
+                    }
+                });
 
-                // Update active dot
-                const dots = document.querySelectorAll('.carousel-dot');
-                dots.forEach((dot, index) => {
-                    dot.classList.toggle('active', index === currentIndex);
+                // Update Livewire on content change
+                editor.on('change blur keyup', function() {
+                    const content = editor.getContent();
+                    livewireComponent.set('description', content);
                 });
             }
+        });
+    }
 
-            // Go to specific slide
-            function goToSlide(index) {
-                const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
-                currentIndex = Math.max(0, Math.min(index, maxIndex));
-                updateCarousel();
-            }
+    // Function to destroy TinyMCE
+    function destroyTinyMCE() {
+        if (tinyMceEditor) {
+            tinymce.remove(tinyMceEditor);
+            tinyMceEditor = null;
+        }
+    }
 
-            // Next slide
-            function nextSlide() {
-                const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
-                if (currentIndex < maxIndex) {
-                    currentIndex++;
-                } else {
-                    currentIndex = 0; // Loop back to start
+    // Watch for modal open/close using MutationObserver
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            mutation.addedNodes.forEach(function(node) {
+                if (node.nodeType === 1 && node.querySelector && node.querySelector('#post_description')) {
+                    // Modal opened - wait a bit for DOM to be ready
+                    setTimeout(initTinyMCE, 100);
                 }
-                updateCarousel();
-            }
+            });
 
-            // Previous slide
-            function prevSlide() {
-                const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
-                if (currentIndex > 0) {
-                    currentIndex--;
-                } else {
-                    currentIndex = maxIndex; // Loop to end
+            mutation.removedNodes.forEach(function(node) {
+                if (node.nodeType === 1 && node.querySelector && node.querySelector('#post_description')) {
+                    // Modal closed - cleanup
+                    destroyTinyMCE();
                 }
-                updateCarousel();
-            }
+            });
+        });
+    });
 
-            // Auto-scroll functionality
-            function startAutoScroll() {
-                autoScrollInterval = setInterval(() => {
-                    nextSlide();
-                }, 5000); // Change slide every 5 seconds
-            }
+    // Start observing
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
 
-            function stopAutoScroll() {
-                clearInterval(autoScrollInterval);
-            }
+    // Initialize if modal is already open
+    if (document.querySelector('#post_description')) {
+        setTimeout(initTinyMCE, 300);
+    }
 
-            // Handle window resize
-            function handleResize() {
-                const newCardsPerView = getCardsPerView();
-                if (newCardsPerView !== cardsPerView) {
-                    currentIndex = 0;
-                    createDots();
-                    updateCarousel();
-                }
-            }
+    // =======================
+    // Featured Carousel Code
+    // =======================
+    const carousel = document.querySelector('.featured-carousel');
+    const cards = document.querySelectorAll('.featured-card');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('carouselDots');
 
-            // Event listeners
-            prevBtn.addEventListener('click', prevSlide);
-            nextBtn.addEventListener('click', nextSlide);
-            window.addEventListener('resize', handleResize);
+    if (!carousel || !cards.length) return;
 
-            // Auto-scroll event listeners
-            carousel.addEventListener('mouseenter', stopAutoScroll);
-            carousel.addEventListener('mouseleave', startAutoScroll);
-            prevBtn.addEventListener('mouseenter', stopAutoScroll);
-            nextBtn.addEventListener('mouseenter', stopAutoScroll);
-            prevBtn.addEventListener('mouseleave', startAutoScroll);
-            nextBtn.addEventListener('mouseleave', startAutoScroll);
+    let currentIndex = 0;
+    const cardsPerView = getCardsPerView();
+    let autoScrollInterval;
 
-            // Initialize
+    function createDots() {
+        dotsContainer.innerHTML = '';
+        const totalDots = Math.ceil(cards.length / cardsPerView);
+
+        for (let i = 0; i < totalDots; i++) {
+            const dot = document.createElement('div');
+            dot.classList.add('carousel-dot');
+            if (i === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => goToSlide(i));
+            dotsContainer.appendChild(dot);
+        }
+    }
+
+    function getCardsPerView() {
+        if (window.innerWidth <= 768) return 1;
+        if (window.innerWidth <= 991) return 2;
+        return 3;
+    }
+
+    function updateCarousel() {
+        const cardWidth = cards[0].offsetWidth + 20;
+        carousel.style.transform = `translateX(-${currentIndex * cardWidth}px)`;
+
+        const dots = document.querySelectorAll('.carousel-dot');
+        dots.forEach((dot, index) => {
+            dot.classList.toggle('active', index === currentIndex);
+        });
+    }
+
+    function goToSlide(index) {
+        const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
+        currentIndex = Math.max(0, Math.min(index, maxIndex));
+        updateCarousel();
+    }
+
+    function nextSlide() {
+        const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
+        if (currentIndex < maxIndex) {
+            currentIndex++;
+        } else {
+            currentIndex = 0;
+        }
+        updateCarousel();
+    }
+
+    function prevSlide() {
+        const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
+        if (currentIndex > 0) {
+            currentIndex--;
+        } else {
+            currentIndex = maxIndex;
+        }
+        updateCarousel();
+    }
+
+    function startAutoScroll() {
+        autoScrollInterval = setInterval(() => {
+            nextSlide();
+        }, 5000);
+    }
+
+    function stopAutoScroll() {
+        clearInterval(autoScrollInterval);
+    }
+
+    function handleResize() {
+        const newCardsPerView = getCardsPerView();
+        if (newCardsPerView !== cardsPerView) {
+            currentIndex = 0;
             createDots();
             updateCarousel();
-            startAutoScroll(); // Start auto-scroll
-        });
-    </script>
+        }
+    }
+
+    prevBtn.addEventListener('click', prevSlide);
+    nextBtn.addEventListener('click', nextSlide);
+    window.addEventListener('resize', handleResize);
+
+    carousel.addEventListener('mouseenter', stopAutoScroll);
+    carousel.addEventListener('mouseleave', startAutoScroll);
+    prevBtn.addEventListener('mouseenter', stopAutoScroll);
+    nextBtn.addEventListener('mouseleave', startAutoScroll);
+
+    createDots();
+    updateCarousel();
+    startAutoScroll();
+});
+</script>
 @endsection
