@@ -513,10 +513,14 @@ class CheckoutController extends Controller
 //                Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new CustomerCancellation($details));
 //            }
 
-            Mail::to($hotelEmail)->send(new AdminCancellation($details));
-            Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new AdminCustomerCancellation($details));
-            Mail::to($hotelEmail)->send(new HotelCancellation($details));
-            Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new CustomerCancellation($details));
+            try {
+                Mail::to($hotelEmail)->send(new AdminCancellation($details));
+                Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new AdminCustomerCancellation($details));
+                Mail::to($hotelEmail)->send(new HotelCancellation($details));
+                Mail::to([$customerEmail, $transaction['guestInformation'][0]['email']])->send(new CustomerCancellation($details));
+            } catch (\Throwable $th) {
+                //throw $th;
+            }
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
