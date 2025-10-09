@@ -129,8 +129,8 @@ class MasayaPointsController extends Controller
         $pin = $request->input('pin');
         // dd($cid, $pin);
         $payload = [
-            "cgrp" => "\$members.sendOTPbyMobile",
-            "cmnd" => "login",
+            "cgrp" => "\$members",
+            "cmnd" => "sendOTPbyMobile",
             "prms" => [
                 "cid" => $cid,
                 "pin" => $pin,
