@@ -7,10 +7,12 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\PostMedia;
 use App\Models\User;
+use App\Services\StorageService;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\MasayaPoints\Services\MasayaPointsService;
+use Intervention\Image\Laravel\Facades\Image;
 
 class PostForm extends Component
 {
@@ -98,11 +100,31 @@ class PostForm extends Component
 
         // Handle media uploads
         if (!empty($this->media_file)) {
-            $path = $this->media_file->store('uploads/posts', 'public');
+
+            $fileName = $this->image->getClientOriginalName();
+                $filePath = 'uploads/posts/' . $fileName;
+
+                $upload = $this->image;
+                $image = Image::read($this->image);
+
+
+                $originalWidth = $image->width();
+                $originalHeight = $image->height();
+
+                $image = $image->resize(
+                    intval($originalWidth * 0.5),
+                    intval($originalHeight * 0.5)
+                );
+
+                $savedPath = StorageService::storeToMultipleDisk(
+                    $filePath,
+                    $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                );
+            // $path = $this->media_file->store('uploads/posts', 'public');
             PostMedia::create([
                 'post_id'     => $post->id,
                 'media_type'  => 'image',
-                'file_path'   => $path,
+                'file_path'   => $savedPath,
                 'caption'     => null,
                 'order_index' => 0
             ]);

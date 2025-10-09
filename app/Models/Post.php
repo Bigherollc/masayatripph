@@ -36,4 +36,18 @@ class Post extends Model
     {
         return $this->hasMany(PostReaction::class);
     }
+
+
+    public function featured_image()
+    {
+        return $this->hasMany(PostMedia::class, 'post_id', 'id')
+            ->where('isPrimary',1)
+            ->select(['id','post_id','media_type','file_path']);
+    }
+
+    public function getImageAttribute()
+    {
+        $image = $this->featured_image()->first();
+        return $image ? getImageResource($image->file_path) : null;
+    }
 }
