@@ -138,7 +138,7 @@
     @php
         $bgImage =
             isset($blog->media[0]) && $blog->media[0]->file_path
-                ? Storage::url($blog->media[0]->file_path)
+                ? getImageResource($blog->media[0]->file_path)
                 : 'https://images.unsplash.com/600*400';
     @endphp
     <div class="article-header"
