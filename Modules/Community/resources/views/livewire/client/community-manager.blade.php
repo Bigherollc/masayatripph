@@ -303,6 +303,7 @@
                 <div class="share-options d-flex gap-3">
                     <!-- Facebook Share -->
                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($shareUrl) }}"
+                        wire:click="toggleShareCount({{ $sharePostId }}, 'shares_count')"
                         class="share-btn facebook-btn btn btn-primary d-flex align-items-center gap-2" target="_blank"
                         rel="noopener noreferrer">
                         <i class="fa fa-facebook"></i> Facebook
@@ -310,13 +311,14 @@
 
                     <!-- Instagram Share -->
                     <a href="https://www.instagram.com/?url={{ urlencode($shareUrl) }}"
+                        wire:click="toggleShareCount({{ $sharePostId }}, 'shares_count')"
                         class="share-btn instagram-btn btn btn-danger d-flex align-items-center gap-2" target="_blank"
                         rel="noopener noreferrer">
                         <i class="fa fa-instagram"></i> Instagram
                     </a>
 
                     <!-- Copy Link -->
-                    <button type="button"
+                    <button type="button" wire:click="toggleShareCount({{ $sharePostId }}, 'shares_count')"
                         class="share-btn btn copy-btn btn-outline-secondary d-flex align-items-center gap-2"
                         onclick="navigator.clipboard.writeText('{{ $shareUrl }}'); alert('Link copied to clipboard!');">
                         <i class="fa fa-link"></i> Copy Link

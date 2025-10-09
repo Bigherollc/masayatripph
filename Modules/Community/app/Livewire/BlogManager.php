@@ -13,6 +13,8 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use Mews\Purifier\Facades\Purifier;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
+use Modules\MasayaPoints\Services\MasayaPointsService;
 
 class BlogManager extends Component
 {
@@ -35,6 +37,7 @@ class BlogManager extends Component
     public $currentBlogId;
 
     public $shareUrl = '';
+    public $sharePostId = '';
 
     public $state = [];
     public $reactions = [];
@@ -130,7 +133,33 @@ class BlogManager extends Component
         $userId = auth()->id();
 
         if ( $userId &&  $userId != null){
-            $this->shareMode = true;
+
+            $post = Post::find($postId);
+
+            if ($post) {
+
+                // PostReaction::create([
+                //     'post_id' => $postId,
+                //     'user_id' => $userId,
+                //     'type'    => 'share',
+                // ]);
+
+                $this->shareUrl = route('blog-detail', $post->id);
+                $this->sharePostId = $postId;
+                $this->shareMode = true;
+                // $this->loadBlogs();
+            }
+        } else {
+            $this->shareMode = false;
+        }
+    }
+
+
+    public function toggleShareCount($postId, $type)
+    {
+        $userId = auth()->id();
+
+        if ( $userId &&  $userId != null){
 
             $post = Post::find($postId);
 
@@ -142,13 +171,16 @@ class BlogManager extends Component
                     'type'    => 'share',
                 ]);
 
-                $this->shareUrl = route('blog-detail', $post->id);
-                $this->shareMode = true;
+                $settings = MasayaPointsSetting::first();
+                $rewardAmount = $settings->sharing_reward;
 
+                if ($rewardAmount > 0) {
+                    (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Sharing Reward');
+                }
+
+                $this->updateReaction($postId, $type);
                 $this->loadBlogs();
             }
-        } else {
-            $this->shareMode = false;
         }
     }
 

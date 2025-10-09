@@ -42,24 +42,47 @@ class ToursController extends Controller
     public function tourDetails($id)
     {
         try {
-
             $id = Crypt::decryptString($id);
+
             $tour = TravelPackage::whereHas('voucher')
                 ->with('voucher', function ($query) {
                     $query->where('status', 1)->whereDate('validUntil', '>=', date('Y-m-d'));
-                })->with('merchant.merchantPolicy')
+                })
+                ->with('merchant.merchantPolicy')
                 ->with('merchant.merchantTermsAndConditions')
                 ->with('voucher.voucherImage')
                 ->with('voucher.packageInclusion.voucherInclusion')
                 ->with('voucher.packageExclusion.voucherExclusion')
                 ->find($id);
 
-            return response()->json(['message' => 'success', 'tour' => new DetailResource($tour)], 200);
+            if (!$tour) {
+                return response()->json(['error' => 'Tour not found'], 404);
+            }
 
+            // ✅ Add dynamic price logic
+            $desired_date = request()->has('desired_date')
+                ? \Carbon\Carbon::parse(request()->desired_date)
+                : \Carbon\Carbon::now();
+
+            $rate = \App\Models\TravelRate::where('travel_package_id', $tour->id)
+                ->whereDate('date', $desired_date->format('Y-m-d'))
+                ->where('availability', '>', 0)
+                ->orderBy('selling_price', 'asc')
+                ->first();
+
+            // Attach dynamic price if found
+            $tour->dynamic_price = $rate ? $rate->selling_price : $tour->voucher->price;
+            $tour->dynamic_points = $rate ? $rate->points : $tour->voucher->masayaPoints;
+
+            return response()->json([
+                'message' => 'success',
+                'tour' => new \Modules\Tours\Transformers\DetailResource($tour),
+            ], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
 
     public function locations(Request $request)
     {
@@ -72,9 +95,9 @@ class ToursController extends Controller
                 ->get()->map(function ($location) {
                     // Add a custom value 'status' to each post
                     $location->cities = Voucher::where('country', $location->country)
-                    ->distinct()
-                    ->pluck('city')
-                    ->toArray();
+                        ->distinct()
+                        ->pluck('city')
+                        ->toArray();
 
                     return $location;
                 });
@@ -82,7 +105,6 @@ class ToursController extends Controller
 
 
             return response()->json(['message' => 'success', 'locations' => $locations], 200);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -95,7 +117,6 @@ class ToursController extends Controller
             $inclusions = VoucherInclusion::where('voucherCategoryId', VoucherCategory::tours())->get();
 
             return response()->json(['message' => 'success', 'inclusions' => InclusionResource::collection($inclusions)], 200);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -125,10 +146,10 @@ class ToursController extends Controller
             $maxPrice = $maxPrice > 0 ? $maxPrice : ($overallPriceRange->maxPrice ?? 999999);
             // --- Rates logic end ---
 
-            $query = TravelPackage::with(['voucher','voucher.packageInclusion','voucher.voucherImage'])
+            $query = TravelPackage::with(['voucher', 'voucher.packageInclusion', 'voucher.voucherImage'])
                 ->whereIn('tourCategory', ['domestic', 'international'])
-                ->whereHas('voucher', function ($q) use ($request,$desired_date,$pax,$country,$city,$inclusions,$destination) {
-                    $q->whereDate('validUntil', '>=',$desired_date->format('Y-m-d'))
+                ->whereHas('voucher', function ($q) use ($request, $desired_date, $pax, $country, $city, $inclusions, $destination) {
+                    $q->whereDate('validUntil', '>=', $desired_date->format('Y-m-d'))
                         ->whereDate('validFrom', '<=', $desired_date->format('Y-m-d'))
                         ->where('status', 1)
                         ->where('quantity', '>', 0);
@@ -140,32 +161,32 @@ class ToursController extends Controller
                     });
                     // --- Rates availability filter end ---
 
-                    $q->when($request->filled('destination'), function ($q) use($destination) {
-                        $q->where(function ($q)  use($destination) {
+                    $q->when($request->filled('destination'), function ($q) use ($destination) {
+                        $q->where(function ($q)  use ($destination) {
                             $q->orWhere('voucherName', 'LIKE', '%' . $destination . '%')
                                 ->orWhere('city', 'LIKE', '%' . $destination . '%')
                                 ->orWhere('country', 'LIKE', '%' . $destination . '%');
                         });
                     });
-                    $q->when($request->filled('pax'), function ($q) use($pax) {
-                        $q->where('noOfPax','>=',$pax);
+                    $q->when($request->filled('pax'), function ($q) use ($pax) {
+                        $q->where('noOfPax', '>=', $pax);
                     });
-                    $q->when($request->filled('inclusions') && count($inclusions) > 0, function ($q) use($inclusions) {
+                    $q->when($request->filled('inclusions') && count($inclusions) > 0, function ($q) use ($inclusions) {
                         $q->whereHas('packageInclusion', function ($query) use ($inclusions) {
                             $query->whereIn('voucherInclusionId', $inclusions);
                         });
                     });
-                    $q->when($request->filled('country'), function ($q) use($country) {
+                    $q->when($request->filled('country'), function ($q) use ($country) {
                         $q->where('country', $country);
                     });
-                    $q->when($request->filled('city'), function ($q) use($city) {
+                    $q->when($request->filled('city'), function ($q) use ($city) {
                         $q->where('city', $city);
                     });;
                 })
-                ->when($request->filled('tour_types') && count($tour_types) > 0, function ($q) use($tour_types) {
+                ->when($request->filled('tour_types') && count($tour_types) > 0, function ($q) use ($tour_types) {
                     $q->whereIn('touristCategory', $tour_types);
                 })
-                ->when($request->filled('filters') && count($filters) > 0, function ($q) use($filters) {
+                ->when($request->filled('filters') && count($filters) > 0, function ($q) use ($filters) {
                     if (in_array('accommodation', $filters)) {
                         $q->whereNotNull('accommodation');
                     }
@@ -186,13 +207,13 @@ class ToursController extends Controller
             $tours = $query->paginate(12);
 
             if ($tours->isEmpty()) {
-                $tours = TravelPackage::with(['voucher','voucher.packageInclusion','voucher.voucherImage', 'rates' => function ($q) use ($desired_date, $minPrice, $maxPrice) {
-                        $q->select('travel_package_id', DB::raw('MIN(selling_price) as min_price'), DB::raw('MIN(points) as points'))
-                            ->whereDate('date', $desired_date->format('Y-m-d'))
-                            ->whereBetween('selling_price', [$minPrice, $maxPrice])
-                            ->where('availability', '>', 0)
-                            ->groupBy('travel_package_id');
-                    }])
+                $tours = TravelPackage::with(['voucher', 'voucher.packageInclusion', 'voucher.voucherImage', 'rates' => function ($q) use ($desired_date, $minPrice, $maxPrice) {
+                    $q->select('travel_package_id', DB::raw('MIN(selling_price) as min_price'), DB::raw('MIN(points) as points'))
+                        ->whereDate('date', $desired_date->format('Y-m-d'))
+                        ->whereBetween('selling_price', [$minPrice, $maxPrice])
+                        ->where('availability', '>', 0)
+                        ->groupBy('travel_package_id');
+                }])
                     ->where('isFeatured', 1)
                     ->whereHas('rates', function ($rateQuery) use ($desired_date) {
                         $rateQuery->whereDate('date', $desired_date->format('Y-m-d'))
@@ -215,7 +236,6 @@ class ToursController extends Controller
                     'max_price' => $overallPriceRange->maxPrice ?? 999999,
                 ]
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -240,7 +260,6 @@ class ToursController extends Controller
                 ->find($id);
 
             return response()->json(['message' => 'success', 'transaction' => new TransactionResource($transaction)], 200);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -258,38 +277,38 @@ class ToursController extends Controller
             $travelPackage = TravelPackage::with('voucher')->find($tour_id);
 
 
-            if(!$travelPackage){
+            if (!$travelPackage) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Tour not found!'
-                ],500);
+                ], 500);
             }
 
 
 
-            if($travelPackage->voucher->quantity < $total_voucher){
+            if ($travelPackage->voucher->quantity < $total_voucher) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Quantity exceed the availability of this tour package.'
-                ],500);
+                ], 500);
             }
 
 
-            if($pax > ($total_voucher * $travelPackage->voucher->noOfPax) ){
+            if ($pax > ($total_voucher * $travelPackage->voucher->noOfPax)) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Max pax for ' .$total_voucher. ' voucher is ' .($travelPackage->voucher->noOfPax * $total_voucher).' only.'
-                ],500);
+                    'message' => 'Max pax for ' . $total_voucher . ' voucher is ' . ($travelPackage->voucher->noOfPax * $total_voucher) . ' only.'
+                ], 500);
             }
 
 
             $expiration_date = Carbon::parse($travelPackage->voucher->validUntil);
             $desired_date = Carbon::parse($request->desired_date);
-            if($desired_date->gt($expiration_date)){
+            if ($desired_date->gt($expiration_date)) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Tour is valid until ' . $expiration_date->format('F d, Y'). ' only!'
-                ],500);
+                    'message' => 'Tour is valid until ' . $expiration_date->format('F d, Y') . ' only!'
+                ], 500);
             }
 
             $totalPrice = $travelPackage->voucher->price * $total_voucher;
@@ -324,9 +343,8 @@ class ToursController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => 'Travel Package Transaction Added!',
-                'checkout_url' => url('/tours/checkout/'.Crypt::encryptString($transaction->id))
-            ],200);
-
+                'checkout_url' => url('/tours/checkout/' . Crypt::encryptString($transaction->id))
+            ], 200);
         } catch (\Exception $e) {
             DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);
@@ -342,23 +360,23 @@ class ToursController extends Controller
             $id = Crypt::decryptString($request->transaction_id);
             $transaction = Transaction::with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher')->find($id);
 
-            if(!$transaction){
+            if (!$transaction) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Transaction not found!'
-                ],500);
+                ], 500);
             }
 
             $travel_package_details = $transaction->transactionDeal[0]->transactionTravelPackageDetail[0];
             $voucher = $travel_package_details->travelPackage->voucher;
-            if($voucher->quantity <  $travel_package_details->count){
+            if ($voucher->quantity <  $travel_package_details->count) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Quantity exceed the availability of this tour package.'
-                ],500);
+                ], 500);
             }
 
-            GuestInformation::where('transactionId',$transaction->id)->delete();
+            GuestInformation::where('transactionId', $transaction->id)->delete();
             foreach ($request->guest_info as $key => $guest) {
                 GuestInformation::create([
                     'transactionId' => $transaction->id,
@@ -384,14 +402,14 @@ class ToursController extends Controller
             $travel_package_details->save();
 
 
-            if($request->payment_mode =='masaya_points'){
+            if ($request->payment_mode == 'masaya_points') {
 
                 $masaya_points_payment = $voucher->masayaPoints * $travel_package_details->count;
                 $payment_reference_no = Str::random(20);
-                $description =  'Deduct '.$masaya_points_payment.' points for tour booking (Payment Reference # '.$payment_reference_no.')';
+                $description =  'Deduct ' . $masaya_points_payment . ' points for tour booking (Payment Reference # ' . $payment_reference_no . ')';
 
-                if((new MasayaPointsService)->deduct($transaction->userId,$masaya_points_payment,$description)){
-                     $transaction->load([
+                if ((new MasayaPointsService)->deduct($transaction->userId, $masaya_points_payment, $description)) {
+                    $transaction->load([
                         'guestInformation',
                         'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion',
                         'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion',
@@ -426,22 +444,20 @@ class ToursController extends Controller
                         'voucherLink' => env('APP_URL') . '/tourBookingDetail/' . Crypt::encryptString($transaction->id),
                         'desiredDate' => $transaction->transactionDeal[0]->transactionTravelPackageDetail[0]->desiredDate,
                     ];
-                    (new BookingService)->paid($transaction,$voucher,$travel_package_details,$payment_reference_no,'Masaya Points',$masaya_points_payment,'MP');
+                    (new BookingService)->paid($transaction, $voucher, $travel_package_details, $payment_reference_no, 'Masaya Points', $masaya_points_payment, 'MP');
 
                     return response()->json([
                         'status' => 'success',
                         'message' => 'Successfully Booked!'
-                    ],200);
-
+                    ], 200);
                 } else {
 
                     return response()->json([
                         'status' => 'error',
                         'message' => 'Not enough Masaya Points!'
-                    ],500);
+                    ], 500);
                 }
-
-            } else if($request->payment_mode == 'stripe'){
+            } else if ($request->payment_mode == 'stripe') {
 
                 $tourImages = array_map(function ($item) {
                     return Storage::url($item['imagePath']);
@@ -453,7 +469,7 @@ class ToursController extends Controller
                             'currency' => session('currency') ?? 'PHP',
                             'product_data' => [
                                 'name' => $voucher->voucherName,
-                                'description' => 'Tour Package'.' on '.date('D M d Y', strtotime($travel_package_details->desiredDate)).' for '. $travel_package_details->pax.' pax',
+                                'description' => 'Tour Package' . ' on ' . date('D M d Y', strtotime($travel_package_details->desiredDate)) . ' for ' . $travel_package_details->pax . ' pax',
                                 'images' => $tourImages,
                             ],
                             'unit_amount' => $transaction->totalPrice * 100, // Convert to cents
@@ -477,10 +493,8 @@ class ToursController extends Controller
                 return response()->json([
                     'status' => 'success',
                     'session_id' => $session_id
-                ],200);
+                ], 200);
             }
-
-
         } catch (\Exception $e) {
 
             return response()->json(['error' => $e->getMessage()], 500);
@@ -492,13 +506,12 @@ class ToursController extends Controller
         try {
             $currentYear = date('Y');
             $count = TransactionTravelPackageDetail::where('voucherNo', '!=', null)
-                ->whereDate('created_at', '>=', $currentYear.'-01-01')
-                ->whereDate('created_at', '<=', ($currentYear).'-12-31')
+                ->whereDate('created_at', '>=', $currentYear . '-01-01')
+                ->whereDate('created_at', '<=', ($currentYear) . '-12-31')
                 ->get()->count();
-            $voucherNo = 'TOUR-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+            $voucherNo = 'TOUR-' . $currentYear . '-' . sprintf('%04d', $count + 1);
 
             return $voucherNo;
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -510,13 +523,12 @@ class ToursController extends Controller
 
             $currentYear = date('Y');
             $count = Transaction::with('user')->where('transactionNumber', '!=', null)
-                ->where('orderDate', '>=', $currentYear.'-01-01')
-                ->where('orderDate', '<=', ($currentYear).'-12-31')
+                ->where('orderDate', '>=', $currentYear . '-01-01')
+                ->where('orderDate', '<=', ($currentYear) . '-12-31')
                 ->get()->count();
-            $transactionNo = 'MASAYA-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+            $transactionNo = 'MASAYA-' . $currentYear . '-' . sprintf('%04d', $count + 1);
 
             return response()->json($transactionNo, 200);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
