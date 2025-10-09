@@ -70,7 +70,7 @@ class HotelQueryService
      * Get all featured hotels with their primary image and filtered rooms.
      *
      * @param bool $featured
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Collection
      */
     public function getFeatured($featured = true)
@@ -78,19 +78,19 @@ class HotelQueryService
         $today = date(format: 'Y-m-d');
         $tomorrow = date('Y-m-d', strtotime('+1 day'));
 
-        return Hotel::where('status', 1)            
+        return Hotel::where('status', 1)
             ->where('isFeatured', $featured)
-            ->whereHas('room.ratePlan', function ($q) {
-                $q->where('status', 1);
-            })
-            ->whereHas('room', function ($q) use ($today) {
-                $q->where('status', 1)
-                  ->where('date', '>=', $today)
-                  ->where('availability', '>', 0)
-                  ->where('sellingPrice', '>', 0)
-                  ->where('masayaPoints', '>', 0);
-            })
-            ->whereHas('roomType')
+            // ->whereHas('room.ratePlan', function ($q) {
+            //     $q->where('status', 1);
+            // })
+            // ->whereHas('room', function ($q) use ($today) {
+            //     $q->where('status', 1)
+            //       ->where('date', '>=', $today)
+            //       ->where('availability', '>', 0)
+            //       ->where('sellingPrice', '>', 0)
+            //       ->where('masayaPoints', '>', 0);
+            // })
+            // ->whereHas('roomType')
             ->with([
                 'hotelImage' => function ($q) {
                     $q->where('isPrimary', 1);
@@ -131,7 +131,7 @@ class HotelQueryService
      * Get all featured hotels price range with their primary image and filtered rooms.
      *
      * @param bool $featured
-     * 
+     *
      * @return \Illuminate\Database\Eloquent\Collection
      */
     public function getFeaturedPriceRange($featured = true)
