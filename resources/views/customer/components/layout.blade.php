@@ -86,6 +86,19 @@
 </div>
 @livewireScripts
 
+<script>
+    (function (w, d, e, x) {
+    w[e] = function () {
+        w.cbk = w.cbk || [];
+        w.cbk.push(arguments);
+    };
+    x = d.createElement('script');
+    x.async = true;
+    x.id = 'zhichiScript';
+    x.src = 'https://sg.sobot.io/chat/frame/v6/entrance.js?sysnum=0c9602d16bab49f3b5f8f859e0fca63a';
+    d.body.appendChild(x);
+})(window, document, 'zc');
+</script>
 {{-- End Cookie Alert --}}
 <script src={{asset('js/cookiealert.js')}}></script>
 <!-- Google tag (gtag.js) -->
