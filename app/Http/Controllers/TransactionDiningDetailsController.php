@@ -57,7 +57,7 @@ class TransactionDiningDetailsController extends Controller
 
             $transactionDiningDetail = new TransactionDiningDetails([
                 'transactionDealsId' => $transactionDeal->id,
-                'diningId' => $request->input('diningId'),
+                'voucher_id' => $request->input('diningId'),
                 'voucherNo' => $request->input('voucherNo'),
                 'count' => $request->input('quantity'),
                 'consumedAt' => $request->input('consumedAt'),

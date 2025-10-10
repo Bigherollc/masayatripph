@@ -26,7 +26,7 @@ class TransactionDiningDetailRequest extends FormRequest
     public function rules()
     {
         return [
-            'diningId' => 'required|integer|exists:dinings,id',
+            'voucher_id' => 'required|integer|exists:voucher_restaurant,id',
             'voucherNo' => 'required',
             'quantity' => 'required|integer',
             'consumedAt' => 'required|date',

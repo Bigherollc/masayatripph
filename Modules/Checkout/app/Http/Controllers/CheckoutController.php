@@ -129,7 +129,7 @@ class CheckoutController extends Controller
                         // $transaction->userVouchers->first()->voucherRestaurant->name
                         TransactionDiningDetails::create([
                             'transactionDealsId' => $deals->id,
-                            'voucher_id' => $transaction->userVouchers->first()->id,
+                            'voucher_id' => $transaction->userVouchers->first()->voucher_restaurant_id,
                             'voucherNo' => $transaction->userVouchers->first()->unique_identifier,
                             'count' => 1
                         ]);
