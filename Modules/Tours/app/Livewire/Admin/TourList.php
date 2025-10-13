@@ -109,7 +109,7 @@ class TourList extends Component
                 'vouchers.city',
                 'vouchers.country',
                 'merchants.merchantName',
-            ])
+            ])->orderBy('id', 'DESC')
             ->paginate(10);
 
             foreach ($data as $item) {
