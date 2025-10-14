@@ -8,6 +8,7 @@ const form = ref({
     pin: "",
     otp: ""
 });
+const refId = ref("");
 const epicPointDetail = ref(false);
 const point_prices = ref([]);
 const otpStatus = ref(false);
@@ -34,7 +35,8 @@ const sendOtp = async () => {
 
         if (response.data.success) {
             otpStatus.value = true;
-            console.log("OTP sent successfully", response.data.message);
+            refId.value = response.data.data.response.refId;
+            console.log("OTP sent successfully", response.data);
         } else {
             errorMessage.value = response.data.message || "OTP error";
         }
@@ -55,7 +57,8 @@ const redeemPoint = async () => {
         const response = await axios.post("/api/masaya-points/redeempoint", {
             cid: form.value.member_id,
             otp: form.value.otp,
-            points: form.value.points.points
+            points: form.value.points.points,
+            refId: refId.value
         });
 
         if (response.data.success) {
