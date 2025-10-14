@@ -45,7 +45,8 @@
     <!-- Latest version of Font Awesome-->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
+    <link href="{{ asset('customer/css/giftvoucher.css') }}" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}" type="text/css">
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
     @yield('customPageCSS')
 
@@ -76,7 +77,30 @@
 
 @include('customer.components.footer')
 
+<div class="alert text-center cookiealert" role="alert">
+    <b>Cookies alert</b> &#x1F36A; We use cookies to ensure you get the best experience on our website. By continuing to use our website, you agree to use our cookies <a href="/privacy-policy" target="_blank">Learn more</a>
+
+    <button type="button" class="btn btn-primary btn-sm acceptcookies">
+        I Agree
+    </button>
+</div>
 @livewireScripts
+
+<script>
+    (function (w, d, e, x) {
+    w[e] = function () {
+        w.cbk = w.cbk || [];
+        w.cbk.push(arguments);
+    };
+    x = d.createElement('script');
+    x.async = true;
+    x.id = 'zhichiScript';
+    x.src = 'https://sg.sobot.io/chat/frame/v6/entrance.js?sysnum=0c9602d16bab49f3b5f8f859e0fca63a';
+    d.body.appendChild(x);
+})(window, document, 'zc');
+</script>
+{{-- End Cookie Alert --}}
+<script src={{asset('js/cookiealert.js')}}></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
 <script>

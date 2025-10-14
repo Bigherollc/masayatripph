@@ -233,7 +233,7 @@
                                 <a
                                     :href="`/tours/${tour.id}?destination=${encodeURIComponent(destination)}`"
                                     class="text-truncate w-100 fs-6"
-                                    style="font-weight: 550"
+                                    style="font-weight: 550; white-space: normal;"
                                     href=""
                                     >{{ tour.name }}
                                 </a>
