@@ -116,6 +116,37 @@ class MasayaPointsController extends Controller
 
     public function sendOtp(Request $request)
     {
+        $dummyResponse = [
+        "success" => true,
+        "message" => "Login successful, OTP sent",
+        "data" => [
+            "request" => [
+                "cgrp" => "$members",
+                "cmnd" => "sendOTPbyMobile",
+                "prms" => [
+                    "cid" => "9000012657",
+                    "pin" => "111111",
+                    "purpose" => "comp",
+                    "valPin" => "1"
+                ],
+                "uid" => "",
+                "upw" => "",
+                "wgrp" => "MEML",
+                "uip" => null,
+                "uag" => null
+            ],
+            "exitCode" => 1,
+            "response" => [
+                "cid" => "9000012657",
+                "refId" => "256415",
+                "smsSrvcRsp" => "200",
+                "last4Digits" => "2451"
+            ]
+        ]
+    ];
+
+    return response()->json($dummyResponse, 200);
+
         $request->validate([
             'cid' => 'required|string',
             'pin' => 'required|integer',

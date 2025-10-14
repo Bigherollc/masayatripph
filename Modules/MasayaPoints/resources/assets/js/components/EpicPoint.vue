@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import axios from "axios";
+import { useState } from "react";
 
 const form = ref({
     points: null,
@@ -8,7 +9,7 @@ const form = ref({
     pin: "",
     otp: ""
 });
-const refId = ref("");
+const [refId,setRefId] = useState(null);
 const epicPointDetail = ref(false);
 const point_prices = ref([]);
 const otpStatus = ref(false);
@@ -35,7 +36,7 @@ const sendOtp = async () => {
 
         if (response.data.success) {
             otpStatus.value = true;
-            refId.value = response.data.data.response.refId;
+            setRefId(response.data.data.response.refId);
             console.log("OTP sent successfully", response.data);
         } else {
             errorMessage.value = response.data.message || "OTP error";
@@ -58,15 +59,16 @@ const redeemPoint = async () => {
             cid: form.value.member_id,
             otp: form.value.otp,
             points: form.value.points.points,
-            refId: refId.value
+            refId: refId
         });
 
         if (response.data.success) {
-            console.log("Redeem successful", response.data.data);
+            console.log("Redeem successful", response);
             epicPointDetail.value = false;
             form.value = { points: null, member_id: "", pin: "", otp: "" };
             otpStatus.value = false;
         } else {
+            console.log("Redeem Error", response);
             errorMessage.value = response.data.message || "Redeem error";
         }
     } catch (error) {
