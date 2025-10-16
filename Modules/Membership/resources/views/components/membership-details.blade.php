@@ -45,12 +45,12 @@
                             class="tw-flex tw-flex-col tw-justify-content-center tw-rounded tw-px-6 tw-overflow-hidden  text-center">
                             <h4 class="text-center">{{$plan['name']}}</h4>
                             @php
-                                $fileLocation = asset('/assets/images/plans/'.trim(strtolower($plan['name'])).'.png');
+                                $fileLocation = asset('/assets/images/plans/'.trim(strtoupper($plan['name'])).'_GLOSSY.png');
                                 $headers = @get_headers($fileLocation);
                             @endphp
                             @if($headers && strpos($headers[0], '200'))
                             <img style="height: 100px; object-fit: contain"
-                                 src="{{asset('/assets/images/plans/'.trim(strtolower($plan['name'])).'.png')}}">
+                                 src="{{asset('/assets/images/plans/'.trim(strtoupper($plan['name'])).'_GLOSSY.png')}}">
                             @else
                                 <div style="height: 100px;"></div>
                             @endif
