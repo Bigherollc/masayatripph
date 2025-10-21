@@ -683,7 +683,7 @@
                         @foreach ($featuredDinings as $featuredDining)
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    {{-- <a href="{{ Module::has('Dining') ? '/dining' : '/diningPage' }}/{{ Crypt::encryptString($featuredDining['id']) }}" aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredDining['hotelName'])), [], null, $featuredDining['hotelName']) }} Image"> --}}
+                                    {{-- <a href="{{ Module::has('Dining') ? '/dining' : '/restaurant' }}/{{ Crypt::encryptString($featuredDining['id']) }}" aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredDining['name'])), [], null, $featuredDining['name']) }} Image"> --}}
                                     <a href="/dining/restaurant/{{ $featuredDining['id'] }}">
                                         <div class="trend-image position-relative">
                                             {{-- @if ($featuredDining->getRestaurantImageAttribute())
@@ -706,8 +706,9 @@
 
                                         <small class="theme ">@autotransCity($featuredDining['city']), @autotransCountry($featuredDining['country']['name'])</small>
                                         <div class="d-flex">
-                                            <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredDining['id']) }}"
-                                                class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                            {{-- <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredDining['id']) }}" --}}
+                                            <a href="/dining/restaurant/{{ $featuredDining['id'] }}"
+                                            class="text-truncate w-100 fs-5" style="font-weight:550;">
                                                 @autotransHotel(trim($featuredDining['name']))
                                             </a>
                                         </div>

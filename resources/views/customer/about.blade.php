@@ -21,9 +21,11 @@
         font-weight: 700;
         font-family: 'Poppins', cursive;
     }
+
+    /* ABOUT INTRO */
     .about-intro {
         text-align: center;
-        padding: 50px 20px;
+        padding: 0px 20px;
         max-width: 900px;
         margin: 0 auto;
     }
@@ -31,9 +33,11 @@
         line-height: 1.8;
         color: #333;
     }
+
+    /* EXPLORE SECTION */
     .explore-section {
-        background: #fafafa;
-        padding: 60px 20px;
+        /* background: #fafafa; */
+        padding: 0px 20px;
         text-align: center;
     }
     .explore-section h2 {
@@ -42,42 +46,87 @@
         font-weight: 700;
     }
     .explore-section p {
-        color: #555;
+        /* color: #ffffffd9; */
         max-width: 700px;
         margin: 0 auto 40px;
     }
+
+    .explore-section .p-color {
+        color: #ffffffd9;
+        max-width: 700px;
+        margin: 0 auto 40px;
+    }
+
     .explore-cards {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
         gap: 30px;
     }
+
+    /* EXPLORE CARD STYLING WITH BACKGROUND IMAGES */
     .explore-card {
-        background: linear-gradient(135deg, #ff9ae1, #a384ff);
+        position: relative;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
         border-radius: 20px;
-        color: #fff;
+        overflow: hidden;
         width: 280px;
-        padding: 30px 20px;
-        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        height: 360px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        color: #fff;
+        transition: transform 0.3s ease;
     }
+
+    .explore-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .explore-overlay {
+        /* background: rgba(0, 0, 0, 0.5); */
+        padding: 25px 20px;
+        border-radius: 20px;
+        text-align: center;
+        height: 100%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        transition: background 0.3s ease;
+    }
+
+    /* .explore-card:hover .explore-overlay {
+        background: rgba(0, 0, 0, 0.6);
+    } */
+
     .explore-card h3 {
         font-size: 1.4rem;
         margin-bottom: 15px;
+        font-weight: 700;
+        color: #fff;
     }
+
     .explore-card p {
         font-size: 0.95rem;
         line-height: 1.6;
     }
-    .explore-card .btn {
+
+    .learn-more-img {
         margin-top: 20px;
-        display: inline-block;
-        background: #fff;
-        color: #6b3eff;
-        padding: 8px 20px;
-        border-radius: 25px;
-        text-decoration: none;
-        font-weight: 600;
+        margin-left: 51px;
+        width: 130px;
+        transition: transform 0.3s ease;
     }
+
+    .learn-more-img:hover {
+        transform: scale(1.05);
+    }
+
+    /* JOIN SECTION */
     .join-section {
         text-align: center;
         padding: 70px 20px;
@@ -100,20 +149,28 @@
         border-radius: 30px;
         font-weight: 600;
         text-decoration: none;
+        transition: 0.3s ease;
     }
+    .join-btn:hover {
+        opacity: 0.9;
+    }
+
     @media(max-width:768px){
-        .explore-cards { flex-direction: column; align-items: center; }
-        .hero-text { font-size: 2rem; }
+        .explore-cards {
+            flex-direction: column;
+            align-items: center;
+        }
+        .hero-text {
+            font-size: 2rem;
+        }
     }
 </style>
 @endsection
 
-
 @section('content')
 <!-- HERO SECTION -->
 <section class="hero-section">
-    <img src="https://masayatrip.com/images/landingAssets/epicBanner.jpg" alt="Masaya Trip">
-    <div class="hero-text">Crafting Your Happiest Journeys</div>
+    <img src="{{ asset('assets/images/about/OURMISSION.png') }}" alt="Masaya Trip">
 </section>
 
 <!-- ABOUT INTRO -->
@@ -130,26 +187,49 @@
     </p>
 </section>
 
+<section class="hero-section">
+    <img src="{{ asset('assets/images/about/BORDER.png') }}" alt="Masaya Trip">
+</section>
+
 <!-- EXPLORE SECTION -->
 <section class="explore-section">
     <h2>Explore More with Masaya Trip</h2>
     <p>Discover everything we offer — from unforgettable stays and exclusive rewards to a community that celebrates every journey.</p>
     <div class="explore-cards">
-        <div class="explore-card">
-            <h3>Services</h3>
-            <p>Stay, dine, and explore with ease. Whether you’re booking a hotel, trying new flavors, or joining unforgettable adventures, we’ve got every part of your trip covered.</p>
-            <a href="#" class="btn">Learn More</a>
+
+        <!-- CARD 1 -->
+        <div class="explore-card" style="background-image: url('{{ asset('assets/images/about/6.png') }}');">
+            <div class="explore-overlay">
+                <h3>Services</h3>
+                <p>Stay, dine, and explore with ease. Whether you’re booking a hotel, trying new flavors, or joining unforgettable adventures, we’ve got every part of your trip covered.</p>
+                <a href="#">
+                    <img src="{{ asset('assets/images/about/10.png') }}" alt="Learn More" class="learn-more-img">
+                </a>
+            </div>
         </div>
-        <div class="explore-card">
-            <h3>MasayaPoints</h3>
-            <p>Because every traveler deserves a little extra. MasayaPoints rewards your journeys with exclusive benefits that make every trip more meaningful.</p>
-            <a href="#" class="btn">Learn More</a>
+
+        <!-- CARD 2 -->
+        <div class="explore-card" style="background-image: url('{{ asset('assets/images/about/7.png') }}');">
+            <div class="explore-overlay">
+                <h3>MasayaPoints</h3>
+                <p>Because every traveler deserves a little extra. MasayaPoints rewards your journeys with exclusive benefits that make every trip more meaningful.</p>
+                <a href="#">
+                    <img src="{{ asset('assets/images/about/10.png') }}" alt="Learn More" class="learn-more-img">
+                </a>
+            </div>
         </div>
-        <div class="explore-card">
-            <h3>Community</h3>
-            <p>Travel is better when shared. Be part of a community where stories inspire, experiences connect, and every journey brings people closer together.</p>
-            <a href="#" class="btn">Learn More</a>
+
+        <!-- CARD 3 -->
+        <div class="explore-card" style="background-image: url('{{ asset('assets/images/about/8.png') }}');">
+            <div class="explore-overlay">
+                <h3>Community</h3>
+                <p>Travel is better when shared. Be part of a community where stories inspire, experiences connect, and every journey brings people closer together.</p>
+                <a href="#">
+                    <img src="{{ asset('assets/images/about/10.png') }}" alt="Learn More" class="learn-more-img">
+                </a>
+            </div>
         </div>
+
     </div>
 </section>
 

@@ -3,9 +3,9 @@
     padding: 0 15px;
 }
 
-.community-container {
+/* .community-container {
     max-width: 1200px;
-}
+} */
 
 .header-section {
     background-color: #fff;
@@ -577,9 +577,9 @@
 
 .star-rating-integrated {
     display: flex;
-    align-items: center;
+    /* align-items: center;
     margin-left: 10px;
-    padding-left: 10px;
+    padding-left: 10px; */
     /* border-left: 1px solid #dee2e6; */
 }
 
