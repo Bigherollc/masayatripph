@@ -196,7 +196,7 @@ class MasayaPointsController extends Controller
                 "frmCil" => "MWEB",
                 "acCil" => "MSYT",
                 "man" => 1,
-                "txid" => uniqid('TXID_', true)
+                "txid" => strtoupper('TXID_' . substr(bin2hex(random_bytes(6)), 0, 12)),
             ]
         ];
 
