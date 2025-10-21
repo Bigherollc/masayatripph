@@ -165,16 +165,16 @@
     $isAdmin = Auth::guard('admin')->check();
     $isPartner = Auth::guard('partner')->check();
     $adminUser = Auth::guard('admin')->user();
-    
+
     // Determine the back route based on user type and role
     $backRoute = '#';
-    
+
     if ($isAdmin && $adminUser) {
         $backRoute = Route::has('admin.dining.restaurant.index') ? route('admin.dining.restaurant.index') : '#';
     } elseif ($isPartner) {
         $backRoute = Route::has('partner.restaurant.index') ? route('partner.restaurant.index') : '#';
     }
-    
+
     // Update route for form
     $updateRoute = '#';
     try {
@@ -215,9 +215,9 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-12">                          
+                <div class="col-12">
                     <form id="restaurantForm" autocomplete="off" action="{{ Auth::guard('partner')->check() ? route('partner.restaurant.store') : route('admin.dining.restaurant.store') }}" method="POST" enctype="multipart/form-data">
-                        @csrf                            
+                        @csrf
                         @if(session('response'))
                             @if(session('response')['message'] != "Error")
                                 <div class="alert alert-success mb-5" role="alert">
@@ -225,12 +225,12 @@
                                 </div>
                             @else
                                 <div class="alert alert-danger" role="alert">
-                                    <i data-feather="info" class="align-self-center menu-icon"></i> 
+                                    <i data-feather="info" class="align-self-center menu-icon"></i>
                                     <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
                                     <span>Please check each tab for error messages.</span>
                                     <ul>
                                         @php
-                                            $tabs = ['general' => false, 'demographic' => false, 'contacts' => false, 'contracts' => false];
+                                            $tabs = ['general' => false, 'demographic' => false,'termsAndConditions' => false, 'contacts' => false, 'contracts' => false];
                                         @endphp
                                         @foreach (session('response')['errors'] as $error)
                                             @if(!$tabs['general'] && (strpos($error[0], 'Member Email') !== false || strpos($error[0], 'contact') !== false))
@@ -239,6 +239,9 @@
                                             @elseif(!$tabs['demographic'] && (strpos($error[0], 'address') !== false || strpos($error[0], 'city') !== false || strpos($error[0], 'country') !== false))
                                                 @php $tabs['demographic'] = true; @endphp
                                                 <li>Demographic Tab</li>
+                                            {{-- @elseif(!$tabs['termsAndConditions'] && (strpos($error[0], 'address') !== false || strpos($error[0], 'city') !== false || strpos($error[0], 'country') !== false))
+                                                @php $tabs['termsAndConditions'] = true; @endphp
+                                                <li>termsAndConditions Tab</li> --}}
                                             @elseif(!$tabs['contracts'] && (strpos($error[0], 'star rating') !== false || strpos($error[0], 'contracts expiration') !== false || strpos($error[0], 'contracts') !== false))
                                                 @php $tabs['contracts'] = true; @endphp
                                                 <li>Contracts Tab</li>
@@ -255,9 +258,10 @@
 
                         @include('dining::admin.restaurant.create.general')
                         @include('dining::admin.restaurant.create.demographic')
+                        @include('dining::admin.restaurant.create.terms')
                         {{-- @include('dining::admin.restaurant.create.contact') --}}
                         {{-- @include('dining::admin.restaurant.create.contract') --}}
-                        @include('dining::admin.restaurant.create.schedule')                                                    
+                        @include('dining::admin.restaurant.create.schedule')
 
                         <button type="submit" id="submit" class="btn btn-success m-1">
                             <span> Submit </span>

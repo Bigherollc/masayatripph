@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\PostMedia;
 use App\Models\PostReaction;
+use App\Models\PostRating;
 use App\Models\User;
 use App\Services\StorageService;
 use Illuminate\Support\Facades\Auth;
@@ -44,6 +45,9 @@ class BlogManager extends Component
     public $state = [];
     public $reactions = [];
     public $countries = [];
+
+    public $userRatings = [];
+    public $averageRatings = [];
 
     public $title, $country, $city, $category_id, $description, $image;
 
@@ -133,6 +137,8 @@ class BlogManager extends Component
     {
         $this->loadFeaturedBlogs();
         $this->loadReactions();
+        $this->loadUserRatings();
+        $this->loadAverageRatings();
         $this->countries = Country::get();
     }
 
@@ -204,6 +210,11 @@ class BlogManager extends Component
                 }
 
                 $this->updateReaction($postId, $type);
+
+                // Close share modal
+                $this->shareMode = false;
+
+                // Reload data
                 $this->loadBlogs();
             }
         }
@@ -213,75 +224,49 @@ class BlogManager extends Component
     public function toggleReaction($postId, $type)
     {
         $userId = auth()->id();
-        if ($userId &&  $userId != null) {
-            $existing = PostReaction::where('post_id', $postId)
-                ->where('user_id', $userId)
-                ->whereIn('type', ['like', 'dislike'])
-                ->first();
 
-            $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
-            if (!$existing) {
-                PostReaction::create([
-                    'post_id' => $postId,
-                    'user_id' => $userId,
-                    'type'    => $dbType,
-                ]);
-                $this->updateReaction($postId, $type);
-            } elseif ($existing->type === $dbType) {
-                $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
-                $existing->delete();
-                $this->updateReaction($postId, $type, -1);
-            } else {
-                $newType = ($existing->type == 'like') ? 'likes_count' : 'dislikes_count';
-                $existing->update(['type' => $dbType]);
-                PostReaction::where('post_id', $postId)->first();
-                $this->updateReaction($postId, $newType, -1);
-                $this->updateReaction($postId, $type);
-            }
-        } else {
+        if (!$userId) {
             $this->shareMode = false;
+            return;
         }
+
+        $existing = PostReaction::where('post_id', $postId)
+            ->where('user_id', $userId)
+            ->whereIn('type', ['like', 'dislike'])
+            ->first();
+
+        $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
+
+        if (!$existing) {
+            // Create new reaction
+            PostReaction::create([
+                'post_id' => $postId,
+                'user_id' => $userId,
+                'type'    => $dbType,
+            ]);
+            $this->updateReaction($postId, $type);
+        } elseif ($existing->type === $dbType) {
+            // Remove existing reaction of same type
+            $existing->delete();
+            $this->updateReaction($postId, $type, -1);
+        } else {
+            // Switch reaction type (like to dislike or vice versa)
+            $oppositeType = ($existing->type == 'like') ? 'dislikes_count' : 'likes_count';
+            $existing->update(['type' => $dbType]);
+
+            // Decrease opposite type count
+            $this->updateReaction($postId, $oppositeType, -1);
+            // Increase current type count
+            $this->updateReaction($postId, $type);
+        }
+
+        // Reload reactions to ensure UI is updated
+        $this->loadReactions();
     }
-    // public function updateReaction($postId, $type, $count = 1)
-    // {
-    //     $count = (int) $count;
 
-    //     foreach ($this->reactions as $key => $reaction) {
-    //         if ($reaction['post_id'] === $postId) {
-    //             // Directly update the value without reassigning whole array
-    //             $this->reactions[$key][$type] = $reaction[$type] + $count;
-
-    //             if ($this->reactions[$key][$type] < 0) {
-    //                 $this->reactions[$key][$type] = 0;
-    //             }
-
-    //             return true;
-    //         }
-    //     }
-
-    //     return true;
-    // }
-    // public function getReactionCount($postId, $type)
-    // {
-    //     // dd($postId);
-    //     $reactions = $this->reactions;
-
-    //     // dd($postId);
-    //     $reaction = array_filter($reactions, function ($reaction) use ($type, $postId) {
-    //         return $reaction['post_id'] === $postId;
-    //     });
-
-
-
-    //     $reaction = $reaction[0] ?? [];
-
-    //     if (count($reaction) > 0) {
-    //         return $reaction[$type] ?? 0;
-    //     }
-
-    //     return 0;
-    // }
-
+    /**
+     * Update Reaction Count in Local State
+     */
     public function updateReaction($postId, $type, $count = 1)
     {
         $count = (int) $count;
@@ -293,21 +278,34 @@ class BlogManager extends Component
         return true;
     }
 
+    /**
+     * Check if user has reacted to a post
+     */
     public function hasReacted($postId, $type)
     {
         $userId = auth()->id();
 
+        if (!$userId) return false;
+
+        $dbType = ($type == 'like') ? 'like' : 'dislike';
+
         return PostReaction::where('post_id', $postId)
             ->where('user_id', $userId)
-            ->where('type', $type)
+            ->where('type', $dbType)
             ->exists();
     }
 
+    /**
+     * Get Reaction Count for a Post
+     */
     public function getReactionCount($postId, $type)
     {
         return $this->reactions[$postId][$type] ?? 0;
     }
 
+    /**
+     * Load All Reactions for Posts
+     */
     public function loadReactions()
     {
         $query = Post::with(['user', 'category', 'media'])
@@ -337,7 +335,7 @@ class BlogManager extends Component
 
         $data = $query->get();
 
-        // ✅ Reset and index by post_id
+        // Reset and index by post_id
         $this->reactions = [];
         foreach ($data as $post) {
             $this->reactions[$post->id] = [
@@ -348,8 +346,96 @@ class BlogManager extends Component
         }
     }
 
+    /**
+     * Star Rating Functions
+     */
+    public function ratePost($postId, $rating)
+    {
+        $userId = auth()->id();
+
+        if (!$userId) {
+            return;
+        }
+
+        // Validate rating
+        $rating = max(1, min(5, (int)$rating));
+
+        // Check if user has already rated this post
+        $existingRating = PostRating::where('post_id', $postId)
+            ->where('user_id', $userId)
+            ->first();
+
+        PostRating::updateOrCreate(
+            [
+                'post_id' => $postId,
+                'user_id' => $userId,
+            ],
+            [
+                'rating' => $rating
+            ]
+        );
+
+        if (!$existingRating) {
+            $settings = MasayaPointsSetting::first();
+            $rewardAmount = $settings->review_reward;
+                (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
+        }
+
+        $this->userRatings[$postId] = $rating;
+        $this->loadAverageRatings();
+    }
 
 
+    public function loadUserRatings()
+    {
+        $userId = auth()->id();
+        if (!$userId) return;
+
+        $ratings = PostRating::where('user_id', $userId)
+            ->get()
+            ->keyBy('post_id');
+
+        foreach ($ratings as $postId => $rating) {
+            $this->userRatings[$postId] = $rating->rating;
+        }
+    }
+
+    public function loadAverageRatings()
+    {
+        $postIds = Post::where('status', '1')->pluck('id');
+
+        $averages = PostRating::whereIn('post_id', $postIds)
+            ->selectRaw('post_id, AVG(rating) as average_rating, COUNT(*) as total_ratings')
+            ->groupBy('post_id')
+            ->get()
+            ->keyBy('post_id');
+
+        foreach ($postIds as $postId) {
+            $this->averageRatings[$postId] = [
+                'average' => $averages->get($postId)?->average_rating ?: 0,
+                'count' => $averages->get($postId)?->total_ratings ?: 0
+            ];
+        }
+    }
+
+    public function getUserRating($postId)
+    {
+        return $this->userRatings[$postId] ?? 0;
+    }
+
+    public function getAverageRating($postId)
+    {
+        return $this->averageRatings[$postId]['average'] ?? 0;
+    }
+
+    public function getRatingCount($postId)
+    {
+        return $this->averageRatings[$postId]['count'] ?? 0;
+    }
+
+    /**
+     * Load Blogs with Pagination and Filters
+     */
     public function loadBlogs()
     {
         $query = Post::with(['user', 'category', 'media'])
@@ -357,6 +443,7 @@ class BlogManager extends Component
                 'reactions as likes_count' => fn($q) => $q->where('type', 'like'),
                 'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
                 'reactions as shares_count' => fn($q) => $q->where('type', 'share'),
+                'ratings as ratings_count'
             ])
             ->where('status', '1')
             ->latest();
@@ -377,16 +464,14 @@ class BlogManager extends Component
         if ($this->selectedCountries) $query->whereIn('country', $this->selectedCountries);
         if ($this->selectedAuthors) $query->whereIn('user_id', $this->selectedAuthors);
 
-
         $this->filterGroups = [
             'categories' => PostCategory::orderBy('name')->get(),
             'countries' => Post::select('country')->distinct()->orderBy('country')->get()->pluck('country'),
             'authors' => User::whereHas('posts')->get(),
         ];
 
-        return  $query->paginate($this->perPage)->withQueryString();
+        return $query->paginate($this->perPage)->withQueryString();
     }
-
 
     public function render()
     {

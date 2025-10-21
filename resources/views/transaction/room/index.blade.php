@@ -195,6 +195,13 @@
                                         </div>
                                     @endif
                                 @endif
+
+                                <div class="d-flex justify-content-end mb-3">
+                                    <!-- Export Transaction Button -->
+                                    <a href="/transaction/hotel/transaction-export" class="btn btn-secondary px-4">
+                                        <i class="mdi mdi-export mr-2"></i>Export Transaction
+                                    </a>
+                                </div>
                                 <div style="overflow-x: auto" class="table-responsive dash-social">
                                     <table id="hotelTable" class="table" style="width: 100%">
                                         <thead class="thead-light">

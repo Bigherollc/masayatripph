@@ -170,11 +170,11 @@
     $isAdmin = Auth::guard('admin')->check();
     $isPartner = Auth::guard('partner')->check();
     $adminUser = Auth::guard('admin')->user();
-    
+
     // Determine the back route based on user type and role
     $backRoute = '#';
     $backText = 'Back';
-    
+
     if ($isAdmin && $adminUser) {
         if ($adminUser->hasRole('Super Admin')) {
             $backRoute = Route::has('admin.dining.restaurant.index') ? route('admin.dining.restaurant.index') : '#';
@@ -187,7 +187,7 @@
         $backRoute = Route::has('partner.restaurant.index') ? route('partner.restaurant.index') : '#';
         $backText = 'Back to Restaurants list';
     }
-    
+
     // Update route for form
     $updateRoute = '#';
     try {
@@ -232,11 +232,11 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-12">                    
+                <div class="col-12">
 
                     <form id="restaurantForm" autocomplete="off" action="{{ $updateRoute }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                        @method('PUT')                        
+                        @method('PUT')
                             {{-- RESPONSE MESSAGE STARTS HERE --}}
                             @if(session('response'))
                                 @if(session('response')['message'] != "Error")
@@ -245,7 +245,7 @@
                                     </div>
                                 @else
                                     <div class="alert alert-danger" role="alert">
-                                        <i data-feather="info" class="align-self-center menu-icon"></i> 
+                                        <i data-feather="info" class="align-self-center menu-icon"></i>
                                         <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
                                         <span>Please check each tab for error messages.</span>
                                         <ul>
@@ -272,18 +272,19 @@
                                     </div>
                                 @endif
                             @endif
-                            
+
 
                             @include('dining::admin.restaurant.edit.general', ['restaurant' => $restaurant, 'franchises' => $franchises])
                             @include('dining::admin.restaurant.edit.demographic', ['restaurant' => $restaurant])
+                            @include('dining::admin.restaurant.edit.terms', ['restaurant' => $restaurant])
                             {{-- @include('dining::admin.restaurant.edit.contact', ['restaurant' => $restaurant]) --}}
                             {{-- @include('dining::admin.restaurant.edit.contract', ['restaurant' => $restaurant]) --}}
-                            @include('dining::admin.restaurant.edit.schedule', ['restaurant' => $restaurant])                                                 
+                            @include('dining::admin.restaurant.edit.schedule', ['restaurant' => $restaurant])
 
                         <button type="submit" id="submit" class="btn btn-success m-1">
                             <span> Submit </span>
                         </button>
-                        
+
                     </form>
                 </div>
             </div>

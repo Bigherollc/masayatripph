@@ -242,7 +242,7 @@ class ToursController extends Controller
     // }
 
 
-    public function search(Request $request)
+    public function searchOld(Request $request)
     {
         try {
 
@@ -303,6 +303,122 @@ class ToursController extends Controller
                 'message' => 'success',
                 'tours' =>  [
                     'data' =>  TourResource::collection($tours),
+                    'current_page' => $tours->currentPage(),
+                    'per_page' => $tours->perPage(),
+                    'total' => $tours->total(),
+                    'last_page' => $tours->lastPage(),
+                    'next_page_url' => $tours->nextPageUrl(),
+                    'prev_page_url' => $tours->previousPageUrl(),
+                ]
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function search(Request $request)
+    {
+        try {
+            $destination = $request->destination;
+            $desired_date = $request->has('desired_date') ? Carbon::parse($request->desired_date) : Carbon::now();
+            $pax = $request->pax;
+            $country = $request->country;
+            $city = $request->city;
+            $inclusions = $request->inclusions;
+            $tour_types = $request->tour_types;
+            $filters = $request->filters;
+            $minPrice = $request->input('minPrice', 0);
+            $maxPrice = $request->input('maxPrice', 999999);
+
+            $query = TravelPackage::with([
+                'voucher',
+                'voucher.packageInclusion',
+                'voucher.voucherImage',
+                // Eager load rates for the desired date
+                'rates' => function ($q) use ($desired_date) {
+                    $q->where('date', $desired_date->format('Y-m-d'))
+                      ->where('availability', '>', 0);
+                }
+            ])
+            ->whereIn('tourCategory', ['domestic', 'international'])
+            // Price filtering: Check dynamic rates OR voucher prices
+            ->where(function ($q) use ($desired_date, $minPrice, $maxPrice) {
+                // Tours with dynamic rates within price range
+                $q->whereHas('rates', function ($rateQuery) use ($desired_date, $minPrice, $maxPrice) {
+                    $rateQuery->where('date', $desired_date->format('Y-m-d'))
+                        ->where('availability', '>', 0)
+                        ->whereBetween('selling_price', [$minPrice, $maxPrice]);
+                })
+                // OR tours without dynamic rates but voucher price within range
+                ->orWhereDoesntHave('rates', function ($rateQuery) use ($desired_date) {
+                    $rateQuery->where('date', $desired_date->format('Y-m-d'));
+                })->whereHas('voucher', function ($voucherQuery) use ($desired_date, $minPrice, $maxPrice) {
+                    $voucherQuery->whereDate('validUntil', '>=', $desired_date->format('Y-m-d'))
+                        ->whereDate('validFrom', '<=', $desired_date->format('Y-m-d'))
+                        ->where('status', 1)
+                        ->where('quantity', '>', 0)
+                        ->whereBetween('price', [$minPrice, $maxPrice]);
+                });
+            })
+            // Main voucher validation
+            ->whereHas('voucher', function ($q) use ($request, $desired_date, $pax, $country, $city, $inclusions, $destination) {
+                $q->whereDate('validUntil', '>=', $desired_date->format('Y-m-d'))
+                    ->whereDate('validFrom', '<=', $desired_date->format('Y-m-d'))
+                    ->where('status', 1)
+                    ->where('quantity', '>', 0);
+
+                // Destination search
+                $q->when($request->filled('destination'), function ($q) use ($destination) {
+                    $q->where(function ($q) use ($destination) {
+                        $q->where('voucherName', 'LIKE', '%' . $destination . '%')
+                            ->orWhere('city', 'LIKE', '%' . $destination . '%')
+                            ->orWhere('country', 'LIKE', '%' . $destination . '%');
+                    });
+                });
+
+                // Pax filter
+                $q->when($request->filled('pax'), function ($q) use ($pax) {
+                    $q->where('noOfPax', '>=', $pax);
+                });
+
+                // Inclusions filter
+                $q->when($request->filled('inclusions') && count($inclusions) > 0, function ($q) use ($inclusions) {
+                    $q->whereHas('packageInclusion', function ($query) use ($inclusions) {
+                        $query->whereIn('voucherInclusionId', $inclusions);
+                    });
+                });
+
+                // Country filter
+                $q->when($request->filled('country'), function ($q) use ($country) {
+                    $q->where('country', $country);
+                });
+
+                // City filter
+                $q->when($request->filled('city'), function ($q) use ($city) {
+                    $q->where('city', $city);
+                });
+            })
+            // Tour types filter
+            ->when($request->filled('tour_types') && count($tour_types) > 0, function ($q) use ($tour_types) {
+                $q->whereIn('touristCategory', $tour_types);
+            })
+            // Additional filters
+            ->when($request->filled('filters') && count($filters) > 0, function ($q) use ($filters) {
+                if (in_array('accommodation', $filters)) {
+                    $q->whereNotNull('accommodation');
+                }
+                if (in_array('transportations', $filters)) {
+                    $q->whereNotNull('transportations');
+                }
+            });
+
+            $tours = $query->paginate(12);
+
+            return response()->json([
+                'message' => 'success',
+                'tours' => [
+                    'data' => TourResource::collection($tours),
                     'current_page' => $tours->currentPage(),
                     'per_page' => $tours->perPage(),
                     'total' => $tours->total(),

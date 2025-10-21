@@ -1455,19 +1455,19 @@ class TransactionController extends Controller
         try {
             $masayaServices = new MasayaServices;
             $used = TransactionStatus::used();
-            
+
             // Check if the status exists
             if (!$used) {
                 return response()->json(['error' => 'Transaction status "Used" not found in database'], 500);
             }
-            
+
             $transaction = Transaction::find($id);
-            
+
             // Check if transaction exists
             if (!$transaction) {
                 return response()->json(['error' => 'Transaction not found'], 404);
             }
-            
+
             // $masayaPoints = floor($transaction->totalPrice / 50);
             if ($transaction->paymentMethod != 'Masaya Points') {
                 $currency = $transaction->currency == 'EP' ? 'PHP' : $transaction->currency;

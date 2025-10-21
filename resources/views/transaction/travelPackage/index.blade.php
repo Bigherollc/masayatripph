@@ -139,6 +139,13 @@
                                 {{-- <div class="float-right">
                                     <a href="#" class="btn btn-primary px-4 mt-0 mb-3" data-toggle="modal" data-target="#addHotelModal"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Transaction</a>
                                 </div> --}}
+
+                                <div class="d-flex justify-content-end mb-3">
+                                    <!-- Export Transaction Button -->
+                                    <a href="/transaction/travelPackage/transaction-export" class="btn btn-secondary px-4">
+                                        <i class="mdi mdi-export mr-2"></i>Export Transaction
+                                    </a>
+                                </div>
                                 <div class="table-responsive dash-social">
                                     <table id="hotelTable" class="table">
                                         <thead class="thead-light">

@@ -102,6 +102,11 @@ class HomePageController extends Controller
         }
     }
 
+    public function about()
+    {
+        return view('customer.about');
+    }
+
     public function community()
     {
         return view('customer.community.index');

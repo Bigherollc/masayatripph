@@ -153,4 +153,84 @@ class TravelPackageTransactionController extends Controller
             throw new \Exception($e->getMessage());
         }
     }
+
+    public function exportData(Request $request)
+    {
+        $transactionTravelDetails = Transaction::query()
+                ->join('guestInformation', 'guestInformation.transactionId', '=', 'transactions.id')
+                ->join('transactionStatus', 'transactionStatus.id', '=', 'transactions.transactionStatusId')
+                ->join('transactionDeals','transactionDeals.transactionId','=','transactions.id')
+                ->join('transactionTravelPackageDetails','transactionTravelPackageDetails.transactionDealsId','=','transactionDeals.id')
+                ->join('travelPackages','transactionTravelPackageDetails.travelPackageId','=','travelPackages.id')
+                ->leftJoin('merchants','travelPackages.merchantId','=','merchants.id')
+                ->leftJoin('vouchers','travelPackages.voucherId','=','vouchers.id')
+                ->select([
+                    'transactions.id',
+                    'transactions.orderDate as order_date',
+                    'transactions.amountPaid as amount_paid',
+                    'transactions.paymentMethod as payment_method',
+                    'guestInformation.fullname as guest_name',
+                    'merchants.merchantName as merchant_name',
+                    'transactions.transactionNumber',
+                    'vouchers.voucherName as voucher_name',
+                    'transactionTravelPackageDetails.count as quantity',
+                    'transactionTravelPackageDetails.desiredDate as desired_date',
+                    'transactionStatus.transactionStatus as status',
+                ])
+                ->orderBy('order_date', 'desc')
+                ->get();
+
+        if ($transactionTravelDetails->count() === 0) {
+            return back()->with('errors', 'No travel transactions found to export.');
+        }
+
+        $fileName = 'travelPacakage_transactions_report.csv';
+
+        $headers = [
+            "Content-type"        => "text/csv",
+            "Content-Disposition" => "attachment; filename=$fileName",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+
+        $columns = [
+                'ID',
+                'Transaction No.',
+                'Travel Package',
+                'Quantity',
+                'Merchant',
+                'User',
+                'Order Date',
+                'Desired Date',
+                'Payment Method',
+                'Amount Paid',
+                'Status'
+            ];
+        $callback = function () use ($transactionTravelDetails, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+
+            foreach ($transactionTravelDetails as $detail) {
+                fputcsv($file, [
+                    $detail->id,
+                    $detail->transactionNumber,
+                    $detail->travel_package_name,
+                    $detail->quantity,
+                    $detail->merchant_name ?? '-',
+                    $detail->guest_name ?? '-',
+                    $detail->order_date ? date('M j, Y', strtotime($detail->order_date)) : '--',
+                    $detail->desired_date ? date('M j, Y', strtotime($detail->desired_date)) : '--',
+                    $detail->payment_method,
+                    ($detail->currency ?? '') . ' ' . number_format($detail->amount_paid, 2),
+                    $detail->status
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

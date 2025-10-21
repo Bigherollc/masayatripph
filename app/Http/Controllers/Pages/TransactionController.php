@@ -88,14 +88,13 @@ class TransactionController extends Controller
                 'type' => $type,
             ]
         ));
-
     }
 
     public function index2(Request $request, $type)
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -168,7 +167,6 @@ class TransactionController extends Controller
                 'dateRange' => $dateRange,
                 'transactionStatuses' => $transactionStatuses,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -178,7 +176,7 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -231,7 +229,6 @@ class TransactionController extends Controller
                 'currencies' => $currencies,
 
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -241,7 +238,7 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -299,7 +296,6 @@ class TransactionController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -309,7 +305,7 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -396,7 +392,6 @@ class TransactionController extends Controller
                 'userPoints' => data_get($profile, 'profile.masaya_points.0.masayaPoints', 0),
 
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -415,7 +410,6 @@ class TransactionController extends Controller
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
-
     }
 
     public function update(Request $request, $type, $id)
@@ -423,7 +417,7 @@ class TransactionController extends Controller
         try {
             // return $request->all();
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -462,7 +456,6 @@ class TransactionController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -472,7 +465,7 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -489,7 +482,6 @@ class TransactionController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -499,7 +491,7 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -519,7 +511,6 @@ class TransactionController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -529,7 +520,7 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
@@ -548,7 +539,6 @@ class TransactionController extends Controller
             $rooms = json_decode($response->getBody()->getContents(), true);
 
             return $rooms['rooms'];
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -558,13 +548,14 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $response = $client->request('GET', config('app.url') . '/api/public/room/dates/' . $request->input('roomTypeId') . '/' . $request->input('ratePlanId'), [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
-                ], 'json' => [
+                ],
+                'json' => [
                     'currency' => $request->input('currency'),
                 ],
             ]);
@@ -580,7 +571,7 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $response = $client->request('GET', config('app.url') . '/api/customer/profile/' . $id, [
@@ -593,7 +584,6 @@ class TransactionController extends Controller
             $profile = json_decode($response->getBody()->getContents(), true);
 
             return !empty($profile['profile']['masaya_points']) ? $profile['profile']['masaya_points'][0]['masayaPoints'] : 0;
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -603,7 +593,7 @@ class TransactionController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($id);
@@ -651,7 +641,6 @@ class TransactionController extends Controller
                 'pastBookings' => $pastBookings['bookings'],
                 'pastDates' => $pastBookings['dates'],
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -688,7 +677,7 @@ class TransactionController extends Controller
         if ($id) {
             $transaction->where('transactionHotelDetails.hotelId', $id);
         }
-            
+
         $transaction->where('transactions.transactionStatusId', 3)
             ->whereIn('transactionDeals.transactionTypeId', function ($query) {
                 $query->select('id')
@@ -723,7 +712,7 @@ class TransactionController extends Controller
         try {
             $masayaServices = new MasayaServices;
             $used = TransactionStatus::used();
-            
+
             // Check if the status exists
             if (!$used) {
                 return redirect()->back()->with([
@@ -731,9 +720,9 @@ class TransactionController extends Controller
                     'pageType' => 'withHeader',
                 ]);
             }
-            
+
             $transaction = Transaction::find($id);
-            
+
             // Check if transaction exists
             if (!$transaction) {
                 return redirect()->back()->with([
@@ -741,7 +730,7 @@ class TransactionController extends Controller
                     'pageType' => 'withHeader',
                 ]);
             }
-            
+
             // Calculate Masaya Points if payment method is not Masaya Points
             if ($transaction->paymentMethod != 'Masaya Points') {
                 try {
@@ -755,7 +744,7 @@ class TransactionController extends Controller
                     $transaction->accumulatedMasayaPoints = $transaction->accumulatedMasayaPoints ?? 0;
                 }
             }
-            
+
             $transaction->transactionStatusId = $used;
             $transaction->save();
 
@@ -764,7 +753,7 @@ class TransactionController extends Controller
                 ActionHistory::create([
                     'userId' => $currentUserId,
                     'action' => 'Update Booking Status to Used',
-                    'description' => 'Update the booking status with transaction number of '.$transaction->transactionNumber.' to used.',
+                    'description' => 'Update the booking status with transaction number of ' . $transaction->transactionNumber . ' to used.',
                 ]);
             } else {
                 \Log::warning('Could not create ActionHistory: No users found in database and current user not authenticated');
@@ -774,7 +763,6 @@ class TransactionController extends Controller
                 'response' => ['message' => 'Booking Status Updated!'],
                 'pageType' => 'withHeader',
             ]);
-
         } catch (\Exception $e) {
             return redirect()->back()->with([
                 'error' => $e->getMessage(),
@@ -806,4 +794,92 @@ class TransactionController extends Controller
                 Auth::guard('admin')->user()->hasPermissionTo('hotel management delete'),
         ];
     }
+
+    public function exportData(Request $request)
+    {
+        $query = Transaction::query();
+
+        $query->join('users', 'users.id', '=', 'transactions.userId')
+            ->leftJoin('transactionDeals', 'transactionDeals.transactionId', '=', 'transactions.id')
+            ->leftJoin('transactionStatus', 'transactionStatus.id', '=', 'transactions.transactionStatusId')
+            ->leftJoin('transactionTypes', 'transactionTypes.id', '=', 'transactionDeals.transactionTypeId')
+            ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
+            ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
+            ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
+            ->join('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
+            ->where('transactionTypes.transactionType', 'Hotel')
+            ->orderBy('transactions.created_at', 'desc')
+            ->select([
+                'transactions.id',
+                DB::raw('DATE_FORMAT(transactions.created_at, "%m/%d/%Y") as transactionDate'),
+                DB::raw('CONCAT(users.firstName, " ", users.lastName) AS guestName'),
+                'hotels.hotelName',
+                'rooms.date as stayDate',
+                'transactions.paymentMethod',
+                'roomTypes.type as roomType',
+                'transactions.totalPrice',
+                'rooms.contractPrice',
+                'rooms.sellingPrice',
+                'transactionStatus.transactionStatus as status',
+                'transactions.specialRequest'
+            ]);
+
+        $transactions = $query->get();
+
+        // if ($transactions->count() === 0) {
+        //     return back()->with('errors', 'No hotel transactions found to export.');
+        // }
+
+        $fileName = 'hotel_transactions_report.csv';
+
+        $headers = [
+            "Content-type"        => "text/csv",
+            "Content-Disposition" => "attachment; filename=$fileName",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+
+        $columns = [
+            'Transaction Date',
+            'Guest Name',
+            'Property Hotel',
+            'Stay Date',
+            'Mode of Payment',
+            'Room Type',
+            'Total Price',
+            'Contract Price',
+            'Selling Price',
+            'Transaction Status',
+            'Special Request'
+        ];
+
+
+        $callback = function () use ($transactions, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+
+            foreach ($transactions as $detail) {
+                fputcsv($file, [
+                    $detail->id,
+                    $detail->transactionNumber,
+                    $detail->travel_package_name,
+                    $detail->quantity,
+                    $detail->merchant_name ?? '-',
+                    $detail->guest_name ?? '-',
+                    $detail->order_date ? date('M j, Y', strtotime($detail->order_date)) : '--',
+                    $detail->desired_date ? date('M j, Y', strtotime($detail->desired_date)) : '--',
+                    $detail->payment_method,
+                    ($detail->currency ?? '') . ' ' . number_format($detail->amount_paid, 2),
+                    $detail->status
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
 }

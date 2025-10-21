@@ -138,6 +138,7 @@ Route::get('/auth/facebook/callback', [SocialLoginController::class, 'facebookAu
 */
 // Community
 Route::get('/', [HomePageController::class, 'index'])->name('home');
+Route::get('/about', [HomePageController::class, 'about'])->name('home');
 Route::get('/community', [HomePageController::class, 'community'])->name('community');
 Route::get('/blog-detail/{id}', [HomePageController::class, 'blogDetail'])->name('blog-detail');
 Route::get('/article', function () {
@@ -620,6 +621,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::prefix('/travelPackage')->group(function () {
             Route::get('/', [TravelPackageTransactionController::class, 'index']);
             Route::get('/edit/{id}', [TravelPackageTransactionController::class, 'show']);
+            Route::get('/transaction-export', [TravelPackageTransactionController::class, 'exportData']);
         });
 
         Route::prefix('/{type}')->group(function () {
@@ -631,6 +633,8 @@ Route::group(['middleware' => 'auth:admin'], function () {
             Route::get('/delete/{id}', [TransactionController::class, 'delete']);
             Route::get('/cancel/{id}', [TransactionController::class, 'cancel']);
         });
+        Route::get('/hotel/transaction-export', [TransactionController::class, 'exportData']);
+
     });
 
     /*
