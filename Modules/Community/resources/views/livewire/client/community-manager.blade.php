@@ -172,7 +172,7 @@
                                                     <span class="share-count">{{ $this->getReactionCount($blog->id, 'shares_count') }}</span>
 
                                                     <!-- Star Rating - Integrated with Reactions -->
-                                                    <div class="star-rating-integrated ms-2">
+                                                    <div class="star-rating-integrated" >
                                                         @if (Auth::check())
                                                             <!-- Logged in user -->
                                                             @if ($hasUserRated)
