@@ -16,6 +16,10 @@ class ReportExportController extends Controller
         $endDate = $request->get('end_date');
         $format = $request->get('format', 'excel');
 
+        if ($granularity === 'yearly') {
+            $endDate = now()->toDateString();
+        }
+
         $export = $reportType === 'masaya'
             ? new MasayaReportExport($granularity, $startDate, $endDate)
             : new BookingReportExport($granularity, $startDate, $endDate);

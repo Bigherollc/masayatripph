@@ -5,6 +5,7 @@ namespace App\Exports;
 use App\Models\Transaction;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Carbon\Carbon;
 
 class MasayaReportExport implements FromCollection, WithHeadings
 {
@@ -21,30 +22,37 @@ class MasayaReportExport implements FromCollection, WithHeadings
 
     public function collection()
     {
-        // Initialize the query builder for transactions
-        $query = Transaction::whereBetween('orderDate', [$this->startDate, $this->endDate]);
+        $start = Carbon::parse($this->startDate)->startOfDay();
+        $end = Carbon::parse($this->endDate)->endOfDay();
 
-        // Switch logic for different granularities (daily, monthly, yearly)
+        $query = Transaction::query()
+            ->whereBetween('orderDate', [$start, $end]);
+
+        // Apply granularity-based aggregation
         switch ($this->granularity) {
             case 'monthly':
-                $query->selectRaw('DATE_FORMAT(orderDate, "%Y-%m") as period, COUNT(*) as bookings, SUM(totalPrice) as revenue');
-                $query->groupBy('period');
+                $query->selectRaw('DATE_FORMAT(orderDate, "%Y-%m") as period, COUNT(id) as bookings, SUM(totalPrice) as revenue');
                 break;
 
             case 'yearly':
-                $query->selectRaw('YEAR(orderDate) as period, COUNT(*) as bookings, SUM(totalPrice) as revenue');
-                $query->groupBy('period');
+                $query->selectRaw('YEAR(orderDate) as period, COUNT(id) as bookings, SUM(totalPrice) as revenue');
                 break;
 
-            case 'daily':
-            default:
-                $query->selectRaw('DATE(orderDate) as period, COUNT(*) as bookings, SUM(totalPrice) as revenue');
-                $query->groupBy('period');
+            default: // daily
+                $query->selectRaw('DATE(orderDate) as period, COUNT(id) as bookings, SUM(totalPrice) as revenue');
                 break;
         }
 
-        // Fetch the result
-        return $query->get();
+        $query->groupBy('period');
+
+        $data = $query->get();
+
+        // Safety: show message if no results
+        if ($data->isEmpty()) {
+            return collect([['No data found in the selected range']]);
+        }
+
+        return $data;
     }
 
     public function headings(): array
@@ -52,4 +60,3 @@ class MasayaReportExport implements FromCollection, WithHeadings
         return ['Period', 'Bookings', 'Revenue'];
     }
 }
-
