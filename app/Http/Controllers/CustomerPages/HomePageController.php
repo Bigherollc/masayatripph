@@ -242,4 +242,9 @@ class HomePageController extends Controller
             throw new \Exception($e->getMessage());
         }
     }
+
+    public function termsCondition()
+    {
+        return view('customer.termsAndConditions');
+    }
 }

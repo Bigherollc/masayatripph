@@ -120,7 +120,7 @@
                   <option :value="null" disabled>Select a voucher</option>
                   <option v-for="(voucher, key) in restaurant.vouchers" :key="key" :value="voucher">
                     {{ voucher.name }} -
-                    {{ voucher.discount_type === 'percentage' ? `${voucher.discount_value}% OFF` : `₱${voucher.discount_value} OFF` }}
+                    {{ voucher.discount_type === 'percentage' ? `${voucher.discount_value}% OFF` : `${voucher.discount_value} OFF` }}
                     ({{ formatPrice(voucher.selling_price) }})
                   </option>
                 </select>
@@ -172,6 +172,10 @@
   const props = defineProps({
     user: Object,
     restaurant: Object,
+    currency: {
+        type: String,
+        default: 'PHP'
+    }
   });
   const errorMessage = ref(null);
   const selectedVoucher = ref(null);
@@ -220,8 +224,12 @@
 
   // Function to format price to PHP currency (₱)
   const formatPrice = (value) => {
-    return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(value);
-  };
+    return new Intl.NumberFormat("en-PH", {
+        style: "currency",
+        currency: props.currency
+    }).format(value);
+ };
+
 
   const copyToClipboard = async () => {
     try {
