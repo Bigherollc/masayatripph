@@ -202,7 +202,7 @@
             <div class="explore-overlay">
                 <h3>Services</h3>
                 <p>Stay, dine, and explore with ease. Whether you’re booking a hotel, trying new flavors, or joining unforgettable adventures, we’ve got every part of your trip covered.</p>
-                <a href="#">
+                <a href="/">
                     <img src="{{ asset('assets/images/about/10.png') }}" alt="Learn More" class="learn-more-img">
                 </a>
             </div>
@@ -213,7 +213,7 @@
             <div class="explore-overlay">
                 <h3>MasayaPoints</h3>
                 <p>Because every traveler deserves a little extra. MasayaPoints rewards your journeys with exclusive benefits that make every trip more meaningful.</p>
-                <a href="#">
+                <a href="/membership/my-account">
                     <img src="{{ asset('assets/images/about/10.png') }}" alt="Learn More" class="learn-more-img">
                 </a>
             </div>
@@ -224,7 +224,7 @@
             <div class="explore-overlay">
                 <h3>Community</h3>
                 <p>Travel is better when shared. Be part of a community where stories inspire, experiences connect, and every journey brings people closer together.</p>
-                <a href="#">
+                <a href="/community">
                     <img src="{{ asset('assets/images/about/10.png') }}" alt="Learn More" class="learn-more-img">
                 </a>
             </div>
@@ -237,6 +237,10 @@
 <section class="join-section">
     <h2>Ready for Your Happiest Journey?</h2>
     <p>Join MasayaTrip today and start collecting points on every adventure. A world of rewards and a community of fellow explorers await.</p>
-    <a href="#" class="join-btn">Start Your Journey Now</a>
+    @if (Auth::check())
+        <a href="/" class="join-btn">Start Your Journey Now</a>
+    @else
+        <a href="/register" class="join-btn">Start Your Journey Now</a>
+    @endif
 </section>
 @endsection
