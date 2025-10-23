@@ -13,7 +13,7 @@ class DetailResource extends JsonResource
     /**
      * Transform the resource into an array.
      */
-    public function toArray(Request $request): array
+    public function toArrayOld(Request $request): array
     {
         $voucher = $this->voucher;
         return [
@@ -24,11 +24,36 @@ class DetailResource extends JsonResource
             'transportation' => $this->transportation,
             'terms_and_conditions' => $this->when(
                 $this->relationLoaded('merchant') &&
-                $this->merchant->relationLoaded('merchantTermsAndConditions'),
+                    $this->merchant->relationLoaded('merchantTermsAndConditions'),
                 function () {
                     return $this->merchant->merchantTermsAndConditions->termsAndConditions ?? null;
                 }
             )
         ];
     }
+    public function toArray(Request $request): array
+    {
+        $voucherModel = $this->whenLoaded('voucher') ? $this->voucher : null;
+
+        if ($voucherModel && $this->relationLoaded('rates')) {
+            $rate = $this->rates->first();
+            $voucherModel->setRelation('rate_for_date', $rate);
+        }
+
+        return [
+            'id' => Crypt::encryptString($this->id),
+            'details' => $voucherModel ? new VoucherResource($voucherModel) : null,
+            'itinerary' => $this->itinerary,
+            'accommodation' => $this->accommodation,
+            'transportation' => $this->transportation,
+            'terms_and_conditions' => $this->when(
+                $this->relationLoaded('merchant') &&
+                    $this->merchant->relationLoaded('merchantTermsAndConditions'),
+                function () {
+                    return $this->merchant->merchantTermsAndConditions->termsAndConditions ?? null;
+                }
+            )
+        ];
+    }
+
 }

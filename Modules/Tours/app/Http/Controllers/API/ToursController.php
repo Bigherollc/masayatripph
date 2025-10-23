@@ -39,49 +39,43 @@ use Modules\Tours\Transformers\TransactionResource;
 class ToursController extends Controller
 {
 
-    public function tourDetails($id)
+    public function tourDetails(Request $request, $id)
     {
         try {
             $id = Crypt::decryptString($id);
-
-            $tour = TravelPackage::whereHas('voucher')
-                ->with('voucher', function ($query) {
-                    $query->where('status', 1)->whereDate('validUntil', '>=', date('Y-m-d'));
-                })
-                ->with('merchant.merchantPolicy')
-                ->with('merchant.merchantTermsAndConditions')
-                ->with('voucher.voucherImage')
-                ->with('voucher.packageInclusion.voucherInclusion')
-                ->with('voucher.packageExclusion.voucherExclusion')
-                ->find($id);
-
-            if (!$tour) {
-                return response()->json(['error' => 'Tour not found'], 404);
-            }
-
-            // ✅ Add dynamic price logic
-            $desired_date = request()->has('desired_date')
-                ? \Carbon\Carbon::parse(request()->desired_date)
+            $desired_date = $request->has('desired_date')
+                ? \Carbon\Carbon::parse($request->desired_date)
                 : \Carbon\Carbon::now();
 
-            $rate = \App\Models\TravelRate::where('travel_package_id', $tour->id)
-                ->whereDate('date', $desired_date->format('Y-m-d'))
-                ->where('availability', '>', 0)
-                ->orderBy('selling_price', 'asc')
-                ->first();
-
-            // Attach dynamic price if found
-            $tour->dynamic_price = $rate ? $rate->selling_price : $tour->voucher->price;
-            $tour->dynamic_points = $rate ? $rate->points : $tour->voucher->masayaPoints;
+            $tour = TravelPackage::whereHas('voucher')
+                ->with([
+                    'voucher' => function ($query) {
+                        $query->where('status', 1)
+                            ->whereDate('validUntil', '>=', date('Y-m-d'));
+                    },
+                    'merchant.merchantPolicy',
+                    'merchant.merchantTermsAndConditions',
+                    'voucher.voucherImage',
+                    'voucher.packageInclusion.voucherInclusion',
+                    'voucher.packageExclusion.voucherExclusion',
+                    // 👇 Add dynamic rates eager load for details page
+                    'rates' => function ($q) use ($desired_date) {
+                        $q->where('date', $desired_date->format('Y-m-d'))
+                        ->where('availability', '>', 0);
+                    }
+                ])
+                ->find($id);
 
             return response()->json([
                 'message' => 'success',
-                'tour' => new \Modules\Tours\Transformers\DetailResource($tour),
+                'tour' => new DetailResource($tour)
             ], 200);
+
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
 
 
     public function locations(Request $request)
@@ -456,7 +450,7 @@ class ToursController extends Controller
         }
     }
 
-    public function checkout(Request $request)
+    public function checkoutOld(Request $request)
     {
         try {
 
@@ -509,6 +503,102 @@ class ToursController extends Controller
                 'addedToCart' => Carbon::now(),
                 'totalPrice' => $totalPrice,
                 'unitPrice' => $travelPackage->voucher->price,
+            ]);
+
+            $transactionDeal = TransactionDeal::create([
+                'transactionTypeId' => TransactionType::travelPackageTransactionType(),
+                'transactionId' => $transaction->id,
+            ]);
+
+            // loop to generate x number of vouchers and voucher no
+            for ($x = 1; $x <= $total_voucher; $x++) {
+                TransactionTravelPackageDetail::create([
+                    'travelPackageId' => $travelPackage->id,
+                    'voucherNo' => $this->generateVoucherNo(),
+                    'transactionDealsId' => $transactionDeal->id,
+                    'count' => $total_voucher,
+                    'pax' => $pax,
+                    'desiredDate' => $desired_date->format('Y-m-d'),
+                    'transactionStatusId' => TransactionStatus::cart(),
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Travel Package Transaction Added!',
+                'checkout_url' => url('/tours/checkout/' . Crypt::encryptString($transaction->id))
+            ], 200);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+
+    public function checkout(Request $request)
+    {
+        try {
+
+            DB::beginTransaction();
+
+            $tour_id = Crypt::decryptString($request->tour_id);
+            $total_voucher = $request->total_voucher;
+            $pax = $request->pax;
+            $desired_date = Carbon::parse($request->desired_date);
+            $travelPackage = TravelPackage::with([
+                'voucher',
+                'rates' => function ($q) use ($desired_date) {
+                    $q->where('date', $desired_date->format('Y-m-d'))
+                    ->where('availability', '>', 0);
+                }
+            ])->find($tour_id);
+
+
+            if (!$travelPackage) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Tour not found!'
+                ], 500);
+            }
+
+            $rate = $travelPackage->rates->first();
+            $unitPrice = $rate ? $rate->selling_price : $travelPackage->voucher->price;
+            $availableQty = $rate ? $rate->availability : $travelPackage->voucher->quantity;
+
+            if ($availableQty < $total_voucher) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Quantity exceed the availability of this tour package.'
+                ], 500);
+            }
+
+
+            if ($pax > ($total_voucher * $travelPackage->voucher->noOfPax)) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Max pax for ' . $total_voucher . ' voucher is ' . ($travelPackage->voucher->noOfPax * $total_voucher) . ' only.'
+                ], 500);
+            }
+
+
+            $expiration_date = Carbon::parse($travelPackage->voucher->validUntil);
+            $desired_date = Carbon::parse($request->desired_date);
+            if ($desired_date->gt($expiration_date)) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Tour is valid until ' . $expiration_date->format('F d, Y') . ' only!'
+                ], 500);
+            }
+
+            $totalPrice = $unitPrice * $total_voucher;
+            $transaction = Transaction::create([
+                'userId' => auth()->user()->id,
+                'transactionStatusId' => TransactionStatus::cart(),
+                'addedToCart' => Carbon::now(),
+                'totalPrice' => $totalPrice,
+                'unitPrice' => $unitPrice,
             ]);
 
             $transactionDeal = TransactionDeal::create([
