@@ -327,4 +327,27 @@
     });
 </script>
 
+
+<script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+<script>
+    tinymce.init({
+        selector: '#termsAndConditions, #description',
+        height: 300,
+        plugins: 'link lists image code table',
+        toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+        menubar: false,
+        setup: function (editor) {
+            // Set existing content when TinyMCE loads
+            editor.on('init', function () {
+                const textarea = document.querySelector('#' + editor.id);
+                if (textarea) editor.setContent(textarea.value);
+            });
+            // Sync TinyMCE content to textarea before form submission
+            editor.on('change keyup', function () {
+                editor.save();
+            });
+        }
+    });
+</script>
+
 @endsection

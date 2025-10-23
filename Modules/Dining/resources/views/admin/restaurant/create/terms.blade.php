@@ -56,23 +56,4 @@
     </div>
 </div>
 
-<script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
-<script>
-    const textarea = document.querySelector('#termsAndConditions');
-    if (textarea) {
-        tinymce.init({
-            selector: '#termsAndConditions',
-            height: 300,
-            plugins: 'link lists image code table',
-            toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
-            setup: function(editor) {
-                editor.on('init', function() {
-                    editor.setContent(textarea.value);
-                });
-                editor.on('change', function() {
-                    textarea.value = editor.getContent();
-                });
-            }
-        });
-    }
-</script>
+
