@@ -58,6 +58,9 @@ class HomePageController extends Controller
         TourController $tourController,
         DiningController $diningController)
     {
+        // if (!session()->has('currency')) {
+        //     Session::put('currency', 'USD');
+        // }
         try {
 
             $destinations = $countryController->getCountryStatistics($request);
@@ -100,6 +103,11 @@ class HomePageController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    public function about()
+    {
+        return view('customer.about');
     }
 
     public function community()
@@ -236,5 +244,10 @@ class HomePageController extends Controller
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+
+    public function termsCondition()
+    {
+        return view('customer.termsAndConditions');
     }
 }

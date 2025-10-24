@@ -170,11 +170,11 @@
     $isAdmin = Auth::guard('admin')->check();
     $isPartner = Auth::guard('partner')->check();
     $adminUser = Auth::guard('admin')->user();
-    
+
     // Determine the back route based on user type and role
     $backRoute = '#';
     $backText = 'Back';
-    
+
     if ($isAdmin && $adminUser) {
         if ($adminUser->hasRole('Super Admin')) {
             $backRoute = Route::has('admin.dining.restaurant.index') ? route('admin.dining.restaurant.index') : '#';
@@ -187,7 +187,7 @@
         $backRoute = Route::has('partner.restaurant.index') ? route('partner.restaurant.index') : '#';
         $backText = 'Back to Restaurants list';
     }
-    
+
     // Update route for form
     $updateRoute = '#';
     try {
@@ -232,11 +232,11 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-12">                    
+                <div class="col-12">
 
                     <form id="restaurantForm" autocomplete="off" action="{{ $updateRoute }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                        @method('PUT')                        
+                        @method('PUT')
                             {{-- RESPONSE MESSAGE STARTS HERE --}}
                             @if(session('response'))
                                 @if(session('response')['message'] != "Error")
@@ -245,7 +245,7 @@
                                     </div>
                                 @else
                                     <div class="alert alert-danger" role="alert">
-                                        <i data-feather="info" class="align-self-center menu-icon"></i> 
+                                        <i data-feather="info" class="align-self-center menu-icon"></i>
                                         <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
                                         <span>Please check each tab for error messages.</span>
                                         <ul>
@@ -272,18 +272,19 @@
                                     </div>
                                 @endif
                             @endif
-                            
+
 
                             @include('dining::admin.restaurant.edit.general', ['restaurant' => $restaurant, 'franchises' => $franchises])
                             @include('dining::admin.restaurant.edit.demographic', ['restaurant' => $restaurant])
+                            @include('dining::admin.restaurant.edit.terms', ['restaurant' => $restaurant])
                             {{-- @include('dining::admin.restaurant.edit.contact', ['restaurant' => $restaurant]) --}}
                             {{-- @include('dining::admin.restaurant.edit.contract', ['restaurant' => $restaurant]) --}}
-                            @include('dining::admin.restaurant.edit.schedule', ['restaurant' => $restaurant])                                                 
+                            @include('dining::admin.restaurant.edit.schedule', ['restaurant' => $restaurant])
 
                         <button type="submit" id="submit" class="btn btn-success m-1">
                             <span> Submit </span>
                         </button>
-                        
+
                     </form>
                 </div>
             </div>
@@ -323,6 +324,29 @@
             });
             $('.current-tab').html(tabText);
         });
+    });
+</script>
+
+
+<script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+<script>
+    tinymce.init({
+        selector: '#termsAndConditions, #description',
+        height: 300,
+        plugins: 'link lists image code table',
+        toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+        menubar: false,
+        setup: function (editor) {
+            // Set existing content when TinyMCE loads
+            editor.on('init', function () {
+                const textarea = document.querySelector('#' + editor.id);
+                if (textarea) editor.setContent(textarea.value);
+            });
+            // Sync TinyMCE content to textarea before form submission
+            editor.on('change keyup', function () {
+                editor.save();
+            });
+        }
     });
 </script>
 

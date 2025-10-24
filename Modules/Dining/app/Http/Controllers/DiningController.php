@@ -35,7 +35,8 @@ class DiningController extends Controller
             $user_voucher       = $transaction->userVouchers->first();
             $userPlan           = strTolower(Auth::user()->plan->name);
             $membershipDiscount = Auth::user()->hasMembership() ? $this->getMembershipDiscount() : 0;
-
+            $restaurant = $user_voucher->voucherRestaurant->restaurant;
+            $restaurantImages = $restaurant->restaurantImages();
             event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
             return view('dining::client.checkout', [
                 'transaction'         => $transaction,
@@ -49,6 +50,8 @@ class DiningController extends Controller
                 'user'                => auth()->user(),
                 'masayaPurchaseRatio' => $transaction["masayaPurchaseRatio"],
                 'membershipDiscount'  => $membershipDiscount,
+                'currency' => $transaction->currency ?? 'PHP',
+                'restaurant_images' => $restaurantImages,
             ]);
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());

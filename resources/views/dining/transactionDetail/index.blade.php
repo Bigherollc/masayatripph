@@ -77,7 +77,8 @@
                                         </div>
                                     @else
                                         <div class="alert alert-danger" role="alert">
-                                            <i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't submit, please check the following error(s)
+                                            <i data-feather="info" class="align-self-center menu-icon "></i> <span
+                                                class="font-weight-bold">Can't submit, please check the following error(s)
                                                 first:</span><br>
                                             <ul>
                                                 @foreach (session('response')['errors'] as $error)
@@ -121,56 +122,39 @@
                                         <tbody>
                                             @foreach ($transactionDiningDetails as $transactionDiningDetail)
                                                 <tr>
-                                                    <td>{{ $transactionDiningDetail['id'] }}</td>
-                                                    <td>{{ $transactionDiningDetail['voucher']['restaurant']['name']}}</td>
-                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['user']['firstName'] . $transactionDiningDetail['transactionDeals']['transaction']['user']['lastName'] }}</td>
-                                                    <td>{{ $transactionDiningDetail['voucher']['name'] }}</td>
-                                                    <td>{{ $transactionDiningDetail['voucherNo']}}</td>
-                                                    <td>{{ $transactionDiningDetail['count'] }}</td>
-                                                    <td>{{ $transactionDiningDetail['consumedAt'] }}</td>
-                                                    <td>{{ date('F j, Y g:i a ', strtotime($transactionDiningDetail['created_at'])) }}</td>
-                                                    <td>
-                                                        <div class="btn-group" role="group">
-                                                            <a href="/diningTransactionDetail/edit/{{Crypt::encryptString($transactionDiningDetail['id'])}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
-                                                        </div>
-                                                        {{-- <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#deactivateModal" type="button" class="mr-2"><i class="fas fa-lock text-warning font-16"
-                                                                    title="Deactivate"></i></a>
-                                                        </div> --}}
-                                                        {{-- <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#activateModal" type="button" class="mr-2"><i
-                                                                    class="fas fa-lock-open text-success font-16" title="Activate"></i></a>
-                                                        </div> --}}
+                                                    <td>{{ $transactionDiningDetail['id'] ?? '' }}</td>
 
+                                                    <td>{{ $transactionDiningDetail['voucher']['restaurant']['name'] ?? '' }}
                                                     </td>
 
+                                                    <td>
+                                                        {{ ($transactionDiningDetail['transactionDeals']['transaction']['user']['firstName'] ?? '') . ' ' . ($transactionDiningDetail['transactionDeals']['transaction']['user']['lastName'] ?? '') }}
+                                                    </td>
+
+                                                    <td>{{ $transactionDiningDetail['voucher']['name'] ?? '' }}</td>
+                                                    <td>{{ $transactionDiningDetail['voucherNo'] ?? '' }}</td>
+                                                    <td>{{ $transactionDiningDetail['count'] ?? '' }}</td>
+                                                    <td>{{ $transactionDiningDetail['consumedAt'] ?? '' }}</td>
+
+                                                    <td>
+                                                        @if (!empty($transactionDiningDetail['created_at']))
+                                                            {{ date('F j, Y g:i a', strtotime($transactionDiningDetail['created_at'])) }}
+                                                        @endif
+                                                    </td>
+
+                                                    <td>
+                                                        <div class="btn-group" role="group">
+                                                            <a href="/diningTransactionDetail/edit/{{ Crypt::encryptString($transactionDiningDetail['id']) }}"
+                                                                type="button" class="mr-2">
+                                                                <i class="fas fa-edit text-primary font-16"
+                                                                    title="Edit"></i>
+                                                            </a>
+                                                        </div>
+                                                    </td>
                                                 </tr>
-                                                {{-- @include('modals.activate', [
-                                                    'id' => $roomType['id'],
-                                                    'name' => $roomType['type'],
-                                                    'type' => 'Room Type',
-                                                    'action' => '/hotel/roomType/activate/' . Crypt::encryptString($roomType['id']),
-                                                ])
-
-                                                @include('modals.deactivate', [
-                                                    'id' => $roomType['id'],
-                                                    'name' => $roomType['type'],
-                                                    'type' => 'Room Type',
-                                                    'action' => '/hotel/roomType/deactivate/' . Crypt::encryptString($roomType['id']),
-                                                ])
-
-                                                @include('modals.deactivateMany', [
-                                                    'type' => 'Room Type',
-                                                ])
-
-                                                @include('modals.delete', [
-                                                    'id' => $roomType['id'],
-                                                    'name' => $roomType['type'],
-                                                    'type' => 'Room Type',
-                                                    'action' => '/hotel/roomType/delete/' . Crypt::encryptString($roomType['id']),
-                                                ]) --}}
                                             @endforeach
                                         </tbody>
+
                                     </table>
                                 </div>
                             </div>

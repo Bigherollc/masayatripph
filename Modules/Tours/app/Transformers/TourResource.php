@@ -13,7 +13,7 @@ class TourResource extends JsonResource
     /**
      * Transform the resource into an array.
      */
-    public function toArray(Request $request): array
+    public function toArrayOld(Request $request): array
     {
         $voucher = $this->voucher;
 
@@ -37,34 +37,41 @@ class TourResource extends JsonResource
     }
 
 
-//     public function toArray(Request $request): array
-// {
-//     $voucher = $this->voucher;
+    public function toArray(Request $request): array
+    {
+        $voucher = $this->voucher;
 
-//     // Get the lowest available rate (added in searchTour query eager load)
-//     $rate = $this->rates->first() ?? null;
+        // Check if there's a dynamic rate for the requested date
+        $rate = $this->whenLoaded('rates', function () {
+            return $this->rates->first();
+        });
 
-//     return [
-//         'id' => Crypt::encryptString($this->id),
-//         'name' => $voucher->voucherName,
-//         'price' => $rate
-//             ? (new MasayaServices)->convert($rate->min_price)->format()
-//             : (new MasayaServices)->convert($voucher->price)->format(),
-//         'masaya_points' => $rate
-//             ? $rate->points
-//             : $voucher->masayaPoints,
-//         'valid_until' => \Carbon\Carbon::parse($voucher->validUntil)->format('F d, Y'),
-//         'city' => $voucher->city,
-//         'country' => $voucher->country,
-//         'pax' => $voucher->noOfPax,
-//         'images' =>  $this->when(
-//             $this->relationLoaded('voucher') &&
-//             $this->voucher->relationLoaded('voucherImage'),
-//             function () {
-//                 return ImageResource::collection($this->voucher->voucherImage()->get());
-//             }
-//         )
-//     ];
-// }
+        // Use rate pricing if available, otherwise fall back to voucher pricing
+        $price = $rate ? $rate->selling_price : $voucher->price;
+        $points = $rate ? $rate->points : $voucher->masayaPoints;
+        $currency = $rate ? $rate->currency : 'PHP';
+
+        return [
+            'id' => Crypt::encryptString($this->id),
+            'name' => $voucher->voucherName,
+            'price' => (new MasayaServices)->convert($price)->format(),
+            'raw_price' => $price, // Optional: for frontend calculations
+            'masaya_points' => $points,
+            'valid_until' => \Carbon\Carbon::parse($voucher->validUntil)->format('F d, Y'),
+            'city' => $voucher->city,
+            'country' => $voucher->country,
+            'pax' => $voucher->noOfPax,
+            'has_dynamic_rate' => !is_null($rate),
+            'currency' => $currency,
+            'availability' => $rate ? $rate->availability : $voucher->quantity,
+            'images' => $this->when(
+                $this->relationLoaded('voucher') &&
+                $this->voucher->relationLoaded('voucherImage'),
+                function () {
+                    return ImageResource::collection($this->voucher->voucherImage()->get());
+                }
+            )
+        ];
+    }
 
 }

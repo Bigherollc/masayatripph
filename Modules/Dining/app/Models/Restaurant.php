@@ -35,7 +35,8 @@ class Restaurant extends Model
         'longitude',
         'name',
         'street_address',
-        'isFeatured'
+        'isFeatured',
+        'termsAndConditions'
     ];
 
     /**

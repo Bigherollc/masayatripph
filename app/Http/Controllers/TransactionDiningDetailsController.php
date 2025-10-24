@@ -11,6 +11,7 @@ use App\Models\TransactionDiningDetails;
 use App\Models\TransactionType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Modules\Dining\Models\VoucherRestaurant;
 
 class TransactionDiningDetailsController extends Controller
 {
@@ -54,13 +55,14 @@ class TransactionDiningDetailsController extends Controller
                 'transactionTypeId' => $transactionTypeId,
             ]);
             $transactionDeal->save();
+            $voucherNo = VoucherRestaurant::where('id', $request->input('diningId'))->first();
 
             $transactionDiningDetail = new TransactionDiningDetails([
                 'transactionDealsId' => $transactionDeal->id,
                 'voucher_id' => $request->input('diningId'),
-                'voucherNo' => $request->input('voucherNo'),
+                'voucherNo' => $voucherNo->unique,
                 'count' => $request->input('quantity'),
-                'consumedAt' => $request->input('consumedAt'),
+                'consumedAt' => $request->input('consumedAt') ?? now()->format('Y-m-d'),
             ]);
 
             $transactionDiningDetail->save();

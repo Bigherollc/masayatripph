@@ -8,11 +8,18 @@ const form = ref({
     pin: "",
     otp: ""
 });
+const refId = ref("");
 const epicPointDetail = ref(false);
 const point_prices = ref([]);
 const otpStatus = ref(false);
 const loadingOtp = ref(false);
-const errorMessage = ref(""); // <-- for validation errors
+const errorMessage = ref(""); // <-- for validation and API errors
+const successMessage = ref(""); // <-- for successful actions
+
+const clearMessages = () => {
+    errorMessage.value = "";
+    successMessage.value = "";
+}
 
 const fetchPointsPrices = async () => {
     try {
@@ -25,7 +32,7 @@ const fetchPointsPrices = async () => {
 
 const sendOtp = async () => {
     loadingOtp.value = true;
-    errorMessage.value = ""; // clear errors
+    clearMessages(); // clear previous messages
     try {
         const response = await axios.post("/api/masaya-points/send-otp", {
             cid: form.value.member_id,
@@ -34,7 +41,9 @@ const sendOtp = async () => {
 
         if (response.data.success) {
             otpStatus.value = true;
-            console.log("OTP sent successfully", response.data.message);
+            refId.value = response.data.data.response.refId;
+            successMessage.value = "OTP sent successfully! Please check your registered phone.";
+            console.log("OTP sent successfully", response.data);
         } else {
             errorMessage.value = response.data.message || "OTP error";
         }
@@ -50,19 +59,26 @@ const sendOtp = async () => {
 };
 
 const redeemPoint = async () => {
-    errorMessage.value = ""; // clear errors
+    clearMessages(); // clear previous messages
     try {
         const response = await axios.post("/api/masaya-points/redeempoint", {
             cid: form.value.member_id,
             otp: form.value.otp,
-            points: form.value.points.points
+            points: form.value.points.points,
+            refId: refId.value
         });
 
         if (response.data.success) {
+            successMessage.value = `Successfully redeemed ${form.value.points.points} Epic Points for Masaya Points!`;
             console.log("Redeem successful", response.data.data);
-            epicPointDetail.value = false;
-            form.value = { points: null, member_id: "", pin: "", otp: "" };
-            otpStatus.value = false;
+            setTimeout(() => {
+                epicPointDetail.value = false;
+                form.value = { points: null, member_id: "", pin: "", otp: "" };
+                otpStatus.value = false;
+                successMessage.value = "";
+                refId.value = "";
+            }, 3500);
+
         } else {
             errorMessage.value = response.data.message || "Redeem error";
         }
@@ -110,7 +126,11 @@ onMounted(() => {
             </Select>
 
             <div v-if="form.points !== null" class="mt-3 text-right">
-                <Button class="w-100" label="Exchange Epic Points for Masaya Points" @click="epicPointDetail = true" />
+                <Button class="w-100" label="Exchange Epic Points for Masaya Points" @click="epicPointDetail = true; clearMessages()" />
+            </div>
+
+            <div v-if="successMessage && !epicPointDetail" class="mt-4 p-3 bg-green-100 text-green-700 rounded-md font-medium">
+                {{ successMessage }}
             </div>
         </template>
     </Card>
@@ -120,8 +140,12 @@ onMounted(() => {
             Enter your Member ID and PIN to exchange with Epic Points.
         </span>
 
-        <div v-if="errorMessage" class="mb-4 text-red-500 font-medium">
+        <div v-if="errorMessage" class="mb-4 p-2 bg-red-100 text-red-700 rounded-md font-medium">
             {{ errorMessage }}
+        </div>
+
+        <div v-if="successMessage && otpStatus" class="mb-4 p-2 bg-green-100 text-green-700 rounded-md font-medium">
+            {{ successMessage }}
         </div>
 
         <div class="mb-4">

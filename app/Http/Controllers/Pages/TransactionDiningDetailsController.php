@@ -386,7 +386,7 @@ class TransactionDiningDetailsController extends Controller
 
                 $row = [
                     'SI'             => $i,
-                    'Transaction ID' => $detail->id,
+                    'Booking ID' => $detail->id,
                     'Merchant'       => $merchantName,
                     'Guest Name'     => trim($guestName),
                     'Voucher Name'   => $voucherName,

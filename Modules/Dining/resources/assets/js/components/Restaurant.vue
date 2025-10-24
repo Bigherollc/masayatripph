@@ -41,6 +41,12 @@
           <p>✅ Private Dining Area</p>
 
           <hr />
+          <div v-if="restaurant.termsAndConditions">
+            <h5>Terms And Conditions</h5>
+              <div class="pt-2" v-html="restaurant.termsAndConditions"></div>
+          </div>
+
+          <hr />
 
           <!-- Cuisines -->
           <h5>Cuisines</h5>
@@ -113,19 +119,19 @@
                 <select v-model="selectedVoucher" class="form-select">
                   <option :value="null" disabled>Select a voucher</option>
                   <option v-for="(voucher, key) in restaurant.vouchers" :key="key" :value="voucher">
-                    {{ voucher.name }} - 
-                    {{ voucher.discount_type === 'percentage' ? `${voucher.discount_value}% OFF` : `₱${voucher.discount_value} OFF` }}
+                    {{ voucher.name }} -
+                    {{ voucher.discount_type === 'percentage' ? `${voucher.discount_value}% OFF` : `${voucher.discount_value} OFF` }}
                     ({{ formatPrice(voucher.selling_price) }})
                   </option>
                 </select>
               </div>
-              
+
               <h2 class="fw-bold text-center mt-3">{{ formatPrice(selectedVoucher ? selectedVoucher.selling_price : 0) }}</h2>
             </div>
 
             <!-- Booking Button -->
-            <Button 
-              v-if="isLoggedIn" 
+            <Button
+              v-if="isLoggedIn"
               style="background-color: #f614cd; border-color: #f614cd; text-transform: uppercase"
               class="btn btn-primary w-100"
               :loading="loading"
@@ -134,8 +140,8 @@
             >
               Buy Voucher
             </Button>
-            <Button 
-              v-else 
+            <Button
+              v-else
               data-bs-toggle="modal"
               data-bs-target="#loginModal"
               style="background-color: #f614cd; border-color: #f614cd"
@@ -158,7 +164,7 @@
 <script setup>
   import { ref, computed, onMounted } from "vue";
   import ImageSlider from './ui/ImageSlider.vue';
-  import moment from "moment";  
+  import moment from "moment";
   import axios from "axios";
   import { useToast } from 'primevue/usetoast';
 
@@ -166,9 +172,13 @@
   const props = defineProps({
     user: Object,
     restaurant: Object,
+    currency: {
+        type: String,
+        default: 'PHP'
+    }
   });
   const errorMessage = ref(null);
-  const selectedVoucher = ref(null);  
+  const selectedVoucher = ref(null);
   const loading = ref(false);
   const map = ref(null);
   const marker = ref(null);
@@ -214,8 +224,12 @@
 
   // Function to format price to PHP currency (₱)
   const formatPrice = (value) => {
-    return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(value);
-  };
+    return new Intl.NumberFormat("en-PH", {
+        style: "currency",
+        currency: props.currency
+    }).format(value);
+ };
+
 
   const copyToClipboard = async () => {
     try {
@@ -247,7 +261,7 @@
       position: defaultLatLng,
       draggable: true,
     });
-    
+
 
     setMapLocationByAddress(restaurant.value.street_address);
   }
@@ -260,7 +274,7 @@
         const location = results[0].geometry.location;
         const lat = location.lat();
         const lng = location.lng();
-                
+
         map.value.setCenter(location);
         marker.value.setPosition(location);
 
@@ -288,7 +302,7 @@
     document.head.appendChild(script);
   }
 
-  
+
   onMounted(() => {
     loadGoogleMaps(initMap);
   })

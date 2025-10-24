@@ -1,4 +1,3 @@
-{{-- {{dd($blogs)}} --}}
 <div>
     @if (session()->has('success'))
         <div class="alert alert-success text-center">{{ session('success') }}</div>
@@ -7,7 +6,6 @@
     <section class="header-section">
         <div class="container d-flex justify-content-between align-items-center">
             <div class="search-bar-container w-50">
-                {{-- <i class="fa fa-search"></i> --}}
                 <input type="text" class="search-bar" placeholder="Search for blogs..."
                     wire:model.live.debounce.500ms="searchTerm">
             </div>
@@ -17,8 +15,7 @@
                 </div>
             @else
                 <div>
-                    <a href="#" class="write-blog-btn" data-bs-toggle="modal" data-bs-target="#loginModal">Write
-                        Blog</a>
+                    <a href="#" class="write-blog-btn" data-bs-toggle="modal" data-bs-target="#loginModal">Write Blog</a>
                 </div>
             @endif
         </div>
@@ -40,7 +37,7 @@
                                 <img src="{{ $image }}" alt="{{ $featured->title }}" class="featured-card-image">
                                 <div class="featured-card-content">
                                     <h5>{{ $featured->title }}</h5>
-                                    <span>By{{ $featured->user->name ?? 'Unknown' }}</span>
+                                    <span>By {{ $featured->user->name ?? 'Unknown' }}</span>
                                 </div>
                             </div>
                         @empty
@@ -61,7 +58,6 @@
             </div>
         </section>
     @endif
-
 
     <section class="blog-listing-section">
         <div class="container community-container">
@@ -91,12 +87,13 @@
                 </div>
 
                 <div class="col-lg-9">
-                    <div wire:loading.delay wire:target="searchTerm" class="w-100 text-center">
+                    <div wire:loading.delay wire:target="searchTerm, selectedCategories, selectedCountries, selectedAuthors" class="w-100 text-center">
                         <div class="spinner-border" role="status">
                             <span class="visually-hidden">Loading...</span>
                         </div>
                     </div>
-                    <div wire:loading.remove wire:target="searchTerm">
+
+                    <div wire:loading.remove wire:target="searchTerm, selectedCategories, selectedCountries, selectedAuthors">
                         @if ($blogs && count($blogs) === 0)
                             <p class="text-center w-100">No blogs found.</p>
                         @endif
@@ -110,6 +107,10 @@
                                                 $image = $blog->media->first()
                                                     ? getImageResource($blog->media->first()->file_path)
                                                     : asset('customer/images/post_default_image.png');
+                                                $averageRating = $this->getAverageRating($blog->id);
+                                                $ratingCount = $this->getRatingCount($blog->id);
+                                                $userRating = $this->getUserRating($blog->id);
+                                                $hasUserRated = $userRating > 0;
                                             @endphp
                                             <a href="{{ route('blog-detail', ['id' => $blog->id]) }}"
                                                 class="blog-card-link">
@@ -118,59 +119,118 @@
                                                 <div class="blog-card-content">
                                                     <span class="category">{{ $blog->country }}</span>
                                                     <h4>{{ $blog->title }}</h4>
-                                                    <p>{{ Str::limit($blog->content, 100) }}</p>
+                                                    <p>{{ Str::limit(strip_tags($blog->description), 100) }}</p>
                                                 </div>
                                             </a>
                                             <div class="blog-card-footer">
+                                                <!-- Reaction Buttons -->
                                                 <div class="engagement-icons">
-
-
+                                                    <!-- Like Button -->
                                                     @if (Auth::check())
                                                         <i class="fa fa-thumbs-up
                                                             {{ $this->hasReacted($blog->id, 'like') ? 'text-primary' : 'text-secondary' }}
                                                             cursor-pointer"
-                                                            wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"></i>
+                                                            wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"
+                                                            title="Like">
+                                                        </i>
                                                     @else
                                                         <i class="fa fa-thumbs-up text-secondary cursor-pointer"
-                                                            data-bs-toggle="modal" data-bs-target="#loginModal"></i>
+                                                            data-bs-toggle="modal" data-bs-target="#loginModal"
+                                                            title="Like">
+                                                        </i>
                                                     @endif
-                                                    <span
-                                                        class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
+                                                    <span class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
 
-
-
+                                                    <!-- Dislike Button -->
                                                     @if (Auth::check())
                                                         <i class="fa fa-thumbs-down
                                                             {{ $this->hasReacted($blog->id, 'dislike') ? 'text-danger' : 'text-secondary' }}
                                                             cursor-pointer"
-                                                            wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"></i>
+                                                            wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"
+                                                            title="Dislike">
+                                                        </i>
                                                     @else
                                                         <i class="fa fa-thumbs-down text-secondary cursor-pointer"
-                                                            data-bs-toggle="modal" data-bs-target="#loginModal"></i>
+                                                            data-bs-toggle="modal" data-bs-target="#loginModal"
+                                                            title="Dislike">
+                                                        </i>
                                                     @endif
-                                                    <span
-                                                        class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
+                                                    <span class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
 
-
-
+                                                    <!-- Share Button -->
                                                     @if (Auth::check())
                                                         <i class="fa fa-share-alt text-secondary cursor-pointer"
-                                                            wire:click="toggleShareMode({{ $blog->id }})"></i>
+                                                            wire:click="toggleShareMode({{ $blog->id }})"
+                                                            title="Share">
+                                                        </i>
                                                     @else
                                                         <i class="fa fa-share-alt text-secondary cursor-pointer"
-                                                            data-bs-toggle="modal" data-bs-target="#loginModal"></i>
+                                                            data-bs-toggle="modal" data-bs-target="#loginModal"
+                                                            title="Share">
+                                                        </i>
                                                     @endif
-                                                    <span
-                                                        class="share-count">{{ $this->getReactionCount($blog->id, 'shares_count') }}</span>
+                                                    <span class="share-count">{{ $this->getReactionCount($blog->id, 'shares_count') }}</span>
 
+                                                    <!-- Star Rating - Integrated with Reactions -->
+                                                    <div class="star-rating-integrated" >
+                                                        @if (Auth::check())
+                                                            <!-- Logged in user -->
+                                                            @if ($hasUserRated)
+                                                                <!-- User has rated - show their rating -->
+                                                                <div class="rating-stars-integrated" data-post-id="{{ $blog->id }}">
+                                                                    @for($i = 1; $i <= 5; $i++)
+                                                                        <i class="fa fa-star cursor-pointer
+                                                                            {{ $i <= $userRating ? 'text-warning' : 'text-secondary' }}"
+                                                                            wire:click="ratePost({{ $blog->id }}, {{ $i }})"
+                                                                            onmouseover="highlightStars(this, {{ $i }})"
+                                                                            onmouseout="resetStars({{ $blog->id }}, {{ $userRating }})"
+                                                                            style="font-size: 14px;"
+                                                                            title="You rated {{ $userRating }} star{{ $userRating > 1 ? 's' : '' }}. Click to change">
+                                                                        </i>
+                                                                    @endfor
+                                                                </div>
+                                                                <small class="rating-text ms-1">
+                                                                    ({{ number_format($averageRating, 1) }})
+                                                                </small>
+                                                            @else
+                                                                <!-- User hasn't rated - show empty stars with hover effect -->
+                                                                <div class="rating-stars-integrated" data-post-id="{{ $blog->id }}">
+                                                                    @for($i = 1; $i <= 5; $i++)
+                                                                        <i class="fa fa-star cursor-pointer text-secondary"
+                                                                            wire:click="ratePost({{ $blog->id }}, {{ $i }})"
+                                                                            onmouseover="highlightStars(this, {{ $i }})"
+                                                                            onmouseout="resetUnratedStars({{ $blog->id }})"
+                                                                            style="font-size: 14px;"
+                                                                            title="Rate {{ $i }} star{{ $i > 1 ? 's' : '' }}">
+                                                                        </i>
+                                                                    @endfor
+                                                                </div>
+                                                                <small class="rating-text ms-1">
+                                                                    ({{ number_format($averageRating, 1) }})
+                                                                </small>
+                                                            @endif
+                                                        @else
+                                                            <!-- Guest user - show average rating with stars filled -->
+                                                            <div class="rating-stars-integrated" data-bs-toggle="modal" data-bs-target="#loginModal">
+                                                                @for($i = 1; $i <= 5; $i++)
+                                                                    <i class="fa fa-star cursor-pointer
+                                                                        {{ $i <= $averageRating ? 'text-warning' : 'text-secondary' }}"
+                                                                        style="font-size: 14px;"
+                                                                        title="Average rating: {{ number_format($averageRating, 1) }} from {{ $ratingCount }} rating{{ $ratingCount > 1 ? 's' : '' }}. Login to rate">
+                                                                    </i>
+                                                                @endfor
+                                                            </div>
+                                                            <small class="rating-text ms-1">
+                                                                ({{ number_format($averageRating, 1) }})
+                                                            </small>
+                                                        @endif
+                                                    </div>
                                                 </div>
 
-                                                <div class="author-info">
+                                                <div class="author-info mt-2">
                                                     <span>By {{ $blog->user->name ?? 'User' }}</span>
                                                 </div>
                                             </div>
-
-
                                         </div>
                                     @endforeach
                                 @endif
@@ -190,6 +250,7 @@
         </div>
     </section>
 
+    <!-- Write Blog Modal -->
     @if ($writeMode)
         <div class="modal show d-block" style="background: rgba(0,0,0,0.5)">
             <div class="modal-dialog modal-lg">
@@ -200,13 +261,11 @@
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="createBlog">
-                            <!-- Your existing form fields -->
+                            <!-- Form fields remain the same -->
                             <div class="mb-3">
                                 <label class="form-label">Blog Title</label>
                                 <input type="text" class="form-control" wire:model="title">
-                                @error('title')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
+                                @error('title')<span class="text-danger">{{ $message }}</span>@enderror
                             </div>
 
                             <div class="row">
@@ -218,16 +277,12 @@
                                             <option value="{{ $country->name }}">{{ $country->name }}</option>
                                         @endforeach
                                     </select>
-                                    @error('country')
-                                        <span class="text-danger">{{ $message }}</span>
-                                    @enderror
+                                    @error('country')<span class="text-danger">{{ $message }}</span>@enderror
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">City</label>
                                     <input type="text" class="form-control" wire:model="city">
-                                    @error('city')
-                                        <span class="text-danger">{{ $message }}</span>
-                                    @enderror
+                                    @error('city')<span class="text-danger">{{ $message }}</span>@enderror
                                 </div>
                             </div>
 
@@ -239,60 +294,20 @@
                                         <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                                     @endforeach
                                 </select>
-                                @error('category_id')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
+                                @error('category_id')<span class="text-danger">{{ $message }}</span>@enderror
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label">Image</label>
                                 <input type="file" class="form-control" wire:model="image">
                                 <div wire:loading wire:target="image" class="mt-2">Uploading...</div>
-                                @error('image')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
+                                @error('image')<span class="text-danger">{{ $message }}</span>@enderror
                             </div>
 
-                            <!-- Updated TinyMCE Section -->
-                            <div class="mb-3" wire:ignore x-data="{
-                                description: @entangle('description'),
-                                editor: null,
-                                initTinyMCE() {
-                                    if (this.editor) {
-                                        tinymce.remove(this.editor);
-                                    }
-
-                                    this.editor = tinymce.init({
-                                        selector: '#post_description_' + Math.random().toString(36).substring(7),
-                                        height: 300,
-                                        plugins: 'link lists image code table',
-                                        toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
-                                        setup: (editor) => {
-                                            editor.on('init', () => {
-                                                editor.setContent(this.description || '');
-                                            });
-
-                                            editor.on('change blur keyup', () => {
-                                                this.description = editor.getContent();
-                                            });
-                                        }
-                                    });
-                                },
-                                destroyTinyMCE() {
-                                    if (this.editor) {
-                                        tinymce.remove(this.editor);
-                                        this.editor = null;
-                                    }
-                                }
-                            }" x-init="initTinyMCE()"
-                                x-on:close-modal.window="destroyTinyMCE()">
-
+                            <div class="mb-3" wire:ignore>
                                 <label class="form-label">Blog Content</label>
-                                <textarea id="post_description" x-model="description" class="form-control"></textarea>
-
-                                @error('description')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
+                                <textarea id="post_description" class="form-control" wire:model="description"></textarea>
+                                @error('description')<span class="text-danger">{{ $message }}</span>@enderror
                             </div>
 
                             <button type="submit" class="btn btn-primary">
@@ -306,6 +321,7 @@
         </div>
     @endif
 
+    <!-- Share Modal -->
     @if ($shareMode)
         <div id="shareModal" class="modal show d-block" style="background: rgba(0,0,0,0.5)">
             <div class="modal-content small-modal p-4 rounded shadow-lg">
@@ -341,17 +357,49 @@
             </div>
         </div>
     @endif
-
-
-
-
 </div>
-
 
 @section('customPageJS')
 <script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
-
 <script>
+// Star Rating Hover Functions
+function highlightStars(element, rating) {
+    const stars = element.parentElement.querySelectorAll('.fa-star');
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.classList.add('text-warning');
+            star.classList.remove('text-secondary');
+        }
+    });
+}
+
+function resetStars(postId, userRating) {
+    const starsContainer = document.querySelector(`[data-post-id="${postId}"]`);
+    if (!starsContainer) return;
+
+    const stars = starsContainer.querySelectorAll('.fa-star');
+    stars.forEach((star, index) => {
+        if (index < userRating) {
+            star.classList.add('text-warning');
+            star.classList.remove('text-secondary');
+        } else {
+            star.classList.remove('text-warning');
+            star.classList.add('text-secondary');
+        }
+    });
+}
+
+function resetUnratedStars(postId) {
+    const starsContainer = document.querySelector(`[data-post-id="${postId}"]`);
+    if (!starsContainer) return;
+
+    const stars = starsContainer.querySelectorAll('.fa-star');
+    stars.forEach((star) => {
+        star.classList.remove('text-warning');
+        star.classList.add('text-secondary');
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     let tinyMceEditor = null;
 
@@ -536,4 +584,5 @@ document.addEventListener('DOMContentLoaded', function() {
     startAutoScroll();
 });
 </script>
+
 @endsection

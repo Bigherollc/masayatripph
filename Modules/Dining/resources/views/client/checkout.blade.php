@@ -64,14 +64,15 @@
                             </template>
                         </checkout>
                     </div>
-                    <div class="col-lg-5 mb-4 ps-ld-4">                        
+                    <div class="col-lg-5 mb-4 ps-ld-4">
                         <checkout-detail
                             :membership-discount="{{ $membershipDiscount }}"
                             :transaction="{{ json_encode($transaction) }}"
                             :user_voucher="{{ json_encode($user_voucher) }}"
                             :voucher_restaurant="{{ json_encode($voucher_restaurant) }}"
                             :restaurant="{{ json_encode($restaurant) }}"
-                            :restaurant_images="{{ json_encode($restaurant->restaurantImages()) }}"
+                            {{-- :restaurant_images="{{ json_encode($restaurant->restaurantImages()) }}" --}}
+                            :restaurant_images="{{ json_encode($restaurant_images) }}"
                             :masaya_points="{{ json_encode($masaya_points) }}"
                             :translations="{{ json_encode($translations) }}"
                             :currency="{{ session('currency') ?? 'PHP' }}"

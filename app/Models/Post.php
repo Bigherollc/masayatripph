@@ -50,4 +50,10 @@ class Post extends Model
         $image = $this->featured_image()->first();
         return $image ? getImageResource($image->file_path) : null;
     }
+
+    public function ratings()
+    {
+        return $this->hasMany(PostRating::class);
+    }
+
 }

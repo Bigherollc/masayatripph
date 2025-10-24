@@ -177,6 +177,7 @@ class MasayaPointsController extends Controller
         $cid = $request->input('cid');
         $otp = $request->input('otp');
         $points = $request->input('points');
+        $refId = $request->input('refId');
         $date = Carbon::now()->format('Y-m-d');
 
         $payload = [
@@ -185,7 +186,7 @@ class MasayaPointsController extends Controller
             "prms" => [
                 "cid" => $cid,
                 "otpCode" => $otp,
-                "refId" => "REF" . strtoupper(Str::random(12)),
+                "refId" => $refId,
                 "ddv" => $points,
                 "bil" => $points,
                 "tdd" => $date,
@@ -195,7 +196,7 @@ class MasayaPointsController extends Controller
                 "frmCil" => "MWEB",
                 "acCil" => "MSYT",
                 "man" => 1,
-                "txid" => uniqid('TXID_', true)
+                "txid" => strtoupper('TXID_' . substr(bin2hex(random_bytes(6)), 0, 12)),
             ]
         ];
 

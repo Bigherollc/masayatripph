@@ -181,6 +181,7 @@ class RestaurantController extends Controller
     public function store(Request $request)
     {
         $data = $request->all();
+        // dd($data);
         $restaurant = Restaurant::create($data);
 
         // If partner user, attach the restaurant to the manager
