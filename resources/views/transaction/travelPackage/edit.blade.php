@@ -160,6 +160,15 @@
                                         </select>
                                     </div>
 
+                                    <div class="mb-3">
+                                        <label for="transactionStatusId" class="form-label required">Booking Status</label>
+                                        <select name="transactionStatusId" id="transactionStatusId" class="form-control" required>
+                                            @foreach ($bookingStatus as $status)
+                                                    <option value="{{ $status['id'] }}">{{ $status['transactionBookingStatus'] }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
                                     <h6 class="pt-4 text-primary">Guest Information</h6>
                                     <div class="mb-3">
                                         <label for="firstName" class="form-label guest-label required">First Name</label>

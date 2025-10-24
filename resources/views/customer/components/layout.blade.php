@@ -86,7 +86,7 @@
 </div>
 @livewireScripts
 
-<script>
+{{-- <script>
     (function (w, d, e, x) {
     w[e] = function () {
         w.cbk = w.cbk || [];
@@ -98,7 +98,24 @@
     x.src = 'https://sg.sobot.io/chat/frame/v6/entrance.js?sysnum=0c9602d16bab49f3b5f8f859e0fca63a';
     d.body.appendChild(x);
 })(window, document, 'zc');
-</script>
+</script> --}}
+
+<script type='text/javascript'>
+    (function(a, b, c, d, e, j, s) {
+        a._t = d;
+        a[d] = a[d] || function() {
+            (a[d].a = a[d].a || []).push(arguments)
+        };
+        j = b.createElement(c),
+            s = b.getElementsByTagName(c)[0];
+        j.async = true;
+        j.charset = 'UTF-8';
+        j.src = 'https://chat.mix-chat.com/entry.js';
+        s.parentNode.insertBefore(j, s);
+    })(window, document, 'script', '_MIXDESK');
+    _MIXDESK('entId', 'a64a65a10e5c7efa1a22645460a8c905');
+    _MIXDESK('language', 'en');
+ </script>
 {{-- End Cookie Alert --}}
 <script src={{asset('js/cookiealert.js')}}></script>
 <!-- Google tag (gtag.js) -->

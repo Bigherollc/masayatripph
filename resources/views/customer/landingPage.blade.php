@@ -713,7 +713,7 @@
                                             </a>
                                         </div>
 
-                                        <div class="tooltip-main d-flex align-items-center mb-1">
+                                        {{-- <div class="tooltip-main d-flex align-items-center mb-1">
                                             <div class="rating">
                                                 <span class="fa fa-star checked"></span>
                                                 <span class="fa fa-star checked"></span>
@@ -724,7 +724,7 @@
                                             <div class="tooltip-content-auto border text-center">
                                                 {{ __('messages.star_property', ['rating' => $featuredDining['starRating']]) }}
                                             </div>
-                                        </div>
+                                        </div> --}}
 
                                         @if (is_array($featuredDining['vouchers']) && count($featuredDining['vouchers']) > 0)
                                             <div class="d-flex flex-column gap-1">
