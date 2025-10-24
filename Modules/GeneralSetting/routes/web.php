@@ -23,7 +23,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
     Route::get('mail-chimp-setting', [GeneralSettingController::class, 'mailChimpSetting'])->name('mail-chimp-setting');
     Route::get('brevo-setting', [GeneralSettingController::class, 'brevoSetting'])->name('brevo-setting');
     // Route::post('newsletter-subscribe', [GeneralSettingController::class, 'subscribeOrUpdateNewsletter'])->name('newsletter-subscribe');
-    Route::post('newsletter-subscribe', [GeneralSettingController::class, 'addBrevoContact'])->name('newsletter-subscribe');
+    // Route::post('newsletter-subscribe', [GeneralSettingController::class, 'addBrevoContact'])->name('newsletter-subscribe');
     // Route::get('email-setting', [GeneralSettingController::class, 'emailSetting'])->name('email-setting');
     Route::get('send-test-email', function () {
         Mail::to('reydanjohnbelen@gmail.com')->send(new TestMail());
@@ -31,6 +31,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
     })->name('send-test-email');
     Route::get('social-login-setting', [GeneralSettingController::class, 'socialLoginSetting'])->name('social-login-setting');
 });
+Route::post('newsletter-subscribe', [GeneralSettingController::class, 'addBrevoContact'])->name('newsletter-subscribe');
 
 
 
