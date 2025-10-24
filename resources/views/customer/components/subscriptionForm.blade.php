@@ -91,7 +91,7 @@
             style="text-align:center; background-color:rgba(255,255,255,1); max-width:540px; border-radius:10px; border-width:1px; border-color:#fafafa; border-style:solid; direction:ltr">
             <form id="sib-form" method="POST"
                 {{-- action="https://55806899.sibforms.com/serve/MUIFAEFOTk7WgMPeris-qA8-_PuKbiFjRkFB4VAGCIbvgXAwBwsMc4o_UXugQYMGqjIW3V_VAqnodd9KvWYB80GqYBOCOoTZeXXj7r_OlA1Q0C0L1KE4DOGNC56ZrQNwpmwhSkVx32NIhXFsvKYKGJU1ZWLSgdCL3S9WoReYi2nuMlR1e6x0HcLdW9Jm62U4Lt7WRbpkka_xL0PC" --}}
-                action="{{ route('user-newsletter-subscribe') }}"
+                {{-- action="{{ route('user-newsletter-subscribe') }}" --}}
                 enctype="multipart/form-data">
                 @csrf
                 <div style="padding: 4px 0; ">
