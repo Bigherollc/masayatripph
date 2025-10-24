@@ -33,10 +33,10 @@ class DestinationData
             ],
             [
                 'id' => 3,
-                'country' => 'Singapore ',
+                'country' => 'Japan',
                 'languages' => ['', ''],
                 'currency' => '',
-                'description' => "Singapore is a vibrant city-state known for its blend of modernity and tradition. Visitors can enjoy stunning architecture, abundant flora at the Gardens by the Bay and the Marina Bay Sands, and a variety of food options, including Michelin-starred restaurants and hawker areas. Sentosa Island offers stunning beaches and attractions like the S.E.A. Aquarium. Universal Studios Singapore offers thrilling entertainment for all ages. Singapore is also a culturally diverse country, with areas like Little India, Chinatown, and Kampong Glam offering customs and lively marketplaces. Whether you're looking for action or leisure, Singapore offers a memorable experience. Start your trip to Singapore by browsing our top offers!",
+                'description' => "Japan is a vibrant city-state known for its blend of modernity and tradition. Visitors can enjoy stunning architecture, abundant flora at the Gardens by the Bay and the Marina Bay Sands, and a variety of food options, including Michelin-starred restaurants and hawker areas. Sentosa Island offers stunning beaches and attractions like the S.E.A. Aquarium. Universal Studios Singapore offers thrilling entertainment for all ages. Singapore is also a culturally diverse country, with areas like Little India, Chinatown, and Kampong Glam offering customs and lively marketplaces. Whether you're looking for action or leisure, Singapore offers a memorable experience. Start your trip to Singapore by browsing our top offers!",
                 'images' => ['images/destination/sg.jpg'],
                 'tripDuration' => '',
                 'bestTimeVisit' => [['date' => '', 'title' => ''], ['date' => '', 'title' => '']],
