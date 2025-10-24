@@ -54,7 +54,7 @@
                                         :amount="{{ json_encode($trans->totalPrice) }}"
                                         :masaya-amount="{{json_encode($masaya_points) }}"
                                         :currency="{{ session('currency') ?? 'PHP' }}"
-                                        :order-id="{{ json_encode(\Illumizzznate\Support\Str::random(12)) }}"
+                                        :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                                         :merchant-order-id="{{ json_encode(now()) }}"
                                         :transaction-id="{{ json_encode($trans->id) }}"
                                         :payment-methods="{{ json_encode($payment_methods) }}"
