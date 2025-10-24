@@ -39,9 +39,6 @@ class TransactionDiningDetailsController extends Controller
      */
     public function store(TransactionDiningDetailRequest $request)
     {
-        $voucherNo = VoucherRestaurant::where('id', $request->input('diningId'))->first();
-           \Log::info('Voucher request data:', $request->all());
-\Log::info('Voucher model details:', $voucherNo ? $voucherNo->toArray() : ['message' => 'Voucher not found']);
         try {
             DB::beginTransaction();
             $transaction = new Transaction([
