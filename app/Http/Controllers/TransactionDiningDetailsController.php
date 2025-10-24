@@ -56,6 +56,10 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $transactionDeal->save();
             $voucherNo = VoucherRestaurant::where('id', $request->input('diningId'))->first();
+                \Log::info('Voucher Info:', [
+                    'voucher' => $voucherNo ? $voucherNo->toArray() : null,
+                    'request' => $request->all(),
+                ]);
 
             $transactionDiningDetail = new TransactionDiningDetails([
                 'transactionDealsId' => $transactionDeal->id,
