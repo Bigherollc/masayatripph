@@ -147,7 +147,7 @@ class TravelPackageTransactionController extends Controller
                 'forfeited' => TransactionStatus::forfeited(),
                 'voucher' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucher'],
                 'travelPackage' => $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package'],
-                'bookingStatus' => BookingStatus::all(),
+                // 'bookingStatus' => BookingStatus::all(),
             ]);
 
         } catch (ClientException $e) {
