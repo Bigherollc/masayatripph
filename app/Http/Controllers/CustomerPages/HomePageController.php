@@ -77,7 +77,7 @@ class HomePageController extends Controller
             }));
 
             $request->merge([
-                'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
+                'destinations' => ['Indonesia', 'Philippines', 'Japan'],
             ]);
 
             // general setting

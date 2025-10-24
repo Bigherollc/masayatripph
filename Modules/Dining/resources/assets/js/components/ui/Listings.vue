@@ -24,12 +24,12 @@
         </div>
 
         <!-- Rating & Reservations -->
-        <div class="d-flex align-items-center gap-2 mb-2">
+        <!-- <div class="d-flex align-items-center gap-2 mb-2">
           <div class="tooltip-main d-flex align-items-center">
             <div class="rating">
-              <span 
-                v-for="index in 5" 
-                :key="index" 
+              <span
+                v-for="index in 5"
+                :key="index"
                 class="fa fa-star"
                 :class="{ checked: restaurant?.rating >= index + 1 }">
               </span>
@@ -40,7 +40,7 @@
           </div>
           <div class="">|</div>
           <div class="">{{ restaurant?.reservations }} {{ translations?.reservations || 'reservations' }}</div>
-        </div>
+        </div> -->
 
         <!-- Discount Time Slots -->
         <div class="d-flex flex-wrap gap-2">
