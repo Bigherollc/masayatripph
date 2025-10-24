@@ -30,7 +30,7 @@ class DestinationController extends Controller
         }, $destinations);
 
         $request->merge([
-            'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
+            'destinations' => ['Indonesia', 'Philippines', 'Japan'],
         ]);
         $destinationDetails = $this->countryController->getCountryStatistics($request);
 
@@ -67,7 +67,7 @@ class DestinationController extends Controller
         }, $destinations);
 
         $request->merge([
-            'destinations' => ['Indonesia', 'Philippines', 'Singapore'],
+            'destinations' => ['Indonesia', 'Philippines', 'Japan'],
         ]);
 
         return $destinations;
