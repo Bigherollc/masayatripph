@@ -163,8 +163,9 @@
                                     <div class="mb-3">
                                         <label for="transactionStatusId" class="form-label required">Booking Status</label>
                                         <select name="transactionStatusId" id="transactionStatusId" class="form-control" required>
+
                                             @foreach ($bookingStatus as $status)
-                                                    <option value="{{ $status['id'] }}">{{ $status['transactionBookingStatus'] }}</option>
+                                                    <option value="{{ $status['id'] }}">{{ $status['name'] }}</option>
                                             @endforeach
                                         </select>
                                     </div>
