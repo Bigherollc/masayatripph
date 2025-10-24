@@ -39,6 +39,9 @@ class TransactionDiningDetailsController extends Controller
      */
     public function store(TransactionDiningDetailRequest $request)
     {
+        $voucherNo = VoucherRestaurant::where('id', $request->input('diningId'))->first();
+           \Log::info('Voucher request data:', $request->all());
+\Log::info('Voucher model details:', $voucherNo ? $voucherNo->toArray() : ['message' => 'Voucher not found']);
         try {
             DB::beginTransaction();
             $transaction = new Transaction([
@@ -56,17 +59,13 @@ class TransactionDiningDetailsController extends Controller
             ]);
             $transactionDeal->save();
             $voucherNo = VoucherRestaurant::where('id', $request->input('diningId'))->first();
-                \Log::info('Voucher Info:', [
-                    'voucher' => $voucherNo ? $voucherNo->toArray() : null,
-                    'request' => $request->all(),
-                ]);
 
             $transactionDiningDetail = new TransactionDiningDetails([
                 'transactionDealsId' => $transactionDeal->id,
                 'voucher_id' => $request->input('diningId'),
                 'voucherNo' => $voucherNo->unique,
                 'count' => $request->input('quantity'),
-                'consumedAt' => $request->input('consumedAt'),
+                'consumedAt' => $request->input('consumedAt') ?? now()->format('Y-m-d'),
             ]);
 
             $transactionDiningDetail->save();
