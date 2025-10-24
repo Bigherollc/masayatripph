@@ -58,9 +58,9 @@ class HomePageController extends Controller
         TourController $tourController,
         DiningController $diningController)
     {
-        if (!session()->has('currency')) {
-            Session::put('currency', 'USD');
-        }
+        // if (!session()->has('currency')) {
+        //     Session::put('currency', 'USD');
+        // }
         try {
 
             $destinations = $countryController->getCountryStatistics($request);
