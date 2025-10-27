@@ -46,7 +46,7 @@ class TransactionDiningDetailsController extends Controller
     {
         try {
             // Fetch transaction dining details directly from the database using Eloquent
-            $transactionDiningDetails = TransactionDiningDetails::with(['transactionDeals', 'transactionDeals', 'transactionDeals.transaction.user', 'voucher.restaurant'])->get(); // Adjust this query as needed (e.g., with filters)
+            $transactionDiningDetails = TransactionDiningDetails::with(['transactionDeals', 'transactionDeals',  'voucher.restaurant'])->whereHas('transactionDeals.transaction.user')->get(); // Adjust this query as needed (e.g., with filters)
 
             return view('dining.transactionDetail.index', [
                 'pageType' => 'withHeader',
@@ -346,9 +346,9 @@ class TransactionDiningDetailsController extends Controller
         $transactionDiningDetails = TransactionDiningDetails::with([
             'transactionDeals',
             'transactionDeals',
-            'transactionDeals.transaction.user',
+            // 'transactionDeals.transaction.user',
             'voucher.restaurant'
-        ])->get();
+        ])->whereHas('transactionDeals.transaction.user')->get();
 
         if ($transactionDiningDetails->count() === 0) {
             return back()->with('errors', 'No dining transactions found to export.');
@@ -365,7 +365,7 @@ class TransactionDiningDetailsController extends Controller
         ];
 
 
-        $columns = ['SI', 'Transaction ID', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
+        $columns = ['SI', 'Transaction ID','Reference Number', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
 
         $callback = function () use ($transactionDiningDetails, $columns) {
             $file = fopen('php://output', 'w');
@@ -386,14 +386,15 @@ class TransactionDiningDetailsController extends Controller
 
                 $row = [
                     'SI'             => $i,
-                    'Booking ID' => $detail->id,
+                    'Transaction ID' => $detail->id,
+                    'Reference Number' => $detail->transactionDeals->transaction->transactionNumber,
                     'Merchant'       => $merchantName,
-                    'Guest Name'     => trim($guestName),
+                    'Guest Name'     => $guestName,
                     'Voucher Name'   => $voucherName,
                     'Voucher No'     => $detail->voucherNo,
                     'Count'          => $detail->count,
-                    'Consumed At'    => $detail->consumedAt ? date('F j, Y g:i a', strtotime($detail->consumedAt)) : 'N/A',
-                    'Created At'     => date('F j, Y g:i a', strtotime($detail->created_at)),
+                    'Consumed At'    => $detail->consumedAt ? date('F j, Y', strtotime($detail->consumedAt)) : 'N/A',
+                    'Created At'     => date('F j, Y', strtotime($detail->created_at)),
                 ];
 
                 fputcsv($file, $row);

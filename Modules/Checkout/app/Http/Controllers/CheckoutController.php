@@ -130,8 +130,8 @@ class CheckoutController extends Controller
                         TransactionDiningDetails::create([
                             'transactionDealsId' => $deals->id,
                             'voucher_id' => $transaction->userVouchers->first()->voucher_restaurant_id,
-                            'voucherNo' => $transaction->userVouchers->first()->unique_identifier,
-                            'count' => 1
+                            'voucherNo' => $transaction->userVouchers->voucherRestaurant->first()->unique,
+                            'count' => 1,
                         ]);
                         Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
                     }
