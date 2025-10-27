@@ -13,7 +13,9 @@
 
           <!-- Description -->
           <h5>Description</h5>
-          <p>{{ restaurant.description }}</p>
+          <!-- <p>{{ restaurant.description }}</p> -->
+          <div class="pt-2" v-html="restaurant.description"></div>
+
           <p class="pt-2">
             {{ restaurant.street_address }}, {{ restaurant.city }}, {{ restaurant.country.name }}
             <span class="copy-address" @click="copyToClipboard">
