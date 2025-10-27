@@ -825,7 +825,6 @@ class TransactionController extends Controller
             ]);
 
         $transactions = $query->get();
-
         // if ($transactions->count() === 0) {
         //     return back()->with('errors', 'No hotel transactions found to export.');
         // }
@@ -863,16 +862,16 @@ class TransactionController extends Controller
             foreach ($transactions as $detail) {
                 fputcsv($file, [
                     $detail->id,
-                    $detail->transactionNumber,
-                    $detail->travel_package_name,
-                    $detail->quantity,
-                    $detail->merchant_name ?? '-',
-                    $detail->guest_name ?? '-',
-                    $detail->order_date ? date('M j, Y', strtotime($detail->order_date)) : '--',
-                    $detail->desired_date ? date('M j, Y', strtotime($detail->desired_date)) : '--',
-                    $detail->payment_method,
-                    ($detail->currency ?? '') . ' ' . number_format($detail->amount_paid, 2),
-                    $detail->status
+                    $detail->transactionDate,
+                    $detail->hotelName,
+                    $detail->stayDate,
+                    $detail->paymentMethod ?? '-',
+                    $detail->roomType ?? '-',
+                    $detail->totalPrice,
+                    $detail->contractPrice,
+                    $detail->sellingPrice,
+                    $detail->status,
+                    $detail->specialRequest ?? 'N/A'
                 ]);
             }
 
