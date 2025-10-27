@@ -14,7 +14,7 @@ class TransactionsList extends Component
 
     public function render()
     {
-        $data = MasayaPointsTransaction::with('user')->orderBy('created_at', 'asc')->paginate(10);
+        $data = MasayaPointsTransaction::with('user')->whereHas('user')->orderBy('created_at', 'asc')->paginate(10);
 
         return view('masayapoints::livewire.transactions.list', ['data' => $data]);
     }

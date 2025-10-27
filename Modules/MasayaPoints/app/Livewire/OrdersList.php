@@ -14,8 +14,7 @@ class OrdersList extends Component
 
     public function render()
     {
-        $data = MasayaPointsOrder::with('user')->paginate(10);
-
+        $data = MasayaPointsOrder::with('user')->whereHas('user')->paginate(10);
         return view('masayapoints::livewire.orders.list', ['data' => $data]);
     }
 
