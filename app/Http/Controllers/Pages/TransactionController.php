@@ -841,6 +841,7 @@ class TransactionController extends Controller
 
 
         $columns = [
+            'Transaction ID',
             'Transaction Date',
             'Guest Name',
             'Property Hotel',
@@ -863,6 +864,7 @@ class TransactionController extends Controller
                 fputcsv($file, [
                     $detail->id,
                     $detail->transactionDate,
+                    $detail->guestName,
                     $detail->hotelName,
                     $detail->stayDate,
                     $detail->paymentMethod ?? '-',
