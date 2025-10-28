@@ -578,97 +578,93 @@
 
 
     {{-- Restaurant --}}
-    {{-- <section class="trending">
-        <div class="container">
-            <div class="row align-items-center justify-content-between mb-3 ">
-                <div class="col-lg-7">
-                    <div class="section-title text-center text-lg-start">
-                        <div class="fs-2 text-dark">
-                            Best
-                            <b class="theme">Restaurants</b>
-                            in Manila
+    <section class="trending">
+        @if (count($dinings) > 0)
+            <div class="container">
+                <div class="row align-items-center justify-content-between mb-3 ">
+                    <div class="col-lg-7">
+                        <div class="section-title text-center text-lg-start">
+                            <div class="fs-2 text-dark">
+                                Best
+                                <b class="theme">{{ $masaya->translate('Dinings') }}</b>
+                                in {{ Request::get('destination') }}
+                            </div>
+                            <p>
+                               Book the best restaurants in {{ $masaya->translate('Dinings') }}
+                                for every taste. Great food is
+                                waiting for you!
+                            </p>
                         </div>
-
-                        <p>
-                            Find amazing restaurants in Manila
-                            for every taste. Great food is
-                            waiting for you!
-                        </p>
+                    </div>
+                    <div class="col-lg-5">
                     </div>
                 </div>
-                <div class="col-lg-5">
-                </div>
-            </div>
-            <div class="item-slider">
-                <div class="px-2">
-                    <div class="relative trend-item rounded border box-shadow">
-                        <a href="">
-                            <div class="trend-image position-relative">
-                                <img src="https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" style="height: 200px;" alt="image"
-                                    class=" img-fluid">
-                                <div class="color-overlay">
-                                </div>
-                            </div>
-                        </a>
+                <div class="item-slider" id="dinings">
 
-                        <div class="trend-content p-3 position-relative">
+                    @foreach ($dinings as $dining)
+                        @if ($dining->vouchers->count() > 0)
+                            <div class="px-2">
+                                <div class="trend-item rounded border box-shadow">
+                                    <a href="/dining/restaurant/{{ $dining->id }}">
+                                        <div class="trend-image position-relative">
+                                            @if (count($dining->featuredImage) > 0)
+                                                <div class="card-bg-img" style="background-image: url('{{ getImageResource($dining->featuredImage->first()->path) }}')"></div>
+                                            @else
+                                                <div class="card-bg-img" style="background-image: url('/images/masaya-favicon.png')"></div>
+                                            @endif
+                                            <div class="color-overlay">
+                                            </div>
+                                        </div>
+                                    </a>
+                                    <div class="trend-content p-3 position-relative">
 
-                            <small class="theme ">Dining |
-                                Philippines</small>
-                            <div class="d-flex">
-                                <a class="text-truncate w-100 fs-5 " style="font-weight:550;" href="">
-                                    Din Tai Fung Xiaolongbao
-                                </a>
-                            </div>
+                                        <div class="d-flex flex-column mb-1">
+                                            <small class="theme text-truncate"> {{ $dining->city }},
+                                                {{ $dining->country->name }}</small>
+                                            <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="/dining/restaurant/{{ $dining->id }}">
+                                                {{ $dining->name }}</a>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-2 mb-2">
+                                            <div class="custom-sm-card">
+                                                Valid until {{ date('F j, Y', strtotime($dining->vouchers->first()->validity_to)) }}
+                                            </div>
+                                        </div>
+                                        <div class="d-flex flex-column gap-1">
+                                            <small style="font-size:12px">From</small>
+                                            <div class="tooltip-main">
+                                                <div class="fs-6 lh-1 fw-bold theme">
+                                                    {{ $masaya->convert($dining->vouchers->first()->selling_price) }} / {{ number_format($dining->vouchers->first()->masaya_points) }}</div>
+                                                <div class="tooltip-content border">
+                                                    Use <b>{{ number_format($dining->vouchers->first()->masaya_points) }}</b> Masaya points to book this tour!
+                                                    @if (Auth::user())
+                                                        <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
+                                                    @else
+                                                        <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </div>
 
-                            <div class="tooltip-main d-flex align-items-center gap-1 mb-3">
-                                <div class="rating">
-                                    <span class="fa fa-star checked"></span>
-                                    <span class="fa fa-star checked"></span>
-                                    <span class="fa fa-star checked"></span>
-                                    <span class="fa fa-star checked"></span>
-                                    <span class="fa fa-star checked"></span>
-                                </div>
-
-                                <div style="font-size:12px">
-                                    (2000+)</div>
-                                <div class="tooltip-content-auto border">
-                                    No review yet
-                                </div>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2 mb-2">
-                                <div class="custom-sm-card">
-                                    Valid for 21 days
-                                </div>
-                            </div>
-
-                            <div class="d-flex flex-column gap-1">
-                                <small style="font-size:12px">From</small>
-                                <div class="tooltip-main">
-                                    <div class="fs-6 lh-1 fw-bold theme">
-                                        ₱ 170.00 / 1000pts</div>
-                                    <div class="tooltip-content border">
-                                        Use <b>1000</b> Masaya points to book this restaurant!
-                                        <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
                                     </div>
                                 </div>
                             </div>
+                        @endif
+                    @endforeach
 
-                        </div>
-                    </div>
                 </div>
-
+                @if (count($dinings) >= 6)
+                    <div class="float-end p-3">
+                        <a href="/dining?location={{ Request::get('destination') }}">
+                            See More
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+                            </svg>
+                        </a>
+                    </div>
+                @endif
             </div>
-            <div class="float-end p-3">
-                <a href="">
-                    See More
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
-                    </svg>
-                </a>
-            </div>
-        </div>
-    </section> --}}
+        @endif
+    </section>
 
     {{-- <section>
         <div class="container">

@@ -11,6 +11,7 @@ use App\Models\TravelPackage;
 use App\Models\Voucher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Modules\Dining\Models\Restaurant;
 
 class CountryController extends Controller
 {
@@ -191,10 +192,17 @@ class CountryController extends Controller
             // }
             $tours = $tours->limit(6)->get();
 
+            $dinings = Restaurant::with(['vouchers', 'country'])
+            ->whereHas('country', function ($q) use ($destination) {
+                $q->where('name', 'LIKE', '%' . $destination . '%');
+            })
+            ->limit(6)
+            ->get();
+
             if ($request->wantsJson()) {
-                return response()->json(['message' => 'success', 'hotels' => $hotels, 'tours' => $tours], 200);
+                return response()->json(['message' => 'success', 'hotels' => $hotels, 'tours' => $tours, 'dinings' => $dinings], 200);
             } else {
-                return ['hotels' => $hotels, 'tours' => $tours];
+                return ['hotels' => $hotels, 'tours' => $tours, 'dinings' => $dinings];
             }
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);

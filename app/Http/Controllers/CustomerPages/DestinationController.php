@@ -50,6 +50,7 @@ class DestinationController extends Controller
             'destination' => $destination,
             'hotels' => $destinationDetail['hotels'],
             'tours' => $destinationDetail['tours'],
+            'dinings' => $destinationDetail['dinings']
         ]);
     }
 
