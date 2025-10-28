@@ -1,5 +1,5 @@
 <template>
-  <div class="voucher-icon">
+  <div class="voucher-icon" v-if="voucher.discount_value && voucher.discount_value > 0">
     <span class="text">{{ voucher.discount_type === 'fixed' ? `₱${voucher.discount_value}` : `${voucher.discount_value}%` }}</span>
   </div>
 </template>
@@ -9,7 +9,7 @@
     voucher: Object,
   });
 </script>
-  
+
 <style scoped>
   .voucher-icon {
     display: flex;
@@ -26,7 +26,7 @@
 
     /* f32735 */
   }
-  
+
   .text {
     color: white;
     font-size: 10px;
@@ -34,4 +34,3 @@
     text-align: center;
   }
 </style>
-  
