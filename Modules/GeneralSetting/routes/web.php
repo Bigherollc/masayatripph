@@ -31,7 +31,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
     })->name('send-test-email');
     Route::get('social-login-setting', [GeneralSettingController::class, 'socialLoginSetting'])->name('social-login-setting');
 });
-Route::post('newsletter-subscribe', [GeneralSettingController::class, 'addBrevoContact'])->name('newsletter-subscribe');
+Route::post('user-newsletter-subscribe', [GeneralSettingController::class, 'addBrevoContact'])->name('user-newsletter-subscribe');
 
 
 
