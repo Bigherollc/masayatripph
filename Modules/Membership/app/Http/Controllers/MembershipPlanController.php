@@ -85,4 +85,58 @@ class MembershipPlanController extends Controller
     {
         // return MembershipPlan::find($id)->delete();
     }
+
+    public function exportMembershipPlans()
+    {
+        $plans = MembershipPlan::with('privileges')->get();
+        $fileName = 'membership_plans.csv';
+
+        $headers = [
+            "Content-type"        => "text/csv",
+            "Content-Disposition" => "attachment; filename=$fileName",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+        $columns = [
+            'PLAN ID',
+            'PLAN NAME',
+            'DESCRIPTION',
+            'ANNUAL SPEND AMOUNT',
+            'PRIVILEGES',
+            'DATE CREATED',
+            'DATE UPDATED'
+        ];
+
+        $callback = function () use ($plans, $columns) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, $columns);
+
+            foreach ($plans as $plan) {
+                $privileges = '';
+                if (!empty($plan->privileges)) {
+                    $privileges = collect($plan->privileges)
+                        ->map(function ($p) {
+                            return $p['name'] ?? '';
+                        })
+                        ->implode(', ');
+                }
+
+                fputcsv($file, [
+                    'PLAN ID'              => $plan->id,
+                    'PLAN NAME'            => $plan->name,
+                    'DESCRIPTION'          => strip_tags($plan->description),
+                    'ANNUAL SPEND AMOUNT'  => $plan->annual_spending_amount_display ?? $plan->annual_spending_amount,
+                    'PRIVILEGES'           => $privileges,
+                    'DATE CREATED'         => $plan->created_at->format('Y-m-d H:i'),
+                    'DATE UPDATED'         => $plan->updated_at->format('Y-m-d H:i'),
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

@@ -12,4 +12,5 @@ Route::group(['as' => 'admin.membership.', 'prefix' => 'admin/membership'], func
     Route::resource('users', MembershipUserController::class)->names('users');
     Route::resource('settings', MembershipSettingController::class)->names('settings');
     Route::get('user/export', [MembershipUserController::class, 'exportMembershipUser'])->name('membership-user.export');
+    Route::get('plans/export', [MembershipPlanController::class, 'exportMembershipPlans'])->name('membership-plan.export');
 });
