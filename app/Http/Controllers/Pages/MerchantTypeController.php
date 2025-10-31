@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActionHistory;
+use App\Models\MerchantType;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -120,6 +122,30 @@ class MerchantTypeController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
+        } catch (ClientException $e) {
+            throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function delete($id)
+    {
+        try {
+            $client = new \GuzzleHttp\Client;
+            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $id = Crypt::decryptString($id);
+            $response = $client->request('DELETE', config('app.url').'/api/merchantType/delete/'.$id, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer '.$token,
+                ],
+            ]);
+            $response = json_decode($response->getBody()->getContents(), true);
+
+            return redirect()->back()->withInput()->with([
+                'response' => $response,
+                'pageType' => 'withHeader',
+            ]);
+
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }

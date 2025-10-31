@@ -37,24 +37,34 @@ class VoucherResource extends JsonResource
 
     public function toArray(Request $request): array
     {
-        $rate = $this->whenLoaded('rate_for_date', function () {
-            return $this->rate_for_date;
-        });
+        // Properly get rate_for_date
+        $rate = null;
 
-        if (is_null($rate) && $this->resource && $this->resource->relationLoaded('rate_for_date')) {
+        if ($this->relationLoaded('rate_for_date')) {
+            $rate = $this->getRelation('rate_for_date');
+        } elseif (method_exists($this->resource, 'relationLoaded') && $this->resource->relationLoaded('rate_for_date')) {
             $rate = $this->resource->getRelation('rate_for_date');
         }
 
-        $price = $rate ? $rate->selling_price : $this->price;
-        $points = $rate ? ($rate->points ?? $this->masayaPoints) : $this->masayaPoints;
-        $currency = $rate ? ($rate->currency ?? 'PHP') : 'PHP';
+        // Optional debugging
+        \Log::info('[VoucherResource] Rate relation', ['rate' => $rate]);
+
+        // Handle if rate is MissingValue or null
+        if ($rate instanceof \Illuminate\Http\Resources\MissingValue || is_null($rate)) {
+            $price = $this->price;
+            $points = $this->masayaPoints;
+            $currency = 'PHP';
+        } else {
+            $price = $rate->selling_price ?? $this->price;
+            $points = $rate->points ?? $this->masayaPoints;
+            $currency = $rate->currency ?? 'PHP';
+        }
 
         return [
             'name' => $this->voucherName,
             'description' => $this->description,
             'quantity' => $this->quantity,
             'pax' => $this->noOfPax,
-            //'price' => (new MasayaServices)->convert($this->price)->format(),
             'price' => $price,
             'raw_price' => $price,
             'masaya_points' => $points,
@@ -62,14 +72,13 @@ class VoucherResource extends JsonResource
             'valid_until' => \Carbon\Carbon::parse($this->validUntil)->format('F d, Y'),
             'city' => $this->city,
             'country' => $this->country,
-            // 'package_inclusions' => $this->custom_inclusions !== "" ? $this->custom_inclusions : null,
-            // 'package_exclusions' => $this->custom_exclusions !== "" ? $this->custom_exclusions : null,
-            'images' => ImageResource::collection($this->whenLoaded('voucherImage') ? $this->voucherImage : $this->whenLoaded('voucherImage', function () {
-                return $this->voucherImage;
-            })),
-            'has_dynamic_rate' => !is_null($rate),
+            'images' => ImageResource::collection(
+                $this->whenLoaded('voucherImage') ? $this->voucherImage : []
+            ),
+            'has_dynamic_rate' => !is_null($rate) && !($rate instanceof \Illuminate\Http\Resources\MissingValue),
             'currency' => $currency,
-            'expired' => \Carbon\Carbon::parse($this->validUntil)->isPast() ? true : false
+            'expired' => \Carbon\Carbon::parse($this->validUntil)->isPast(),
         ];
     }
+
 }

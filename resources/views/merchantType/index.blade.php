@@ -93,11 +93,11 @@
                                 @endif
                                 {{-- ENDS HERE --}}
 
-                                
+
                                 <div class="float-right">
                                     <a href="/merchantType/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Merchant Type</a>
                                 </div>
-                                
+
 
                                 <div class="table-responsive dash-social">
                                     <table id="merchantTypeTable" class="table">
@@ -110,9 +110,9 @@
                                                 <th>Transportation</th>
                                                 <th>VIsa</th>
                                                 <th>Created At</th>
-                                                
+
                                                 <th width="10%">Actions</th>
-                                                
+
                                             </tr>
 
                                         </thead>
@@ -124,35 +124,38 @@
                                                 <td>{{ $merchantType['merchantType'] }}</td>
                                                 <td>
                                                     <input type="checkbox" @if ($merchantType['isForTours'] == 1)
-                                                        checked                                                        
+                                                        checked
                                                     @endif>
                                                 </td>
                                                 <td>
                                                     <input type="checkbox" @if ($merchantType['isForDining'] == 1)
-                                                        checked                                                        
+                                                        checked
                                                     @endif>
                                                 </td>
                                                 <td>
                                                     <input type="checkbox" @if ($merchantType['isForTransportation'] == 1)
-                                                        checked                                                        
+                                                        checked
                                                     @endif>
                                                 </td>
                                                 <td>
                                                     <input type="checkbox" @if ($merchantType['isForVisa'] == 1)
-                                                        checked                                                        
+                                                        checked
                                                     @endif>
                                                 </td>
                                                 <td>{{ date('F j, Y g:i a ', strtotime($merchantType['created_at'])) }}</td>
-                                               
+
                                                 <td>
                                                     <div class="btn-group" role="group">
                                                         <a href="/merchantType/edit/{{Crypt::encryptString($merchantType['id'])}}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
                                                     </div>
+                                                    <div class="btn-group" role="group">
+                                                        <a href="/merchantType/delete/{{Crypt::encryptString($merchantType['id'])}}" type="button" class="mr-2"><i class="fas fa-trash text-primary font-16" title="Edit"></i></a>
+                                                    </div>
                                                 </td>
-                                                
+
                                             </tr>
                                             @endforeach
-                                            
+
                                         </tbody>
                                     </table>
                                 </div>

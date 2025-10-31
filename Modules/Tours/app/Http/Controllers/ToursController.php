@@ -50,6 +50,7 @@ class ToursController extends Controller
                 'transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions',
                 'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion',
                 'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.rates',
                 'guestInformation',
                 'user',
             ])->find(Crypt::decryptString($id));

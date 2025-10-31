@@ -877,6 +877,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::post('/store', [MerchantTypeController::class, 'store']);
         Route::get('/edit/{id}', [MerchantTypeController::class, 'edit']);
         Route::post('/update/{id}', [MerchantTypeController::class, 'update']);
+        Route::get('/delete/{id}', [MerchantTypeController::class, 'delete']);
     });
 
     /*
