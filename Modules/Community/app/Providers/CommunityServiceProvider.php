@@ -10,6 +10,7 @@ use Livewire\Livewire;
 use Modules\Community\Livewire\BlogManager;
 use Modules\Community\Livewire\CategoryForm;
 use Modules\Community\Livewire\CategoryManager;
+use Modules\Community\Livewire\pointsManager;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -41,6 +42,8 @@ class CommunityServiceProvider extends ServiceProvider
     {
         Livewire::component('community::post-manager', PostManager::class);
         Livewire::component('community::community-form', PostForm::class);
+
+        Livewire::component('community::points-manager', pointsManager::class);
 
         Livewire::component('community::category-manager', CategoryManager::class);
         Livewire::component('community::category-form', CategoryForm::class);

@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Community\Http\Controllers\CategoryController;
 use Modules\Community\Http\Controllers\CommunityController;
 use Modules\Community\Http\Controllers\PostController;
+use Modules\Community\Http\Controllers\PostPointsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,5 +25,6 @@ Route::group(['middleware' => 'auth:admin'], function () {
     Route::group(['prefix' => 'admin'], function () {
         Route::resource('community', PostController::class)->names('community');
         Route::resource('community-category', CategoryController::class)->names('community.category');
+        Route::resource('community-point-summary', PostPointsController::class)->names('community.point-summary');
     });
 });
