@@ -11,4 +11,6 @@ Route::group(['as' => 'admin.masaya-points.', 'prefix' => 'admin/masaya-points',
     Route::resource('/prices', MasayaPointsPriceController::class)->names('prices');
     Route::resource('/transactions', MasayaPointsTransactionController::class)->names('transactions');
     Route::resource('/orders', MasayaPointsOrderController::class)->names('orders');
+    Route::get('/export', [MasayaPointsTransactionController::class, 'exportTransactions'])->name('transactions.export');
+
 });
