@@ -61,7 +61,7 @@ class BlogManager extends Component
         'category_id'   => 'required|exists:posts_category,id',
         'description'   => 'required',
         'image'         => 'nullable|image|max:2048',
-        'share_points'  => 'nullable|integer|min:1|max:10000',
+        'share_points'  => 'nullable|integer|min:1|max:100000',
     ];
 
 

@@ -6,6 +6,7 @@ use App\Models\Post;
 use App\Models\User;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\MasayaPoints\Models\MasayaPointsTransaction;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +20,7 @@ class PointsManager extends Component
     public $columns = [
         ['field' => 'title', 'title' => 'Post Title', 'width' => '25%'],
         ['field' => 'author_name', 'title' => 'Author', 'width' => '15%'],
+        ['field' => 'available_points', 'title' => 'Available Points', 'width' => '15%'],
         ['field' => 'share_points', 'title' => 'Shared Point', 'width' => '10%'],
         ['field' => 'points_distributed', 'title' => 'Points Used', 'width' => '10%'],
         ['field' => 'shares_count', 'title' => 'Shares', 'width' => '10%'],
@@ -137,6 +139,10 @@ class PointsManager extends Component
 
         // Add points data to each post
         foreach ($posts as $post) {
+            // Get author's available points from MasayaPoints
+            $authorPoints = MasayaPoints::where('user_id', $post->user_id)->first();
+            $post->available_points = $authorPoints ? $authorPoints->available_points : 0;
+
             $post->points_distributed = $summary['post_distributions'][$post->id]['points'] ?? 0;
             $post->shares_count = $summary['post_distributions'][$post->id]['shares'] ?? 0;
             $post->points_remaining = $post->share_points - $post->points_distributed;

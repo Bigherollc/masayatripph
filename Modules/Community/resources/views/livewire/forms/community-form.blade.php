@@ -71,6 +71,14 @@
         </div>
 
         <div class="form-group">
+            <label>Points Shared</label>
+            <input type="text" wire:model.defer="share_points" class="form-control" />
+            @error('share_points')
+                <span class="text-danger">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <div class="form-group">
             <label>Description</label>
             <div wire:ignore>
                 <textarea id="post_description" wire:model.defer="description" class="form-control"></textarea>
@@ -176,13 +184,13 @@
         </div>
 
         <div class="mt-3">
-            <button type="submit" class="btn btn-primary d-inline-flex align-items-center"
-                wire:loading.attr="disabled">
+            <button type="submit" class="btn btn-primary px-4" wire:loading.attr="disabled">
                 <span wire:loading.remove wire:target="save">
-                    {{ $id ? 'Update' : 'Create' }} Post
+                    <i class="fas fa-save me-2"></i>
+                    {{ $id ? 'Update Post' : 'Create Post' }}
                 </span>
-                <span wire:loading wire:target="save" class="d-flex align-items-center">
-                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                <span wire:loading wire:target="save">
+                    <i class="fas fa-spinner fa-spin me-2"></i>
                     Processing...
                 </span>
             </button>

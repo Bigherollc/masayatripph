@@ -42,6 +42,7 @@ class PostForm extends Component
         '0' => 'Draft',
         '1' => 'Published',
     ];
+    public $share_points;
 
     public function rules()
     {
@@ -56,6 +57,7 @@ class PostForm extends Component
             'user_id'               => 'nullable|exists:users,id',
             'featured_image'        => 'nullable|image|max:2048', // 2MB Max
             'additional_images.*'   => 'nullable|image|max:2048', // 2MB Max per image
+            'share_points'          => 'nullable|integer|min:1|max:100000',
         ];
     }
 
@@ -76,6 +78,7 @@ class PostForm extends Component
             $this->country = $post->country;
             $this->is_featured = $post->is_featured;
             $this->user_id = $post->user_id;
+            $this->share_points = $post->share_points;
 
             $existingMedia = $post->media()->orderBy('order_index')->get();
 
@@ -139,6 +142,7 @@ class PostForm extends Component
             'country'     => $this->country,
             'is_featured' => $this->is_featured,
             'user_id'     => $this->user_id,
+            'share_points' => $this->share_points,
         ];
 
         DB::beginTransaction();
