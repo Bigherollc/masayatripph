@@ -320,7 +320,11 @@ class TransactionController extends Controller
                 ],
             ]);
             $transaction = json_decode($response->getBody()->getContents(), true);
-            \Log::info('transaction show',$transaction,$transaction['transaction']['userId']);
+
+            \Log::info('Transaction show', [
+                'raw' => $transaction,
+                'user_id' => $transaction['transaction']['userId'] ?? null,
+            ]);
             $response = $client->request('GET', config('app.url') . '/api/user/list/3', [
                 'headers' => [
                     'Accept' => 'application/json',
