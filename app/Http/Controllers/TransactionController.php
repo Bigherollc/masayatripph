@@ -313,28 +313,61 @@ class TransactionController extends Controller
     public function getTransaction(Request $request, $id)
     {
         try {
+            $minimum = 0;
+            $masayaPoints = 0;
+
             $transaction = Transaction::with('user')->with('guestInformation')->where('id', $id);
             if ($request->get('type') == 'room') {
-                $transaction = $transaction->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')->with('transactionDeal.transactionHotelDetail.room.ratePlan')->first();
-                $roomIds = [];
-                foreach ($transaction['transactionDeal'][0]['transactionHotelDetail'] as $detail) {
-                    array_push($roomIds, $detail['roomId']);
-                }
+                $transaction = $transaction
+                    ->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')
+                    ->with('transactionDeal.transactionHotelDetail.room.ratePlan')
+                    ->first();
 
-                $minimum = Room::whereIn('id', $roomIds)->select(DB::raw('MIN(availability) as minimum'))->get()[0]['minimum'];
-                $masayaPoints = Room::whereIn('id', $roomIds)->select(DB::raw('SUM(masayaPoints) as masayaPoints'))->get()[0]['masayaPoints'];
-                $masayaPoints = $masayaPoints * $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['count'];
+                // Safety check for transaction data
+                if (!empty($transaction['transactionDeal'][0]['transactionHotelDetail'])) {
+                    $roomIds = [];
+
+                    foreach ($transaction['transactionDeal'][0]['transactionHotelDetail'] as $detail) {
+                        if (!empty($detail['roomId'])) {
+                            $roomIds[] = $detail['roomId'];
+                        }
+                    }
+
+                    if (!empty($roomIds)) {
+                        $minimumResult = Room::whereIn('id', $roomIds)
+                            ->select(DB::raw('MIN(availability) as minimum'))
+                            ->first();
+
+                        $masayaPointsResult = Room::whereIn('id', $roomIds)
+                            ->select(DB::raw('SUM(masayaPoints) as masayaPoints'))
+                            ->first();
+
+                        $minimum = $minimumResult->minimum ?? 0;
+                        $masayaPoints = ($masayaPointsResult->masayaPoints ?? 0) *
+                            ($transaction['transactionDeal'][0]['transactionHotelDetail'][0]['count'] ?? 1);
+                    }
+                }
             } elseif ($request->get('type') == 'tours') {
-                $transaction = $transaction->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage')->first();
+                $transaction = $transaction
+                    ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage')
+                    ->first();
+
                 $minimum = 0;
                 $masayaPoints = 0;
             }
 
-            return response()->json(['message' => 'success', 'transaction' => $transaction, 'minimum' => $minimum, 'masayaPoints' => $masayaPoints], 200);
+            return response()->json([
+                'message' => 'success',
+                'transaction' => $transaction,
+                'minimum' => $minimum,
+                'masayaPoints' => $masayaPoints
+            ], 200);
+
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
+
 
     public function updateTransaction(Request $request, $id)
     {
