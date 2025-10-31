@@ -353,7 +353,7 @@ class TransactionController extends Controller
             ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url') . '/api/customer/profile/' . $transaction['transaction']['userId'], [
+            $response = $client->request('GET', config('app.url') . '/api/customer/profile/' . $transaction['userId'], [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
