@@ -320,7 +320,7 @@ class TransactionController extends Controller
                 ],
             ]);
             $transaction = json_decode($response->getBody()->getContents(), true);
-
+            \Log::info('transaction show',$transaction,$transaction['transaction']['userId']);
             $response = $client->request('GET', config('app.url') . '/api/user/list/3', [
                 'headers' => [
                     'Accept' => 'application/json',
@@ -353,7 +353,7 @@ class TransactionController extends Controller
             ]);
             $transactionStatuses = json_decode($response->getBody()->getContents(), true);
 
-            $response = $client->request('GET', config('app.url') . '/api/customer/profile/' . $transaction['userId'], [
+            $response = $client->request('GET', config('app.url') . '/api/customer/profile/' . $transaction['transaction']['userId'], [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,

@@ -181,6 +181,8 @@ class TravelPackageTransactionController extends Controller
             $transaction = $this->getTransactionDetails($id)->getData(true);
             $transactionStatuses = $this->getTransactionStatus()->getData(true);
             $bookingStatuses = $this->getBookingStatus()->getData(true);
+            \Log::info('travel package transaction edit',$transaction,$transaction['transaction']['userId']);
+
             $profile = User::with('customer', 'masayaPoints')->find($transaction['transaction']['userId']);
 
             return view('transaction.travelPackage.edit', [
