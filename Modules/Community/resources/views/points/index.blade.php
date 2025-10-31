@@ -23,11 +23,11 @@
                         </div>
                     </div>
                 </div>
-                <div class="row pb-4">
+                {{-- <div class="row pb-4">
                     <div class="col d-flex justify-content-end">
                         <a href="{{route('community.category.create')}}" class="btn btn-primary">Add New Category</a>
                     </div>
-                </div>
+                </div> --}}
                 <div class="row">
                     <div class="col-12">
                         <div class="card">

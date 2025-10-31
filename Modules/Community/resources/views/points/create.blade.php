@@ -8,19 +8,18 @@
         <div class="container-fluid">
 
             <!-- Page-Title -->
-            <div class="row">
+            {{-- <div class="row">
                 <div class="col-sm-12">
                     <div class="page-title-box">
                         <div class="float-right">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="{{ route('community.category.index') }}">Category</a></li>
-                                <li class="breadcrumb-item"><a href="javascript:void(0);">Add New Category</a></li>
+                                <li class="breadcrumb-item"><a href="{{ route('community.category.index') }}">Points</a></li>
                             </ol>
                         </div>
                         <h4 class="page-title">Add Post</h4>
                     </div>
                 </div>
-            </div>
+            </div> --}}
 
             <div class="row pb-4">
                 <div class="col d-flex justify-content-end">
