@@ -10,11 +10,13 @@ use App\Models\PostReaction;
 use App\Models\PostRating;
 use App\Models\User;
 use App\Services\StorageService;
+use DB;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use Mews\Purifier\Facades\Purifier;
+use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\MasayaPoints\Services\MasayaPointsService;
 use Intervention\Image\Laravel\Facades\Image;
@@ -49,15 +51,17 @@ class BlogManager extends Component
     public $userRatings = [];
     public $averageRatings = [];
 
-    public $title, $country, $city, $category_id, $description, $image;
+    // Share points fields
+    public $title, $country, $city, $category_id, $description, $image, $share_points = 0;
 
     protected $rules = [
-        'title'       => 'required|max:255',
-        'country'     => 'required|string',
-        'city'        => 'required|string',
-        'category_id' => 'required|exists:posts_category,id',
-        'description' => 'required',
-        'image'       => 'nullable|image|max:2048',
+        'title'         => 'required|max:255',
+        'country'       => 'required|string',
+        'city'          => 'required|string',
+        'category_id'   => 'required|exists:posts_category,id',
+        'description'   => 'required',
+        'image'         => 'nullable|image|max:2048',
+        'share_points'  => 'nullable|integer|min:1|max:10000',
     ];
 
 
@@ -68,41 +72,40 @@ class BlogManager extends Component
         $description = Purifier::clean($this->description);
 
         $data = [
-            'title'       => $this->title,
-            'description' => $description,
-            'category_id' => $this->category_id,
-            'status'      => '0',
-            'city'        => $this->city,
-            'country'     => $this->country,
-            'is_featured' => 0,
-            'user_id'     => Auth::id(),
+            'title'             => $this->title,
+            'description'       => $description,
+            'category_id'       => $this->category_id,
+            'status'            => '0',
+            'city'              => $this->city,
+            'country'           => $this->country,
+            'is_featured'       => 0,
+            'user_id'           => Auth::id(),
+            'share_points'      => $this->share_points ?? 0,
         ];
 
         $post = Post::create($data);
 
-        // FIX 3: Check $this->image (the public property) instead of $this->media_file
+        // Handle image upload
         if (!empty($this->image)) {
-                $fileName = $this->image->getClientOriginalName();
-                $filePath = 'uploads/posts/' . $fileName;
+            $fileName = $this->image->getClientOriginalName();
+            $filePath = 'uploads/posts/' . $fileName;
 
-                $upload = $this->image;
-                $image = Image::read($this->image);
+            $upload = $this->image;
+            $image = Image::read($this->image);
 
+            $originalWidth = $image->width();
+            $originalHeight = $image->height();
 
-                $originalWidth = $image->width();
-                $originalHeight = $image->height();
+            $image = $image->resize(
+                intval($originalWidth * 0.5),
+                intval($originalHeight * 0.5)
+            );
 
-                $image = $image->resize(
-                    intval($originalWidth * 0.5),
-                    intval($originalHeight * 0.5)
-                );
+            $savedPath = StorageService::storeToMultipleDisk(
+                $filePath,
+                $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+            );
 
-                $savedPath = StorageService::storeToMultipleDisk(
-                    $filePath,
-                    $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
-                );
-
-            // $path = $this->image->store('uploads/posts', 'public');
             PostMedia::create([
                 'post_id'     => $post->id,
                 'media_type'  => 'image',
@@ -112,15 +115,28 @@ class BlogManager extends Component
             ]);
         }
 
-
-        $this->reset(['title', 'country', 'city', 'category_id', 'description', 'image']);
+        $this->reset(['title', 'country', 'city', 'category_id', 'description', 'image', 'share_points']);
         $this->resetValidation();
-
 
         $this->loadFeaturedBlogs();
         $this->loadReactions();
 
         $this->closeModal();
+
+        session()->flash('success', 'Blog post created successfully!');
+    }
+
+
+    public function getTotalSharePoints($postId)
+    {
+        $post = Post::find($postId);
+        return $post ? $post->share_points : 0;
+    }
+
+    public function isPostAuthor($postId)
+    {
+        $post = Post::find($postId);
+        return $post && $post->user_id == Auth::id();
     }
 
     public function toggleWriteMode()
@@ -163,61 +179,78 @@ class BlogManager extends Component
     {
         $userId = auth()->id();
 
-        if ($userId &&  $userId != null) {
-
+        if ($userId && $userId != null) {
             $post = Post::find($postId);
 
             if ($post) {
-
-                // PostReaction::create([
-                //     'post_id' => $postId,
-                //     'user_id' => $userId,
-                //     'type'    => 'share',
-                // ]);
-
                 $this->shareUrl = route('blog-detail', $post->id);
                 $this->sharePostId = $postId;
                 $this->shareMode = true;
-                // $this->loadBlogs();
             }
         } else {
             $this->shareMode = false;
         }
     }
 
-
     public function toggleShareCount($postId, $type)
     {
         $userId = auth()->id();
 
-        if ($userId &&  $userId != null) {
-
-            $post = Post::find($postId);
-
-            if ($post) {
-
-                PostReaction::create([
-                    'post_id' => $postId,
-                    'user_id' => $userId,
-                    'type'    => 'share',
-                ]);
-
-                $settings = MasayaPointsSetting::first();
-                $rewardAmount = $settings->sharing_reward;
-
-                if ($rewardAmount > 0) {
-                    (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Sharing Reward');
-                }
-
-                $this->updateReaction($postId, $type);
-
-                // Close share modal
-                $this->shareMode = false;
-
-                // Reload data
-                $this->loadBlogs();
-            }
+        if (!$userId) {
+            return;
         }
+
+        $post = Post::find($postId);
+        if (!$post) {
+            return;
+        }
+
+        // // Prevent multiple shares by same user
+        // $existingReaction = PostReaction::where('post_id', $postId)
+        //     ->where('user_id', $userId)
+        //     ->where('type', 'share')
+        //     ->first();
+
+        // if ($existingReaction) {
+        //     return; // Already shared, do nothing
+        // }
+
+        // // Prevent rewarding the author for sharing their own post
+        // if ($post->user_id === $userId) {
+        //     return;
+        // }
+
+        PostReaction::create([
+            'post_id' => $postId,
+            'user_id' => $userId,
+            'type'    => 'share',
+        ]);
+
+        $rewardAmount = $post->share_points;
+        $authorId = $post->user_id;
+
+        $masaya_points = MasayaPoints::where('user_id', $authorId)->first();
+
+        if ($masaya_points && $masaya_points->available_points >= $rewardAmount) {
+            $description = "Allocated {$rewardAmount} points for blog post sharing reward (Post #{$postId})";
+
+            DB::transaction(function () use ($authorId, $userId, $rewardAmount, $description) {
+                $pointsService = new MasayaPointsService();
+                $deducted = $pointsService->deduct($authorId, $rewardAmount, $description);
+
+                if ($deducted) {
+                    $pointsService->add($userId, $rewardAmount, 'Blog Sharing Reward');
+                }
+            });
+        }
+
+        $this->updateReaction($postId, $type);
+
+        // Close share modal
+        $this->shareMode = false;
+
+        // Reload data
+        $this->loadBlogs();
     }
 
 
@@ -238,7 +271,6 @@ class BlogManager extends Component
         $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
 
         if (!$existing) {
-            // Create new reaction
             PostReaction::create([
                 'post_id' => $postId,
                 'user_id' => $userId,
@@ -246,27 +278,18 @@ class BlogManager extends Component
             ]);
             $this->updateReaction($postId, $type);
         } elseif ($existing->type === $dbType) {
-            // Remove existing reaction of same type
             $existing->delete();
             $this->updateReaction($postId, $type, -1);
         } else {
-            // Switch reaction type (like to dislike or vice versa)
             $oppositeType = ($existing->type == 'like') ? 'dislikes_count' : 'likes_count';
             $existing->update(['type' => $dbType]);
-
-            // Decrease opposite type count
             $this->updateReaction($postId, $oppositeType, -1);
-            // Increase current type count
             $this->updateReaction($postId, $type);
         }
 
-        // Reload reactions to ensure UI is updated
         $this->loadReactions();
     }
 
-    /**
-     * Update Reaction Count in Local State
-     */
     public function updateReaction($postId, $type, $count = 1)
     {
         $count = (int) $count;
@@ -278,9 +301,6 @@ class BlogManager extends Component
         return true;
     }
 
-    /**
-     * Check if user has reacted to a post
-     */
     public function hasReacted($postId, $type)
     {
         $userId = auth()->id();
@@ -295,17 +315,11 @@ class BlogManager extends Component
             ->exists();
     }
 
-    /**
-     * Get Reaction Count for a Post
-     */
     public function getReactionCount($postId, $type)
     {
         return $this->reactions[$postId][$type] ?? 0;
     }
 
-    /**
-     * Load All Reactions for Posts
-     */
     public function loadReactions()
     {
         $query = Post::with(['user', 'category', 'media'])
@@ -335,7 +349,6 @@ class BlogManager extends Component
 
         $data = $query->get();
 
-        // Reset and index by post_id
         $this->reactions = [];
         foreach ($data as $post) {
             $this->reactions[$post->id] = [
@@ -346,9 +359,6 @@ class BlogManager extends Component
         }
     }
 
-    /**
-     * Star Rating Functions
-     */
     public function ratePost($postId, $rating)
     {
         $userId = auth()->id();
@@ -357,10 +367,8 @@ class BlogManager extends Component
             return;
         }
 
-        // Validate rating
         $rating = max(1, min(5, (int)$rating));
 
-        // Check if user has already rated this post
         $existingRating = PostRating::where('post_id', $postId)
             ->where('user_id', $userId)
             ->first();
@@ -378,13 +386,12 @@ class BlogManager extends Component
         if (!$existingRating) {
             $settings = MasayaPointsSetting::first();
             $rewardAmount = $settings->review_reward;
-                (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
+            (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
         }
 
         $this->userRatings[$postId] = $rating;
         $this->loadAverageRatings();
     }
-
 
     public function loadUserRatings()
     {
@@ -433,9 +440,6 @@ class BlogManager extends Component
         return $this->averageRatings[$postId]['count'] ?? 0;
     }
 
-    /**
-     * Load Blogs with Pagination and Filters
-     */
     public function loadBlogs()
     {
         $query = Post::with(['user', 'category', 'media'])

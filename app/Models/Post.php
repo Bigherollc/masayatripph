@@ -14,7 +14,8 @@ class Post extends Model
         'city',
         'country',
         'is_featured',
-        'status'
+        'status',
+        'share_points',
     ];
 
     public function user()

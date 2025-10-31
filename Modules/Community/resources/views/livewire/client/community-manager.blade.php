@@ -297,6 +297,19 @@
                                 @error('category_id')<span class="text-danger">{{ $message }}</span>@enderror
                             </div>
 
+                            <!-- Add Share Points Field -->
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    Share Reward Points
+                                    <small class="text-muted">(Points users earn when sharing this post)</small>
+                                </label>
+                                <input type="number" class="form-control" wire:model="share_points" placeholder="Enter points to reward for sharing">
+                                <div class="form-text">
+                                    Set how many points you want to reward users who share this post.
+                                    Points will be deducted from your balance when users share.
+                                </div>
+                            </div>
+
                             <div class="mb-3">
                                 <label class="form-label">Image</label>
                                 <input type="file" class="form-control" wire:model="image">
