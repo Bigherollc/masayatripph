@@ -9,7 +9,7 @@
         <div class="page-content-tab">
             <div class="container-fluid">
                 <!-- Page-Title -->
-                <div class="row">
+                {{-- <div class="row">
                     <div class="col-sm-12">
                         <div class="page-title-box">
                             <div class="float-right">
@@ -22,7 +22,7 @@
                             <h4 class="page-title">Community Points Summary</h4>
                         </div>
                     </div>
-                </div>
+                </div> --}}
                 {{-- <div class="row pb-4">
                     <div class="col d-flex justify-content-end">
                         <a href="{{route('community.category.create')}}" class="btn btn-primary">Add New Category</a>
