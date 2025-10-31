@@ -29,95 +29,49 @@ class PointsManager extends Component
     ];
 
     // Get points summary from MasayaPoints transactions
-    public function getPointsSummary()
-    {
-        // Get all deduction transactions for blog sharing
-        $deductionTransactions = MasayaPointsTransaction::where('description', 'like', '%blog post sharing reward%')
-            ->get();
+   private function getPointsSummary()
+{
+    $totalPointsUsed = 0;
+    $totalPointsDistributed = 0;
+    $postDistributions = [];
 
-        $totalPointsAllocated = 0;
-        $authorDeductions = [];
+    // Get all deduction transactions (authors)
+    $deductionTransactions = MasayaPointsTransaction::where('description', 'like', '%blog post sharing reward%')->get();
 
-        foreach ($deductionTransactions as $transaction) {
-            $pointsDeducted = $transaction->from - $transaction->to;
-            $totalPointsAllocated += $pointsDeducted;
+    // Get all earning transactions (users)
+    $earningTransactions = MasayaPointsTransaction::where('description', 'like', '%Blog Sharing Reward%')->get();
 
-            // Extract post ID from description
-            preg_match('/Post #(\d+)/', $transaction->description, $matches);
-            if (isset($matches[1])) {
-                $postId = $matches[1];
-                if (!isset($authorDeductions[$postId])) {
-                    $authorDeductions[$postId] = 0;
-                }
-                $authorDeductions[$postId] += $pointsDeducted;
-            }
-        }
+    foreach ($deductionTransactions as $transaction) {
+        preg_match('/Post\s?#?(\d+)/i', $transaction->description, $matches);
 
-        // Get all earning transactions from sharing
-        $earningTransactions = MasayaPointsTransaction::where('description', 'like', '%Blog Sharing Reward%')
-            ->get();
+        if (isset($matches[1])) {
+            $postId = (int)$matches[1];
 
-        $totalPointsDistributed = 0;
-        $postDistributions = [];
-        $totalShares = 0;
-
-        foreach ($earningTransactions as $transaction) {
-            $pointsEarned = $transaction->to - $transaction->from;
-            $totalPointsDistributed += $pointsEarned;
-            $totalShares++;
-
-            // Extract post ID from description
-            preg_match('/Post #(\d+)/', $transaction->description, $matches);
-            if (isset($matches[1])) {
-                $postId = $matches[1];
-                if (!isset($postDistributions[$postId])) {
-                    $postDistributions[$postId] = [
-                        'points' => 0,
-                        'shares' => 0
-                    ];
-                }
-                $postDistributions[$postId]['points'] += $pointsEarned;
-                $postDistributions[$postId]['shares']++;
-            }
-        }
-
-        // Get post counts
-        $postsWithPoints = Post::where('share_points', '>', 0)->count();
-        $totalPosts = Post::count();
-        $activePosts = Post::where('status', 1)->count();
-
-        // Get top posts by shares
-        $topPosts = [];
-        foreach ($postDistributions as $postId => $data) {
-            $post = Post::with('user')->find($postId);
-            if ($post) {
-                $topPosts[] = [
-                    'post' => $post,
-                    'shares_count' => $data['shares'],
-                    'points_distributed' => $data['points']
+            if (!isset($postDistributions[$postId])) {
+                $postDistributions[$postId] = [
+                    'points' => 0,
+                    'shares' => 0,
                 ];
             }
+
+            $postDistributions[$postId]['points'] += abs($transaction->to - $transaction->from);
+            $postDistributions[$postId]['shares']++; // one deduction = one share
         }
 
-        // Sort by shares count descending and take top 5
-        usort($topPosts, function($a, $b) {
-            return $b['shares_count'] - $a['shares_count'];
-        });
-        $topPosts = array_slice($topPosts, 0, 5);
-
-        return [
-            'total_posts' => $totalPosts,
-            'active_posts' => $activePosts,
-            'posts_with_points' => $postsWithPoints,
-            'total_points_allocated' => $totalPointsAllocated,
-            'total_points_distributed' => $totalPointsDistributed,
-            'total_points_remaining' => $totalPointsAllocated - $totalPointsDistributed,
-            'total_shares' => $totalShares,
-            'top_posts' => $topPosts,
-            'post_distributions' => $postDistributions,
-            'author_deductions' => $authorDeductions,
-        ];
+        $totalPointsUsed += abs($transaction->to - $transaction->from);
     }
+
+    foreach ($earningTransactions as $transaction) {
+        $totalPointsDistributed += abs($transaction->to - $transaction->from);
+    }
+
+    return [
+        'total_points_used' => $totalPointsUsed,
+        'total_points_distributed' => $totalPointsDistributed,
+        'post_distributions' => $postDistributions,
+    ];
+}
+
 
     // Get posts with points data
     public function getPostsWithPointsData()
