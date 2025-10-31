@@ -20,4 +20,7 @@
             :data="$data"/>
 
     </div>
+    <div class="col-12 d-flex justify-content-start mt-3">
+        {{ $data->links('livewire::bootstrap') }}
+    </div>
 </div>
