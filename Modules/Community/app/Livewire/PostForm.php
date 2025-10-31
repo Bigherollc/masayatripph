@@ -119,7 +119,7 @@ class PostForm extends Component
             'file_path'   => $savedPath,
             'caption'     => null,
             'order_index' => $order_index,
-            'is_featured' => $is_featured,
+            'isPrimary' => $is_featured,
         ]);
 
         return $savedPath;
@@ -159,7 +159,7 @@ class PostForm extends Component
             // 1. Handle Featured Image Upload
             if ($this->featured_image) {
                 // FIX: Find old media, delete files from storage, then delete records.
-                $oldFeaturedMedia = $post->media()->where('is_featured', 1)->get();
+                $oldFeaturedMedia = $post->media()->where('isPrimary', 1)->get();
                 foreach ($oldFeaturedMedia as $media) {
                     Storage::delete($media->file_path);
                     $media->delete();
@@ -200,7 +200,7 @@ class PostForm extends Component
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('error', 'An error occurred: ' . $e->getMessage());
-            // \Log::error($e); // Uncomment to log errors
+            \Log::error($e); // Uncomment to log errors
             return;
         }
     }
