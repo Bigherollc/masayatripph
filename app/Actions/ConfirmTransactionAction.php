@@ -10,7 +10,7 @@ class ConfirmTransactionAction
     {
            $transaction = Transaction::find($id);
            $transaction->update([
-              'transactionStatusId' => 34
+              'transactionStatusId' => 10
            ]);
     }
 }
