@@ -94,19 +94,19 @@
         @else
             {{-- Admin users see all menus --}}
             @include('partials.navigation.community-menu')
-            @include('partials.navigation.hotel-menu')
-            @include('partials.navigation.tours.index')
+            @include('partials.navigation.coupon-management-menu')
             @include('partials.navigation.dining-menu')
+            @include('partials.navigation.hotel-menu')
+            @include('partials.navigation.mailtemplates-menu')
+            @include('partials.navigation.masayapoints-menu')
+            @include('partials.navigation.membership-menu')
             @include('partials.navigation.restaurant-manager-menu')
+            @include('partials.navigation.settings-menu')
+            @include('partials.navigation.staff-management-menu')
+            @include('partials.navigation.tours.index')
+            @include('partials.navigation.transaction-menu')
             @include('partials.navigation.transportation-menu')
             @include('partials.navigation.visa-menu')
-            @include('partials.navigation.coupon-management-menu')
-            @include('partials.navigation.transaction-menu')
-            @include('partials.navigation.staff-management-menu')
-            @include('partials.navigation.membership-menu')
-            @include('partials.navigation.masayapoints-menu')
-            @include('partials.navigation.mailtemplates-menu')
-            @include('partials.navigation.settings-menu')
         @endif
     </ul>
 </nav>
