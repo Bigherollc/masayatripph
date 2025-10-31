@@ -173,6 +173,18 @@
                                     </div>
 
                                     <h6 class="pt-4 text-primary">Guest Information</h6>
+                                    @php
+                                        $fullName = $transaction['guest_information'][0]['fullName'] ?? '';
+
+                                        // Split full name into parts
+                                        $nameParts = explode(' ', trim($fullName));
+
+                                        // Get first and last names safely
+                                        $firstName = $nameParts[0] ?? '';
+                                        $lastName = isset($nameParts[1])
+                                            ? implode(' ', array_slice($nameParts, 1)) // handles multiple words
+                                            : '';
+                                    @endphp
                                     <div class="mb-3">
                                         <label for="firstName" class="form-label guest-label required">First Name</label>
                                         <input
@@ -180,7 +192,7 @@
                                             name="firstName"
                                             class="form-control guest-information"
                                             id="firstName"
-                                            value="{{ isset($transaction['guest_information'][0]['firstName']) ? $transaction['guest_information'][0]['firstName'] : '' }}"
+                                            value="{{ isset($firstName) ? $firstName : '' }}"
                                             required
                                         >
                                     </div>
@@ -192,7 +204,7 @@
                                             name="lastName"
                                             class="form-control guest-information"
                                             id="lastName"
-                                            value="{{ isset($transaction['guest_information'][0]['lastName']) ? $transaction['guest_information'][0]['lastName'] : '' }}"
+                                            value="{{ isset($lastName) ? $lastName : '' }}"
                                             required
                                         >
                                     </div>
