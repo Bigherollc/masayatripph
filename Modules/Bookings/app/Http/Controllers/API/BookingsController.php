@@ -182,21 +182,23 @@ class BookingsController extends Controller
 
         // build description
         $transactions = $transactions->map(function($t){
-            $deal = $t->transactionDeal->first();
+            // $deal = $t->transactionDeal->first();
 
-            if(!$deal) {
-                $t->description = "Transaction";
-            }
-            // elseif($deal->transactionHotelDetail) {
-            //     $hotel = $deal->transactionHotelDetail->hotel->hotelName ?? '';
-            //     $t->description = "Hotel Booking - {$hotel}";
+            // if(!$deal) {
+            //     $t->description = "Transaction";
             // }
-            elseif($deal->transactionTravelPackageDetail) {
-                $pkg = $deal->transactionTravelPackageDetail->travelPackage->voucher->voucherName ?? '';
-                $t->description = "Travel Package - {$pkg}";
-            } else {
-                $t->description = "Transaction";
-            }
+            // // elseif($deal->transactionHotelDetail) {
+            // //     $hotel = $deal->transactionHotelDetail->hotel->hotelName ?? '';
+            // //     $t->description = "Hotel Booking - {$hotel}";
+            // // }
+            // elseif($deal->transactionTravelPackageDetail) {
+            //     $pkg = $deal->transactionTravelPackageDetail->travelPackage->voucher->voucherName ?? '';
+            //     $t->description = "Travel Package - {$pkg}";
+            // } else {
+            //     $t->description = "Transaction";
+            // }
+            
+            $t->description = "Transaction";
 
             return $t;
         });
