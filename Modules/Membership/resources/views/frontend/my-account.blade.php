@@ -367,6 +367,13 @@
                             <x-membership::user-dining-vouchers :data="auth()->user()->diningVouchers"/>
                         </div>
                     </div>
+                    <div class="tab-pane" id="transactions" role="tabpanel" aria-labelledby="transactions">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+                            <div id="app-transactions">
+                                <transactions />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

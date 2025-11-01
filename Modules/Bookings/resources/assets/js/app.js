@@ -6,6 +6,7 @@ import VueClickAway from "vue3-click-away";
 
 import Search from './components/Search';
 import Bookings from './components/Bookings';
+import Transactions from './components/Transactions';
 import BookingDetails from './components/BookingDetails';
 
 // PrimeVue Components
@@ -96,5 +97,6 @@ app.component('Dialog', Dialog);
 
 app.component('Search', Search)
 app.component('Bookings', Bookings)
+app.component('Transactions', Bookings)
 app.component('BookingDetails', BookingDetails)
 app.mount('#app-bookings')
