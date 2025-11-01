@@ -306,6 +306,7 @@
                 ['link'=> '/membership/my-account#membership', 'label' => 'Membership', 'icon' => 'fa fa-credit-card'],
                 ['link'=> '/membership/my-account#coupons', 'label' => 'Coupons', 'icon' => 'fa fa-tag'],
                 ['link'=> '/membership/my-account#dining-voucher', 'label' => 'Dining Vouchers', 'icon' => 'fa fa-gift'],
+                ['link'=> '/membership/my-account#transactions', 'label' => 'Transactions', 'icon' => 'fa fa-credit-card'],
             ];
 
             if(! count(auth()->user()->membership_plan)) {
