@@ -387,7 +387,7 @@ class TransactionDiningDetailsController extends Controller
                 $row = [
                     'SI'             => $i,
                     'Transaction ID' => $detail->id,
-                    'Amount' =>  $detail->transactionDeals->transaction->amountPaid,
+                    'Amount' =>  $detail->transactionDeals->transaction->totalPrice,
                     'Reference Number' => $detail->transactionDeals->transaction->transactionNumber,
                     'Merchant'       => $merchantName,
                     'Guest Name'     => $guestName,
