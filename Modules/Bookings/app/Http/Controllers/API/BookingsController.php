@@ -186,10 +186,12 @@ class BookingsController extends Controller
 
             if(!$deal) {
                 $t->description = "Transaction";
-            } elseif($deal->transactionHotelDetail) {
-                $hotel = $deal->transactionHotelDetail->hotel->hotelName ?? '';
-                $t->description = "Hotel Booking - {$hotel}";
-            } elseif($deal->transactionTravelPackageDetail) {
+            }
+            // elseif($deal->transactionHotelDetail) {
+            //     $hotel = $deal->transactionHotelDetail->hotel->hotelName ?? '';
+            //     $t->description = "Hotel Booking - {$hotel}";
+            // }
+            elseif($deal->transactionTravelPackageDetail) {
                 $pkg = $deal->transactionTravelPackageDetail->travelPackage->voucher->voucherName ?? '';
                 $t->description = "Travel Package - {$pkg}";
             } else {
