@@ -449,7 +449,7 @@ const searchTours = async (has_filter = false,page = 1) => {
 
 const changePage = (page) => {
   if (page >= 1 && page <= tours.value.last_page) {
-    searchTours(page);
+    searchTours(false, page);
   }
 };
 

@@ -21,7 +21,7 @@
         @endif
         @if($user && $user->hasPermissionTo('coupon categories list'))
         <a class="nav-link {{ request()->is('admin/community-point-summary*') ? 'active' : '' }}" href="/admin/community-point-summary">
-            points summary
+            Transactions
         </a>
         @endif
     </div>
