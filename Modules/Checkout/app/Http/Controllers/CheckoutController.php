@@ -113,7 +113,7 @@ class CheckoutController extends Controller
         try {
             if( MasayaPointService::deductPoints(auth()->user(),(int)$request['amount'])){
 
-                $transaction = Transaction::find($id);
+                $transaction = Transaction::with(['userVouchers', 'userVouchers.voucherRestaurant'])->where('id', $id)->first();
 
                 $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
                 $transaction->transactionStatusId = $status->id;
