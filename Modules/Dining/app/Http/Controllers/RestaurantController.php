@@ -269,8 +269,8 @@ class RestaurantController extends Controller
     public function show($id)
     {
         $restaurant = Restaurant::with(['vouchers' => function ($query) {
-            $query->where('status', 1)
-                ->where('discount_value', '>', 0);
+            $query->where('status', 1);
+                // ->where('discount_value', '>', 0);
         }])->with([
             'menu.categories',
             'images',
