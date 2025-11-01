@@ -118,11 +118,10 @@ class BookingsController extends Controller
     public function transactions(Request $request)
     {
         $booking_id      = $request->booking_id;
-        $booking_type    = $request->booking_type; // hotels / travel / all
-        $booking_period  = $request->booking_period; // date range
+        $booking_type    = $request->booking_type;
+        $booking_period  = $request->booking_period;
         $booking_status  = $request->booking_status;
 
-        // --- Status filter logic ---
         if($booking_status == 'upcoming'){
             $statuses = [TransactionStatus::paid()];
         } elseif($booking_status == 'completed'){
@@ -143,59 +142,68 @@ class BookingsController extends Controller
             ->select([
                 'id',
                 'transactionNumber as transaction_id',
-                'description',
-                'totalAmount as amount',
+                'totalPrice as amount',
                 'transactionStatusId as status',
                 'created_at'
             ])
-            ->with(['transactionDeal' => function($q){
-                $q->select('id','transactionId','transactionTypeId')
-                ->with([
-                    'transactionHotelDetail:id,transactionDealsId,hotelId,checkIn,checkOut',
-                    'transactionTravelPackageDetail:id,transactionDealsId,desiredDate'
-                ]);
-            }])
+            ->with([
+                'transactionDeal.transactionHotelDetail.hotel:id,hotelName',
+                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher:id,voucherName'
+            ])
             ->where('userId', auth()->id())
             ->whereIn('transactionStatusId', $statuses)
-
-            // FILTER: by booking id
-            ->when($booking_id, function ($q) use ($booking_id) {
-                $q->where('transactionNumber', 'LIKE', "%{$booking_id}%");
-            })
-
-            // FILTER: date range / single date
+            ->when($booking_id, fn($q) => $q->where('transactionNumber', 'LIKE', "%{$booking_id}%"))
             ->when($booking_period && count($booking_period) > 0, function ($q) use ($booking_period, $statuses) {
                 if(count($booking_period) == 1){
                     $date = Carbon::parse($booking_period[0])->format('Y-m-d');
                     $q->where(function($qq) use ($date){
-                        $qq->whereHas('transactionDeal.transactionHotelDetail', fn($h) => $h->whereDate('checkIn', $date))
-                        ->orWhereHas('transactionDeal.transactionTravelPackageDetail', fn($t) => $t->whereDate('desiredDate', $date));
+                        $qq->whereHas('transactionDeal.transactionHotelDetail', function($h) use ($date) {
+                            return $h->whereDate('checkIn', $date);
+                        })
+                        ->orWhereHas('transactionDeal.transactionTravelPackageDetail', function($t) use ($date) {
+                            return $t->whereDate('desiredDate', $date);
+                        });
                     });
                 } else {
-                    $q->whereHas('transactionDeal.transactionHotelDetail', function ($qq) use ($booking_period) {
-                        $qq->whereDate('checkIn', '>=', Carbon::parse($booking_period[0]))
-                        ->whereDate('checkOut', '<=', Carbon::parse($booking_period[1]));
+                    $q->whereHas('transactionDeal.transactionHotelDetail', function($qq) use ($booking_period) {
+                        return $qq->whereDate('checkIn', '>=', Carbon::parse($booking_period[0]))
+                            ->whereDate('checkOut', '<=', Carbon::parse($booking_period[1]));
                     });
                 }
-                $q->whereIn('transactionStatusId', $statuses);
             })
-
-            // FILTER: type (hotel / travel / all)
-            ->when($booking_type == 'all', function ($q) {
-                $q->whereHas('transactionDeal', fn($qq) => $qq->whereIn('transactionTypeId', [1,2]));
+            ->when($booking_type === 'all', fn($q) => 
+                $q->whereHas('transactionDeal', fn($qq) => $qq->whereIn('transactionTypeId', [1,2]))
+            )
+            ->when($booking_type !== 'all', function($q) use ($booking_type) {
+                return $q->whereHas('transactionDeal', fn($qq) => $qq->where('transactionTypeId', $booking_type == 'hotels' ? 1 : 2));
             })
-            ->when($booking_type != 'all', function ($q) use ($booking_type) {
-                $typeId = $booking_type == 'hotels' ? 1 : 2;
-                $q->whereHas('transactionDeal', fn($qq) => $qq->where('transactionTypeId', $typeId));
-            })
-
             ->orderByDesc('created_at')
             ->get();
+
+        // build description
+        $transactions = $transactions->map(function($t){
+            $deal = $t->transactionDeal->first();
+
+            if(!$deal) {
+                $t->description = "Transaction";
+            } elseif($deal->transactionHotelDetail) {
+                $hotel = $deal->transactionHotelDetail->hotel->hotelName ?? '';
+                $t->description = "Hotel Booking - {$hotel}";
+            } elseif($deal->transactionTravelPackageDetail) {
+                $pkg = $deal->transactionTravelPackageDetail->travelPackage->voucher->voucherName ?? '';
+                $t->description = "Travel Package - {$pkg}";
+            } else {
+                $t->description = "Transaction";
+            }
+
+            return $t;
+        });
 
         return response()->json([
             'transactions' => $transactions
         ]);
     }
+
 
     public function details($id)
     {
