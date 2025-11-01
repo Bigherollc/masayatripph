@@ -115,6 +115,88 @@ class BookingsController extends Controller
         ], 200);
     }
 
+    public function transactions(Request $request)
+    {
+        $booking_id      = $request->booking_id;
+        $booking_type    = $request->booking_type; // hotels / travel / all
+        $booking_period  = $request->booking_period; // date range
+        $booking_status  = $request->booking_status;
+
+        // --- Status filter logic ---
+        if($booking_status == 'upcoming'){
+            $statuses = [TransactionStatus::paid()];
+        } elseif($booking_status == 'completed'){
+            $statuses = [TransactionStatus::used(), TransactionStatus::earn()];
+        } elseif($booking_status == 'cancelled'){
+            $statuses = [TransactionStatus::cancelled(), TransactionStatus::cancelledByMasaya()];
+        } else {
+            $statuses = [
+                TransactionStatus::paid(),
+                TransactionStatus::used(),
+                TransactionStatus::earn(),
+                TransactionStatus::cancelled(),
+                TransactionStatus::cancelledByMasaya()
+            ];
+        }
+
+        $transactions = Transaction::query()
+            ->select([
+                'id',
+                'transactionNumber as transaction_id',
+                'description',
+                'totalAmount as amount',
+                'transactionStatusId as status',
+                'created_at'
+            ])
+            ->with(['transactionDeal' => function($q){
+                $q->select('id','transactionId','transactionTypeId')
+                ->with([
+                    'transactionHotelDetail:id,transactionDealsId,hotelId,checkIn,checkOut',
+                    'transactionTravelPackageDetail:id,transactionDealsId,desiredDate'
+                ]);
+            }])
+            ->where('userId', auth()->id())
+            ->whereIn('transactionStatusId', $statuses)
+
+            // FILTER: by booking id
+            ->when($booking_id, function ($q) use ($booking_id) {
+                $q->where('transactionNumber', 'LIKE', "%{$booking_id}%");
+            })
+
+            // FILTER: date range / single date
+            ->when($booking_period && count($booking_period) > 0, function ($q) use ($booking_period, $statuses) {
+                if(count($booking_period) == 1){
+                    $date = Carbon::parse($booking_period[0])->format('Y-m-d');
+                    $q->where(function($qq) use ($date){
+                        $qq->whereHas('transactionDeal.transactionHotelDetail', fn($h) => $h->whereDate('checkIn', $date))
+                        ->orWhereHas('transactionDeal.transactionTravelPackageDetail', fn($t) => $t->whereDate('desiredDate', $date));
+                    });
+                } else {
+                    $q->whereHas('transactionDeal.transactionHotelDetail', function ($qq) use ($booking_period) {
+                        $qq->whereDate('checkIn', '>=', Carbon::parse($booking_period[0]))
+                        ->whereDate('checkOut', '<=', Carbon::parse($booking_period[1]));
+                    });
+                }
+                $q->whereIn('transactionStatusId', $statuses);
+            })
+
+            // FILTER: type (hotel / travel / all)
+            ->when($booking_type == 'all', function ($q) {
+                $q->whereHas('transactionDeal', fn($qq) => $qq->whereIn('transactionTypeId', [1,2]));
+            })
+            ->when($booking_type != 'all', function ($q) use ($booking_type) {
+                $typeId = $booking_type == 'hotels' ? 1 : 2;
+                $q->whereHas('transactionDeal', fn($qq) => $qq->where('transactionTypeId', $typeId));
+            })
+
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json([
+            'transactions' => $transactions
+        ]);
+    }
+
     public function details($id)
     {
 

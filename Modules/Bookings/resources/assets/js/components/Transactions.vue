@@ -10,20 +10,20 @@
             <div class="d-flex flex-column md:flex-row justify-content-between gap-1 md:gap-3">
                 <div class="w-100">
                     <label class="mb-0"><strong>Transaction ID</strong></label>
-                    <InputText type="text" v-model="filters.id" @change="fetchBookings"  class="w-100"/>
+                    <InputText type="text" v-model="transaction_filters.id" @change="fetchTransactions"  class="w-100"/>
                 </div>
                 <div class="w-100">
                     <label class="mb-0"><strong>Transaction Period</strong></label>
-                    <DatePicker v-model="filters.date" showButtonBar @update:modelValue="fetchBookings()"  selectionMode="range" dateFormat="yy-mm-dd" :manualInput="false" class="w-100"/>
+                    <DatePicker v-model="transaction_filters.date" showButtonBar @update:modelValue="fetchTransactions()"  selectionMode="range" dateFormat="yy-mm-dd" :manualInput="false" class="w-100"/>
 
                 </div>
                 <div class="w-100">
                     <label class="mb-0"><strong>Transaction Type</strong></label>
-                    <Select v-model="filters.type" @change="fetchBookings()"  optionValue="value" optionLabel="label" :options="types" placeholder="Select Booking Type" class="w-100" />
+                    <Select v-model="transaction_filters.type" @change="fetchTransactions()"  optionValue="value" optionLabel="label" :options="types" placeholder="Select Booking Type" class="w-100" />
                 </div>
                 <div class="w-100">
                     <label class="mb-0"><strong>Transaction Status</strong></label>
-                    <Select v-model="filters.status" @change="fetchBookings()"  optionValue="value" optionLabel="label" :options="statuses" placeholder="Select Booking Status" class="w-100" />
+                    <Select v-model="transaction_filters.status" @change="fetchTransactions()"  optionValue="value" optionLabel="label" :options="statuses" placeholder="Select Booking Status" class="w-100" />
                 </div>
 
             </div>
@@ -155,7 +155,7 @@
         return props.translations[hotelKey] || hotelName;
     };
     
-    const filters = ref({
+    const transaction_filters = ref({
         id: null,
         date: null,
         type: 'all',
@@ -163,7 +163,7 @@
     });
     const types = ref([
         { label: 'All', value: 'all' },
-        { label: 'Hotels', value: 'hotels' },
+        { label: 'Hotel', value: 'hotels' },
         { label: 'Tours', value: 'tours' }
     ]);
     const statuses = ref([
@@ -175,35 +175,35 @@
     const bookings = ref();
 
     onMounted(() => {
-        fetchBookings();
+        fetchTransactions();
     });
 
-    const fetchBookings = async (page = 1) => {
+    const fetchTransactions = async (page = 1) => {
 
         loading.value = true;
         bookings.value = null;
 
         let booking_period = null;
-        if(filters.value.date != null){
-            if(filters.value.date.length == 1){
-                booking_period = [formatDate(filters.value.date[0])];
-            } else if(filters.value.date.length == 2){
-                booking_period = [formatDate(filters.value.date[0]),formatDate(filters.value.date[1])];
+        if(transaction_filters.value.date != null){
+            if(transaction_filters.value.date.length == 1){
+                booking_period = [formatDate(transaction_filters.value.date[0])];
+            } else if(transaction_filters.value.date.length == 2){
+                booking_period = [formatDate(transaction_filters.value.date[0]),formatDate(transaction_filters.value.date[1])];
             }
         }
 
         // Handle booking type - send 'all' to backend which will include both hotels and tours
-        // since the backend filters out other transaction types anyway
-        let booking_type = filters.value.type;
+        // since the backend transaction_filters out other transaction types anyway
+        let booking_type = transaction_filters.value.type;
 
         try {
-            const response = await axios.get('/api/bookings',{
+            const response = await axios.get('/api/transactions',{
                 params: {
                     page: page,
-                    booking_id: filters.value.id,
+                    booking_id: transaction_filters.value.id,
                     booking_period: booking_period,
                     booking_type: booking_type,
-                    booking_status: filters.value.status
+                    booking_status: transaction_filters.value.status
                 }
             });
 
