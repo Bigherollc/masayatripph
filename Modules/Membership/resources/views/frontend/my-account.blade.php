@@ -320,7 +320,7 @@
             <div class="col-md-12">
                 <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
                     @foreach($links as $index => $link)
-                        <li class="nav-item me-4" role="presentation">
+                        <li class="nav-item me-3" role="presentation">
                             <button class="nav-link fst-normal {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" aria-selected="true">
                                 <i class="{{$link['icon']}} me-2"></i>{{$link['label']}}
                             </button>
