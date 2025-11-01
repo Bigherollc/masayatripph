@@ -137,7 +137,7 @@ class CheckoutController extends Controller
                     }
 
                 } catch (\Exception $th) {
-                    //throw $th;
+                    \Log::error("Error in payWithMasaya: " . $th->getMessage());
                 }
 
                 $paidTransactions = Transaction::where('userId', auth()->user()->id)
