@@ -40,12 +40,6 @@
   AddOutputFilterByType DEFLATE font/woff
 </IfModule>
 
-# Optional Brotli compression (if module enabled)
-<IfModule mod_brotli.c>
-  BrotliCompressionQuality 5
-  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml
-</IfModule>
-
 # Browser caching for static assets
 <IfModule mod_expires.c>
   ExpiresActive On
