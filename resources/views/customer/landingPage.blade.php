@@ -401,7 +401,7 @@
         <div class="hero-video">
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
-                    <video autoplay muted loop id="vid">
+                    <video autoplay muted loop id="vid" preload="none">
                         <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
                     </video>
                 @else
@@ -418,7 +418,7 @@
                     </div>
                 @endif
             @else
-                <video autoplay muted loop id="vid">
+                <video autoplay muted loop id="vid" preload="none">
                     <source src="{{ asset('customer/video/tour_banner.mp4') }}" type="video/mp4">
                 </video>
 
@@ -820,7 +820,7 @@
                 @unless (Auth::check()) data-bs-toggle="modal" data-bs-target="#loginModal" @endunless
                 class=" d-flex justify-content-center">
                 <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
-                    class="reward-banner">
+                    class="reward-banner" loading="lazy">
             </a>
         </div>
     </section>
@@ -844,7 +844,7 @@
 @endsection
 
 @section('jsPlugin')
-    <script src="{{ asset('customer/js/plugin.js') }}"></script>
+    <script src="{{ asset('customer/js/plugin.js') }}" defer></script>
 @endsection
 
 @section('customPageJS')
