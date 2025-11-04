@@ -8,52 +8,78 @@
     {{-- OG Tags --}}
     <meta property="og:title" content="{{ $generalSetting['tagline'] ?? 'Masaya Trip' }}">
     <meta property="og:description"
-        content="{{ $generalSetting['meta_description'] ??
-            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
-    {{-- <meta property="og:image" content="https://example.com/job-image.jpg">
-    <meta property="og:url" content="https://example.com"> --}}
+          content="{{ $generalSetting['meta_description'] ??
+              'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
 
-    {{-- <title>@yield('title', 'Masaya Trip')</title> --}}
     <title>{{ $generalSetting['site_name'] ?? 'Masaya Trip' }}</title>
-    {{-- <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')"> --}}
     <meta name="description"
-        content="{{ $generalSetting['meta_description'] ??
-            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
+          content="{{ $generalSetting['meta_description'] ??
+              'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
     <meta name="keywords" content="{{ $generalSetting['meta_tags'] ?? 'Tour, Travel, Masaya Trip PH' }}">
+
     @livewireStyles
 
-
-    <!-- Favicon -->
-    @if (isset($generalSetting) && !empty($generalSetting['favicon']))
-        <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addHour()) }}">
+    {{-- ✅ Favicon --}}
+    @if (!empty($generalSetting['favicon']))
+        <link rel="icon" type="image/x-icon"
+              href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addHour()) }}">
     @else
-        <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
+        <link rel="shortcut icon" href="{{ asset('images/masaya-favicon.png') }}">
     @endif
 
-    <!-- Bootstrap core CSS -->
-    <link href="{{ asset('customer/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
-    <!--Custom CSS-->
-    <link href="{{ asset('customer/css/style.css') }}" rel="stylesheet" type="text/css">
-    <!--Plugin CSS-->
-    <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
-    <!--Gift Voucher Custom CSS-->
-    <link href="{{ asset('customer/css/giftvoucher.css') }}" rel="stylesheet" type="text/css">
+    {{-- ✅ Preconnect for external fonts --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    {{-- <!--Font Awesome-->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css"> --}}
-    <!-- Latest version of Font Awesome-->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    {{-- ✅ Preload Google Fonts --}}
+    <link rel="preload"
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+          as="style"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet"
+              href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap">
+    </noscript>
 
-    <link href="{{ asset('customer/css/giftvoucher.css') }}" rel="stylesheet" type="text/css">
-    <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}" type="text/css">
+    {{-- ✅ Preload & async local CSS files (non-blocking) --}}
+    <link rel="preload" href="{{ asset('customer/css/bootstrap.min.css') }}" as="style"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/bootstrap.min.css') }}"></noscript>
+
+    <link rel="preload" href="{{ asset('customer/css/plugin.css') }}" as="style"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/plugin.css') }}"></noscript>
+
+    <link rel="preload" href="{{ asset('customer/css/style.css') }}" as="style"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/style.css') }}"></noscript>
+
+    <link rel="preload" href="{{ asset('customer/css/giftvoucher.css') }}" as="style"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/giftvoucher.css') }}"></noscript>
+
+    <link rel="preload" href="{{ asset('css/cookiealert.css') }}" as="style"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}"></noscript>
+
+    {{-- ✅ Async Font Awesome --}}
+    <link rel="preload"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+          as="style"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    </noscript>
+
+    {{-- ✅ Vite assets --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
     @yield('customPageCSS')
 
+    {{-- ✅ Inline tiny critical CSS (instant render) --}}
     <style>
-        *{
-            scroll-behavior: unset !important;
-        }
+        html, body {margin:0;padding:0;font-family:'Poppins',sans-serif;scroll-behavior:auto;}
+        header, .hero, nav {visibility:visible;}
     </style>
 </head>
 
