@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Modules\GeneralSetting\Models\SocialLogin;
+use Illuminate\Support\Facades\Auth;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -73,6 +74,20 @@ class AppServiceProvider extends ServiceProvider
             $birthdayNotificationMessage = session('birthday_notification_message', '');
             $view->with('showBirthdayNotification', $birthdayNotification);
             $view->with('birthdayNotification', $birthdayNotificationMessage);
+        });
+
+        app()->terminating(function () {
+            $request = request();
+            $response = response();
+
+            // Only continue if response has headers
+            if (method_exists($response, 'headers')) {
+                if (!Auth::check() && !$request->is('admin/*') && !$request->is('api/*')) {
+                    $response->headers->set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+                } else {
+                    $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate');
+                }
+            }
         });
 
     }
