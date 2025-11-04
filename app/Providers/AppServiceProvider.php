@@ -6,11 +6,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Modules\GeneralSetting\Models\SocialLogin;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Response;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -76,18 +77,37 @@ class AppServiceProvider extends ServiceProvider
             $view->with('birthdayNotification', $birthdayNotificationMessage);
         });
 
-        app()->terminating(function () {
-            $request = request();
-            $response = response();
+        /**
+         * ✅ Global Cache-Control header for all responses
+         * Works for Laravel 10+ (including views, JSON, etc.)
+        */
+        Response::macro('withCacheHeaders', function ($content = '', $status = 200, array $headers = []) {
+            $response = response($content, $status, $headers);
 
-            // Only continue if response has headers
-            if (method_exists($response, 'headers')) {
-                if (!Auth::check() && !$request->is('admin/*') && !$request->is('api/*')) {
-                    $response->headers->set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
-                } else {
-                    $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate');
-                }
+            $request = request();
+
+            if (!Auth::check() && !$request->is('admin/*') && !$request->is('api/*')) {
+                $response->header('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+            } else {
+                $response->header('Cache-Control', 'no-store, no-cache, must-revalidate');
             }
+
+            return $response;
+        });
+
+        // Automatically apply to all view responses
+        app('router')->matched(function ($routeMatched) {
+            app()->afterResolving('router', function ($router) {
+                $router->after(function ($request, $response) {
+                    if (method_exists($response, 'headers')) {
+                        if (!Auth::check() && !$request->is('admin/*') && !$request->is('api/*')) {
+                            $response->headers->set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+                        } else {
+                            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate');
+                        }
+                    }
+                });
+            });
         });
 
     }
