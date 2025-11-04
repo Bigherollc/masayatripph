@@ -401,7 +401,7 @@
         <div class="hero-video">
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
-                    <video autoplay muted loop id="vid" loading="lazy">
+                    <video autoplay muted loop id="vid" poster="{{ asset('images/template/sample-banner.webp') }}" >
                         <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
                     </video>
                 @else
@@ -409,8 +409,7 @@
                         <div class="carousel-inner">
                             @foreach ($banners as $banner)
                                 <div class="carousel-item " data-bs-interval="5000">
-                                    <div class="hero-carousel"
-                                        style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
+                                    <div class="hero-carousel  lazy-bg" data-bg="https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w">
                                     </div>
                                 </div>
                             @endforeach
@@ -418,7 +417,7 @@
                     </div>
                 @endif
             @else
-                <video autoplay muted loop id="vid" loading="lazy">
+                <video autoplay muted loop id="vid" poster="{{ asset('images/template/sample-banner.webp') }}">
                     <source src="{{ asset('customer/video/tour_banner.mp4') }}" type="video/mp4">
                 </video>
 
@@ -486,8 +485,7 @@
                                         <div class="trend-image position-relative">
 
                                              @if ($featuredHotel->featured_image->first())
-                                                <div class="card-bg-img"
-                                                    style="background-image: url('{{ getImageResource($featuredHotel->featured_image->first()->imagePath) }}')">
+                                                <div class="card-bg-img lazy-bg" data-bg="{{ getImageResource($featuredHotel->featured_image->first()->imagePath) }}">
                                                 </div>
                                                 <div class="color-overlay"></div>
                                             @endif
@@ -587,8 +585,7 @@
                                         aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredTour['voucher']['city'])), [], null, $featuredTour['voucher']['country']) }} Image">
                                         <div class="trend-image position-relative">
                                             @if ($featuredTour->voucher->featured_image->first())
-                                                <div class="card-bg-img"
-                                                    style="background-image: url('{{ getImageResource($featuredTour->voucher->featured_image->first()->imagePath) }}')">
+                                                <div class="card-bg-img lazy-bg" data-bg="{{ getImageResource($featuredTour->voucher->featured_image->first()->imagePath) }}">
                                                 </div>
                                                 <div class="color-overlay"></div>
                                             @endif
@@ -695,8 +692,7 @@
                                             @endif --}}
 
                                             @if ($featuredDining->featuredImage->first())
-                                                <div class="card-bg-img"
-                                                    style="background-image: url('{{ getImageResource($featuredDining->featuredImage->first()->path) }}')">
+                                                <div class="card-bg-img  lazy-bg" data-bg="{{ getImageResource($featuredDining->featuredImage->first()->path) }}">
                                                 </div>
                                                 <div class="color-overlay"></div>
                                             @endif
@@ -820,7 +816,7 @@
                 @unless (Auth::check()) data-bs-toggle="modal" data-bs-target="#loginModal" @endunless
                 class=" d-flex justify-content-center">
                 <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
-                    class="reward-banner" loading="lazy">
+                    class="reward-banner" loading="lazy" decoding="async">
             </a>
         </div>
     </section>
@@ -889,6 +885,32 @@
         function search() {
             document.getElementById('searchForm').submit()
         }
+    </script>
+
+    <script>
+        // ✅ Lazy load for background images
+        document.addEventListener("DOMContentLoaded", function () {
+            const lazyBackgrounds = document.querySelectorAll(".lazy-bg");
+            const lazyOptions = {
+                root: null,
+                rootMargin: "100px",
+                threshold: 0.1
+            };
+
+            const lazyLoadBg = (entry) => {
+                entry.forEach(e => {
+                    if (e.isIntersecting) {
+                        const bgUrl = e.target.getAttribute("data-bg");
+                        e.target.style.backgroundImage = `url('${bgUrl}')`;
+                        e.target.classList.remove("lazy-bg");
+                        observer.unobserve(e.target);
+                    }
+                });
+            };
+
+            const observer = new IntersectionObserver(lazyLoadBg, lazyOptions);
+            lazyBackgrounds.forEach(bg => observer.observe(bg));
+        });
     </script>
 
     {{-- Room and Guests Dropdown --}}
