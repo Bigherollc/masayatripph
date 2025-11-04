@@ -8,50 +8,42 @@
     {{-- OG Tags --}}
     <meta property="og:title" content="{{ $generalSetting['tagline'] ?? 'Masaya Trip' }}">
     <meta property="og:description"
-        content="{{ $generalSetting['meta_description'] ??
-            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
-    {{-- <meta property="og:image" content="https://example.com/job-image.jpg">
-    <meta property="og:url" content="https://example.com"> --}}
-
-    {{-- <title>@yield('title', 'Masaya Trip')</title> --}}
+        content="{{ $generalSetting['meta_description'] ?? 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
     <title>{{ $generalSetting['site_name'] ?? 'Masaya Trip' }}</title>
-    {{-- <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')"> --}}
     <meta name="description"
-        content="{{ $generalSetting['meta_description'] ??
-            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
+        content="{{ $generalSetting['meta_description'] ?? 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
     <meta name="keywords" content="{{ $generalSetting['meta_tags'] ?? 'Tour, Travel, Masaya Trip PH' }}">
+
     @livewireStyles
 
 
-    <!-- Favicon -->
     @if (isset($generalSetting) && !empty($generalSetting['favicon']))
         <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addHour()) }}">
     @else
         <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     @endif
 
-    <!-- Bootstrap core CSS -->
-    <link href="{{ asset('customer/css/bootstrap.min.css') }}" rel="stylesheet" type="text/css">
-    <!--Custom CSS-->
-    <link href="{{ asset('customer/css/style.css') }}" rel="stylesheet" type="text/css">
-    <!--Plugin CSS-->
+    <link rel="preload" href="{{ asset('customer/css/bootstrap.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/bootstrap.min.css') }}"></noscript>
+
+    <link rel="preload" href="{{ asset('customer/css/style.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/style.css') }}"></noscript>
+
     <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
-    <!--Gift Voucher Custom CSS-->
+
     <link href="{{ asset('customer/css/giftvoucher.css') }}" rel="stylesheet" type="text/css">
 
-    {{-- <!--Font Awesome-->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css"> --}}
-    <!-- Latest version of Font Awesome-->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"></noscript>
 
-    {{-- <link href="{{ asset('customer/css/giftvoucher.css') }}" rel="stylesheet" type="text/css"> --}}
     <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}" type="text/css">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
     @yield('customPageCSS')
 
     <style>
-        *{
+        /* This style block should be minimal and ONLY contain critical CSS and necessary overrides */
+        * {
             scroll-behavior: unset !important;
         }
     </style>
@@ -59,13 +51,11 @@
 
 <body>
 <x-loading />
-<!-- Preloader -->
 <div id="preloader">
     <div id="status"></div>
 </div>
 <x-development />
 
-<!-- Preloader Ends -->
 @if (!Auth::user())
     @include('customer.login')
 @endif
@@ -86,21 +76,25 @@
 </div>
 @livewireScripts
 
-{{-- <script>
-    (function (w, d, e, x) {
-    w[e] = function () {
-        w.cbk = w.cbk || [];
-        w.cbk.push(arguments);
-    };
-    x = d.createElement('script');
-    x.async = true;
-    x.id = 'zhichiScript';
-    x.src = 'https://sg.sobot.io/chat/frame/v6/entrance.js?sysnum=0c9602d16bab49f3b5f8f859e0fca63a';
-    d.body.appendChild(x);
-})(window, document, 'zc');
-</script> --}}
+<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
+<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+<script src="{{ asset('customer/js/main.js') }}"></script>
+@yield('jsPlugin')
 
-<script type='text/javascript'>
+
+<script>
+    // This logic ensures the loader hides only after ALL resources (including images) are loaded.
+    // This is typically the logic found in main.js, now running synchronously.
+    $(window).on('load', function() {
+        $('#status').fadeOut();
+        $('#preloader').delay(350).fadeOut('slow');
+        $('body').delay(350).css({'overflow': 'visible'});
+    });
+</script>
+
+
+<script type='text/javascript' defer>
+    // MixDesk chat script
     (function(a, b, c, d, e, j, s) {
         a._t = d;
         a[d] = a[d] || function() {
@@ -115,12 +109,12 @@
     })(window, document, 'script', '_MIXDESK');
     _MIXDESK('entId', 'a64a65a10e5c7efa1a22645460a8c905');
     _MIXDESK('language', 'en');
- </script>
-{{-- End Cookie Alert --}}
-<script src={{asset('js/cookiealert.js')}}></script>
-<!-- Google tag (gtag.js) -->
+</script>
+
+<script defer src={{asset('js/cookiealert.js')}}></script>
+
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
-<script>
+<script defer>
     window.dataLayer = window.dataLayer || [];
 
     function gtag() {
@@ -131,21 +125,18 @@
     gtag('config', 'G-EM1YPLKZ85');
 </script>
 
-{{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
-<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
-<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
-<script src="{{ asset('customer/js/particles.js') }}"></script>
-<script src="{{ asset('customer/js/particlerun.js') }}"></script>
-@yield('jsPlugin')
-<script src="{{ asset('customer/js/main.js') }}"></script>
-<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
-<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+<script defer src="{{ asset('customer/js/particles.js') }}"></script>
+<script defer src="{{ asset('customer/js/particlerun.js') }}"></script>
+<script defer src="{{ asset('customer/js/custom-swiper.js') }}"></script>
+<script defer src="{{ asset('customer/js/custom-nav.js') }}"></script>
 
-<script>
+<script defer>
     $('#forgotPassword').on('click', function() {
         $('#loginModal').modal("hide")
         $('#forgotPasswordModal').modal("show")
     })
+    // NOTE: This $(document).ready() block uses jQuery and needs to run AFTER jQuery loads.
+    // By keeping it deferred, it runs after the DOM is ready and after the non-deferred jQuery is available.
     $(document).ready(function() {
         var response = <?php echo json_encode(session('response')); ?>;
         if (response !== null) {
