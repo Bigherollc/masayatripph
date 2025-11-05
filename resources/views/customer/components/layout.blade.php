@@ -1,39 +1,54 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="zxx">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    {{-- OG Tags --}}
+    <meta property="og:title" content="{{ $generalSetting['tagline'] ?? 'Masaya Trip' }}">
+    <meta property="og:description"
+        content="{{ $generalSetting['meta_description'] ??
+            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
+    {{-- <meta property="og:image" content="https://example.com/job-image.jpg">
+    <meta property="og:url" content="https://example.com"> --}}
+
+    {{-- <title>@yield('title', 'Masaya Trip')</title> --}}
     <title>{{ $generalSetting['site_name'] ?? 'Masaya Trip' }}</title>
-    <meta name="description" content="{{ $generalSetting['meta_description'] ?? 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
+    {{-- <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')"> --}}
+    <meta name="description"
+        content="{{ $generalSetting['meta_description'] ??
+            'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
+    <meta name="keywords" content="{{ $generalSetting['meta_tags'] ?? 'Tour, Travel, Masaya Trip PH' }}">
+    @livewireStyles
+
 
     <!-- Favicon -->
-    @if (isset($generalSetting['favicon']) && !empty($generalSetting['favicon']))
+    @if (isset($generalSetting) && !empty($generalSetting['favicon']))
         <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addHour()) }}">
     @else
         <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     @endif
 
-    <!-- Preconnect -->
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-
-    <!-- All CSS -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&display=swap">
+    {{-- FIX: Loading CRITICAL CSS synchronously to ensure grid layout is applied immediately --}}
     <link rel="stylesheet" href="{{ asset('customer/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('customer/css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('customer/css/plugin.css') }}">
-    <link rel="stylesheet" href="{{ asset('customer/css/giftvoucher.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}">
 
-    @livewireStyles
+    <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
+
+    <link href="{{ asset('customer/css/giftvoucher.css') }}" rel="stylesheet" type="text/css">
+
+    {{-- Font Awesome - Kept as preload as it's less critical for initial layout --}}
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"></noscript>
+
+    <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}" type="text/css">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
     @yield('customPageCSS')
 
     <style>
-        * {
+        *{
             scroll-behavior: unset !important;
         }
     </style>
