@@ -10,14 +10,18 @@
     <meta property="og:description"
         content="{{ $generalSetting['meta_description'] ??
             'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
+    {{-- <meta property="og:image" content="https://example.com/job-image.jpg">
+    <meta property="og:url" content="https://example.com"> --}}
 
+    {{-- <title>@yield('title', 'Masaya Trip')</title> --}}
     <title>{{ $generalSetting['site_name'] ?? 'Masaya Trip' }}</title>
+    {{-- <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')"> --}}
     <meta name="description"
         content="{{ $generalSetting['meta_description'] ??
             'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
     <meta name="keywords" content="{{ $generalSetting['meta_tags'] ?? 'Tour, Travel, Masaya Trip PH' }}">
-
     @livewireStyles
+
 
     <!-- Favicon -->
     @if (isset($generalSetting) && !empty($generalSetting['favicon']))
@@ -86,22 +90,14 @@
     <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}" media="print" onload="this.media='all'">
 
 
-    {{-- Vite assets --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
+    @yield('customPageCSS')
 
-    {{-- Additional styles --}}
     <style>
-        .theme { color: #F614CD; }
-        .text-dark { color: #000; }
-        .text-white { color: #fff; }
-        .bg-theme { background-color: #F614CD; }
-
-        @media screen and (max-width: 768px) {
-            .hero-video { display: none; }
+        *{
+            scroll-behavior: unset !important;
         }
     </style>
-
-    @yield('customPageCSS')
 </head>
 
 <body>
@@ -131,11 +127,22 @@
         I Agree
     </button>
 </div>
-
-{{-- ===== OPTIMIZED SCRIPT LOADING ===== --}}
 @livewireScripts
 
-{{-- Third-party scripts with async --}}
+{{-- <script>
+    (function (w, d, e, x) {
+    w[e] = function () {
+        w.cbk = w.cbk || [];
+        w.cbk.push(arguments);
+    };
+    x = d.createElement('script');
+    x.async = true;
+    x.id = 'zhichiScript';
+    x.src = 'https://sg.sobot.io/chat/frame/v6/entrance.js?sysnum=0c9602d16bab49f3b5f8f859e0fca63a';
+    d.body.appendChild(x);
+})(window, document, 'zc');
+</script> --}}
+
 <script type='text/javascript'>
     (function(a, b, c, d, e, j, s) {
         a._t = d;
@@ -151,26 +158,31 @@
     })(window, document, 'script', '_MIXDESK');
     _MIXDESK('entId', 'a64a65a10e5c7efa1a22645460a8c905');
     _MIXDESK('language', 'en');
-</script>
-
+ </script>
+{{-- End Cookie Alert --}}
+<script src={{asset('js/cookiealert.js')}}></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
 <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
+
+    function gtag() {
+        dataLayer.push(arguments);
+    }
     gtag('js', new Date());
+
     gtag('config', 'G-EM1YPLKZ85');
 </script>
 
+{{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
 <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
 <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
-
-<script src="{{ asset('customer/js/particles.js') }}" ></script>
-<script src="{{ asset('customer/js/particlerun.js') }}" ></script>
-<script src="{{ asset('customer/js/main.js') }}" ></script>
-<script src="{{ asset('customer/js/custom-swiper.js') }}" ></script>
-<script src="{{ asset('customer/js/custom-nav.js') }}" ></script>
-<script src="{{ asset('js/cookiealert.js') }}" ></script>
+<script src="{{ asset('customer/js/particles.js') }}"></script>
+<script src="{{ asset('customer/js/particlerun.js') }}"></script>
+@yield('jsPlugin')
+<script src="{{ asset('customer/js/main.js') }}"></script>
+<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
+<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
 
 <script>
     $('#forgotPassword').on('click', function() {
@@ -209,9 +221,8 @@
     });
 
 </script>
-
-@yield('jsPlugin')
 @yield('customPageJS')
 
 </body>
+
 </html>
