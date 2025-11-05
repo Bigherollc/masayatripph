@@ -409,7 +409,11 @@
                         <div class="carousel-inner">
                             @foreach ($banners as $index => $banner)
                                 <div class="carousel-item @if ($index === 0) active @endif" data-bs-interval="5000">
-                                    <div class="hero-carousel lazy-bg" data-bg="{{ getImageResource($banner['path']) }}" style="@if ($index === 0) background-image: url('{{ getImageResource($banner['path']) }}'); @endif">
+                                    {{-- <div class="hero-carousel lazy-bg" data-bg="{{ getImageResource($banner['path']) }}" style="@if ($index === 0) background-image: url('{{ getImageResource($banner['path']) }}'); @endif">
+                                    </div> --}}
+                                    <div class="hero-carousel lazy-bg" data-bg="{{ getImageResource($banner['path']) }}"
+                                        style="@if ($index === 0) background-image: url('{{ getImageResource($banner['path']) }}'); @endif"
+                                        loading="lazy">
                                     </div>
                                 </div>
                             @endforeach
@@ -788,8 +792,10 @@
             <a href="{{ Auth::check() ? '/masayaPoints#epicPoints' : '#' }}"
                 @unless (Auth::check()) data-bs-toggle="modal" data-bs-target="#loginModal" @endunless
                 class=" d-flex justify-content-center">
-                <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
-                    class="reward-banner" loading="lazy" decoding="async">
+                {{-- <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
+                    class="reward-banner" loading="lazy" decoding="async"> --}}
+                    <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
+                        class="reward-banner" loading="lazy" width="1200" height="400">
             </a>
         </div>
     </section>

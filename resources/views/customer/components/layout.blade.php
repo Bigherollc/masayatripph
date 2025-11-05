@@ -10,18 +10,14 @@
     <meta property="og:description"
         content="{{ $generalSetting['meta_description'] ??
             'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
-    {{-- <meta property="og:image" content="https://example.com/job-image.jpg">
-    <meta property="og:url" content="https://example.com"> --}}
 
-    {{-- <title>@yield('title', 'Masaya Trip')</title> --}}
     <title>{{ $generalSetting['site_name'] ?? 'Masaya Trip' }}</title>
-    {{-- <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')"> --}}
     <meta name="description"
         content="{{ $generalSetting['meta_description'] ??
             'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
     <meta name="keywords" content="{{ $generalSetting['meta_tags'] ?? 'Tour, Travel, Masaya Trip PH' }}">
-    @livewireStyles
 
+    @livewireStyles
 
     <!-- Favicon -->
     @if (isset($generalSetting) && !empty($generalSetting['favicon']))
@@ -30,28 +26,205 @@
         <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     @endif
 
-    {{-- FIX: Loading CRITICAL CSS synchronously to ensure grid layout is applied immediately --}}
-    <link rel="stylesheet" href="{{ asset('customer/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('customer/css/style.css') }}">
+    {{-- ===== CRITICAL CSS (Above-the-fold) ===== --}}
+    <style>
+        /* Critical layout and above-the-fold styles */
+        .main_header_area, .header_menu, .navbar, .hero, .hero-video, .search-container {
+            opacity: 1;
+            visibility: visible;
+        }
 
-    <link href="{{ asset('customer/css/plugin.css') }}" rel="stylesheet" type="text/css">
+        /* Header critical styles */
+        .header_menu {
+            z-index: 1000;
+        }
+        .navbar-brand img {
+            height: 3.7rem;
+            max-width: 100%;
+        }
+        .custom-nav-item {
+            color: black !important;
+            font-size: 14px !important;
+        }
 
-    <link href="{{ asset('customer/css/giftvoucher.css') }}" rel="stylesheet" type="text/css">
+        /* Hero section critical styles */
+        .hero {
+            position: relative;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 60px;
+        }
+        .hero-video {
+            position: relative;
+            height: 70vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero-video video {
+            min-width: 100%;
+            min-height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .hero-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            z-index: 5;
+            max-width: 720px;
+        }
+        .search-container {
+            z-index: 10 !important;
+            margin-top: 16px;
+        }
 
-    {{-- Font Awesome - Kept as preload as it's less critical for initial layout --}}
+        /* Search form critical styles */
+        .customInput {
+            border: 1px solid #dcdcdc !important;
+            height: 56.1px !important;
+            display: flex;
+            align-items: center;
+        }
+        .customInput:focus {
+            border: 1px solid #F614CD !important;
+            outline: none;
+        }
+
+        /* Loading state */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Basic typography and colors */
+        .theme { color: #F614CD; }
+        .text-dark { color: #000; }
+        .text-white { color: #fff; }
+        .bg-theme { background-color: #F614CD; }
+
+        /* Hide video on mobile */
+        @media screen and (max-width: 768px) {
+            .hero-video { display: none; }
+        }
+
+        @media (min-width: 992px) {
+            .hero {
+                height: 70vh;
+                margin-bottom: 120px;
+            }
+            .search-container {
+                margin-top: 0;
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        /* Ensure scroll behavior */
+        * { scroll-behavior: unset !important; }
+    </style>
+
+    {{-- ===== DEFERRED CSS (Non-critical) ===== --}}
+    {{-- Bootstrap --}}
+    <link rel="preload" href="{{ asset('customer/css/bootstrap.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/bootstrap.min.css') }}"></noscript>
+
+    {{-- Main Styles --}}
+    <link rel="preload" href="{{ asset('customer/css/style.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/style.css') }}"></noscript>
+
+    {{-- Plugin Styles --}}
+    <link rel="preload" href="{{ asset('customer/css/plugin.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/plugin.css') }}"></noscript>
+
+    {{-- Gift Voucher Styles --}}
+    <link rel="preload" href="{{ asset('customer/css/giftvoucher.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('customer/css/giftvoucher.css') }}"></noscript>
+
+    {{-- Font Awesome --}}
     <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"></noscript>
 
-    <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}" type="text/css">
+    {{-- Cookie Alert --}}
+    <link rel="preload" href="{{ asset('css/cookiealert.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}"></noscript>
 
+    {{-- Vite assets with preload --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
-    @yield('customPageCSS')
 
+    {{-- Additional non-critical styles --}}
     <style>
-        *{
-            scroll-behavior: unset !important;
+        /* These styles can load after initial render */
+        .trending, .destination-card, .trend-item, .footer-upper, .footer-copyright {
+            opacity: 1;
+        }
+
+        .destination-card {
+            position: relative;
+            width: 100%;
+            height: 30rem;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+        }
+
+        .trend-item {
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .card-bg-img {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+        }
+
+        .rating .fa-star.checked { color: #ffbc00; }
+        .rating .fa-star { color: gray; }
+
+        @media (max-width: 768px) {
+            .destination-card { height: 20rem; }
         }
     </style>
+
+    @yield('customPageCSS')
 </head>
 
 <body>
