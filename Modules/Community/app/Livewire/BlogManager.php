@@ -51,6 +51,11 @@ class BlogManager extends Component
     public $userRatings = [];
     public $averageRatings = [];
 
+    public $givePointsMode = false;
+    public $givePointsPostId;
+    public $pointsInput;
+    public $givePointsMessage;
+
     // Share points fields
     public $title, $country, $city, $category_id, $description, $image, $share_points = 0;
 
@@ -395,7 +400,7 @@ class BlogManager extends Component
             // (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
         }
 
-    
+
 
         $this->userRatings[$postId] = $rating;
         $this->loadAverageRatings();
@@ -446,6 +451,78 @@ class BlogManager extends Component
     public function getRatingCount($postId)
     {
         return $this->averageRatings[$postId]['count'] ?? 0;
+    }
+
+    public function openGivePointsModal($postId)
+    {
+        $this->givePointsPostId = $postId;
+        $this->pointsInput = '';
+        $this->givePointsMessage = '';
+        $this->givePointsMode = true;
+    }
+
+    public function closeGivePointsModal()
+    {
+        $this->givePointsMode = false;
+        $this->pointsInput = '';
+        $this->givePointsMessage = '';
+    }
+
+    public function submitGivePoints()
+    {
+        $user = auth()->user();
+        if (!$user) {
+            $this->givePointsMessage = 'You must be logged in to give points.';
+            return;
+        }
+
+        $post = Post::find($this->givePointsPostId);
+        if (!$post) {
+            $this->givePointsMessage = 'Post not found.';
+            return;
+        }
+
+        if ($post->user_id === $user->id) {
+            $this->givePointsMessage = 'You cannot give points to your own post.';
+            return;
+        }
+
+        $pointsToGive = (int) $this->pointsInput;
+        if ($pointsToGive <= 0) {
+            $this->givePointsMessage = 'Please enter a valid number of points.';
+            return;
+        }
+
+        $giverPoints = MasayaPoints::where('user_id', $user->id)->first();
+
+        if (!$giverPoints || $giverPoints->available_points < $pointsToGive) {
+            $this->givePointsMessage = 'Insufficient balance to give points.';
+            return;
+        }
+
+        try {
+            DB::transaction(function () use ($user, $post, $pointsToGive) {
+                $pointsService = new MasayaPointsService();
+
+                $pointsService->deduct(
+                    $user->id,
+                    $pointsToGive,
+                    "Gave {$pointsToGive} points to post #{$post->id}"
+                );
+
+                $pointsService->add(
+                    $post->user_id,
+                    $pointsToGive,
+                    "Received {$pointsToGive} points from {$user->name} for post #{$post->id}"
+                );
+            });
+
+            $this->givePointsMessage = "✅ You successfully gave {$pointsToGive} points!";
+
+            $this->closeGivePointsModal();
+        } catch (\Exception $e) {
+            $this->givePointsMessage = 'Something went wrong while giving points.';
+        }
     }
 
     public function loadBlogs()

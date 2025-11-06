@@ -225,6 +225,23 @@
                                                             </small>
                                                         @endif
                                                     </div>
+
+                                                    <!-- Give Points Button -->
+                                                    @if (Auth::check())
+                                                        <button
+                                                            class="btn btn-sm btn-outline-success ms-2"
+                                                            wire:click="openGivePointsModal({{ $blog->id }})"
+                                                            title="Give points to this post">
+                                                            <i class="fa fa-gift me-1"></i> Give Points
+                                                        </button>
+                                                    @else
+                                                        <button
+                                                            class="btn btn-sm btn-outline-secondary ms-2"
+                                                            data-bs-toggle="modal" data-bs-target="#loginModal"
+                                                            title="Login to give points">
+                                                            <i class="fa fa-gift me-1"></i> Give Points
+                                                        </button>
+                                                    @endif
                                                 </div>
 
                                                 <div class="author-info mt-2">
@@ -370,6 +387,41 @@
             </div>
         </div>
     @endif
+
+    <!-- Give Points Modal -->
+    @if ($givePointsMode)
+        <div class="modal show d-block" style="background: rgba(0,0,0,0.5)">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Give Points</h5>
+                        <button type="button" class="btn-close" wire:click="closeGivePointsModal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>Enter the number of points you want to give:</p>
+                        <input type="number" class="form-control mb-3"
+                            wire:model="pointsInput" placeholder="Enter points">
+
+                        @if ($givePointsMessage)
+                            <div class="alert alert-info text-center">
+                                {{ $givePointsMessage }}
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" wire:click="closeGivePointsModal">Cancel</button>
+                        <button class="btn btn-primary" wire:click="submitGivePoints" wire:loading.attr="disabled">
+                            <span wire:loading.remove>Give Points</span>
+                            <span wire:loading>Processing...</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
 </div>
 
 @section('customPageJS')
@@ -596,6 +648,7 @@ document.addEventListener('DOMContentLoaded', function() {
     updateCarousel();
     startAutoScroll();
 });
+
 </script>
 
 @endsection
