@@ -559,7 +559,7 @@
         </div>
     </section>
 
-    <section class="contact-main">
+    <section class="contact-main" id="contactForm">
         <div class="contact-container">
             <div class="contact-info">
                 <div class="info-card">
@@ -619,26 +619,24 @@
                     @csrf
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="name">Full Name @error('name')
+                            <label for="name">Full Name
                                     <span>*</span>
-                                @enderror
                             </label>
                             <input type="text" id="name" name="name"
                                 class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}"
-                                required placeholder="enter name">
+                                required placeholder="Enter name">
                             @error('name')
                                 <span class="field-error">{{ $message }}</span>
                             @enderror
                         </div>
 
                         <div class="form-group">
-                            <label for="email">Email Address @error('email')
+                            <label for="email">Email Address
                                     <span>*</span>
-                                @enderror
                             </label>
                             <input type="email" id="email" name="email"
                                 class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}"
-                                required placeholder="enter email">
+                                required placeholder="Enter Email">
                             @error('email')
                                 <span class="field-error">{{ $message }}</span>
                             @enderror
@@ -650,20 +648,18 @@
                             <label for="phone">Phone Number</label>
                             <input type="tel" id="phone" name="phone"
                                 class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}"
-                                placeholder="enter phone">
+                                placeholder="Enter Phone">
                             @error('phone')
                                 <span class="field-error">{{ $message }}</span>
                             @enderror
                         </div>
 
                         <div class="form-group">
-                            <label for="subject">Subject @error('subject')
-                                    <span>*</span>
-                                @enderror
+                            <label for="subject">Subject
                             </label>
                             <input type="text" id="subject" name="subject"
                                 class="form-control @error('subject') is-invalid @enderror" value="{{ old('subject') }}"
-                                required placeholder="How can we help you?">
+                                 placeholder="Enter Subject">
                             @error('subject')
                                 <span class="field-error">{{ $message }}</span>
                             @enderror
@@ -671,9 +667,8 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="message">Message @error('message')
+                        <label for="message">Message
                                 <span>*</span>
-                            @enderror
                         </label>
                         <textarea id="message" name="message" class="form-control @error('message') is-invalid @enderror" required
                             placeholder="Tell us more about your inquiry...">{{ old('message') }}</textarea>

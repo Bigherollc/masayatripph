@@ -264,7 +264,13 @@ class HomePageController extends Controller
         $rules = [
             'name' => 'required|string|min:3|max:255',
             'email' => 'required|string|email|max:255',
-            'phone' => 'nullable|string|min:7|max:20',
+            'phone' => [
+                'nullable',
+                'string',
+                'min:7',
+                'max:20',
+                'regex:/^[0-9+\s]+$/', // ✅ allows digits, +, and space only
+            ],
             'subject' => 'nullable|string|max:255',
             'message' => 'required|string|min:10|max:3000',
         ];
@@ -274,15 +280,15 @@ class HomePageController extends Controller
             'email.email' => 'Please provide a valid email address.',
             'phone.min' => 'Your phone number seems a bit short.',
             'phone.max' => 'Your phone number seems a bit long.',
+            'phone.regex' => 'Your phone number can only contain numbers, spaces, and the plus (+) sign.',
             'message.min' => 'Your message is a bit short. Please provide more details (at least 10 characters).',
             'message.max' => 'Your message is too long. Please keep it under 3000 characters.'
         ];
 
-
         $validator = Validator::make($request->all(), $rules, $messages);
 
         if ($validator->fails()) {
-            return redirect()->route('contact')
+            return redirect()->to(route('contact') . '#contactForm')
                         ->withErrors($validator)
                         ->withInput();
         }
@@ -295,9 +301,10 @@ class HomePageController extends Controller
             'message' => Purifier::clean($request->input('message')),
         ];
 
-        ContactUs::Create($cleanData);
+        $contact = ContactUs::create($cleanData);
 
-        return redirect()->route('contact')->with('success', 'Your message has been sent successfully. We\'ll get back to you soon!');
+        return redirect()->to(route('contact') . '#contactForm')
+            ->with('success', "Your message has been sent successfully. We'll get back to you soon!");
     }
 
 }
