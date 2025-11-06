@@ -94,6 +94,7 @@
         @else
             {{-- Admin users see all menus --}}
             @include('partials.navigation.community-menu')
+            @include('partials.navigation.contact-menu')
             @include('partials.navigation.dining-menu')
             @include('partials.navigation.hotel-menu')
             @include('partials.navigation.tours.index')
