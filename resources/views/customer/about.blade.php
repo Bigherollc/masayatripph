@@ -266,7 +266,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.45);
+            /* background: rgba(0, 0, 0, 0.45); */
             transition: background 0.4s ease;
         }
 
