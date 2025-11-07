@@ -30,7 +30,7 @@
                         @forelse ($featuredBlogs as $featured)
                             @php
                                 $image = $featured->media->first()
-                                    ? Storage::url($featured->media->first()->file_path)
+                                    ? getImageResource($featured->media->first()->file_path)
                                     : asset('customer/images/post_default_image.png');
                             @endphp
                             <div class="featured-card">
