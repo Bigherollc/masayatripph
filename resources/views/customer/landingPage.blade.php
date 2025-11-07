@@ -401,14 +401,15 @@
         <div class="hero-video">
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
-                    <video autoplay muted loop id="vid" poster="{{ asset('images/template/sample-banner.webp') }}" >
+                    <video autoplay muted loop id="vid" poster="{{ asset('images/template/sample-banner.webp') }}">
                         <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
                     </video>
                 @else
                     <div id="heroCarousel" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
                         <div class="carousel-inner">
                             @foreach ($banners as $index => $banner)
-                                <div class="carousel-item @if ($index === 0) active @endif" data-bs-interval="5000">
+                                <div class="carousel-item @if ($index === 0) active @endif"
+                                    data-bs-interval="5000">
                                     {{-- <div class="hero-carousel lazy-bg" data-bg="{{ getImageResource($banner['path']) }}" style="@if ($index === 0) background-image: url('{{ getImageResource($banner['path']) }}'); @endif">
                                     </div> --}}
                                     <div class="hero-carousel lazy-bg" data-bg="{{ getImageResource($banner['path']) }}"
@@ -491,7 +492,8 @@
                                     <div class="trend-image position-relative">
 
                                         @if ($featuredHotel->featured_image->first())
-                                            <div class="card-bg-img lazy-bg" data-bg="{{ getImageResource($featuredHotel->featured_image->first()->imagePath) }}">
+                                            <div class="card-bg-img lazy-bg"
+                                                data-bg="{{ getImageResource($featuredHotel->featured_image->first()->imagePath) }}">
                                                 <div class="color-overlay"></div>
                                             </div>
                                         @endif
@@ -587,7 +589,8 @@
                                     aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredTour['voucher']['city'])), [], null, $featuredTour['voucher']['country']) }} Image">
                                     <div class="trend-image position-relative">
                                         @if ($featuredTour->voucher->featured_image->first())
-                                            <div class="card-bg-img lazy-bg" data-bg="{{ getImageResource($featuredTour->voucher->featured_image->first()->imagePath) }}">
+                                            <div class="card-bg-img lazy-bg"
+                                                data-bg="{{ getImageResource($featuredTour->voucher->featured_image->first()->imagePath) }}">
                                                 <div class="color-overlay"></div>
                                             </div>
                                         @endif
@@ -625,7 +628,8 @@
 
                                     @if (is_array($featuredTour['voucher']) && !empty($featuredTour['voucher']['price']))
                                         <div class="d-flex flex-column gap-1">
-                                            <small class="mt-2" style="font-size:12px">{{ __('messages.from') }}</small>
+                                            <small class="mt-2"
+                                                style="font-size:12px">{{ __('messages.from') }}</small>
                                             <div class="tooltip-main">
                                                 <div class=" fs-6 lh-1 fw-bold theme">
                                                     {{ $masaya->convert($featuredTour['voucher']['price']) }} /
@@ -683,7 +687,8 @@
                                 <a href="/dining/restaurant/{{ $featuredDining['id'] }}">
                                     <div class="trend-image position-relative">
                                         @if ($featuredDining->featuredImage->first())
-                                            <div class="card-bg-img lazy-bg" data-bg="{{ getImageResource($featuredDining->featuredImage->first()->path) }}">
+                                            <div class="card-bg-img lazy-bg"
+                                                data-bg="{{ getImageResource($featuredDining->featuredImage->first()->path) }}">
                                                 <div class="color-overlay"></div>
                                             </div>
                                         @endif
@@ -694,7 +699,7 @@
                                     <small class="theme ">@autotransCity($featuredDining['city']), @autotransCountry($featuredDining['country']['name'])</small>
                                     <div class="d-flex">
                                         <a href="/dining/restaurant/{{ $featuredDining['id'] }}"
-                                        class="text-truncate w-100 fs-5" style="font-weight:550;">
+                                            class="text-truncate w-100 fs-5" style="font-weight:550;">
                                             @autotransHotel(trim($featuredDining['name']))
                                         </a>
                                     </div>
@@ -794,11 +799,286 @@
                 class=" d-flex justify-content-center">
                 {{-- <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
                     class="reward-banner" loading="lazy" decoding="async"> --}}
-                    <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
-                        class="reward-banner" loading="lazy" width="1200" height="400">
+                <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
+                    class="reward-banner" loading="lazy" width="1200" height="400">
             </a>
         </div>
     </section>
+
+    <style>
+        /* ==========================
+               ALERT MESSAGES
+            =========================== */
+        .alert-message {
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            line-height: 1.5;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background-color: #e6ffed;
+            color: #1f7743;
+            border-color: #b7e8c4;
+        }
+
+        .alert-error {
+            background-color: #ffe6e6;
+            color: #d11a1a;
+            border-color: #f0caca;
+        }
+
+        .field-error {
+            color: #d11a1a;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .form-control.is-invalid {
+            border-color: #d11a1a !important;
+            background: #ffe6e6;
+        }
+
+        /* ==========================
+               CONTACT FORM WRAPPER
+            =========================== */
+        .contact-form-wrapper {
+            background: #fff;
+            padding: 60px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .form-header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .contact-form-wrapper h2 {
+            font-size: 2.5rem;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .contact-form-wrapper .subtitle {
+            color: #666;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* ==========================
+               FORM FIELDS
+            =========================== */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group label span {
+            color: #ff68c6;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e8e8e8;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            color: #333;
+        }
+
+        .form-control:hover {
+            border-color: #d0d0d0;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.08);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 160px;
+            line-height: 1.6;
+        }
+
+        /* ==========================
+               SUBMIT BUTTON
+            =========================== */
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            margin-top: 15px;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* ==========================
+               RESPONSIVE STYLES
+            =========================== */
+        @media (max-width: 768px) {
+            .contact-form-wrapper {
+                padding: 40px 30px;
+            }
+
+            .contact-form-wrapper h2 {
+                font-size: 2rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .contact-form-wrapper {
+                padding: 30px 20px;
+            }
+
+            .contact-form-wrapper h2 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+
+    <div class="contact-main">
+        <div class="contact-container">
+            <div class="contact-form-wrapper">
+
+                @if (session('success'))
+                    <div class="alert-message alert-success">
+                        <p>✅ {{ session('success') }}</p>
+                    </div>
+                @endif
+
+                @if ($errors->any() && !session('success'))
+                    <div class="alert-message alert-error">
+                        <p>⚠️ Please correct the errors below and try again.</p>
+                    </div>
+                @endif
+
+                <div class="form-header">
+                    <h2>Send Us a Message</h2>
+                    <p class="subtitle">Fill out the form below and our team will respond within 24 hours.</p>
+                </div>
+
+
+                <form id="contactForm">
+                    @csrf
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">Full Name <span>*</span></label>
+                            <input type="text" id="name" name="name" class="form-control" required placeholder="Enter name">
+                            <span class="field-error" id="error-name"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address <span>*</span></label>
+                            <input type="email" id="email" name="email" class="form-control" required placeholder="Enter Email">
+                            <span class="field-error" id="error-email"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="Enter Phone">
+                            <span class="field-error" id="error-phone"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subject">Subject</label>
+                            <input type="text" id="subject" name="subject" class="form-control" placeholder="Enter Subject">
+                            <span class="field-error" id="error-subject"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Message <span>*</span></label>
+                        <textarea id="message" name="message" class="form-control" required placeholder="Tell us more about your inquiry..."></textarea>
+                        <span class="field-error" id="error-message"></span>
+                    </div>
+
+                    <button type="submit" id="contact-submit-btn" class="submit-btn">Send Message</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
 
     <!-- Back to top start -->
     <div id="back-to-top">
@@ -868,7 +1148,7 @@
 
     <script>
         // ✅ Lazy load for background images
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
             const lazyBackgrounds = document.querySelectorAll(".lazy-bg");
             const lazyOptions = {
                 root: null,
@@ -891,6 +1171,89 @@
             lazyBackgrounds.forEach(bg => observer.observe(bg));
         });
     </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('contactForm');
+            const submitBtn = document.getElementById('contact-submit-btn');
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                // Clear old errors
+                document.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+                document.querySelectorAll('.form-control').forEach(el => el.classList.remove('is-invalid'));
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Sending...';
+
+                const formData = new FormData(form);
+
+                fetch("{{ route('contact.submit') }}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                })
+                .then(async response => {
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        // ✅ Success Message
+                        form.reset();
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Message Sent!',
+                            text: data.message || "Your message has been sent successfully. We'll get back to you soon!",
+                            confirmButtonColor: '#667eea'
+                        });
+                    } else if (response.status === 422) {
+                        // ⚠️ Validation errors
+                        const errors = data.errors;
+                        for (const [field, messages] of Object.entries(errors)) {
+                            const errorEl = document.getElementById(`error-${field}`);
+                            const inputEl = document.getElementById(field);
+                            if (errorEl) errorEl.textContent = messages[0];
+                            if (inputEl) inputEl.classList.add('is-invalid');
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validation Error',
+                            text: 'Please correct the errors in the form.',
+                            confirmButtonColor: '#667eea'
+                        });
+                    } else {
+                        // ❌ Unexpected Error
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Something went wrong',
+                            text: 'Please try again later.',
+                            confirmButtonColor: '#667eea'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Network Error',
+                        text: 'Unable to send your message. Please check your connection.',
+                        confirmButtonColor: '#667eea'
+                    });
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Send Message';
+                });
+            });
+        });
+    </script>
+
+    <!-- SweetAlert2 for beautiful notifications -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 
     {{-- Room and Guests Dropdown --}}
     {{-- <script>

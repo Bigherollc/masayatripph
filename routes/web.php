@@ -139,8 +139,8 @@ Route::get('/auth/facebook/callback', [SocialLoginController::class, 'facebookAu
 // Community
 Route::get('/', [HomePageController::class, 'index'])->name('home');
 Route::get('/about-us', [HomePageController::class, 'about'])->name('about');
-Route::get('/contact-us', [HomePageController::class, 'contact'])->name('contact');
-Route::post('/contactus', [HomePageController::class, 'contactSubmit'])->name('contact.submit');
+// Route::get('/contact-us', [HomePageController::class, 'contact'])->name('contact');
+Route::post('/contact-us-post', [HomePageController::class, 'contactSubmit'])->name('contact.submit');
 Route::get('/terms-condition', [HomePageController::class, 'termsCondition'])->name('terms-condition');
 Route::get('/community', [HomePageController::class, 'community'])->name('community');
 Route::get('/blog-detail/{id}', [HomePageController::class, 'blogDetail'])->name('blog-detail');

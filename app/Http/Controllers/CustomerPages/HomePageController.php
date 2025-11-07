@@ -264,13 +264,7 @@ class HomePageController extends Controller
         $rules = [
             'name' => 'required|string|min:3|max:255',
             'email' => 'required|string|email|max:255',
-            'phone' => [
-                'nullable',
-                'string',
-                'min:7',
-                'max:20',
-                'regex:/^[0-9+\s]+$/', // ✅ allows digits, +, and space only
-            ],
+            'phone' => ['nullable', 'string', 'min:7', 'max:20', 'regex:/^[0-9+\s]+$/'],
             'subject' => 'nullable|string|max:255',
             'message' => 'required|string|min:10|max:3000',
         ];
@@ -278,19 +272,17 @@ class HomePageController extends Controller
         $messages = [
             'name.min' => 'Your name must be at least 3 characters.',
             'email.email' => 'Please provide a valid email address.',
-            'phone.min' => 'Your phone number seems a bit short.',
-            'phone.max' => 'Your phone number seems a bit long.',
-            'phone.regex' => 'Your phone number can only contain numbers, spaces, and the plus (+) sign.',
-            'message.min' => 'Your message is a bit short. Please provide more details (at least 10 characters).',
-            'message.max' => 'Your message is too long. Please keep it under 3000 characters.'
+            'message.min' => 'Your message is too short (at least 10 characters).',
         ];
 
         $validator = Validator::make($request->all(), $rules, $messages);
 
         if ($validator->fails()) {
-            return redirect()->to(route('contact') . '#contactForm')
-                        ->withErrors($validator)
-                        ->withInput();
+            if ($request->expectsJson()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            return back()->withErrors($validator)->withInput();
         }
 
         $cleanData = [
@@ -301,10 +293,14 @@ class HomePageController extends Controller
             'message' => Purifier::clean($request->input('message')),
         ];
 
-        $contact = ContactUs::create($cleanData);
+        ContactUs::create($cleanData);
 
-        return redirect()->to(route('contact') . '#contactForm')
-            ->with('success', "Your message has been sent successfully. We'll get back to you soon!");
+        if ($request->expectsJson()) {
+            return response()->json(['message' => "Your message has been sent successfully. We'll get back to you soon!"]);
+        }
+
+        return back()->with('success', "Your message has been sent successfully. We'll get back to you soon!");
     }
+
 
 }

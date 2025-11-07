@@ -198,6 +198,10 @@
                 $('#registerModal').modal("show")
             }
         }
+
+        $('contact-submit-btn').click(function() {
+            alert('hello');
+        })
     })
 
     // Mobile View: Script for showing the navigation
