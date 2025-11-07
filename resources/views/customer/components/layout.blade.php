@@ -88,8 +88,6 @@
     <link rel="stylesheet" href="{{ asset('customer/css/giftvoucher.css') }}" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}" media="print" onload="this.media='all'">
-    <link rel="preload" href="/build/assets/masaya-trip.css" as="style" onload="this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="/build/assets/masaya-trip.css"></noscript>
 
 
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
