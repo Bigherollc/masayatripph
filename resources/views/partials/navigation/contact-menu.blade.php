@@ -10,7 +10,7 @@
         style="padding-left: 30px;">
         @if($user && $user->hasPermissionTo('contact list'))
         <a class="nav-link {{ request()->is('contact*') ? 'active' : '' }}" href="/admin/contact">
-            Blogs
+            Contact Enquiries
         </a>
         @endif
     </div>
