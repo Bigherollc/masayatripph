@@ -306,6 +306,7 @@
                 ['link'=> '/membership/my-account#membership', 'label' => 'Membership', 'icon' => 'fa fa-credit-card'],
                 ['link'=> '/membership/my-account#coupons', 'label' => 'Coupons', 'icon' => 'fa fa-tag'],
                 ['link'=> '/membership/my-account#dining-voucher', 'label' => 'Dining Vouchers', 'icon' => 'fa fa-gift'],
+                ['link'=> '/membership/my-account#transactions', 'label' => 'Transactions', 'icon' => 'fa fa-credit-card'],
             ];
 
             if(! count(auth()->user()->membership_plan)) {
@@ -319,7 +320,7 @@
             <div class="col-md-12">
                 <ul class="nav nav-tabs d-flex " id="myTab" role="tablist">
                     @foreach($links as $index => $link)
-                        <li class="nav-item me-4" role="presentation">
+                        <li class="nav-item me-3" role="presentation">
                             <button class="nav-link fst-normal {{$index === 0 ? 'active' : ''}}" id="{{\Illuminate\Support\Str::slug($link['label'])}}-tab" data-bs-toggle="tab" data-bs-target="#{{\Illuminate\Support\Str::slug($link['label'])}}" type="button" role="tab" aria-controls="{{\Illuminate\Support\Str::slug($link['label'])}}" aria-selected="true">
                                 <i class="{{$link['icon']}} me-2"></i>{{$link['label']}}
                             </button>
@@ -365,6 +366,13 @@
                     <div class="tab-pane" id="dining-vouchers" role="tabpanel" aria-labelledby="dining-vouchers">
                         <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
                             <x-membership::user-dining-vouchers :data="auth()->user()->diningVouchers"/>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="transactions" role="tabpanel" aria-labelledby="transactions">
+                        <div class="tw-bg-[#F8F9FA] p-5 tw-rounded">
+                            <div id="app-transactions">
+                                <transactions />
+                            </div>
                         </div>
                     </div>
                 </div>

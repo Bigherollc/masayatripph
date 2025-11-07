@@ -129,7 +129,7 @@
         </div>
 
         <div class="form-group">
-            <label>Additional Images</label>
+            <label>Cover Image</label>
             <div class="file-upload-container">
                 <input type="file" wire:model="additional_images" id="additional_images" class="file-input"
                     accept="image/*" multiple>
@@ -140,7 +140,7 @@
                             stroke="currentColor" class="upload-icon">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                         </svg>
-                        <span class="upload-text">Click to upload additional images</span>
+                        <span class="upload-text">Click to upload cover image</span>
                     </div>
                 </label>
 

@@ -384,10 +384,18 @@ class BlogManager extends Component
         );
 
         if (!$existingRating) {
-            $settings = MasayaPointsSetting::first();
-            $rewardAmount = $settings->review_reward;
-            (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
+                $post = Post::find($postId)->share_points;
+
+                if($post->share_points > 0){
+                    (new MasayaPointsService)->add($userId, $post->share_points, 'Blog Share Reward');
+                    (new MasayaPointsService)->deduct($post->user_id, $post->share_points, 'Spent for rating');
+                }
+            // $settings = MasayaPointsSetting::first();
+            // $rewardAmount = $settings->review_reward;
+            // (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
         }
+
+    
 
         $this->userRatings[$postId] = $rating;
         $this->loadAverageRatings();

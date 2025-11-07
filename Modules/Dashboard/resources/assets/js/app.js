@@ -8,7 +8,7 @@ import Dashboard from './components/Dashboard.vue';
 import Filters from './components/Filters.vue';
 import HotelDashboard from './components/HotelDashboard.vue';
 import TourDashboard from './components/TourDashboard.vue';
-
+import DiningDashboard from './components/DiningDashboard.vue';
 
 // PrimeVue Components
 import Button from 'primevue/button';
@@ -62,5 +62,6 @@ app.component('dashboard', Dashboard)
 app.component('filters', Filters)
 app.component('hotel-dashboard', HotelDashboard)
 app.component('tour-dashboard', TourDashboard)
+app.component('dining-dashboard', DiningDashboard)
 
 app.mount('#app-dashboard')

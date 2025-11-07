@@ -454,7 +454,8 @@
         <div class="container">
             <div class="row tw-pt-19">
                 <div class="col-md-6 mx-auto">
-                    <a href="/membership/sign-up?plan=bronze">
+                    <!-- <a href="/membership/sign-up?plan=bronze"> -->
+                    <a href="/register">
                         <div class="card ">
                             <div class="card-body">
                                 <div class="tw-flex tw-justify-center tw-rounded tw-overflow-hidden tw-p-6"

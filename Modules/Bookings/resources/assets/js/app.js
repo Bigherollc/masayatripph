@@ -6,6 +6,7 @@ import VueClickAway from "vue3-click-away";
 
 import Search from './components/Search';
 import Bookings from './components/Bookings';
+import Transactions from './components/Transactions';
 import BookingDetails from './components/BookingDetails';
 
 // PrimeVue Components
@@ -36,10 +37,11 @@ import Divider from 'primevue/divider';
 import Checkbox from 'primevue/checkbox';
 import Dialog from 'primevue/dialog';
 
-const app = createApp({});
 
+// ====================== BOOKING APP ==========================
+const appBookings = createApp({});
 
-app.use(PrimeVue, {
+appBookings.use(PrimeVue, {
     ripple: true,
     theme: {
         preset: definePreset(Aura, {
@@ -63,38 +65,62 @@ app.use(PrimeVue, {
             darkModeSelector: false || 'none',
         }
    }
-  });
-app.use(ToastService);
-app.use(VueClickAway)
+});
 
-app.directive('tooltip', Tooltip);
+appBookings.use(ToastService);
+appBookings.use(VueClickAway);
 
-app.component('Toast', Toast);
-app.component('Button', Button);
-app.component('DatePicker', DatePicker);
-app.component('InputText', InputText);
-app.component('InputNumber', InputNumber);
-app.component('Tabs', Tabs);
-app.component('TabList', TabList);
-app.component('Tab', Tab);
-app.component('TabPanels', TabPanels);
-app.component('TabPanel', TabPanel);
-app.component('DataTable', DataTable);
-app.component('Column', Column);
-app.component('Select', Select);
-app.component('Badge', Badge);
-app.component('Chip', Chip);
-app.component('Card', Card);
-app.component('Textarea', Textarea);
-app.component('Accordion', Accordion);
-app.component('AccordionPanel', AccordionPanel);
-app.component('AccordionHeader', AccordionHeader);
-app.component('AccordionContent', AccordionContent);
-app.component('Divider', Divider);
-app.component('Checkbox', Checkbox);
-app.component('Dialog', Dialog);
+appBookings.directive('tooltip', Tooltip);
 
-app.component('Search', Search)
-app.component('Bookings', Bookings)
-app.component('BookingDetails', BookingDetails)
-app.mount('#app-bookings')
+// Register components needed in bookings
+appBookings.component('Toast', Toast);
+appBookings.component('Button', Button);
+appBookings.component('DatePicker', DatePicker);
+appBookings.component('InputText', InputText);
+appBookings.component('InputNumber', InputNumber);
+appBookings.component('Tabs', Tabs);
+appBookings.component('TabList', TabList);
+appBookings.component('Tab', Tab);
+appBookings.component('TabPanels', TabPanels);
+appBookings.component('TabPanel', TabPanel);
+appBookings.component('DataTable', DataTable);
+appBookings.component('Column', Column);
+appBookings.component('Select', Select);
+appBookings.component('Badge', Badge);
+appBookings.component('Chip', Chip);
+appBookings.component('Card', Card);
+appBookings.component('Textarea', Textarea);
+appBookings.component('Accordion', Accordion);
+appBookings.component('AccordionPanel', AccordionPanel);
+appBookings.component('AccordionHeader', AccordionHeader);
+appBookings.component('AccordionContent', AccordionContent);
+appBookings.component('Divider', Divider);
+appBookings.component('Checkbox', Checkbox);
+appBookings.component('Dialog', Dialog);
+
+appBookings.component('Search', Search);
+appBookings.component('Bookings', Bookings);
+appBookings.component('BookingDetails', BookingDetails);
+
+if (document.getElementById('app-bookings')) {
+    appBookings.mount('#app-bookings');
+}
+
+
+// ====================== TRANSACTIONS APP ==========================
+const appTransactions = createApp({});
+
+appTransactions.use(PrimeVue);
+appTransactions.use(ToastService);
+appTransactions.use(VueClickAway);
+
+appTransactions.component('Toast', Toast);
+appTransactions.component('Button', Button);
+appTransactions.component('DataTable', DataTable);
+appTransactions.component('Column', Column);
+appTransactions.component('Card', Card);
+appTransactions.component('Transactions', Transactions);
+
+if (document.getElementById('app-transactions')) {
+    appTransactions.mount('#app-transactions');
+}

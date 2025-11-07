@@ -113,7 +113,7 @@ class CheckoutController extends Controller
         try {
             if( MasayaPointService::deductPoints(auth()->user(),(int)$request['amount'])){
 
-                $transaction = Transaction::find($id);
+                $transaction = Transaction::with(['userVouchers', 'userVouchers.voucherRestaurant'])->where('id', $id)->first();
 
                 $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
                 $transaction->transactionStatusId = $status->id;
@@ -130,14 +130,14 @@ class CheckoutController extends Controller
                         TransactionDiningDetails::create([
                             'transactionDealsId' => $deals->id,
                             'voucher_id' => $transaction->userVouchers->first()->voucher_restaurant_id,
-                            'voucherNo' => $transaction->userVouchers->voucherRestaurant->first()->unique,
+                            'voucherNo' => $transaction->userVouchers->first()->voucherRestaurant->unique,
                             'count' => 1,
                         ]);
                         Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
                     }
 
                 } catch (\Exception $th) {
-                    //throw $th;
+                    \Log::error("Error in payWithMasaya: " . $th->getMessage());
                 }
 
                 $paidTransactions = Transaction::where('userId', auth()->user()->id)
