@@ -31,5 +31,6 @@
     "MailTemplates": true,
     "Community": true,
     "Controller": true,
-    "CommunityCategoryController": true
+    "CommunityCategoryController": true,
+    "Contact": true
 }

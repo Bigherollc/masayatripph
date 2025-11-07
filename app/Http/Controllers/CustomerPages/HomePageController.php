@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\Pages\DiningController;
 use App\Http\Controllers\RoomTypeController;
+use App\Models\ContactUs;
 use App\Models\GeneralSetting;
 use App\Models\Hotel;
 use App\Models\Post;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
+use Mews\Purifier\Facades\Purifier;
+use Validator;
 
 class HomePageController extends Controller
 {
@@ -250,4 +253,54 @@ class HomePageController extends Controller
     {
         return view('customer.termsAndConditions');
     }
+
+    public function contact()
+    {
+        return view('customer.contact');
+    }
+
+    public function contactSubmit(Request $request)
+    {
+        $rules = [
+            'name' => 'required|string|min:3|max:255',
+            'email' => 'required|string|email|max:255',
+            'phone' => ['nullable', 'string', 'min:7', 'max:20', 'regex:/^[0-9+\s]+$/'],
+            'subject' => 'nullable|string|max:255',
+            'message' => 'required|string|min:10|max:3000',
+        ];
+
+        $messages = [
+            'name.min' => 'Your name must be at least 3 characters.',
+            'email.email' => 'Please provide a valid email address.',
+            'message.min' => 'Your message is too short (at least 10 characters).',
+        ];
+
+        $validator = Validator::make($request->all(), $rules, $messages);
+
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            return back()->withErrors($validator)->withInput();
+        }
+
+        $cleanData = [
+            'name' => $request->input('name'),
+            'email' => $request->input('email'),
+            'phone' => $request->input('phone'),
+            'subject' => $request->input('subject'),
+            'message' => Purifier::clean($request->input('message')),
+        ];
+
+        ContactUs::create($cleanData);
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => "Your message has been sent successfully. We'll get back to you soon!"]);
+        }
+
+        return back()->with('success', "Your message has been sent successfully. We'll get back to you soon!");
+    }
+
+
 }

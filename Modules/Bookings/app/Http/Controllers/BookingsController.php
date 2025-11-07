@@ -14,7 +14,10 @@ class BookingsController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware(['permission:bookings list,admin'])->only('details');
+        // $this->middleware(['permission:bookings list,admin'])->only('details');
+        if (Auth::guard('web')->check()) {
+            $this->middleware(['permission:bookings list,admin'])->only('details');
+        }
     }
 
     public function details($id)

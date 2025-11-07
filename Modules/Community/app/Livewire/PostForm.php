@@ -57,7 +57,7 @@ class PostForm extends Component
             'user_id'               => 'nullable|exists:users,id',
             'featured_image'        => 'nullable|image|max:2048', // 2MB Max
             'additional_images.*'   => 'nullable|image|max:2048', // 2MB Max per image
-            'share_points'          => 'nullable|integer|min:1|max:100000',
+            'share_points'          => 'nullable|integer|min:0|max:100000',
         ];
     }
 

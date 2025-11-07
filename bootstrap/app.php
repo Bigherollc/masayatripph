@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web([
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\CheckBirthday::class,
+            \App\Http\Middleware\SetGlobalCacheHeaders::class,
         ]);
         $middleware->group('api', [
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,

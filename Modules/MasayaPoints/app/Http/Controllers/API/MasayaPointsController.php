@@ -219,7 +219,7 @@ class MasayaPointsController extends Controller
             ], 400);
         }
 
-        if ($data['exitCode'] == 0) {
+        if ($data['exitCode'] == 1) {
             $userId = auth()->id();
             (new MasayaPointsService)->add($userId, $points, 'Epic point Redeem Reward');
         }

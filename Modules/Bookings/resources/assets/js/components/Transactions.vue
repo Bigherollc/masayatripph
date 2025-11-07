@@ -15,7 +15,6 @@
                 <div class="w-100">
                     <label class="mb-0"><strong>Transaction Period</strong></label>
                     <DatePicker v-model="transaction_filters.date" showButtonBar @update:modelValue="fetchTransactions()"  selectionMode="range" dateFormat="yy-mm-dd" :manualInput="false" class="w-100"/>
-
                 </div>
                 <div class="w-100">
                     <label class="mb-0"><strong>Transaction Type</strong></label>
@@ -25,7 +24,6 @@
                     <label class="mb-0"><strong>Transaction Status</strong></label>
                     <Select v-model="transaction_filters.status" @change="fetchTransactions()"  optionValue="value" optionLabel="label" :options="statuses" placeholder="Select Booking Status" class="w-100" />
                 </div>
-
             </div>
         </div>
         <div class="col-12">
@@ -34,71 +32,34 @@
                     <p class="text-center theme p-3">No Transactions found. </p>
                 </template>
                 <template #loading> Loading transactions data. Please wait. </template>
+
                 <Column  header="Transaction ID" style="width: 15%"  class="text-center">
                     <template #body="{ data }">
-                        <small><code>{{ data.transaction_no }}</code></small>
+                        <small><code>{{ data.transaction_id }}</code></small>
                     </template>
                 </Column>
-                <!-- <Column field="type" header="Type"></Column> -->
+
                 <Column header="Description" style="width: 30%"  class="text-center">
                     <template #body="{ data }">
-                        <div class="d-flex align-items-center">
-                            <div class="d-flex flex-column align-items-center justify-content-center text-center  p-1">
-                                <!-- <div class="w-4 surface-500 mb-2">
-                                    <img :src="data.transaction.hotel.image"  class="w-100 shadow-sm">
-                                </div> -->
-                                <!-- <a class="text-truncate w-100 fs-6" style="font-weight:550;"
-                                    :href="`/bookings/details/${data.id}`">{{ getLocalizedHotelName(data.transaction.hotel.name) }}
-                                </a> -->
-                                <!-- <small class="theme one-truncated">
-                                    {{ getLocalizedCity(data.transaction.) }}, {{ getLocalizedCountry(data.transaction.hotel.country) }}
-                                </small> -->
-                                This is description
-                            </div>
+                        <div class="d-flex flex-column align-items-center justify-content-center text-center  p-1">
+                            <a class="text-truncate w-100 fs-6" style="font-weight:550;">
+                                {{ data.description }}
+                            </a>
                         </div>
-                        <!-- <div v-else class="d-flex align-items-center">
-                            <div class="d-flex flex-column align-items-center justify-content-center text-center  p-1">
-                                <div class="w-4 surface-500 mb-2">
-                                    <img :src="data.transaction.voucher.images[0].url" class="w-100">
-                                </div>
-                                <a class="text-truncate w-100 fs-6" style="font-weight:550;"
-                                    :href="`/bookings/details/${data.id}`">{{data.transaction.voucher.name }}
-                                </a>
-                                <small class="theme one-truncated">
-                                    {{ getLocalizedCity(data.transaction.voucher.city) }}, {{ getLocalizedCountry(data.transaction.voucher.country) }}
-                                </small>
-                            </div>
-                        </div> -->
                     </template>
                 </Column>
-                <!-- <Column header="Booking Period" style="width: 20%"  class="text-center">
-                    <template #body="{ data }">
-                        <div class="d-flex justify-content-between gap-4 align-items-center" v-if="data.type == 'Hotel'">
-                            <div class="d-flex flex-column text-center">
-                                <small>Check in</small>
-                                <small class="theme">{{ data.transaction.check_in }}</small>
-                            </div>
-                            <div class="d-flex flex-column text-center">
-                                <small>Check out</small>
-                                <small class="theme">{{ data.transaction.check_out }}</small>
-                            </div>
-                        </div>
-                        <div v-else class="d-flex flex-column align-items-center">
-                            <small>Desired Date</small>
-                            <small class="theme">{{ data.transaction.desired_date }}</small>
-                        </div>
-                    </template>
-                </Column> -->
+
                 <Column header="Amount"  class="text-center">
                     <template #body="{ data }">
                         <span class="theme text-truncate" v-if="data.currency === 'MP' || data.currency === null">
-                              {{ data.masaya_points}} pts
+                              {{ data.masaya_points || data.amount}} pts
                         </span>
                         <span class="theme text-truncate" v-else>
-                          {{ data.amount_paid}}
+                          {{ data.amount}}
                         </span>
                     </template>
                 </Column>
+
                 <Column header="Status"  class="text-center">
                     <template #body="{ data }">
                         <Badge v-if="data.status == 'Completed'" value="Completed" severity="success"></Badge>
@@ -106,6 +67,7 @@
                         <Badge v-else value="Cancelled" severity="danger"></Badge>
                     </template>
                 </Column>
+
                 <!-- <Column header="Actions"  class="text-center">
                     <template #body="{ data }">
                         <Button as="a" :href="`/bookings/details/${data.id}`" icon="pi pi-eye" class="w-100" label="Details"/>
@@ -117,8 +79,17 @@
 </template>
 
 <script setup>
-    import { ref, computed, onMounted, reactive } from 'vue';
+    import { ref, onMounted } from 'vue';
     import axios from 'axios';
+
+    // ⭐️ CRITICAL FIX: Explicitly import all necessary PrimeVue components ⭐️
+    import InputText from 'primevue/inputtext';
+    import DatePicker from 'primevue/datepicker';
+    import Select from 'primevue/select';
+    import DataTable from 'primevue/datatable';
+    import Column from 'primevue/column';
+    import Badge from 'primevue/badge';
+    import Button from 'primevue/button'; // Added as it was used in the commented-out Action column
 
     const props = defineProps({
         translations: {
@@ -128,33 +99,27 @@
     });
 
     const loading = ref(false);
-    
-    // Helper function for localized country names
+
+    // Localization functions (Kept for completeness, though not strictly required for table display)
     const getLocalizedCountry = (country) => {
         if (!country || !props.translations) return country;
-        
         const countryKey = country.toLowerCase().replace(/\s+/g, '_');
         return props.translations[countryKey] || country;
     };
-
-    // Helper function for localized city names
     const getLocalizedCity = (city) => {
         if (!city || !props.translations) return city;
-        
         const cityKey = city.toLowerCase().replace(/\s+/g, '_');
         return props.translations[cityKey] || city;
     };
-
-    // Helper function for localized hotel names
     const getLocalizedHotelName = (hotelName) => {
         if (!hotelName || !props.translations) return hotelName;
-        
         const hotelKey = hotelName.toLowerCase()
             .replace(/\s+/g, '_')
             .replace(/[^\w_]/g, '');
         return props.translations[hotelKey] || hotelName;
     };
-    
+
+
     const transaction_filters = ref({
         id: null,
         date: null,
@@ -166,13 +131,14 @@
         { label: 'Hotel', value: 'hotels' },
         { label: 'Tours', value: 'tours' }
     ]);
+    // Ensure status values match the strings returned by your API (e.g., 'Completed')
     const statuses = ref([
         { label: 'All', value: 'all' },
-        { label: 'Upcoming', value: 'upcoming' },
-        { label: 'Completed', value: 'completed' },
-        { label: 'Cancelled', value: 'cancelled' },
+        // { label: 'Upcoming', value: 'Upcoming' },
+        { label: 'Completed', value: 'Completed' },
+        { label: 'Cancelled', value: 'Cancelled' },
     ]);
-    const bookings = ref();
+    const transactions = ref([]);
 
     onMounted(() => {
         fetchTransactions();
@@ -181,7 +147,7 @@
     const fetchTransactions = async (page = 1) => {
 
         loading.value = true;
-        bookings.value = null;
+        transactions.value = [];
 
         let booking_period = null;
         if(transaction_filters.value.date != null){
@@ -192,9 +158,8 @@
             }
         }
 
-        // Handle booking type - send 'all' to backend which will include both hotels and tours
-        // since the backend transaction_filters out other transaction types anyway
         let booking_type = transaction_filters.value.type;
+        let booking_status = transaction_filters.value.status;
 
         try {
             const response = await axios.get('/api/transactions',{
@@ -203,14 +168,22 @@
                     booking_id: transaction_filters.value.id,
                     booking_period: booking_period,
                     booking_type: booking_type,
-                    booking_status: transaction_filters.value.status
+                    booking_status: booking_status
                 }
             });
 
-           bookings.value = response.data.bookings;
+            // Assuming the API returns data in the format: { transactions: [...] }
+            if (response.data.transactions) {
+                 transactions.value = response.data.transactions;
+            } else {
+                 // Fallback if the array is directly under data (response.data)
+                 transactions.value = response.data;
+            }
+
 
         } catch (error) {
-            console.error('Error fetching bookings:', error);
+            console.error('Error fetching transactions:', error);
+            transactions.value = [];
         }  finally {
             loading.value = false;
         }
@@ -219,8 +192,8 @@
     const formatDate = (date) => {
       if (!date) return null;
       const newDate = new Date(date);
-      newDate.setHours(0, 0, 0, 0); // Set time to 00:00:00 (midnight)
-      return newDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }); // Format as yyyy-mm-dd
+      newDate.setHours(0, 0, 0, 0);
+      return newDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
     };
 
 </script>
