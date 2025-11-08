@@ -36,15 +36,24 @@
                                 {{ session('email-send') }}
                             </div>
                         @endif
+                        @if (session('error'))
+                            <div class="alert alert-danger">
+                                {{ session('error') }}
+                            </div>
+                        @endif
 
                         <form wire:submit.prevent="sendTestEmail">
                             @csrf
                             <div class="form-group">
                                 <label>Test Email</label>
-                                <input placeholder="Enter your email to test this template..." type="text"
-                                    wire:model.live="test_email" class="form-control" />
-                                <button type="submit" class="btn btn-primary mt-3">
-                                    Send a test email
+                                <input placeholder="Enter your email to test this template..." type="email"
+                                    wire:model.defer="test_email" class="form-control" />
+                                @error('test_email')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
+                                <button type="submit" class="btn btn-primary mt-3" wire:loading.attr="disabled" wire:target="sendTestEmail">
+                                    <span wire:loading.remove wire:target="sendTestEmail">Send a test email</span>
+                                    <span wire:loading wire:target="sendTestEmail">Sending...</span>
                                 </button>
                             </div>
                         </form>
