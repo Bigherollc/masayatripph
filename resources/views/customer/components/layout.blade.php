@@ -5,6 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <!-- Preconnect / DNS Prefetch to speed up third-party connections -->
+    <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
+    <link rel="preconnect" href="https://chat.mix-chat.com" crossorigin>
+    <link rel="preconnect" href="https://s3.wasabisys.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="dns-prefetch" href="//www.googletagmanager.com">
+    <link rel="dns-prefetch" href="//chat.mix-chat.com">
+    <link rel="dns-prefetch" href="//s3.wasabisys.com">
+    <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
+
     {{-- OG Tags --}}
     <meta property="og:title" content="{{ $generalSetting['tagline'] ?? 'Masaya Trip' }}">
     <meta property="og:description"
@@ -144,23 +154,38 @@
 </script> --}}
 
 <script type='text/javascript'>
-    (function(a, b, c, d, e, j, s) {
-        a._t = d;
-        a[d] = a[d] || function() {
-            (a[d].a = a[d].a || []).push(arguments)
-        };
-        j = b.createElement(c),
-            s = b.getElementsByTagName(c)[0];
-        j.async = true;
-        j.charset = 'UTF-8';
-        j.src = 'https://chat.mix-chat.com/entry.js';
-        s.parentNode.insertBefore(j, s);
-    })(window, document, 'script', '_MIXDESK');
-    _MIXDESK('entId', 'a64a65a10e5c7efa1a22645460a8c905');
-    _MIXDESK('language', 'en');
- </script>
+    // Defer chat widget until user interaction for better performance
+    let chatLoaded = false;
+    function loadChatWidget() {
+        if (chatLoaded) return;
+        chatLoaded = true;
+        
+        (function(a, b, c, d, e, j, s) {
+            a._t = d;
+            a[d] = a[d] || function() {
+                (a[d].a = a[d].a || []).push(arguments)
+            };
+            j = b.createElement(c),
+                s = b.getElementsByTagName(c)[0];
+            j.async = true;
+            j.charset = 'UTF-8';
+            j.src = 'https://chat.mix-chat.com/entry.js';
+            s.parentNode.insertBefore(j, s);
+        })(window, document, 'script', '_MIXDESK');
+        _MIXDESK('entId', 'a64a65a10e5c7efa1a22645460a8c905');
+        _MIXDESK('language', 'en');
+    }
+    
+    // Load chat after first user interaction (scroll, click, or touch)
+    window.addEventListener('scroll', loadChatWidget, { once: true, passive: true });
+    window.addEventListener('click', loadChatWidget, { once: true });
+    window.addEventListener('touchstart', loadChatWidget, { once: true, passive: true });
+    
+    // Fallback: Load after 5 seconds if no interaction
+    setTimeout(loadChatWidget, 5000);
+ </script>
 {{-- End Cookie Alert --}}
-<script src={{asset('js/cookiealert.js')}}></script>
+<script src={{asset('js/cookiealert.js')}} defer></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
 <script>
@@ -175,14 +200,14 @@
 </script>
 
 {{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
-<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
-<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
-<script src="{{ asset('customer/js/particles.js') }}"></script>
-<script src="{{ asset('customer/js/particlerun.js') }}"></script>
+<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}" defer></script>
+<script src="{{ asset('customer/js/bootstrap.min.js') }}" defer></script>
+<script src="{{ asset('customer/js/particles.js') }}" defer></script>
+<script src="{{ asset('customer/js/particlerun.js') }}" defer></script>
 @yield('jsPlugin')
-<script src="{{ asset('customer/js/main.js') }}"></script>
-<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
-<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+<script src="{{ asset('customer/js/main.js') }}" defer></script>
+<script src="{{ asset('customer/js/custom-swiper.js') }}" defer></script>
+<script src="{{ asset('customer/js/custom-nav.js') }}" defer></script>
 
 <script>
     $('#forgotPassword').on('click', function() {

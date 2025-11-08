@@ -109,10 +109,11 @@
                         <a class="navbar-brand" href="/">
                             @if ($siteSetting && isset($siteSetting->payload['header_light_logo']))
                                 <img src="{{ getImageResource($siteSetting->payload['header_light_logo'])  }}"
-                                     class="img-fluid" alt="image" style="height: 3.7rem">
+                                     class="img-fluid" alt="Masaya Trip Logo" style="height: 3.7rem"
+                                     loading="lazy" fetchpriority="low">
                             @else
-                                <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
-                                     style="height: 3.7rem">
+                                <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="Masaya Trip Logo"
+                                     style="height: 3.7rem" loading="lazy" fetchpriority="low">
                             @endif
                         </a>
                     </div>
