@@ -1108,6 +1108,31 @@
 
     @vite('resources/assets/js/app.js', 'build-bookings')
 
+    {{-- Carousel and Lazy Background Init --}}
+    <script>
+        // Initialize Bootstrap Carousel
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load lazy backgrounds for carousel
+            const lazyBackgrounds = document.querySelectorAll('.lazy-bg');
+            lazyBackgrounds.forEach(function(element) {
+                const bgUrl = element.getAttribute('data-bg');
+                if (bgUrl && !element.style.backgroundImage) {
+                    element.style.backgroundImage = 'url("' + bgUrl + '")';
+                }
+            });
+
+            // Explicitly initialize carousel if needed
+            const carouselElement = document.getElementById('heroCarousel');
+            if (carouselElement && typeof bootstrap !== 'undefined') {
+                new bootstrap.Carousel(carouselElement, {
+                    interval: 5000,
+                    ride: 'carousel',
+                    pause: 'hover'
+                });
+            }
+        });
+    </script>
+
 
 
     {{-- Date Range --}}
