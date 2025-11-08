@@ -17,6 +17,11 @@ class AuthenticatedSessionController extends Controller
      */
     public function create()
     {
+        // Logout from web and partner guards when accessing admin login
+        // This prevents redirect conflicts when partner is already logged in
+        Auth::guard('web')->logout();
+        Auth::guard('partner')->logout();
+        
         $hotel = Route::current()->parameter('hotel');
 
         return view('auth.login', ['hotel' => $hotel]);

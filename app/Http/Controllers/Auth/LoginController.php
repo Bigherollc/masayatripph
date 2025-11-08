@@ -113,6 +113,10 @@ class LoginController extends Controller
             'password' => 'required',
         ]);
 
+        // Logout from other guards before admin login to prevent redirect conflicts
+        Auth::guard('web')->logout();
+        Auth::guard('partner')->logout();
+
         if (auth()->guard('admin')->attempt($request->only('email', 'password'))) {
             if (! auth()->guard('admin')->user()->status) {
                 $request->session()->flush();
