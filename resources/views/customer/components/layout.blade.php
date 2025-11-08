@@ -200,8 +200,10 @@
 </script>
 
 {{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
-<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}" defer></script>
-<script src="{{ asset('customer/js/bootstrap.min.js') }}" defer></script>
+{{-- Critical scripts without defer for carousel and inline code --}}
+<script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
+<script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+{{-- Non-critical scripts with defer --}}
 <script src="{{ asset('customer/js/particles.js') }}" defer></script>
 <script src="{{ asset('customer/js/particlerun.js') }}" defer></script>
 @yield('jsPlugin')
