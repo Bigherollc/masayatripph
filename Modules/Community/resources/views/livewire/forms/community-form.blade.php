@@ -128,13 +128,13 @@
             @enderror
         </div>
 
+        {{-- REVISED: Single Cover Image Upload --}}
         <div class="form-group">
             <label>Cover Image</label>
             <div class="file-upload-container">
-                <input type="file" wire:model="additional_images" id="additional_images" class="file-input"
-                    accept="image/*" multiple>
+                <input type="file" wire:model="cover_image" id="cover_image" class="file-input" accept="image/*">
 
-                <label for="additional_images" class="upload-box">
+                <label for="cover_image" class="upload-box">
                     <div class="upload-content">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                             stroke="currentColor" class="upload-icon">
@@ -144,32 +144,27 @@
                     </div>
                 </label>
 
-                <div class="preview-grid">
-                    @if ($additional_images)
-                        @foreach ($additional_images as $index => $image)
-                            <div class="image-preview">
-                                <img src="{{ $image->temporaryUrl() }}" class="preview-image">
-                                <button type="button" wire:click="removeAdditionalImage({{ $index }})"
-                                    class="remove-btn">&times;</button>
-                            </div>
-                        @endforeach
-                    @endif
-
-                    @if (count($additionalImageUrls) > 0)
-                        @foreach ($additionalImageUrls as $image)
-                            <div class="image-preview">
-                                <img src="{{ getImageResource($image['imagePath']) }}" class="preview-image">
-                                <button type="button" wire:click="removeAdditionalImage({{ $image['id'] }})"
-                                    class="remove-btn">&times;</button>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
+                @if ($cover_image)
+                    {{-- New image preview --}}
+                    <div class="image-preview">
+                        <img src="{{ $cover_image->temporaryUrl() }}" class="preview-image">
+                        <button type="button" wire:click="$set('cover_image', null)"
+                            class="remove-btn">&times;</button>
+                    </div>
+                @elseif($coverImageUrl)
+                    {{-- Existing image preview --}}
+                    <div class="image-preview">
+                        <img src="{{ getImageResource($coverImageUrl['imagePath']) }}" class="preview-image">
+                        <button type="button" wire:click="removeCoverImage({{ $coverImageUrl['id'] }})"
+                            class="remove-btn">&times;</button>
+                    </div>
+                @endif
             </div>
-            @error('additional_images.*')
+            @error('cover_image')
                 <span class="text-danger">{{ $message }}</span>
             @enderror
         </div>
+        {{-- END REVISED SECTION --}}
 
         <div class="form-group">
             <label>Status</label>
@@ -203,14 +198,15 @@
     </form>
 </div>
 
+{{-- Custom CSS remains the same --}}
 @section('customPageCSS')
     <style>
-
-         .spinner-border {
+        .spinner-border {
             width: 1rem;
             height: 1rem;
             border-width: 0.15em;
         }
+
         .file-upload-container {
             position: relative;
             /* Added max-width to constrain the container */
@@ -258,15 +254,7 @@
             font-size: 0.75rem;
         }
 
-        .preview-grid {
-            display: flex;
-            /* Changed to flex for simpler small layout */
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            /* Reduced gap */
-            margin-top: 0.5rem;
-            /* Reduced margin */
-        }
+        /* REVISED: Removed .preview-grid since it's only one image per section now */
 
         .image-preview {
             position: relative;
@@ -276,6 +264,7 @@
             border-radius: 0.375rem;
             overflow: hidden;
             border: 1px solid #e5e7eb;
+            margin-top: 0.5rem; /* Added margin for separation */
         }
 
         .preview-image {
@@ -314,6 +303,7 @@
     </style>
 @endsection
 
+{{-- Custom JS remains the same --}}
 @section('customPageJS')
     <script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js"
         referrerpolicy="origin"></script>
