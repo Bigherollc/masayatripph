@@ -427,7 +427,13 @@
 
 @section('content')
     <div id="dining-app">
-        <restaurant :user="{{ auth()->user() }}" :restaurant="{{ json_encode($restaurant) }}" />
+        {{-- <restaurant :user="{{ auth()->user() }}" :restaurant="{{ json_encode($restaurant) }}" /> --}}
+            <restaurant
+    :user='@json(auth()->user())'
+    :restaurant='@json($restaurant)'
+    currency="{{ session('currency', 'PHP') }}"
+/>
+
     </div>
 @endsection
 
