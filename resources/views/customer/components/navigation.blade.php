@@ -108,11 +108,19 @@
                     <div class="navbar-header d-flex">
                         <a class="navbar-brand" href="/">
                             @if ($siteSetting && isset($siteSetting->payload['header_light_logo']))
+                                {{-- Dynamic logo from Wasabi storage - no WebP conversion needed --}}
                                 <img src="{{ getImageResource($siteSetting->payload['header_light_logo'])  }}"
-                                     class="img-fluid" alt="image" style="height: 3.7rem">
+                                     class="img-fluid" alt="Masaya Trip Logo" style="height: 3.7rem"
+                                     loading="lazy" fetchpriority="low">
                             @else
-                                <img src="{{ asset('images/masaya-logo.png') }}" class="img-fluid" alt="image"
-                                     style="height: 3.7rem">
+                                {{-- Static logo - use WebP with fallback --}}
+                                <x-webp-image 
+                                    src="images/masaya-logo.png" 
+                                    alt="Masaya Trip Logo" 
+                                    class="img-fluid" 
+                                    style="height: 3.7rem" 
+                                    loading="lazy" 
+                                    fetchpriority="low" />
                             @endif
                         </a>
                     </div>

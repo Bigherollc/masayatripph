@@ -30,64 +30,13 @@
         <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     @endif
 
-    {{-- ===== ULTRA-CRITICAL CSS (Above-the-fold - Minimal) ===== --}}
-    <style>
-        /* Critical: Layout shift prevention only */
-        #preloader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: white;
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Critical: Header layout prevention */
-        .header_menu {
-            position: relative;
-            z-index: 1000;
-        }
-
-        /* Critical: Hero layout prevention */
-        .hero {
-            position: relative;
-            width: 100%;
-        }
-
-        .hero-video {
-            position: relative;
-            width: 100%;
-            overflow: hidden;
-        }
-
-        /* Critical: Hide preloader after load */
-        .loaded #preloader {
-            display: none;
-        }
-
-        /* Critical: Basic visibility */
-        .main_header_area, .navbar, .search-container {
-            opacity: 1;
-            visibility: visible;
-        }
-    </style>
-
-    {{-- ===== PRELOAD CRITICAL RESOURCES ===== --}}
-    <link rel="preload" href="{{ asset('customer/css/bootstrap.min.css') }}" as="style">
-    <link rel="preload" href="{{ asset('customer/css/style.css') }}" as="style">
-    <link rel="preload" href="{{ asset('customer/js/jquery-3.5.1.min.js') }}" as="script">
-
-    {{-- ===== NON-BLOCKING CSS LOAD ===== --}}
-    <link rel="stylesheet" href="{{ asset('customer/css/bootstrap.min.css') }}" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="{{ asset('customer/css/style.css') }}" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="{{ asset('customer/css/plugin.css') }}" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="{{ asset('customer/css/giftvoucher.css') }}" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}" media="print" onload="this.media='all'">
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ asset('customer/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('customer/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('customer/css/plugin.css') }}">
+    <link rel="stylesheet" href="{{ asset('customer/css/giftvoucher.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}">
 
 
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
@@ -158,7 +107,7 @@
     })(window, document, 'script', '_MIXDESK');
     _MIXDESK('entId', 'a64a65a10e5c7efa1a22645460a8c905');
     _MIXDESK('language', 'en');
- </script>
+</script>
 {{-- End Cookie Alert --}}
 <script src={{asset('js/cookiealert.js')}}></script>
 <!-- Google tag (gtag.js) -->

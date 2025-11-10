@@ -115,11 +115,30 @@ class ShowEmailTemplate extends Component
     {
         try {
             $this->validate([
-                "test_email" => "required",
+                "test_email" => "required|email",
             ]);
 
+            // Check if template exists
+            if (!$this->template) {
+                session()->flash('error', "Template not found.");
+                return;
+            }
+
+            // Verify email configuration is loaded
+            $mailHost = config('mail.mailers.smtp.host');
+            if (!$mailHost) {
+                session()->flash('error', "Email configuration not set. Please configure email settings first.");
+                \Log::error('Email configuration missing', [
+                    'mail_host' => $mailHost,
+                    'mail_config' => config('mail.mailers.smtp')
+                ]);
+                return;
+            }
+
             $user = \Auth::user();
-            switch ($this->selectedTemplate->template_key) {
+            
+            // Use $this->template instead of undefined $this->selectedTemplate
+            switch ($this->template->template_key) {
                 case 'welcome-email':
                     event(new UserRegistered(
                         $user,
@@ -131,16 +150,39 @@ class ShowEmailTemplate extends Component
                     break;
                 default:
                     Mail::to($this->test_email)->send(new DynamicEmail(
-                        $this->selectedTemplate->template_key,
+                        $this->template->template_key,
                         [],
                         $user,
                     ));
             }
 
-            session()->flash('email-send', "Please check your test email.");
-            $this->showEmailModal();
+            \Log::info('Test email sent successfully', [
+                'recipient' => $this->test_email,
+                'template_key' => $this->template->template_key,
+                'mail_host' => config('mail.mailers.smtp.host')
+            ]);
+
+            session()->flash('email-send', "Test email sent successfully to {$this->test_email}. Please check your inbox.");
+            
+            // Clear the test email field after sending
+            $this->test_email = '';
+            
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Re-throw validation exceptions to show errors in UI
+            throw $e;
         } catch (\Throwable $th) {
-            \Debugbar::addMessage("Error:" . $th->getMessage());
+            \Log::error("Error sending test email: " . $th->getMessage(), [
+                'exception' => $th,
+                'template_key' => $this->template->template_key ?? 'unknown',
+                'test_email' => $this->test_email,
+                'mail_config' => [
+                    'host' => config('mail.mailers.smtp.host'),
+                    'port' => config('mail.mailers.smtp.port'),
+                    'from_address' => config('mail.from.address')
+                ]
+            ]);
+            
+            session()->flash('error', "Failed to send test email: " . $th->getMessage());
         }
     }
 
