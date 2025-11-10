@@ -43,8 +43,8 @@
             <a class="nav-link {{ request()->is('facilities*') ? 'active' : '' }}" href="/facilities">Facilities</a>
             <a class="nav-link {{ request()->is('footer-setting*') ? 'active' : '' }}" href="/footer-setting">Footer Settings</a>
             <a class="nav-link {{ request()->is('general-setting*') ? 'active' : '' }}" href="/general-setting">General Settings</a>
-            <a class="nav-link {{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a>
             <a class="nav-link {{ Request::is('merchant/*') ? 'active mm-active' : '' }}" href="/merchant">Merchants</a>
+            <a class="nav-link {{ Request::is('merchantType/*') ? 'active mm-active' : '' }}" href="/merchantType">Merchant Types</a>
             <a class="nav-link {{ request()->is('payment-gateway') ? 'active' : '' }}" href="/payment-gateway">Payment Gateways</a>
             <a class="nav-link {{ request()->is('preference/currencies*') ? 'active' : '' }}" href="/preference/currencies">Currency List</a>
             <a class="nav-link {{ request()->is('preference/languages*') ? 'active' : '' }}" href="/preference/languages">Language Settings</a>
