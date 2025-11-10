@@ -20,13 +20,15 @@ class SetGlobalCacheHeaders
     {
         $response = $next($request);
 
+        // Use headers->set() which works for all Response types
         if (!Auth::check() && !$request->is('admin/*') && !$request->is('api/*')) {
-            $response->header('Cache-Control', 'public, max-age=3600, s-maxage=3600');
-            $response->header('Pragma', '');
-            $response->header('Expires', '');
+            $response->headers->set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+            $response->headers->set('Pragma', '');
+            $response->headers->set('Expires', '');
         } else {
-            $response->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate');
         }
+
         return $response;
     }
 }
