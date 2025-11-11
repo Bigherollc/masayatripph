@@ -405,12 +405,12 @@ class ToursController extends Controller
                 });
 
                 // Country filter
-                $q->when($request->filled('country'), function ($q) use ($country) {
+                $q->when($request->filled('countries') && !empty($country), function ($q) use ($country) {
                     $q->whereIn('country', $country);
                 });
 
                 // City filter
-                $q->when($request->filled('city'), function ($q) use ($city) {
+                $q->when($request->filled('cities') && !empty($city), function ($q) use ($city) {
                     $q->whereIn('city', $city);
                 });
             })
