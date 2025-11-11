@@ -317,8 +317,8 @@ class ToursController extends Controller
             $destination = $request->destination;
             $desired_date = $request->has('desired_date') ? Carbon::parse($request->desired_date) : Carbon::now();
             $pax = $request->pax;
-            $country = $request->country;
-            $city = $request->city;
+            $country = $request->countries;
+            $city = $request->cities;
             $inclusions = $request->inclusions;
             $tour_types = $request->tour_types;
             $filters = $request->filters;
@@ -327,6 +327,24 @@ class ToursController extends Controller
 
             $filter_tour_type = $request->filter_tour_type;
             $filter_tour_category = $request->tour_category;
+
+            $vouchers = TravelPackage::pluck('voucherId');
+
+            // Get distinct countries and cities from filtered query (without pagination)
+            // $packageIds = (clone $query)->pluck('voucherId');
+
+            // Now, query the Vouchers that belong to these packages and get the distinct countries/cities
+            $countries = Voucher::whereIn('id', $vouchers)
+                ->distinct()
+                ->pluck('country')
+                ->filter()
+                ->values();
+
+            $cities = Voucher::whereIn('id', $vouchers)
+                ->distinct()
+                ->pluck('city')
+                ->filter()
+                ->values();
 
             $query = TravelPackage::with([
                 'voucher',
@@ -388,12 +406,12 @@ class ToursController extends Controller
 
                 // Country filter
                 $q->when($request->filled('country'), function ($q) use ($country) {
-                    $q->where('country', $country);
+                    $q->whereIn('country', $country);
                 });
 
                 // City filter
                 $q->when($request->filled('city'), function ($q) use ($city) {
-                    $q->where('city', $city);
+                    $q->whereIn('city', $city);
                 });
             })
             // Tour types filter
@@ -417,22 +435,6 @@ class ToursController extends Controller
             ->when($request->filled('tour_category') && count($filter_tour_category) > 0, function ($q) use ($filter_tour_category) {
                 $q->whereIn('tour_category', $filter_tour_category);
             });
-
-            // Get distinct countries and cities from filtered query (without pagination)
-            $packageIds = (clone $query)->pluck('voucherId');
-
-            // Now, query the Vouchers that belong to these packages and get the distinct countries/cities
-            $countries = Voucher::whereIn('id', $packageIds)
-                ->distinct()
-                ->pluck('country')
-                ->filter()
-                ->values();
-
-            $cities = Voucher::whereIn('id', $packageIds)
-                ->distinct()
-                ->pluck('city')
-                ->filter()
-                ->values();
 
             $tours = $query->paginate(12);
 
