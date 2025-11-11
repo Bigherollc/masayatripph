@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Coupon\Http\Controllers\CouponController;
 use Modules\Coupon\Http\Controllers\CouponCategoryController;
+use Modules\Coupon\Http\Controllers\CouponRedeemController;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,7 +18,11 @@ use Modules\Coupon\Http\Controllers\CouponCategoryController;
 
 Route::group(['middleware' => 'auth:admin'], function () {
     Route::resource('coupon/category', CouponCategoryController::class)->names('coupon.category');
-    Route::resource('coupons', CouponController::class)->names('coupons');    
+    Route::resource('coupons', CouponController::class)->names('coupons');
+
+    Route::get('coupon-redemption', [CouponRedeemController::class, 'index'])->name('coupon.redemptions');
+    Route::get('export/redemption-list', [CouponRedeemController::class, 'exportRedemptionData'])->name('export.redemptions');
+
 });
 
 Route::get('coupons-and-deals', [CouponController::class,'couponsAndDeals'])->name('coupons-and-deals');

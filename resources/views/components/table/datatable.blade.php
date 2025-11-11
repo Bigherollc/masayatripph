@@ -6,7 +6,10 @@
             @foreach($columns as $column)
                 <th style="width: {{optional($column)['width']}}">{{$column['title']}}</th>
             @endforeach
-            <th style="width: 10%">Actions</th>
+            @isset($action)
+                <th style="width: 10%">Actions</th>
+            @endisset
+
         </tr>
         </thead>
         <tbody>
