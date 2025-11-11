@@ -23,6 +23,14 @@
             </div>
 
             <div class="col-md-6">
+                <x-form.selectinput required :options="$tour_types" name="tour_type" label="Tour Type" placeholder="Select Tour Type"/>
+            </div>
+            <div class="col-md-6">
+                <x-form.selectinput required :options="$tour_categories" name="tour_category" label="Tour Category" placeholder="Select Tour Category"/>
+            </div>
+
+
+            <div class="col-md-6">
                 <x-form.numberinput required name="price" label="Price" placeholder="Enter Price"/>
             </div>
             <div class="col-md-6">

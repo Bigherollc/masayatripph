@@ -325,6 +325,9 @@ class ToursController extends Controller
             $minPrice = $request->input('minPrice', 0);
             $maxPrice = $request->input('maxPrice', 999999);
 
+            $filter_tour_type = $request->filter_tour_type;
+            $filter_tour_category = $request->tour_category;
+
             $query = TravelPackage::with([
                 'voucher',
                 'voucher.packageInclusion',
@@ -405,7 +408,31 @@ class ToursController extends Controller
                 if (in_array('transportations', $filters)) {
                     $q->whereNotNull('transportations');
                 }
+            })
+
+            // Tour type and category filter
+            ->when($request->filled('filter_tour_type') && count($filter_tour_type) > 0, function ($q) use ($filter_tour_type) {
+                $q->whereIn('tour_type', $filter_tour_type);
+            })
+            ->when($request->filled('tour_category') && count($filter_tour_category) > 0, function ($q) use ($filter_tour_category) {
+                $q->whereIn('tour_category', $filter_tour_category);
             });
+
+            // Get distinct countries and cities from filtered query (without pagination)
+            $packageIds = (clone $query)->pluck('voucherId');
+
+            // Now, query the Vouchers that belong to these packages and get the distinct countries/cities
+            $countries = Voucher::whereIn('id', $packageIds)
+                ->distinct()
+                ->pluck('country')
+                ->filter()
+                ->values();
+
+            $cities = Voucher::whereIn('id', $packageIds)
+                ->distinct()
+                ->pluck('city')
+                ->filter()
+                ->values();
 
             $tours = $query->paginate(12);
 
@@ -419,7 +446,11 @@ class ToursController extends Controller
                     'last_page' => $tours->lastPage(),
                     'next_page_url' => $tours->nextPageUrl(),
                     'prev_page_url' => $tours->previousPageUrl(),
-                ]
+                ],
+                'filters' => [
+                    'countries' => $countries,
+                    'cities' => $cities,
+                ],
             ], 200);
 
         } catch (\Exception $e) {
