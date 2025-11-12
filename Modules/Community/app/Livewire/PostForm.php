@@ -44,7 +44,7 @@ class PostForm extends Component
         '0' => 'Draft',
         '1' => 'Published',
     ];
-    public $share_points;
+    public $share_points = 0;
 
     public function rules()
     {

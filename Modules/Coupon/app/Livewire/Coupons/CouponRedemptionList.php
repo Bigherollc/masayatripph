@@ -2,6 +2,7 @@
 
 namespace Modules\Coupon\Livewire\Coupons;
 
+use App\Models\CouponTransaction;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Modules\Coupon\Models\UserCoupon;
@@ -32,19 +33,18 @@ class CouponRedemptionList extends Component
 
     public function render()
     {
-        $data = UserCoupon::query()
+        $data = CouponTransaction::query()
             ->select(
-                'user_coupons.id',
+                'coupon_transactions.id',
                 'users.id as user_id',
                 \DB::raw("CONCAT(users.firstName, ' ', users.lastName) as user_name"),
                 'coupons.name as coupon_name',
                 'coupon_categories.name as category_name',
-                \DB::raw('DATE(user_coupons.updated_at) as redeemed_at')
+                \DB::raw('DATE(coupon_transactions.created_at) as redeemed_at')
             )
-            ->leftJoin('users', 'users.id', '=', 'user_coupons.user_id')
-            ->leftJoin('coupons', 'coupons.id', '=', 'user_coupons.coupon_id')
+            ->leftJoin('users', 'users.id', '=', 'coupon_transactions.user_id')
+            ->leftJoin('coupons', 'coupons.id', '=', 'coupon_transactions.coupon_id')
             ->leftJoin('coupon_categories', 'coupon_categories.id', '=', 'coupons.category_id')
-            ->where('user_coupons.isRedeemed', 1) // ✅ always filter redeemed
             ->when($this->search, function ($query) {
                 $query->where(function ($subQuery) {
                     $subQuery->where('users.firstName', 'like', '%' . $this->search . '%')
@@ -54,8 +54,10 @@ class CouponRedemptionList extends Component
                         ->orWhere('coupon_categories.description', 'like', '%' . $this->search . '%');
                 });
             })
-            ->orderByDesc('user_coupons.updated_at')
-            ->paginate(10);
+            ->orderByDesc('coupon_transactions.created_at')
+        ->paginate(10);
+
+
 
         return view('coupon::livewire.admin.redemption.redemption_list', [
             'data' => $data,

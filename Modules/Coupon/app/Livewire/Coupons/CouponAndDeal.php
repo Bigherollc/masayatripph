@@ -2,6 +2,7 @@
 
 namespace Modules\Coupon\Livewire\Coupons;
 
+use App\Models\CouponTransaction;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -103,6 +104,15 @@ class CouponAndDeal extends Component
     {
        if( Auth::check()){
            auth()->user()->coupons()->attach($id);
+           $user = auth()->user();
+           $user_coupons = UserCoupon::where('user_id',$user->id)->where('coupon_id', $id)->first();
+
+           CouponTransaction::create([
+                'user_id' => $user->id,
+                'coupon_id' => $id,
+                'user_coupon_id' => $user_coupons->id,
+                'status' => 'redeemed',
+            ]);
            session()->flash('success', __('messages.coupon_successfully_claimed'));
        }else{
 
