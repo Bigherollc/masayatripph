@@ -53,12 +53,15 @@ class MembershipUserController extends Controller
         $membershipUsers = MembershipUser::query()
             ->join('users', 'users.id', '=', 'membership_users.user_id')
             ->join('membership_plans', 'membership_plans.id', '=', 'membership_users.plan_id')
+            ->leftJoin('customers', 'customers.userId', '=', 'users.id')
             ->select(
                 'users.id',
                 'users.membership_number',
                 'users.firstName',
                 'users.lastName',
                 'users.email',
+                'users.mobileNumber as phone',
+                \DB::raw('COALESCE(DATE_FORMAT(customers.birthday, "%Y-%m-%d"), "N/A") as birthday'),
                 'membership_plans.name as plan',
                 'membership_users.created_at',
                 'membership_users.updated_at'
@@ -80,7 +83,7 @@ class MembershipUserController extends Controller
             "Expires"             => "0"
         ];
 
-        $columns = ['SI', 'Member ID', 'First Name', 'Last Name', 'Email', 'Plan', 'Date Created', 'Date Updated'];
+        $columns = ['SI', 'Member ID', 'First Name', 'Last Name', 'Email','Phone','Birthday', 'Plan', 'Date Created', 'Date Updated'];
 
         $callback = function () use ($membershipUsers, $columns) {
             $file = fopen('php://output', 'w');
@@ -96,6 +99,8 @@ class MembershipUserController extends Controller
                     'First Name'   => $user->firstName,
                     'Last Name'    => $user->lastName,
                     'Email'        => $user->email,
+                    'Phone'        => $user->mobile,
+                    'Birthday'     => $user->birthday,
                     'Plan'         => $user->plan,
                     'Date Created' => $user->created_at ? date('d-m-Y', strtotime($user->created_at)) : '',
                     'Date Updated' => $user->updated_at ? date('d-m-Y', strtotime($user->updated_at)) : '',
