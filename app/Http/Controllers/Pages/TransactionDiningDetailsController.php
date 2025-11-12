@@ -75,9 +75,12 @@ class TransactionDiningDetailsController extends Controller
                 $query->whereBetween('consumedAt', [$start, $end]);
             }
         } else {
+            // dd($request->all());
+            if (!empty($request->input('dates'))) {
                 $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
                     $q->whereBetween('orderDate', [$start, $end]);
                 });
+            }
         }
 
         if ($request->filled('paymentStatus')) {
