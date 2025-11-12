@@ -28,6 +28,9 @@ class TravelPackageTransactionController extends Controller
                 $endDate = $filter[1];
             }
 
+            $start = \Carbon\Carbon::createFromFormat('m/d/Y', $startDate)->startOfDay();
+            $end = \Carbon\Carbon::createFromFormat('m/d/Y', $endDate)->endOfDay();
+
             $dateRange = $startDate.' - '.$endDate;
 //
 //            $response = $client->request('GET', config('app.url').'/api/travelPackage/transaction/all', [
@@ -54,15 +57,28 @@ class TravelPackageTransactionController extends Controller
 //                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant')
 //                ->paginate(10);
 
-            $transactions = Transaction::query()
+            $query = Transaction::query()
                 ->join('guestInformation', 'guestInformation.transactionId', '=', 'transactions.id')
                 ->join('transactionStatus', 'transactionStatus.id', '=', 'transactions.transactionStatusId')
                 ->join('transactionDeals','transactionDeals.transactionId','=','transactions.id')
                 ->join('transactionTravelPackageDetails','transactionTravelPackageDetails.transactionDealsId','=','transactionDeals.id')
                 ->join('travelPackages','transactionTravelPackageDetails.travelPackageId','=','travelPackages.id')
                 ->leftJoin('merchants','travelPackages.merchantId','=','merchants.id')
-                ->leftJoin('vouchers','travelPackages.voucherId','=','vouchers.id')
-                ->select([
+                ->leftJoin('vouchers','travelPackages.voucherId','=','vouchers.id');
+
+                if ($request->has('filterBy') && $request->get('filterBy') !== 'all') {
+                    if ($request->get('filterBy') === 'bookingDate') {
+                        $query->whereBetween('transactions.orderDate', [$start, $end]);
+                    } elseif ($request->get('filterBy') === 'tour') {
+                        $query->whereBetween('transactionTravelPackageDetails.desiredDate', [$start, $end]);
+                    }
+                }
+
+                if ($request->has('paymentStatus') && $request->get('paymentStatus')) {
+                    $query->where('transactions.transactionStatusId', (int)$request->get('paymentStatus'));
+                }
+
+               $transactions = $query->select([
                     'transactions.id',
                     'transactions.orderDate as order_date',
                     'transactions.amountPaid as amount_paid',

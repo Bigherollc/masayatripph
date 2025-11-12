@@ -61,6 +61,68 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
+                                <h4 class="header-title mt-0">Filter Transactions</h4>
+                                <small class="mt-3">Please click filter button to view results.</small>
+                            </div>
+                            <div class="card-body">
+                                <form method="GET" action="/diningTransactionDetail">
+                                    <div class="row">
+                                        <div class="col-3">
+                                            <div class="form-group">
+                                                <label for="filterBy">Filter By</label>
+                                                <select name="filterBy" id="filterBy" class="form-control">
+                                                    <option value="" hidden>Select Filter</option>
+                                                    <option value="all" @if (Request::get('filterBy') == 'all')
+                                                        {{ 'selected' }}
+                                                        @endif>All
+                                                    </option>
+                                                    <option
+                                                        value="bookingDate" @if (Request::get('filterBy') == 'bookingDate')
+                                                        {{ 'selected' }}
+                                                        @endif>Booking Date
+                                                    </option>
+                                                    <option
+                                                        value="consumedDate" @if (Request::get('filterBy') == 'consumedDate')
+                                                        {{ 'selected' }}
+                                                        @endif>Consumed Date
+                                                    </option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group w-100">
+                                                <label for="dates">Select Date</label>
+                                                <input type="text" name="dates" id="dates" class="form-control"
+                                                       value="{{ $dateRange }}" @if(Request::get('filterBy') == 'all')
+                                                    {{ 'disabled' }}
+                                                    @endif>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group w-100">
+                                                <label for="paymentStatus">Filter By</label>
+                                                <select name="paymentStatus" id="paymentStatus" class="form-control">
+                                                    <option value="">All</option>
+                                                    <option
+                                                        @if(\Illuminate\Support\Facades\Request::get('paymentStatus')) selected
+                                                        @endif value="2">Unpaid
+                                                    </option>
+                                                    <option value="3">Paid</option>
+                                                    <option value="4">Cancelled</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <button type="submit" class="btn btn-primary mt-4" style="width: 100%">
+                                                Filter
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
                                 <h5>List of Dining Transactions</h5>
                                 <small>Below are the list of dining Transactions</small>
                             </div>
@@ -156,6 +218,9 @@
                                         </tbody>
 
                                     </table>
+                                    <div class="mt-4">
+                                        {{ $transactionDiningDetails->links("pagination::bootstrap-5") }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -185,7 +250,11 @@
         $(document).ready(function() {
             var table = $('#diningTransactionTable').DataTable({
                 dom: 'Bfrtip',
-                buttons: ['csv', 'excel', 'pdf']
+                buttons: ['csv', 'excel', 'pdf'],
+                 pageLength: 10,       // ✅ Show 10 records per page
+            lengthMenu: [10, 25, 50, 100],
+            responsive: true,
+            order: [[0, 'desc']],
             });
         })
     </script>

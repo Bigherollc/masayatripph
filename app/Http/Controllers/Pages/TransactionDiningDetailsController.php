@@ -42,21 +42,58 @@ class TransactionDiningDetailsController extends Controller
         }
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        try {
-            // Fetch transaction dining details directly from the database using Eloquent
-            $transactionDiningDetails = TransactionDiningDetails::with(['transactionDeals', 'transactionDeals',  'voucher.restaurant'])->whereHas('transactionDeals.transaction.user')->get(); // Adjust this query as needed (e.g., with filters)
 
-            return view('dining.transactionDetail.index', [
-                'pageType' => 'withHeader',
-                'transactionDiningDetails' => $transactionDiningDetails,
-            ]);
-        } catch (\Exception $e) {
-            // Catch general exceptions and handle them
-            throw new \Exception($e->getMessage());
+        if (empty($request->input('dates'))) {
+            $startDate = date('m/d/Y', strtotime('monday this week'));
+            $endDate = date('m/d/Y', strtotime('sunday this week'));
+        } else {
+            $filter = explode(' - ', $request->input('dates'));
+            $startDate = $filter[0];
+            $endDate = $filter[1];
         }
+
+        $start = \Carbon\Carbon::createFromFormat('m/d/Y', $startDate)->startOfDay();
+        $end = \Carbon\Carbon::createFromFormat('m/d/Y', $endDate)->endOfDay();
+        $dateRange = $startDate . ' - ' . $endDate;
+
+        $query = TransactionDiningDetails::with([
+            'transactionDeals.transaction.user',
+            'voucher.restaurant',
+            'transactionDeals.transaction.transactionStatus',
+        ]);
+        $transactionDiningDetails = TransactionDiningDetails::with([
+            'transactionDeals',
+            'transactionDeals',
+            'voucher.restaurant'])->whereHas('transactionDeals.transaction.user')->get();
+            // dd($request->all());
+        if ($request->has('filterBy') && $request->get('filterBy') !== 'all') {
+            if ($request->get('filterBy') === 'bookingDate') {
+                $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
+                    $q->whereBetween('orderDate', [$start, $end]);
+                });
+            } elseif ($request->get('filterBy') === 'consumedDate') {
+                $query->whereBetween('consumedAt', [$start, $end]);
+            }
+        }
+
+        if ($request->filled('paymentStatus')) {
+            $query->whereHas('transactionDeals.transaction', function ($q) use ($request) {
+                $q->where('transactionStatusId', (int)$request->get('paymentStatus'));
+            });
+        }
+
+        $transactionDiningDetails = $query->paginate(10);
+
+        // Step 6️⃣: Return to view
+        return view('dining.transactionDetail.index', [
+            'pageType' => 'withHeader',
+            'transactionDiningDetails' => $transactionDiningDetails,
+            'dateRange' => $dateRange,
+        ]);
     }
+
 
     public function createOld()
     {
