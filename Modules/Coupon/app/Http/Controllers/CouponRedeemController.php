@@ -22,9 +22,20 @@ class CouponRedeemController extends Controller
 
     public function exportRedemptionData()
     {
-        $couponRedemptions = UserCoupon::with(['user', 'coupon', 'coupon.category'])
-            ->where('isRedeemed', 1)
-            ->orderByDesc('updated_at')
+        // Fetch data using joins (no Eloquent relations needed)
+        $couponRedemptions = \DB::table('coupon_transactions')
+            ->select(
+                'coupon_transactions.id',
+                'users.id as user_id',
+                \DB::raw("CONCAT(users.firstName, ' ', users.lastName) as user_name"),
+                'coupons.name as coupon_name',
+                'coupon_categories.name as category_name',
+                \DB::raw('DATE(coupon_transactions.created_at) as redeemed_at')
+            )
+            ->leftJoin('users', 'users.id', '=', 'coupon_transactions.user_id')
+            ->leftJoin('coupons', 'coupons.id', '=', 'coupon_transactions.coupon_id')
+            ->leftJoin('coupon_categories', 'coupon_categories.id', '=', 'coupons.category_id')
+            ->orderByDesc('coupon_transactions.created_at')
             ->get();
 
         if ($couponRedemptions->isEmpty()) {
@@ -48,17 +59,15 @@ class CouponRedeemController extends Controller
             fputcsv($file, $columns);
 
             $i = 1;
-            foreach ($couponRedemptions as $coupon_redemption) {
-                $row = [
+            foreach ($couponRedemptions as $row) {
+                fputcsv($file, [
                     $i,
-                    $coupon_redemption->user->id ?? 'N/A',
-                    trim(($coupon_redemption->user->firstName ?? '') . ' ' . ($coupon_redemption->user->lastName ?? '')),
-                    $coupon_redemption->coupon->name ?? 'N/A',
-                    $coupon_redemption->coupon->category->name ?? 'N/A',
-                    $coupon_redemption->updated_at?->format('Y-m-d') ?? 'N/A',
-                ];
-
-                fputcsv($file, $row);
+                    $row->user_id ?? 'N/A',
+                    $row->user_name ?? 'N/A',
+                    $row->coupon_name ?? 'N/A',
+                    $row->category_name ?? 'N/A',
+                    $row->redeemed_at ?? 'N/A',
+                ]);
                 $i++;
             }
 
@@ -67,6 +76,7 @@ class CouponRedeemController extends Controller
 
         return response()->stream($callback, 200, $headers);
     }
+
 
 
 }
