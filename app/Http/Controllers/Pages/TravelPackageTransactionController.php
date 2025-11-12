@@ -66,7 +66,7 @@ class TravelPackageTransactionController extends Controller
                 ->leftJoin('merchants','travelPackages.merchantId','=','merchants.id')
                 ->leftJoin('vouchers','travelPackages.voucherId','=','vouchers.id');
 
-                if ($request->has('filterBy') && $request->get('filterBy') !== 'all') {
+                if ($request->has('filterBy') && $request->get('filterBy') !== 'all' && $request->get('filterBy') !=  null) {
                     if ($request->get('filterBy') === 'bookingDate') {
                         $query->whereBetween('transactions.orderDate', [$start, $end]);
                     } elseif ($request->get('filterBy') === 'tour') {
