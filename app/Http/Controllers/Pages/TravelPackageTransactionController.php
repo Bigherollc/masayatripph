@@ -72,6 +72,8 @@ class TravelPackageTransactionController extends Controller
                     } elseif ($request->get('filterBy') === 'tour') {
                         $query->whereBetween('transactionTravelPackageDetails.desiredDate', [$start, $end]);
                     }
+                } else {
+                    $query->whereBetween('transactions.orderDate', [$start, $end]);
                 }
 
                 if ($request->has('paymentStatus') && $request->get('paymentStatus')) {

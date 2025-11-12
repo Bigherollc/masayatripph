@@ -59,16 +59,14 @@ class TransactionDiningDetailsController extends Controller
         $dateRange = $startDate . ' - ' . $endDate;
 
         $query = TransactionDiningDetails::with([
-            'transactionDeals.transaction.user',
+            'transactionDeals',
+            'transactionDeals.transaction',
             'voucher.restaurant',
             'transactionDeals.transaction.transactionStatus',
-        ]);
-        $transactionDiningDetails = TransactionDiningDetails::with([
-            'transactionDeals',
-            'transactionDeals',
-            'voucher.restaurant'])->whereHas('transactionDeals.transaction.user')->get();
+        ])->whereHas('transactionDeals.transaction.user');
+
             // dd($request->all());
-        if ($request->has('filterBy') && $request->get('filterBy') !== 'all') {
+        if ($request->has('filterBy') && $request->get('filterBy') !== 'all' && $request->get('filterBy') !=  null) {
             if ($request->get('filterBy') === 'bookingDate') {
                 $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
                     $q->whereBetween('orderDate', [$start, $end]);
@@ -76,6 +74,10 @@ class TransactionDiningDetailsController extends Controller
             } elseif ($request->get('filterBy') === 'consumedDate') {
                 $query->whereBetween('consumedAt', [$start, $end]);
             }
+        } else {
+                $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
+                    $q->whereBetween('orderDate', [$start, $end]);
+                });
         }
 
         if ($request->filled('paymentStatus')) {
@@ -380,12 +382,44 @@ class TransactionDiningDetailsController extends Controller
 
     public function exportData(Request $request)
     {
-        $transactionDiningDetails = TransactionDiningDetails::with([
-            'transactionDeals',
-            'transactionDeals',
-            // 'transactionDeals.transaction.user',
-            'voucher.restaurant'
-        ])->whereHas('transactionDeals.transaction.user')->get();
+
+        if (empty($request->input('dates'))) {
+            $startDate = date('m/d/Y', strtotime('monday this week'));
+            $endDate = date('m/d/Y', strtotime('sunday this week'));
+        } else {
+            $filter = explode(' - ', $request->input('dates'));
+            $startDate = $filter[0];
+            $endDate = $filter[1];
+        }
+
+        $start = \Carbon\Carbon::createFromFormat('m/d/Y', $startDate)->startOfDay();
+        $end = \Carbon\Carbon::createFromFormat('m/d/Y', $endDate)->endOfDay();
+
+        $query = TransactionDiningDetails::with([
+            'transactionDeals.transaction',
+            'transactionDeals.transaction',
+            'voucher.restaurant',
+            'transactionDeals.transaction.transactionStatus',
+        ])->whereHas('transactionDeals.transaction.user');
+
+            // dd($request->all());
+        if ($request->has('filterBy') && $request->get('filterBy') !== 'all') {
+            if ($request->get('filterBy') === 'bookingDate') {
+                $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
+                    $q->whereBetween('orderDate', [$start, $end]);
+                });
+            } elseif ($request->get('filterBy') === 'consumedDate') {
+                $query->whereBetween('consumedAt', [$start, $end]);
+            }
+        }
+
+        if ($request->filled('paymentStatus')) {
+            $query->whereHas('transactionDeals.transaction', function ($q) use ($request) {
+                $q->where('transactionStatusId', (int)$request->get('paymentStatus'));
+            });
+        }
+
+        $transactionDiningDetails = $query->get();
 
         if ($transactionDiningDetails->count() === 0) {
             return back()->with('errors', 'No dining transactions found to export.');
