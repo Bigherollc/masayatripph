@@ -211,6 +211,12 @@ class CheckoutController extends Controller
                         ->where('user_id', Auth::id())
                         ->first();
 
+                        \Log::warning('Coupon lookup', [
+                            'user_id' => Auth::id(),
+                            'metadata_coupon_id' => $intent['metadata']['coupon'],
+                            'coupon_found' => $coupon ? true : false,
+                            'coupon_record' => $coupon, // full model
+                        ]);
                     if ($coupon) {
                         $coupon->update([
                             'isRedeemed' => true
