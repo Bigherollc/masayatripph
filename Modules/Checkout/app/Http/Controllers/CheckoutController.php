@@ -8,6 +8,7 @@ use App\Mail\Hotel\AdminCustomerCancellation;
 use App\Mail\Hotel\CustomerCancellation;
 use App\Mail\Hotel\HotelCancellation;
 use App\Models\CancellationPolicy;
+use App\Models\CouponTransaction;
 use App\Models\Hotel;
 use App\Models\Room;
 use App\Models\Transaction;
@@ -214,6 +215,11 @@ class CheckoutController extends Controller
                         $coupon->update([
                             'isRedeemed' => true
                         ]);
+
+                        CouponTransaction::where('user_coupon_id', $coupon->id)
+                            ->update([
+                                'status' => 'redeemed',
+                            ]);
                 }
 
                 try {

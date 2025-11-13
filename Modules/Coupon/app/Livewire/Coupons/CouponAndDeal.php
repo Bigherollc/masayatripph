@@ -111,7 +111,7 @@ class CouponAndDeal extends Component
                 'user_id' => $user->id,
                 'coupon_id' => $id,
                 'user_coupon_id' => $user_coupons->id,
-                'status' => 'redeemed',
+                'status' => 'pending',
             ]);
            session()->flash('success', __('messages.coupon_successfully_claimed'));
        }else{
