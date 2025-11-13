@@ -207,7 +207,9 @@ class CheckoutController extends Controller
 
 
                 if (isset($intent['metadata'])) {
-                    $coupon = UserCoupon::where('coupon_id', $intent['metadata']['coupon'])
+                    $metaCoupon = json_decode($intent['metadata']['coupon'], true);
+                    $couponId = $metaCoupon['id'];
+                    $coupon = UserCoupon::where('coupon_id', $couponId)
                         ->where('user_id', Auth::id())
                         ->first();
 
