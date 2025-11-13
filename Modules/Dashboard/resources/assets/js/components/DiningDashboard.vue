@@ -4,15 +4,15 @@
     import StatCard from "./StatCard.vue";
 
     const store = useStore();
-        
-    const dateRange = computed(() => store.state.dateRange);    
+
+    const dateRange = computed(() => store.state.dateRange);
     const filter_by = computed(() => store.state.filter_by);
     const isLoading = computed(() => store.state.isLoading);
 
     const stats = ref([
         { label: 'Total Revenue', value: 0, key: 'total_revenue' },
-        { label: 'Total Bookings', value: 0, key: 'total_bookings', url: '/transaction/travelPackage' },
-        { label: 'Active Bookings', value: 0, key: 'active_bookings' },
+        { label: 'Total Bookings', value: 0, key: 'total_bookings', url: '/diningTransactionDetail' },
+        { label: 'Transactions', value: 0, key: 'total_dining_transactions' },
         { label: 'Masaya Revenue', value: 0, key: 'masaya_points_revenue' },
     ]);
 
@@ -27,7 +27,7 @@
                 }
             })
         } catch (error) {
-            
+
         }
     };
 

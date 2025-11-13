@@ -52,26 +52,27 @@ class DashboardService
     {
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
 
-        return Transaction::whereHas(
-                $type === 'hotel' 
-                    ? 'transactionDeal.transactionHotelDetail'
-                    : 'transactionDeal.transactionTravelPackageDetail'
-            )
+        $relation = match ($type) {
+            'hotel' => 'transactionDeal.transactionHotelDetail',
+            'dining' => 'transactionDeal.transactionDiningDetail',
+            default => 'transactionDeal.transactionTravelPackageDetail',
+        };
+
+        return Transaction::whereHas($relation)
             ->whereNotNull('transactionNumber')
             ->whereIn('transactionStatusId', [
                 TransactionStatus::paid(),
                 TransactionStatus::used(),
                 TransactionStatus::earn()
             ])
-            ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
+            // ->whereNotIn('paymentMethod', ['Epic Points', 'Masaya Points'])
             ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
                 return $query->whereBetween('updated_at', [$startDate, $endDate]);
             })->sum('amountPaid') ?? 0;
     }
 
-    public function getDailyRevenue($dateRange = 'this_month', $paymentMethods = [])
+    public function getDailyRevenue($dateRange = 'this_month', $paymentMethods = [], $type = 'hotel')
     {
-        // Determine the start and end dates based on the selected option
         if ($dateRange === 'last_month') {
             $startDate = Carbon::now()->subMonthNoOverflow()->startOfMonth();
             $endDate = Carbon::now()->subMonthNoOverflow()->endOfMonth();
@@ -79,20 +80,21 @@ class DashboardService
             $startDate = Carbon::now()->startOfMonth();
             $endDate = Carbon::now()->endOfMonth();
         } else {
-            // Handle custom date range
             [$startDate, $endDate] = explode(' - ', $dateRange);
             $startDate = Carbon::createFromFormat('m/d/Y', trim($startDate));
             $endDate = Carbon::createFromFormat('m/d/Y', trim($endDate));
         }
 
-        // Calculate the number of days in the range
         $daysInRange = $startDate->diffInDays($endDate) + 1;
-
-        // Initialize an array of 0's with the length of days in the range
         $dailyRevenue = array_fill(0, $daysInRange, 0);
 
-        // Fetch revenue data within the date range
-        $revenues = Transaction::whereHas('transactionDeal.transactionHotelDetail')
+        $relation = match ($type) {
+            'hotel' => 'transactionDeal.transactionHotelDetail',
+            'dining' => 'transactionDeal.transactionDiningDetail',
+            default => 'transactionDeal.transactionTravelPackageDetail',
+        };
+
+        $revenues = Transaction::whereHas($relation)
             ->whereNotNull('transactionNumber')
             ->whereIn('transactionStatusId', [
                 TransactionStatus::paid(),
@@ -105,10 +107,8 @@ class DashboardService
             ->whereBetween('updated_at', [$startDate, $endDate])
             ->get();
 
-        // Populate the revenue data into the daily array
         foreach ($revenues as $transaction) {
             $dayIndex = $startDate->diffInDays(Carbon::parse($transaction->updated_at));
-
             if ($dayIndex >= 0 && $dayIndex < $daysInRange) {
                 $dailyRevenue[$dayIndex] += $transaction->amountPaid;
             }
@@ -121,11 +121,13 @@ class DashboardService
     {
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
 
-        return Transaction::whereHas(
-                $type === 'hotel' 
-                    ? 'transactionDeal.transactionHotelDetail' 
-                    : 'transactionDeal.transactionTravelPackageDetail'
-            )
+        $relation = match ($type) {
+            'hotel' => 'transactionDeal.transactionHotelDetail',
+            'dining' => 'transactionDeal.transactionDiningDetail',
+            default => 'transactionDeal.transactionTravelPackageDetail',
+        };
+
+        return Transaction::whereHas($relation)
             ->whereIn('transactionStatusId', [
                 TransactionStatus::paid(),
                 TransactionStatus::used(),
@@ -137,9 +139,14 @@ class DashboardService
             ->count();
     }
 
-    public function getTotalTransactions($filter, $dateRange)
+    public function getTotalTransactions($filter, $dateRange, $type = 'hotel')
     {
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
+
+        $relation = match ($type) {
+            'hotel' => 'transactionDeal.transactionHotelDetail',
+            'dining' => 'transactionDeal.transactionDiningDetail'
+        };
 
         return Transaction::query()
             ->when($startDate, function ($query) use ($startDate, $endDate) {
@@ -152,11 +159,13 @@ class DashboardService
     {
         [$startDate, $endDate] = $this->getDateRange($filter, $dateRange);
 
-        return Transaction::whereHas(
-                $type === 'hotel' 
-                    ? 'transactionDeal.transactionHotelDetail' 
-                    : 'transactionDeal.transactionTravelPackageDetail'
-            )
+        $relation = match ($type) {
+            'hotel' => 'transactionDeal.transactionHotelDetail',
+            'dining' => 'transactionDeal.transactionDiningDetail',
+            default => 'transactionDeal.transactionTravelPackageDetail',
+        };
+
+        return Transaction::whereHas($relation)
             ->whereNotNull('transactionNumber')
             ->whereIn('transactionStatusId', [
                 TransactionStatus::paid(),

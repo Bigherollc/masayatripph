@@ -45,4 +45,9 @@ class TransactionDeal extends Model
     {
         return $this->hasMany(TransactionTransportationDetail::class, 'transactionDealsId', 'id');
     }
+
+    public function transactionDiningDetail()
+    {
+        return $this->hasMany(TransactionDiningDetails::class, 'transactionDealsId', 'id');
+    }
 }
