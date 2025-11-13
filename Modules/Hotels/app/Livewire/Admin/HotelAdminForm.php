@@ -198,25 +198,51 @@ class HotelAdminForm extends Component
         switch ($tab) {
             case 'general':
             {
-                $rules = [
-                    'propertyTypeId' => ['required', 'integer', 'exists:hotelPropertyTypes,id'],
-                    'hotelName' => ['required', 'string', 'max:255'],
-                    'contactNumber' => ['required', 'string', 'max:20'],
-                    'email' => ['required', 'email', 'max:255'],
-                    'minimumRate' => ['required', 'numeric', 'min:0'],
-                    'description' => ['required', 'string'],
-                    'featured_image' => ['array',  'max:1', 'required_if:id,null'],
-                    'featured_image.*' => ['image', 'max:2048'],
-                    'additional_images.*' => ['image', 'max:2048'],
-                    'additional_images' => ['array',  'required_if:id,null'],
-                ];
+                // $rules = [
+                //     'propertyTypeId' => ['required', 'integer', 'exists:hotelPropertyTypes,id'],
+                //     'hotelName' => ['required', 'string', 'max:255'],
+                //     'contactNumber' => ['required', 'string', 'max:20'],
+                //     'email' => ['required', 'email', 'max:255'],
+                //     'minimumRate' => ['required', 'numeric', 'min:0'],
+                //     'description' => ['required', 'string'],
+                //     'featured_image' => ['array',  'max:1', 'required_if:id,null'],
+                //     'featured_image.*' => ['image', 'max:2048'],
+                //     'additional_images.*' => ['image', 'max:2048'],
+                //     'additional_images' => ['array',  'required_if:id,null'],
+                // ];
 
-                $messages = [
-                    'featured_image.required_if' => 'The featured image is required.',
-                    'additional_images.required_if' => 'The featured image is required.',
-                ];
+                // $messages = [
+                //     'featured_image.required_if' => 'The featured image is required.',
+                //     'additional_images.required_if' => 'The featured image is required.',
+                // ];
 
-                $this->validate($rules, $messages);
+                // $this->validate($rules, $messages);
+
+                $this->validate([
+                        'propertyTypeId'        => ['required', 'integer', 'exists:hotelPropertyTypes,id'],
+                        'hotelName'             => ['required', 'string', 'max:255'],
+                        'contactNumber'         => ['required', 'string', 'max:20'],
+                        'email'                 => ['required', 'email', 'max:255'],
+                        'minimumRate'           => ['required', 'numeric', 'min:0'],
+                        'description'           => ['required', 'string'],
+
+                        'featured_image'        => ['array', 'max:1', 'required_without:id'],
+                        'featured_image.*'      => ['image', 'max:2048'],
+
+                        'additional_images'     => ['array', 'required_without:id'],
+                        'additional_images.*'   => ['image', 'max:2048'],
+                    ],
+                    [
+                        'featured_image.required_without' => 'A featured image is required.',
+                        'featured_image.*.image'          => 'The featured image must be an image file.',
+                        'featured_image.*.max'            => 'The featured image must not exceed 2MB.',
+
+                        'additional_images.required_without' => 'At least one additional image is required.',
+                        'additional_images.*.image'          => 'Each additional image must be an image file.',
+                        'additional_images.*.max'            => 'Each additional image must not exceed 2MB.',
+                    ]
+                );
+
 
                 break;
             }
@@ -229,7 +255,7 @@ class HotelAdminForm extends Component
                     'postal' => ['nullable', 'string', 'max:20'],
                     'country' => ['required'],
                 ]);
-                
+
                 break;
             }
             case 'affiliation':
@@ -360,122 +386,138 @@ class HotelAdminForm extends Component
 
     public function storeData($data)
     {
-        DB::transaction(function () use ($data) {
+        try {
+            DB::transaction(function () use ($data) {
 
-            // Save contract into storage
-            if(is_array($this->contract) && count($this->contract) > 0){
-                $fileName = $this->contract[0]->getClientOriginalName();
-                $filePath = 'hotel_contracts/' . $fileName;
-                $data['contract'] =  StorageService::storeToMultipleDisk($filePath, $this->contract[0]->get());
-            }
-            
-            $hotel = Hotel::create($data);
-            $this->id = $hotel->id;
+                // Save contract into storage
+                if(is_array($this->contract) && count($this->contract) > 0){
+                    $fileName = $this->contract[0]->getClientOriginalName();
+                    $filePath = 'hotel_contracts/' . $fileName;
+                    $data['contract'] =  StorageService::storeToMultipleDisk($filePath, $this->contract[0]->get());
+                }
 
-            if (count($this->featured_image)) {
-                foreach ($this->featured_image as $image) {
-                    $fileName = $image->getClientOriginalName();
-                    $filePath = 'hotel_images/' . $fileName;
+                $hotel = Hotel::create($data);
+                $this->id = $hotel->id;
 
-                    $upload = $image;                    
-                    $image = Image::read($image); 
+                if (count($this->featured_image)) {
+                    foreach ($this->featured_image as $image) {
+                        $fileName = $image->getClientOriginalName();
+                        $filePath = 'hotel_images/' . $fileName;
 
-                    
-                    $originalWidth = $image->width();
-                    $originalHeight = $image->height();
-                    
-                    $image = $image->resize(
-                        intval($originalWidth * 0.5),
-                        intval($originalHeight * 0.5)
-                    );
+                        $upload = $image;
+                        $image = Image::read($image);
 
-                    $savedPath = StorageService::storeToMultipleDisk(
-                        $filePath,
-                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
-                    );
-    
-                    HotelImage::firstOrCreate([
+
+                        $originalWidth = $image->width();
+                        $originalHeight = $image->height();
+
+                        $image = $image->resize(
+                            intval($originalWidth * 0.5),
+                            intval($originalHeight * 0.5)
+                        );
+
+                        $savedPath = StorageService::storeToMultipleDisk(
+                            $filePath,
+                            $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                        );
+
+                        HotelImage::firstOrCreate([
+                            'hotelId' => $hotel->id,
+                            'imagePath' => $savedPath,
+                            'isPrimary' => 1,
+                        ]);
+                    }
+                }
+
+                if (count($this->additional_images)) {
+                    logger($this->additional_images);
+                    foreach ($this->additional_images as $image) {
+                        $fileName = $image->getClientOriginalName();
+                        $filePath = 'hotel_images/' . $fileName;
+
+                        $upload = $image;
+                        $image = Image::read($image);
+
+
+                        $originalWidth = $image->width();
+                        $originalHeight = $image->height();
+
+                        $image = $image->resize(
+                            intval($originalWidth * 0.5),
+                            intval($originalHeight * 0.5)
+                        );
+
+                        $savedPath = StorageService::storeToMultipleDisk(
+                            $filePath,
+                            $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+                        );
+
+                        HotelImage::firstOrCreate([
+                            'hotelId' => $hotel->id,
+                            'imagePath' => $savedPath,
+                            'isPrimary' => 0,
+                        ]);
+                    }
+                }
+
+                if ($this->hotelFacility) {
+                    HotelFacility::where('id', $hotel->id)->delete();
+                    foreach ($this->hotelFacility as $facility_id) {
+                        HotelFacility::create([
+                            'hotelId' => $hotel->id,
+                            'facilityId' => (int)$facility_id,
+                        ]);
+                    }
+                }
+
+                if ($this->contactPeople_firstName) {
+                    HotelContactPerson::updateOrCreate(['hotelId' => $hotel->id], [
                         'hotelId' => $hotel->id,
-                        'imagePath' => $savedPath,
-                        'isPrimary' => 1,
+                        'firstName' => $this->contactPeople_firstName,
+                        'lastName' => $this->contactPeople_lastName,
+                        'email' => $this->contactPeople_email,
+                        'contactNumber' => $this->contactPeople_contactNumber,
+                        'designation' => $this->contactPeople_designation,
                     ]);
                 }
-            }
 
-            if (count($this->additional_images)) {
-                logger($this->additional_images);
-                foreach ($this->additional_images as $image) {
-                    $fileName = $image->getClientOriginalName();
-                    $filePath = 'hotel_images/' . $fileName;
-                    
-                    $upload = $image;                    
-                    $image = Image::read($image); 
-
-                    
-                    $originalWidth = $image->width();
-                    $originalHeight = $image->height();
-                    
-                    $image = $image->resize(
-                        intval($originalWidth * 0.5),
-                        intval($originalHeight * 0.5)
-                    );                    
-
-                    $savedPath = StorageService::storeToMultipleDisk(
-                        $filePath,
-                        $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
-                    );
-    
-                    HotelImage::firstOrCreate([
+                if ($this->daysToCancel !== null) {
+                    CancellationPolicy::updateOrCreate(['hotelId' => $hotel->id], [
                         'hotelId' => $hotel->id,
-                        'imagePath' => $savedPath,
-                        'isPrimary' => 0,
+                        'daysToCancel' => $this->daysToCancel,
+                        'isWithCancellationFee' => $this->isWithCancellationFee,
+                        'cancellationFee' => $this->cancellationFee ?? 0,
+                        'isRefundable' => $this->isRefundable,
+                        'refund' => $this->refund ?? 0,
+                        'policy' => $this->policy,
                     ]);
                 }
-            }
 
-            if ($this->hotelFacility) {
-                HotelFacility::where('id', $hotel->id)->delete();
-                foreach ($this->hotelFacility as $facility_id) {
-                    HotelFacility::create([
+                if ($this->termsAndConditions) {
+                    TermsAndConditions::updateOrCreate(['hotelId' => $hotel->id], [
                         'hotelId' => $hotel->id,
-                        'facilityId' => (int)$facility_id,
+                        'title' => $hotel->hotelName,
+                        'termsAndConditions' => $this->termsAndConditions,
+                        'status' => 1,
                     ]);
                 }
-            }
 
-            if ($this->contactPeople_firstName) {
-                HotelContactPerson::updateOrCreate(['hotelId' => $hotel->id], [
-                    'hotelId' => $hotel->id,
-                    'firstName' => $this->contactPeople_firstName,
-                    'lastName' => $this->contactPeople_lastName,
-                    'email' => $this->contactPeople_email,
-                    'contactNumber' => $this->contactPeople_contactNumber,
-                    'designation' => $this->contactPeople_designation,
-                ]);
-            }
+            });
+        } catch (\Throwable $e) {
 
-            if ($this->daysToCancel !== null) {
-                CancellationPolicy::updateOrCreate(['hotelId' => $hotel->id], [
-                    'hotelId' => $hotel->id,
-                    'daysToCancel' => $this->daysToCancel,
-                    'isWithCancellationFee' => $this->isWithCancellationFee,
-                    'cancellationFee' => $this->cancellationFee ?? 0,
-                    'isRefundable' => $this->isRefundable,
-                    'refund' => $this->refund ?? 0,
-                    'policy' => $this->policy,
-                ]);
-            }
+        // Log everything including stack trace
+        \Log::error('Hotel StoreData Error', [
+            'message' => $e->getMessage(),
+            'line' => $e->getLine(),
+            'file' => $e->getFile(),
+            'trace' => $e->getTraceAsString(),
+        ]);
 
-            if ($this->termsAndConditions) {
-                TermsAndConditions::updateOrCreate(['hotelId' => $hotel->id], [
-                    'hotelId' => $hotel->id,
-                    'title' => $hotel->hotelName,
-                    'termsAndConditions' => $this->termsAndConditions,
-                    'status' => 1,
-                ]);
-            }            
+        // Optionally show message to user
+        session()->flash('error', 'Something went wrong while saving the hotel. Check logs.');
 
-        });
+        throw $e; // rethrow if you want Livewire to show errors
+    }
     }
     public function updateData($data)
     {
@@ -501,14 +543,14 @@ class HotelAdminForm extends Component
                 foreach ($this->featured_image as $image) {
                     $fileName = $image->getClientOriginalName();
                     $filePath = 'hotel_images/' . $fileName;
-                    
-                    $upload = $image;                    
-                    $image = Image::read($image); 
 
-                    
+                    $upload = $image;
+                    $image = Image::read($image);
+
+
                     $originalWidth = $image->width();
                     $originalHeight = $image->height();
-                    
+
                     $image = $image->resize(
                         intval($originalWidth * 0.5),
                         intval($originalHeight * 0.5)
@@ -531,14 +573,14 @@ class HotelAdminForm extends Component
                 foreach ($this->additional_images as $image) {
                     $fileName = $image->getClientOriginalName();
                     $filePath = 'hotel_images/' . $fileName;
-                    
-                    $upload = $image;                    
-                    $image = Image::read($image); 
 
-                    
+                    $upload = $image;
+                    $image = Image::read($image);
+
+
                     $originalWidth = $image->width();
                     $originalHeight = $image->height();
-                    
+
                     $image = $image->resize(
                         intval($originalWidth * 0.5),
                         intval($originalHeight * 0.5)
@@ -548,7 +590,7 @@ class HotelAdminForm extends Component
                         $filePath,
                         $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
                     );
-    
+
                     HotelImage::firstOrCreate([
                         'hotelId' => $hotel->id,
                         'imagePath' => $savedPath,
@@ -596,7 +638,7 @@ class HotelAdminForm extends Component
                     'termsAndConditions' => $this->termsAndConditions,
                     'status' => 1,
                 ]);
-            }            
+            }
 
         });
     }

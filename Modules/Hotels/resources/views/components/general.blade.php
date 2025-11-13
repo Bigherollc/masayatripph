@@ -185,6 +185,12 @@
                         @error('additional_images')
                         <small style="color:red">{{ $message }}</small>
                         @enderror
+
+                        @foreach ($errors->get('additional_images.*') as $field => $errorMessages)
+                            @foreach ($errorMessages as $message)
+                                <small style="color:red">{{ $message }}</small><br>
+                            @endforeach
+                        @endforeach
                     </div>
                 </div>
 
