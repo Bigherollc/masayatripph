@@ -148,7 +148,7 @@ class DashboardService
             'dining' => 'transactionDeal.transactionDiningDetail'
         };
 
-        return Transaction::query()
+        return Transaction::whereHas($relation)
             ->when($startDate, function ($query) use ($startDate, $endDate) {
                 return $query->whereBetween('updated_at', [$startDate, $endDate]);
             })
