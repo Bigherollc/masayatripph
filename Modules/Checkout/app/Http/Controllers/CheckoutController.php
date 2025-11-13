@@ -216,10 +216,20 @@ class CheckoutController extends Controller
                             'isRedeemed' => true
                         ]);
 
-                        CouponTransaction::where('user_coupon_id', $coupon->id)
-                            ->update([
+                        $existingTransaction = CouponTransaction::where('user_coupon_id', $coupon->id)->first();
+
+                        if ($existingTransaction) {
+                            $existingTransaction->update([
                                 'status' => 'redeemed',
                             ]);
+                        } else {
+                            CouponTransaction::create([
+                                'user_id' => Auth::id(),
+                                'coupon_id' => $coupon->coupon_id,
+                                'user_coupon_id' => $coupon->id,
+                                'status' => 'redeemed',
+                            ]);
+                        }
                 }
 
                 try {
