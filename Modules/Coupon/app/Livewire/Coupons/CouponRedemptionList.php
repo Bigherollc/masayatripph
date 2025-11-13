@@ -24,6 +24,7 @@ class CouponRedemptionList extends Component
         ['field' => 'coupon_name', 'title' => 'COUPON NAME'],
         ['field' => 'category_name', 'title' => 'VOUCHER CATEGORY'],
         ['field' => 'redeemed_at', 'title' => 'REDEMPTION DATE'],
+        ['field' => 'redemption_status', 'title' => 'REDEMPTION STATUS'],
     ];
 
     public function updatingSearch()
@@ -40,7 +41,8 @@ class CouponRedemptionList extends Component
                 \DB::raw("CONCAT(users.firstName, ' ', users.lastName) as user_name"),
                 'coupons.name as coupon_name',
                 'coupon_categories.name as category_name',
-                \DB::raw('DATE(coupon_transactions.created_at) as redeemed_at')
+                \DB::raw('DATE(coupon_transactions.updated_at) as redeemed_at'),
+                'coupon_transactions.status as redemption_status'
             )
             ->leftJoin('users', 'users.id', '=', 'coupon_transactions.user_id')
             ->leftJoin('coupons', 'coupons.id', '=', 'coupon_transactions.coupon_id')
@@ -54,7 +56,7 @@ class CouponRedemptionList extends Component
                         ->orWhere('coupon_categories.description', 'like', '%' . $this->search . '%');
                 });
             })
-            ->orderByDesc('coupon_transactions.created_at')
+            ->orderByDesc('id')
         ->paginate(10);
 
 

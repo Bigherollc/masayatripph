@@ -30,7 +30,8 @@ class CouponRedeemController extends Controller
                 \DB::raw("CONCAT(users.firstName, ' ', users.lastName) as user_name"),
                 'coupons.name as coupon_name',
                 'coupon_categories.name as category_name',
-                \DB::raw('DATE(coupon_transactions.created_at) as redeemed_at')
+                \DB::raw('DATE(coupon_transactions.created_at) as redeemed_at'),
+                'coupon_transactions.status as redemption_status'
             )
             ->leftJoin('users', 'users.id', '=', 'coupon_transactions.user_id')
             ->leftJoin('coupons', 'coupons.id', '=', 'coupon_transactions.coupon_id')
@@ -52,7 +53,7 @@ class CouponRedeemController extends Controller
             "Expires"             => "0",
         ];
 
-        $columns = ['SI', 'MEMBER ID', 'MEMBER NAME', 'COUPON NAME', 'VOUCHER CATEGORY', 'REDEMPTION DATE'];
+        $columns = ['SI', 'MEMBER ID', 'MEMBER NAME', 'COUPON NAME', 'VOUCHER CATEGORY', 'REDEMPTION DATE','REDEMPTION STATUS'];
 
         $callback = function () use ($couponRedemptions, $columns) {
             $file = fopen('php://output', 'w');
@@ -67,6 +68,7 @@ class CouponRedeemController extends Controller
                     $row->coupon_name ?? 'N/A',
                     $row->category_name ?? 'N/A',
                     $row->redeemed_at ?? 'N/A',
+                    $row->redemption_status ?? 'N/A',
                 ]);
                 $i++;
             }
