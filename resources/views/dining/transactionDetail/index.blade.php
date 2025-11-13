@@ -6,6 +6,7 @@
     <link href={{ asset('plugins/datatables/select.dataTables.min.css') }} rel="stylesheet" type="text/css" />
     <link href={{ asset('plugins/datatables/buttons.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
     <link href={{ asset('plugins/datatables/dataTables.bootstrap4.min.css') }} rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
 
 
     <style>
@@ -234,8 +235,13 @@
 
 @section('customPageJS')
     {{-- Required datatable js --}}
+
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+
     <script src={{ asset('plugins/datatables/jquery.dataTables.min.js') }}></script>
     <script src={{ asset('plugins/datatables/dataTables.select.min.js') }}></script>
+
     <script src={{ asset('plugins/datatables/dataTables.bootstrap4.min.js') }}></script>
     <script src={{ asset('plugins/datatables/buttons.bootstrap4.min.js') }}></script>
     <script src={{ asset('plugins/datatables/buttons.print.min.js') }}></script>
@@ -256,6 +262,17 @@
             responsive: true,
             order: [[0, 'desc']],
             });
-        })
+        });
+
+
+        $('input[name="dates"]').daterangepicker();
+
+        $('#filterBy').on('change', function () {
+            if ($(this).val() == 'all') {
+                $('#dates').attr('disabled', true)
+            } else {
+                $('#dates').attr('disabled', false)
+            }
+        });
     </script>
 @endsection
