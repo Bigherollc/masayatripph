@@ -19,6 +19,7 @@ use App\Models\TransactionDeal;
 use App\Models\TransactionStatus;
 use App\Models\TransactionHotelDetail;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
+use Modules\Preference\Models\Currency;
 
 class VoucherRestaurantController extends Controller
 {
@@ -280,13 +281,24 @@ class VoucherRestaurantController extends Controller
                 ], 404);
             }
 
+            $currency =  session('currency', 'PHP');
+
+            $currency_rate = 1;
+            // dd($currency);
+            if ($currency != 'PHP') {
+                $currencyRate =  Currency::where('code', $currency)->first();
+                    $currency_rate =  $currencyRate->convert_rate;
+                
+            }
+            // dd($currency,$currency_rate, $voucher->selling_price);
             $addToCart = TransactionStatus::cart();
             $transaction = Transaction::create([
                 'userId' => auth()->user()->id,
                 'transactionStatusId' => $addToCart,
                 'addedToCart' => date('Y-m-d'),
-                'totalPrice' => $voucher->selling_price,
-                'unitPrice' => $voucher->selling_price,
+                'totalPrice' => $voucher->selling_price * $currency_rate,
+                'unitPrice' => $voucher->selling_price * $currency_rate,
+                'currency' => $currency,
             ]);
 
             $transactionTypeId = TransactionType::diningTransactionType();

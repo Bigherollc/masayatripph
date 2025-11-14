@@ -95,6 +95,7 @@
                         :masaya_points_payment="{{ $masayaPoints }}"
                         :payment_gateways="{{ $payment_gateways }}"
                         :auth="{{ json_encode($user) }}"
+                        currency="{{ $currency }}"
                         >
 
                   <template #payment-option>
@@ -106,7 +107,7 @@
                               :amount="{{ json_encode($transaction['totalPrice']) }}"
                               :masaya-amount="{{ $masayaPoints }}"
                               :masaya-point-balance="{{json_encode(auth()->user()->availableMasayaPoints)}}"
-                              :currency="{{ json_encode('PHP') }}"
+                              currency="{{ $currency }}"
                               :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                               :merchant-order-id="{{ json_encode(now()) }}"
                               :transaction-id="{{ json_encode($transaction['id']) }}"
@@ -246,7 +247,7 @@
                           <tfoot class="bg-title">
                               <tr>
                                   <th class="font-weight-bold white">Total</th>
-                                  <th class="font-weight-bold white"  id="total_price">{{ $masaya->convert(formatTotal($transaction['totalPrice'], $membershipDiscount)) }}</th>
+                                  <th class="font-weight-bold white"  id="total_price">{{ $masaya->convert($room['sellingPrice'] * $noOfRooms) }}</th>
                               </tr>
                           </tfoot>
                       </table>

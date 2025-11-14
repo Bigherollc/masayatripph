@@ -11,6 +11,7 @@ use Modules\Dining\Models\UserVoucher;
 use Modules\EmailTemplates\Events\DiningBooking;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use Modules\PaymentGateway\Models\PaymentMethod;
+use Modules\Preference\Models\Currency;
 
 class DiningController extends Controller
 {
@@ -30,14 +31,32 @@ class DiningController extends Controller
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
 
+            $currency =  session('currency', 'PHP');
+
+            
+
             $transaction        = Transaction::with(['userVouchers.voucherRestaurant.restaurant.images', 'user.masayaPoints'])->find(Crypt::decryptString($transactionId));
             // dd($transaction->userVouchers->first()->voucherRestaurant->masaya_points);
+            
             $user_voucher       = $transaction->userVouchers->first();
             $userPlan           = strTolower(Auth::user()->plan->name);
             $membershipDiscount = Auth::user()->hasMembership() ? $this->getMembershipDiscount() : 0;
             $restaurant = $user_voucher->voucherRestaurant->restaurant;
             $restaurantImages = $restaurant->restaurantImages();
             event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
+
+            $currency_rate = 1;
+            // dd($currency);
+            if ($currency != 'PHP') {
+                $currencyRate =  Currency::where('code', $currency)->first();
+                $currency_rate =  $currencyRate->convert_rate;
+            }
+            $transaction->unitPrice = $user_voucher->voucherRestaurant->selling_price * $currency_rate;
+            $transaction->totalPrice = $user_voucher->voucherRestaurant->selling_price * $currency_rate;
+            $transaction->currency = $currency;
+            $transaction->save();
+            
+
             return view('dining::client.checkout', [
                 'transaction'         => $transaction,
                 'user_voucher'        => $user_voucher,
@@ -50,7 +69,7 @@ class DiningController extends Controller
                 'user'                => auth()->user(),
                 'masayaPurchaseRatio' => $transaction["masayaPurchaseRatio"],
                 'membershipDiscount'  => $membershipDiscount,
-                'currency' => $transaction->currency ?? 'PHP',
+                'currency' => $currency,
                 'restaurant_images' => $restaurantImages,
             ]);
         } catch (ClientException $e) {

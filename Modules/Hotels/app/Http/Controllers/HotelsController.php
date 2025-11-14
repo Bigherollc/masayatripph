@@ -6,6 +6,7 @@ use App\Models\ActionHistory;
 use App\Models\CancellationPolicy;
 use App\Models\GeneralSetting;
 use App\Models\Hotel;
+use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ use Modules\EmailTemplates\Events\HotelBooking;
 use Modules\Hotels\Repositories\HotelRepository;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use Modules\PaymentGateway\Models\PaymentMethod;
+use Modules\Preference\Models\Currency;
 
 class HotelsController extends Controller
 {
@@ -158,6 +160,26 @@ class HotelsController extends Controller
             $userPlan           = optional(Auth::user()?->plan)->name ?? 'Bronze';
             // $membershipDiscount = Auth::user()->hasMembership() ? 10 : 0;
             $membershipDiscount = Auth::user()->hasMembership() ? $this->getMembershipDiscount() : 0;
+            $currency =  session('currency', 'PHP');
+            $currency_rate = 1;
+            if ($currency !== 'PHP') {
+                $currencyRate = Currency::where('code', $currency)->first();
+                $currency_rate = $currencyRate ? $currencyRate->convert_rate : 1;
+            }
+            
+            $transaction_data = Transaction::find($transaction['transaction']['id']);
+            
+            $room = $transaction['room'] ?? null;
+            if ($room) {
+                $sellingPriceOriginal = $room['sellingPrice'];
+                $convertedPrice = $sellingPriceOriginal * $currency_rate;
+                $transaction['transaction']['unitPrice']  = $convertedPrice;
+                $transaction['transaction']['totalPrice'] = $convertedPrice;
+                $transaction_data->unitPrice  = $convertedPrice;
+                $transaction_data->totalPrice = $convertedPrice;
+                $transaction_data->currency = $currency;
+                $transaction_data->save();
+            }
             event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
             return view('hotels::checkout', [
                 'profile'             => $profile['profile'],
@@ -178,6 +200,7 @@ class HotelsController extends Controller
                 'user'                => auth()->user(),
                 'masayaPurchaseRatio' => $transaction["masayaPurchaseRatio"],
                 'membershipDiscount'  => $membershipDiscount,
+                'currency'            => $currency,                
             ]);
 
         } catch (ClientException $e) {

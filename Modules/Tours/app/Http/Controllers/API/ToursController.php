@@ -625,13 +625,25 @@ class ToursController extends Controller
                 ], 500);
             }
 
+
+            $currency =  session('currency', 'PHP');
+
+            $currency_rate = 1;
+            // dd($currency);
+            if ($currency != 'PHP') {
+                $currencyRate =  Currency::where('code', $currency)->first();
+                    $currency_rate =  $currencyRate->convert_rate;
+                
+            }
+
             $totalPrice = $unitPrice * $total_voucher;
             $transaction = Transaction::create([
                 'userId' => auth()->user()->id,
                 'transactionStatusId' => TransactionStatus::cart(),
                 'addedToCart' => Carbon::now(),
-                'totalPrice' => $totalPrice,
-                'unitPrice' => $unitPrice,
+                'totalPrice' => $totalPrice * $currency_rate,
+                'unitPrice' => $unitPrice * $currency_rate,
+                'currency' => $currency,
             ]);
 
             $transactionDeal = TransactionDeal::create([

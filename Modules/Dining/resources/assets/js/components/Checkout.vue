@@ -47,7 +47,7 @@
         required: true,
     },
     currency: {
-        type: Object,
+        type: String,
         required: true,
     },
     payment_gateways: {
@@ -56,6 +56,9 @@
     },
     auth: { required: true, type: Object },
   });
+
+  console.log('props-checkout', props);
+  
 
   const activeStep = ref(1);
   const payment_mode_options = ref([]);

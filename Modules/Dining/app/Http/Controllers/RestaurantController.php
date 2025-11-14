@@ -12,6 +12,7 @@ use Modules\Dining\Models\Restaurant;
 use Modules\Dining\Models\RestaurantImage;
 use Modules\Dining\Models\RestaurantSchedule;
 use Intervention\Image\Laravel\Facades\Image;
+use Modules\Preference\Models\Currency;
 
 class RestaurantController extends Controller
 {
@@ -304,7 +305,20 @@ class RestaurantController extends Controller
                 'categories' => $menu->categories->pluck('name')->toArray(),
             ];
         });
+        $currency =  session('currency', 'PHP');
 
+        
+        if ($currency != 'PHP') {
+            $currencyRate =  Currency::where('code', $currency)->first();
+            foreach ($restaurant->vouchers as $voucher) {
+                $voucher->selling_price = $voucher->selling_price * $currencyRate->convert_rate;
+            }
+
+            foreach ($restaurant->menu as $menu) {
+                $menu['price'] = $menu['price'] * $currencyRate->convert_rate;
+            }
+        }
+        
         return view('dining::client.restaurant', compact('restaurant'));
     }
 
