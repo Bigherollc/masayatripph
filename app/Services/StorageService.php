@@ -44,6 +44,11 @@ class StorageService
             $storedPath = Storage::disk($storage->disk)->put($filePath, $fileContent);
         }
 
+        // Auto-convert to WebP for local storage
+        if ($storedPath) {
+            WebPConverterService::convertAsync($storedPath);
+        }
+
         return $filePath;
     }
 
@@ -62,13 +67,23 @@ class StorageService
             return asset('assets/images/sample.jpg');
         }
 
-        // For local storage, return asset URL directly without any DB/network calls
+        // For local storage, check for WebP version first, then return asset URL
         if ($storage->driver === 'local' || $storage->disk === 'public') {
+            // Check if WebP version exists
+            $webpPath = preg_replace('/\.(jpg|jpeg|png|JPG|JPEG|PNG)$/', '.webp', $filePath);
+            if ($webpPath !== $filePath && file_exists(storage_path('app/public/' . $webpPath))) {
+                return asset('storage/' . $webpPath);
+            }
             return asset('storage/' . $filePath);
         }
 
         // Check if we're in local environment - skip S3 operations entirely
         if (env('APP_ENV') === 'local') {
+            // Check for WebP version first
+            $webpPath = preg_replace('/\.(jpg|jpeg|png|JPG|JPEG|PNG)$/', '.webp', $filePath);
+            if ($webpPath !== $filePath && file_exists(storage_path('app/public/' . $webpPath))) {
+                return asset('storage/' . $webpPath);
+            }
             return asset('storage/' . $filePath);
         }
 

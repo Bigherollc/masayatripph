@@ -45,6 +45,125 @@
             scroll-behavior: unset !important;
         }
     </style>
+
+    {{-- WebP optimization script --}}
+    <script>
+        (function() {
+            const APP_URL = '{{ env("APP_URL") }}';
+            
+            // Check if URL is local (relative or same domain)
+            function isLocalImage(url) {
+                if (!url) return false;
+                // Relative URLs
+                if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('//')) return true;
+                // Same domain URLs
+                if (url.startsWith(APP_URL)) return true;
+                if (url.startsWith(window.location.origin)) return true;
+                return false;
+            }
+            
+            // Replace image extension with WebP
+            function replaceWithWebP(originalUrl) {
+                if (!originalUrl || !isLocalImage(originalUrl)) return originalUrl;
+                if (!originalUrl.match(/\.(jpg|jpeg|png)$/i)) return originalUrl;
+                return originalUrl.replace(/\.(jpg|jpeg|png)$/i, '.webp');
+            }
+            
+            // Process background images
+            function processBackgroundImages() {
+                document.querySelectorAll('[style*="background-image"]').forEach(element => {
+                    if (element.dataset.webpProcessed) return;
+                    
+                    const style = element.getAttribute('style');
+                    if (!style) return;
+                    
+                    const urlMatch = style.match(/background-image\s*:\s*url\s*\(['"]?([^'"\)]+)['"]?\)/);
+                    
+                    if (urlMatch && urlMatch[1]) {
+                        const originalUrl = urlMatch[1].trim();
+                        
+                        if (isLocalImage(originalUrl) && originalUrl.match(/\.(jpg|jpeg|png)$/i)) {
+                            const webpUrl = replaceWithWebP(originalUrl);
+                            const newStyle = style.replace(originalUrl, webpUrl);
+                            element.setAttribute('style', newStyle);
+                            element.dataset.webpProcessed = 'true';
+                        }
+                    }
+                });
+            }
+            
+            // Process img tags
+            function processImages() {
+                document.querySelectorAll('img[src]').forEach(img => {
+                    if (img.dataset.webpProcessed || img.parentElement.tagName === 'PICTURE') return;
+                    
+                    const originalSrc = img.getAttribute('src');
+                    
+                    if (isLocalImage(originalSrc) && originalSrc.match(/\.(jpg|jpeg|png)$/i)) {
+                        const webpSrc = replaceWithWebP(originalSrc);
+                        
+                        // Create picture element
+                        const picture = document.createElement('picture');
+                        
+                        // WebP source
+                        const source = document.createElement('source');
+                        source.srcset = webpSrc;
+                        source.type = 'image/webp';
+                        
+                        // Clone original img as fallback
+                        const fallbackImg = img.cloneNode(true);
+                        fallbackImg.dataset.webpProcessed = 'true';
+                        
+                        // Build picture element
+                        picture.appendChild(source);
+                        picture.appendChild(fallbackImg);
+                        
+                        // Copy attributes
+                        if (img.className) picture.className = img.className;
+                        if (img.id) picture.id = img.id;
+                        
+                        // Replace
+                        img.parentNode.replaceChild(picture, img);
+                    }
+                });
+            }
+            
+            // Run immediately and on load
+            function runProcessing() {
+                processBackgroundImages();
+                processImages();
+            }
+            
+            // Execute multiple times to catch all images
+            runProcessing();
+            document.addEventListener('DOMContentLoaded', runProcessing);
+            window.addEventListener('load', runProcessing);
+            
+            // Watch for dynamic content
+            const observer = new MutationObserver(function(mutations) {
+                let shouldProcess = false;
+                mutations.forEach(function(mutation) {
+                    mutation.addedNodes.forEach(function(node) {
+                        if (node.nodeType === 1) {
+                            if (node.tagName === 'IMG' || node.querySelector?.('img') || 
+                                (node.style && node.style.backgroundImage)) {
+                                shouldProcess = true;
+                            }
+                        }
+                    });
+                });
+                if (shouldProcess) runProcessing();
+            });
+            
+            if (document.body) {
+                observer.observe(document.body, { childList: true, subtree: true });
+            } else {
+                document.addEventListener('DOMContentLoaded', function() {
+                    observer.observe(document.body, { childList: true, subtree: true });
+                });
+            }
+        })();
+    </script>
 </head>
 
 <body>
