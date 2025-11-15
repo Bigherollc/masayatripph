@@ -46,10 +46,11 @@
         }
     </style>
 
-    {{-- WebP optimization script --}}
+    {{-- WebP optimization script with fallback --}}
     <script>
         (function() {
             const APP_URL = '{{ env("APP_URL") }}';
+            const checkedUrls = new Map(); // Cache for checked URLs
             
             // Check if URL is local (relative or same domain)
             function isLocalImage(url) {
@@ -69,13 +70,33 @@
                 return originalUrl.replace(/\.(jpg|jpeg|png)$/i, '.webp');
             }
             
+            // Check if WebP file exists using HEAD request
+            async function checkWebPExists(url) {
+                // Return cached result if available
+                if (checkedUrls.has(url)) {
+                    return checkedUrls.get(url);
+                }
+                
+                try {
+                    const response = await fetch(url, { method: 'HEAD' });
+                    const exists = response.ok;
+                    checkedUrls.set(url, exists);
+                    return exists;
+                } catch (error) {
+                    checkedUrls.set(url, false);
+                    return false;
+                }
+            }
+            
             // Process background images
-            function processBackgroundImages() {
-                document.querySelectorAll('[style*="background-image"]').forEach(element => {
-                    if (element.dataset.webpProcessed) return;
+            async function processBackgroundImages() {
+                const elements = document.querySelectorAll('[style*="background-image"]');
+                
+                for (const element of elements) {
+                    if (element.dataset.webpProcessed) continue;
                     
                     const style = element.getAttribute('style');
-                    if (!style) return;
+                    if (!style) continue;
                     
                     const urlMatch = style.match(/background-image\s*:\s*url\s*\(['"]?([^'"\)]+)['"]?\)/);
                     
@@ -84,54 +105,72 @@
                         
                         if (isLocalImage(originalUrl) && originalUrl.match(/\.(jpg|jpeg|png)$/i)) {
                             const webpUrl = replaceWithWebP(originalUrl);
-                            const newStyle = style.replace(originalUrl, webpUrl);
-                            element.setAttribute('style', newStyle);
+                            
+                            // Check if WebP exists
+                            const webpExists = await checkWebPExists(webpUrl);
+                            
+                            if (webpExists) {
+                                const newStyle = style.replace(originalUrl, webpUrl);
+                                element.setAttribute('style', newStyle);
+                            }
                             element.dataset.webpProcessed = 'true';
                         }
                     }
-                });
+                }
             }
             
             // Process img tags
-            function processImages() {
-                document.querySelectorAll('img[src]').forEach(img => {
-                    if (img.dataset.webpProcessed || img.parentElement.tagName === 'PICTURE') return;
+            async function processImages() {
+                const images = document.querySelectorAll('img[src]');
+                
+                for (const img of images) {
+                    if (img.dataset.webpProcessed || img.parentElement.tagName === 'PICTURE') continue;
                     
                     const originalSrc = img.getAttribute('src');
                     
                     if (isLocalImage(originalSrc) && originalSrc.match(/\.(jpg|jpeg|png)$/i)) {
                         const webpSrc = replaceWithWebP(originalSrc);
                         
-                        // Create picture element
-                        const picture = document.createElement('picture');
+                        // Check if WebP exists
+                        const webpExists = await checkWebPExists(webpSrc);
                         
-                        // WebP source
-                        const source = document.createElement('source');
-                        source.srcset = webpSrc;
-                        source.type = 'image/webp';
-                        
-                        // Clone original img as fallback
-                        const fallbackImg = img.cloneNode(true);
-                        fallbackImg.dataset.webpProcessed = 'true';
-                        
-                        // Build picture element
-                        picture.appendChild(source);
-                        picture.appendChild(fallbackImg);
-                        
-                        // Copy attributes
-                        if (img.className) picture.className = img.className;
-                        if (img.id) picture.id = img.id;
-                        
-                        // Replace
-                        img.parentNode.replaceChild(picture, img);
+                        if (webpExists) {
+                            // Create picture element
+                            const picture = document.createElement('picture');
+                            
+                            // WebP source
+                            const source = document.createElement('source');
+                            source.srcset = webpSrc;
+                            source.type = 'image/webp';
+                            
+                            // Clone original img as fallback
+                            const fallbackImg = img.cloneNode(true);
+                            fallbackImg.dataset.webpProcessed = 'true';
+                            
+                            // Build picture element
+                            picture.appendChild(source);
+                            picture.appendChild(fallbackImg);
+                            
+                            // Copy attributes
+                            if (img.className) picture.className = img.className;
+                            if (img.id) picture.id = img.id;
+                            
+                            // Replace
+                            img.parentNode.replaceChild(picture, img);
+                        } else {
+                            // Mark as processed even if WebP doesn't exist
+                            img.dataset.webpProcessed = 'true';
+                        }
+                    } else {
+                        img.dataset.webpProcessed = 'true';
                     }
-                });
+                }
             }
             
             // Run immediately and on load
-            function runProcessing() {
-                processBackgroundImages();
-                processImages();
+            async function runProcessing() {
+                await processBackgroundImages();
+                await processImages();
             }
             
             // Execute multiple times to catch all images
