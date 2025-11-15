@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
+use Modules\Preference\Models\Currency;
 
 class TourResource extends JsonResource
 {
@@ -50,11 +51,23 @@ class TourResource extends JsonResource
         $price = $rate ? $rate->selling_price : $voucher->price;
         $points = $rate ? $rate->points : $voucher->masayaPoints;
         $currency = $rate ? $rate->currency : 'PHP';
+        
+        $currency = session('currency', 'PHP');
+        $currency_rate = 1;
 
+        if ($currency !== ($rate->currency ?? 'PHP')) {
+            $currencyModel = Currency::where('code', $currency)->first();
+            if ($currencyModel) {
+                $currency_rate = $currencyModel->convert_rate;
+            }
+        }
+
+        $convertedPrice = $price * $currency_rate;
         return [
             'id' => Crypt::encryptString($this->id),
             'name' => $voucher->voucherName,
-            'price' => (new MasayaServices)->convert($price)->format(),
+            // 'price' => (new MasayaServices)->convert($price)->format(),
+            'price' => $convertedPrice,
             'raw_price' => $price, // Optional: for frontend calculations
             'masaya_points' => $points,
             'valid_until' => \Carbon\Carbon::parse($voucher->validUntil)->format('F d, Y'),
