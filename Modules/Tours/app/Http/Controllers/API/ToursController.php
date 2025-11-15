@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Modules\MasayaPoints\Services\MasayaPointsService;
 use Modules\PaymentGateways\Services\PaymentGatewayService;
+use Modules\Preference\Models\Currency;
 use Modules\Tours\Services\BookingService;
 use Modules\Tours\Transformers\InclusionResource;
 use Modules\Tours\Transformers\TourResource;
