@@ -3,6 +3,7 @@ namespace Modules\Tours\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use App\Services\MasayaServices;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Modules\EmailTemplates\Events\TourBooking;
@@ -77,7 +78,7 @@ class ToursController extends Controller
                 }
             }
 
-            $convertedPrice = $basePrice * $currency_rate;
+            $convertedPrice = (new MasayaServices)->convert($basePrice)->format();
 
             $data->unitPrice  = $convertedPrice;
             $data->totalPrice = $convertedPrice * $travel->count;

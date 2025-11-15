@@ -151,7 +151,7 @@ class MasayaServices
                 $response = $this->client->get($this->baseUrl.'latest?base=PHP');
                 $data = json_decode($response->getBody(), true);
                 $rate = $data['rates'][$toCurrency] ?? 0;
-
+                dd($rate, $data, $response);
                 if ($rate === 0) {
                     throw new \Exception('Currency conversion rate not found.');
                 }
