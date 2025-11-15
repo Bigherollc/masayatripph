@@ -8,6 +8,7 @@ use App\Mail\Hotel\AdminCustomerCancellation;
 use App\Mail\Hotel\CustomerCancellation;
 use App\Mail\Hotel\HotelCancellation;
 use App\Models\CancellationPolicy;
+use App\Models\CouponTransaction;
 use App\Models\Hotel;
 use App\Models\Room;
 use App\Models\Transaction;
@@ -206,14 +207,46 @@ class CheckoutController extends Controller
 
 
                 if (isset($intent['metadata'])) {
-                    $coupon = UserCoupon::where('coupon_id', $intent['metadata']['coupon'])
+                    $metaCoupon = json_decode($intent['metadata']['coupon'], true);
+                    $couponId = $metaCoupon['id'];
+                    $coupon = UserCoupon::where('coupon_id', $couponId)
                         ->where('user_id', Auth::id())
                         ->first();
 
-                    if ($coupon)
+                        \Log::warning('Coupon lookup', [
+                            'user_id' => Auth::id(),
+                            'metadata_coupon_id' => $intent['metadata']['coupon'],
+                            'coupon_found' => $coupon ? true : false,
+                            'coupon_record' => $coupon, // full model
+                        ]);
+                    if ($coupon) {
                         $coupon->update([
                             'isRedeemed' => true
                         ]);
+
+                        try {
+
+                            $existingTransaction = CouponTransaction::where('user_coupon_id', $coupon->id)->first();
+
+                            if ($existingTransaction) {
+                                $existingTransaction->update([
+                                    'status' => 'redeemed',
+                                ]);
+                            } else {
+                                CouponTransaction::create([
+                                    'user_id' => Auth::id(),
+                                    'coupon_id' => $coupon->coupon_id,
+                                    'user_coupon_id' => $coupon->id,
+                                    'status' => 'redeemed',
+                                ]);
+                            }
+
+                        } catch (\Throwable $th) {
+                            \Log::error('CouponTransaction error: ' . $th->getMessage());
+                        }
+                    } else {
+                        \Log::warning('Coupon not found for user ' . Auth::id());
+                    }
                 }
 
                 try {

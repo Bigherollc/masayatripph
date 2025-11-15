@@ -26,5 +26,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::resource('community', PostController::class)->names('community');
         Route::resource('community-category', CategoryController::class)->names('community.category');
         Route::resource('community-point-summary', PostPointsController::class)->names('community.point-summary');
+        Route::get('points/export', [PostPointsController::class, 'exportPoints'])->name('points.export');
+
     });
 });

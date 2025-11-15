@@ -105,9 +105,9 @@ class AuthController extends Controller
         // }
         event(new UserRegistered($user));
         Auth::login($user);
-        // if (!session()->has('currency')) {
-        //     Session::put('currency', 'USD');
-        // }
+        if (!session()->has('currency')) {
+            Session::put('currency', 'USD');
+        }
         return $this->authenticated($request, $user);
     }
 
@@ -128,9 +128,9 @@ class AuthController extends Controller
 
                     if($otp == 0){
                         Auth::login($user);
-                        // if (!session()->has('currency')) {
-                        //     Session::put('currency', 'USD');
-                        // }
+                        if (!session()->has('currency')) {
+                            Session::put('currency', 'USD');
+                        }
                         if (Auth::user()->isSuperAdmin()) {
                             return redirect('dashboard');
                         } elseif (Auth::user()->isDiningAdmin()) {

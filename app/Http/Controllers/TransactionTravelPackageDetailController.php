@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Modules\Preference\Models\Currency;
 
 class TransactionTravelPackageDetailController extends Controller
 {
@@ -75,14 +76,25 @@ class TransactionTravelPackageDetailController extends Controller
                 return $checkAvailability;
             }
 
+            $currency =  session('currency', 'PHP');
+
+            $currency_rate = 1;
+            // dd($currency);
+            if ($currency != 'PHP') {
+                $currencyRate =  Currency::where('code', $currency)->first();
+                    $currency_rate =  $currencyRate->convert_rate;
+                
+            }
+
             $totalPrice = $travelPackage->voucher->price * $request->input('count');
 
             $transaction = Transaction::create([
                 'userId' => $request->input('userId'),
                 'transactionStatusId' => TransactionStatus::cart(),
                 'addedToCart' => Carbon::now(),
-                'totalPrice' => $totalPrice,
-                'unitPrice' => $travelPackage->voucher->price,
+                'totalPrice' => $totalPrice * $currency_rate,
+                'unitPrice' => $travelPackage->voucher->price * $currency_rate,
+                'currency' => $currency,
             ]);
             $request['transactionId'] = $transaction->id;
             $request['transactionTypeId'] = TransactionType::travelPackageTransactionType();

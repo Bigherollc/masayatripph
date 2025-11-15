@@ -25,7 +25,9 @@ class TravelPackage extends Model
         'itinerary',
         'latitude',
         'longitude',
-        'isFeatured'
+        'isFeatured',
+        'tour_type',
+        'tour_category',
     ];
 
     public function voucher()

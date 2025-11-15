@@ -90,10 +90,46 @@
                             <div class="card-body">
                                 <form method="GET" action="/transaction/travelPackage">
                                     <div class="row">
-                                        <div class="col-8">
+                                        <div class="col-3">
+                                            <div class="form-group">
+                                                <label for="filterBy">Filter By</label>
+                                                <select name="filterBy" id="filterBy" class="form-control">
+                                                    <option value="" hidden>Select Filter</option>
+                                                    <option value="all" @if (Request::get('filterBy') == 'all')
+                                                        {{ 'selected' }}
+                                                        @endif>All
+                                                    </option>
+                                                    <option
+                                                        value="bookingDate" @if (Request::get('filterBy') == 'bookingDate')
+                                                        {{ 'selected' }}
+                                                        @endif>Booking Date
+                                                    </option>
+                                                    <option
+                                                        value="tour" @if (Request::get('filterBy') == 'tour')
+                                                        {{ 'selected' }}
+                                                        @endif>Tour Date
+                                                    </option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
                                             <div class="form-group w-100">
                                                 <label for="dates">Select Date</label>
                                                 <input type="text" name="dates" id="dates" class="form-control" value="{{ $dateRange }}">
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <div class="form-group w-100">
+                                                <label for="paymentStatus">Filter By</label>
+                                                <select name="paymentStatus" id="paymentStatus" class="form-control">
+                                                    <option value="">All</option>
+                                                    <option
+                                                        @if(\Illuminate\Support\Facades\Request::get('paymentStatus')) selected
+                                                        @endif value="2">Unpaid
+                                                    </option>
+                                                    <option value="3">Paid</option>
+                                                    <option value="4">Cancelled</option>
+                                                </select>
                                             </div>
                                         </div>
                                         <div class="col-2">

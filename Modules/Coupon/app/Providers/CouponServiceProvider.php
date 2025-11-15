@@ -10,6 +10,7 @@ use Modules\Coupon\Livewire\Coupons\CouponCategoryForm;
 use Modules\Coupon\Livewire\Coupons\CouponCategoryList;
 use Modules\Coupon\Livewire\Coupons\CouponForm;
 use Modules\Coupon\Livewire\Coupons\CouponList;
+use Modules\Coupon\Livewire\Coupons\CouponRedemptionList;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -45,6 +46,7 @@ class CouponServiceProvider extends ServiceProvider
 
         Livewire::component('coupon::coupon-category-form', CouponCategoryForm::class);
         Livewire::component('coupon::coupon-category-list', CouponCategoryList::class);
+        Livewire::component('coupon::coupon-redemption-list', CouponRedemptionList::class);
 
     }
 

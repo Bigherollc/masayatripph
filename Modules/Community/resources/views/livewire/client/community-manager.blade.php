@@ -328,7 +328,7 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Image</label>
+                                <label class="form-label">Cover Image</label>
                                 <input type="file" class="form-control" wire:model="image">
                                 <div wire:loading wire:target="image" class="mt-2">Uploading...</div>
                                 @error('image')<span class="text-danger">{{ $message }}</span>@enderror

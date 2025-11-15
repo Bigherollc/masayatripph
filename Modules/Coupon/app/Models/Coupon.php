@@ -84,4 +84,9 @@ class Coupon extends Model
             get: fn() => StorageService::getTemporaryUrl($this->image)
         );
     }
+
+    public function category()
+    {
+        return $this->belongsTo(CouponCategory::class, 'category_id');
+    }
 }

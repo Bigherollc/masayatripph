@@ -317,13 +317,34 @@ class ToursController extends Controller
             $destination = $request->destination;
             $desired_date = $request->has('desired_date') ? Carbon::parse($request->desired_date) : Carbon::now();
             $pax = $request->pax;
-            $country = $request->country;
-            $city = $request->city;
+            $country = $request->countries;
+            $city = $request->cities;
             $inclusions = $request->inclusions;
             $tour_types = $request->tour_types;
             $filters = $request->filters;
             $minPrice = $request->input('minPrice', 0);
             $maxPrice = $request->input('maxPrice', 999999);
+
+            $filter_tour_type = $request->filter_tour_type;
+            $filter_tour_category = $request->tour_category;
+
+            $vouchers = TravelPackage::pluck('voucherId');
+
+            // Get distinct countries and cities from filtered query (without pagination)
+            // $packageIds = (clone $query)->pluck('voucherId');
+
+            // Now, query the Vouchers that belong to these packages and get the distinct countries/cities
+            $countries = Voucher::whereIn('id', $vouchers)
+                ->distinct()
+                ->pluck('country')
+                ->filter()
+                ->values();
+
+            $cities = Voucher::whereIn('id', $vouchers)
+                ->distinct()
+                ->pluck('city')
+                ->filter()
+                ->values();
 
             $query = TravelPackage::with([
                 'voucher',
@@ -384,13 +405,13 @@ class ToursController extends Controller
                 });
 
                 // Country filter
-                $q->when($request->filled('country'), function ($q) use ($country) {
-                    $q->where('country', $country);
+                $q->when($request->filled('countries') && !empty($country), function ($q) use ($country) {
+                    $q->whereIn('country', $country);
                 });
 
                 // City filter
-                $q->when($request->filled('city'), function ($q) use ($city) {
-                    $q->where('city', $city);
+                $q->when($request->filled('cities') && !empty($city), function ($q) use ($city) {
+                    $q->whereIn('city', $city);
                 });
             })
             // Tour types filter
@@ -405,6 +426,14 @@ class ToursController extends Controller
                 if (in_array('transportations', $filters)) {
                     $q->whereNotNull('transportations');
                 }
+            })
+
+            // Tour type and category filter
+            ->when($request->filled('filter_tour_type') && count($filter_tour_type) > 0, function ($q) use ($filter_tour_type) {
+                $q->whereIn('tour_type', $filter_tour_type);
+            })
+            ->when($request->filled('tour_category') && count($filter_tour_category) > 0, function ($q) use ($filter_tour_category) {
+                $q->whereIn('tour_category', $filter_tour_category);
             });
 
             $tours = $query->paginate(12);
@@ -419,7 +448,11 @@ class ToursController extends Controller
                     'last_page' => $tours->lastPage(),
                     'next_page_url' => $tours->nextPageUrl(),
                     'prev_page_url' => $tours->previousPageUrl(),
-                ]
+                ],
+                'filters' => [
+                    'countries' => $countries,
+                    'cities' => $cities,
+                ],
             ], 200);
 
         } catch (\Exception $e) {
@@ -592,13 +625,25 @@ class ToursController extends Controller
                 ], 500);
             }
 
+
+            $currency =  session('currency', 'PHP');
+
+            $currency_rate = 1;
+            // dd($currency);
+            if ($currency != 'PHP') {
+                $currencyRate =  Currency::where('code', $currency)->first();
+                    $currency_rate =  $currencyRate->convert_rate;
+                
+            }
+
             $totalPrice = $unitPrice * $total_voucher;
             $transaction = Transaction::create([
                 'userId' => auth()->user()->id,
                 'transactionStatusId' => TransactionStatus::cart(),
                 'addedToCart' => Carbon::now(),
-                'totalPrice' => $totalPrice,
-                'unitPrice' => $unitPrice,
+                'totalPrice' => $totalPrice * $currency_rate,
+                'unitPrice' => $unitPrice * $currency_rate,
+                'currency' => $currency,
             ]);
 
             $transactionDeal = TransactionDeal::create([

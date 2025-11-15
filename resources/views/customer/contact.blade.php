@@ -559,7 +559,7 @@
         </div>
     </section>
 
-    <section class="contact-main" id="contactForm">
+    <section class="contact-main" id="contactUsSection">
         <div class="contact-container">
             <div class="contact-info">
                 <div class="info-card">
@@ -571,14 +571,14 @@
                     <p><a href="mailto:booking@masayatrip.com">booking@masayatrip.com</a></p>
                 </div>
 
-                <div class="info-card">
+                {{-- <div class="info-card">
                     <div class="info-card-header">
                         <div class="info-icon">📞</div>
                         <h3>Call Us</h3>
                     </div>
                     <p>Speak directly with our support team during business hours.</p>
                     <p><a href="tel:+639761442451">+63 976 1-4 2451</a></p>
-                </div>
+                </div> --}}
 
                 <div class="info-card">
                     <div class="info-card-header">
@@ -615,71 +615,131 @@
                 </div>
 
 
-                <form action="{{ route('contact.submit') }}" method="POST">
+                <form id="contactUsForm">
                     @csrf
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="name">Full Name
-                                    <span>*</span>
-                            </label>
-                            <input type="text" id="name" name="name"
-                                class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}"
-                                required placeholder="Enter name">
-                            @error('name')
-                                <span class="field-error">{{ $message }}</span>
-                            @enderror
+                            <label for="name">Full Name <span>*</span></label>
+                            <input type="text" id="name" name="name" class="form-control" required placeholder="Enter name">
+                            <span class="field-error" id="error-name"></span>
                         </div>
 
                         <div class="form-group">
-                            <label for="email">Email Address
-                                    <span>*</span>
-                            </label>
-                            <input type="email" id="email" name="email"
-                                class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}"
-                                required placeholder="Enter Email">
-                            @error('email')
-                                <span class="field-error">{{ $message }}</span>
-                            @enderror
+                            <label for="email">Email Address <span>*</span></label>
+                            <input type="email" id="email" name="email" class="form-control" required placeholder="Enter Email">
+                            <span class="field-error" id="error-email"></span>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label for="phone">Phone Number</label>
-                            <input type="tel" id="phone" name="phone"
-                                class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}"
-                                placeholder="Enter Phone">
-                            @error('phone')
-                                <span class="field-error">{{ $message }}</span>
-                            @enderror
+                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="Enter Phone">
+                            <span class="field-error" id="error-phone"></span>
                         </div>
 
                         <div class="form-group">
-                            <label for="subject">Subject
-                            </label>
-                            <input type="text" id="subject" name="subject"
-                                class="form-control @error('subject') is-invalid @enderror" value="{{ old('subject') }}"
-                                 placeholder="Enter Subject">
-                            @error('subject')
-                                <span class="field-error">{{ $message }}</span>
-                            @enderror
+                            <label for="subject">Subject</label>
+                            <input type="text" id="subject" name="subject" class="form-control" placeholder="Enter Subject">
+                            <span class="field-error" id="error-subject"></span>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="message">Message
-                                <span>*</span>
-                        </label>
-                        <textarea id="message" name="message" class="form-control @error('message') is-invalid @enderror" required
-                            placeholder="Tell us more about your inquiry...">{{ old('message') }}</textarea>
-                        @error('message')
-                            <span class="field-error">{{ $message }}</span>
-                        @enderror
+                        <label for="message">Message <span>*</span></label>
+                        <textarea id="message" name="message" class="form-control" required placeholder="Tell us more about your inquiry..."></textarea>
+                        <span class="field-error" id="error-message"></span>
                     </div>
 
-                    <button type="submit" class="submit-btn">Send Message</button>
+                    <button type="submit" id="contactus-submit-btn" class="submit-btn">Send Message</button>
                 </form>
             </div>
         </div>
     </section>
+@endsection
+
+
+@section('customPageJS')
+ <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('contactUsForm');
+            const submitBtn = document.getElementById('contactus-submit-btn');
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                // Clear old errors
+                document.querySelectorAll('.field-error').forEach(el => el.textContent = '');
+                document.querySelectorAll('.form-control').forEach(el => el.classList.remove('is-invalid'));
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Sending...';
+
+                const formData = new FormData(form);
+
+                fetch("{{ route('contact.submit') }}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                })
+                .then(async response => {
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        // ✅ Success Message
+                        form.reset();
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Message Sent!',
+                            text: data.message || "Your message has been sent successfully. We'll get back to you soon!",
+                            confirmButtonColor: '#667eea'
+                        });
+                    } else if (response.status === 422) {
+                        // ⚠️ Validation errors
+                        const errors = data.errors;
+                        for (const [field, messages] of Object.entries(errors)) {
+                            const errorEl = document.getElementById(`error-${field}`);
+                            const inputEl = document.getElementById(field);
+                            if (errorEl) errorEl.textContent = messages[0];
+                            if (inputEl) inputEl.classList.add('is-invalid');
+                        }
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validation Error',
+                            text: 'Please correct the errors in the form.',
+                            confirmButtonColor: '#667eea'
+                        });
+                    } else {
+                        // ❌ Unexpected Error
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Something went wrong',
+                            text: 'Please try again later.',
+                            confirmButtonColor: '#667eea'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Network Error',
+                        text: 'Unable to send your message. Please check your connection.',
+                        confirmButtonColor: '#667eea'
+                    });
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Send Message';
+                });
+            });
+        });
+    </script>
+
+    <!-- SweetAlert2 for beautiful notifications -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 @endsection

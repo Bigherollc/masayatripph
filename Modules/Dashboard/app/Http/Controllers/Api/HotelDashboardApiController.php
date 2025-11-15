@@ -12,47 +12,40 @@ use Modules\Dashboard\Facades\Dashboard;
 class HotelDashboardApiController
 {
     public function getStatData(Request $request, $type)
-{
-    $filterBy   = $request->input('filter_by');
-    $dateRange  = $request->input('date_range');
+    {
+        $filterBy = $request->input('filter_by');
+        $dateRange = $request->input('date_range');
 
-    return response()->json([
-        [
-            'key' => 'total_revenue',
-            'value' => number_format(Dashboard::getTotalRevenue($filterBy, $dateRange, $type), 2),
-        ],
-        [
-            'key' => 'total_bookings',
-            'value' => Dashboard::getTotalBookings($filterBy, $dateRange, $type)
-        ],
-        [
-            'key' => 'masaya_points_revenue',
-            'value' => number_format(Dashboard::getTotalMasayaPointPurchased($filterBy, $dateRange, $type))
-        ],
+        return response()->json([
+            [
+                'key' => 'total_revenue',
+                'value' => number_format(Dashboard::getTotalRevenue($filterBy, $dateRange, $type), 2),
+            ],
+            [
+                'key' => 'total_bookings',
+                'value' => Dashboard::getTotalBookings($filterBy, $dateRange, $type),
+            ],
+            [
+                'key' => 'masaya_points_revenue',
+                'value' => number_format(Dashboard::getTotalMasayaPointPurchased($filterBy, $dateRange, $type)),
+            ],
 
-        // 🔥 NEW SWITCH FOR HOTEL / TRAVEL / DINING
-        [
-            'key' => $type === 'hotel'
-                ? 'total_transactions'
-                : ($type === 'dining'
-                    ? 'total_dining_transactions'
-                    : 'active_bookings'),
+            [
+                'key' => $type === 'hotel'
+                    ? 'total_transactions'
+                    : ($type === 'dining' ? 'total_dining_transactions' : 'active_bookings'),
 
-            'value' => $type === 'hotel'
-                ? Dashboard::getTotalTransactions($filterBy, $dateRange)
-                : ($type === 'dining'
-                    ? \App\Models\TransactionDiningDetails::whereHas('transactionDeals')
-                        ->when($dateRange, function ($q) use ($dateRange) {
-                            $q->whereBetween('created_at', $dateRange);
-                        })
-                        ->count()
-                    : Voucher::whereHas('travelPackage')
-                        ->where('status', 1)
-                        ->count()
-                ),
-        ],
-    ]);
-}
+                'value' => $type === 'hotel'
+                    ? Dashboard::getTotalTransactions($filterBy, $dateRange)
+                    : ($type === 'dining'
+                        ? Dashboard::getTotalTransactions($filterBy, $dateRange, $type)
+                        : Voucher::whereHas('travelPackage')
+                            ->where('status', 1)
+                            ->count()
+                    ),
+            ],
+        ]);
+    }
 
     public function getGraphData(Request $request)
     {

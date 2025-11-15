@@ -14,7 +14,7 @@ use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\MasayaPoints\Services\MasayaPointsService;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage; // Added for file deletion
+use Illuminate\Support\Facades\Storage;
 
 class PostForm extends Component
 {
@@ -34,15 +34,17 @@ class PostForm extends Component
     public $media = [];
     public $user_id;
     public $featured_image;
-    public $additional_images = [];
+    // REVISED: Replaced additional_images with cover_image
+    public $cover_image;
     public $featuredImageUrls = [];
-    public $additionalImageUrls = [];
+    // REVISED: Replaced additionalImageUrls with coverImageUrl
+    public $coverImageUrl = [];
     public $category_list;
     public $status_list = [
         '0' => 'Draft',
         '1' => 'Published',
     ];
-    public $share_points;
+    public $share_points = 0;
 
     public function rules()
     {
@@ -56,7 +58,8 @@ class PostForm extends Component
             'is_featured'           => 'boolean',
             'user_id'               => 'nullable|exists:users,id',
             'featured_image'        => 'nullable|image|max:2048', // 2MB Max
-            'additional_images.*'   => 'nullable|image|max:2048', // 2MB Max per image
+            // REVISED: Validation for a single cover image
+            'cover_image'           => 'nullable|image|max:2048', // 2MB Max
             'share_points'          => 'nullable|integer|min:0|max:100000',
         ];
     }
@@ -82,17 +85,17 @@ class PostForm extends Component
 
             $existingMedia = $post->media()->orderBy('order_index')->get();
 
-            $featured = $existingMedia->where('is_featured', 1)->first() ?? $existingMedia->first();
+            $featured = $existingMedia->where('isPrimary', 1)->first();
+            // REVISED: Get the first non-featured image as the 'Cover Image'
+            $cover = $existingMedia->where('isPrimary', 0)->first();
 
             if ($featured) {
                 $this->featuredImageUrls = [['id' => $featured->id, 'imagePath' => $featured->file_path]];
             }
 
-            $this->additionalImageUrls = $existingMedia
-                ->reject(fn($media) => $media->id === optional($featured)->id)
-                ->map(fn($media) => ['id' => $media->id, 'imagePath' => $media->file_path])
-                ->values() // Re-index collection
-                ->toArray();
+            if ($cover) {
+                $this->coverImageUrl = ['id' => $cover->id, 'imagePath' => $cover->file_path];
+            }
         }
     }
 
@@ -105,7 +108,6 @@ class PostForm extends Component
         $originalWidth = $image->width();
 
         // OPTIMIZATION: Use scaleDown to resize by 50% width while maintaining aspect ratio.
-        // The original method would stretch/squash the image.
         $image = $image->scaleDown(width: intval($originalWidth * 0.5));
 
         $savedPath = StorageService::storeToMultipleDisk(
@@ -127,10 +129,6 @@ class PostForm extends Component
 
     public function save()
     {
-        // CLEANUP: Removed redundant line:
-        // $this->description = request()->input('description', $this->description);
-        // The TinyMCE JS setup with @this.set() already handles this.
-
         $this->validate();
 
         $data = [
@@ -158,27 +156,31 @@ class PostForm extends Component
 
             // 1. Handle Featured Image Upload
             if ($this->featured_image) {
-                // FIX: Find old media, delete files from storage, then delete records.
+                // Delete old featured media files and records
                 $oldFeaturedMedia = $post->media()->where('isPrimary', 1)->get();
                 foreach ($oldFeaturedMedia as $media) {
                     Storage::delete($media->file_path);
                     $media->delete();
                 }
-
                 $this->processAndStoreImage($this->featured_image, $post->id, 'image', 0, 1);
             }
 
-            // 2. Handle Additional Images Upload
-            if (!empty($this->additional_images)) {
-                $lastIndex = PostMedia::where('post_id', $post->id)->max('order_index') ?? 0;
-
-                foreach ($this->additional_images as $index => $file) {
-                    $this->processAndStoreImage($file, $post->id, 'image', $lastIndex + $index + 1, 0);
+            // 2. Handle Cover Image Upload
+            if ($this->cover_image) {
+                // REVISED: Delete old non-featured (cover) media files and records
+                // We'll treat all non-featured as potentially being replaced by the new cover image
+                $oldCoverMedia = $post->media()->where('isPrimary', 0)->get();
+                foreach ($oldCoverMedia as $media) {
+                    Storage::delete($media->file_path);
+                    $media->delete();
                 }
+
+                // Process and store the new single cover image. Order index is 1 to distinguish from featured (0).
+                $this->processAndStoreImage($this->cover_image, $post->id, 'image', 1, 0);
             }
 
             // 3. First Post Reward Logic
-            if ($this->status == 1 && $this->user_id) { // Check user_id directly
+            if ($this->status == 1 && $this->user_id) {
                 $user = User::find($this->user_id);
 
                 if ($user && $user->has_first_post_reward == 0) {
@@ -200,14 +202,13 @@ class PostForm extends Component
         } catch (\Exception $e) {
             DB::rollBack();
             session()->flash('error', 'An error occurred: ' . $e->getMessage());
-            \Log::error($e); // Uncomment to log errors
+            \Log::error($e);
             return;
         }
     }
 
     public function removeFeaturedImage($media_id)
     {
-        // FIX: Find media first to get file path, then delete file and record.
         $media = PostMedia::find($media_id);
         if ($media) {
             Storage::delete($media->file_path);
@@ -215,42 +216,30 @@ class PostForm extends Component
             $this->featuredImageUrls = [];
             session()->flash('success_media', 'Featured image removed.');
         } else {
-            $this->featuredImageUrls = []; // Still clear UI even if DB record was already gone
+            $this->featuredImageUrls = [];
         }
     }
 
-    public function removeAdditionalImage($indexOrId)
+    // REVISED: New method to remove the single Cover Image
+    public function removeCoverImage($media_id)
     {
-        // CLEANUP: Simplified logic to handle both new and existing images.
-
-        // Case 1: Removing a new, temporary image (it's an index)
-        if (array_key_exists($indexOrId, $this->additional_images)) {
-            array_splice($this->additional_images, $indexOrId, 1);
-            $this->additional_images = array_values($this->additional_images); // Re-index
-            session()->flash('success_media', 'New image removed from queue.');
-        }
-        // Case 2: Removing an existing, saved image (it's an ID)
-        else {
-            $media = PostMedia::find($indexOrId);
-            if ($media) {
-                // FIX: Delete file from storage
-                Storage::delete($media->file_path);
-                $media->delete();
-
-                // Update the UI array
-                $this->additionalImageUrls = collect($this->additionalImageUrls)
-                                             ->filter(fn($img) => $img['id'] != $indexOrId)
-                                             ->values()
-                                             ->toArray();
-                session()->flash('success_media', 'Existing additional image removed.');
-            }
+        $media = PostMedia::find($media_id);
+        if ($media) {
+            Storage::delete($media->file_path);
+            $media->delete();
+            $this->coverImageUrl = [];
+            session()->flash('success_media', 'Cover image removed.');
+        } else {
+            $this->coverImageUrl = [];
         }
     }
+
+    // REMOVED: removeAdditionalImage is no longer needed
 
     public function updated($propertyName)
     {
         // Real-time validation for file uploads
-        if (in_array($propertyName, ['featured_image', 'additional_images'])) {
+        if (in_array($propertyName, ['featured_image', 'cover_image'])) {
              $this->validateOnly($propertyName);
         }
     }

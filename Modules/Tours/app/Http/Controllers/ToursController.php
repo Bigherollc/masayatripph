@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Crypt;
 use Modules\EmailTemplates\Events\TourBooking;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\PaymentGateway\Models\PaymentMethod;
+use Modules\Preference\Models\Currency;
 use Modules\Tours\Transformers\TransactionResource;
 
 class ToursController extends Controller
@@ -54,6 +55,35 @@ class ToursController extends Controller
                 'guestInformation',
                 'user',
             ])->find(Crypt::decryptString($id));
+
+            
+            $travel = $data->transactionDeal[0]->transactionTravelPackageDetail[0];
+            $package = $travel->travelPackage;
+            $voucher = $package->voucher;
+
+            $rate = $voucher->relationLoaded('rate_for_date')
+                ? $voucher->getRelation('rate_for_date')
+                : null;
+
+            $basePrice = $rate->selling_price ?? $voucher->price;
+
+            $currency = session('currency', 'PHP');
+            $currency_rate = 1;
+
+            if ($currency !== ($rate->currency ?? 'PHP')) {
+                $currencyModel = Currency::where('code', $currency)->first();
+                if ($currencyModel) {
+                    $currency_rate = $currencyModel->convert_rate;
+                }
+            }
+
+            $convertedPrice = $basePrice * $currency_rate;
+
+            $data->unitPrice  = $convertedPrice;
+            $data->totalPrice = $convertedPrice * $travel->count;
+            $data->currency   = $currency;
+            $data->save();
+
             $userPlan           = Auth::user()->plan->name;
             $membershipDiscount = config("membership.settings.{$userPlan}.discount") ?? 0;
             $masayaSettings     = MasayaPointsSetting::first()->purchase_ratio;

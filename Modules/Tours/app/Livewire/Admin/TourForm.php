@@ -89,6 +89,20 @@ class TourForm extends Component
 
     public $terms_and_condition = '';
 
+    public $tour_type = null;
+    public $tour_category = null;
+    public $tour_types = [
+        ['value' => 'Group Tour', 'title' => 'Group Tour'],
+        ['value' => 'Day Tour', 'title' => 'Day Tour'],
+        ['value' => 'Activities', 'title' => 'Activities'],
+    ];
+    public $tour_categories = [
+        ['value' => 'Adventure and Nature', 'title' => 'Adventure and Nature'],
+        ['value' => 'Wellness and Spa', 'title' => 'Wellness and Spa'],
+        ['value' => 'Day Tours', 'title' => 'Day Tours'],
+        ['value' => 'Scenic Spot', 'title' => 'Scenic Spot'],
+        ['value' => 'Water Sports & Activities', 'title' => 'Water Sports & Activities'],
+    ];
 
     public $tabs = [
         ['index' => 0, 'value' => 'general', 'title' => 'General Information'],
@@ -109,7 +123,6 @@ class TourForm extends Component
 
     public function mount($category = null, $subCategory = null, $touristType = null, $id = null)
     {
-        // dd($this->tabs);
         $this->category = $category;
         $this->subCategory = $subCategory;
         $this->touristType = $touristType;
@@ -156,6 +169,8 @@ class TourForm extends Component
             $this->itinerary =  $this->package->itinerary;
             $this->latitude =  $this->package->latitude;
             $this->longitude =  $this->package->longitude;
+            $this->tour_type = $this->package->tour_type;
+            $this->tour_category = $this->package->tour_category;
 
             $merchant = Merchant::with('merchantTermsAndConditions')->find($this->merchant);
             $this->terms_and_condition = $merchant->merchantTermsAndConditions->termsAndConditions ?? '';
@@ -445,6 +460,8 @@ class TourForm extends Component
                 'itinerary' => $this->itinerary,
                 'latitude' => $this->latitude,
                 'longitude' => $this->longitude,
+                'tour_type' => $this->tour_type,
+                'tour_category' => $this->tour_category,
             ];
 
             $package = TravelPackage::create($packageData);
@@ -567,6 +584,8 @@ class TourForm extends Component
                 'itinerary' => $this->itinerary,
                 'latitude' => $this->latitude,
                 'longitude' => $this->longitude,
+                'tour_type' => $this->tour_type,
+                'tour_category' => $this->tour_category,
             ];
 
             $package = TravelPackage::find($this->package->id);

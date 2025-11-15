@@ -42,7 +42,8 @@
                         <checkout
                             :translations="{{ json_encode($translations) }}"
                             :transaction="{{ json_encode($transaction) }}"
-                            :currency="{{ session('currency') ?? 'PHP' }}"
+                            currency="{{ $currency }}"
+
                             :authenticated="{{ auth()->check() ? 1 : 0 }}"
                             :payment_gateways="{{ $payment_gateways }}"
                             :auth="{{ json_encode($user) }}"
@@ -53,7 +54,8 @@
                                         :masaya-purchase-ratio="{{ json_encode($masayaPurchaseRatio) }}"
                                         :amount="{{ json_encode($trans->totalPrice) }}"
                                         :masaya-amount="{{json_encode($masaya_points) }}"
-                                        :currency="{{ session('currency') ?? 'PHP' }}"
+                                        currency="{{ $currency }}"
+
                                         :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                                         :merchant-order-id="{{ json_encode(now()) }}"
                                         :transaction-id="{{ json_encode($trans->id) }}"
@@ -75,7 +77,8 @@
                             :restaurant_images="{{ json_encode($restaurant_images) }}"
                             :masaya_points="{{ json_encode($masaya_points) }}"
                             :translations="{{ json_encode($translations) }}"
-                            :currency="{{ session('currency') ?? 'PHP' }}"
+                            currency="{{ $currency }}"
+
                         />
                     </div>
                 </div>

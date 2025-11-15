@@ -49,7 +49,7 @@
                     :id="'{{ $id }}'"
                     :authenticated="{{ auth()->check() ? 1 : 0 }}"
                     :translations="{{ json_encode($translations) }}"
-                    :currency="'{{ session('currency') ?? 'PHP' }}'"
+                    :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
                     :user="{{ json_encode(auth()->user()) }}"
                     >
                         <template #payment-option>
@@ -59,7 +59,7 @@
                                     :membership-discount="{{json_encode($membershipDiscount)}}"
                                     :amount="{{ json_encode($trans->total_price) }}"
                                     :masaya-amount="{{ (int) $masayaPoints }}"
-                                    :currency="{{ session('currency') ?? 'PHP' }}"
+                                    :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
                                     :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
                                     :merchant-order-id="{{ json_encode(now()) }}"
                                     :success-url="/membership/my-account"
@@ -79,7 +79,7 @@
                         :id="'{{ $id }}'"
                         :authenticated="{{ auth()->check() ? 1 : 0 }}"
                         :translations="{{ json_encode($translations) }}"
-                        :currency="'{{ session('currency') ?? 'PHP' }}'"
+                        :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
                         :membership-discount="{{ $membershipDiscount }}"/>
 
                 </div>

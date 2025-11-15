@@ -212,7 +212,7 @@ const props = defineProps({
     required: true,
   },
   currency: {
-    type: Object,
+    type: String,
     required: true,
   },
   restaurant: {
@@ -225,6 +225,8 @@ const props = defineProps({
   },
 });
 console.log(props.user_voucher);
+  console.log('props-checkoutdetail', props);
+
 const discountedMasayaAmount = computed(() => {
   const discountDecimal = parseFloat(props.membershipDiscount) / 100;
   let discounted = 0;
