@@ -18,7 +18,6 @@ use App\Models\TransactionActionHistory;
 use App\Models\TransactionDeal;
 use App\Models\TransactionStatus;
 use App\Models\TransactionHotelDetail;
-use App\Services\MasayaServices;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\Preference\Models\Currency;
 
@@ -293,15 +292,12 @@ class VoucherRestaurantController extends Controller
             }
             // dd($currency,$currency_rate, $voucher->selling_price);
             $addToCart = TransactionStatus::cart();
-
-            $price = (new MasayaServices)->convert($voucher->selling_price)->format();
-
             $transaction = Transaction::create([
                 'userId' => auth()->user()->id,
                 'transactionStatusId' => $addToCart,
                 'addedToCart' => date('Y-m-d'),
-                'totalPrice' => $price,
-                'unitPrice' => $price,
+                'totalPrice' => $voucher->selling_price * $currency_rate,
+                'unitPrice' => $voucher->selling_price * $currency_rate,
                 'currency' => $currency,
             ]);
 

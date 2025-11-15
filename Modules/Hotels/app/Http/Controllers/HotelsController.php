@@ -8,7 +8,6 @@ use App\Models\GeneralSetting;
 use App\Models\Hotel;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
-use App\Services\MasayaServices;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -173,9 +172,7 @@ class HotelsController extends Controller
             $room = $transaction['room'] ?? null;
             if ($room) {
                 $sellingPriceOriginal = $room['sellingPrice'];
-                $price = (new MasayaServices)->convert($sellingPriceOriginal)->format();
-                
-                $convertedPrice = $price;
+                $convertedPrice = $sellingPriceOriginal * $currency_rate;
                 $transaction['transaction']['unitPrice']  = $convertedPrice;
                 $transaction['transaction']['totalPrice'] = $convertedPrice;
                 $transaction_data->unitPrice  = $convertedPrice;

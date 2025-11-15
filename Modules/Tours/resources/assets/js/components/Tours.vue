@@ -65,7 +65,7 @@
                         <div class="custom-font-h1 text-start">{{ props.translations.filter_by || 'Filter by:' }}</div>
                     </div>
 
-                    <div class="w-100 p-3 border-b">
+                    <!-- <div class="w-100 p-3 border-b">
                         <div class="custom-font-h2 text-start">{{ props.translations.tours_type || 'Type' }}</div>
                         <div class="mt-2">
                             <div class="d-flex flex-column gap-2">
@@ -90,7 +90,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
 
                     <div class="w-100 p-3 border-b" v-if="countries.length">
                         <div class="custom-font-h2 text-start">{{ props.translations.country || 'Country' }}</div>

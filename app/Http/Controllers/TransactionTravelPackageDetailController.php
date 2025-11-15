@@ -87,14 +87,13 @@ class TransactionTravelPackageDetailController extends Controller
             }
 
             $totalPrice = $travelPackage->voucher->price * $request->input('count');
-            $totalPrice = (new MasayaServices)->convert($totalPrice)->format();
-            $unitPrice = (new MasayaServices)->convert($travelPackage->voucher->price)->format();
+
             $transaction = Transaction::create([
                 'userId' => $request->input('userId'),
                 'transactionStatusId' => TransactionStatus::cart(),
                 'addedToCart' => Carbon::now(),
-                'totalPrice' => $totalPrice,
-                'unitPrice' => $unitPrice,
+                'totalPrice' => $totalPrice * $currency_rate,
+                'unitPrice' => $travelPackage->voucher->price * $currency_rate,
                 'currency' => $currency,
             ]);
             $request['transactionId'] = $transaction->id;

@@ -4,7 +4,6 @@ namespace Modules\Dining\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\GeneralSetting;
 use App\Models\Transaction;
-use App\Services\MasayaServices;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Modules\Dining\Models\Restaurant;
@@ -52,10 +51,8 @@ class DiningController extends Controller
                 $currencyRate =  Currency::where('code', $currency)->first();
                 $currency_rate =  $currencyRate->convert_rate;
             }
-
-            $price = (new MasayaServices)->convert($user_voucher->voucherRestaurant->selling_price)->format();
-            $transaction->unitPrice = $price;
-            $transaction->totalPrice = $price;
+            $transaction->unitPrice = $user_voucher->voucherRestaurant->selling_price * $currency_rate;
+            $transaction->totalPrice = $user_voucher->voucherRestaurant->selling_price * $currency_rate;
             $transaction->currency = $currency;
             $transaction->save();
             
