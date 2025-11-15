@@ -1,41 +1,58 @@
 @props([
-    'src',           // Original image path (e.g., 'images/masaya-logo.png')
-    'alt' => '',     // Alt text
-    'class' => '',   // CSS classes
-    'style' => '',   // Inline styles
-    'width' => null, // Width attribute
-    'height' => null,// Height attribute
-    'loading' => 'lazy',      // Loading strategy: lazy, eager
-    'fetchpriority' => 'auto' // Fetch priority: high, low, auto
+    'src' => '',
+    'alt' => '',
+    'class' => '',
+    'width' => null,
+    'height' => null,
+    'loading' => 'lazy',
+    'decoding' => 'async'
 ])
 
 @php
-    // Extract path info
-    $pathInfo = pathinfo($src);
-    $webpPath = $pathInfo['dirname'] . '/' . $pathInfo['filename'] . '.webp';
+    // Get the original image path
+    $originalPath = $src;
     
-    // Check if WebP exists
-    $webpExists = file_exists(public_path($webpPath));
+    // Generate WebP path by changing extension
+    $webpPath = preg_replace('/\.(jpg|jpeg|png|JPG|JPEG|PNG)$/', '.webp', $originalPath);
     
-    // Build attributes
-    $imgAttributes = [
-        'src' => asset($src),
-        'alt' => $alt,
-        'loading' => $loading,
-        'fetchpriority' => $fetchpriority,
-    ];
+    // Check if paths start with 'storage/' for local files
+    $isLocalFile = str_starts_with($originalPath, 'storage/') || str_starts_with($originalPath, '/storage/');
     
-    if ($class) $imgAttributes['class'] = $class;
-    if ($style) $imgAttributes['style'] = $style;
-    if ($width) $imgAttributes['width'] = $width;
-    if ($height) $imgAttributes['height'] = $height;
+    // For local files, check if WebP exists
+    if ($isLocalFile) {
+        $publicWebpPath = public_path(ltrim($webpPath, '/'));
+        $webpExists = file_exists($publicWebpPath);
+    } else {
+        // For external URLs or asset() paths, assume WebP might exist
+        $webpExists = true;
+    }
 @endphp
 
-@if($webpExists)
+@if($webpExists && $webpPath !== $originalPath)
+    {{-- Use picture element with WebP and fallback --}}
     <picture>
-        <source srcset="{{ asset($webpPath) }}" type="image/webp">
-        <img {{ $attributes->merge($imgAttributes) }}>
+        <source srcset="{{ $webpPath }}" type="image/webp">
+        <img 
+            src="{{ $originalPath }}" 
+            alt="{{ $alt }}"
+            @if($class) class="{{ $class }}" @endif
+            @if($width) width="{{ $width }}" @endif
+            @if($height) height="{{ $height }}" @endif
+            loading="{{ $loading }}"
+            decoding="{{ $decoding }}"
+            {{ $attributes }}
+        >
     </picture>
 @else
-    <img {{ $attributes->merge($imgAttributes) }}>
+    {{-- No WebP available, use original image --}}
+    <img 
+        src="{{ $originalPath }}" 
+        alt="{{ $alt }}"
+        @if($class) class="{{ $class }}" @endif
+        @if($width) width="{{ $width }}" @endif
+        @if($height) height="{{ $height }}" @endif
+        loading="{{ $loading }}"
+        decoding="{{ $decoding }}"
+        {{ $attributes }}
+    >
 @endif

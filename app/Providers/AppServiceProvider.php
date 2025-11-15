@@ -68,6 +68,11 @@ class AppServiceProvider extends ServiceProvider
             return "<?php echo \App\Helpers\AutoTranslationHelper::translateImmediate($expression, app()->getLocale(), 'hotel'); ?>";
         });
 
+        // Register custom Blade directive for WebP asset URLs
+        \Blade::directive('assetWebP', function ($expression) {
+            return "<?php echo asset(webp_url($expression)); ?>";
+        });
+
         View::composer('*', function ($view) {
             $birthdayNotification = session('birthday_notification', false);
             $birthdayNotificationMessage = session('birthday_notification_message', '');

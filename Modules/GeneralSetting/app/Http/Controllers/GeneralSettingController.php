@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Modules\GeneralSetting\Models\SocialLogin;
+use Modules\StorageSetting\Models\StorageSetting;
 use Spatie\Newsletter\Facades\Newsletter;
 use Throwable;
 use Modules\Membership\Models\MembershipPlan;
@@ -57,26 +58,29 @@ class GeneralSettingController extends Controller
 
         $payload = $siteSetting->payload ?? [];
 
+        // Get default storage disk from StorageSetting
+        $diskName = StorageSetting::getDefaultDisk();
+
         if ($request->hasFile('favicon')) {
             $file = $request->file('favicon');
 
-            $payload['favicon'] = $file->storeAs($baseImgPath . 'favicon', time() . '_' . $file->getClientOriginalName(), 'wasabi');
+            $payload['favicon'] = $file->storeAs($baseImgPath . 'favicon', time() . '_' . $file->getClientOriginalName(), $diskName);
         }
         if ($request->hasFile('header_dark_logo')) {
             $file = $request->file('header_dark_logo');
-            $payload['header_dark_logo'] = $file->storeAs($baseImgPath . 'header_dark_logo', time() . '_' . $file->getClientOriginalName(), 'wasabi');
+            $payload['header_dark_logo'] = $file->storeAs($baseImgPath . 'header_dark_logo', time() . '_' . $file->getClientOriginalName(), $diskName);
         }
         if ($request->hasFile('header_light_logo')) {
             $file = $request->file('header_light_logo');
-            $payload['header_light_logo'] = $file->storeAs($baseImgPath . 'header_light_logo', time() . '_' . $file->getClientOriginalName(), 'wasabi');
+            $payload['header_light_logo'] = $file->storeAs($baseImgPath . 'header_light_logo', time() . '_' . $file->getClientOriginalName(), $diskName);
         }
         if ($request->hasFile('footer_dark_logo')) {
             $file = $request->file('footer_dark_logo');
-            $payload['footer_dark_logo'] = $file->storeAs($baseImgPath . 'footer_dark_logo', time() . '_' . $file->getClientOriginalName(), 'wasabi');
+            $payload['footer_dark_logo'] = $file->storeAs($baseImgPath . 'footer_dark_logo', time() . '_' . $file->getClientOriginalName(), $diskName);
         }
         if ($request->hasFile('footer_light_logo')) {
             $file = $request->file('footer_light_logo');
-            $payload['footer_light_logo'] = $file->storeAs($baseImgPath . 'footer_light_logo', time() . '_' . $file->getClientOriginalName(), 'wasabi');
+            $payload['footer_light_logo'] = $file->storeAs($baseImgPath . 'footer_light_logo', time() . '_' . $file->getClientOriginalName(), $diskName);
         }
 
         $payload['site_name'] = $request->site_name;

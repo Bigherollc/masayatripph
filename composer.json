@@ -65,7 +65,8 @@
         },
         "files": [
             "app/Helpers/StorageHelper.php",
-            "app/Helpers/GeneralSettingsHelper.php"
+            "app/Helpers/GeneralSettingsHelper.php",
+            "app/Helpers/webp.php"
         ]
     },
     "autoload-dev": {

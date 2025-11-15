@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Modules\StorageSetting\Models\StorageSetting;
 
 class VisaTypeController extends Controller
 {
@@ -89,7 +90,7 @@ class VisaTypeController extends Controller
                         'pageType' => 'withHeader',
                     ]);
                 }
-                $image = Storage::disk('s3')->put('visa_type', $request->file('image'));
+                $image = Storage::disk(StorageSetting::getDefaultDisk())->put('visa_type', $request->file('image'));
             } else {
                 $response = ['errors' => ['Image is required.'], 'message' => 'Image Error'];
 
@@ -140,7 +141,7 @@ class VisaTypeController extends Controller
                         'pageType' => 'withHeader',
                     ]);
                 }
-                $image = Storage::disk('s3')->put('visa_type', $request->file('image'));
+                $image = Storage::disk(StorageSetting::getDefaultDisk())->put('visa_type', $request->file('image'));
             } else {
                 $image = $request->input('savedImage');
             }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
 use Modules\StorageSetting\Models\StorageSetting;
@@ -18,20 +19,34 @@ class StorageService
         $storedPath = '';
 
         foreach ($activeDisks as $storage) {
-            // Check if options exist for the specific disk (e.g., 'wasabi')
+            // Check if options exist for the specific disk
             $diskOptions = $options[$storage->disk] ?? [];
 
-            Config::set("filesystems.disks.{$storage->disk}", [
-                'driver' => $storage->driver,
-                'endpoint' => $storage->endpoint ?? null,
-                'key' => $storage->key ?? null,
-                'secret' => $storage->secret ?? null,
-                'region' => $diskOptions['region'] ?? $storage->region ?? null,
-                'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
-            ]);
-
+            // Handle local storage differently
+            if ($storage->driver === 'local') {
+                Config::set("filesystems.disks.{$storage->disk}", [
+                    'driver' => 'local',
+                    'root' => storage_path('app/public'),
+                    'url' => env('APP_URL').'/storage',
+                    'visibility' => 'public',
+                ]);
+            } else {
+                Config::set("filesystems.disks.{$storage->disk}", [
+                    'driver' => $storage->driver,
+                    'endpoint' => $storage->endpoint ?? null,
+                    'key' => $storage->key ?? null,
+                    'secret' => $storage->secret ?? null,
+                    'region' => $diskOptions['region'] ?? $storage->region ?? null,
+                    'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
+                ]);
+            }
 
             $storedPath = Storage::disk($storage->disk)->put($filePath, $fileContent);
+        }
+
+        // Auto-convert to WebP for local storage
+        if ($storedPath) {
+            WebPConverterService::convertAsync($storedPath);
         }
 
         return $filePath;
@@ -43,10 +58,18 @@ class StorageService
             return asset('assets/images/sample.jpg');
         }
 
-        $storage = StorageSetting::where('default', 1)->first();
+        // Cache the default storage settings for 1 hour to avoid repeated DB queries
+        $storage = Cache::remember('default_storage_setting', 3600, function () {
+            return StorageSetting::where('default', 1)->first();
+        });
         
         if (!$storage) {
             return asset('assets/images/sample.jpg');
+        }
+
+        // For local storage, return original URL (WebP conversion handled by .htaccess)
+        if ($storage->driver === 'local' || $storage->disk === 'public') {
+            return asset('storage/' . $filePath);
         }
 
         // Check if we're in local environment - skip S3 operations entirely
@@ -54,7 +77,7 @@ class StorageService
             return asset('storage/' . $filePath);
         }
 
-        // Apply Wasabi-specific options only if it's the default disk
+        // Apply cloud storage options
         $diskOptions = $options[$storage->disk] ?? [];
 
         Config::set("filesystems.disks.{$storage->disk}", [
@@ -99,14 +122,24 @@ class StorageService
 
         $diskOptions = $options[$storage->disk] ?? [];
 
-        Config::set("filesystems.disks.{$storage->disk}", [
-            'driver' => $storage->driver,
-            'endpoint' => $storage->endpoint ?? null,
-            'key' => $storage->key ?? null,
-            'secret' => $storage->secret ?? null,
-            'region' => $diskOptions['region'] ?? $storage->region ?? null,
-            'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
-        ]);
+        // Handle local storage differently
+        if ($storage->driver === 'local' || $storage->disk === 'public') {
+            Config::set("filesystems.disks.{$storage->disk}", [
+                'driver' => 'local',
+                'root' => storage_path('app/public'),
+                'url' => env('APP_URL').'/storage',
+                'visibility' => 'public',
+            ]);
+        } else {
+            Config::set("filesystems.disks.{$storage->disk}", [
+                'driver' => $storage->driver,
+                'endpoint' => $storage->endpoint ?? null,
+                'key' => $storage->key ?? null,
+                'secret' => $storage->secret ?? null,
+                'region' => $diskOptions['region'] ?? $storage->region ?? null,
+                'bucket' => $diskOptions['bucket'] ?? $storage->bucket ?? null,
+            ]);
+        }
 
         $disk = Storage::disk($storage->disk);
 

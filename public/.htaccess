@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # Serve WebP images if they exist and browser supports WebP
+    RewriteCond %{HTTP_ACCEPT} image/webp
+    RewriteCond %{REQUEST_FILENAME} (.*)\.(?:jpe?g|png)$
+    RewriteCond %1\.webp -f
+    RewriteRule ^ %1\.webp [T=image/webp,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -29,6 +35,7 @@
     ExpiresByType image/jpeg "access plus 1 month"
     ExpiresByType image/png "access plus 1 month"
     ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
     ExpiresByType image/svg+xml "access plus 1 month"
     ExpiresByType image/x-icon "access plus 1 month"
     ExpiresByType application/font-woff2 "access plus 1 week"
@@ -60,7 +67,12 @@
 
 # Set cache-control headers for static resources
 <IfModule mod_headers.c>
-    <FilesMatch "\.(css|js|jpe?g|png|gif|svg|ico|woff2?|ttf|otf)$">
+    <FilesMatch "\.(css|js|jpe?g|png|gif|webp|svg|ico|woff2?|ttf|otf)$">
         Header set Cache-Control "max-age=2592000, public"
+    </FilesMatch>
+    
+    # Set Vary header for WebP
+    <FilesMatch "\.webp$">
+        Header append Vary Accept
     </FilesMatch>
 </IfModule>

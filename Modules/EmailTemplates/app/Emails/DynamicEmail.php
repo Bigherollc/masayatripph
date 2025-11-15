@@ -4,6 +4,7 @@ namespace Modules\EmailTemplates\Emails;
 use App\Models\EmailTemplate;
 use App\Models\EmailTemplateVariable;
 use App\Models\GeneralSetting;
+use App\Services\StorageService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -78,7 +79,7 @@ class DynamicEmail extends Mailable
             $companyName   = "Masaya Trip PH";
 
             if ($siteSetting && $siteSetting->payload['header_light_logo'] !== null) {
-                $companyLogo = Storage::disk('wasabi')->temporaryUrl($siteSetting->payload['header_light_logo'], now()->addMinutes(30));
+                $companyLogo = StorageService::getTemporaryUrl($siteSetting->payload['header_light_logo']);
                 $companyName = $siteSetting?->payload['site_name'] ?? "Masaya Trip PH";
             }
 

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Modules\StorageSetting\Models\StorageSetting;
 
 class HotelController extends Controller
 {
@@ -440,7 +441,7 @@ class HotelController extends Controller
                         'pageType' => 'withHeader',
                     ]);
                 }
-                $contract = Storage::disk('s3')->put('hotel_contracts', $request->file('contract'));
+                $contract = Storage::disk(StorageSetting::getDefaultDisk())->put('hotel_contracts', $request->file('contract'));
             } else {
                 $contract = $request->input('oldContract');
             }
@@ -465,7 +466,7 @@ class HotelController extends Controller
                 $imagePath = [];
                 $ctr = 0;
                 foreach ($images as $image) {
-                    $imagePath[$ctr] = Storage::disk('s3')->put('hotel_images', $image);
+                    $imagePath[$ctr] = Storage::disk(StorageSetting::getDefaultDisk())->put('hotel_images', $image);
                     $ctr++;
                 }
 
