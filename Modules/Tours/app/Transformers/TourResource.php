@@ -62,7 +62,7 @@ class TourResource extends JsonResource
             }
         }
 
-        $convertedPrice = $price * $currency_rate;
+        $convertedPrice = number_format($price * $currency_rate, 2);
         return [
             'id' => Crypt::encryptString($this->id),
             'name' => $voucher->voucherName,
