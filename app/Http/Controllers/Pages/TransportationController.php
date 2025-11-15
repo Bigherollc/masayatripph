@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Modules\StorageSetting\Models\StorageSetting;
 
 class TransportationController extends Controller
 {
@@ -223,7 +224,7 @@ class TransportationController extends Controller
                 $imagePath = [];
                 $ctr = 0;
                 foreach ($images as $image) {
-                    $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
+                    $imagePath[$ctr] = Storage::disk(StorageSetting::getDefaultDisk())->put('voucher_images', $image);
                     $ctr++;
                 }
             } else {
@@ -302,7 +303,7 @@ class TransportationController extends Controller
                 $images = $request->file('image');
                 $ctr = 0;
                 foreach ($images as $image) {
-                    $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
+                    $imagePath[$ctr] = Storage::disk(StorageSetting::getDefaultDisk())->put('voucher_images', $image);
                     $ctr++;
                 }
             }

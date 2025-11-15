@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Validator;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use Modules\Hotels\Services\HotelQueryService;
+use Modules\StorageSetting\Models\StorageSetting;
 
 class HotelsController extends Controller
 {
@@ -472,7 +473,7 @@ class HotelsController extends Controller
                         'pageType' => 'withHeader',
                     ]);
                 }
-                $contract = Storage::disk('s3')->put('hotel_contracts', $request->file('contract'));
+                $contract = Storage::disk(StorageSetting::getDefaultDisk())->put('hotel_contracts', $request->file('contract'));
             } else {
                 $contract = $request->input('oldContract');
             }
@@ -497,7 +498,7 @@ class HotelsController extends Controller
                 $imagePath = [];
                 $ctr = 0;
                 foreach ($images as $image) {
-                    $imagePath[$ctr] = Storage::disk('s3')->put('hotel_images', $image);
+                    $imagePath[$ctr] = Storage::disk(StorageSetting::getDefaultDisk())->put('hotel_images', $image);
                     $ctr++;
                 }
 

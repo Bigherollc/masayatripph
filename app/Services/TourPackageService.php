@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Modules\StorageSetting\Models\StorageSetting;
 
 class TourPackageService
 {
@@ -68,7 +69,7 @@ class TourPackageService
             $images = $request->file('image');
             $ctr = 0;
             foreach ($images as $image) {
-                $imagePath[$ctr] = Storage::disk('s3')->put('voucher_images', $image);
+                $imagePath[$ctr] = Storage::disk(StorageSetting::getDefaultDisk())->put('voucher_images', $image);
                 $ctr++;
             }
         }

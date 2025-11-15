@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Modules\StorageSetting\Models\StorageSetting;
 
 class BannerController extends Controller
 {
@@ -69,7 +70,7 @@ class BannerController extends Controller
                     ]);
                 }
                 // $path = $request->video->store('banners', 'public');
-                $path = Storage::disk('s3')->put('banners', $request->video);
+                $path = Storage::disk(StorageSetting::getDefaultDisk())->put('banners', $request->video);
             }
 
             $response = $client->request('POST', config('app.url').'/api/banner/store', [
@@ -119,7 +120,7 @@ class BannerController extends Controller
                 $ctr = 0;
                 foreach ($images as $image) {
                     // $imagePath[$ctr] = $image->store('banners', 'public');
-                    $imagePath[$ctr] = Storage::disk('s3')->put('banners', $image);
+                    $imagePath[$ctr] = Storage::disk(StorageSetting::getDefaultDisk())->put('banners', $image);
                     $ctr++;
                 }
             }

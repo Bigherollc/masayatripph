@@ -25,7 +25,7 @@
 
     <!-- Favicon -->
     @if (isset($generalSetting) && !empty($generalSetting['favicon']))
-        <link rel="icon" type="image/x-icon" href="{{ Storage::disk('wasabi')->temporaryUrl($generalSetting['favicon'], now()->addHour()) }}">
+        <link rel="icon" type="image/x-icon" href="{{ \App\Services\StorageService::getTemporaryUrl($generalSetting['favicon']) }}">
     @else
         <link rel="shortcut icon" type="image/x-icon" href="{{ URL::asset('images/masaya-favicon.png') }}">
     @endif
@@ -38,8 +38,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/cookiealert.css') }}">
 
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
     @yield('customPageCSS')
 
     <style>
@@ -110,6 +108,10 @@
 </script>
 {{-- End Cookie Alert --}}
 <script src={{asset('js/cookiealert.js')}}></script>
+
+{{-- Load Vite assets last to avoid Alpine.js conflicts --}}
+@vite(['resources/css/app.css', 'resources/js/app.js'], 'build-root')
+
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
 <script>
@@ -126,12 +128,13 @@
 {{-- <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js"></script> --}}
 <script src="{{ asset('customer/js/jquery-3.5.1.min.js') }}"></script>
 <script src="{{ asset('customer/js/bootstrap.min.js') }}"></script>
+<script src="{{ asset('customer/js/plugin.js') }}" defer></script>
 <script src="{{ asset('customer/js/particles.js') }}"></script>
 <script src="{{ asset('customer/js/particlerun.js') }}"></script>
 @yield('jsPlugin')
-<script src="{{ asset('customer/js/main.js') }}"></script>
-<script src="{{ asset('customer/js/custom-swiper.js') }}"></script>
-<script src="{{ asset('customer/js/custom-nav.js') }}"></script>
+<script src="{{ asset('customer/js/main.js') }}" defer></script>
+<script src="{{ asset('customer/js/custom-swiper.js') }}" defer></script>
+<script src="{{ asset('customer/js/custom-nav.js') }}" defer></script>
 
 <script>
     $('#forgotPassword').on('click', function() {

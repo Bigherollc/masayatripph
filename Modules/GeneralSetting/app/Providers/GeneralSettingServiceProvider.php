@@ -62,23 +62,28 @@ class GeneralSettingServiceProvider extends ServiceProvider
 
     public function registerStorageSetting()
     {
-        // WASABI_ACCESS_KEY_ID="RSOIPHIRBMS6EIEO8VB1"
-        // WASABI_SECRET_ACCESS_KEY="sF5HnHRtsf49w5l2lUnFXo36aVqDqwZBR6FCUyVY"
-        // WASABI_REGION="us-east-1"
-        // WASABI_BUCKET="masaya-all-images"
-        // WASABI_ENDPOINT="https://s3.wasabisys.com"
-
         if (Schema::hasTable('storage_settings')) {
             $storageSetting = StorageSetting::where('active', true)->where('default', true)->first();
             if ($storageSetting) {
-                Config::set('filesystems.disks.' . ($storageSetting->disk ?? 'wasabi'), [
-                    'driver' => $storageSetting->driver ?? 's3',
-                    'key' => $storageSetting->key ?? env('WASABI_ACCESS_KEY_ID'),
-                    'secret' => $storageSetting->secret ?? env('WASABI_SECRET_ACCESS_KEY'),
-                    'region' => $storageSetting->region ?? env('WASABI_REGION'),
-                    'bucket' => $storageSetting->bucket ?? env('WASABI_BUCKET'),
-                    'endpoint' => $storageSetting->endpoint ?? env('WASABI_ENDPOINT'),
-                ]);
+                // Handle local storage
+                if ($storageSetting->driver === 'local' || $storageSetting->disk === 'public') {
+                    Config::set('filesystems.disks.' . $storageSetting->disk, [
+                        'driver' => 'local',
+                        'root' => storage_path('app/public'),
+                        'url' => env('APP_URL').'/storage',
+                        'visibility' => 'public',
+                    ]);
+                } else {
+                    // Handle cloud storage (S3, Wasabi, GCS, etc.)
+                    Config::set('filesystems.disks.' . $storageSetting->disk, [
+                        'driver' => $storageSetting->driver ?? 's3',
+                        'key' => $storageSetting->key,
+                        'secret' => $storageSetting->secret,
+                        'region' => $storageSetting->region,
+                        'bucket' => $storageSetting->bucket,
+                        'endpoint' => $storageSetting->endpoint,
+                    ]);
+                }
             }
         }
     }

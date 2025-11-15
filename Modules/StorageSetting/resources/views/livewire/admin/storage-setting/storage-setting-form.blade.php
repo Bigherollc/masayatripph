@@ -9,11 +9,11 @@
         <x-form.selectinput :options="$drivers" required name="driver" label="Driver" placeholder="Select driver" />
     </div>
     <div class="col-md-12">
-        <x-form.textinput required name="key" label="Key" placeholder="Enter key"/>
+        <x-form.textinput name="key" label="Key (optional for local storage)" placeholder="Enter key"/>
     </div>
 
     <div class="col-md-12">
-        <x-form.textinput required name="secret" label="Secret" placeholder="Enter secret"/>
+        <x-form.textinput name="secret" label="Secret (optional for local storage)" placeholder="Enter secret"/>
     </div>
 
     <div class="col-md-6">
@@ -21,7 +21,7 @@
     </div>
 
     <div class="col-md-6">
-        <x-form.textinput required name="bucket" label="Bucket" placeholder="Enter bucket"/>
+        <x-form.textinput name="bucket" label="Bucket (optional for local storage)" placeholder="Enter bucket"/>
     </div>
 
 

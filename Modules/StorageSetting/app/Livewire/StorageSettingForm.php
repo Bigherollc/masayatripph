@@ -9,16 +9,16 @@ class StorageSettingForm extends Component
 {
     public $id;
     public $storage;
-    public $storage_id, $name, $key, $secret, $region, $bucket, $endpoint, $driver,$disk ,$root_path;
+    public $storage_id, $name, $key, $secret, $region, $bucket, $endpoint, $driver, $disk, $root_path;
     protected $listeners = ['editStorageSetting' => 'loadStorageSetting'];
 
     protected $rules = [
         'name' => 'required|string|max:255',
-        'key' => 'required|string',
-        'driver' => 'required|string',
-        'secret' => 'required|string',
+        'key' => 'nullable|string',
+        'driver' => 'nullable|string',
+        'secret' => 'nullable|string',
         'region' => 'nullable|string|max:255',
-        'bucket' => 'required|string|max:255',
+        'bucket' => 'nullable|string|max:255',
         'root_path' => 'nullable|string|max:255',
         'endpoint' => 'nullable|string|max:255',
     ];
@@ -26,11 +26,12 @@ class StorageSettingForm extends Component
     public $disks = [
         ['value' => 's3', 'title' => 'Amazon Web Service'],
         ['value' => 'gsc', 'title' => 'Google Cloud Storage'],
-        ['value' => 'wasabi', 'title' => 'Wasabi'],
+        ['value' => 'public', 'title' => 'Local Storage'],
     ];
     public $drivers = [
         ['value' => 's3', 'title' => 'S3'],
         ['value' => 'gsc', 'title' => 'GSC'],
+        ['value' => 'local', 'title' => 'Local'],
     ];
 
 
