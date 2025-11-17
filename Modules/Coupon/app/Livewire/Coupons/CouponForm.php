@@ -8,6 +8,7 @@ use Livewire\WithFileUploads;
 use Modules\Coupon\Models\Coupon;
 use Modules\Coupon\Models\CouponCategory;
 use Intervention\Image\Laravel\Facades\Image;
+use Modules\StorageSetting\Models\StorageSetting;
 
 class CouponForm extends Component
 {
@@ -128,9 +129,11 @@ class CouponForm extends Component
             : Coupon::create($couponData);
 
         // Save featured images (assuming it's multiple)
+        $baseImgPath = 'coupon_images/';
+        
         if (!empty($this->featured_image)) {
             foreach ($this->featured_image as $image) {
-                $fileName = $image->getClientOriginalName();                
+                $fileName = time() . '_' . $image->getClientOriginalName();                
 
                 $upload = $image;                    
                 $image = Image::read($image); 
@@ -146,10 +149,10 @@ class CouponForm extends Component
                 
 
                 $savedPath = StorageService::storeToMultipleDisk(
-                    $fileName,
+                    $baseImgPath . $fileName,
                     $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
-                );                
-
+                );   
+                
                 // Update the coupon's image path — you might want to store as JSON/array if multiple
                 $coupon->update([
                     'image' => $savedPath,
