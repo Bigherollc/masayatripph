@@ -455,7 +455,7 @@ class CheckoutController extends Controller
             if ($transactiondata
                 && $transactiondata->transactionDeal
                 && $transactiondata->transactionDeal->first()
-                && $transactiondata->transactionDeal->first()->transactionTypeId == TransactionType::hotelTransactionType()
+                && $transactiondata->transactionDeal->first()->transactionTypeId == 1
             ) {
                 $txDeal = $transactiondata->transactionDeal->first();
 
@@ -530,7 +530,7 @@ class CheckoutController extends Controller
             if ($transactiondata
                 && $transactiondata->transactionDeal
                 && $transactiondata->transactionDeal->first()
-                && $transactiondata->transactionDeal->first()->transactionTypeId == TransactionType::travelTransactionType()
+                && $transactiondata->transactionDeal->first()->transactionTypeId == 2
             ) {
                 $deal = $transactiondata->transactionDeal->first();
                 $travelDetail = $deal->transactionTravelPackageDetail ?? null;
