@@ -29,6 +29,7 @@ class DynamicEmail extends Mailable
     {
         // Predefined tag mappings
         $predefinedTags = [
+            // Existing mappings
             '[Reset Password Link]'   => 'reset_password_link',
             '[Voucher ID]'            => 'transactionNumber',
             '[Payment Reference No.]' => 'paymentReferenceNo',
@@ -38,6 +39,52 @@ class DynamicEmail extends Mailable
             '[Amount Paid]'           => 'amountPaid',
             '[Payment Method]'        => 'paymentMethod',
             '[Receipt]'               => 'receipt',
+            
+            // User & Account Variables
+            '[UserMemberID]'          => 'user_member_id',
+            '[FirstName]'             => 'first_name',
+            '[LastName]'              => 'last_name',
+            '[MemberStatus]'          => 'member_status',
+            '[AccountCreationDate]'   => 'account_creation_date',
+            
+            // Transaction Variables
+            '[TransactionID]'         => 'transaction_id',
+            '[TransactionNumber]'     => 'transaction_number',
+            '[BookingConfirmationNumber]' => 'booking_confirmation_number',
+            '[BookingDate]'           => 'booking_date',
+            '[TotalAmountPaid]'       => 'total_amount_paid',
+            '[CurrencyCode]'          => 'currency_code',
+            '[CancellationPolicyURL]' => 'cancellation_policy_url',
+            
+            // Hotel Variables
+            '[HotelName]'             => 'hotel_name',
+            '[HotelAddress]'          => 'hotel_address',
+            '[CheckInDate]'           => 'check_in_date',
+            '[CheckOutDate]'          => 'check_out_date',
+            '[NumberOfNights]'        => 'number_of_nights',
+            '[RoomType]'              => 'room_type',
+            '[NumberOfGuests]'        => 'number_of_guests',
+            '[HotelConfirmationCode]' => 'hotel_confirmation_code',
+            
+            // Tour Variables
+            '[TourName]'              => 'tour_name',
+            '[TourDate]'              => 'tour_date',
+            '[TourTime]'              => 'tour_time',
+            '[MeetingPoint]'          => 'meeting_point',
+            '[TourOperatorContact]'   => 'tour_operator_contact',
+            
+            // Dining Variables
+            '[RestaurantName]'        => 'restaurant_name',
+            '[ReservationDate]'       => 'reservation_date',
+            '[ReservationTime]'       => 'reservation_time',
+            '[PartySize]'             => 'party_size',
+            '[SpecialRequests]'       => 'special_requests',
+            '[QrCode]'                => 'qr_code',
+            '[VoucherID]'             => 'voucher_id',
+            
+            // Community Variables
+            '[Community Blog Tittle]' => 'community_blog_title',
+            '[Community Date entered]' => 'community_date_entered',
         ];
 
         foreach ($tags as $tag => $defaultValue) {

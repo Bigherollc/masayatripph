@@ -13,6 +13,7 @@ class EmailTemplateVariable extends Model
         'email_template_id',
         'variable_key',
         'variable_value',
+        'global',
     ];
 
     public function emailTemplate()

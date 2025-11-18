@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Mail;
 use Modules\Checkout\Services\AirwallexService;
 use Modules\Coupon\Models\UserCoupon;
 use Modules\Dining\Emails\VoucherMail;
+use Modules\EmailTemplates\Emails\DynamicEmail;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\Preference\Models\Currency;
 
@@ -134,7 +135,38 @@ class CheckoutController extends Controller
                             'voucherNo' => $transaction->userVouchers->first()->voucherRestaurant->unique,
                             'count' => 1,
                         ]);
-                        Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                        
+                        // Prepare data for DynamicEmail
+                        $userVoucher = $transaction->userVouchers->first();
+                        $voucherRestaurant = $userVoucher->voucherRestaurant;
+                        $restaurant = $voucherRestaurant->restaurant;
+                        
+                        // Generate QR code URL
+                        $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' . urlencode($userVoucher->unique_identifier);
+
+                        $emailData = [
+                            'restaurant_name'    => $restaurant->name ?? 'N/A',
+                            'first_name'         => $transaction->user->firstName ?? '',
+                            'last_name'          => $transaction->user->lastName ?? '',
+                            'transaction_id'     => $transaction->transactionNumber,
+                            'transaction_number' => $transaction->transactionNumber,
+                            'amount_paid'         => number_format($request['amount'], 2),   // was amount_paid
+                            'total_amount_paid' => number_format($request['amount'], 2), // for 
+                            'currency_code'           => 'PHP',
+                            'currency'           => 'PHP',
+                            'payment_method'      => 'Masaya Points',                        // or keep payment_method and adjust map
+                            'paymentMethod'     => 'Masaya Points',
+                            'qr_code'            => $qrCodeUrl,
+                            'special_requests'   => $transaction->specialRequest ?? '',
+                            'voucher_id'         => $userVoucher->unique_identifier,
+                            'reservation_date'   => $userVoucher->reservation_date ?? date('F j, Y'), // was reservationDate
+                            'reservation_time'   => $userVoucher->reservation_time ?? date('g:i A'),  // was reservationTime
+                        ];
+
+                        
+                        Mail::to(auth()->user()->email)->send(
+                            new DynamicEmail('dining-confirmation', $emailData, $transaction->user)
+                        );
                     }
 
                 } catch (\Exception $th) {
@@ -251,7 +283,35 @@ class CheckoutController extends Controller
 
                 try {
                     if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
-                        Mail::to(auth()->user()->email)->send(new VoucherMail($transaction));
+                        // Load necessary relationships
+                        $transaction->load(['userVouchers.voucherRestaurant.restaurant', 'user']);
+                        
+                        $userVoucher = $transaction->userVouchers->first();
+                        $voucherRestaurant = $userVoucher->voucherRestaurant;
+                        $restaurant = $voucherRestaurant->restaurant;
+                        
+                        // Generate QR code URL
+                        $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' . urlencode($userVoucher->unique_identifier);
+                        
+                        $emailData = [
+                            'restaurant_name' => $restaurant->name ?? 'N/A',
+                            'first_name' => $transaction->user->firstName ?? '',
+                            'last_name' => $transaction->user->lastName ?? '',
+                            'transaction_id' => $transaction->transactionNumber,
+                            'transaction_number' => $transaction->transactionNumber,
+                            'amount_paid' => number_format($transaction->amountPaid, 2),
+                            'currency' => $transaction->currency ?? 'PHP',
+                            'payment_method' => $transaction->paymentMethod,
+                            'qr_code' => $qrCodeUrl,
+                            'special_requests' => $transaction->specialRequest ?? '',
+                            'voucher_id' => $userVoucher->unique_identifier,
+                            'reservation_date' => $userVoucher->reservation_date ?? date('F j, Y'),
+                            'reservation_time' => $userVoucher->reservation_time ?? date('g:i A'),
+                        ];
+                        
+                        Mail::to(auth()->user()->email)->send(
+                            new DynamicEmail('dining-voucher', $emailData, $transaction->user)
+                        );
                     }
                 }catch (\Exception $th) {
                     //throw $th;
