@@ -294,23 +294,26 @@ class CheckoutController extends Controller
                         $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' . urlencode($userVoucher->unique_identifier);
                         
                         $emailData = [
-                            'restaurant_name' => $restaurant->name ?? 'N/A',
-                            'first_name' => $transaction->user->firstName ?? '',
-                            'last_name' => $transaction->user->lastName ?? '',
-                            'transaction_id' => $transaction->transactionNumber,
+                            'restaurant_name'    => $restaurant->name ?? 'N/A',
+                            'first_name'         => $transaction->user->firstName ?? '',
+                            'last_name'          => $transaction->user->lastName ?? '',
+                            'transaction_id'     => $transaction->transactionNumber,
                             'transaction_number' => $transaction->transactionNumber,
-                            'amount_paid' => number_format($transaction->amountPaid, 2),
-                            'currency' => $transaction->currency ?? 'PHP',
-                            'payment_method' => $transaction->paymentMethod,
-                            'qr_code' => $qrCodeUrl,
-                            'special_requests' => $transaction->specialRequest ?? '',
-                            'voucher_id' => $userVoucher->unique_identifier,
-                            'reservation_date' => $userVoucher->reservation_date ?? date('F j, Y'),
-                            'reservation_time' => $userVoucher->reservation_time ?? date('g:i A'),
+                            'amount_paid'         => number_format($intent['amount'], 2),   // was amount_paid
+                            'total_amount_paid' => number_format($intent['amount'], 2), // for 
+                            'currency_code'           => $intent['currency'],
+                            'currency'           => $intent['currency'],
+                            'payment_method'      => $intent['latest_payment_attempt']['payment_method']['type'],                        // or keep payment_method and adjust map
+                            'paymentMethod'     => $intent['latest_payment_attempt']['payment_method']['type'],
+                            'qr_code'            => $qrCodeUrl,
+                            'special_requests'   => $transaction->specialRequest ?? '',
+                            'voucher_id'         => $userVoucher->unique_identifier,
+                            'reservation_date'   => $userVoucher->reservation_date ?? date('F j, Y'), // was reservationDate
+                            'reservation_time'   => $userVoucher->reservation_time ?? date('g:i A'),  // was reservationTime
                         ];
                         
                         Mail::to(auth()->user()->email)->send(
-                            new DynamicEmail('dining-voucher', $emailData, $transaction->user)
+                            new DynamicEmail('dining-confirmation', $emailData, $transaction->user)
                         );
                     }
                 }catch (\Exception $th) {
