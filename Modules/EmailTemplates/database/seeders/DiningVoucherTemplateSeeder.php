@@ -13,7 +13,7 @@ class DiningVoucherTemplateSeeder extends Seeder
     public function run(): void
     {
         EmailTemplate::updateOrCreate(
-            ['template_key' => 'dining-voucher'],
+            ['template_key' => 'dining-confirmation'],
             [
                 'name' => 'Dining Voucher Confirmation',
                 'subject' => 'Your [RestaurantName] Voucher - [VoucherID]',
@@ -50,11 +50,7 @@ class DiningVoucherTemplateSeeder extends Seeder
             </tr>
             <tr>
                 <td style="padding: 8px 0;"><strong>Amount Paid:</strong></td>
-                <td style="padding: 8px 0;">[Currency] [AmountPaid]</td>
-            </tr>
-            <tr>
-                <td style="padding: 8px 0;"><strong>Payment Method:</strong></td>
-                <td style="padding: 8px 0;">[PaymentMethod]</td>
+                <td style="padding: 8px 0;">[AmountPaid]</td>
             </tr>
             <tr>
                 <td style="padding: 8px 0;"><strong>Transaction Number:</strong></td>
