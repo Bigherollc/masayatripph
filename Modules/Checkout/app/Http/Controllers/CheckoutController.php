@@ -424,79 +424,27 @@ class CheckoutController extends Controller
                 $roomType = $hotelDetail->room->roomType ?? null;
                 
                 if ($hotel && $roomType) {
-                    // Get guest information
-                    $guestInformation = $transactiondata->guestInformation->first();
-                    
-                    // Prepare dates
-                    $dates = [];
-                    $dates[] = $hotelDetail->checkIn;
-                    $stayDate = date('F j, Y', strtotime($hotelDetail->checkIn)) . ' to ' .
-                                date('F j, Y', strtotime($hotelDetail->checkOut));
-
-                    $count = $hotelDetail->count;
-
-                    $location = $hotel->address . ' ' . $hotel->city . ', ' . $hotel->country;
-
-                    // Cancellation info (using default values for now)
-                    $cancellationFee = 0;
-                    $cancellationCost = 0;
-                    $policy = 'No Cancellation Policy';
-                    $cancelUntil = date('F j, Y', strtotime($hotelDetail->checkIn));
-
-                    // Prepare email data with correct mappings for hotel template
-                    $emailData = [
-                        // Guest / customer
-                        'first_name' => $guestInformation ? $guestInformation->firstName : $transactiondata->user->firstName,
-                        'last_name' => $guestInformation ? $guestInformation->lastName : $transactiondata->user->lastName,
-                        'customer_name' => $guestInformation ? ($guestInformation->firstName . ' ' . $guestInformation->lastName) : 
-                                          ($transactiondata->user->firstName . ' ' . $transactiondata->user->lastName),
-                        'customer_email' => $guestInformation ? $guestInformation->email : $transactiondata->user->email,
-                        'customer_phone' => $guestInformation ? $guestInformation->mobileNo : $transactiondata->user->mobileNumber,
-
-                        // Hotel & room
-                        'hotel_name' => trim($hotel->hotelName),
-                        'hotel_address' => $location,
-                        'hotel_phone' => $hotel->contactNumber,
-                        'hotel_email' => $hotel->email,
-                        'room_type' => $roomType->type,
-                        'inclusions' => '',
-
-                        // Booking / stay info
-                        'booking_number' => $transactiondata->transactionNumber,
-                        'transaction_id' => $transactiondata->transactionNumber,
-                        'transaction_number' => $transactiondata->transactionNumber,
-                        'check_in_date' => date('D, F j, Y', strtotime($hotelDetail->checkIn)),
-                        'check_out_date' => date('D, F j, Y', strtotime($hotelDetail->checkOut)),
-                        'check_in_time' => date('g:i A', strtotime($hotel->hotelCheckIn)),
-                        'check_out_time' => date('g:i A', strtotime($hotel->hotelCheckOut)),
-                        'reservation_summary' => count($dates) . ' night(s), ' . $count . ' room(s)',
-
-                        // Payment
-                        'currency' => $transactiondata->currency,
-                        'amount_paid' => number_format($transactiondata->amountPaid, 2),
-                        'payment_method' => $transactiondata->paymentMethod,
-                        'payment_reference_no' => $transactiondata->paymentReferenceNo ?? '',
-
-                        // Cancellation
-                        'cancellation_fee' => $cancellationFee,
-                        'cancellation_cost' => $cancellationCost,
-                        'cancellation_policy' => $policy,
-                        'cancel_until' => $cancelUntil,
-                        'cancellation_link' => env('APP_URL') . '/bookingDetail/' . Crypt::encryptString($transactiondata->id),
-
-                        // Other
-                        'special_request' => $transactiondata->specialRequest,
-                    ];
-
-                    // Send hotel confirmation email
-                    try {
-                        Mail::to($transactiondata->user->email)->send(
-                            new DynamicEmail('hotel-confirmation', $emailData, $transactiondata->user)
-                        );
-                    } catch (\Exception $e) {
-                        \Log::error('Error sending hotel confirmation email: ' . $e->getMessage());
-                    }
+                    // Fire HotelBooking event instead of sending email directly
+                    event(new \Modules\EmailTemplates\Events\HotelBooking(
+                        $transactiondata->user, 
+                        $transactiondata, 
+                        $hotel
+                    ));
                 }
+            }
+        }
+
+        // Check if we have tour booking data
+        if ($transactiondata && $transactiondata->transactionDeal && $transactiondata->transactionDeal->first()) {
+            $transactionDeal = $transactiondata->transactionDeal->first();
+            
+            // Check if this is a tour transaction
+            if ($transactionDeal->transactionTravelPackageDetail && $transactionDeal->transactionTravelPackageDetail->first()) {
+                // Fire TourBooking event for tour transactions
+                event(new \Modules\EmailTemplates\Events\TourBooking(
+                    $transactiondata->user, 
+                    $transactiondata
+                ));
             }
         }
 

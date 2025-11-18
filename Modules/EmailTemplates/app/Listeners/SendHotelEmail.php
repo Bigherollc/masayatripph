@@ -6,6 +6,8 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Mail;
 use Modules\EmailTemplates\Emails\DynamicEmail;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Crypt;
 
 class SendHotelEmail
 {
@@ -22,19 +24,63 @@ class SendHotelEmail
      */
     public function handle($event): void
     {
-        $data = [
-            'transactionNumber' => $event?->transaction?->transactionNumber,
-        ];
         try {
-            if(isset($event->hotel->email)) {
-                Mail::to($event->hotel->email)->send(new DynamicEmail("hotel-confirmation", $data, $event->user));
-            } else {
-                Mail::to($event->hotel['email'])->send(new DynamicEmail("hotel-confirmation", $data, $event->user));
+            // Prepare comprehensive hotel data
+            $emailData = [
+                // Basic transaction info
+                'transaction_number' => $event->transaction->transactionNumber ?? '',
+                'transaction_id' => $event->transaction->transactionNumber ?? '',
+                'booking_confirmation_number' => $event->transaction->transactionNumber ?? '',
+                
+                // Customer info
+                'first_name' => $event->user->firstName ?? '',
+                'last_name' => $event->user->lastName ?? '',
+                'customer_name' => ($event->user->firstName ?? '') . ' ' . ($event->user->lastName ?? ''),
+                'customer_email' => $event->user->email ?? '',
+                
+                // Hotel specific info
+                'hotel_name' => $event->hotel->hotelName ?? $event->hotel['hotelName'] ?? 'N/A',
+                'hotel_address' => ($event->hotel->address ?? $event->hotel['address'] ?? '') . ' ' . 
+                                  ($event->hotel->city ?? $event->hotel['city'] ?? '') . ', ' . 
+                                  ($event->hotel->country ?? $event->hotel['country'] ?? ''),
+                'check_in_date' => date('D, F j, Y', strtotime($event->transaction->checkIn ?? '')),
+                'check_out_date' => date('D, F j, Y', strtotime($event->transaction->checkOut ?? '')),
+                'number_of_nights' => max(1, strtotime($event->transaction->checkOut ?? '') - strtotime($event->transaction->checkIn ?? '')) / (60 * 60 * 24),
+                'room_type' => $event->transaction->roomType ?? '',
+                'number_of_guests' => $event->transaction->count ?? 1,
+                
+                // Payment info
+                'amount_paid' => number_format($event->transaction->amountPaid ?? 0, 2),
+                'total_amount_paid' => number_format($event->transaction->amountPaid ?? 0, 2),
+                'currency_code' => $event->transaction->currency ?? 'PHP',
+                'currency' => $event->transaction->currency ?? 'PHP',
+                'payment_method' => $event->transaction->paymentMethod ?? 'N/A',
+                'payment_reference_no' => $event->transaction->paymentReferenceNo ?? '',
+                
+                // Cancellation info
+                'cancellation_policy_url' => env('APP_URL') . '/bookingDetail/' . Crypt::encryptString($event->transaction->id ?? ''),
+                
+                // Booking date
+                'booking_date' => date('F j, Y'),
+                
+                // Contact info
+                'hotel_email' => $event->hotel->email ?? $event->hotel['email'] ?? '',
+                'hotel_confirmation_code' => $event->transaction->transactionNumber ?? '',
+            ];
+
+            // Send email to hotel if email exists
+            if (isset($event->hotel->email) && !empty($event->hotel->email)) {
+                Mail::to($event->hotel->email)->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
+            } elseif (isset($event->hotel['email']) && !empty($event->hotel['email'])) {
+                Mail::to($event->hotel['email'])->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
             }
-            Mail::to($event->user->email)->send(new DynamicEmail("hotel-confirmation", $data, $event->user));
-            \Log::info('Sending email:', ['data' => $data, 'email' => $event->user->email]);
+            
+            // Send email to customer
+            Mail::to($event->user->email)->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
+            
+            \Log::info('Sending hotel confirmation email:', ['data' => $emailData, 'email' => $event->user->email]);
         } catch (\Exception $e) {
-            \Log::info('Something went wrong:', ['error' => $e->getMessage(), 'data' => $data, 'email' => $event->user->email]);
+            \Log::error('Error sending hotel confirmation email:', ['error' => $e->getMessage(), 'email' => $event->user->email]);
         }
     }
 }

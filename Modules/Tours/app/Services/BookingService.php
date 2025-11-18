@@ -6,6 +6,7 @@ use App\Models\Transaction;
 use App\Models\TransactionActionHistory;
 use App\Models\TransactionStatus;
 use Illuminate\Support\Facades\DB;
+use Modules\EmailTemplates\Events\TourBooking;
 
 class BookingService
 {
@@ -32,6 +33,9 @@ class BookingService
 
             $travel_package_details->transactionStatusId =  TransactionStatus::paid();
             $travel_package_details->save();
+
+            // Fire TourBooking event to send confirmation email
+            event(new TourBooking($transaction->user, $transaction));
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
