@@ -15,6 +15,7 @@ use App\Models\GuestInformation;
 use App\Models\Room;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
+use Modules\EmailTemplates\Emails\DynamicEmail;
 use Modules\Hotels\Emails\CustomerCancellation;
 use Modules\Hotels\Emails\CustomerConfirmation;
 
@@ -89,39 +90,54 @@ class BookingService
                 $stayDate = date('F j, Y', strtotime($dates[0]));
             }
 
-            $details = [
-                'subject' => 'Masaya Trip: Confirmed Booking - '.$transaction->transactionNumber,
-                'firstName' => $transaction->user->firstName,
-                'lastName' => $transaction->user->lastName,
-                'email' => $transaction->user->email,
-                'mobileNo' => $transaction->user->mobileNumber,
-                'roomType' => $roomType,
-                'hotelName' => $hotelName,
-                'hotelNo' => $hotelNo,
-                'hotelEmail' => $hotelEmail,
-                'dates' => $stayDate,
-                'transactionNumber' => $transaction->transactionNumber,
-                'cancelUntil' => $cancelUntil,
-                'checkIn' => date('D, F j, Y', strtotime($checkIn)),
-                'checkOut' => date('D, F j, Y', strtotime($checkOut)),
-                'checkInTime' => date('g:i A', strtotime($hotelCheckIn)),
-                'checkOutTime' => date('g:i A', strtotime($hotelCheckOut)),
-                'reservation' => count($dates).' night(s), '.$count.' room(s)',
-                'ratePlan' => $room['ratePlan']['inclusion'],
-                'location' => $location,
-                'amountPaid' => $transaction->currency.' '.number_format($transaction->amountPaid),
-                'referenceNo' => $transaction->paymentReferenceNo,
-                'paymentMethod' => $transaction->paymentMethod,
-                'cancellationFee' => $cancellationFee,
-                'currency' => $transaction->currency,
-                'cancellationCost' => $cancellationCost,
-                'policy' => $policy,
-                'cancellationLink' => url('/bookings/detail'.Crypt::encryptString($transaction->id)),
-                'specialRequest' => $transaction->specialRequest,
-                'guests' => $transaction->guestInformation()->get()
+            $emailData = [
+                // Guest / customer
+                'first_name'         => $transaction->user->firstName,
+                'last_name'          => $transaction->user->lastName,
+                'customer_name'      => $transaction->user->firstName . ' ' . $transaction->user->lastName,
+                'customer_email'     => $transaction->user->email,
+                'customer_phone'     => $transaction->user->mobileNumber,
+
+                // Hotel & room
+                'hotel_name'         => $hotelName,              // e.g. "Masaya Hotel"
+                'hotel_location'     => $location,               // full address string
+                'hotel_phone'        => $hotelNo,
+                'hotel_email'        => $hotelEmail,
+                'room_type'          => $roomType,               // e.g. "Deluxe Room"
+                'inclusions'         => $room['ratePlan']['inclusion'] ?? '',
+
+                // Booking / stay info
+                'booking_number'     => $transaction->transactionNumber,
+                'transaction_id'     => $transaction->transactionNumber,
+                'transaction_number' => $transaction->transactionNumber,
+                'check_in_date'      => date('D, F j, Y', strtotime($checkIn)),
+                'check_out_date'     => date('D, F j, Y', strtotime($checkOut)),
+                'check_in_time'      => date('g:i A', strtotime($hotelCheckIn)),
+                'check_out_time'     => date('g:i A', strtotime($hotelCheckOut)),
+                'reservation_summary'=> count($dates) . ' night(s), ' . $count . ' room(s)',
+
+                // Payment
+                'currency'           => $transaction->currency,                      // e.g. "PHP"
+                'amount_paid'        => number_format($transaction->amountPaid, 2), // e.g. "6424.00"
+                'payment_method'     => $transaction->paymentMethod,                // e.g. "Credit Card"
+                'payment_reference_no' => $transaction->paymentReferenceNo,
+
+                // Cancellation
+                'cancellation_fee'   => $cancellationFee,
+                'cancellation_cost'  => $cancellationCost,
+                'cancellation_policy'=> $policy,
+                'cancellation_link'  => url('/bookings/detail' . Crypt::encryptString($transaction->id)),
+                'CancellationPolicyURL'  => url('/bookings/detail' . Crypt::encryptString($transaction->id)),
+                'cancellation_policy_url'  => url('/bookings/detail' . Crypt::encryptString($transaction->id)),
+                // Other
+                'special_request'    => $transaction->specialRequest,
             ];
 
-            Mail::to($transaction->user->email)->send(new CustomerConfirmation($details));
+            Mail::to(auth()->user()->email)->send(
+                            new DynamicEmail('hotel-confirmation', $emailData, $transaction->user)
+                        );
+
+            // Mail::to($transaction->user->email)->send(new CustomerConfirmation($details));
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,

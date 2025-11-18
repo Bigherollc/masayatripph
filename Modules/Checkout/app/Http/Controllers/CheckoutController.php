@@ -353,7 +353,6 @@ class CheckoutController extends Controller
 
     public function success($transactionId = null)
     {
-
         $transaction = Transaction::query()
             ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')
             ->leftJoin('transactionTypes', 'transactionTypes.id', '=', 'transactionDeals.transactionTypeId')
@@ -364,7 +363,6 @@ class CheckoutController extends Controller
                 $join->on('voucherImages.voucherId', '=', 'vouchers.id')
                     ->where('voucherImages.isPrimary', 1)
                     ->orderBy('voucherImages.created_at', 'desc');
-
             })
             ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
             ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
@@ -378,12 +376,22 @@ class CheckoutController extends Controller
             ->where('transactions.transactionStatusId', 3)
             ->select([
                 'transactions.id',
+                'transactions.transactionNumber',
+                'transactions.amountPaid',
+                'transactions.currency',
+                'transactions.paymentMethod',
+                'transactions.paymentReferenceNo',
+                'transactions.specialRequest',
                 'hotels.hotelName',
                 'hotels.city',
                 'hotels.country',
                 'hotels.latitude',
                 'hotels.longitude',
                 'hotels.contactNumber',
+                'hotels.email as hotelEmail',
+                'hotels.checkIn as hotelCheckIn',
+                'hotels.checkOut as hotelCheckOut',
+                'hotels.address',
                 'transactionTypes.transactionType',
                 'transactionTravelPackageDetails.desiredDate',
                 'transactionTravelPackageDetails.pax',
@@ -391,19 +399,109 @@ class CheckoutController extends Controller
                 'vouchers.country  as tourCountry',
                 'vouchers.voucherName  as tourName',
                 'voucherImages.imagePath  as tourImage',
-                'hotels.email',
                 'roomTypes.bedConfiguration',
                 'roomTypes.type',
                 'transactionHotelDetails.checkIn',
                 'transactionHotelDetails.checkOut',
+                'transactionHotelDetails.count',
                 'hotelImages.imagePath as image',
                 'transactionHotelDetails.hotelId'
             ])
             ->find($transactionId);
 
-        BookingService::sendMail($transactionId);
+        // Load additional data
+        $transactiondata = Transaction::with('user', 'guestInformation', 'transactionDeal.transactionHotelDetail.room.roomType.hotel')
+            ->find($transactionId);
 
-        if ($transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
+        // Check if we have hotel booking data
+        if ($transactiondata && $transactiondata->transactionDeal && $transactiondata->transactionDeal->first()) {
+            $transactionDeal = $transactiondata->transactionDeal->first();
+            
+            if ($transactionDeal->transactionHotelDetail && $transactionDeal->transactionHotelDetail->first()) {
+                // Get hotel details
+                $hotelDetail = $transactionDeal->transactionHotelDetail->first();
+                $hotel = $hotelDetail->room->roomType->hotel ?? null;
+                $roomType = $hotelDetail->room->roomType ?? null;
+                
+                if ($hotel && $roomType) {
+                    // Get guest information
+                    $guestInformation = $transactiondata->guestInformation->first();
+                    
+                    // Prepare dates
+                    $dates = [];
+                    $dates[] = $hotelDetail->checkIn;
+                    $stayDate = date('F j, Y', strtotime($hotelDetail->checkIn)) . ' to ' .
+                                date('F j, Y', strtotime($hotelDetail->checkOut));
+
+                    $count = $hotelDetail->count;
+
+                    $location = $hotel->address . ' ' . $hotel->city . ', ' . $hotel->country;
+
+                    // Cancellation info (using default values for now)
+                    $cancellationFee = 0;
+                    $cancellationCost = 0;
+                    $policy = 'No Cancellation Policy';
+                    $cancelUntil = date('F j, Y', strtotime($hotelDetail->checkIn));
+
+                    // Prepare email data with correct mappings for hotel template
+                    $emailData = [
+                        // Guest / customer
+                        'first_name' => $guestInformation ? $guestInformation->firstName : $transactiondata->user->firstName,
+                        'last_name' => $guestInformation ? $guestInformation->lastName : $transactiondata->user->lastName,
+                        'customer_name' => $guestInformation ? ($guestInformation->firstName . ' ' . $guestInformation->lastName) : 
+                                          ($transactiondata->user->firstName . ' ' . $transactiondata->user->lastName),
+                        'customer_email' => $guestInformation ? $guestInformation->email : $transactiondata->user->email,
+                        'customer_phone' => $guestInformation ? $guestInformation->mobileNo : $transactiondata->user->mobileNumber,
+
+                        // Hotel & room
+                        'hotel_name' => trim($hotel->hotelName),
+                        'hotel_address' => $location,
+                        'hotel_phone' => $hotel->contactNumber,
+                        'hotel_email' => $hotel->email,
+                        'room_type' => $roomType->type,
+                        'inclusions' => '',
+
+                        // Booking / stay info
+                        'booking_number' => $transactiondata->transactionNumber,
+                        'transaction_id' => $transactiondata->transactionNumber,
+                        'transaction_number' => $transactiondata->transactionNumber,
+                        'check_in_date' => date('D, F j, Y', strtotime($hotelDetail->checkIn)),
+                        'check_out_date' => date('D, F j, Y', strtotime($hotelDetail->checkOut)),
+                        'check_in_time' => date('g:i A', strtotime($hotel->hotelCheckIn)),
+                        'check_out_time' => date('g:i A', strtotime($hotel->hotelCheckOut)),
+                        'reservation_summary' => count($dates) . ' night(s), ' . $count . ' room(s)',
+
+                        // Payment
+                        'currency' => $transactiondata->currency,
+                        'amount_paid' => number_format($transactiondata->amountPaid, 2),
+                        'payment_method' => $transactiondata->paymentMethod,
+                        'payment_reference_no' => $transactiondata->paymentReferenceNo ?? '',
+
+                        // Cancellation
+                        'cancellation_fee' => $cancellationFee,
+                        'cancellation_cost' => $cancellationCost,
+                        'cancellation_policy' => $policy,
+                        'cancel_until' => $cancelUntil,
+                        'cancellation_link' => env('APP_URL') . '/bookingDetail/' . Crypt::encryptString($transactiondata->id),
+
+                        // Other
+                        'special_request' => $transactiondata->specialRequest,
+                    ];
+
+                    // Send hotel confirmation email
+                    try {
+                        Mail::to($transactiondata->user->email)->send(
+                            new DynamicEmail('hotel-confirmation', $emailData, $transactiondata->user)
+                        );
+                    } catch (\Exception $e) {
+                        \Log::error('Error sending hotel confirmation email: ' . $e->getMessage());
+                    }
+                }
+            }
+        }
+
+        if ($transaction && $transaction->transactionDeal && $transaction->transactionDeal->first() && 
+            $transaction->transactionDeal->first()->transactionTypeId == TransactionType::diningTransactionType()) {
             $transactionDetails = Transaction::where('id', $transactionId)->first();
             return view('dining::client.payment-success', compact('transaction', 'transactionDetails'));
         }
@@ -411,7 +509,7 @@ class CheckoutController extends Controller
         return view('checkout::payment-success', compact('transaction'));
     }
 
-    /**
+    /**fix 
      * Store a newly created resource in storage-setting.
      */
     public function store(Request $request)
