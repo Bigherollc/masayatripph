@@ -1257,12 +1257,12 @@ class TransactionController extends Controller
                     Mail::to([$customerEmail, $guestInformation['email']])->send(new CustomerConfirmation($details));
                 }
             } else {
-                // Mail::to($hotelEmail)->send(new HotelConfirmation($details));
-                // Mail::to([$customerEmail, $guestInformation['email']])->send(new CustomerConfirmation($details));
+                Mail::to($hotelEmail)->send(new HotelConfirmation($details));
+                Mail::to([$customerEmail, $guestInformation['email']])->send(new CustomerConfirmation($details));
 
-                Mail::to(auth()->user()->email)->send(
-                            new DynamicEmail('hotel-confirmation', $emailData, $transaction->user)
-                        );
+                // Mail::to(auth()->user()->email)->send(
+                //             new DynamicEmail('hotel-confirmation', $emailData, $transaction->user)
+                //         );
             }
 
             TransactionActionHistory::create([
