@@ -3,6 +3,7 @@ namespace Modules\Tours\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use App\Services\MasayaServices;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Modules\EmailTemplates\Events\TourBooking;
@@ -70,15 +71,15 @@ class ToursController extends Controller
             $currency = session('currency', 'PHP');
             $currency_rate = 1;
 
-            if ($currency !== ($rate->currency ?? 'PHP')) {
-                $currencyModel = Currency::where('code', $currency)->first();
-                if ($currencyModel) {
-                    $currency_rate = $currencyModel->convert_rate;
-                }
-            }
+            // if ($currency !== ($rate->currency ?? 'PHP')) {
+            //     $currencyModel = Currency::where('code', $currency)->first();
+            //     if ($currencyModel) {
+            //         $currency_rate = $currencyModel->convert_rate;
+            //     }
+            // }
 
-            $convertedPrice = $basePrice * $currency_rate;
-
+            $masayaServices = new MasayaServices;
+            $convertedPrice = $masayaServices->convertValue($basePrice,$currency);
             $data->unitPrice  = $convertedPrice;
             $data->totalPrice = $convertedPrice * $travel->count;
             $data->currency   = $currency;

@@ -24,6 +24,7 @@ use App\Models\VoucherImage;
 use App\Models\VoucherInclusion;
 use App\Models\VoucherPackageExclusion;
 use App\Models\VoucherPackageInclusion;
+use App\Services\MasayaServices;
 use Carbon\Carbon;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Crypt;
@@ -631,19 +632,23 @@ class ToursController extends Controller
 
             $currency_rate = 1;
             // dd($currency);
-            if ($currency != 'PHP') {
-                $currencyRate =  Currency::where('code', $currency)->first();
-                    $currency_rate =  $currencyRate->convert_rate;
+            // if ($currency != 'PHP') {
+            //     $currencyRate =  Currency::where('code', $currency)->first();
+            //         $currency_rate =  $currencyRate->convert_rate;
                 
-            }
+            // }
 
             $totalPrice = $unitPrice * $total_voucher;
+
+            $masayaServices = new MasayaServices;
+            $unitPrice = $masayaServices->convertValue($unitPrice,$currency);
+            $totalPrice = $masayaServices->convertValue($totalPrice,$currency);
             $transaction = Transaction::create([
                 'userId' => auth()->user()->id,
                 'transactionStatusId' => TransactionStatus::cart(),
                 'addedToCart' => Carbon::now(),
-                'totalPrice' => $totalPrice * $currency_rate,
-                'unitPrice' => $unitPrice * $currency_rate,
+                'totalPrice' => $totalPrice,
+                'unitPrice' => $unitPrice,
                 'currency' => $currency,
             ]);
 

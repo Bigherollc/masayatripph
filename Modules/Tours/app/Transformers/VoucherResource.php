@@ -52,15 +52,16 @@ class VoucherResource extends JsonResource
         $currency = session('currency', 'PHP');
         $currencyRate = 1;
 
-        if ($currency !== $baseCurrency) {
-            $currencyModel = Currency::where('code', $currency)->first();
-            if ($currencyModel) {
-                $currencyRate = $currencyModel->convert_rate;
-            }
-        }
+        // if ($currency !== $baseCurrency) {
+        //     $currencyModel = Currency::where('code', $currency)->first();
+        //     if ($currencyModel) {
+        //         $currencyRate = $currencyModel->convert_rate;
+        //     }
+        // }
 
-        $convertedPrice = $basePrice * $currencyRate;
-
+        // $convertedPrice = $basePrice * $currencyRate;
+        $masayaServices = new MasayaServices;
+        $convertedPrice = $masayaServices->convertValue($basePrice,$currency);
         return [
             'name'        => $this->voucherName,
             'description' => $this->description,

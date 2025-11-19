@@ -4,6 +4,7 @@ namespace Modules\Dining\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Services\MasayaServices;
 use App\Services\StorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -309,13 +310,16 @@ class RestaurantController extends Controller
 
         
         if ($currency != 'PHP') {
-            $currencyRate =  Currency::where('code', $currency)->first();
+            $masayaServices = new MasayaServices;
+            
             foreach ($restaurant->vouchers as $voucher) {
-                $voucher->selling_price = $voucher->selling_price * $currencyRate->convert_rate;
+                $rate = $masayaServices->convertValue($voucher->selling_price,$currency);
+                $voucher->selling_price = $rate;
             }
 
             foreach ($restaurant->menu as $menu) {
-                $menu['price'] = $menu['price'] * $currencyRate->convert_rate;
+                $rate = $masayaServices->convertValue($voucher->selling_price,$currency);
+                $menu['price'] = $rate;
             }
         }
         

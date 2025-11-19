@@ -11,6 +11,7 @@ use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
+use Modules\Preference\Models\Currency as PreferenceCurrency;
 
 class MasayaServices
 {
@@ -272,4 +273,25 @@ class MasayaServices
             }
         }
     }
+
+    public function convertToUsdValue($amount,$currency)
+    {
+        $currency_rate = 1;
+        if ($currency === 'PHP') {
+            return $amount*$currency_rate;
+        }
+
+        $currencyRate = PreferenceCurrency::where('code', $currency)->first();
+
+        if (!$currencyRate) {
+            return $amount*$currency_rate;
+        }
+
+        $usdRate = $this->convertToUsd($currency, $amount);
+        $rate = $usdRate * $$currencyRate->convert_rate;
+       
+
+        return $rate;
+    }
+
 }

@@ -55,14 +55,17 @@ class TourResource extends JsonResource
         $currency = session('currency', 'PHP');
         $currency_rate = 1;
 
-        if ($currency !== ($rate->currency ?? 'PHP')) {
-            $currencyModel = Currency::where('code', $currency)->first();
-            if ($currencyModel) {
-                $currency_rate = $currencyModel->convert_rate;
-            }
-        }
+        // if ($currency !== ($rate->currency ?? 'PHP')) {
+        //     $currencyModel = Currency::where('code', $currency)->first();
+        //     if ($currencyModel) {
+        //         $currency_rate = $currencyModel->convert_rate;
+        //     }
+        // }
 
-        $convertedPrice = number_format($price * $currency_rate, 2);
+        // $convertedPrice = number_format($price * $currency_rate, 2);
+
+        $masayaServices = new MasayaServices;
+        $convertedPrice = $masayaServices->convertValue($price,$currency);
         return [
             'id' => Crypt::encryptString($this->id),
             'name' => $voucher->voucherName,

@@ -80,20 +80,24 @@ class TransactionTravelPackageDetailController extends Controller
 
             $currency_rate = 1;
             // dd($currency);
-            if ($currency != 'PHP') {
-                $currencyRate =  Currency::where('code', $currency)->first();
-                    $currency_rate =  $currencyRate->convert_rate;
+            // if ($currency != 'PHP') {
+            //     $currencyRate =  Currency::where('code', $currency)->first();
+            //         $currency_rate =  $currencyRate->convert_rate;
                 
-            }
+            // }
 
             $totalPrice = $travelPackage->voucher->price * $request->input('count');
+
+            $masayaServices = new MasayaServices;
+            $totalPrice = $masayaServices->convertValue($totalPrice,$currency);
+            $unitPrice = $masayaServices->convertValue($travelPackage->voucher->price,$currency);
 
             $transaction = Transaction::create([
                 'userId' => $request->input('userId'),
                 'transactionStatusId' => TransactionStatus::cart(),
                 'addedToCart' => Carbon::now(),
-                'totalPrice' => $totalPrice * $currency_rate,
-                'unitPrice' => $travelPackage->voucher->price * $currency_rate,
+                'totalPrice' => $totalPrice,
+                'unitPrice' => $unitPrice,
                 'currency' => $currency,
             ]);
             $request['transactionId'] = $transaction->id;
