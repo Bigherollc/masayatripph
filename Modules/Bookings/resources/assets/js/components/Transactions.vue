@@ -16,14 +16,14 @@
                     <label class="mb-0"><strong>Transaction Period</strong></label>
                     <DatePicker v-model="transaction_filters.date" showButtonBar @update:modelValue="fetchTransactions()"  selectionMode="range" dateFormat="yy-mm-dd" :manualInput="false" class="w-100"/>
                 </div>
-                <div class="w-100">
+                <!-- <div class="w-100">
                     <label class="mb-0"><strong>Transaction Type</strong></label>
                     <Select v-model="transaction_filters.type" @change="fetchTransactions()"  optionValue="value" optionLabel="label" :options="types" placeholder="Select Booking Type" class="w-100" />
                 </div>
                 <div class="w-100">
                     <label class="mb-0"><strong>Transaction Status</strong></label>
                     <Select v-model="transaction_filters.status" @change="fetchTransactions()"  optionValue="value" optionLabel="label" :options="statuses" placeholder="Select Booking Status" class="w-100" />
-                </div>
+                </div> -->
             </div>
         </div>
         <div class="col-12">

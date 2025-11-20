@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Modules\Bookings\Transformers\BookingResource;
 use Modules\Hotels\Services\BookingService as HotelBookingService;
+use Modules\MasayaPoints\Models\MasayaPointsTransaction;
 
 class BookingsController extends Controller
 {
@@ -26,7 +27,7 @@ class BookingsController extends Controller
         if ($booking_status == 'upcoming') {
             $statuses = [TransactionStatus::paid()];
         } else if ($booking_status == 'completed') {
-            $statuses = [TransactionStatus::used(), TransactionStatus::earn()];
+            $statuses = [TransactionStatus::used(), TransactionStatus::earn(),TransactionStatus::paid()];
         } else if ($booking_status == 'cancelled') {
             $statuses = [TransactionStatus::cancelled(), TransactionStatus::cancelledByMasaya()];
         } else {
@@ -64,6 +65,17 @@ class BookingsController extends Controller
                                     ]);
                                 }
                             ]);
+                        },
+                        'transactionDiningDetail' => function ($query) {
+                            $query->with([
+                                'voucher' => function ($query) {
+                                    $query->with([
+                                        'restaurant' => function ($query) {
+                                            $query->with('country', 'images');
+                                        }
+                                    ]);
+                                }
+                            ]);
                         }
                     ]);
                 }
@@ -94,13 +106,19 @@ class BookingsController extends Controller
             })
             ->when($booking_type == 'all', function ($q) {
                 $q->whereHas('transactionDeal', function ($q) {
-                    $q->whereIn('transactionTypeId', [1, 2]);
+                    $q->whereIn('transactionTypeId', [1, 2, 4]);
                 });
             })
             ->when($booking_type != 'all', function ($q) use ($booking_type) {
                 $q->whereHas('transactionDeal', function ($q) use ($booking_type) {
-                    $transactionTypeId = $booking_type == 'hotels' ? 1 : 2;
-                    $q->where('transactionTypeId', $transactionTypeId);
+
+                    $typeMap = [
+                        'hotels' => 1,
+                        'tours'  => 2,
+                        'dining' => 4
+                    ];
+
+                    $q->where('transactionTypeId', $typeMap[$booking_type] ?? 1);
                 });
             })
             ->orderBy('created_at', 'desc')
@@ -123,142 +141,59 @@ class BookingsController extends Controller
         $booking_period  = $request->booking_period;
         $booking_status  = strtolower($request->booking_status);
 
-        // 🟢 1. Define filter statuses
-        if ($booking_status == 'completed') {
-            $statuses = [TransactionStatus::used(), TransactionStatus::earn(),TransactionStatus::paid()];
-        } else if ($booking_status == 'cancelled') {
-            $statuses = [TransactionStatus::cancelled(), TransactionStatus::cancelledByMasaya()];
-        } else {
-            $statuses = [
-                TransactionStatus::paid(),
-                TransactionStatus::used(),
-                TransactionStatus::earn(),
-                TransactionStatus::cancelled(),
-                TransactionStatus::cancelledByMasaya()
-            ];
-        }
-
-        // 🟢 2. Fetch transactions
-        $transactions = Transaction::query()
+        // 🟢 Fetch only MasayaPoints transactions
+        $transactions = MasayaPointsTransaction::query()
             ->select([
                 'id',
-                'transactionNumber as transaction_id',
-                'totalPrice as amount',
-                'transactionStatusId',
+                'user_id',
+                'from',
+                'to',
+                'description',
                 'created_at'
             ])
-            ->with([
-                'transactionDeal.transactionHotelDetail.hotel:id,hotelName',
-                'transactionDeal.transactionTravelPackageDetail.travelPackage.voucher:id,voucherName',
-            ])
-            ->where('userId', auth()->id())
-            ->whereIn('transactionStatusId', $statuses)
-            ->when($booking_id, fn($q) => $q->where('transactionNumber', 'LIKE', "%{$booking_id}%"))
+            ->where('user_id', auth()->id())
+            ->when($booking_id, function ($q) use ($booking_id) {
+                // Extract numeric ID from transaction_id format (e.g., "MP-00000123" -> 123)
+                $numericId = preg_replace('/\D/', '', $booking_id); // Remove non-digits
+                if ($numericId) {
+                    $q->where('id', (int) $numericId);
+                }
+            })
             ->when($booking_period && count($booking_period) > 0, function ($q) use ($booking_period) {
                 if (count($booking_period) == 1) {
                     $date = Carbon::parse($booking_period[0])->format('Y-m-d');
-                    $q->where(function ($qq) use ($date) {
-                        $qq->whereHas('transactionDeal.transactionHotelDetail', fn($h) => $h->whereDate('checkIn', $date))
-                            ->orWhereHas('transactionDeal.transactionTravelPackageDetail', fn($t) => $t->whereDate('desiredDate', $date));
-                    });
+                    $q->whereDate('created_at', $date);
                 } else {
-                    $q->whereHas('transactionDeal.transactionHotelDetail', function ($qq) use ($booking_period) {
-                        $qq->whereDate('checkIn', '>=', Carbon::parse($booking_period[0]))
-                            ->whereDate('checkOut', '<=', Carbon::parse($booking_period[1]));
-                    });
+                    $q->whereDate('created_at', '>=', Carbon::parse($booking_period[0]))
+                        ->whereDate('created_at', '<=', Carbon::parse($booking_period[1]));
                 }
-            })
-            ->when($booking_type === 'all', fn($q) =>
-                $q->whereHas('transactionDeal', fn($qq) => $qq->whereIn('transactionTypeId', [1, 2, 3]))
-            )
-            ->when($booking_type !== 'all', function ($q) use ($booking_type) {
-                return $q->whereHas('transactionDeal', function ($qq) use ($booking_type) {
-                    $typeMap = [
-                        'hotels' => 1,
-                        'tours' => 2,
-                        'dining' => 3,
-                    ];
-                    $qq->where('transactionTypeId', $typeMap[$booking_type] ?? 1);
-                });
             })
             ->orderByDesc('created_at')
-            ->get();
-
-        // 🟢 3. Map additional fields (status + description)
-        $transactions = $transactions->map(function ($t) {
-            $deal = $t->transactionDeal->first(); // ✅ Fix: avoid collection issue
-            $now = Carbon::now();
-            $completionTime = Carbon::today()->setTime(12, 0, 0);
-
-            // 🔹 Description + Type Logic
-            if ($deal) {
-                switch ($deal->transactionTypeId) {
-                    case 1:
-                        $hotelName = optional($deal->transactionHotelDetail->first()->hotel)->hotelName;
-                        $t->description = $hotelName
-                            ? "Hotel Transaction - {$hotelName}"
-                            : "Hotel Transaction";
-                        break;
-                    case 2:
-                        $voucherName = optional(optional($deal->transactionTravelPackageDetail->first())->travelPackage->voucher)->voucherName;
-                        $t->description = $voucherName
-                            ? "Tour Transaction - {$voucherName}"
-                            : "Tour Transaction";
-                        break;
-                    case 3:
-                        $t->description = "Dining Transaction";
-                        break;
-                    default:
-                        $t->description = "Other Transaction";
-                        break;
-                }
-            } else {
-                $t->description = "Transaction";
-            }
-
-            // 🔹 Status Logic Inline
-            $statusId = $t->transactionStatusId;
-
-            if (in_array($statusId, [TransactionStatus::cancelled(), TransactionStatus::cancelledByMasaya()])) {
-                $t->status = 'Cancelled';
-            } elseif (in_array($statusId, [TransactionStatus::used(), TransactionStatus::earn()])) {
-                $t->status = 'Completed';
-            } elseif ($statusId == TransactionStatus::paid()) {
-                // Determine based on date
-                if ($deal) {
-                    if ($deal->transactionTypeId == 1) { // Hotel
-                        $checkIn = optional($deal->transactionHotelDetail->first())->checkIn;
-                        if ($checkIn && Carbon::parse($checkIn)->isPast()) {
-                            $t->status = 'Completed';
-                        } else {
-                            $t->status = 'Upcoming';
-                        }
-                    } elseif ($deal->transactionTypeId == 2) { // Tour
-                        $desiredDate = optional($deal->transactionTravelPackageDetail->first())->desiredDate;
-                        if ($desiredDate) {
-                            $date = Carbon::parse($desiredDate);
-                            if ($date->isPast() || ($date->isToday() && $now->greaterThanOrEqualTo($completionTime))) {
-                                $t->status = 'Completed';
-                            } else {
-                                $t->status = 'Upcoming';
-                            }
-                        } else {
-                            $t->status = 'Upcoming';
-                        }
-                    } elseif ($deal->transactionTypeId == 3) { // Dining
-                        $t->status = 'Completed'; // dining instantly completed
-                    } else {
-                        $t->status = 'Upcoming';
-                    }
-                } else {
-                    $t->status = 'Upcoming';
-                }
-            } else {
-                $t->status = 'Upcoming';
-            }
-
-            return $t;
-        });
+            ->get()
+            ->map(function ($transaction) {
+                // Determine transaction type and amount
+                $isDeduction = $transaction->from > $transaction->to;
+                $amount = abs($transaction->to - $transaction->from);
+                
+                // Format description for better readability
+                $description = $transaction->description;
+                // Replace post #{id} with post title if exists in description
+                $description = preg_replace('/post #(\d+)/', 'post', $description);
+                
+                return (object) [
+                    'id' => $transaction->id,
+                    'transaction_id' => 'MP-' . str_pad($transaction->id, 8, '0', STR_PAD_LEFT),
+                    'amount' => $amount,
+                    'transactionStatusId' => null,
+                    'created_at' => $transaction->created_at,
+                    'is_masaya_points' => true,
+                    'from' => $transaction->from,
+                    'to' => $transaction->to,
+                    'type' => $isDeduction ? 'deduction' : 'addition',
+                    'status' => 'Completed',
+                    'description' => $description,
+                ];
+            });
 
         return response()->json([
             'transactions' => $transactions

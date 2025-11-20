@@ -401,7 +401,9 @@
                     <div class="modal-body">
                         <p>Enter the number of points you want to give:</p>
                         <input type="number" class="form-control mb-3"
-                            wire:model="pointsInput" placeholder="Enter points">
+                            id="pointsInputField"
+                            onchange="@this.set('pointsInput', this.value)" 
+                            placeholder="Enter points" min="1">
 
                         @if ($givePointsMessage)
                             <div class="alert alert-info text-center">

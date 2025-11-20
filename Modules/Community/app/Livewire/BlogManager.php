@@ -507,13 +507,13 @@ class BlogManager extends Component
                 $pointsService->deduct(
                     $user->id,
                     $pointsToGive,
-                    "Gave {$pointsToGive} points to post #{$post->id}"
+                    "Gave {$pointsToGive} points to blog - {$post->title}"
                 );
 
                 $pointsService->add(
                     $post->user_id,
                     $pointsToGive,
-                    "Received {$pointsToGive} points from {$user->name} for post #{$post->id}"
+                    "Received {$pointsToGive} points from {$user->name} for blog - {$post->title}"
                 );
             });
 
