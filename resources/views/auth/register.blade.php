@@ -1028,10 +1028,11 @@
                         @endif
                         <div class="col-12 mt-5">
                             <div class="comment-btn mb-2 pb-2 border-b">
-                                <button type="submit"
+                                <button type="button"
                                     data-sitekey="{{ config('services.recaptcha.sitekey') }}"
                                     data-callback='onSubmit'
                                     data-action='submit'
+                                    onclick="onSubmit()"
                                 class="nir-btn " >Register</button>
                             </div>
                         </div>
