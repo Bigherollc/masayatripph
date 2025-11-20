@@ -225,6 +225,8 @@ class TransactionDiningDetailsController extends Controller
                 'paymentReferenceNo' => $request->input('paymentReferenceNo'),
                 'transactionStatusId' => $request->input('transactionStatusId'),
                 'orderDate' => $request->input('consumedAt'),
+                'unitPrice' => $voucherNo->selling_price,
+                'totalPrice' => $voucherNo->selling_price * $request->input('quantity'),
             ]);
             $transaction->save();
             $transactionTypeId = TransactionType::where('transactionType', 'Dining')->first()->id;
@@ -341,17 +343,18 @@ class TransactionDiningDetailsController extends Controller
             // 2️⃣ Find related TransactionDeal & Transaction
             $transactionDeal = TransactionDeal::findOrFail($transactionDiningDetail->transactionDealsId);
             $transaction = Transaction::findOrFail($transactionDeal->transactionId);
-
+            $voucher = VoucherRestaurant::findOrFail($request->input('diningId'));
             // 3️⃣ Update Transaction table
             $transaction->update([
                 'userId' => $request->input('userId'),
                 'paymentReferenceNo' => $request->input('paymentReferenceNo'),
                 'transactionStatusId' => $request->input('transactionStatusId'),
                 'orderDate' => $request->input('consumedAt'),
+                'unitPrice' => $voucher->selling_price,
+                'totalPrice' => $voucher->selling_price * $request->input('quantity'),
             ]);
 
             // 4️⃣ Update TransactionDiningDetails table
-            $voucher = VoucherRestaurant::findOrFail($request->input('diningId'));
 
             $transactionDiningDetail->update([
                 'voucher_id' => $voucher->id,
