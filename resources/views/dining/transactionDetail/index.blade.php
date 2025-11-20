@@ -171,6 +171,8 @@
                                             <tr>
                                                 <th>ID</th>
                                                 <th>Merchant</th>
+                                                <th>Amount</th>
+                                                <th>Payment Method</th>
                                                 <th>Guest Name</th>
                                                 <th>Voucher Name</th>
                                                 <th>Voucher No.</th>
@@ -189,6 +191,8 @@
 
                                                     <td>{{ $transactionDiningDetail['voucher']['restaurant']['name'] ?? '' }}
                                                     </td>
+                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['totalPrice'] ?? '' }}</td>
+                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['paymentMethod'] ?? '' }}</td>
 
                                                     <td>
                                                         {{ ($transactionDiningDetail['transactionDeals']['transaction']['user']['firstName'] ?? '') . ' ' . ($transactionDiningDetail['transactionDeals']['transaction']['user']['lastName'] ?? '') }}

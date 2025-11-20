@@ -439,7 +439,7 @@ class TransactionDiningDetailsController extends Controller
         ];
 
 
-        $columns = ['SI', 'Transaction ID','Amount','Reference Number', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
+        $columns = ['SI', 'Transaction ID','Amount','Payment Method','Reference Number', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
 
         $callback = function () use ($transactionDiningDetails, $columns) {
             $file = fopen('php://output', 'w');
@@ -462,6 +462,7 @@ class TransactionDiningDetailsController extends Controller
                     'SI'             => $i,
                     'Transaction ID' => $detail->id,
                     'Amount' =>  $detail->transactionDeals->transaction->totalPrice,
+                    'Payment Method' => $detail->transactionDeals->transaction->paymentMethod,
                     'Reference Number' => $detail->transactionDeals->transaction->transactionNumber,
                     'Merchant'       => $merchantName,
                     'Guest Name'     => $guestName,
