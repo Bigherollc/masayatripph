@@ -13,7 +13,25 @@ class LanguageList extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
 
     public $columns = [
         ['field' => 'id', 'title' => 'ID'],
@@ -35,7 +53,25 @@ class LanguageList extends Component
                     ->orWhere('languages.direction', 'like', '%'.$this->search.'%');
             })
             ->select('languages.*', 'countries.name as country')
-            ->paginate(10);
+            ->paginate($this->perPage);
+        return view('preference::livewire.admin.language.language-list',['data'=>$data]);
+    }
+
+    public function activate($id){
+        Language::where('id', $id)->update(['is_active' => DB::raw('1 - is_active')]);
+
+    }
+
+    public function destroy($id)
+    {
+        Language::find($id)->delete();
+        session()->flash('success', 'Data deleted successfully.');
+    }
+}
+                    ->orWhere('languages.direction', 'like', '%'.$this->search.'%');
+            })
+            ->select('languages.*', 'countries.name as country')
+            ->paginate($this->perPage);
         return view('preference::livewire.admin.language.language-list',['data'=>$data]);
     }
 

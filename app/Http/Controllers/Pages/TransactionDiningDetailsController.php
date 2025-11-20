@@ -89,7 +89,7 @@ class TransactionDiningDetailsController extends Controller
             });
         }
 
-        $transactionDiningDetails = $query->paginate(10);
+        $transactionDiningDetails = $query->paginate($request->get('perPage', 10));
 
         // Step 6️⃣: Return to view
         return view('dining.transactionDetail.index', [

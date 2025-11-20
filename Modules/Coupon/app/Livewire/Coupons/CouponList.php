@@ -14,7 +14,25 @@ class CouponList extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
 
     public $columns = [
         ['field' => 'image', 'title' => 'Image', 'type' => 'imageResource'],
@@ -34,7 +52,7 @@ class CouponList extends Component
                     ->orWhere('description', 'like', '%'.$this->search.'%')
                     ->orWhere('status', 'like', '%'.$this->search.'%');
             })
-            ->paginate(10);
+            ->paginate($this->perPage);
         return view('coupon::livewire.admin.coupon.coupon-list',['data'=>$data]);
     }
 

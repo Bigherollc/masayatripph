@@ -12,9 +12,21 @@ class OrdersList extends Component
 
     protected $paginationTheme = 'bootstrap';
 
+    protected $queryString = [
+        'perPage' => ['except' => 10],
+    ];
+
+    public $perPage = 10;
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $data = MasayaPointsOrder::with('user')->whereHas('user')->paginate(10);
+        $data = MasayaPointsOrder::with('user')->whereHas('user')->paginate($this->perPage);
         return view('masayapoints::livewire.orders.list', ['data' => $data]);
     }
 

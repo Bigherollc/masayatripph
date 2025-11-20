@@ -12,7 +12,25 @@ class ListUser extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
 
     public $columns = [
         ['field' => 'id', 'title' => 'ID'],
@@ -34,7 +52,7 @@ class ListUser extends Component
                 ->where('mobileNumber', 'like', '%'.$this->search.'%');
             })
             // ->whereHas('roles')
-            ->paginate(10);
+            ->paginate($this->perPage);
 
         return view('rolepermissions::livewire.user.list-user', ['data' => $data]);
     }

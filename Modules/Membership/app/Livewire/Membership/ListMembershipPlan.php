@@ -13,7 +13,25 @@ class ListMembershipPlan extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
 
     public $columns = [
         ['field' => 'id', 'title' => 'ID'],
@@ -34,7 +52,7 @@ class ListMembershipPlan extends Component
                 $query->where('name', 'like', '%'.$this->search.'%');
                 $query->orWhere('description', 'like', '%'.$this->search.'%');
             })
-            ->paginate(10);
+            ->paginate($this->perPage);
 
         return view('membership::livewire.membership-plan.list-membership-plan', ['data' => $data]);
     }

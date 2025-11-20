@@ -15,7 +15,25 @@ class ListMembershipBooking extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
 
     public $columns = [
         ['field' => 'id', 'title' => 'Booking ID'],
@@ -74,7 +92,7 @@ class ListMembershipBooking extends Component
                 DB::raw('CONCAT(users.firstName, " ", users.lastName) AS guestName'),
             ])->groupBy('transactions.id');
 
-        return view('membership::livewire.membership-profile.list-membership-booking', ['data' => $data->paginate(10)]);
+        return view('membership::livewire.membership-profile.list-membership-booking', ['data' => $data->paginate($this->perPage)]);
     }
 
     public function destroy($id)
