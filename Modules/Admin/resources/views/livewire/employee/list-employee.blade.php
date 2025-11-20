@@ -115,55 +115,63 @@
                                 </tbody>
                             </table>
 
-                            <div class="d-flex justify-content-center align-items-center mt-4 gap-4">
-                                <!-- Pagination Arrows -->
-                                <nav>
-                                    <ul class="pagination mb-0" style="gap: 50px;">
-                                        <li>
-                                            <a href="#"
-                                                wire:click.prevent="setPage(1)"
-                                                class="text-gray"
-                                                style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
-                                                &laquo;
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#"
-                                                wire:click.prevent="previousPage"
-                                                class="text-gray"
-                                                style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
-                                                &lsaquo;
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#"
-                                                wire:click.prevent="nextPage"
-                                                class="text-gray"
-                                                style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
-                                                &rsaquo;
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#"
-                                                wire:click.prevent="setPage({{ $data->lastPage() }})"
-                                                class="text-gray"
-                                                style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
-                                                &raquo;
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </nav>
-                                <!-- Per Page Dropdown -->
-                                <div style="margin-left: 30px;">
-                                    <select wire:model.lazy="perPage" id="perPage"
-                                        class="form-select"
-                                        style="width: 100px; height: 42px; font-size: 1rem; border-radius: 8px; padding: 6px 10px;">
-                                        <option value="5">5</option>
-                                        <option value="10">10</option>
-                                        <option value="25">25</option>
-                                        <option value="50">50</option>
-                                        <option value="100">100</option>
-                                    </select>
+                            <div class="d-flex justify-content-between align-items-center mt-4">
+                                <!-- Showing Results Info -->
+                                <div>
+                                    <span class="text-muted">Showing {{ $data->firstItem() }} to {{ $data->lastItem() }} of {{ $data->total() }} results</span>
+                                </div>
+                                <!-- Pagination and Per Page Controls -->
+                                <div class="d-flex align-items-center gap-3">
+                                    <!-- Per Page Dropdown -->
+                                    <div class="d-flex align-items-center gap-2">
+                                        <label for="perPage" class="mb-0 text-muted" style="white-space: nowrap;">Per page:</label>
+                                        <select wire:model.live="perPage" id="perPage"
+                                            class="form-control form-control-sm"
+                                            style="width: auto;">
+                                            <option value="5">5</option>
+                                            <option value="10">10</option>
+                                            <option value="25">25</option>
+                                            <option value="50">50</option>
+                                            <option value="100">100</option>
+                                        </select>
+                                    </div>
+                                    <!-- Pagination Arrows -->
+                                    <nav>
+                                        <ul class="pagination mb-0" style="gap: 10px;">
+                                            <li>
+                                                <a href="#"
+                                                    wire:click.prevent="setPage(1)"
+                                                    class="text-gray"
+                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                    &laquo;
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#"
+                                                    wire:click.prevent="previousPage"
+                                                    class="text-gray"
+                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                    &lsaquo;
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#"
+                                                    wire:click.prevent="nextPage"
+                                                    class="text-gray"
+                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                    &rsaquo;
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="#"
+                                                    wire:click.prevent="setPage({{ $data->lastPage() }})"
+                                                    class="text-gray"
+                                                    style="font-size: 1.8rem; text-decoration: none; font-weight: 300;">
+                                                    &raquo;
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </nav>
                                 </div>
                             </div>
                             {{-- @include('modals.activate', ['id' => $employee->id, 'name' => $employee->name, 'type' => 'User', 'action' => route('admin.employees.activate', ['id' => $employee->id])]) --}}

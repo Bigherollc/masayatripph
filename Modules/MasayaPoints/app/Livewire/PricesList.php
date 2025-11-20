@@ -12,7 +12,25 @@ class PricesList extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
 
     public $columns = [
         ['field' => 'id', 'title' => 'ID'],
@@ -26,7 +44,7 @@ class PricesList extends Component
 
     public function render()
     {
-        $data = MasayaPointsPrice::paginate(10);
+        $data = MasayaPointsPrice::paginate($this->perPage);
 
         return view('masayapoints::livewire.prices.list', ['data' => $data]);
     }

@@ -18,6 +18,13 @@ class CouponRedemptionList extends Component
 
     public $search = '';
 
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $perPage = 10;
+
     public $columns = [
         ['field' => 'user_id', 'title' => 'MEMBER ID'],
         ['field' => 'user_name', 'title' => 'MEMBER NAME'],
@@ -28,6 +35,12 @@ class CouponRedemptionList extends Component
     ];
 
     public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
     {
         $this->resetPage();
     }
@@ -57,7 +70,7 @@ class CouponRedemptionList extends Component
                 });
             })
             ->orderByDesc('id')
-        ->paginate(10);
+        ->paginate($this->perPage);
 
 
 

@@ -239,8 +239,23 @@
                                             @endforeach
                                         </tbody>
                                     </table>
-                                    <div class="mt-4">
-                                        {{ $transactions->links("pagination::bootstrap-5") }}
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-muted">Showing {{ $transactions->firstItem() }} to {{ $transactions->lastItem() }} of {{ $transactions->total() }} results</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <label for="perPage" class="mb-0 text-muted" style="white-space: nowrap;">Per page:</label>
+                                                <select id="perPage" class="form-control form-control-sm" style="width: auto;" onchange="changePerPage(this.value)">
+                                                    <option value="5" {{ request('perPage') == 5 ? 'selected' : '' }}>5</option>
+                                                    <option value="10" {{ request('perPage', 10) == 10 ? 'selected' : '' }}>10</option>
+                                                    <option value="20" {{ request('perPage') == 20 ? 'selected' : '' }}>20</option>
+                                                    <option value="50" {{ request('perPage') == 50 ? 'selected' : '' }}>50</option>
+                                                    <option value="100" {{ request('perPage') == 100 ? 'selected' : '' }}>100</option>
+                                                </select>
+                                            </div>
+                                            {{ $transactions->appends(request()->except('page'))->links("pagination::bootstrap-5") }}
+                                        </div>
                                     </div>
                                 </div>
                             </div><!--end card-body-->
@@ -284,11 +299,20 @@
             });
 
             var table = $('#hotelTable').DataTable({
-                dom: 'Bfrtip',
-                buttons: ['csv', 'excel', 'pdf']
-
+                dom: 'Brt',
+                buttons: ['csv', 'excel', 'pdf'],
+                paging: false,
+                searching: false,
+                info: false
             });
         });
         $('input[name="dates"]').daterangepicker();
+
+        function changePerPage(value) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('perPage', value);
+            url.searchParams.delete('page');
+            window.location.href = url.toString();
+        }
     </script>
 @endsection

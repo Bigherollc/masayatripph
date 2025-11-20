@@ -17,7 +17,26 @@ class CouponAndDeal extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
-    public $search;
+
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
+
     public $filter_products = [];
     public $filter_categories = [];
 
@@ -95,7 +114,7 @@ class CouponAndDeal extends Component
             $query->whereNotIn('id', $user_coupons);
         }
 
-        $data = $query->paginate(10);
+        $data = $query->paginate($this->perPage);
 
         return view('coupon::livewire.coupon-and-deal', ['data' => $data]);
     }

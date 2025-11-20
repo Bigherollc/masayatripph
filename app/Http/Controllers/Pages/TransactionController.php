@@ -83,7 +83,7 @@ class TransactionController extends Controller
             $this->getPermission(),
             [
                 'pageType' => 'withHeader',
-                'transactions' => $query->paginate(10) ?? [],
+                'transactions' => $query->paginate($request->get('perPage', 10)) ?? [],
                 'dateRange' => $dateRange,
                 'type' => $type,
             ]

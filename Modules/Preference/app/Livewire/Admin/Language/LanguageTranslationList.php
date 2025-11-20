@@ -17,7 +17,26 @@ class LanguageTranslationList extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
-    public $search;
+
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
+
     public $translation_id = '';
     public $from = '';
     public $to = '';
@@ -48,7 +67,7 @@ class LanguageTranslationList extends Component
                 $query->where('from', 'like', '%' . $this->search . '%')
                     ->orWhere('from', 'like', '%' . $this->search . '%');
             })
-            ->paginate(10);
+            ->paginate($this->perPage);
         return view('preference::livewire.admin.language.language-translation-list', ['data' => $data]);
     }
 

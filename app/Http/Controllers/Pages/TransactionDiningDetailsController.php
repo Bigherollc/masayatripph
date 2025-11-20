@@ -89,7 +89,7 @@ class TransactionDiningDetailsController extends Controller
             });
         }
 
-        $transactionDiningDetails = $query->paginate(10);
+        $transactionDiningDetails = $query->paginate($request->get('perPage', 10));
 
         // Step 6️⃣: Return to view
         return view('dining.transactionDetail.index', [
@@ -225,6 +225,8 @@ class TransactionDiningDetailsController extends Controller
                 'paymentReferenceNo' => $request->input('paymentReferenceNo'),
                 'transactionStatusId' => $request->input('transactionStatusId'),
                 'orderDate' => $request->input('consumedAt'),
+                'unitPrice' => $voucherNo->selling_price,
+                'totalPrice' => $voucherNo->selling_price * $request->input('quantity'),
             ]);
             $transaction->save();
             $transactionTypeId = TransactionType::where('transactionType', 'Dining')->first()->id;
@@ -341,17 +343,18 @@ class TransactionDiningDetailsController extends Controller
             // 2️⃣ Find related TransactionDeal & Transaction
             $transactionDeal = TransactionDeal::findOrFail($transactionDiningDetail->transactionDealsId);
             $transaction = Transaction::findOrFail($transactionDeal->transactionId);
-
+            $voucher = VoucherRestaurant::findOrFail($request->input('diningId'));
             // 3️⃣ Update Transaction table
             $transaction->update([
                 'userId' => $request->input('userId'),
                 'paymentReferenceNo' => $request->input('paymentReferenceNo'),
                 'transactionStatusId' => $request->input('transactionStatusId'),
                 'orderDate' => $request->input('consumedAt'),
+                'unitPrice' => $voucher->selling_price,
+                'totalPrice' => $voucher->selling_price * $request->input('quantity'),
             ]);
 
             // 4️⃣ Update TransactionDiningDetails table
-            $voucher = VoucherRestaurant::findOrFail($request->input('diningId'));
 
             $transactionDiningDetail->update([
                 'voucher_id' => $voucher->id,
@@ -439,7 +442,7 @@ class TransactionDiningDetailsController extends Controller
         ];
 
 
-        $columns = ['SI', 'Transaction ID','Amount','Reference Number', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
+        $columns = ['SI', 'Transaction ID','Amount','Payment Method','Reference Number', 'Merchant', 'Guest Name', 'Voucher Name', 'Voucher No', 'Count', 'Consumed At', 'Created At'];
 
         $callback = function () use ($transactionDiningDetails, $columns) {
             $file = fopen('php://output', 'w');
@@ -462,6 +465,7 @@ class TransactionDiningDetailsController extends Controller
                     'SI'             => $i,
                     'Transaction ID' => $detail->id,
                     'Amount' =>  $detail->transactionDeals->transaction->totalPrice,
+                    'Payment Method' => $detail->transactionDeals->transaction->paymentMethod,
                     'Reference Number' => $detail->transactionDeals->transaction->transactionNumber,
                     'Merchant'       => $merchantName,
                     'Guest Name'     => $guestName,

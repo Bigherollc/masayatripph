@@ -95,9 +95,10 @@ class TravelPackageTransactionController extends Controller
                     'transactionTravelPackageDetails.count as quantity',
                     'transactionTravelPackageDetails.desiredDate as desired_date',
                     'transactionStatus.transactionStatus as status',
+                    'transactions.currency'
                 ])
                 ->orderBy('order_date', 'desc')
-                ->paginate(10);
+                ->paginate($request->get('perPage', 10));
 
             //return $transactions;
             return view('transaction.travelPackage.index', [

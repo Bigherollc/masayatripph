@@ -171,6 +171,8 @@
                                             <tr>
                                                 <th>ID</th>
                                                 <th>Merchant</th>
+                                                <th>Amount</th>
+                                                <th>Payment Method</th>
                                                 <th>Guest Name</th>
                                                 <th>Voucher Name</th>
                                                 <th>Voucher No.</th>
@@ -189,6 +191,8 @@
 
                                                     <td>{{ $transactionDiningDetail['voucher']['restaurant']['name'] ?? '' }}
                                                     </td>
+                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['totalPrice'] ?? '' }}</td>
+                                                    <td>{{ $transactionDiningDetail['transactionDeals']['transaction']['paymentMethod'] ?? '' }}</td>
 
                                                     <td>
                                                         {{ ($transactionDiningDetail['transactionDeals']['transaction']['user']['firstName'] ?? '') . ' ' . ($transactionDiningDetail['transactionDeals']['transaction']['user']['lastName'] ?? '') }}
@@ -219,8 +223,23 @@
                                         </tbody>
 
                                     </table>
-                                    <div class="mt-4">
-                                        {{ $transactionDiningDetails->links("pagination::bootstrap-5") }}
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-muted">Showing {{ $transactionDiningDetails->firstItem() }} to {{ $transactionDiningDetails->lastItem() }} of {{ $transactionDiningDetails->total() }} results</span>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <label for="perPage" class="mb-0 text-muted" style="white-space: nowrap;">Per page:</label>
+                                                <select id="perPage" class="form-control form-control-sm" style="width: auto;" onchange="changePerPage(this.value)">
+                                                    <option value="5" {{ request('perPage') == 5 ? 'selected' : '' }}>5</option>
+                                                    <option value="10" {{ request('perPage', 10) == 10 ? 'selected' : '' }}>10</option>
+                                                    <option value="20" {{ request('perPage') == 20 ? 'selected' : '' }}>20</option>
+                                                    <option value="50" {{ request('perPage') == 50 ? 'selected' : '' }}>50</option>
+                                                    <option value="100" {{ request('perPage') == 100 ? 'selected' : '' }}>100</option>
+                                                </select>
+                                            </div>
+                                            {{ $transactionDiningDetails->appends(request()->except('page'))->links("pagination::bootstrap-5") }}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -255,12 +274,13 @@
     <script>
         $(document).ready(function() {
             var table = $('#diningTransactionTable').DataTable({
-                dom: 'Bfrtip',
+                dom: 'Brt',
                 buttons: ['csv', 'excel', 'pdf'],
-                 pageLength: 10,       // ✅ Show 10 records per page
-            lengthMenu: [10, 25, 50, 100],
-            responsive: true,
-            order: [[0, 'desc']],
+                paging: false,
+                searching: false,
+                responsive: true,
+                order: [[0, 'desc']],
+                info: false
             });
         });
 
@@ -274,5 +294,12 @@
                 $('#dates').attr('disabled', false)
             }
         });
+
+        function changePerPage(value) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('perPage', value);
+            url.searchParams.delete('page');
+            window.location.href = url.toString();
+        }
     </script>
 @endsection

@@ -12,7 +12,25 @@ class PostManager extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
+
     public $columns = [
         ['field' => 'title', 'title' => 'Title', ],
         // ['field' => 'description', 'title' => 'Description'],
@@ -46,7 +64,7 @@ class PostManager extends Component
     {
         $data = Post::with('user', 'category', 'media')
         ->orderBy('created_at', 'desc')
-        ->paginate(10);
+        ->paginate($this->perPage);
         return view('community::livewire.post-manager',compact('data'));
     }
 }

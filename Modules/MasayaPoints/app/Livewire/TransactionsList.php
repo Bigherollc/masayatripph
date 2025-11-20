@@ -12,9 +12,21 @@ class TransactionsList extends Component
 
     protected $paginationTheme = 'bootstrap';
 
+    protected $queryString = [
+        'perPage' => ['except' => 10],
+    ];
+
+    public $perPage = 10;
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
-        $data = MasayaPointsTransaction::with('user')->whereHas('user')->orderBy('created_at', 'asc')->paginate(10);
+        $data = MasayaPointsTransaction::with('user')->whereHas('user')->orderBy('created_at', 'asc')->paginate($this->perPage);
 
         return view('masayapoints::livewire.transactions.list', ['data' => $data]);
     }

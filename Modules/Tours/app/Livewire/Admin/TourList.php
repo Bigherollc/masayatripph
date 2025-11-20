@@ -13,7 +13,25 @@ class TourList extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    public $search;
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'perPage' => ['except' => 10],
+    ];
+
+    public $search = '';
+    public $perPage = 10;
+
+    // When search input updates, reset to page 1
+    public function updatedSearch()
+    {
+        $this->resetPage();
+    }
+
+    // When perPage dropdown changes, reset to page 1
+    public function updatedPerPage()
+    {
+        $this->resetPage();
+    }
 
     public $columns = [
         ['field' => 'id', 'title' => 'ID'],
@@ -110,7 +128,7 @@ class TourList extends Component
                 'vouchers.country',
                 'merchants.merchantName',
             ])->orderBy('id', 'DESC')
-            ->paginate(10);
+            ->paginate($this->perPage);
 
             foreach ($data as $item) {
                 $this->featured[$item->id] = (bool) $item->isFeatured;
