@@ -9,21 +9,21 @@
         <div class="col-12 my-4">
             <div class="d-flex flex-column md:flex-row justify-content-between gap-1 md:gap-3">
                 <div class="w-100">
-                    <label class="mb-0"><strong>Booking ID</strong></label>
-                    <InputText type="text" v-model="filters.id" @change="fetchBookings"  class="w-100"/>
+                    <label class="mb-0"><strong>{{ translations?.booking_id || 'Booking ID' }}</strong></label>
+                    <InputText type="text" v-model="filters.id" @change="fetchBookings" :placeholder="translations?.search_by_id || 'Search by booking ID...'"  class="w-100"/>
                 </div>
                 <div class="w-100">
-                    <label class="mb-0"><strong>Booking Period</strong></label>
+                    <label class="mb-0"><strong>{{ translations?.booking_period || 'Booking Period' }}</strong></label>
                     <DatePicker v-model="filters.date" showButtonBar @update:modelValue="fetchBookings()"  selectionMode="range" dateFormat="yy-mm-dd" :manualInput="false" class="w-100"/>
 
                 </div>
                 <div class="w-100">
-                    <label class="mb-0"><strong>Booking Type</strong></label>
-                    <Select v-model="filters.type" @change="fetchBookings()"  optionValue="value" optionLabel="label" :options="types" placeholder="Select Booking Type" class="w-100" />
+                    <label class="mb-0"><strong>{{ translations?.booking_type || 'Booking Type' }}</strong></label>
+                    <Select v-model="filters.type" @change="fetchBookings()"  optionValue="value" optionLabel="label" :options="types" :placeholder="translations?.select_type || 'Select Booking Type'" class="w-100" />
                 </div>
                 <div class="w-100">
-                    <label class="mb-0"><strong>Booking Status</strong></label>
-                    <Select v-model="filters.status" @change="fetchBookings()"  optionValue="value" optionLabel="label" :options="statuses" placeholder="Select Booking Status" class="w-100" />
+                    <label class="mb-0"><strong>{{ translations?.status || 'Status' }}</strong></label>
+                    <Select v-model="filters.status" @change="fetchBookings()"  optionValue="value" optionLabel="label" :options="statuses" :placeholder="translations?.select_status || 'Select Status'" class="w-100" />
                 </div>
 
             </div>
@@ -33,68 +33,58 @@
                 <template  #empty>
                     <p class="text-center theme p-3">No bookings found. </p>
                 </template>
-                <template #loading> Loading bookings data. Please wait. </template>
+                <template #loading> {{ translations?.loading || 'Loading bookings data. Please wait...' }} </template>
                 <Column  header="Booking ID" style="width: 15%"  class="text-center">
                     <template #body="{ data }">
                         <small><code>{{ data.transaction_no }}</code></small>
                     </template>
                 </Column>
                 <!-- <Column field="type" header="Type"></Column> -->
-                <Column header="Hotel / Tour Details" style="width: 30%"  class="text-center">
+                <Column header="Hotel / Tour / Dining Details" style="width: 30%"  class="text-center">
                     <template #body="{ data }">
-                        <div v-if="data.type == 'Hotel'" class="d-flex align-items-center">
+                        <div class="d-flex align-items-center">
                             <div class="d-flex flex-column align-items-center justify-content-center text-center  p-1">
                                 <div class="w-4 surface-500 mb-2">
-                                    <img :src="data.transaction.hotel.image"  class="w-100 shadow-sm">
+                                    <img :src="data.transaction.image || '/customer/images/placeholder.jpg'" class="w-100 shadow-sm" @error="handleImageError">
                                 </div>
                                 <a class="text-truncate w-100 fs-6" style="font-weight:550;"
-                                    :href="`/bookings/details/${data.id}`">{{ getLocalizedHotelName(data.transaction.hotel.name) }}
+                                    :href="`/bookings/details/${data.id}`">{{ data.transaction.title }}
                                 </a>
                                 <small class="theme one-truncated">
-                                    {{ getLocalizedCity(data.transaction.hotel.city) }}, {{ getLocalizedCountry(data.transaction.hotel.country) }}
+                                    {{ getLocalizedCity(data.transaction.city) }}, {{ getLocalizedCountry(data.transaction.country) }}
                                 </small>
-                            </div>
-                        </div>
-                        <div v-else class="d-flex align-items-center">
-                            <div class="d-flex flex-column align-items-center justify-content-center text-center  p-1">
-                                <div class="w-4 surface-500 mb-2">
-                                    <img :src="data.transaction.voucher.images[0].url" class="w-100">
-                                </div>
-                                <a class="text-truncate w-100 fs-6" style="font-weight:550;"
-                                    :href="`/bookings/details/${data.id}`">{{data.transaction.voucher.name }}
-                                </a>
-                                <small class="theme one-truncated">
-                                    {{ getLocalizedCity(data.transaction.voucher.city) }}, {{ getLocalizedCountry(data.transaction.voucher.country) }}
-                                </small>
+                                <Badge :value="data.transaction.booking_type" :severity="getTypeSeverity(data.transaction.booking_type)" class="mt-1" />
                             </div>
                         </div>
                     </template>
                 </Column>
                 <Column header="Booking Period" style="width: 20%"  class="text-center">
                     <template #body="{ data }">
-                        <div class="d-flex justify-content-between gap-4 align-items-center" v-if="data.type == 'Hotel'">
+                        <!-- Hotel: Check-in and Check-out -->
+                        <div class="d-flex justify-content-between gap-4 align-items-center" v-if="data.transaction.booking_type === 'hotel'">
                             <div class="d-flex flex-column text-center">
                                 <small>Check in</small>
-                                <small class="theme">{{ data.transaction.check_in }}</small>
+                                <small class="theme">{{ data.transaction.check_in_date }}</small>
                             </div>
                             <div class="d-flex flex-column text-center">
                                 <small>Check out</small>
-                                <small class="theme">{{ data.transaction.check_out }}</small>
+                                <small class="theme">{{ data.transaction.check_out_date }}</small>
                             </div>
                         </div>
+                        <!-- Tour or Dining: Booking Date -->
                         <div v-else class="d-flex flex-column align-items-center">
-                            <small>Desired Date</small>
-                            <small class="theme">{{ data.transaction.desired_date }}</small>
+                            <small>{{ data.transaction.booking_type === 'tour' ? 'Tour Date' : 'Booking Date' }}</small>
+                            <small class="theme">{{ data.transaction.booking_date }}</small>
                         </div>
                     </template>
                 </Column>
                 <Column header="Amount Charge"  class="text-center">
                     <template #body="{ data }">
-                        <span class="theme text-truncate" v-if="data.currency === 'MP' || data.currency === null">
-                              {{ data.masaya_points}} pts
+                        <span class="theme text-truncate" v-if="data.payment_method === 'Masaya Points'">
+                            {{ data.masaya_points }} pts
                         </span>
                         <span class="theme text-truncate" v-else>
-                          {{ data.amount_paid}}
+                            {{ data.amount_paid }}
                         </span>
                     </template>
                 </Column>
@@ -163,7 +153,8 @@
     const types = ref([
         { label: 'All', value: 'all' },
         { label: 'Hotels', value: 'hotels' },
-        { label: 'Tours', value: 'tours' }
+        { label: 'Tours', value: 'tours' },
+        { label: 'Dining', value: 'dining' }
     ]);
     const statuses = ref([
         { label: 'All', value: 'all' },
@@ -220,6 +211,21 @@
       const newDate = new Date(date);
       newDate.setHours(0, 0, 0, 0); // Set time to 00:00:00 (midnight)
       return newDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }); // Format as yyyy-mm-dd
+    };
+
+    // Get badge severity based on booking type
+    const getTypeSeverity = (type) => {
+        const severities = {
+            hotel: 'info',
+            tour: 'warning',
+            dining: 'success'
+        };
+        return severities[type] || 'secondary';
+    };
+
+    // Handle image loading errors
+    const handleImageError = (event) => {
+        event.target.src = '/customer/images/placeholder.jpg';
     };
 
 </script>
