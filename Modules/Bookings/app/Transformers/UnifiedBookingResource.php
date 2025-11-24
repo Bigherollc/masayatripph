@@ -117,6 +117,12 @@ class UnifiedBookingResource extends JsonResource
         $tourDetail = $tour_details[0];
         $travel_package = $tourDetail->travelPackage;
         $voucher = $travel_package->voucher ?? null;
+        
+        // Safely get featured image
+        $image = null;
+        if ($voucher && $voucher->featured_image && $voucher->featured_image->first()) {
+            $image = url('storage') . '/' . $voucher->featured_image->first()->imagePath;
+        }
 
         return [
             'booking_type' => 'tour',
@@ -124,7 +130,7 @@ class UnifiedBookingResource extends JsonResource
             'city' => $voucher->city ?? 'N/A',
             'country' => $voucher->country ?? 'N/A',
             'quantity' => $tourDetail->count ?? 1,
-            'image' => url('storage') . '/' . $voucher->featured_image->first()->imagePath ?? null,
+            'image' => $image,
             'location' => [
                 'latitude' => (float)($travel_package->latitude ?? 0),
                 'longitude' => (float)($travel_package->longitude ?? 0),
@@ -158,14 +164,26 @@ class UnifiedBookingResource extends JsonResource
         $diningDetail = $dining_details[0];
         $voucher_restaurant = $diningDetail->voucher;
         $restaurant = $voucher_restaurant->restaurant ?? null;
+        
+        // Safely get featured image
+        $image = null;
+        if ($restaurant && $restaurant->featuredImage && $restaurant->featuredImage->first()) {
+            $image = url('storage') . '/' . $restaurant->featuredImage->first()->path;
+        }
+        
+        // Safely get country name
+        $country = 'N/A';
+        if ($restaurant && $restaurant->country) {
+            $country = $restaurant->country->name ?? 'N/A';
+        }
 
         return [
             'booking_type' => 'dining',
             'title' => $restaurant->name ?? 'N/A',
             'city' => $restaurant->city ?? 'N/A',
-            'country' => $restaurant->country->name ?? 'N/A',
+            'country' => $country,
             'quantity' => $diningDetail->count ?? 1,
-            'image' =>  url('storage') . '/' . $restaurant->featuredImage->first()->path ?? null,
+            'image' => $image,
             'location' => [
                 'address' => $restaurant->street_address ?? null,
                 'latitude' => (float)($restaurant->latitude ?? 0),
