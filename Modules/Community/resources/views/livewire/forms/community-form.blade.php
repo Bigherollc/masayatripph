@@ -1,6 +1,23 @@
 <div>
     @if (session()->has('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    @if (session()->has('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+    
+    @if (session()->has('success_media'))
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i>{{ session('success_media') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
     @endif
 
     <form wire:submit.prevent="save">
@@ -94,10 +111,10 @@
         </div>
 
         <div class="form-group">
-            <label>Featured Image</label>
+            <label>Featured Image <small class="text-muted">(Recommended: 1200x630px, Max: 2MB)</small></label>
             <div class="file-upload-container">
                 <input type="file" wire:model="featured_image" id="featured_image" class="file-input"
-                    accept="image/*">
+                    accept="image/jpeg,image/jpg,image/png,image/webp">
 
                 <label for="featured_image" class="upload-box">
                     <div class="upload-content">
@@ -106,6 +123,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                         </svg>
                         <span class="upload-text">Click to upload featured image</span>
+                        <div wire:loading wire:target="featured_image" class="text-primary mt-1">
+                            <i class="fas fa-spinner fa-spin"></i> Uploading...
+                        </div>
                     </div>
                 </label>
 
@@ -113,26 +133,26 @@
                     <div class="image-preview">
                         <img src="{{ $featured_image->temporaryUrl() }}" class="preview-image">
                         <button type="button" wire:click="$set('featured_image', null)"
-                            class="remove-btn">&times;</button>
+                            class="remove-btn" title="Remove image">&times;</button>
                     </div>
                 @elseif(count($featuredImageUrls) > 0)
                     <div class="image-preview">
                         <img src="{{ getImageResource($featuredImageUrls[0]['imagePath']) }}" class="preview-image">
                         <button type="button" wire:click="removeFeaturedImage({{ $featuredImageUrls[0]['id'] }})"
-                            class="remove-btn">&times;</button>
+                            class="remove-btn" title="Remove image">&times;</button>
                     </div>
                 @endif
             </div>
             @error('featured_image')
-                <span class="text-danger">{{ $message }}</span>
+                <span class="text-danger"><small>{{ $message }}</small></span>
             @enderror
         </div>
 
-        {{-- REVISED: Single Cover Image Upload --}}
         <div class="form-group">
-            <label>Cover Image</label>
+            <label>Cover Image <small class="text-muted">(Recommended: 1200x630px, Max: 2MB)</small></label>
             <div class="file-upload-container">
-                <input type="file" wire:model="cover_image" id="cover_image" class="file-input" accept="image/*">
+                <input type="file" wire:model="cover_image" id="cover_image" class="file-input" 
+                    accept="image/jpeg,image/jpg,image/png,image/webp">
 
                 <label for="cover_image" class="upload-box">
                     <div class="upload-content">
@@ -141,30 +161,30 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                         </svg>
                         <span class="upload-text">Click to upload cover image</span>
+                        <div wire:loading wire:target="cover_image" class="text-primary mt-1">
+                            <i class="fas fa-spinner fa-spin"></i> Uploading...
+                        </div>
                     </div>
                 </label>
 
                 @if ($cover_image)
-                    {{-- New image preview --}}
                     <div class="image-preview">
                         <img src="{{ $cover_image->temporaryUrl() }}" class="preview-image">
                         <button type="button" wire:click="$set('cover_image', null)"
-                            class="remove-btn">&times;</button>
+                            class="remove-btn" title="Remove image">&times;</button>
                     </div>
                 @elseif($coverImageUrl)
-                    {{-- Existing image preview --}}
                     <div class="image-preview">
                         <img src="{{ getImageResource($coverImageUrl['imagePath']) }}" class="preview-image">
                         <button type="button" wire:click="removeCoverImage({{ $coverImageUrl['id'] }})"
-                            class="remove-btn">&times;</button>
+                            class="remove-btn" title="Remove image">&times;</button>
                     </div>
                 @endif
             </div>
             @error('cover_image')
-                <span class="text-danger">{{ $message }}</span>
+                <span class="text-danger"><small>{{ $message }}</small></span>
             @enderror
         </div>
-        {{-- END REVISED SECTION --}}
 
         <div class="form-group">
             <label>Status</label>

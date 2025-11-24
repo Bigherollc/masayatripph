@@ -15,6 +15,7 @@ use Modules\MasayaPoints\Services\MasayaPointsService;
 use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\StorageSetting\Models\StorageSetting;
 
 class PostForm extends Component
 {
@@ -34,10 +35,8 @@ class PostForm extends Component
     public $media = [];
     public $user_id;
     public $featured_image;
-    // REVISED: Replaced additional_images with cover_image
     public $cover_image;
     public $featuredImageUrls = [];
-    // REVISED: Replaced additionalImageUrls with coverImageUrl
     public $coverImageUrl = [];
     public $category_list;
     public $status_list = [
@@ -48,7 +47,7 @@ class PostForm extends Component
 
     public function rules()
     {
-        return [
+        $rules = [
             'title'                 => 'required|string|max:255',
             'description'           => 'nullable|string',
             'category_id'           => 'required|exists:posts_category,id',
@@ -57,15 +56,35 @@ class PostForm extends Component
             'country'               => 'nullable|string|max:255',
             'is_featured'           => 'boolean',
             'user_id'               => 'nullable|exists:users,id',
-            'featured_image'        => 'nullable|image|max:2048', // 2MB Max
-            // REVISED: Validation for a single cover image
-            'cover_image'           => 'nullable|image|max:2048', // 2MB Max
             'share_points'          => 'nullable|integer|min:0|max:100000',
         ];
+
+        // Only validate images when they are being uploaded
+        if ($this->featured_image) {
+            $rules['featured_image'] = 'image|mimes:jpeg,jpg,png,webp|max:2048';
+        }
+        
+        if ($this->cover_image) {
+            $rules['cover_image'] = 'image|mimes:jpeg,jpg,png,webp|max:2048';
+        }
+
+        return $rules;
     }
 
     public function mount($post = null)
     {
+        // Ensure livewire-tmp directory exists
+        $livewireTmpPath = storage_path('app/public/livewire-tmp');
+        if (!file_exists($livewireTmpPath)) {
+            mkdir($livewireTmpPath, 0755, true);
+        }
+        
+        // Ensure posts directory exists
+        $disk = StorageSetting::getDefaultDisk();
+        if (!Storage::disk($disk)->exists('uploads/posts')) {
+            Storage::disk($disk)->makeDirectory('uploads/posts');
+        }
+
         $this->category_list = PostCategory::orderBy('name')->get();
         $this->countries = Country::get();
         $this->users = User::select('id', 'firstName', 'lastName')->get();
@@ -86,7 +105,6 @@ class PostForm extends Component
             $existingMedia = $post->media()->orderBy('order_index')->get();
 
             $featured = $existingMedia->where('isPrimary', 1)->first();
-            // REVISED: Get the first non-featured image as the 'Cover Image'
             $cover = $existingMedia->where('isPrimary', 0)->first();
 
             if ($featured) {
@@ -101,30 +119,49 @@ class PostForm extends Component
 
     private function processAndStoreImage($file, $post_id, $media_type, $order_index = 0, $is_featured = 0)
     {
-        $fileName = $file->getClientOriginalName();
-        $filePath = 'uploads/posts/' . time() . '_' . $fileName;
+        try {
+            $fileName = time() . '_' . $file->getClientOriginalName();
+            $filePath = 'uploads/posts/' . $fileName;
 
-        $image = Image::read($file);
-        $originalWidth = $image->width();
+            // Read and process image with Intervention Image
+            $image = Image::read($file);
+            $originalWidth = $image->width();
 
-        // OPTIMIZATION: Use scaleDown to resize by 50% width while maintaining aspect ratio.
-        $image = $image->scaleDown(width: intval($originalWidth * 0.5));
+            // Resize to 50% width while maintaining aspect ratio
+            if ($originalWidth > 800) {
+                $image = $image->scaleDown(width: intval($originalWidth * 0.5));
+            }
 
-        $savedPath = StorageService::storeToMultipleDisk(
-            $filePath,
-            $image->encodeByExtension($file->getClientOriginalExtension(), quality: 70)
-        );
+            // Encode image with quality optimization
+            $encodedImage = $image->encodeByExtension($file->getClientOriginalExtension(), quality: 70);
 
-        PostMedia::create([
-            'post_id'     => $post_id,
-            'media_type'  => $media_type,
-            'file_path'   => $savedPath,
-            'caption'     => null,
-            'order_index' => $order_index,
-            'isPrimary' => $is_featured,
-        ]);
+            // Store using StorageService to handle multiple disks
+            $savedPath = StorageService::storeToMultipleDisk($filePath, $encodedImage);
 
-        return $savedPath;
+            // Create media record
+            PostMedia::create([
+                'post_id'     => $post_id,
+                'media_type'  => $media_type,
+                'file_path'   => $savedPath,
+                'caption'     => null,
+                'order_index' => $order_index,
+                'isPrimary' => $is_featured,
+            ]);
+
+            \Log::info('Post image uploaded successfully', [
+                'post_id' => $post_id,
+                'file_path' => $savedPath,
+                'is_featured' => $is_featured
+            ]);
+
+            return $savedPath;
+        } catch (\Exception $e) {
+            \Log::error('Failed to process and store image', [
+                'error' => $e->getMessage(),
+                'post_id' => $post_id
+            ]);
+            throw $e;
+        }
     }
 
     public function save()
@@ -154,32 +191,33 @@ class PostForm extends Component
                 $this->id = $post->id;
             }
 
-            // 1. Handle Featured Image Upload
+            // Handle Featured Image Upload
             if ($this->featured_image) {
-                // Delete old featured media files and records
+                // Delete old featured media
                 $oldFeaturedMedia = $post->media()->where('isPrimary', 1)->get();
                 foreach ($oldFeaturedMedia as $media) {
-                    Storage::delete($media->file_path);
+                    if (Storage::disk(StorageSetting::getDefaultDisk())->exists($media->file_path)) {
+                        Storage::disk(StorageSetting::getDefaultDisk())->delete($media->file_path);
+                    }
                     $media->delete();
                 }
                 $this->processAndStoreImage($this->featured_image, $post->id, 'image', 0, 1);
             }
 
-            // 2. Handle Cover Image Upload
+            // Handle Cover Image Upload
             if ($this->cover_image) {
-                // REVISED: Delete old non-featured (cover) media files and records
-                // We'll treat all non-featured as potentially being replaced by the new cover image
+                // Delete old cover media
                 $oldCoverMedia = $post->media()->where('isPrimary', 0)->get();
                 foreach ($oldCoverMedia as $media) {
-                    Storage::delete($media->file_path);
+                    if (Storage::disk(StorageSetting::getDefaultDisk())->exists($media->file_path)) {
+                        Storage::disk(StorageSetting::getDefaultDisk())->delete($media->file_path);
+                    }
                     $media->delete();
                 }
-
-                // Process and store the new single cover image. Order index is 1 to distinguish from featured (0).
                 $this->processAndStoreImage($this->cover_image, $post->id, 'image', 1, 0);
             }
 
-            // 3. First Post Reward Logic
+            // First Post Reward Logic
             if ($this->status == 1 && $this->user_id) {
                 $user = User::find($this->user_id);
 
@@ -196,52 +234,73 @@ class PostForm extends Component
             }
 
             DB::commit();
+            
             session()->flash('success', $this->id ? 'Post updated successfully.' : 'Post created successfully.');
+            
             return redirect()->route('community.index');
 
         } catch (\Exception $e) {
             DB::rollBack();
+            
+            \Log::error('Post save failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
             session()->flash('error', 'An error occurred: ' . $e->getMessage());
-            \Log::error($e);
             return;
         }
     }
 
     public function removeFeaturedImage($media_id)
     {
-        $media = PostMedia::find($media_id);
-        if ($media) {
-            Storage::delete($media->file_path);
-            $media->delete();
-            $this->featuredImageUrls = [];
-            session()->flash('success_media', 'Featured image removed.');
-        } else {
-            $this->featuredImageUrls = [];
+        try {
+            $media = PostMedia::find($media_id);
+            if ($media) {
+                if (Storage::disk(StorageSetting::getDefaultDisk())->exists($media->file_path)) {
+                    Storage::disk(StorageSetting::getDefaultDisk())->delete($media->file_path);
+                }
+                $media->delete();
+                $this->featuredImageUrls = [];
+                session()->flash('success_media', 'Featured image removed successfully.');
+            } else {
+                $this->featuredImageUrls = [];
+            }
+        } catch (\Exception $e) {
+            \Log::error('Failed to remove featured image', ['error' => $e->getMessage()]);
+            session()->flash('error', 'Failed to remove image.');
         }
     }
 
-    // REVISED: New method to remove the single Cover Image
     public function removeCoverImage($media_id)
     {
-        $media = PostMedia::find($media_id);
-        if ($media) {
-            Storage::delete($media->file_path);
-            $media->delete();
-            $this->coverImageUrl = [];
-            session()->flash('success_media', 'Cover image removed.');
-        } else {
-            $this->coverImageUrl = [];
+        try {
+            $media = PostMedia::find($media_id);
+            if ($media) {
+                if (Storage::disk(StorageSetting::getDefaultDisk())->exists($media->file_path)) {
+                    Storage::disk(StorageSetting::getDefaultDisk())->delete($media->file_path);
+                }
+                $media->delete();
+                $this->coverImageUrl = [];
+                session()->flash('success_media', 'Cover image removed successfully.');
+            } else {
+                $this->coverImageUrl = [];
+            }
+        } catch (\Exception $e) {
+            \Log::error('Failed to remove cover image', ['error' => $e->getMessage()]);
+            session()->flash('error', 'Failed to remove image.');
         }
     }
 
-    // REMOVED: removeAdditionalImage is no longer needed
-
-    public function updated($propertyName)
+    // Use specific updated hooks instead of generic updated() for file uploads
+    public function updatedFeaturedImage()
     {
-        // Real-time validation for file uploads
-        if (in_array($propertyName, ['featured_image', 'cover_image'])) {
-             $this->validateOnly($propertyName);
-        }
+        $this->validateOnly('featured_image');
+    }
+    
+    public function updatedCoverImage()
+    {
+        $this->validateOnly('cover_image');
     }
 
     public function cancel()
