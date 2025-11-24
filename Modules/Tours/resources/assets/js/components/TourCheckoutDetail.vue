@@ -152,6 +152,13 @@
               {{ new Intl.NumberFormat().format(transaction.unit_price) }}
             </td>
           </tr>
+          <tr>
+            <td>Subtotal</td>
+            <td class="theme2">
+              {{ currency }}
+              {{ new Intl.NumberFormat().format(transaction.total_price) }}
+            </td>
+          </tr>
         </tbody>
         <tfoot class="bg-title">
           <tr>
@@ -160,7 +167,7 @@
               {{ currency }}
               {{
                 new Intl.NumberFormat().format(
-                  transaction.unit_price - totalDiscount
+                  transaction.total_price - totalDiscount
                 )
               }}
             </th>

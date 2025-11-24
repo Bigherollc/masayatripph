@@ -251,7 +251,7 @@
                             </div>
                             <div class="d-flex flex-column">
                                 <div class="fs-6 lh-1 fw-bold theme">
-                                    {{ tour.price }} ({{ tour.masaya_points }} points)
+                                   {{ tour.currency }} {{ tour.price }} ({{ tour.masaya_points }} points)
                                 </div>
                                 <div class="fs-6 lh-1 fw-bold theme mt-0">
                                     <span v-if="tour.pax == 1">{{ props.translations.per_person || '/ Person' }}</span>
