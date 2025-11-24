@@ -89,8 +89,8 @@ class HomePageController extends Controller
             $data = [
                 'countries' => $countryController->getCountries($request),
                 'rooms' => $roomTypeController->fetchTopRooms($request),
-                // 'banners' => $bannerController->getActiveBanner($request),
-                'banners' => [],
+                'banners' => $bannerController->getActiveBanner($request),
+                // 'banners' => [],
                 'featuredHotels' => $hotelController->getAllFeaturedHotels($request),
                 'featuredTours'     => $tourController->getAllFeaturedTours($request),
                 'featuredDinings'    => $diningController->getAllFeaturedDining($request),

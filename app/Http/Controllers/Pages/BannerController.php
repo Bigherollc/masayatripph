@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
+use App\Services\StorageService;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Intervention\Image\Laravel\Facades\Image;
 use Modules\StorageSetting\Models\StorageSetting;
 
 class BannerController extends Controller
@@ -57,6 +59,7 @@ class BannerController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
+            $path = null;
             if ($request->hasFile('video')) {
                 $validator = Validator::make($request->all(), [
                     'video' => 'max:6144',
@@ -69,8 +72,43 @@ class BannerController extends Controller
                         'pageType' => 'withHeader',
                     ]);
                 }
-                // $path = $request->video->store('banners', 'public');
-                $path = Storage::disk(StorageSetting::getDefaultDisk())->put('banners', $request->video);
+                
+                // Ensure banners directory exists
+                $disk = StorageSetting::getDefaultDisk();
+                $diskDriver = Storage::disk($disk);
+                
+                if (!$diskDriver->exists('banners')) {
+                    $diskDriver->makeDirectory('banners');
+                }
+                
+                // Store video using StorageService
+                $file = $request->file('video');
+                $fileName = 'banner_video_' . time() . '.' . $file->getClientOriginalExtension();
+                $filePath = 'banners/' . $fileName;
+                
+                // Read file content and store using StorageService
+                $fileContent = file_get_contents($file->getRealPath());
+                $path = StorageService::storeToMultipleDisk($filePath, $fileContent);
+                
+                if (!$path) {
+                    \Log::error('Video upload failed', [
+                        'disk' => $disk,
+                        'fileName' => $fileName,
+                        'error' => 'StorageService returned false'
+                    ]);
+                    
+                    return redirect()->back()->withInput()->with([
+                        'response' => ['errors' => ['Failed to upload video. Please check storage permissions.'], 'message' => 'Error'],
+                        'pageType' => 'withHeader',
+                    ]);
+                }
+                
+                \Log::info('Video uploaded successfully', [
+                    'path' => $path, 
+                    'disk' => $disk,
+                    'file_size' => strlen($fileContent),
+                    'exists' => $diskDriver->exists($path)
+                ]);
             }
 
             $response = $client->request('POST', config('app.url').'/api/banner/store', [
@@ -102,6 +140,7 @@ class BannerController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
+            $imagePath = [];
             if ($request->hasFile('image')) {
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,jpg,png|max:2048',
@@ -115,14 +154,69 @@ class BannerController extends Controller
                     ]);
                 }
 
+                // Ensure banners directory exists
+                $disk = StorageSetting::getDefaultDisk();
+                $diskDriver = Storage::disk($disk);
+                
+                if (!$diskDriver->exists('banners')) {
+                    $diskDriver->makeDirectory('banners');
+                }
+                
                 $images = $request->file('image');
-                $imagePath = [];
                 $ctr = 0;
+                
                 foreach ($images as $image) {
-                    // $imagePath[$ctr] = $image->store('banners', 'public');
-                    $imagePath[$ctr] = Storage::disk(StorageSetting::getDefaultDisk())->put('banners', $image);
+                    $fileName = 'banner_image_' . time() . '_' . $ctr . '.' . $image->getClientOriginalExtension();
+                    $filePath = 'banners/' . $fileName;
+                    
+                    try {
+                        // For images, use Intervention Image to encode and then store
+                        $img = Image::read($image);
+                        $encodedImage = $img->encodeByExtension($image->getClientOriginalExtension(), quality: 90);
+                        
+                        // Store using StorageService
+                        $storedPath = StorageService::storeToMultipleDisk($filePath, $encodedImage);
+                        
+                        if ($storedPath) {
+                            $imagePath[$ctr] = $storedPath;
+                            \Log::info('Image stored successfully', [
+                                'path' => $storedPath,
+                                'index' => $ctr,
+                                'size' => strlen($encodedImage)
+                            ]);
+                        } else {
+                            \Log::error('Image upload failed - StorageService returned empty', [
+                                'disk' => $disk,
+                                'fileName' => $fileName,
+                                'index' => $ctr
+                            ]);
+                        }
+                    } catch (\Exception $e) {
+                        \Log::error('Image upload exception', [
+                            'disk' => $disk,
+                            'fileName' => $fileName,
+                            'index' => $ctr,
+                            'error' => $e->getMessage(),
+                            'trace' => $e->getTraceAsString()
+                        ]);
+                    }
+                    
                     $ctr++;
                 }
+                
+                if (empty($imagePath)) {
+                    return redirect()->back()->withInput()->with([
+                        'response' => ['errors' => ['Failed to upload images. Please check storage permissions and try again.'], 'message' => 'Error'],
+                        'pageType' => 'withHeader',
+                    ]);
+                }
+                
+                \Log::info('Images upload completed', [
+                    'paths' => $imagePath, 
+                    'disk' => $disk,
+                    'count' => count($imagePath),
+                    'total_attempted' => $ctr
+                ]);
             }
 
             $response = $client->request('POST', config('app.url').'/api/banner/store', [

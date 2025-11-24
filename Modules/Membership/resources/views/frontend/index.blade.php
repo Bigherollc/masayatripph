@@ -194,16 +194,17 @@
             <div class="hero-video">
                 @if (!empty($banners) && count($banners))
                     @if ($banners[0]['banner'] == 'video')
-                        <video autoplay muted loop id="vid">
-                            <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
+                        <video autoplay muted loop id="vid" poster="{{ asset('images/template/sample-banner.webp') }}">
+                            <source src="{{ getImageResource($banners[0]['path']) }}" type="video/mp4">
                         </video>
                     @else
                         <div id="heroCarousel" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
                             <div class="carousel-inner">
-                                @foreach ($banners as $banner)
-                                    <div class="carousel-item " data-bs-interval="5000">
-                                        <div class="hero-carousel"
-                                            style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
+                                @foreach ($banners as $index => $banner)
+                                    <div class="carousel-item {{ $index === 0 ? 'active' : '' }}" data-bs-interval="5000">
+                                        <div class="hero-carousel lazy-bg" data-bg="{{ getImageResource($banner['path']) }}"
+                                            style="{{ $index === 0 ? 'background-image: url(\''. getImageResource($banner['path']) .'\');' : '' }}"
+                                            loading="lazy">
                                         </div>
                                     </div>
                                 @endforeach
@@ -262,16 +263,17 @@
             <div class="hero-video">
                 @if (!empty($banners) && count($banners))
                     @if ($banners[0]['banner'] == 'video')
-                        <video autoplay muted loop id="vid">
-                            <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
+                        <video autoplay muted loop id="vid" poster="{{ asset('images/template/sample-banner.webp') }}">
+                            <source src="{{ getImageResource($banners[0]['path']) }}" type="video/mp4">
                         </video>
                     @else
                         <div id="heroCarousel" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
                             <div class="carousel-inner">
-                                @foreach ($banners as $banner)
-                                    <div class="carousel-item " data-bs-interval="5000">
-                                        <div class="hero-carousel"
-                                            style="background-image: url('https://images.squarespace-cdn.com/content/v1/569e766e69492e9dd5373ef6/1462270073092-BDJLTMJTG5ULR05OUJMI/paris-alexander--web_25.jpg?format=1500w');">
+                                @foreach ($banners as $index => $banner)
+                                    <div class="carousel-item {{ $index === 0 ? 'active' : '' }}" data-bs-interval="5000">
+                                        <div class="hero-carousel lazy-bg" data-bg="{{ getImageResource($banner['path']) }}"
+                                            style="{{ $index === 0 ? 'background-image: url(\''. getImageResource($banner['path']) .'\');' : '' }}"
+                                            loading="lazy">
                                         </div>
                                     </div>
                                 @endforeach

@@ -6,6 +6,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    {{-- Preconnect to third-party domains --}}
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
+    <link rel="dns-prefetch" href="https://chat.mix-chat.com">
+    <link rel="dns-prefetch" href="https://www.google-analytics.com">
+
     <title>@yield('title', 'Dining')</title>
     <meta name="description" content="@yield('meta_description', 'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!')">
 
@@ -25,6 +31,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <link rel="stylesheet" href="{{ asset('customer/fonts/line-icons.css') }}" type="text/css">
+
+    @livewireStyles
     @yield('customPageCSS')
 </head>
 
@@ -49,6 +57,34 @@
     @include('customer.components.footer')
 
     @livewireScripts
+
+    {{-- 3rd Party Chat Widget - Load asynchronously --}}
+    <script type='text/javascript'>
+        // Defer chat widget loading
+        console.log('Dining module - Chat widget script loading...');
+        window.addEventListener('load', function() {
+            console.log('Dining module - Page loaded, initializing chat widget...');
+            setTimeout(function() {
+                console.log('Dining module - Executing chat widget initialization...');
+                (function(a, b, c, d, e, j, s) {
+                    a._t = d;
+                    a[d] = a[d] || function() {
+                        (a[d].a = a[d].a || []).push(arguments)
+                    };
+                    j = b.createElement(c),
+                        s = b.getElementsByTagName(c)[0];
+                    j.async = true;
+                    j.charset = 'UTF-8';
+                    j.src = 'https://chat.mix-chat.com/entry.js';
+                    s.parentNode.insertBefore(j, s);
+                })(window, document, 'script', '_MIXDESK');
+                _MIXDESK('entId', 'a64a65a10e5c7efa1a22645460a8c905');
+                _MIXDESK('language', 'en');
+                console.log('Dining module - Chat widget initialized');
+            }, 3000); // Load after 3 seconds
+        });
+    </script>
+
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-EM1YPLKZ85"></script>
     <script>
