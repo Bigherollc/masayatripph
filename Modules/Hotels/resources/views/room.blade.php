@@ -259,7 +259,7 @@
                                 @for ($x = 0; $x < count($room[0]['room_type']['room_image']); $x++)
                                     <div class="carousel-item @if ($x == 0) {{ 'active' }} @endif">
                                         <div class="cover-image-main rounded"
-                                             style="background-image: url('{{ Storage::url($room[0]['room_type']['room_image'][$x]['imagePath']) }}');">
+                                             style="background-image: url('{{ str_replace(' ', '%20', Storage::url($room[0]['room_type']['room_image'][$x]['imagePath'])) }}');">
                                         </div>
                                     </div>
                                 @endfor

@@ -353,7 +353,7 @@
             <div class="position-relative ">
                 <div class="row">
                     <div class="col-lg-6 p-2">
-                        <div class="cover-image-main" style="background-image: url({{ getImageResource($hotel->hotelImage[0]->imagePath) }});"></div>
+                        <div class="cover-image-main" style="background-image: url('{{ str_replace(' ', '%20', getImageResource($hotel->hotelImage[0]->imagePath)) }}');"></div>
                     </div>
                     <div class="col-lg-6 p-2 d-none d-lg-block">
                         <div class="row h-100">
@@ -365,7 +365,7 @@
                             @if ($count > 1)
                                 @for ($x = 1; $x < $maxImages; $x++)
                                     <div class="col-md-6 px-1 {{ $x == 1 || $x == 2 ? 'pb-1' : '' }}">
-                                        <div class="cover-image" style="background-image: url({{ getImageResource($hotel->hotelImage[$x]->imagePath) }});"></div>
+                                        <div class="cover-image" style="background-image: url('{{ str_replace(' ', '%20', getImageResource($hotel->hotelImage[$x]->imagePath)) }}');"></div>
                                     </div>
                                 @endfor
                             @endif
@@ -506,7 +506,7 @@
                     <div class="row g-2">
                         @foreach ($hotel->hotelImage as $hotelImage)
                             <div class="col-md-6 col-lg-4 px-1">
-                                <div class="cover-modal-image " style="background-image: url('{{ getImageResource($hotelImage['imagePath']) }}');"></div>
+                                <div class="cover-modal-image " style="background-image: url('{{ str_replace(' ', '%20', getImageResource($hotelImage['imagePath'])) }}');"></div>
                             </div>
                         @endforeach
                     </div>
