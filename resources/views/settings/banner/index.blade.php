@@ -110,12 +110,12 @@
                                                         @foreach ($banners['banners'] as $banner)
                                                             @if ($banner['status'] == 1 && $banner['banner'] == 'video')      
                                                                 <video autoplay muted loop id="vid" class="w-100 h-75">
-                                                                    <source src="{{ Storage::url($banner['path']) }}" type="video/mp4">
+                                                                    <source src="{{ url('storage/'.$banner['path']) }}" type="video/mp4">
                                                                 </video>
                                                                 <input type="hidden" name="id[]" value="{{ $banner['id'] }}">
                                                             @elseif($banner['status'] == 2 && $banner['banner'] == 'video' && $isSetBannerVideo == 0)
                                                                 <video autoplay muted loop id="vid" class="w-100 h-75">
-                                                                    <source src="{{ Storage::url($banner['path']) }}" type="video/mp4">
+                                                                    <source src="{{ url('storage/'.$banner['path']) }}" type="video/mp4">
                                                                 </video>
                                                                 <input type="hidden" name="id[]" value="{{ $banner['id'] }}">
                                                             @endif
@@ -169,13 +169,13 @@
                                                             @foreach ($banners['banners'] as $banner)
                                                                 @if ($banner['status'] == 1 && $banner['banner'] == 'image')
                                                                     <div class="col-4 mt-2">
-                                                                        <img src="{{ Storage::url($banner['path']) }}" alt="" class="w-100">
+                                                                        <img src="{{ url('storage/'.$banner['path']) }}" alt="" class="w-100">
                                                                     </div>
                                                                     <input type="hidden" name="id[]" value="{{ $banner['id'] }}">
                                                                     @php $withImage = 1; @endphp
                                                                 @elseif($banner['status'] == 2 && $banner['banner'] == 'image' && $isSetBannerImage == 0)
                                                                     <div class="col-4 mt-2">
-                                                                        <img src="{{ Storage::url($banner['path']) }}" alt="" class="w-100">
+                                                                        <img src="{{ url('storage/'.$banner['path']) }}" alt="" class="w-100">
                                                                     </div>
                                                                     <input type="hidden" name="id[]" value="{{ $banner['id'] }}">
                                                                     @php $withImage = 1; @endphp
