@@ -103,8 +103,7 @@
                                             <div class="form-group">
                                                 <label for="filterBy">Filter By</label>
                                                 <select name="filterBy" id="filterBy" class="form-control">
-                                                    <option value="" hidden>Select Filter</option>
-                                                    <option value="all" @if (Request::get('filterBy') == 'all')
+                                                    <option value="all" @if (Request::get('filterBy') == 'all' || !Request::filled('filterBy'))
                                                         {{ 'selected' }}
                                                         @endif>All
                                                     </option>
@@ -125,22 +124,26 @@
                                             <div class="form-group w-100">
                                                 <label for="dates">Select Date</label>
                                                 <input type="text" name="dates" id="dates" class="form-control"
-                                                       value="{{ $dateRange }}" @if(Request::get('filterBy') == 'all')
-                                                    {{ 'disabled' }}
-                                                    @endif>
+                                                       value="{{ $dateRange }}">
                                             </div>
                                         </div>
                                         <div class="col-3">
                                             <div class="form-group w-100">
-                                                <label for="paymentStatus">Filter By</label>
+                                                <label for="paymentStatus">Payment Status</label>
                                                 <select name="paymentStatus" id="paymentStatus" class="form-control">
                                                     <option value="">All</option>
                                                     <option
-                                                        @if(\Illuminate\Support\Facades\Request::get('paymentStatus')) selected
+                                                        @if(Request::get('paymentStatus') == '2') selected
                                                         @endif value="2">Unpaid
                                                     </option>
-                                                    <option value="3">Paid</option>
-                                                    <option value="4">Cancelled</option>
+                                                    <option
+                                                        @if(Request::get('paymentStatus') == '3') selected
+                                                        @endif value="3">Paid
+                                                    </option>
+                                                    <option
+                                                        @if(Request::get('paymentStatus') == '4') selected
+                                                        @endif value="4">Cancelled
+                                                    </option>
                                                 </select>
                                             </div>
                                         </div>
@@ -464,12 +467,13 @@
         $('input[name="dates"]').daterangepicker();
 
         $('#filterBy').on('change', function () {
-            if ($(this).val() == 'all') {
-                $('#dates').attr('disabled', true)
+            var value = $(this).val();
+            if (value == 'all' || value == '') {
+                $('#dates').attr('disabled', false);
             } else {
-                $('#dates').attr('disabled', false)
+                $('#dates').attr('disabled', false);
             }
-        })
+        });
 
         function changePerPage(value) {
             const url = new URL(window.location.href);

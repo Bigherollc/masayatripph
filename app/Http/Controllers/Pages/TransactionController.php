@@ -37,6 +37,14 @@ class TransactionController extends Controller
 
         $dateRange = $startDate . ' - ' . $endDate;
 
+        
+
+        $start = \Carbon\Carbon::createFromFormat('m/d/Y', $startDate)->startOfDay();
+        $end = \Carbon\Carbon::createFromFormat('m/d/Y', $endDate)->endOfDay();
+
+        $filterStart = \Carbon\Carbon::createFromFormat('m/d/Y', $startDate)->format('Y-m-d');
+        $filterEnd   = \Carbon\Carbon::createFromFormat('m/d/Y', $endDate)->format('Y-m-d');
+        
         if ($trans_type == 'Hotel') {
             $query->join('users', 'users.id', '=', 'transactions.userId')
                 ->leftJoin('transactionDeals', 'transactionDeals.transactionId', '=', 'transactions.id')
@@ -47,14 +55,25 @@ class TransactionController extends Controller
                 ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
                 ->join('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
                 ->where('transactionTypes.transactionType', $trans_type)
-                ->when($request->has('filterBy'), function ($query) use ($startDate, $endDate, $request) {
-                    if ($request->get('filterBy') == 'bookingDate') {
-                        $query->where('transactions.orderDate', '>=', $startDate)->where('transactions.orderDate', '<=', $endDate);
-                    } elseif ($request->get('filterBy') == 'stayDate') {
-                        $query->where('rooms.date', '>=', $startDate)->where('rooms.date', '<=', $endDate);
+                ->when($request->has('filterBy'), function ($query) use ($filterStart, $filterEnd, $request, $start, $end) {
+                        if ($request->get('filterBy') == 'bookingDate') {
+                            $query->where(function ($q) use ($filterStart, $filterEnd, $start, $end) {
+                                $q->whereBetween('transactions.orderDate', [$filterStart, $filterEnd])
+                                ->orWhere(function ($sq) use ($start, $end) {
+                                    $sq->whereNull('transactions.orderDate')
+                                        ->whereBetween('transactions.created_at', [$start, $end]);
+                                });
+                            });
+                        } elseif ($request->get('filterBy') == 'stayDate') {
+                            
+                            $query->where('transactionHotelDetails.checkIn', '>=', $filterStart)->where('transactionHotelDetails.checkOut', '<=', $filterEnd);                           
+                        }
+                    },
+                    function ($query) use ($start, $end) {
+                        $query->whereBetween('transactions.created_at', [$start, $end]);
                     }
-                })
-                ->when($request->has('paymentStatus') && $request->get('paymentStatus'), function ($query) use ($startDate, $endDate, $request) {
+                )
+                ->when($request->filled('paymentStatus'), function ($query) use ($request) {
                     $query->where('transactions.transactionStatusId', (int)$request->get('paymentStatus'));
                 })
                 ->orderBy('transactions.created_at', 'desc')
