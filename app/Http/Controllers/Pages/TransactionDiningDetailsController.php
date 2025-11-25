@@ -67,19 +67,15 @@ class TransactionDiningDetailsController extends Controller
 
             // dd($request->all());
         if ($request->has('filterBy') && $request->get('filterBy') !== 'all' && $request->get('filterBy') !=  null) {
-            dd(123);
             if ($request->get('filterBy') === 'bookingDate') {
                 $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
                     $q->whereBetween('orderDate', [$start, $end]);
                 });
             } elseif ($request->get('filterBy') === 'consumedDate') {
                 $query->whereBetween('consumedAt', [$start, $end]);
-            } else {
-                $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
-                    $q->whereBetween('orderDate', [$start, $end]);
-                });
             }
         } else {
+            // dd($request->all());
             if (!empty($request->input('dates'))) {
                 $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
                     $q->whereBetween('orderDate', [$start, $end]);
@@ -91,10 +87,6 @@ class TransactionDiningDetailsController extends Controller
             $query->whereHas('transactionDeals.transaction', function ($q) use ($request) {
                 $q->where('transactionStatusId', (int)$request->get('paymentStatus'));
             });
-        } else {
-            $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
-                    $q->whereBetween('orderDate', [$start, $end]);
-                });
         }
 
         $transactionDiningDetails = $query->paginate($request->get('perPage', 10));
