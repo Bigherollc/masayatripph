@@ -56,23 +56,19 @@ class TransactionController extends Controller
                 ->join('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
                 ->where('transactionTypes.transactionType', $trans_type)
                 ->when($request->has('filterBy'), function ($query) use ($filterStart, $filterEnd, $request, $start, $end) {
-                        if ($request->get('filterBy') == 'bookingDate') {
-                            $query->where(function ($q) use ($filterStart, $filterEnd, $start, $end) {
-                                $q->whereBetween('transactions.orderDate', [$filterStart, $filterEnd])
-                                ->orWhere(function ($sq) use ($start, $end) {
-                                    $sq->whereNull('transactions.orderDate')
-                                        ->whereBetween('transactions.created_at', [$start, $end]);
-                                });
+                    if ($request->get('filterBy') == 'bookingDate') {
+                        $query->where(function ($q) use ($filterStart, $filterEnd, $start, $end) {
+                            $q->whereBetween('transactions.orderDate', [$filterStart, $filterEnd])
+                            ->orWhere(function ($sq) use ($start, $end) {
+                                $sq->whereNull('transactions.orderDate')
+                                    ->whereBetween('transactions.created_at', [$start, $end]);
                             });
-                        } elseif ($request->get('filterBy') == 'stayDate') {
-                            
-                            $query->where('transactionHotelDetails.checkIn', '>=', $filterStart)->where('transactionHotelDetails.checkOut', '<=', $filterEnd);                           
-                        }
-                    },
-                    function ($query) use ($start, $end) {
-                        $query->whereBetween('transactions.created_at', [$start, $end]);
+                        });
+                    } elseif ($request->get('filterBy') == 'stayDate') {
+                        
+                        $query->where('transactionHotelDetails.checkIn', '>=', $filterStart)->where('transactionHotelDetails.checkOut', '<=', $filterEnd);                           
                     }
-                )
+                })
                 ->when($request->filled('paymentStatus'), function ($query) use ($request) {
                     $query->where('transactions.transactionStatusId', (int)$request->get('paymentStatus'));
                 })
