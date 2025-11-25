@@ -124,6 +124,7 @@
                                         <div class="col-3">
                                             <div class="form-group w-100">
                                                 <label for="dates">Select Date</label>
+                                                <input type="text" name="dates" id="dates" class="form-control"
                                                        value="{{ $dateRange }}" @if(Request::get('filterBy') == 'all')
                                                     {{ 'disabled' }}
                                                     @endif>
