@@ -2,7 +2,7 @@
     <div class="col-md-6 col-lg-4 p-1">
         <div class="trend-item rounded border box-shadow bg-white h-100 position-relative">
             <div class="trend-image position-relative">
-                <div class="card-bg-img" :style="{ 'background-image': 'url(' + room.room_type.primary_image_url + ')' }"></div>
+                <div class="card-bg-img" :style="{ 'background-image': 'url(' + encodeURI(room.room_type.primary_image_url) + ')' }"></div>
                 <div class="color-overlay"></div>
             </div>
             <div class="trend-content p-3 position-relative">

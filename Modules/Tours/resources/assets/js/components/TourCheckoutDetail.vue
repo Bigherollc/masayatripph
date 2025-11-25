@@ -21,7 +21,7 @@
                   <div
                     class="cover-image-main"
                     v-bind:style="{
-                      backgroundImage: 'url(' + image.url + ')',
+                      backgroundImage: 'url(' + encodeURI(image.url) + ')',
                       height: '10rem',
                     }"
                   ></div>

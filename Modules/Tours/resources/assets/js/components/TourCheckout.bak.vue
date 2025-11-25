@@ -195,7 +195,7 @@
                                     <div class="carousel-inner">
 
                                         <div  v-for="(image, index) in transaction.tour.details.images"  :class="['carousel-item', { active: index == 0 }]">
-                                            <div class="cover-image-main " v-bind:style="{ backgroundImage: 'url(' + image.url + ')', height: '10rem' }">
+                                            <div class="cover-image-main " v-bind:style="{ backgroundImage: 'url(' + encodeURI(image.url) + ')', height: '10rem' }">
                                             </div>
                                         </div>
 

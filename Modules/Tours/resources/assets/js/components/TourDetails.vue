@@ -15,7 +15,7 @@
                 <div id="carouselExampleAutoplaying" class="carousel slide w-100 carousel-fade mt-1" data-bs-ride="carousel">
                     <div class="carousel-inner">
                         <div  v-for="(image, index) in tour.details.images"  :class="['carousel-item', { active: index == 0 }]">
-                            <div class="cover-image-main rounded" v-bind:style="{ backgroundImage: 'url(' + image.url + ')' }">
+                            <div class="cover-image-main rounded" v-bind:style="{ backgroundImage: 'url(' + encodeURI(image.url) + ')' }">
                             </div>
                         </div>
                     </div>

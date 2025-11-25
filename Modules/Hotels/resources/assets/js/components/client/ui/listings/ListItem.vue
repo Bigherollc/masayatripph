@@ -3,7 +3,7 @@
     <div class="trend-item rounded border overflow-hidden box-shadow">
       <a :href="generateHotelUrl(hotel)">
         <div class="trend-image position-relative">
-          <div class="card-bg-img" :style="{ backgroundImage: `url(${hotel.image})` }"></div>
+          <div class="card-bg-img" :style="{ backgroundImage: `url(${encodeURI(hotel.image)})` }"></div>
           <div class="color-overlay"></div>
         </div>
       </a>

@@ -124,8 +124,9 @@
                                         <div class="col-3">
                                             <div class="form-group w-100">
                                                 <label for="dates">Select Date</label>
-                                                <input type="text" name="dates" id="dates" class="form-control"
-                                                       value="{{ $dateRange }}" >
+                                                       value="{{ $dateRange }}" @if(Request::get('filterBy') == 'all')
+                                                    {{ 'disabled' }}
+                                                    @endif>
                                             </div>
                                         </div>
                                         <div class="col-3">
@@ -461,13 +462,13 @@
         })
         $('input[name="dates"]').daterangepicker();
 
-        // $('#filterBy').on('change', function () {
-        //     if ($(this).val() == 'all') {
-        //         $('#dates').attr('disabled', true)
-        //     } else {
-        //         $('#dates').attr('disabled', false)
-        //     }
-        // })
+        $('#filterBy').on('change', function () {
+            if ($(this).val() == 'all') {
+                $('#dates').attr('disabled', true)
+            } else {
+                $('#dates').attr('disabled', false)
+            }
+        })
 
         function changePerPage(value) {
             const url = new URL(window.location.href);
