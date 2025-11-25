@@ -402,7 +402,7 @@
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
                     <video autoplay muted loop id="vid" poster="{{ asset('images/template/sample-banner.webp') }}">
-                        <source src="{{ Storage::url($banners[0]['path']) }}" type="video/mp4">
+                        <source src="{{ url('storage/'.$banners[0]['path']) }}" type="video/mp4">
                     </video>
                 @else
                     <div id="heroCarousel" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
