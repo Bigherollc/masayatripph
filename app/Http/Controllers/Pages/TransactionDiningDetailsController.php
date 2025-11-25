@@ -68,18 +68,20 @@ class TransactionDiningDetailsController extends Controller
             // dd($request->all());
         if ($request->has('filterBy') && $request->get('filterBy') !== 'all' && $request->get('filterBy') !=  null) {
             if ($request->get('filterBy') === 'bookingDate') {
-                $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
-                    $q->whereBetween('orderDate', [$start, $end]);
-                });
+                // $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
+                //     $q->whereBetween('orderDate', [$start, $end]);
+                // });
+                $query->whereBetween('created_at', [$start, $end]);
             } elseif ($request->get('filterBy') === 'consumedDate') {
                 $query->whereBetween('consumedAt', [$start, $end]);
             }
         } else {
-            // dd($request->all());
+            // dd($request->all(),$start, $end);
             if (!empty($request->input('dates'))) {
-                $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
-                    $q->whereBetween('orderDate', [$start, $end]);
-                });
+                // $query->whereHas('transactionDeals.transaction', function ($q) use ($start, $end) {
+                //     $q->whereBetween('orderDate', [$start, $end]);
+                // });
+                $query->whereBetween('created_at', [$start, $end]);
             }
         }
 

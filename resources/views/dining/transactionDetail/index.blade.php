@@ -203,7 +203,7 @@
 
                                                     <td>
                                                         @if (!empty($transactionDiningDetail['created_at']))
-                                                            {{ date('F j, Y g:i a', strtotime($transactionDiningDetail['created_at'])) }}
+                                                             {{ date('M d, Y', strtotime($transactionDiningDetail['created_at'])) }}
                                                         @endif
                                                     </td>
 
