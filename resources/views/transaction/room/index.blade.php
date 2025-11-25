@@ -103,7 +103,8 @@
                                             <div class="form-group">
                                                 <label for="filterBy">Filter By</label>
                                                 <select name="filterBy" id="filterBy" class="form-control">
-                                                    <option value="all" @if (Request::get('filterBy') == 'all' || !Request::filled('filterBy'))
+                                                    <option value="" hidden>Select Filter</option>
+                                                    <option value="all" @if (Request::get('filterBy') == 'all')
                                                         {{ 'selected' }}
                                                         @endif>All
                                                     </option>
@@ -466,14 +467,14 @@
         })
         $('input[name="dates"]').daterangepicker();
 
-        $('#filterBy').on('change', function () {
-            var value = $(this).val();
-            if (value == 'all' || value == '') {
-                $('#dates').attr('disabled', false);
-            } else {
-                $('#dates').attr('disabled', false);
-            }
-        });
+        // $('#filterBy').on('change', function () {
+        //     var value = $(this).val();
+        //     if (value == 'all' || value == '') {
+        //         $('#dates').attr('disabled', false);
+        //     } else {
+        //         $('#dates').attr('disabled', false);
+        //     }
+        // });
 
         function changePerPage(value) {
             const url = new URL(window.location.href);

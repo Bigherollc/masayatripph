@@ -67,6 +67,8 @@ class TransactionController extends Controller
                     } elseif ($request->get('filterBy') == 'stayDate') {
                         
                         $query->where('transactionHotelDetails.checkIn', '>=', $filterStart)->where('transactionHotelDetails.checkOut', '<=', $filterEnd);                           
+                    } else {
+                        $query->whereBetween('transactions.created_at', [$start, $end]);
                     }
                 })
                 ->when($request->filled('paymentStatus'), function ($query) use ($request) {
