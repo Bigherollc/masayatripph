@@ -285,13 +285,13 @@
 
         $('input[name="dates"]').daterangepicker();
 
-        $('#filterBy').on('change', function () {
-            if ($(this).val() == 'all') {
-                $('#dates').attr('disabled', true)
-            } else {
-                $('#dates').attr('disabled', false)
-            }
-        });
+        // $('#filterBy').on('change', function () {
+        //     if ($(this).val() == 'all') {
+        //         $('#dates').attr('disabled', true)
+        //     } else {
+        //         $('#dates').attr('disabled', false)
+        //     }
+        // });
 
         function changePerPage(value) {
             const url = new URL(window.location.href);
