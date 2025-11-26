@@ -143,6 +143,15 @@
                 $("#mobile_nav").toggleClass('active');
             });
 
+            // Profile dropdown (same animation as Masaya Plus)
+        $("#masaya_profile").click(function(e) {
+            e.stopPropagation();
+
+            $("#masaya_profile_list").toggleClass("masaya_show");
+
+            $(this).find(".profile-arrow").toggleClass("icon_rotate");
+        });
+
         });
     </script>
     @yield('customPageJS')
