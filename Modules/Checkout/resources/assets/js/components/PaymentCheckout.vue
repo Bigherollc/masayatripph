@@ -26,6 +26,7 @@ const props = defineProps({
   paymentMethods: { required: true, type: Array },
   masayaPurchaseRatio: { required: true, default: 1.35 },
   membershipDiscount: { default: 0 },
+  bookingType: { default: 'hotel', type: String }, // 'hotel', 'tour', 'dining', or 'all'
 });
 
 const coupon = ref();
@@ -133,11 +134,15 @@ const updatePaymentIntent = async (val) => {
 };
 const getUserCoupons = async () => {
   try {
-    const response = await axios.get("/api/v1/user/coupons");
+    const params = {};
+    if (props.bookingType) {
+      params.booking_type = props.bookingType;
+    }
+    const response = await axios.get("/api/v1/user/coupons", { params });
     coupons.value = response.data;
   } catch (error) {
     console.error(
-      "Error creating payment intent:",
+      "Error fetching user coupons:",
       error.response?.data || error.message
     );
   }

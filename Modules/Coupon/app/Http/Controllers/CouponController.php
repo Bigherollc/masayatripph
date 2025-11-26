@@ -25,9 +25,25 @@ class CouponController extends Controller
         ];
         return view('coupon::admin.index',$data);
     }
-    public function userCoupon()
+    public function userCoupon(Request $request)
     {
-       return auth()->user()->coupons;
+        $bookingType = $request->query('booking_type');
+        
+        $query = auth()->user()->coupons();
+        
+        // Filter by booking type if provided and not 'all'
+        if ($bookingType && $bookingType !== 'all') {
+            $query->where(function ($q) use ($bookingType) {
+                // Check if products contains the specific booking type
+                $q->whereJsonContains('products', $bookingType)
+                  // Or if products is null (applicable to all)
+                  ->orWhereNull('products')
+                  // Or if products is an empty array (applicable to all)
+                  ->orWhereRaw('JSON_LENGTH(products) = 0');
+            });
+        }
+        
+        return $query->get();
     }
 
     /**

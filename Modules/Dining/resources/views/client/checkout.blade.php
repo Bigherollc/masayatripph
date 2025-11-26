@@ -61,6 +61,7 @@
                                         :transaction-id="{{ json_encode($trans->id) }}"
                                         :payment-methods="{{ json_encode($payment_methods) }}"
                                         :membership-discount={{ $membershipDiscount }}
+                                        booking-type="dining"
                                     />
                                 </div>
                             </template>

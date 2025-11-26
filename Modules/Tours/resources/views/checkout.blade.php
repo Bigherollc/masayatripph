@@ -66,6 +66,7 @@
                                     :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
                                     :payment-methods="{{ json_encode($payment_methods) }}"
                                     :membership-discount={{ $membershipDiscount }}
+                                    booking-type="tour"
                                 />
                             </div>
                         </template>

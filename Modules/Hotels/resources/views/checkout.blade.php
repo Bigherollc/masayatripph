@@ -112,6 +112,7 @@
                               :merchant-order-id="{{ json_encode(now()) }}"
                               :transaction-id="{{ json_encode($transaction['id']) }}"
                               :payment-methods="{{ json_encode($payment_methods) }}"
+                              booking-type="hotel"
                           />
                       </div>
                   </template>
