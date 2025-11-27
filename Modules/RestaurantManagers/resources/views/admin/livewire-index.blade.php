@@ -1,0 +1,28 @@
+@extends('layout')
+
+@section('title', config('app.name') . ' - Restaurant Managers')
+
+@section('content')
+    <div class="page-wrapper">
+        <div class="page-content-tab">
+            <div class="container-fluid">
+                @livewire('restaurant-managers::admin.restaurant-managers-crud')
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+    // Auto-hide flash messages after 5 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    });
+</script>
+@endpush

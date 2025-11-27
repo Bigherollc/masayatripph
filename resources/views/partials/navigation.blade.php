@@ -1,0 +1,556 @@
+<!-- leftbar-tab-menu -->
+<div class="leftbar-tab-menu">
+    <div class="main-icon-menu">
+        @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+        <a href="admin/dashboard" class="text-center logo logo-metrica d-block">
+            <span>
+                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm"> 1
+            </span>
+        </a>
+        @elseif (auth()->user()->hasRole('Dining Admin'))
+        <a href="javascript:void(0)">
+            <span>
+                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm"> 2
+            </span>
+        </a>
+        @else
+        <a href="/dashboard/" class="text-center logo logo-metrica d-block">
+            <span>
+                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm"> 3
+            </span>
+        </a>
+        @endif
+
+        <nav id="sidebar">
+            <ul>
+                <li>
+                    <span class="logo">
+                        @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+                        <a href="/dashboard" class="text-center logo logo-metrica d-block">
+                            <span>
+                                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                            </span>
+                        </a>
+                        @elseif (auth()->user()->hasRole('Dining Admin'))
+                        <a href="javascript:void(0)" class="text-center logo logo-metrica d-block">
+                            <span>
+                                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                            </span>
+                        </a>
+                        @else
+                        <a href="/dashboard/" class="text-center logo logo-metrica d-block">
+                            <span>
+                                <img src="{{asset('images/masaya-favicon.png')}}" alt="logo-small" class="logo-sm">
+                            </span>
+                        </a>
+                        @endif
+                    </span>
+                    <button onclick="toggleSidebar()" class="button-menu-mobile" id="toggle-btn">
+                      <svg xmlns="http://ww.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                        <path d="m313-480 155 156q11 11 11.5 27.5T468-268q-11 11-28 11t-28-11L228-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 27.5-11.5T468-692q11 11 11 28t-11 28L313-480Zm264 0 155 156q11 11 11.5 27.5T732-268q-11 11-28 11t-28-11L492-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 27.5-11.5T732-692q11 11 11 28t-11 28L577-480Z" />
+                      </svg>
+                    </button>
+                </li>
+
+                @if(auth()->user()->hasAnyPermission(['hotel management list', 'hotel user list', 'hotel booking list']))
+               <span class="menu_seperator">Hotel Management </span>
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#hotel">
+                            <i data-feather="layers" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Hotel Management</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('hotel') || Request::is('hotel/*') || Request::is('hotelUserReview') || Request::is('hotelUserReview/*') ? 'show' : ''}}">
+                        <div>
+                            @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+                                <li><a class="{{ Request::is('hotel/*') && !Request::is('hotel/ratePlan/*')  && !Request::is('hotel/room/*') && !Request::is('hotel/discount/*')  && !Request::is('hotel/roomType/*') && !Request::is('hotel/bookings/*') && !Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel">Hotel Management</a></li>
+                                @if (empty($hotelSubCategory) || !$hotelSubCategory)
+                                    <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">Hotel User Reviews</a></li>
+                                @endif
+                            @else
+                                <li><a class="{{ Request::is('myHotel/*') ||  Request::is('hotel/view/*') ? 'active mm-active' : '' }}" href="/myHotel">Hotel Management</a></li>
+                                <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/">Rate Plans</a></li>
+                                <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/">Room Types</a></li>
+                                <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/">Room Rates</a></li>
+                                <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/">Discount Rate Plans</a></li>
+                                <li><a class="{{ Request::is('hotelUserReview/*') ? 'active mm-active' : '' }}" href="/hotelUserReview">User Reviews</a></li>
+                                <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/">Bookings</a></li>
+                            @endif
+
+                            @if (!empty($hotelSubCategory) && $hotelSubCategory && auth()->user()->hasRole(['Super Admin', 'Admin']) && $hotel)
+                                <li><a class="{{ Request::is('hotel/ratePlan/*') ? 'active mm-active' : '' }}" href="/hotel/ratePlan/">Rate Plans</a></li>
+                                <li><a class="{{ Request::is('hotel/roomType/*') ? 'active mm-active' : '' }}" href="/hotel/roomType/">Room Types</a></li>
+                                <li><a class="{{ Request::is('hotel/room/*') ? 'active mm-active' : '' }}" href="/hotel/room/">Room Rates</a></li>
+                                <li><a class="{{ Request::is('hotel/discount/*') ? 'active mm-active' : '' }}" href="/hotel/discount/">Discount Rate Plans</a></li>
+                                <li><a class="{{ Request::is('hotelUserReview/hotel/*') ? 'active mm-active' : '' }}" href="/hotelUserReview/hotel/">User Reviews</a></li>
+                                <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/">Bookings</a></li>
+                                <li><a class="{{ Request::is('hotel/contract/*') ? 'active mm-active' : '' }}" href="/hotel/contract/">Contract</a></li>
+                            @else
+                                <li><a class="{{ Request::is('hotel/bookings/*') ? 'active mm-active' : '' }}" href="/hotel/bookings/">Bookings</a></li>
+                            @endif
+                        </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if(auth()->user()->hasPermissionTo('tours list'))
+                <span class="menu_seperator">Tour Packages Management </span>
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#travel">
+                            <i data-feather="map" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Tours</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('admin/tours/') || Request::is('admin/tours/*') || Request::is('admin/tours') ? 'show' : ''}}">
+                        <div>
+                            <li ><a class="{{ Request::is('admin/tours/') ? 'active mm-active ' : '' }}" href="/admin/tours">All</a></li>
+                        {{-- Domestic --}}
+                        <li>
+                            <a class="{{ Request::is('admin/tours/domestic/*') ? 'active mm-active' : '' }}" href="#domesticElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticElements">Domestic</a>
+                            <div class="collapse {{ Request::is('admin/tours/domestic/*') ? 'show' : '' }}" id="domesticElements" style="">
+                                <ul class="flex-column" style="text-indent: 20px;">
+                                    <li>
+                                        <a class="{{ Request::is('admin/tours/domestic/full/*') ? 'active mm-active' : '' }}" href="#domesticFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticFullElements">Full</a>
+                                            <div class="collapse {{ Request::is('admin/tours/domestic/full/*') ? 'show' : '' }}" id="domesticFullElements" style="">
+                                                <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
+                                                    <li>
+                                                        <a class="{{ Request::is('admin/tours/domestic/full/git*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/full/git">GIT</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="{{ Request::is('admin/tours/domestic/full/fit*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/full/fit">FIT</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                    </li><!--end nav-item-->
+                                    <li class="nav-item sub-nav">
+                                        <a class="nav-link" href="#domesticLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="domesticLandElements">Land</a>
+                                            <div class="collapse {{ Request::is('admin/tours/domestic/land/*') ? 'show' : '' }}" id="domesticLandElements" style="">
+                                                <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('admin/tours/domestic/land/git*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/land/git">GIT</a>
+                                                    </li>
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('admin/tours/domestic/land/fit*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/land/fit">FIT</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                    </li><!--end nav-item-->
+                                    <li class="nav-item sub-nav">
+                                        <a class="{{ Request::is('admin/tours/domestic/tours/ind*') ? 'active mm-active' : '' }}" href="/admin/tours/domestic/tours/ind">Tours</a>
+                                    </li><!--end nav-item-->
+                                </ul><!--end nav-->
+                            </div><!--end sidebarElements-->
+                        </li>
+
+                        {{-- International --}}
+                        <li class="nav-item">
+                            <a class="{{ Request::is('admin/tours/international/*') ? 'active mm-active' : '' }}" href="#internationalElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalElements">International</a>
+                            <div class="collapse {{ Request::is('admin/tours/international/*') ? 'show' : '' }}" id="internationalElements" style="">
+                                <ul class="flex-column" style="text-indent: 20px;">
+                                    <li class="nav-item">
+                                        <a class="{{ Request::is('admin/tours/international/full/*') ? 'active mm-active' : '' }}" href="#internationalFullElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalFullElements">Full</a>
+                                            <div class="collapse {{ Request::is('admin/tours/international/full/*') ? 'show' : '' }}" id="internationalFullElements" style="">
+                                                <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('admin/tours/international/full/git*') ? 'active mm-active' : '' }}" href="/admin/tours/international/full/git">GIT</a>
+                                                    </li>
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('admin/tours/international/full/fit*') ? 'active mm-active' : '' }}" href="/admin/tours/international/full/fit">FIT</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                    </li><!--end nav-item-->
+                                    <li class="nav-item sub-nav">
+                                        <a class="{{ Request::is('admin/tours/international/land/*') ? 'active mm-active' : '' }}" href="#internationalLandElements" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="internationalLandElements">Land</a>
+                                            <div class="collapse {{ Request::is('admin/tours/international/land/*') ? 'show' : '' }}" id="internationalLandElements" style="">
+                                                <ul class="flex-column" style="text-indent: 50px; list-style-type:none !important">
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('admin/tours/international/land/git*') ? 'active mm-active' : '' }}" href="/admin/tours/international/land/git">GIT</a>
+                                                    </li>
+                                                    <li class="nav-item">
+                                                        <a class="{{ Request::is('admin/tours/international/land/fit*') ? 'active mm-active' : '' }}" href="/admin/tours/international/land/fit">FIT</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                    </li><!--end nav-item-->
+                                    <li class="nav-item sub-nav">
+                                        <a class="{{ Request::is('admin/tours/international/tours/ind*') ? 'active mm-active' : '' }}" href="/admin/tours/international/tours/ind">Tours</a>
+                                    </li><!--end nav-item-->
+                                </ul><!--end nav-->
+                            </div><!--end sidebarElements-->
+                        </li>
+                        <li class="nav-item"><a class="{{ Request::is('admin/tours/customized/tours/ind*') ? 'active mm-active' : '' }}" href="/admin/tours/customized/tours/ind" >Customized</a></li>
+
+
+                        {{-- Sales --}}
+                        <li class="nav-item">
+                            <a class="{{ Request::is('travelPackageSales/*') ? 'active mm-active' : '' }}" href="#travelPackageSales" data-toggle="collapse" role="button" aria-expanded="true" aria-controls="travelPackageSales">Tour Voucher Sales</a>
+                            <div class="collapse {{ Request::is('travelPackageSales/*') ? 'show' : '' }}" id="travelPackageSales" style="">
+                                <ul class="flex-column" style="text-indent: 20px;">
+                                    <li class="nav-item">
+                                        <a class="{{ Request::is('travelPackageSales/upcoming/*') ? 'active mm-active' : '' }}" href="/travelPackageSales/upcoming">Upcoming</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="{{ Request::is('travelPackageSales/completed/*') ? 'active mm-active' : '' }}" href="/travelPackageSales/completed">Completed</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="{{ Request::is('travelPackageSales/cancelled/*') ? 'active mm-active' : '' }}" href="/travelPackageSales/cancelled">Cancelled</a>
+                                    </li>
+                                </ul><!--end nav-->
+                            </div><!--end sidebarElements-->
+                        </li>
+                        <li class="nav-item"><a class="{{ Request::is('travelPackage/voucherUserReview') ? 'active mm-active' : '' }}" href="/voucherUserReview/tours">Voucher User Reviews</a></li>
+
+                        </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if(auth()->user()->hasAnyPermission(['restaurant list', 'dining voucher list']))
+                <span class="menu_seperator">Vouchify Management </span>
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#dining">
+                            <i data-feather="gift" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Eatigo</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('admin/dining') || Request::is('admin/dining/*') ? 'show' : ''}}">
+                      <div>
+                        @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+                            @if(auth()->user()->hasPermissionTo('restaurant list'))
+                            <li><a class="{{ Request::is('admin/dining/restaurant/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.restaurant.index')}}">Restaurant</a></li>
+                            @endif
+                            @if(auth()->user()->hasPermissionTo('dining voucher list'))
+                            <li><a class="{{ Request::is('admin/dining/vouchers/*') ? 'active mm-active' : '' }}" href="{{route('admin.dining.vouchers.index')}}">Vouchers</a></li>
+                            @endif
+                        @elseif (auth()->user()->hasRole('Dining Admin'))
+                            @if(auth()->user()->hasPermissionTo('restaurant list'))
+                            <li><a class="{{ Request::is('dining/myRestaurant/*') ? 'active mm-active' : '' }}" href="{{ route('admin.dining.restaurant.management.show') }}">Restaurant Management</a></li>
+                            @endif
+                            @if(auth()->user()->hasPermissionTo('dining voucher list'))
+                            <li><a class="{{ Request::is('dining/myRestaurant/vouchers*') ? 'active mm-active' : '' }}" href="{{ route('restaurant.management.vouchers') }}">Vouchers</a></li>
+                            @endif
+                        @endif
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if(auth()->user()->hasAnyPermission(['transportation category list', 'transportation voucher list', 'transportation voucher user reviews list']))
+               <span class="menu_seperator">Uber Management </span>
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#transportation">
+                            <i data-feather="truck" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Transportation</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('transportation') || Request::is('transportation/*') ? 'show' : ''}}">
+                      <div>
+                        @if(auth()->user()->hasPermissionTo('transportation category list'))
+                        <li><a class="{{ Request::is('transportationCategory/*') ? 'active mm-active show' : '' }}" href="/transportationCategory">Transportation Category</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('transportation voucher list'))
+                        <li><a class="{{ Request::is('transportation/*') ? 'active mm-active show' : '' }}" href="/transportation">Vouchers</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('transportation voucher user reviews list'))
+                        <li><a class="{{ Request::is('/voucherUserReview/transportation') ? 'active mm-active show' : '' }}" href="/voucherUserReview/transportation">Voucher User Reviews</a></li>
+                        @endif
+                        {{-- <li><a class="{{ Request::is('transportationTransactionDetail/*') ? 'active mm-active' : '' }}" href="/transportationTransactionDetail">Transactions</a></li> --}}
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if(auth()->user()->hasAnyPermission(['visa type list', 'application type list', 'faq list', 'visa voucher list', 'visa voucher user reviews list']))
+                 <span class="menu_seperator">Visa Travel Insurance </span>
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#visa">
+                            <i data-feather="globe" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Visa</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{Request::is('visaType/*') || Request::is('visaApplicantType/*') || Request::is('visaFAQ/*') || Request::is('visa/*') || Request::is('/voucherUserReview/visa') ? 'show' : ''}}">
+                      <div>
+                        @if(auth()->user()->hasPermissionTo('visa type list'))
+                        <li><a class="{{ Request::is('visaType/*') ? 'active mm-active' : '' }}" href="/visaType">Visa Type</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('application type list'))
+                        <li><a class="{{ Request::is('visaApplicantType/*') ? 'active mm-active' : '' }}" href="/visaApplicantType">Applicant Type</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('faq list'))
+                        <li><a class="{{ Request::is('visaFAQ/*') ? 'active mm-active' : '' }}" href="/visaFAQ">FAQ</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('visa voucher list'))
+                        <li><a class="{{ Request::is('visa/*') ? 'active mm-active' : '' }}" href="/visa">Vouchers</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('visa voucher user reviews list'))
+                        <li><a class="{{ Request::is('/voucherUserReview/visa') ? 'active mm-active' : '' }}" href="/voucherUserReview/visa">Voucher User Reviews</a></li>
+                        @endif
+                        {{-- <li><a class="{{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Transactions</a></li> --}}
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if(auth()->user()->hasAnyPermission(['coupons list', 'coupon categories list']))
+                <span class="menu_seperator">Promotions </span>
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#coupons">
+                            <i data-feather="tag" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Coupon Management</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('coupons') || Request::is('coupon/*') ? 'show' : ''}}">
+                      <div>
+                            @if(auth()->user()->hasPermissionTo('coupons list'))
+                            <li><a class="{{ Request::is('coupons/*') ? 'active mm-active' : '' }}" href="/coupons">Coupons</a></li>
+                            @endif
+                            @if(auth()->user()->hasPermissionTo('coupon categories list'))
+                            <li><a class="{{ Request::is('coupon/category/*') ? 'active mm-active' : '' }}" href="/coupon/category">Coupon Category</a></li>
+                            @endif
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if(auth()->user()->hasAnyPermission(['hotel transactions list', 'tour transactions list', 'dining transactions list', 'transportation transactions list', 'visa transactions list']))
+                <span class="menu_seperator">Finance </span>
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#transactions">
+                            <i data-feather="activity" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Transactions</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{
+                        Request::is('transaction/room*') ||
+                        Request::is('transaction/travelPackage/*') ||
+                        Request::is('transaction/transportation/*') ||
+                        Request::is('diningTransactionDetail/*') ||
+                        Request::is('visaTransactionDetail/*') ?
+                        'show' :
+                        ''
+                    }}">
+                      <div>
+                        @if(auth()->user()->hasPermissionTo('hotel transactions list'))
+                        <li><a class="{{ Request::is('transaction/room*') ? 'active mm-active' : '' }}" href="/transaction/room">Hotel</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('tour transactions list'))
+                        <li><a class="{{ Request::is('transaction/travelPackage/*') ? 'active mm-active' : '' }}" href="/transaction/travelPackage">Tour</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('dining transactions list'))
+                        <li><a class="{{ Request::is('diningTransactionDetail/*') ? 'active mm-active' : '' }}" href="/diningTransactionDetail">Dining</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('transportation transactions list'))
+                        <li><a class="{{ Request::is('transaction/transportation/*') ? 'active mm-active' : '' }}" href="/transaction/transportation">Transportation</a></li>
+                        @endif
+                        @if(auth()->user()->hasPermissionTo('visa transactions list'))
+                        <li><a class="{{ Request::is('visaTransactionDetail/*') ? 'active mm-active' : '' }}" href="/visaTransactionDetail">Visa</a></li>
+                        @endif
+                        {{-- <li><a class="{{ Request::is('transactionType/*') ? 'active mm-active' : '' }}" href="/transactionType">Transaction Type</a></li> --}}
+                      </div>
+                    </ul>
+                </li>
+                @endif
+
+                @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+            <span class="menu_seperator">Masaya User & Staff Management </span>
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#users">
+                            <i data-feather="users" class="align-self-center menu-icon icon-dual"></i>
+                            <span>Staff Management</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu {{ Request::is('admin/employees/*') ? 'active' : ''}}">
+
+                    <li><a class="{{ Request::is('admin/employees/*') ? 'active mm-active' : '' }}" href="{{route('admin.employees.index')}}">Employees</a></li>
+                    <li><a class="{{ Request::is('admin/role-permissions/roles') || Request::is('admin/role-permissions/roles/*') ? 'active mm-active' : '' }}" href="/admin/role-permissions/roles">Roles & Permissions </a> </li>
+
+                </ul>
+                </li>
+                @endif
+
+                @if (auth()->user()->hasAnyPermission(['membership plans list', 'membership privileges list', 'membership users list', 'membership settings list']))
+                    <li>
+                        <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                            <a href="#membership">
+                                <i data-feather="credit-card" class="align-self-center menu-icon icon-dual"></i>
+                                <span>Membership</span>
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                                <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                            </svg>
+                        </button>
+                        <ul class="sub-menu">
+                        <div>
+                            <li><a class="{{ Request::is('admin/membership/plan') || Request::is('admin/membership/plan/*') ? 'active mm-active' : '' }}" href="/admin/membership/plan">Membership Plans</a></li>
+                            <li><a class="{{ Request::is('admin/membership/privileges') || Request::is('admin/membership/privileges/*') ? 'active mm-active' : '' }}" href="/admin/membership/privileges">Membership Privileges </a></li>
+                            <li><a class="{{ Request::is('admin/membership/users') || Request::is('admin/membership/users/*') ? 'active mm-active' : '' }}" href="/admin/membership/users">Membership Users</a></li>
+                            <li><a class="{{ Request::is('admin/membership/settings') || Request::is('admin/membership/settings/*') ? 'active mm-active' : '' }}" href="/admin/membership/settings">Membership Settings</a></li>
+                        </div>
+                        </ul>
+                    </li>
+                @endif
+
+                @if (auth()->user()->hasAnyPermission(['restaurant managers list', 'restaurant managers create', 'restaurant managers update', 'restaurant managers delete', 'user restaurant assign', 'user restaurant list']))
+                    <li>
+                        <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                            <a href="#restaurant-managers">
+                                <i data-feather="user-check" class="align-self-center menu-icon icon-dual"></i>
+                                <span>Restaurant Manager</span>
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                                <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                            </svg>
+                        </button>
+                        <ul class="sub-menu">
+                        <div>
+                            @if(auth()->user()->hasPermissionTo('restaurant managers list'))
+                            <li><a class="{{ Request::is('admin/restaurant-managers') || Request::is('admin/restaurant-managers/*') ? 'active mm-active' : '' }}" href="/admin/restaurant-managers">Restaurant Managers</a></li>
+                            @endif
+                            @if(auth()->guard('admin')->check() && auth()->guard('admin')->user()->hasPermissionTo('user restaurant assign'))
+                            <li><a class="{{ Request::is('admin/user-restaurant/create') || Request::is('admin/user-restaurant/*') ? 'active mm-active' : '' }}" href="{{ route('admin.user-restaurant.create') }}">User Restaurant Assignments</a></li>
+                            @endif
+                        </div>
+                        </ul>
+                    </li>
+                @endif
+
+                @include('masayapoints::partials.navigation-menu')
+
+                @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+                <li>
+                    <button onclick="toggleSubMenu(this)" class="dropdown-btn">
+                        <a href="#settings">
+                            <i data-feather="settings" class="align-self-center menu-icon icon-dual"></i>
+                            <span>General Settings</span>
+                        </a>
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e8eaed">
+                            <path d="M480-361q-8 0-15-2.5t-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5Z" />
+                        </svg>
+                    </button>
+                    <ul class="sub-menu">
+                            <li><a class="{{ Request::is('banners/*') ? 'active mm-active' : '' }}" href="/banners">Banners</a></li>
+                            <li><a class="{{ Request::is('facilities/*') ? 'active mm-active' : '' }}" href="/facilities">Facilities</a></li>
+                            <li><a class="{{ Request::is('amenities/*') ? 'active mm-active' : '' }}" href="/amenities">Amenities</a></li>
+                            <li><a class="{{ Request::is('propertyType/*') ? 'active mm-active' : '' }}" href="/propertyType">Property Types</a></li>
+                            <li><a class="{{ Request::is('voucherClaimStatus/*') ? 'active mm-active' : '' }}" href="/voucherClaimStatus">Voucher Claim Status</a></li>
+                            <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userType">User Types</a></li>
+                            {{-- <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/permission">Permissions</a></li> --}}
+                            <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/userPermission">User Permissions</a></li>
+                            @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+                            <li><a class="{{ Request::is('userType/*') ? 'active mm-active' : '' }}" href="/actionHistory">Action History</a></li>
+                            <li><a class="{{ Request::is('actionHistory/room/*') ? 'active mm-active' : '' }}" href="/actionHistory/room">Room Action History</a></li>
+                            <li><a class="{{ Request::is('actionHistory/transaction/*') ? 'active mm-active' : '' }}" href="/actionHistory/transaction">Transaction Action History</a></li>
+                            <li><a class="{{ Request::is('payment-gateway') ? 'active mm-active' : '' }}" href="/payment-gateway">Payment Gateways</a></li>
+                            <li><a class="{{ Request::is('preference/currencies/*') ? 'active mm-active' : '' }}" href="/preference/currencies">Currency List</a></li>
+                            <li><a class="{{ Request::is('preference/languages/*') ? 'active mm-active' : '' }}" href="/preference/languages">Language Settings</a></li>
+                            {{--  <li><a class="{{ Request::is('preferences') ? 'active mm-active' : '' }}" href="/preferences">{{__('messages.preferences')}}</a></li>--}}
+                            {{-- <li><a class="{{ Request::is('generalTermsAndConditions/*') ? 'active mm-active' : '' }}" href="/generalTermsAndConditions">Terms and Conditions</a></li> --}}
+                            <li><a class="{{ Request::is('general-setting/*') ? 'active mm-active' : '' }}" href="/general-setting">General Settings</a></li>
+                            <li><a class="{{ Request::is('email-setting/*') ? 'active mm-active' : '' }}" href="/email-setting">Email Settings</a></li>
+                            <li><a class="{{ Request::is('brevo-setting/*') ? 'active mm-active' : '' }}" href="/brevo-setting">Brevo Settings</a></li>
+                            <li><a class="{{ Request::is('storage-settings/*') ? 'active mm-active' : '' }}" href="/storage-settings">Storage Settings</a></li>
+                            <li><a class="{{ Request::is('footer-setting/*') ? 'active mm-active' : '' }}" href="/footer-setting">Footer Settings</a></li>
+                            <li><a class="{{ Request::is('social-login-setting/*') ? 'active mm-active' : '' }}" href="/social-login-setting">Social Login Settings</a></li>
+                            <li><a class="{{ Request::is('email-templates/*') ? 'active mm-active' : '' }}" href="/email-templates">Email Templates</a></li>
+                            @endif
+                        </div>
+                    </ul>
+                </li>
+                @endif
+                @if (auth()->user()->hasRole(['Super Admin', 'Admin']))
+
+                @endif
+            </ul>
+        </nav>
+
+    </div>
+</div>
+<!-- end leftbar-tab-menu-->
+
+<!-- Top Bar Start -->
+<div class="topbar">
+    <!-- Navbar -->
+    <nav id="topnav" class="navbar-custom d-flex justify-content-between">
+        {{-- <li class="d-flex justify-content-center align-items-center">
+            <button class="button-menu-mobile nav-link" onClick="toggleSubMenu(this)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-menu align-self-center"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+        </li> --}}
+        <ul class="mb-0 list-unstyled topbar-nav d-flex">
+            <li class="hide-phone app-search">
+                <form role="search" class="">
+                    <input type="text" id="AllCompo" placeholder="Search..." class="form-control">
+                    <a class="d-flex justify-content-center align-items-center" href=""><i class="fas fa-search"></i></a>
+                </form>
+            </li>
+        </ul>
+        <ul class="float-right mb-0 list-unstyled topbar-nav ">
+            <li class="dropdown">
+                <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
+                   aria-haspopup="false" aria-expanded="false">
+                    <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
+                    <span class="ml-2 nav-user-name hidden-sm">{{ auth()->guard('admin')->check() ? auth()->guard('admin')->user()->firstName : 'Guest' }}<i class="mdi mdi-chevron-down"></i> </span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-right">
+                    @if(auth()->guard('admin')->check() && auth()->guard('admin')->user()->role_name != 'Hotel Manager')
+                        <a href="/admin/employee/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i>Employee Profile</a>
+                    @else
+                        <a href="/user/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i> Profile</a>
+                    @endif
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="dropdown-item" type="submit"><i class="mr-2 dripicons-exit text-muted"></i> Logout</button>
+                    </form>
+                </div>
+            </li>
+
+        </ul><!--end topbar-nav-->
+    </nav>
+    <!-- end navbar-->
+</div>
+<style>.menu_seperator {
+color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  font-size: 12px;
+  font-weight: 900;
+  opacity: 0.7;
+  display: block;
+  margin: 24px 0 3px 15px;
+}</style>
+<!-- Top Bar End -->

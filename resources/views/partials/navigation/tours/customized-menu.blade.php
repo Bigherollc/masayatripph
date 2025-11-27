@@ -1,0 +1,1 @@
+<a class="nav-link {{ request()->is('admin/tours/customized/tours/ind') ? 'active' : '' }}" href="/admin/tours/customized/tours/ind">Customized</a>

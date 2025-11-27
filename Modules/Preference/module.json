@@ -1,0 +1,11 @@
+{
+    "name": "Preference",
+    "alias": "preference",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Preference\\Providers\\PreferenceServiceProvider"
+    ],
+    "files": []
+}

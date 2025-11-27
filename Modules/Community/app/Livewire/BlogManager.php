@@ -1,0 +1,572 @@
+<?php
+
+namespace Modules\Community\Livewire;
+
+use App\Models\Country;
+use App\Models\Post;
+use App\Models\PostCategory;
+use App\Models\PostMedia;
+use App\Models\PostReaction;
+use App\Models\PostRating;
+use App\Models\User;
+use App\Services\StorageService;
+use DB;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+use Livewire\WithPagination;
+use Livewire\WithFileUploads;
+use Mews\Purifier\Facades\Purifier;
+use Modules\MasayaPoints\Models\MasayaPoints;
+use Modules\MasayaPoints\Models\MasayaPointsSetting;
+use Modules\MasayaPoints\Services\MasayaPointsService;
+use Intervention\Image\Laravel\Facades\Image;
+
+class BlogManager extends Component
+{
+    use WithPagination, WithFileUploads;
+
+    protected $paginationTheme = 'bootstrap';
+    public $perPage = 9;
+    public $page = 1;
+
+    public $featuredBlogs;
+    public $filterGroups;
+
+    public $searchTerm = '';
+    public $selectedCategories = [];
+    public $selectedCountries = [];
+    public $selectedAuthors = [];
+
+    public $writeMode = false;
+    public $shareMode = false;
+    public $currentBlogId;
+
+    public $shareUrl = '';
+    public $sharePostId = '';
+
+    public $state = [];
+    public $reactions = [];
+    public $countries = [];
+
+    public $userRatings = [];
+    public $averageRatings = [];
+
+    public $givePointsMode = false;
+    public $givePointsPostId;
+    public $pointsInput;
+    public $givePointsMessage;
+
+    // Share points fields
+    public $title, $country, $city, $category_id, $description, $image, $share_points = 0;
+
+    protected $rules = [
+        'title'         => 'required|max:255',
+        'country'       => 'required|string',
+        'city'          => 'required|string',
+        'category_id'   => 'required|exists:posts_category,id',
+        'description'   => 'required',
+        'image'         => 'nullable|image|max:2048',
+        'share_points'  => 'nullable|integer|min:0|max:100000',
+    ];
+
+
+    public function createBlog()
+    {
+        $this->validate();
+
+        $description = Purifier::clean($this->description);
+
+        $data = [
+            'title'             => $this->title,
+            'description'       => $description,
+            'category_id'       => $this->category_id,
+            'status'            => '0',
+            'city'              => $this->city,
+            'country'           => $this->country,
+            'is_featured'       => 0,
+            'user_id'           => Auth::id(),
+            'share_points'      => $this->share_points ?? 0,
+        ];
+
+        $post = Post::create($data);
+
+        // Handle image upload
+        if (!empty($this->image)) {
+            $fileName = $this->image->getClientOriginalName();
+            $filePath = 'uploads/posts/' . $fileName;
+
+            $upload = $this->image;
+            $image = Image::read($this->image);
+
+            $originalWidth = $image->width();
+            $originalHeight = $image->height();
+
+            $image = $image->resize(
+                intval($originalWidth * 0.5),
+                intval($originalHeight * 0.5)
+            );
+
+            $savedPath = StorageService::storeToMultipleDisk(
+                $filePath,
+                $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+            );
+
+            PostMedia::create([
+                'post_id'     => $post->id,
+                'media_type'  => 'image',
+                'file_path'   => $savedPath,
+                'caption'     => null,
+                'order_index' => 0
+            ]);
+        }
+
+        $this->reset(['title', 'country', 'city', 'category_id', 'description', 'image', 'share_points']);
+        $this->resetValidation();
+
+        $this->loadFeaturedBlogs();
+        $this->loadReactions();
+
+        $this->closeModal();
+
+        session()->flash('success', 'Blog post created successfully!');
+    }
+
+
+    public function getTotalSharePoints($postId)
+    {
+        $post = Post::find($postId);
+        return $post ? $post->share_points : 0;
+    }
+
+    public function isPostAuthor($postId)
+    {
+        $post = Post::find($postId);
+        return $post && $post->user_id == Auth::id();
+    }
+
+    public function toggleWriteMode()
+    {
+        $this->writeMode = !$this->writeMode;
+    }
+
+    public function closeModal()
+    {
+        $this->writeMode = false;
+    }
+
+    public function mount()
+    {
+        $this->loadFeaturedBlogs();
+        $this->loadReactions();
+        $this->loadUserRatings();
+        $this->loadAverageRatings();
+        $this->countries = Country::get();
+    }
+
+
+    public function loadFeaturedBlogs()
+    {
+        $this->featuredBlogs = Post::where('is_featured', 1)
+            ->with(['user', 'category', 'media'])
+            ->where('status', '1')
+            ->latest()
+            ->get();
+    }
+
+    public function updating($property)
+    {
+        if (in_array($property, ['searchTerm', 'selectedCategories', 'selectedCountries', 'selectedAuthors'])) {
+            $this->resetPage();
+        }
+    }
+
+    public function toggleShareMode($postId)
+    {
+        $userId = auth()->id();
+
+        if ($userId && $userId != null) {
+            $post = Post::find($postId);
+
+            if ($post) {
+                $this->shareUrl = route('blog-detail', $post->id);
+                $this->sharePostId = $postId;
+                $this->shareMode = true;
+            }
+        } else {
+            $this->shareMode = false;
+        }
+    }
+
+    public function toggleShareCount($postId, $type)
+    {
+        $userId = auth()->id();
+
+        if (!$userId) {
+            return;
+        }
+
+        $post = Post::find($postId);
+        if (!$post) {
+            return;
+        }
+
+        // // Prevent multiple shares by same user
+        // $existingReaction = PostReaction::where('post_id', $postId)
+        //     ->where('user_id', $userId)
+        //     ->where('type', 'share')
+        //     ->first();
+
+        // if ($existingReaction) {
+        //     return; // Already shared, do nothing
+        // }
+
+        // // Prevent rewarding the author for sharing their own post
+        // if ($post->user_id === $userId) {
+        //     return;
+        // }
+
+        PostReaction::create([
+            'post_id' => $postId,
+            'user_id' => $userId,
+            'type'    => 'share',
+        ]);
+
+        $rewardAmount = $post->share_points;
+        $authorId = $post->user_id;
+
+        $masaya_points = MasayaPoints::where('user_id', $authorId)->first();
+
+        if ($masaya_points && $masaya_points->available_points >= $rewardAmount) {
+            $description = "Allocated {$rewardAmount} points for blog post sharing reward (Post #{$postId})";
+
+            DB::transaction(function () use ($authorId, $userId, $rewardAmount, $description) {
+                $pointsService = new MasayaPointsService();
+                $deducted = $pointsService->deduct($authorId, $rewardAmount, $description);
+
+                if ($deducted) {
+                    $pointsService->add($userId, $rewardAmount, 'Blog Sharing Reward');
+                }
+            });
+        }
+
+        $this->updateReaction($postId, $type);
+
+        // Close share modal
+        $this->shareMode = false;
+
+        // Reload data
+        $this->loadBlogs();
+    }
+
+
+    public function toggleReaction($postId, $type)
+    {
+        $userId = auth()->id();
+
+        if (!$userId) {
+            $this->shareMode = false;
+            return;
+        }
+
+        $existing = PostReaction::where('post_id', $postId)
+            ->where('user_id', $userId)
+            ->whereIn('type', ['like', 'dislike'])
+            ->first();
+
+        $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
+
+        if (!$existing) {
+            PostReaction::create([
+                'post_id' => $postId,
+                'user_id' => $userId,
+                'type'    => $dbType,
+            ]);
+            $this->updateReaction($postId, $type);
+        } elseif ($existing->type === $dbType) {
+            $existing->delete();
+            $this->updateReaction($postId, $type, -1);
+        } else {
+            $oppositeType = ($existing->type == 'like') ? 'dislikes_count' : 'likes_count';
+            $existing->update(['type' => $dbType]);
+            $this->updateReaction($postId, $oppositeType, -1);
+            $this->updateReaction($postId, $type);
+        }
+
+        $this->loadReactions();
+    }
+
+    public function updateReaction($postId, $type, $count = 1)
+    {
+        $count = (int) $count;
+
+        if (isset($this->reactions[$postId])) {
+            $this->reactions[$postId][$type] = max(0, $this->reactions[$postId][$type] + $count);
+        }
+
+        return true;
+    }
+
+    public function hasReacted($postId, $type)
+    {
+        $userId = auth()->id();
+
+        if (!$userId) return false;
+
+        $dbType = ($type == 'like') ? 'like' : 'dislike';
+
+        return PostReaction::where('post_id', $postId)
+            ->where('user_id', $userId)
+            ->where('type', $dbType)
+            ->exists();
+    }
+
+    public function getReactionCount($postId, $type)
+    {
+        return $this->reactions[$postId][$type] ?? 0;
+    }
+
+    public function loadReactions()
+    {
+        $query = Post::with(['user', 'category', 'media'])
+            ->withCount([
+                'reactions as likes_count'    => fn($q) => $q->where('type', 'like'),
+                'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
+                'reactions as shares_count'   => fn($q) => $q->where('type', 'share'),
+            ])
+            ->where('status', '1')
+            ->latest();
+
+        if (auth()->check()) {
+            $query->with(['reactions' => fn($q) => $q->where('user_id', auth()->id())]);
+        }
+
+        if ($this->searchTerm) {
+            $query->where(
+                fn($q) =>
+                $q->where('title', 'like', "%{$this->searchTerm}%")
+                    ->orWhere('description', 'like', "%{$this->searchTerm}%")
+            );
+        }
+
+        if ($this->selectedCategories) $query->whereIn('category_id', $this->selectedCategories);
+        if ($this->selectedCountries) $query->whereIn('country', $this->selectedCountries);
+        if ($this->selectedAuthors) $query->whereIn('user_id', $this->selectedAuthors);
+
+        $data = $query->get();
+
+        $this->reactions = [];
+        foreach ($data as $post) {
+            $this->reactions[$post->id] = [
+                'likes_count'    => $post->likes_count,
+                'dislikes_count' => $post->dislikes_count,
+                'shares_count'   => $post->shares_count,
+            ];
+        }
+    }
+
+    public function ratePost($postId, $rating)
+    {
+        $userId = auth()->id();
+
+        if (!$userId) {
+            return;
+        }
+
+        $rating = max(1, min(5, (int)$rating));
+
+        $existingRating = PostRating::where('post_id', $postId)
+            ->where('user_id', $userId)
+            ->first();
+
+        PostRating::updateOrCreate(
+            [
+                'post_id' => $postId,
+                'user_id' => $userId,
+            ],
+            [
+                'rating' => $rating
+            ]
+        );
+
+        if (!$existingRating) {
+                $post = Post::find($postId)->share_points;
+
+                if($post->share_points > 0){
+                    (new MasayaPointsService)->add($userId, $post->share_points, 'Blog Share Reward');
+                    (new MasayaPointsService)->deduct($post->user_id, $post->share_points, 'Spent for rating');
+                }
+            // $settings = MasayaPointsSetting::first();
+            // $rewardAmount = $settings->review_reward;
+            // (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
+        }
+
+
+
+        $this->userRatings[$postId] = $rating;
+        $this->loadAverageRatings();
+    }
+
+    public function loadUserRatings()
+    {
+        $userId = auth()->id();
+        if (!$userId) return;
+
+        $ratings = PostRating::where('user_id', $userId)
+            ->get()
+            ->keyBy('post_id');
+
+        foreach ($ratings as $postId => $rating) {
+            $this->userRatings[$postId] = $rating->rating;
+        }
+    }
+
+    public function loadAverageRatings()
+    {
+        $postIds = Post::where('status', '1')->pluck('id');
+
+        $averages = PostRating::whereIn('post_id', $postIds)
+            ->selectRaw('post_id, AVG(rating) as average_rating, COUNT(*) as total_ratings')
+            ->groupBy('post_id')
+            ->get()
+            ->keyBy('post_id');
+
+        foreach ($postIds as $postId) {
+            $this->averageRatings[$postId] = [
+                'average' => $averages->get($postId)?->average_rating ?: 0,
+                'count' => $averages->get($postId)?->total_ratings ?: 0
+            ];
+        }
+    }
+
+    public function getUserRating($postId)
+    {
+        return $this->userRatings[$postId] ?? 0;
+    }
+
+    public function getAverageRating($postId)
+    {
+        return $this->averageRatings[$postId]['average'] ?? 0;
+    }
+
+    public function getRatingCount($postId)
+    {
+        return $this->averageRatings[$postId]['count'] ?? 0;
+    }
+
+    public function openGivePointsModal($postId)
+    {
+        $this->givePointsPostId = $postId;
+        $this->pointsInput = '';
+        $this->givePointsMessage = '';
+        $this->givePointsMode = true;
+    }
+
+    public function closeGivePointsModal()
+    {
+        $this->givePointsMode = false;
+        $this->pointsInput = '';
+        $this->givePointsMessage = '';
+    }
+
+    public function submitGivePoints()
+    {
+        $user = auth()->user();
+        if (!$user) {
+            $this->givePointsMessage = 'You must be logged in to give points.';
+            return;
+        }
+
+        $post = Post::find($this->givePointsPostId);
+        if (!$post) {
+            $this->givePointsMessage = 'Post not found.';
+            return;
+        }
+
+        if ($post->user_id === $user->id) {
+            $this->givePointsMessage = 'You cannot give points to your own post.';
+            return;
+        }
+
+        $pointsToGive = (int) $this->pointsInput;
+        if ($pointsToGive <= 0) {
+            $this->givePointsMessage = 'Please enter a valid number of points.';
+            return;
+        }
+
+        $giverPoints = MasayaPoints::where('user_id', $user->id)->first();
+
+        if (!$giverPoints || $giverPoints->available_points < $pointsToGive) {
+            $this->givePointsMessage = 'Insufficient balance to give points.';
+            return;
+        }
+
+        try {
+            DB::transaction(function () use ($user, $post, $pointsToGive) {
+                $pointsService = new MasayaPointsService();
+
+                $pointsService->deduct(
+                    $user->id,
+                    $pointsToGive,
+                    "Gave {$pointsToGive} points to blog - {$post->title}"
+                );
+
+                $pointsService->add(
+                    $post->user_id,
+                    $pointsToGive,
+                    "Received {$pointsToGive} points from {$user->name} for blog - {$post->title}"
+                );
+            });
+
+            $this->givePointsMessage = "✅ You successfully gave {$pointsToGive} points!";
+
+            $this->closeGivePointsModal();
+        } catch (\Exception $e) {
+            $this->givePointsMessage = 'Something went wrong while giving points.';
+        }
+    }
+
+    public function loadBlogs()
+    {
+        $query = Post::with(['user', 'category', 'media'])
+            ->withCount([
+                'reactions as likes_count' => fn($q) => $q->where('type', 'like'),
+                'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
+                'reactions as shares_count' => fn($q) => $q->where('type', 'share'),
+                'ratings as ratings_count'
+            ])
+            ->where('status', '1')
+            ->latest();
+
+        if (auth()->check()) {
+            $query->with(['reactions' => fn($q) => $q->where('user_id', auth()->id())]);
+        }
+
+        if ($this->searchTerm) {
+            $query->where(
+                fn($q) =>
+                $q->where('title', 'like', "%{$this->searchTerm}%")
+                    ->orWhere('description', 'like', "%{$this->searchTerm}%")
+            );
+        }
+
+        if ($this->selectedCategories) $query->whereIn('category_id', $this->selectedCategories);
+        if ($this->selectedCountries) $query->whereIn('country', $this->selectedCountries);
+        if ($this->selectedAuthors) $query->whereIn('user_id', $this->selectedAuthors);
+
+        $this->filterGroups = [
+            'categories' => PostCategory::orderBy('name')->get(),
+            'countries' => Post::select('country')->distinct()->orderBy('country')->get()->pluck('country'),
+            'authors' => User::whereHas('posts')->get(),
+        ];
+
+        return $query->paginate($this->perPage)->withQueryString();
+    }
+
+    public function render()
+    {
+        $blogs = $this->loadBlogs();
+        return view('community::livewire.client.community-manager', [
+            'blogs' => $blogs
+        ]);
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "name": "DynamicCheckout",
+    "alias": "dynamiccheckout",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\DynamicCheckout\\Providers\\DynamicCheckoutServiceProvider"
+    ],
+    "files": []
+}

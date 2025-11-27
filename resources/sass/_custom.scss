@@ -1,0 +1,124 @@
+// CUSTOM FONT Style
+@font-face {
+    font-family: "Gotham Book";
+    src: url("https://ems-prod-assets.s3.ap-southeast-1.amazonaws.com/lenovo-summer-sale-2022-microsite/font/Gotham-Book.otf") format("opentype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Bungee";
+    src: url("https://ems-prod-assets.s3.ap-southeast-1.amazonaws.com/lenovo-summer-sale-2022-microsite/font/Bungee-Regular.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Metropolis";
+    src: url("https://ems-prod-assets.s3.ap-southeast-1.amazonaws.com/lenovo-summer-sale-2022-microsite/font/Metropolis-Regular.otf") format("opentype");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Metropolis";
+    src: url("https://ems-prod-assets.s3.ap-southeast-1.amazonaws.com/lenovo-summer-sale-2022-microsite/font/Metropolis-Bold.otf") format("opentype");
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Metropolis";
+    src: url("https://ems-prod-assets.s3.ap-southeast-1.amazonaws.com/lenovo-summer-sale-2022-microsite/font/Metropolis-Light.otf") format("opentype");
+    font-weight: light;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Metropolis";
+    src: url("https://ems-prod-assets.s3.ap-southeast-1.amazonaws.com/lenovo-summer-sale-2022-microsite/font/Metropolis-Medium.otf") format("opentype");
+    font-weight: 600;
+    font-style: normal;
+}
+
+$fontStyle: "Gotham Book", sans-serif;
+$customFontStyle: "Metropolis", sans-serif;
+$customHeaderFont: "Bungee", sans-serif;
+
+// Background Image Position
+%backgroundCover {
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover ;
+    -webkit-background-size: cover;
+    -moz-background-size: cover;
+    -o-background-size: cover;
+}
+
+#loading {
+    position: fixed;
+    z-index: 99999;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: rgba(0, 46, 69, 1);
+    // background: #fb6b90;
+    // background: linear-gradient(#e5f8ff, #85dfff, #e5f8ff);
+}
+
+.custom-navbar > .nav-item > .nav-link {
+    color: #fff;
+}
+
+textarea:focus, 
+textarea.form-control:focus, 
+input.form-control:focus, 
+input[type=text]:focus, 
+input[type=password]:focus, 
+input[type=email]:focus, 
+input[type=number]:focus, 
+[type=text].form-control:focus, 
+[type=password].form-control:focus, 
+[type=email].form-control:focus, 
+[type=tel].form-control:focus, 
+[contenteditable].form-control:focus {
+  box-shadow: inset 0 -1px 0 #ddd;
+}
+
+.search{
+    position: relative;
+    box-shadow: 0 0 40px rgba(51, 51, 51, .1);
+}
+
+.search input{
+    height: 40px;
+    text-indent: 25px;
+    border: 2px solid #d6d4d4;
+}
+
+
+.search input:focus{
+    box-shadow: none;
+    border: 2px solid blue;
+}
+
+.search .fa-search{
+    position: absolute;
+    top: 11px;
+    left: 16px;
+}
+
+.search button{
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    height: 30px;
+    // width: 110px;
+    background: blue;
+}
+
+.breadcrumb-item, .breadcrumb-item > a{
+    text-decoration: none !important;
+    font-size: 0.90rem !important;
+}

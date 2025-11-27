@@ -1,0 +1,1 @@
+<a class="nav-link <?php echo e(request()->is('admin/tours') ? 'active' : ''); ?>" href="/admin/tours">All</a><?php /**PATH /home/1436837.cloudwaysapps.com/vbrqqbgvjf/public_html/resources/views/partials/navigation/tours/all-menu.blade.php ENDPATH**/ ?>

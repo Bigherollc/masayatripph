@@ -1,0 +1,11 @@
+{
+    "name": "RatePlans",
+    "alias": "rateplans",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\RatePlans\\Providers\\RatePlansServiceProvider"
+    ],
+    "files": []
+}

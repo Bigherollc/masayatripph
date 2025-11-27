@@ -1,0 +1,88 @@
+@import '/node_modules/primeicons/primeicons.css';
+@import '/node_modules/primeflex/primeflex.css';
+
+.vue-tel-input {
+    background-color: #fff!important;
+    border: 1px solid #f1f1f1!important;
+    border-radius: 10px!important;
+    color: #777!important;
+    padding: 7px 7px;
+}
+
+.vue-tel-input.p-invalid {
+    border-color: #f87171!important;
+}
+
+.vue-tel-input:focus-within {
+    box-shadow: none!important;
+    border-color: #f614cd!important;
+}
+
+.vti__dropdown.open, .vti__dropdown:hover {
+    background-color: transparent!important;
+}
+
+.vti__input {
+    border: none!important;
+}
+.customSearch span {
+    font-size: 17px!important;
+}
+
+.custom-btn {
+    font-size: 15px;
+    height: 48.5px !important;
+    font-weight: 300;
+    background-color: #fff;
+    border: 1px solid #f1f1f1;
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: #777;
+}
+
+.custom-color {
+    color: #f614cd;
+ }
+
+ .occupancy-text {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    width: 40px;
+    text-align: center;
+ }
+
+ .search-container {
+    padding-bottom: 45px!important;
+}
+
+ .search-btn {
+    position: absolute!important;
+    left: 24%;
+    bottom: -25px;
+  }
+
+.custom-btn {
+    font-size: 15px;
+    height: 48.5px !important;
+    font-weight: 300;
+    background-color: #fff;
+    border: 1px solid #f1f1f1;
+    border-radius: 10px;
+    padding: 12px 20px;
+    color: #777;
+}
+
+.price-display-box {
+  width: 100%;
+  line-height: 27px;         
+  padding: 0 0.25rem;        
+  border: 1px solid #ccc;
+  background-color: white;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); /* shadow-sm */
+  font-size: 11px;
+}
+
+.filter-price-boxes label{
+    margin-bottom: 0px!important;
+}

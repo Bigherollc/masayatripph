@@ -1,0 +1,192 @@
+<style>
+    .label.bg-blue {
+        background-color: #007bff;
+        color: white;
+        padding: 2px 5px;
+        border-radius: 3px;
+    }
+
+    .label.bg-green {
+        background-color: #28a745;
+        color: white;
+        padding: 2px 5px;
+        border-radius: 3px;
+    }
+
+    .label.bg-yellow {
+        background-color: #ffc107;
+        color: black;
+        padding: 2px 5px;
+        border-radius: 3px;
+    }
+
+    .label.bg-red {
+        background-color: #dc3545;
+        color: white;
+        padding: 2px 5px;
+        border-radius: 3px;
+    }
+</style>
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Demographic</h5>
+                <small>Items with (<span style="color:red">*</span>) are required.</small>
+            </div>
+            <div class="card-body" id="cardContactPerson">
+                <div class="card" id="contacts">
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="street_address" class="form-label required">Street Address</label>                                
+                                <input type="text" name="street_address" class="form-control required-field"
+                                    id="street_address" value="{{ old('street_address') }}" required>
+
+                                <input type="hidden" id="latitude" name="latitude">
+                                <input type="hidden" id="longitude" name="longitude">
+                                @error('street_address')
+                                <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label for="city" class="form-label required">City</label>
+                                <input type="text" name="city" class="form-control required-field" id="city"
+                                    value="{{ old('city') }}" required>
+                                @error('city')
+                                <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+                            <div class="col-6">
+                                <label for="country" class="form-label required">Country</label>
+                                <select name="country_id" class="form-control required-field" id="country" required>
+                                    <option value="">Select Country</option>
+                                    @foreach($countries as $country)
+                                    <option value="{{ $country->id }}" {{ old('country')==$country->name ? 'selected' :
+                                        '' }}>{{ $country->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('country')
+                                <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+                        </div>
+                        {{-- <div class="row mb-3">
+                            <div class="col-6">
+                                <label for="longitude" class="form-label required">Longitude</label>
+                                <input type="text" name="longitude" class="form-control required-field" id="longitude"
+                                    value="{{ old('longitude') }}" required>
+                                @error('longitude')
+                                <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+
+                            <div class="col-6">
+                                <label for="latitude" class="form-label required">Latitude</label>
+                                <input type="text" name="latitude" class="form-control required-field" id="latitude"
+                                    value="{{ old('latitude') }}" required>
+                                @error('latitude')
+                                <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+                        </div> --}}
+                    </div>
+                    {{-- <div class="mb-3">
+                        <label for="latitude" class="form-label required">Restaurant Location</label>
+                        <div id="map" style="height: 500px; width: 100%;"></div>
+                        <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', '14.5995') }}" class="required-field">
+                        <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', '120.9842') }}" class="required-field">
+                        @error('latitude') <small style="color:red">{{ $message }}</small> @enderror
+                        @error('longitude') <small style="color:red">{{ $message }}</small> @enderror
+                    </div> --}}
+                </div>
+            </div>
+            {{-- <div class="card-footer">
+                <div class="mb-0 float-left">
+                    <a href="#" id="contactBack" class="btn btn-primary m-1">
+                        <i class="fa fa-arrow-left"></i>
+                        <span>Back</span>
+                    </a>
+                </div>
+                <div class="mb-0 float-right">
+                    <a href="#" id="contactNext" class="btn btn-success m-1">
+                        <span>Next</span>
+                        <i class="fa fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div> --}}
+        </div>
+    </div>
+</div>
+<script 
+  src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}&libraries=places&callback=initAutocomplete"
+  async defer
+></script>
+<script>
+window.initAutocomplete = function () {
+    const input = document.getElementById("street_address");
+    if (!input) return;
+
+    const autocomplete = new google.maps.places.Autocomplete(input);
+
+    autocomplete.addListener("place_changed", () => {
+        const place = autocomplete.getPlace();
+
+        if (!place.geometry) {
+            console.warn("No details available for input:", place.name);
+            return;
+        }
+
+        const lat = place.geometry.location.lat();
+        const lng = place.geometry.location.lng();
+
+        const addressComponents = place.address_components;
+        let city = "";
+        let country = "";
+
+        if (addressComponents) {
+            for (const component of addressComponents) {
+                if (component.types.includes("locality")) {
+                    city = component.long_name;                    
+                }
+
+                if (component.types.includes("country")) {
+                    country = component.long_name;
+                }
+
+            }
+        }
+
+        console.log("Address:", place.formatted_address);
+        console.log("City:", city);
+        console.log("country:", country);
+        console.log("Lat:", lat, "Lng:", lng);
+
+        const latField = document.getElementById("latitude");
+        const lngField = document.getElementById("longitude");
+        if (latField && lngField) {
+            latField.value = lat;
+            lngField.value = lng;
+        }
+
+        const cityField = document.getElementById("city");
+        if (cityField) {
+            cityField.value = city;
+        }
+
+        const countrySelect = document.getElementById("country");
+            if (countrySelect) {
+            for (const option of countrySelect.options) {
+                if (option.text.trim().toLowerCase() === country.trim().toLowerCase()) {
+                    option.selected = true;
+                    break;
+                }
+            }
+        }
+
+    });
+
+};
+</script>

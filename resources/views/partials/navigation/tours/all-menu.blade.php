@@ -1,0 +1,1 @@
+<a class="nav-link {{ request()->is('admin/tours') ? 'active' : '' }}" href="/admin/tours">All</a>

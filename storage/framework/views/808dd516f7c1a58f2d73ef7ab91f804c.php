@@ -1,0 +1,1 @@
+<a class="nav-link <?php echo e(request()->is('admin/tours/customized/tours/ind') ? 'active' : ''); ?>" href="/admin/tours/customized/tours/ind">Customized</a><?php /**PATH /home/1436837.cloudwaysapps.com/vbrqqbgvjf/public_html/resources/views/partials/navigation/tours/customized-menu.blade.php ENDPATH**/ ?>

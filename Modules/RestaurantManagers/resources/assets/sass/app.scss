@@ -1,0 +1,90 @@
+// Restaurant Managers Module Styles
+@import 'bootstrap/scss/bootstrap';
+
+.restaurant-manager-dashboard {
+    .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        
+        h1 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .manager-info {
+            margin-top: 1rem;
+            opacity: 0.9;
+        }
+    }
+    
+    .stats-cards {
+        margin: -2rem 0 2rem 0;
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+            
+            .stat-value {
+                font-size: 2rem;
+                font-weight: bold;
+                color: #667eea;
+            }
+            
+            .stat-label {
+                color: #6c757d;
+                font-size: 0.9rem;
+            }
+        }
+    }
+    
+    .management-section {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        
+        h3 {
+            margin-bottom: 1rem;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 25px;
+        padding: 0.5rem 1.5rem;
+        
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+    }
+}
+
+.admin-restaurant-managers {
+    .table {
+        th {
+            background-color: #f8f9fa;
+            border-top: none;
+            font-weight: 600;
+        }
+        
+        .badge {
+            font-size: 0.75rem;
+        }
+    }
+    
+    .btn-sm {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.875rem;
+        border-radius: 15px;
+    }
+}

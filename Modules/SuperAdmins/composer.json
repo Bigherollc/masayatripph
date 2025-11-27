@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/superadmins",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\SuperAdmins\\": "app/",
+            "Modules\\SuperAdmins\\Database\\Factories\\": "database/factories/",
+            "Modules\\SuperAdmins\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\SuperAdmins\\Tests\\": "tests/"
+        }
+    }
+}

@@ -1,0 +1,399 @@
+[2025-11-08 10:47:18] === WebP conversion started. Root: C:\laragon\www\masayatripph\public\customer\images ===
+[2025-11-08 10:47:19] OK: C:\laragon\www\masayatripph\public\customer\images\background_pattern.png [582.71 KB] -> C:\laragon\www\masayatripph\public\customer\images\background_pattern.webp [189.97 KB]
+[2025-11-08 10:47:19] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\bigyapan.jpg
+[2025-11-08 10:47:19] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\bigyapan1.jpg
+[2025-11-08 10:47:20] OK: C:\laragon\www\masayatripph\public\customer\images\cc.png [138.93 KB] -> C:\laragon\www\masayatripph\public\customer\images\cc.webp [33.12 KB]
+[2025-11-08 10:47:21] OK: C:\laragon\www\masayatripph\public\customer\images\cl-1.png [32.84 KB] -> C:\laragon\www\masayatripph\public\customer\images\cl-1.webp [95.77 KB]
+[2025-11-08 10:47:22] OK: C:\laragon\www\masayatripph\public\customer\images\cl-2.png [24.29 KB] -> C:\laragon\www\masayatripph\public\customer\images\cl-2.webp [59.57 KB]
+[2025-11-08 10:47:24] OK: C:\laragon\www\masayatripph\public\customer\images\cl-3.png [21.75 KB] -> C:\laragon\www\masayatripph\public\customer\images\cl-3.webp [68.72 KB]
+[2025-11-08 10:47:25] OK: C:\laragon\www\masayatripph\public\customer\images\cl-4.png [24.2 KB] -> C:\laragon\www\masayatripph\public\customer\images\cl-4.webp [56.51 KB]
+[2025-11-08 10:47:26] OK: C:\laragon\www\masayatripph\public\customer\images\cl-5.png [24.95 KB] -> C:\laragon\www\masayatripph\public\customer\images\cl-5.webp [51 KB]
+[2025-11-08 10:47:26] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\close.png
+[2025-11-08 10:47:26] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\dot-overlay.png
+[2025-11-08 10:47:27] OK: C:\laragon\www\masayatripph\public\customer\images\dot-white.jpg [84.29 KB] -> C:\laragon\www\masayatripph\public\customer\images\dot-white.webp [68.46 KB]
+[2025-11-08 10:47:28] OK: C:\laragon\www\masayatripph\public\customer\images\favicon.png [603.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\favicon.webp [259.02 KB]
+[2025-11-08 10:47:28] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\logo-white.png
+[2025-11-08 10:47:28] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\logo.png
+[2025-11-08 10:47:29] OK: C:\laragon\www\masayatripph\public\customer\images\map.jpg [24.99 KB] -> C:\laragon\www\masayatripph\public\customer\images\map.webp [48.93 KB]
+[2025-11-08 10:47:29] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\next.png
+[2025-11-08 10:47:30] OK: C:\laragon\www\masayatripph\public\customer\images\ooz-logo.png [35.05 KB] -> C:\laragon\www\masayatripph\public\customer\images\ooz-logo.webp [12.99 KB]
+[2025-11-08 10:47:30] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\post_default_image.png
+[2025-11-08 10:47:30] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\prev.png
+[2025-11-08 10:47:31] OK: C:\laragon\www\masayatripph\public\customer\images\promo-code.png [13.06 KB] -> C:\laragon\www\masayatripph\public\customer\images\promo-code.webp [76.04 KB]
+[2025-11-08 10:47:32] OK: C:\laragon\www\masayatripph\public\customer\images\search-angle.png [14.38 KB] -> C:\laragon\www\masayatripph\public\customer\images\search-angle.webp [84.86 KB]
+[2025-11-08 10:47:33] OK: C:\laragon\www\masayatripph\public\customer\images\section-bg.jpg [119.71 KB] -> C:\laragon\www\masayatripph\public\customer\images\section-bg.webp [53.2 KB]
+[2025-11-08 10:47:35] OK: C:\laragon\www\masayatripph\public\customer\images\section-bg1.png [790.97 KB] -> C:\laragon\www\masayatripph\public\customer\images\section-bg1.webp [142.82 KB]
+[2025-11-08 10:47:36] OK: C:\laragon\www\masayatripph\public\customer\images\section-bg2.png [1024.4 KB] -> C:\laragon\www\masayatripph\public\customer\images\section-bg2.webp [221.17 KB]
+[2025-11-08 10:47:38] OK: C:\laragon\www\masayatripph\public\customer\images\shape-pat.png [39.98 KB] -> C:\laragon\www\masayatripph\public\customer\images\shape-pat.webp [36.46 KB]
+[2025-11-08 10:47:39] OK: C:\laragon\www\masayatripph\public\customer\images\shape-pat1.png [49.52 KB] -> C:\laragon\www\masayatripph\public\customer\images\shape-pat1.webp [28.98 KB]
+[2025-11-08 10:47:41] OK: C:\laragon\www\masayatripph\public\customer\images\shape.png [407.07 KB] -> C:\laragon\www\masayatripph\public\customer\images\shape.webp [377.32 KB]
+[2025-11-08 10:47:42] OK: C:\laragon\www\masayatripph\public\customer\images\shape2.png [110.92 KB] -> C:\laragon\www\masayatripph\public\customer\images\shape2.webp [186.3 KB]
+[2025-11-08 10:47:44] OK: C:\laragon\www\masayatripph\public\customer\images\shape4.png [57.63 KB] -> C:\laragon\www\masayatripph\public\customer\images\shape4.webp [100.51 KB]
+[2025-11-08 10:47:45] OK: C:\laragon\www\masayatripph\public\customer\images\shape5.png [39.92 KB] -> C:\laragon\www\masayatripph\public\customer\images\shape5.webp [23.78 KB]
+[2025-11-08 10:47:46] OK: C:\laragon\www\masayatripph\public\customer\images\shape6.png [39.91 KB] -> C:\laragon\www\masayatripph\public\customer\images\shape6.webp [22.85 KB]
+[2025-11-08 10:47:47] OK: C:\laragon\www\masayatripph\public\customer\images\shape8.png [13.71 KB] -> C:\laragon\www\masayatripph\public\customer\images\shape8.webp [7.61 KB]
+[2025-11-08 10:47:48] OK: C:\laragon\www\masayatripph\public\customer\images\shape9.png [68.55 KB] -> C:\laragon\www\masayatripph\public\customer\images\shape9.webp [35.48 KB]
+[2025-11-08 10:47:48] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\testi-shape.png
+[2025-11-08 10:47:49] OK: C:\laragon\www\masayatripph\public\customer\images\testi.png [4949.3 KB] -> C:\laragon\www\masayatripph\public\customer\images\testi.webp [234.9 KB]
+[2025-11-08 10:47:50] OK: C:\laragon\www\masayatripph\public\customer\images\testimonial.png [41.27 KB] -> C:\laragon\www\masayatripph\public\customer\images\testimonial.webp [418.31 KB]
+[2025-11-08 10:47:51] OK: C:\laragon\www\masayatripph\public\customer\images\travel-shape.png [23.92 KB] -> C:\laragon\www\masayatripph\public\customer\images\travel-shape.webp [46.39 KB]
+[2025-11-08 10:47:52] OK: C:\laragon\www\masayatripph\public\customer\images\travel.png [890.06 KB] -> C:\laragon\www\masayatripph\public\customer\images\travel.webp [163.33 KB]
+[2025-11-08 10:47:54] OK: C:\laragon\www\masayatripph\public\customer\images\travel1.png [755.25 KB] -> C:\laragon\www\masayatripph\public\customer\images\travel1.webp [120.21 KB]
+[2025-11-08 10:47:55] OK: C:\laragon\www\masayatripph\public\customer\images\travel2.png [539.07 KB] -> C:\laragon\www\masayatripph\public\customer\images\travel2.webp [123.13 KB]
+[2025-11-08 10:47:56] OK: C:\laragon\www\masayatripph\public\customer\images\travel3.png [342.35 KB] -> C:\laragon\www\masayatripph\public\customer\images\travel3.webp [175.63 KB]
+[2025-11-08 10:47:57] OK: C:\laragon\www\masayatripph\public\customer\images\user-avatar.jpg [15.91 KB] -> C:\laragon\www\masayatripph\public\customer\images\user-avatar.webp [18.56 KB]
+[2025-11-08 10:47:58] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg-trans.png [1451.8 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg-trans.webp [305.48 KB]
+[2025-11-08 10:47:59] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg1.jpg [36.68 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg1.webp [5.05 KB]
+[2025-11-08 10:48:00] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg10.png [975.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg10.webp [341.54 KB]
+[2025-11-08 10:48:01] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg2.jpg [36.68 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg2.webp [5.05 KB]
+[2025-11-08 10:48:02] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg3.jpg [36.68 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg3.webp [5.05 KB]
+[2025-11-08 10:48:03] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg4.jpg [36.68 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg4.webp [5.05 KB]
+[2025-11-08 10:48:05] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg5.jpg [22.92 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg5.webp [3.99 KB]
+[2025-11-08 10:48:06] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg6.jpg [22.92 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg6.webp [3.99 KB]
+[2025-11-08 10:48:07] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg7.jpg [22.92 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg7.webp [3.99 KB]
+[2025-11-08 10:48:08] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg8.jpg [22.92 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg8.webp [3.99 KB]
+[2025-11-08 10:48:09] OK: C:\laragon\www\masayatripph\public\customer\images\bg\bg9.jpg [22.92 KB] -> C:\laragon\www\masayatripph\public\customer\images\bg\bg9.webp [3.99 KB]
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog1.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog10.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog11.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog12.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog2.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog3.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog4.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog5.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog6.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog7.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog8.jpg
+[2025-11-08 10:48:09] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog9.jpg
+[2025-11-08 10:48:10] OK: C:\laragon\www\masayatripph\public\customer\images\cars\1.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cars\1.webp [4.23 KB]
+[2025-11-08 10:48:11] OK: C:\laragon\www\masayatripph\public\customer\images\cars\2.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cars\2.webp [4.23 KB]
+[2025-11-08 10:48:12] OK: C:\laragon\www\masayatripph\public\customer\images\cars\3.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cars\3.webp [4.23 KB]
+[2025-11-08 10:48:13] OK: C:\laragon\www\masayatripph\public\customer\images\cars\4.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cars\4.webp [4.23 KB]
+[2025-11-08 10:48:14] OK: C:\laragon\www\masayatripph\public\customer\images\cars\5.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cars\5.webp [4.23 KB]
+[2025-11-08 10:48:16] OK: C:\laragon\www\masayatripph\public\customer\images\cars\6.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cars\6.webp [4.23 KB]
+[2025-11-08 10:48:17] OK: C:\laragon\www\masayatripph\public\customer\images\cars\7.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cars\7.webp [4.23 KB]
+[2025-11-08 10:48:18] OK: C:\laragon\www\masayatripph\public\customer\images\cars\car.png [388.19 KB] -> C:\laragon\www\masayatripph\public\customer\images\cars\car.webp [110.74 KB]
+[2025-11-08 10:48:18] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars1.png
+[2025-11-08 10:48:18] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars2.png
+[2025-11-08 10:48:18] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars3.png
+[2025-11-08 10:48:18] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars4.png
+[2025-11-08 10:48:18] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars5.png
+[2025-11-08 10:48:19] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\1.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\1.webp [4.23 KB]
+[2025-11-08 10:48:20] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\2.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\2.webp [4.23 KB]
+[2025-11-08 10:48:21] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\3.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\3.webp [4.23 KB]
+[2025-11-08 10:48:22] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\4.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\4.webp [4.23 KB]
+[2025-11-08 10:48:23] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\5.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\5.webp [4.23 KB]
+[2025-11-08 10:48:24] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\6.jpg [19.24 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\6.webp [4.23 KB]
+[2025-11-08 10:48:26] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\slider1.jpg [14.43 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\slider1.webp [4.65 KB]
+[2025-11-08 10:48:27] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\slider2.jpg [14.43 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\slider2.webp [4.65 KB]
+[2025-11-08 10:48:28] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\slider3.jpg [14.43 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\slider3.webp [4.65 KB]
+[2025-11-08 10:48:29] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\slider4.jpg [14.43 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\slider4.webp [4.65 KB]
+[2025-11-08 10:48:30] OK: C:\laragon\www\masayatripph\public\customer\images\cruise\slider5.jpg [14.43 KB] -> C:\laragon\www\masayatripph\public\customer\images\cruise\slider5.webp [4.65 KB]
+[2025-11-08 10:48:31] OK: C:\laragon\www\masayatripph\public\customer\images\destination\destination1.jpg [12.91 KB] -> C:\laragon\www\masayatripph\public\customer\images\destination\destination1.webp [9.97 KB]
+[2025-11-08 10:48:31] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination10.jpg
+[2025-11-08 10:48:31] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination11.jpg
+[2025-11-08 10:48:31] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination12.jpg
+[2025-11-08 10:48:31] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination13.jpg
+[2025-11-08 10:48:31] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination14.jpg
+[2025-11-08 10:48:31] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination15.jpg
+[2025-11-08 10:48:31] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination16.jpg
+[2025-11-08 10:48:31] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination17.jpg
+[2025-11-08 10:48:32] OK: C:\laragon\www\masayatripph\public\customer\images\destination\destination2.jpg [12.95 KB] -> C:\laragon\www\masayatripph\public\customer\images\destination\destination2.webp [3.78 KB]
+[2025-11-08 10:48:32] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination3.jpg
+[2025-11-08 10:48:32] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination4.jpg
+[2025-11-08 10:48:32] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination5.jpg
+[2025-11-08 10:48:32] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination6.jpg
+[2025-11-08 10:48:32] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination7.jpg
+[2025-11-08 10:48:33] OK: C:\laragon\www\masayatripph\public\customer\images\flights\1.jpg [17.31 KB] -> C:\laragon\www\masayatripph\public\customer\images\flights\1.webp [5.13 KB]
+[2025-11-08 10:48:35] OK: C:\laragon\www\masayatripph\public\customer\images\flights\2.jpg [17.36 KB] -> C:\laragon\www\masayatripph\public\customer\images\flights\2.webp [5.15 KB]
+[2025-11-08 10:48:36] OK: C:\laragon\www\masayatripph\public\customer\images\flights\21.jpg [17.36 KB] -> C:\laragon\www\masayatripph\public\customer\images\flights\21.webp [5.15 KB]
+[2025-11-08 10:48:37] OK: C:\laragon\www\masayatripph\public\customer\images\flights\22.jpg [17.36 KB] -> C:\laragon\www\masayatripph\public\customer\images\flights\22.webp [5.15 KB]
+[2025-11-08 10:48:38] OK: C:\laragon\www\masayatripph\public\customer\images\flights\23.jpg [17.36 KB] -> C:\laragon\www\masayatripph\public\customer\images\flights\23.webp [5.15 KB]
+[2025-11-08 10:48:39] OK: C:\laragon\www\masayatripph\public\customer\images\flights\24.jpg [17.36 KB] -> C:\laragon\www\masayatripph\public\customer\images\flights\24.webp [5.15 KB]
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\3.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\4.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\5.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\6.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\7.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\8.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\9.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight1.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight2.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight3.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight4.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight5.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight6.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight7.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight8.jpg
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight_grid_2.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight_grid_3.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight_grid_4.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight_grid_5.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\001-cityscape.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\002-safari.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\003-hiking.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\004-camping-tent.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\005-sunbed.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\006-surf.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\007-hiking-1.png
+[2025-11-08 10:48:39] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\008-cycling.png
+[2025-11-08 10:48:40] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-1.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-1.webp [7.77 KB]
+[2025-11-08 10:48:41] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-10.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-10.webp [7.77 KB]
+[2025-11-08 10:48:42] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-2.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-2.webp [7.77 KB]
+[2025-11-08 10:48:43] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-3.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-3.webp [7.77 KB]
+[2025-11-08 10:48:45] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-4.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-4.webp [7.77 KB]
+[2025-11-08 10:48:46] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-5.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-5.webp [7.77 KB]
+[2025-11-08 10:48:47] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-6.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-6.webp [7.77 KB]
+[2025-11-08 10:48:48] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-7.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-7.webp [7.77 KB]
+[2025-11-08 10:48:50] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-8.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-8.webp [7.77 KB]
+[2025-11-08 10:48:51] OK: C:\laragon\www\masayatripph\public\customer\images\insta\ins-9.jpg [12.96 KB] -> C:\laragon\www\masayatripph\public\customer\images\insta\ins-9.webp [7.77 KB]
+[2025-11-08 10:48:52] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal1.jpg [13.79 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal1.webp [10.7 KB]
+[2025-11-08 10:48:53] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal10.jpg [11.67 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal10.webp [8.84 KB]
+[2025-11-08 10:48:54] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal2.jpg [13.79 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal2.webp [10.7 KB]
+[2025-11-08 10:48:55] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal3.jpg [13.79 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal3.webp [10.7 KB]
+[2025-11-08 10:48:56] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal4.jpg [13.79 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal4.webp [10.7 KB]
+[2025-11-08 10:48:57] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal5.jpg [13.79 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal5.webp [10.7 KB]
+[2025-11-08 10:48:58] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal6.jpg [11.67 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal6.webp [8.84 KB]
+[2025-11-08 10:49:00] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal7.jpg [11.67 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal7.webp [8.84 KB]
+[2025-11-08 10:49:01] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal8.jpg [11.67 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal8.webp [8.84 KB]
+[2025-11-08 10:49:02] OK: C:\laragon\www\masayatripph\public\customer\images\new-deal\deal9.jpg [11.67 KB] -> C:\laragon\www\masayatripph\public\customer\images\new-deal\deal9.webp [8.84 KB]
+[2025-11-08 10:49:02] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\1.jpg
+[2025-11-08 10:49:02] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\2.jpg
+[2025-11-08 10:49:02] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\3.jpg
+[2025-11-08 10:49:02] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\4.jpg
+[2025-11-08 10:49:02] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\5.jpg
+[2025-11-08 10:49:02] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\6.jpg
+[2025-11-08 10:49:03] OK: C:\laragon\www\masayatripph\public\customer\images\slider\1.jpg [36.75 KB] -> C:\laragon\www\masayatripph\public\customer\images\slider\1.webp [4.67 KB]
+[2025-11-08 10:49:04] OK: C:\laragon\www\masayatripph\public\customer\images\slider\2.jpg [36.75 KB] -> C:\laragon\www\masayatripph\public\customer\images\slider\2.webp [4.67 KB]
+[2025-11-08 10:49:05] OK: C:\laragon\www\masayatripph\public\customer\images\slider\3.jpg [36.75 KB] -> C:\laragon\www\masayatripph\public\customer\images\slider\3.webp [4.67 KB]
+[2025-11-08 10:49:06] OK: C:\laragon\www\masayatripph\public\customer\images\slider\4.jpg [40 KB] -> C:\laragon\www\masayatripph\public\customer\images\slider\4.webp [5.09 KB]
+[2025-11-08 10:49:07] OK: C:\laragon\www\masayatripph\public\customer\images\slider\5.jpg [40 KB] -> C:\laragon\www\masayatripph\public\customer\images\slider\5.webp [5.09 KB]
+[2025-11-08 10:49:07] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img1.jpg
+[2025-11-08 10:49:07] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img2.jpg
+[2025-11-08 10:49:07] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img3.jpg
+[2025-11-08 10:49:07] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img4.jpg
+[2025-11-08 10:49:07] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img5.jpg
+[2025-11-08 10:49:08] OK: C:\laragon\www\masayatripph\public\customer\images\team\img6.jpg [12.48 KB] -> C:\laragon\www\masayatripph\public\customer\images\team\img6.webp [9.26 KB]
+[2025-11-08 10:49:10] OK: C:\laragon\www\masayatripph\public\customer\images\team\img7.jpg [12.48 KB] -> C:\laragon\www\masayatripph\public\customer\images\team\img7.webp [9.26 KB]
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img8.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\testimonial\img1.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\testimonial\img2.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\testimonial\img3.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending-large.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending1.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending10.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending11.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending12.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending13.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending14.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending2.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending3.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending4.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending5.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending6.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending7.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending8.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending9.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trendingb-1.jpg
+[2025-11-08 10:49:10] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trendingb-2.jpg
+[2025-11-08 10:49:10] === WebP conversion finished. Log: C:\laragon\www\masayatripph\public\customer\images\webp-conversion.log ===
+[2025-11-08 10:53:58] === WebP conversion started. Root: C:\laragon\www\masayatripph\public\customer\images ===
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\background_pattern.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\bigyapan.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\bigyapan1.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cc.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cl-1.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cl-2.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cl-3.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cl-4.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cl-5.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\close.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\dot-overlay.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\dot-white.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\favicon.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\logo-white.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\logo.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\map.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\next.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\ooz-logo.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\post_default_image.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\prev.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\promo-code.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\search-angle.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\section-bg.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\section-bg1.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\section-bg2.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape-1.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape-pat.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape-pat1.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape2.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape4.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape5.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape6.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape8.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\shape9.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\testi-shape.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\testi.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\testimonial.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\travel-shape.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\travel.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\travel1.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\travel2.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\travel3.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\user-avatar.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg-trans.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg1.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg10.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg2.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg3.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg4.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg5.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg6.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg7.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg8.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\bg\bg9.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog1.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog10.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog11.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog12.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog2.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog3.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog4.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog5.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog6.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog7.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog8.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\blog\blog9.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cars\1.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cars\2.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cars\3.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cars\4.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cars\5.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cars\6.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cars\7.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cars\car.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars1.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars2.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars3.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars4.png
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\cars\cars5.png
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\1.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\2.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\3.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\4.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\5.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\6.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\slider1.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\slider2.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\slider3.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\slider4.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\cruise\slider5.jpg
+[2025-11-08 10:53:58] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\destination\destination1.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination10.jpg
+[2025-11-08 10:53:58] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination11.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination12.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination13.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination14.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination15.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination16.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination17.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\destination\destination2.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination3.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination4.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination5.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination6.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\destination\destination7.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\flights\1.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\flights\2.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\flights\21.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\flights\22.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\flights\23.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\flights\24.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\3.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\4.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\5.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\6.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\7.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\8.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\9.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight1.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight2.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight3.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight4.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight5.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight6.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight7.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight8.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight_grid_2.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight_grid_3.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight_grid_4.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\flights\flight_grid_5.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\001-cityscape.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\002-safari.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\003-hiking.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\004-camping-tent.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\005-sunbed.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\006-surf.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\007-hiking-1.png
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\icons\008-cycling.png
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-1.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-10.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-2.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-3.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-4.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-5.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-6.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-7.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-8.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\insta\ins-9.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal1.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal10.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal2.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal3.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal4.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal5.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal6.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal7.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal8.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\new-deal\deal9.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\1.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\2.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\3.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\4.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\5.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\reviewer\6.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\slider\1.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\slider\2.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\slider\3.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\slider\4.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\slider\5.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img1.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img2.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img3.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img4.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img5.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\team\img6.jpg
+[2025-11-08 10:53:59] SKIP (exists): C:\laragon\www\masayatripph\public\customer\images\team\img7.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\team\img8.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\testimonial\img1.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\testimonial\img2.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\testimonial\img3.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending-large.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending1.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending10.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending11.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending12.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending13.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending14.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending2.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending3.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending4.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending5.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending6.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending7.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending8.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trending9.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trendingb-1.jpg
+[2025-11-08 10:53:59] SKIP (too small): C:\laragon\www\masayatripph\public\customer\images\trending\trendingb-2.jpg
+[2025-11-08 10:53:59] === WebP conversion finished. Log: C:\laragon\www\masayatripph\public\customer\images\webp-conversion.log ===

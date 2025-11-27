@@ -1,0 +1,276 @@
+@extends('layout')
+
+@section('customPageCSS')
+
+        <!-- DataTables -->
+        <link href={{asset('plugins/datatables/select.dataTables.min.css')}} rel="stylesheet" type="text/css" />
+        {{-- <!-- <link href={{asset('plugins/datatables/buttons.dataTables.min.css')}} rel="stylesheet" type="text/css" /> --> --}}
+        <link href={{asset('plugins/datatables/buttons.bootstrap4.min.css')}} rel="stylesheet" type="text/css" />
+        <link href={{asset('plugins/datatables/dataTables.bootstrap4.min.css')}} rel="stylesheet" type="text/css" />
+
+        {{-- Selectize Email Tags Plugin --}}
+        <link href={{asset('plugins/selectize/css/selectize.default.css')}} rel="stylesheet" type="text/css" />
+        
+        <style>
+            th{ vertical-align: middle !important;}
+            .dt-button{
+                color: #fff;
+                background-color:#506ee4;
+                border-color:#506ee4;
+                font-weight:400;
+                text-align:center;
+                vertical-align: middle;
+                display: inline-block;
+                padding:0.375rem 0.75rem;
+                font-size: 0.845rem;
+                border-radius:0.25rem;
+                border: 1px solid transparent;
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }
+
+            button {
+                border: none;
+                background-color: transparent;
+            }
+
+        </style>
+        
+@endsection
+
+@section('content')
+@include('voucher.hotelAdmin.createHotelAdminVoucher')
+  <div class="page-wrapper">
+    <!-- Page Content--> 
+    <div class="page-content-tab">
+      <div class="container-fluid">
+        <!-- Page-Title -->
+        <div class="row">
+          <div class="col-sm-12">
+            <div class="page-title-box">
+              <div class="float-right">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item"><a href="javascript:void(0);">Voucher Management</a></li>
+                  <li class="breadcrumb-item"><a href="/voucher ">Vouchers</a></li>
+                  <li class="breadcrumb-item active">{{ $hotel['hotelName'] }}</li>
+                </ol>
+              </div>
+            <h4 class="page-title">{{ $hotel['hotelName'] }} Vouchers</h4>
+          </div><!--end page-title-box-->
+        </div><!--end col-->
+      </div>
+
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <div class="float-right">
+                  <a href="#" class="btn btn-primary px-4 mt-0 mb-3" data-toggle="modal" data-target="#addVoucherModal"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Voucher</a>
+              </div>
+
+
+              <h4 class="header-title mt-0">{{ $hotel['hotelName'] }} Vouchers</h4> 
+              <div class="table-responsive dash-social">
+                <table id="hotelTable" class="table">
+                  <thead class="thead-light">
+                    <tr>
+                        <th hidden>ID</th>
+                        <th>Voucher Name</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Original Price</th>
+                        <th>Discount (%)</th>
+                        <th>Discounted Price</th>
+                        <th>Promo Duration</th>
+                        <th>Created At</th>
+                        <th width="10%">Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    @foreach($vouchers as $voucher)
+                      <tr>
+                        <td hidden>{{ $voucher['id'] }}</td>
+                        @php $discountedPrice = $voucher['originalPrice'] - ($voucher['originalPrice'] * ($voucher['percentDiscount'] / 100)) @endphp
+                        <td>{{ $voucher['voucherName'] }}</td>
+                        <td>Category 1</td>
+                        <td>{{ $voucher['description'] }}</td>
+                        <td>Php {{ number_format($voucher['originalPrice'], 2, '.', ',') }}</td>
+                        <td>{{ $voucher['percentDiscount'] }} %</td>
+                        <td>Php {{ number_format($discountedPrice, 2, '.', ',') }}</td>
+                        <td>{{ date('F j, Y', strtotime($voucher['promoStart'])) }} - {{ date('F j, Y', strtotime($voucher['promoEnd'])) }}</td>
+                        <td>{{ date('F j, Y g:i a ', strtotime($voucher['created_at'])) }}</td>
+                        <td>
+                          <div class="btn-group" role="group">
+                            <a href="/hotelAdminVoucher/viewHotelAdminVoucher/{{ Crypt::encryptString($voucher['id']) }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16"></i></a>
+                          </div>
+                          @if($voucher['status']=='1')
+                          <div class="btn-group" role="group">
+                              <a href="#" data-toggle="modal" data-target="#deactivateModal{{$voucher['id']}}" type="button" class="mr-2"><i class="fas fa-lock text-warning font-16"></i></a>
+                          </div>
+                          @else  
+                          <div class="btn-group" role="group">
+                              <a href="#" data-toggle="modal" data-target="#activateModal{{$voucher['id']}}" type="button" class="mr-2"><i class="fas fa-lock-open text-success font-16"></i></a>
+                          </div>
+                          @endif
+                          <div class="btn-group" role="group">
+                              <a href="#" data-toggle="modal" data-target="#deleteModal{{$voucher['id']}}" type="button" class="mr-2"><i class="fas fa-trash text-danger font-16" title="Delete User"></i></a>
+                          </div>
+                        </td>
+                      </tr>
+                        @include('modals.deactivate', [
+                                    'id' => $voucher['id'], 
+                                    'name' => $voucher['voucherName'],
+                                    'type' => 'Voucher',
+                                    'action' => '/voucher/deactivate/'.Crypt::encryptString($voucher['id']),
+                                ])
+                        
+                        @include('modals.deactivateMany', [
+                                  'type' => 'vouchers'
+                                ])
+                      
+                        @include('modals.delete', [
+                                    'id' => $voucher['id'], 
+                                    'name' => $voucher['voucherName'],
+                                    'type' => 'Voucher',
+                                    'action' => '/voucher/delete/'.Crypt::encryptString($voucher['id']),
+                                ])
+                    @endforeach                                                                             
+                  </tbody>
+                </table>                    
+              </div>                                         
+            </div><!--end card-body--> 
+          </div><!--end card--> 
+        </div> <!--end col-->                               
+      </div><!--end row--> 
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('customPageJS')
+{{-- Required datatable js --}}
+
+<script src={{asset('plugins/datatables/jquery.dataTables.min.js')}}></script>
+<script src={{asset('plugins/datatables/dataTables.select.min.js')}}></script>
+
+<script src={{asset('plugins/datatables/dataTables.bootstrap4.min.js')}}></script>
+<script src={{asset('plugins/datatables/buttons.bootstrap4.min.js')}}></script>
+<script src={{asset('plugins/datatables/buttons.print.min.js')}}></script>
+<script src={{asset('plugins/datatables/buttons.html5.min.js')}}></script>
+<script src={{asset('plugins/datatables/dataTables.buttons.min.js')}}></script>
+<script src={{asset('plugins/datatables/buttons.colVis.min.js')}}></script>
+<script src={{asset('plugins/datatables/jszip.min.js')}}></script>
+
+{{-- Responsive Datatable --}}
+<script src={{asset('plugins/datatables/responsive.bootstrap4.min.js')}}></script>
+
+{{-- Selectize Email Tags Plugin --}}
+<script src={{asset('plugins/selectize/js/standalone/selectize.min.js')}}></script> 
+
+{{-- Datatable Script --}}
+<script>
+    $(document).ready(function() {
+        $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': "{{ csrf_token() }}"
+        }
+        });
+
+        var table = $('#hotelTable').DataTable( {
+            dom: 'Bfrtip',
+            
+            buttons: ['csv','excel', 'copy',
+                
+                {
+              text: '<i class="fas fa-toggle-off"></i>&nbsp;&nbsp; Deactivate',
+                action: function () {
+                    $('.voucherClass').remove()
+                    var data = table.rows({selected:  true}).data();
+                    var newarray=[];       
+                    for (var i=0; i < data.length ;i++){
+                        newarray.push(data[i][0]);
+                        $('#dataList').append(`<li class="voucherClass">`+data[i][1]+`</li>`)
+                    }
+                    var sData = newarray.join()
+                    $('#data').val(sData)
+                    $('#deactivateModal').modal('show')
+
+                }
+            },{
+                // Select All button
+                text: '<i class="far fa-check-square"></i>&nbsp;&nbsp; Select All',
+                action: function () {
+                    table.rows( {search:'applied'} ).select();
+                }
+            },{
+              
+
+                // Deselect All button
+                text: '<i class="far fa-minus-square"></i>&nbsp;&nbsp; Deselect All',
+                action: function () {
+                    table.rows().deselect();
+                }
+            }
+            ],  
+            select: {
+                style: 'multi'
+            },
+            
+            initComplete: function () {
+                this.api().columns('.select-filter').every( function () {
+                    var column = this;
+                    var select = $('<br/><select><option value=""></option></select>')
+                        .appendTo( $(column.header()) )
+                        .on( 'change', function () {
+                            var val = $.fn.dataTable.util.escapeRegex(
+                                $(this).val()
+                            );
+    
+                            column
+                                .search( val ? '^'+val+'$' : '', true, false )
+                                .draw();
+                        } );
+                    column.data().unique().sort().each( function ( d, j ) {
+                        select.append( '<option value="'+d+'">'+d+'</option>' )
+                    } );
+                } );
+            },
+        } );
+    } );
+</script>
+<script>
+  $('#originalPrice, #discount').on('keyup', function(){
+    var discount = $('#discount').val()  
+    var price = $('#originalPrice').val()
+    var discountedPrice = 0
+
+    if(discount && price)
+    {
+      discountedPrice = price - (price * (discount/100))
+      $('#discountedPrice').val(discountedPrice)
+    }
+    else
+    {
+      $('#discountedPrice').val(0)
+    }
+  })
+</script>
+<script>
+$('#btnDeactivateMany').on('click', function(){ 
+  $('#deactivateModal').modal('hide')
+  var sData = $('#data').val()
+
+  $.ajax({
+
+    type:'POST',
+    url:'/invites/sendMany', // change to deactivate voucher url
+    data:{id:sData},
+    success:function(data){
+      alert("Vouchers Deactivated");
+      console.log(data.success);
+    }
+  });
+})
+</script>
+@endsection
