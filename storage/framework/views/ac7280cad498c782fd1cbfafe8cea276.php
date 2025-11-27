@@ -1,1 +1,0 @@
-<a class="nav-link <?php echo e(request()->is('voucherUserReview/tours') ? 'active' : ''); ?>" href="/voucherUserReview/tours">Voucher User Reviews</a><?php /**PATH /home/1436837.cloudwaysapps.com/vbrqqbgvjf/public_html/resources/views/partials/navigation/tours/voucher-reviews-menu.blade.php ENDPATH**/ ?>
