@@ -178,30 +178,6 @@
                       <div class="trend-check-item bg-grey rounded p-3">
                         <div>
                           <p class="font-semibold">
-                            Which type of room would you prefer?
-                          </p>
-                          <div class="row mb-3">
-                            <div class="col-md-6">
-                              <input
-                                v-model="special_request_option.smoking"
-                                value="not allowed"
-                                name="smoking"
-                                type="radio"
-                              />
-                              <label>None Smoking</label>
-                            </div>
-                            <div class="col-md-6">
-                              <input
-                                v-model="special_request_option.smoking"
-                                value="allowed"
-                                type="radio"
-                              />
-                              <label>Smoking</label>
-                            </div>
-                          </div>
-                        </div>
-                        <div>
-                          <p class="font-semibold">
                             Which bed setup would you prefer?
                           </p>
                           <div class="row">
@@ -234,7 +210,11 @@
                           rows="5"
                           cols="30"
                           style="resize: none"
+                          placeholder="Please enter any special requests or preferences here"
                         />
+                      </div>
+                      <div class="mt-2">
+                        Note: We will try to negotiate with hotel for all special requests.
                       </div>
                     </AccordionContent>
                   </AccordionPanel>
