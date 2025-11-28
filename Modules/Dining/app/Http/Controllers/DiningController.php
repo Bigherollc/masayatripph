@@ -44,7 +44,7 @@ class DiningController extends Controller
             $membershipDiscount = Auth::user()->hasMembership() ? $this->getMembershipDiscount() : 0;
             $restaurant = $user_voucher->voucherRestaurant->restaurant;
             $restaurantImages = $restaurant->restaurantImages();
-            event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
+            // event(new DiningBooking(Auth::user(), $transaction)); // email on checkout
 
             $currency_rate = 1;
             // dd($currency);
