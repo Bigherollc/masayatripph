@@ -66,6 +66,22 @@ class SendHotelEmail
                 // Contact info
                 'hotel_email' => $event->hotel->email ?? $event->hotel['email'] ?? '',
                 'hotel_confirmation_code' => $event->transaction->transactionNumber ?? '',
+                
+                // Map to template variables
+                'transactionNumber' => $event->transaction->transactionNumber ?? '',
+                'firstName' => $event->user->firstName ?? '',
+                'lastName' => $event->user->lastName ?? '',
+                'hotelName' => $event->hotel->hotelName ?? $event->hotel['hotelName'] ?? 'N/A',
+                'checkInDate' => date('D, F j, Y', strtotime($event->transaction->checkIn ?? '')),
+                'checkOutDate' => date('D, F j, Y', strtotime($event->transaction->checkOut ?? '')),
+                'numberOfNights' => max(1, strtotime($event->transaction->checkOut ?? '') - strtotime($event->transaction->checkIn ?? '')) / (60 * 60 * 24),
+                'roomType' => $event->transaction->roomType ?? '',
+                'numberOfGuests' => $event->transaction->count ?? 1,
+                'amountPaid' => number_format($event->transaction->amountPaid ?? 0, 2),
+                'currency' => $event->transaction->currency ?? 'PHP',
+                'paymentMethod' => $event->transaction->paymentMethod ?? 'N/A',
+                'hotelConfirmationCode' => $event->transaction->transactionNumber ?? '',
+                'bookingDate' => date('F j, Y'),
             ];
 
             // Send email to hotel if email exists

@@ -67,6 +67,17 @@ class SendTourEmail
                 
                 // Booking date
                 'booking_date' => date('F j, Y'),
+                
+                // Map to template variables
+                'transactionNumber' => $transaction->transactionNumber ?? '',
+                'firstName' => $event->user->firstName ?? '',
+                'lastName' => $event->user->lastName ?? '',
+                'tourName' => $voucher->voucherName ?? 'N/A',
+                'tourDate' => $tourDetail->desiredDate ?? date('F j, Y'),
+                'amountPaid' => number_format($transaction->amountPaid ?? 0, 2),
+                'currency' => $transaction->currency ?? 'PHP',
+                'paymentMethod' => $transaction->paymentMethod ?? 'N/A',
+                'bookingDate' => date('F j, Y'),
             ];
 
             Mail::to($event->user->email)->send(new DynamicEmail("tour-confirmation", $emailData, $event->user));

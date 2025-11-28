@@ -27,72 +27,19 @@ class DynamicEmail extends Mailable
 
     public static function replaceTags($content, $data, $tags)
     {
-        // Predefined tag mappings
-        $predefinedTags = [
-            // Existing mappings
-            '[Reset Password Link]'   => 'reset_password_link',
-            '[Voucher ID]'            => 'transactionNumber',
-            '[Payment Reference No.]' => 'paymentReferenceNo',
-            '[Unit Price]'            => 'unitPrice',
-            '[Total Price]'           => 'totalPrice',
-            '[Currency]'              => 'currency',
-            '[Amount Paid]'           => 'amountPaid',
-            '[Payment Method]'        => 'paymentMethod',
-            '[Receipt]'               => 'receipt',
-            
-            // User & Account Variables
-            '[UserMemberID]'          => 'user_member_id',
-            '[FirstName]'             => 'first_name',
-            '[LastName]'              => 'last_name',
-            '[MemberStatus]'          => 'member_status',
-            '[AccountCreationDate]'   => 'account_creation_date',
-            
-            // Transaction Variables
-            '[TransactionID]'         => 'transaction_id',
-            '[TransactionNumber]'     => 'transaction_number',
-            '[BookingConfirmationNumber]' => 'booking_confirmation_number',
-            '[BookingDate]'           => 'booking_date',
-            '[TotalAmountPaid]'       => 'total_amount_paid',
-            '[CurrencyCode]'          => 'currency_code',
-            '[CancellationPolicyURL]' => 'cancellation_policy_url',
-            
-            // Hotel Variables
-            '[HotelName]'             => 'hotel_name',
-            '[HotelAddress]'          => 'hotel_address',
-            '[CheckInDate]'           => 'check_in_date',
-            '[CheckOutDate]'          => 'check_out_date',
-            '[NumberOfNights]'        => 'number_of_nights',
-            '[RoomType]'              => 'room_type',
-            '[NumberOfGuests]'        => 'number_of_guests',
-            '[HotelConfirmationCode]' => 'hotel_confirmation_code',
-            
-            // Tour Variables
-            '[TourName]'              => 'tour_name',
-            '[TourDate]'              => 'tour_date',
-            '[TourTime]'              => 'tour_time',
-            '[MeetingPoint]'          => 'meeting_point',
-            '[TourOperatorContact]'   => 'tour_operator_contact',
-            
-            // Dining Variables
-            '[RestaurantName]'        => 'restaurant_name',
-            '[ReservationDate]'       => 'reservation_date',
-            '[ReservationTime]'       => 'reservation_time',
-            '[PartySize]'             => 'party_size',
-            '[SpecialRequests]'       => 'special_requests',
-            '[QrCode]'                => 'qr_code',
-            '[VoucherID]'             => 'voucher_id',
-            
-            // Community Variables
-            '[Community Blog Tittle]' => 'community_blog_title',
-            '[Community Date entered]' => 'community_date_entered',
-        ];
+        // Get database tags: key -> value mapping
+        $databaseTags = EmailTemplateVariable::pluck('variable_value', 'variable_key')->toArray();
 
         foreach ($tags as $tag => $defaultValue) {
-            // Check if the tag is predefined and if data has the corresponding value
-            if (isset($predefinedTags[$tag]) && isset($data[$predefinedTags[$tag]])) {
-                $value = $data[$predefinedTags[$tag]]; // Use the value from $data
-            } else {
-                $value = $defaultValue; // Use the value from $tags
+            $value = $defaultValue; // Start with default
+            
+            // Check if tag exists in database and data exists for that tag
+            if (isset($databaseTags[$tag]) && isset($data[$databaseTags[$tag]])) {
+                $value = $data[$databaseTags[$tag]];
+            }
+            // If we have data directly matching the tag (for backward compatibility)
+            elseif (isset($data[$tag])) {
+                $value = $data[$tag];
             }
 
             // Replace the tag in content
@@ -108,6 +55,12 @@ class DynamicEmail extends Mailable
     public function build(): ?self
     {
         try {
+            \Log::info('Building dynamic email', [
+                'template_key' => $this->template_key,
+                'user' => $this->user,
+                'data' => $this->data
+            ]);
+            
             $emailTemplatesTags = EmailTemplateVariable::where('global', true)
                 ->pluck('variable_value', 'variable_key')
                 ->toArray();
@@ -115,8 +68,22 @@ class DynamicEmail extends Mailable
             $emailTemplatesTags['[Client Name]'] = $this->user->firstName;
 
             $template      = EmailTemplate::where("template_key", $this->template_key)->first();
-            $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
-            $siteSetting   = GeneralSetting::where('category', 'site_settings')->first();
+            
+            if (!$template) {
+                \Log::error('Email template not found', ['template_key' => $this->template_key]);
+                return null;
+            }
+            
+            \Log::info('Found email template', ['template' => $template]);
+            
+            try {
+                $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
+                $siteSetting   = GeneralSetting::where('category', 'site_settings')->first();
+            } catch (\Exception $e) {
+                \Log::warning('GeneralSetting table not found, using defaults', ['error' => $e->getMessage()]);
+                $footerSetting = null;
+                $siteSetting = null;
+            }
 
             $fbLink        = "https://www.facebook.com/";
             $instagramLink = "https://www.instagram.com/";
@@ -125,21 +92,31 @@ class DynamicEmail extends Mailable
             $companyLogo   = "";
             $companyName   = "Masaya Trip PH";
 
-            if ($siteSetting && $siteSetting->payload['header_light_logo'] !== null) {
-                $companyLogo = StorageService::getTemporaryUrl($siteSetting->payload['header_light_logo']);
+            if ($siteSetting && isset($siteSetting->payload['header_light_logo']) && $siteSetting->payload['header_light_logo'] !== null) {
+                try {
+                    $companyLogo = StorageService::getTemporaryUrl($siteSetting->payload['header_light_logo']);
+                } catch (\Exception $e) {
+                    \Log::warning('Failed to get company logo URL', ['error' => $e->getMessage()]);
+                    $companyLogo = "";
+                }
                 $companyName = $siteSetting?->payload['site_name'] ?? "Masaya Trip PH";
             }
 
-            if ($footerSetting) {
+            if ($footerSetting && isset($footerSetting->payload)) {
                 $payload       = $footerSetting->payload;
                 $fbLink        = $payload['social_facebook'] ?? $fbLink;
                 $instagramLink = $payload['social_instagram'] ?? $instagramLink;
                 $linkedinLink  = $payload['social_linkedin'] ?? $linkedinLink;
-                $credits       = $payload['credits_webpage'];
+                $credits       = $payload['credits_webpage'] ?? $credits;
             }
 
             $subject = $this->replaceTags($template->subject, $this->data, $emailTemplatesTags);
             $body    = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
+            
+            \Log::info('Processed email content', [
+                'subject' => $subject,
+                'body_length' => strlen($body)
+            ]);
 
             $htmlContent = "
         <div style='font-family: Arial, sans-serif; max-width: 800px; margin: auto;'>

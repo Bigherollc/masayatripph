@@ -24,6 +24,14 @@ class SendDiningEmail
     {
         $data = [
             'transactionNumber' => $event?->transaction?->transactionNumber,
+            'transaction_number' => $event?->transaction?->transactionNumber,
+            'booking_confirmation_number' => $event?->transaction?->transactionNumber,
+            'firstName' => $event->user->firstName ?? '',
+            'lastName' => $event->user->lastName ?? '',
+            'amountPaid' => number_format($event->transaction->amountPaid ?? 0, 2),
+            'currency' => $event->transaction->currency ?? 'PHP',
+            'paymentMethod' => $event->transaction->paymentMethod ?? 'N/A',
+            'bookingDate' => date('F j, Y'),
         ];
         try {
             Mail::to($event->user->email)->send(new DynamicEmail("dining-confirmation", $data, $event->user));
