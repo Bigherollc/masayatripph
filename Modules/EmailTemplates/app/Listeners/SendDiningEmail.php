@@ -32,6 +32,19 @@ class SendDiningEmail
             'currency' => $event->transaction->currency ?? 'PHP',
             'paymentMethod' => $event->transaction->paymentMethod ?? 'N/A',
             'bookingDate' => date('F j, Y'),
+
+            'restaurantName' => $event->emailData->name ?? 'N/A',
+            'transaction_id'     => $event->transaction->transactionNumber,
+            'amount_paid'         => $event->emailData->amount_paid,   // was amount_paid
+            'total_amount_paid' => $event->emailData->total_amount_paid, // for 
+            'currency_code'           => $event->emailData->currency_code,
+            'currency'           => $event->emailData->currency,
+            'payment_method'      => $event->emailData->payment_method,
+            'qr_code'            => $event->emailData->qrCodeUrl,
+            'specialRequests'   => $event->transaction->specialRequest ?? '',
+            'voucher_id'         => $event->emailData->voucher_id,
+            'reservation_date'   => $event->emailData->reservation_date, // was reservationDate
+            'reservation_time'   => $event->emailData->reservation_time,  // was reservationTime
         ];
         try {
             Mail::to($event->user->email)->send(new DynamicEmail("dining-confirmation", $data, $event->user));

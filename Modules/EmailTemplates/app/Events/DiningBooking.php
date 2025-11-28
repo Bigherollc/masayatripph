@@ -13,14 +13,16 @@ use Illuminate\Queue\SerializesModels;
 class DiningBooking
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
-    public $user, $transaction;
+    public $user, $transaction, $emailData;
     /**
      * Create a new event instance.
      */
-    public function __construct($user, $transaction)
+    public function __construct($user, $transaction, $emailData)
     {
         $this->user = $user;
         $this->transaction = $transaction;
+        $this->emailData = $emailData;
+
     }
 
     /**
