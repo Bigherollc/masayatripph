@@ -3,9 +3,15 @@
 namespace Modules\EmailTemplates\Providers;
 
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+use Modules\EmailTemplates\Events\DiningBooking;
+use Modules\EmailTemplates\Events\HotelBooking;
 use Modules\EmailTemplates\Events\RequestResetPassword;
+use Modules\EmailTemplates\Events\TourBooking;
 use Modules\EmailTemplates\Events\UserRegistered;
+use Modules\EmailTemplates\Listeners\SendDiningEmail;
+use Modules\EmailTemplates\Listeners\SendHotelEmail;
 use Modules\EmailTemplates\Listeners\SendResetPasswordEmail;
+use Modules\EmailTemplates\Listeners\SendTourEmail;
 use Modules\EmailTemplates\Listeners\SendWelcomeEmail;
 
 class EventServiceProvider extends ServiceProvider
@@ -21,6 +27,15 @@ class EventServiceProvider extends ServiceProvider
         ],
         RequestResetPassword::class => [
             SendResetPasswordEmail::class,
+        ],
+        DiningBooking::class => [
+            SendDiningEmail::class,
+        ],
+        HotelBooking::class => [
+            SendHotelEmail::class,
+        ],
+        TourBooking::class => [
+            SendTourEmail::class,
         ],
     ];
 
