@@ -27,27 +27,53 @@ class DynamicEmail extends Mailable
 
     public static function replaceTags($content, $data, $tags)
     {
-        // Get database tags: key -> value mapping
+        // Mapping from DB: [Tag] => variable_value
         $databaseTags = EmailTemplateVariable::pluck('variable_value', 'variable_key')->toArray();
 
         foreach ($tags as $tag => $defaultValue) {
-            $value = $defaultValue; // Start with default
-            
-            // Check if tag exists in database and data exists for that tag
-            if (isset($databaseTags[$tag]) && isset($data[$databaseTags[$tag]])) {
-                $value = $data[$databaseTags[$tag]];
+            $value = $defaultValue;
+            $mapKey = $databaseTags[$tag] ?? null;
+
+            if ($mapKey) {
+                // 1. Try exact match
+                if (isset($data[$mapKey])) {
+                    $value = $data[$mapKey];
+                }
+                // 2. Try camelCase → snake_case
+                elseif (isset($data[self::camelToSnake($mapKey)])) {
+                    $value = $data[self::camelToSnake($mapKey)];
+                }
+                // 3. Try snake_case → camelCase
+                elseif (isset($data[self::snakeToCamel($mapKey)])) {
+                    $value = $data[self::snakeToCamel($mapKey)];
+                }
+                // 4. Try PascalCase → snake_case
+                elseif (isset($data[self::camelToSnake(lcfirst($mapKey))])) {
+                    $value = $data[self::camelToSnake(lcfirst($mapKey))];
+                }
             }
-            // If we have data directly matching the tag (for backward compatibility)
+            // fallback (direct tag match)
             elseif (isset($data[$tag])) {
                 $value = $data[$tag];
             }
 
-            // Replace the tag in content
+            // Replace the placeholder in HTML content
             $content = str_replace($tag, $value, $content);
         }
 
         return $content;
     }
+
+    public static function camelToSnake($string)
+    {
+        return strtolower(preg_replace('/([a-z])([A-Z])/', '$1_$2', $string));
+    }
+
+    public static function snakeToCamel($string)
+    {
+        return lcfirst(str_replace('_', '', ucwords($string, '_')));
+    }
+
 
     /**
      * Build the message.
