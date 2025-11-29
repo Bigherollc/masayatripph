@@ -31,7 +31,8 @@ class SendResetPasswordEmail
         $token = Password::broker()->createToken($user);
 
         $data = [
-            "user_name"           => $user->firstName,
+            "first_name"          => $user->firstName,
+            "client_name"         => $user->firstName,
             "reset_password_link" => route('password.reset', ['token' => $token]),
             "request_date_time"   => Carbon::now()->format('m/d/Y h:i A'),
         ];

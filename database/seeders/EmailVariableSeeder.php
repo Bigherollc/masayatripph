@@ -48,6 +48,7 @@ class EmailVariableSeeder extends Seeder
             '[Total Price]'           => 'total_price',
             '[Currency]'              => 'currency',
             '[Amount Paid]'           => 'amount_paid',
+            '[AmountPaid]'            => 'amount_paid',
             '[Receipt]'               => 'receipt',
             
             // Hotel Confirmation Specific
@@ -85,6 +86,7 @@ class EmailVariableSeeder extends Seeder
                 'variable_key' => $tag,
             ], [
                 'variable_value' => $variable,
+                'global' => true,
             ]);
         }
     }

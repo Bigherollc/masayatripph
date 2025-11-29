@@ -24,8 +24,9 @@ class SendWelcomeEmail
     public function handle(UserRegistered $event): void
     {
         $data = [
-            "user_name" => $event->user->firstName,
-            "website_link" => url('/'),
+            "first_name" => $event->user->firstName,
+            "client_name" => $event->user->firstName,
+            "website_url" => url('/'),
         ];
 
         try {
