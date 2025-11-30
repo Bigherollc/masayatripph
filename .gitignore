@@ -1,8 +1,10 @@
 /dowload
 /.phpunit.cache
 node_modules/
-/public/build
-/public/assets/
+public/build
+public/assets
+public/css
+public/vendor
 build-*/
 /public/storage
 /storage/*.key
