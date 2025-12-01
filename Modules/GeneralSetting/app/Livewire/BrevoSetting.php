@@ -13,7 +13,7 @@ class BrevoSetting extends Component
 {
     use MiscTrait;
     public $brevo_api_key;
-    public $brevo_list_id;
+    // public $brevo_list_id;
 
     public function mount()
     {
@@ -32,7 +32,7 @@ class BrevoSetting extends Component
                 $this->brevo_api_key = '';  // Default to empty string if decryption fails
             }
 
-            $this->brevo_list_id = $payload['brevo_list_id'] ?? '';
+            // $this->brevo_list_id = $payload['brevo_list_id'] ?? '';
         }
     }
 
@@ -40,7 +40,7 @@ class BrevoSetting extends Component
     {
         $this->validate([
             'brevo_api_key' => 'required|string',
-            'brevo_list_id' => 'required|numeric'
+            // 'brevo_list_id' => 'required|numeric'
         ]);
 
         $brevoSetting = GeneralSetting::firstOrNew(['category' => 'brevo_setting']);
@@ -49,8 +49,8 @@ class BrevoSetting extends Component
         if (!str_contains($this->brevo_api_key, "***")) {
             $payload['brevo_api_key'] = Crypt::encryptString($this->brevo_api_key);
         }
-        
-        $payload['brevo_list_id'] = $this->brevo_list_id;
+
+        // $payload['brevo_list_id'] = $this->brevo_list_id;
 
         $brevoSetting->payload = $payload;
 
