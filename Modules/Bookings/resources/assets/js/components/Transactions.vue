@@ -57,7 +57,7 @@
                     </template>
                 </Column>
 
-                <Column header="Amount"  class="text-center">
+                <!-- <Column header="Amount"  class="text-center">
                     <template #body="{ data }">
                         <span class="theme text-truncate" v-if="data.currency === 'MP' || data.currency === null">
                               {{ data.masaya_points || data.amount}} pts
@@ -66,7 +66,7 @@
                           {{ data.amount}}
                         </span>
                     </template>
-                </Column>
+                </Column> -->
 
                 <Column header="Status"  class="text-center">
                     <template #body="{ data }">
