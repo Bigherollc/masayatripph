@@ -210,7 +210,7 @@ class GeneralSettingController extends Controller
                         'SMS' => $phone,
                         'ADDRESS' => $request->get('address'), // Pass full address as string
                     ],
-                    'listIds' => [$listId]
+                    // 'listIds' => [$listId]
                 ]);
 
                 $result = $apiInstance->createContact($createContact);
