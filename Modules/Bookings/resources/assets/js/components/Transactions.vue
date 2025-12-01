@@ -49,6 +49,14 @@
                     </template>
                 </Column>
 
+                <Column header="Points" class="text-center">
+                    <template #body="{ data }">
+                        <span :class="data.type === 'deduction' ? 'text-danger' : 'text-success'" class="fw-bold">
+                            {{ data.type === 'deduction' ? '-' : '+' }}{{ data.amount }}
+                        </span>
+                    </template>
+                </Column>
+
                 <Column header="Amount"  class="text-center">
                     <template #body="{ data }">
                         <span class="theme text-truncate" v-if="data.currency === 'MP' || data.currency === null">
