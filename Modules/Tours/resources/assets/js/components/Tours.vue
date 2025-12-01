@@ -1,6 +1,6 @@
 <template>
     <div>
-        <form id="searchForm">
+        <form id="searchForm" @submit.prevent>
             <div style="z-index: 8" class="container-fluid px-2 headerBg">
                 <div class="container w-12 md:w-7 position-absolute top-50 start-50 translate-middle">
                     <div class="search-container px-2 pt-4  shadow rounded">
@@ -10,7 +10,7 @@
                                     @blur="handleTypeAheadBlur">
                                     <InputText @focus="handleInputTextFocus" v-model="destination"
                                         :placeholder="props.translations.where_to || 'Where to?'" size="large"
-                                        @blur="handleTypeAheadBlur" />
+                                        @blur="handleTypeAheadBlur" @keyup.enter="searchTours(true)" />
                                     <div v-if="showTypeAhead" class="popper-destination">
                                         <div class="row">
                                             <div class="col-md-12">

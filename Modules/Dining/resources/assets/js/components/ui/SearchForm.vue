@@ -26,6 +26,7 @@
                                 @focus="toggleDropdown"
                                 @input="filterRestaurantsByKeyword"
                                 @blur="closeDropdown"
+                                @keyup.enter="handleSearch"
                                 :placeholder="searchPlaceholder"
                             />
                             <!-- Updated Dropdown Suggestions -->
