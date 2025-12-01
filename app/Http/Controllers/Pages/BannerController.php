@@ -110,6 +110,15 @@ class BannerController extends Controller
                     'exists' => $diskDriver->exists($path)
                 ]);
             }
+            
+            // Validate that path was successfully generated
+            if (empty($path)) {
+                \Log::error('Video path is empty after upload attempt');
+                return redirect()->back()->withInput()->with([
+                    'response' => ['errors' => ['Failed to upload video. The file path could not be generated.'], 'message' => 'Error'],
+                    'pageType' => 'withHeader',
+                ]);
+            }
 
             $response = $client->request('POST', config('app.url').'/api/banner/store', [
                 'headers' => [

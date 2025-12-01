@@ -690,7 +690,7 @@ class ToursController extends Controller
 
 
             $id = Crypt::decryptString($request->transaction_id);
-            $transaction = Transaction::with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher')->find($id);
+            $transaction = Transaction::with(['transactionDeal.transactionTravelPackageDetail.travelPackage.voucher', 'transactionDeal.transactionTravelPackageDetail.travelPackage.rates'])->find($id);
 
             if (!$transaction) {
                 return response()->json([
@@ -736,7 +736,11 @@ class ToursController extends Controller
 
             if ($request->payment_mode == 'masaya_points') {
 
-                $masaya_points_payment = $voucher->masayaPoints * $travel_package_details->count;
+                $package = $travel_package_details->travelPackage;
+                $desiredDate = $travel_package_details->desiredDate;
+                $rate = $package->rates->where('date', $desiredDate)->first();
+                $unitPoints = $rate ? $rate->points : $voucher->masayaPoints;
+                $masaya_points_payment = $unitPoints * $travel_package_details->count;
                 $payment_reference_no = Str::random(20);
                 $description =  'Deduct ' . $masaya_points_payment . ' points for tour booking (Payment Reference # ' . $payment_reference_no . ')';
 

@@ -22,22 +22,22 @@ class PaymentGatewayRepository
         $gateway = PaymentMethod::find($data['id']);
 
         if (!empty($data['logo']) && $data['logo'] instanceof \Illuminate\Http\UploadedFile) {
-            // Define upload path
+            // Define upload path in storage
             $uploadPath = 'payment_gateway';
 
             // Generate a unique filename
             $fileName = time() . '_' . $data['logo']->getClientOriginalName();
 
-            // Store file in public/payment_gateway
-            $data['logo']->move(public_path($uploadPath), $fileName);
+            // Store file in storage/app/public/payment_gateway
+            $filePath = $data['logo']->storeAs($uploadPath, $fileName, 'public');
 
-            // Save relative path in database
-            $data['logo_src'] = "$uploadPath/$fileName";
+            // Save relative path in database (storage/payment_gateway/filename)
+            $data['logo_src'] = $filePath;
 
             // Optionally delete old logo file if it exists
-//            if (!empty($gateway->logo) && file_exists(public_path($gateway->logo))) {
-//                unlink(public_path($gateway->logo));
-//            }
+            if (!empty($gateway->logo) && \Storage::disk('public')->exists($gateway->logo)) {
+                \Storage::disk('public')->delete($gateway->logo);
+            }
         }
 
         if (!empty($data['logo_src'])) {

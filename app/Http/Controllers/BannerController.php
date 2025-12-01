@@ -22,6 +22,12 @@ class BannerController extends Controller
     public function storeBanner(Request $request)
     {
         try {
+            // Validate path is not empty
+            $path = $request->input('path');
+            if (empty($path)) {
+                return response()->json(['error' => 'Banner path cannot be empty'], 400);
+            }
+            
             // delete options
             Banner::where('banner', $request->input('banner'))->where('status', 2)->delete();
 
@@ -37,10 +43,20 @@ class BannerController extends Controller
             }
 
             if ($request->input('banner') == 'image') {
-                for ($i = 0; $i < count($request->input('path')); $i++) {
+                $paths = $request->input('path');
+                if (!is_array($paths)) {
+                    return response()->json(['error' => 'Image paths must be an array'], 400);
+                }
+                
+                for ($i = 0; $i < count($paths); $i++) {
+                    // Skip empty paths
+                    if (empty($paths[$i])) {
+                        continue;
+                    }
+                    
                     Banner::create([
                         'banner' => $request->input('banner'),
-                        'path' => $request->input('path')[$i],
+                        'path' => $paths[$i],
                         'status' => $status,
                     ]);
                 }
@@ -51,9 +67,14 @@ class BannerController extends Controller
                     'description' => 'Added an Image in Banners',
                 ]);
             } else {
+                // For video, ensure path is a string and not empty
+                if (!is_string($path)) {
+                    return response()->json(['error' => 'Video path must be a string'], 400);
+                }
+                
                 Banner::create([
                     'banner' => $request->input('banner'),
-                    'path' => $request->input('path'),
+                    'path' => $path,
                     'status' => $status,
                 ]);
 

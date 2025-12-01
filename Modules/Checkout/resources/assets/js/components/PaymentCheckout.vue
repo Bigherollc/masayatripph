@@ -241,27 +241,27 @@ const loadDropInElement = async (data) => {
 };
 
 const discountedMasayaAmount = computed(() => {
-  return parseFloat(props.masayaAmount).toFixed();
   const discountDecimal = parseFloat(props.membershipDiscount) / 100;
-  let discounted = 0;
+  let discounted = parseFloat(props.masayaAmount);
+  
+  // Apply membership discount
   if (discountDecimal > 0) {
-    const discountPoints = discountDecimal * parseFloat(props.masayaAmount);
-    discounted = parseFloat(props.masayaAmount - discountPoints).toFixed();
+    const discountPoints = discountDecimal * discounted;
+    discounted = discounted - discountPoints;
   }
+  
+  // Apply coupon discount
   if (coupon.value) {
     let val = coupon.value;
     if (val.type === "percentage") {
-      let discountPercentage =
-        parseInt(val.value) * parseFloat(props.masayaAmount);
-      discounted = parseFloat(
-        props.masayaAmount - discountPercentage
-      ).toFixed();
+      let discountPercentage = (parseFloat(val.value) / 100) * discounted;
+      discounted = discounted - discountPercentage;
     } else if (val.type === "fixed") {
-      discounted = parseFloat(discounted - val.value).toFixed();
+      discounted = discounted - parseFloat(val.value);
     }
   }
 
-  return discounted > 0 ? discounted : parseFloat(props.masayaAmount).toFixed();
+  return discounted > 0 ? parseFloat(discounted).toFixed() : parseFloat(props.masayaAmount).toFixed();
 });
 
 const membershipDiscountAmount = ref(0);

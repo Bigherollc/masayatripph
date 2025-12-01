@@ -13,7 +13,7 @@ class PaymentMethod extends Model
     protected function paymentMethodLogo(): Attribute
     {
         return Attribute::make(
-            get: fn() => asset($this->logo)
+            get: fn() => $this->logo ? \Storage::disk('public')->url($this->logo) : null
         );
     }
 

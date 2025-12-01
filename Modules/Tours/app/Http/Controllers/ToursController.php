@@ -62,11 +62,11 @@ class ToursController extends Controller
             $package = $travel->travelPackage;
             $voucher = $package->voucher;
 
-            $rate = $voucher->relationLoaded('rate_for_date')
-                ? $voucher->getRelation('rate_for_date')
-                : null;
+            $desiredDate = $travel->desiredDate;
+            $rate = $package->rates->where('date', $desiredDate)->first();
 
             $basePrice = $rate->selling_price ?? $voucher->price;
+            $unitPoints = $rate ? $rate->points : $voucher->masayaPoints;
 
             $currency = session('currency', 'PHP');
             $currency_rate = 1;
@@ -87,8 +87,8 @@ class ToursController extends Controller
 
             $userPlan           = Auth::user()->plan->name;
             $membershipDiscount = config("membership.settings.{$userPlan}.discount") ?? 0;
-            $masayaSettings     = MasayaPointsSetting::first()->purchase_ratio;
-            $masayaPoints       = $data->totalPrice / $masayaSettings;
+            // $masayaSettings     = MasayaPointsSetting::first()->purchase_ratio;
+            $masayaPoints       = $unitPoints * $travel->count;
             $transaction        = TransactionResource::make($data)->toJson();
 
             event(new TourBooking(Auth::user(), $transaction)); // email on checkout
