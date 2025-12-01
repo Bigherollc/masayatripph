@@ -16,6 +16,13 @@
     </template>
 
     <template v-else>
+      <div class="col-12">
+        <div class="alert  text-center" role="alert">
+          <i class="pi pi-info-circle me-2"></i>
+          No hotels found matching your criteria.
+          <span v-if="featuredHotels && featuredHotels.length > 0">Here are some featured hotels you might like:</span>
+        </div>
+      </div>
 
       <div class="col-12 mt-5" v-if="featuredHotels && featuredHotels.length > 0">
         <h3 class="text-center mb-4">Featured Hotels</h3>
