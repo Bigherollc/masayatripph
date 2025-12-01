@@ -199,7 +199,7 @@ class GeneralSettingController extends Controller
                 $phone = $request->get('country_code') . $request->get('phone');
 
                 // Use the configured list ID or default to 1 if not set
-                $listId = isset($generalSetting->payload['brevo_list_id']) ? (int)$generalSetting->payload['brevo_list_id'] : 1;
+                // $listId = isset($generalSetting->payload['brevo_list_id']) ? (int)$generalSetting->payload['brevo_list_id'] : 1;
 
                 $createContact = new \Brevo\Client\Model\CreateContact([
                     'email' => $request->get('email'),
