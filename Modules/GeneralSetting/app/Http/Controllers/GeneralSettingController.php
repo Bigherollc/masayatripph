@@ -15,6 +15,7 @@ use Modules\StorageSetting\Models\StorageSetting;
 use Spatie\Newsletter\Facades\Newsletter;
 use Throwable;
 use Modules\Membership\Models\MembershipPlan;
+use Illuminate\Contracts\Encryption\DecryptException;
 
 class GeneralSettingController extends Controller
 {
@@ -167,18 +168,20 @@ class GeneralSettingController extends Controller
     {
         $generalSetting = GeneralSetting::where('category', 'brevo_setting')->first();
         if ($generalSetting && isset($generalSetting->payload['brevo_api_key'])) {
-            $api_key = Crypt::decryptString($generalSetting->payload['brevo_api_key']);
+            try {
+                $api_key = Crypt::decryptString($generalSetting->payload['brevo_api_key']);
+            } catch (DecryptException $e) {
+                Log::error('Brevo API key decryption failed: ' . $e->getMessage());
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Configuration error. Please contact support.',
+                    'error' => 'API Key decryption failed'
+                ]);
+            }
+
             $config = \Brevo\Client\Configuration::getDefaultConfiguration()->setApiKey('api-key', $api_key);
-            // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-            // $config = Brevo\Client\Configuration::getDefaultConfiguration()->setApiKeyPrefix('api-key', 'Bearer');
-            // Configure API key authorization: partner-key
-            $config = \Brevo\Client\Configuration::getDefaultConfiguration()->setApiKey('partner-key', $api_key);
-            // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
-            // $config = Brevo\Client\Configuration::getDefaultConfiguration()->setApiKeyPrefix('partner-key', 'Bearer');
 
             $apiInstance = new \Brevo\Client\Api\ContactsApi(
-                // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
-                // This is optional, `GuzzleHttp\Client` will be used as default.
                 new \GuzzleHttp\Client(),
                 $config
             );
@@ -194,8 +197,9 @@ class GeneralSettingController extends Controller
                 ]);
 
                 $phone = $request->get('country_code') . $request->get('phone');
-                $city = explode(',', $request->get('address'))[0];
-                $country = explode(',', $request->get('address'))[1];
+
+                // Use the configured list ID or default to 1 if not set
+                $listId = isset($generalSetting->payload['brevo_list_id']) ? (int)$generalSetting->payload['brevo_list_id'] : 1;
 
                 $createContact = new \Brevo\Client\Model\CreateContact([
                     'email' => $request->get('email'),
@@ -204,12 +208,9 @@ class GeneralSettingController extends Controller
                         'FIRSTNAME' => $request->get('fname'),
                         'LASTNAME' => $request->get('lname'),
                         'SMS' => $phone,
-                        'ADDRESS' => [
-                            'city' => $city,
-                            'country' => $country
-                        ],
+                        'ADDRESS' => $request->get('address'), // Pass full address as string
                     ],
-                    'listIds' => [1]
+                    'listIds' => [$listId]
                 ]);
 
                 $result = $apiInstance->createContact($createContact);
@@ -219,14 +220,19 @@ class GeneralSettingController extends Controller
                     'message' => 'Your are now subscribe in our newsletter.'
                 ]);
             } catch (Exception $e) {
+                Log::error('Brevo subscription failed: ' . $e->getMessage());
                 return response()->json([
                     'success' => false,
                     'message' => 'Something went wrong.',
                     'error' => $e->getMessage(),
                 ]);
             }
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Newsletter configuration not found.',
+            ]);
         }
-
     }
 
     public function footerSetting()
