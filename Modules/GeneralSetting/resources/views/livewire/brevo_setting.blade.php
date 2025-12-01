@@ -30,6 +30,13 @@
                                             <span class="text-danger">{{ $message }}</span>
                                         @enderror
                                     </div>
+                                    <div class="form-group mt-3">
+                                        <label for="brevo_list_id">Brevo List ID</label>
+                                        <input type="number" wire:model.defer="brevo_list_id" class="form-control">
+                                        @error('brevo_list_id')
+                                            <span class="text-danger">{{ $message }}</span>
+                                        @enderror
+                                    </div>
                                     <button type="submit" class="btn btn-primary">Save</button>
                                 </form>
                             </div>
