@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\Hotels\Http\Controllers;
 
 use App\Http\Controllers\Controller;
@@ -19,6 +20,7 @@ use Modules\Hotels\Repositories\HotelRepository;
 use Modules\PaymentGateways\Models\PaymentGateway;
 use Modules\PaymentGateway\Models\PaymentMethod;
 use Modules\Preference\Models\Currency;
+use GuzzleHttp\Exception\ClientException;
 
 class HotelsController extends Controller
 {
@@ -111,8 +113,7 @@ class HotelsController extends Controller
     public function checkout($id, Request $request)
     {
 
-        try
-        {
+        try {
             if (Auth::check() && ! Auth::user()->isCustomer()) {
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
@@ -121,7 +122,7 @@ class HotelsController extends Controller
             $customerId = Auth::user()->id;
             $id         = Crypt::decryptString($id);
             $client = new \GuzzleHttp\Client([
-                'verify' => config('app.env') === 'local'? false : true,
+                'verify' => config('app.env') === 'local' ? false : true,
             ]);
             $response   = $client->request('GET', config('app.url') . '/api/customer/profile/' . $customerId, [
                 'headers' => [
@@ -151,7 +152,7 @@ class HotelsController extends Controller
                     'Authorization' => 'No Auth',
                 ],
             ]);
-            
+
             $reviews     = json_decode($response->getBody()->getContents(), true);
             $noOfReviews = count($reviews['hotelUserReviews']);
             // return $transaction['room'];
@@ -167,24 +168,24 @@ class HotelsController extends Controller
                 $currencyRate = Currency::where('code', $currency)->first();
                 $currency_rate = $currencyRate ? $currencyRate->convert_rate : 1;
             }
-            
+
             $transaction_data = Transaction::find($transaction['transaction']['id']);
-            
+
             $room = $transaction['room'] ?? null;
             if ($room) {
                 $sellingPriceOriginal = $room['sellingPrice'];
                 // $convertedPrice = $sellingPriceOriginal * $currency_rate;
                 $masayaServices = new MasayaServices;
-                $convertedPrice = $masayaServices->convertValue($sellingPriceOriginal,$currency);
+                $convertedPrice = $masayaServices->convertValue($sellingPriceOriginal, $currency);
 
                 $transaction['transaction']['unitPrice']  = $convertedPrice;
-                $transaction['transaction']['totalPrice'] = $convertedPrice;
+                $transaction['transaction']['totalPrice'] = $convertedPrice * $transaction['nights'] * $transaction['noOfRooms'];
                 $transaction_data->unitPrice  = $convertedPrice;
-                $transaction_data->totalPrice = $convertedPrice;
+                $transaction_data->totalPrice = $convertedPrice * $transaction['nights'] * $transaction['noOfRooms'];
                 $transaction_data->currency = $currency;
                 $transaction_data->save();
             }
-            event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
+            // event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
             return view('hotels::checkout', [
                 'profile'             => $profile['profile'],
                 'transaction'         => $transaction['transaction'],
@@ -204,9 +205,8 @@ class HotelsController extends Controller
                 'user'                => auth()->user(),
                 'masayaPurchaseRatio' => $transaction["masayaPurchaseRatio"],
                 'membershipDiscount'  => $membershipDiscount,
-                'currency'            => $currency,                
+                'currency'            => $currency,
             ]);
-
         } catch (ClientException $e) {
             dd($e);
             throw new \Exception($e->getMessage());
@@ -254,7 +254,6 @@ class HotelsController extends Controller
                 'categories' => $hotelData['categories'],
                 'reviews'    => $reviews,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -324,7 +323,6 @@ class HotelsController extends Controller
                 'minPrice'        => $room['minPrice'] ?? 0,
                 'minMasayaPoints' => round($points),
             ]);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -332,8 +330,7 @@ class HotelsController extends Controller
 
     public function customerInformation($id)
     {
-        try
-        {
+        try {
             if (Auth::check() && ! Auth::user()->isCustomer()) {
                 return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
             }
@@ -390,7 +387,6 @@ class HotelsController extends Controller
                 'noOfReviews'      => $noOfReviews,
                 'payment_gateways' => $payment_gateways,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -419,14 +415,8 @@ class HotelsController extends Controller
         }
     }
 
-    public function paymentInformation()
-    {
-
-    }
-    public function bookingConfirmed()
-    {
-
-    }
+    public function paymentInformation() {}
+    public function bookingConfirmed() {}
 
     public function delete($id)
     {
@@ -438,7 +428,7 @@ class HotelsController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(),
                 'action' => 'Delete Hotel',
-                'description' => 'Deleted '.$hotel->hotelName.' in Hotels',
+                'description' => 'Deleted ' . $hotel->hotelName . ' in Hotels',
             ]);
 
             $hotel->delete();
@@ -464,13 +454,13 @@ class HotelsController extends Controller
 
             $ids = explode(',', $ids);
 
-            foreach($ids as $id) {
+            foreach ($ids as $id) {
                 $hotel = Hotel::find($id);
 
                 ActionHistory::create([
                     'userId' => auth()->id(),
                     'action' => 'Delete Hotel',
-                    'description' => 'Deleted '.$hotel->hotelName.' in Hotels',
+                    'description' => 'Deleted ' . $hotel->hotelName . ' in Hotels',
                 ]);
 
                 $hotel->delete();
