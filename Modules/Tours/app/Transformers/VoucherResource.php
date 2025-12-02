@@ -61,7 +61,7 @@ class VoucherResource extends JsonResource
 
         // $convertedPrice = $basePrice * $currencyRate;
         $masayaServices = new MasayaServices;
-        $convertedPrice = $masayaServices->convertValue($basePrice,$currency);
+        $convertedPrice = $masayaServices->convertValue($basePrice, $currency);
         return [
             'name'        => $this->voucherName,
             'description' => $this->description,
@@ -87,11 +87,11 @@ class VoucherResource extends JsonResource
             'images' => ImageResource::collection(
                 $this->whenLoaded('voucherImage') ? $this->voucherImage : []
             ),
+            'package_inclusions' => $this->custom_inclusions !== "" ? $this->custom_inclusions : 'N/A',
+            'package_exclusions' => $this->custom_exclusions !== "" ? $this->custom_exclusions : 'N/A',
 
             'has_dynamic_rate' => !is_null($rate),
             'expired'          => \Carbon\Carbon::parse($this->validUntil)->isPast(),
         ];
     }
-
-
 }
