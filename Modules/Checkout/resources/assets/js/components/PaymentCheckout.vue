@@ -39,11 +39,17 @@ const paymentOption = ref("masaya_point");
 const paymentGatewayOptions = ref();
 
 const activePaymentGateways = () => {
-  let activePaymentMethods = props.paymentMethods.split(",");
+  let activePaymentMethods = props.paymentMethods;
+  if (typeof activePaymentMethods === 'string') {
+      activePaymentMethods = activePaymentMethods.split(",");
+  }
 
   paymentGatewayOptions.value = activePaymentMethods.map((item) => {
     if (item === "Wallet - Masaya Points") {
       return { label: "Masaya Point", value: "masaya_point" };
+    }
+    if (item === "E-Payment" || item === "Airwallex") {
+        return { label: "E-Payment", value: "airwallex" };
     }
     return {
       label: item,
