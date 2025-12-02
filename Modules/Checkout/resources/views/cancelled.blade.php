@@ -206,55 +206,63 @@
             border-right-style: none;
             border-bottom-style: none;
         }
-
     </style>
-    @vite(['resources/css/app.css', 'build-checkout'])
+    {{-- @vite(['resources/css/app.css', 'build-checkout']) --}}
     @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
-    {{--    <div style="height: 50vh;" class="container py-8 d-flex justify-content-center align-items-center">--}}
-    {{--        <div class="d-flex flex-column justify-content-center justify-center align-items-center align-content-center">--}}
-    {{--            <div class="d-flex flex-column justify-center">--}}
-    {{--                <img style="width: 200px; height: 200px" src="{{asset('assets/images/success.png')}}" alt="success">--}}
-    {{--            </div>--}}
-    {{--            <div class="text-center mt-4">--}}
-    {{--                <h1 class="tw-text-2xl tw-font-semibold">Transaction complete</h1>--}}
-    {{--                <p>We have sent you information to your email address</p>--}}
-    {{--            </div>--}}
-    {{--            <div class="text-center mt-4">--}}
-    {{--                <a href="{{isset($url) ? $url : '/'}}" class="btn btn-success">--}}
-    {{--                    Return Home--}}
-    {{--                </a>--}}
-    {{--            </div>--}}
-    {{--        </div>--}}
+    {{--    <div style="height: 50vh;" class="container py-8 d-flex justify-content-center align-items-center"> --}}
+    {{--        <div class="d-flex flex-column justify-content-center justify-center align-items-center align-content-center"> --}}
+    {{--            <div class="d-flex flex-column justify-center"> --}}
+    {{--                <img style="width: 200px; height: 200px" src="{{asset('assets/images/success.png')}}" alt="success"> --}}
+    {{--            </div> --}}
+    {{--            <div class="text-center mt-4"> --}}
+    {{--                <h1 class="tw-text-2xl tw-font-semibold">Transaction complete</h1> --}}
+    {{--                <p>We have sent you information to your email address</p> --}}
+    {{--            </div> --}}
+    {{--            <div class="text-center mt-4"> --}}
+    {{--                <a href="{{isset($url) ? $url : '/'}}" class="btn btn-success"> --}}
+    {{--                    Return Home --}}
+    {{--                </a> --}}
+    {{--            </div> --}}
+    {{--        </div> --}}
 
-    {{--    </div>--}}
+    {{--    </div> --}}
     <div class="container ">
         <div class="row tw-mx-auto mt-8">
             <div class="col-md-6 col-offset-3">
                 <div class="row">
                     @php
-                        $hotelId = \Illuminate\Support\Facades\Crypt::encryptString($transaction->hotelId)."?destination=null%20%20%20%20%20%20%20%20%20%20%20%20&startDate=2025-03-24%20%20%20%20%20%20%20%20%20%20%20%20&endDate=2025-03-25%20%20%20%20%20%20%20%20%20%20%20%20&adults=2&children=0&rooms=1"
+                        $hotelId =
+                            \Illuminate\Support\Facades\Crypt::encryptString($transaction->hotelId) .
+                            '?destination=null%20%20%20%20%20%20%20%20%20%20%20%20&startDate=2025-03-24%20%20%20%20%20%20%20%20%20%20%20%20&endDate=2025-03-25%20%20%20%20%20%20%20%20%20%20%20%20&adults=2&children=0&rooms=1';
                     @endphp
                     <div class="col">
-                        <p style="font-weight: 500" class="fs-5">Thanks {{auth()->user()->firstName}}!</p>
-                        <p class="mt-4 fs-4"><i class="fa fa-check-circle text-success mr-2"></i>Your booking in <a target="_blank" href="/hotels/{{$hotelId}}" style="font-weight: 500">{{$transaction->hotelName}}</a> was <span style="font-weight: 500" class="text-danger uppercase">cancelled</span>.</p>
+                        <p style="font-weight: 500" class="fs-5">Thanks {{ auth()->user()->firstName }}!</p>
+                        <p class="mt-4 fs-4"><i class="fa fa-check-circle text-success mr-2"></i>Your booking in <a
+                                target="_blank" href="/hotels/{{ $hotelId }}"
+                                style="font-weight: 500">{{ $transaction->hotelName }}</a> was <span
+                                style="font-weight: 500" class="text-danger uppercase">cancelled</span>.</p>
 
                     </div>
                 </div>
 
                 <div class="row mt-4">
                     <div class="col">
-                        <a target="_blank"  href="/hotels/{{$hotelId}}" style="font-weight: 500" class="fs-5 ">{{$transaction->hotelName}}</a>
-                        <p class="">{{$transaction->city}}, {{$transaction->country}}</p>
-                        <p class=""><span style="font-weight: 500">Phone</span> {{$transaction->contactNumber}}</p>
-                        <a class="text-info" href="https://mail.google.com/mail/?view=cm&fs=1&to={{ $transaction->email }}" target="_blank">Email property</a>
+                        <a target="_blank" href="/hotels/{{ $hotelId }}" style="font-weight: 500"
+                            class="fs-5 ">{{ $transaction->hotelName }}</a>
+                        <p class="">{{ $transaction->city }}, {{ $transaction->country }}</p>
+                        <p class=""><span style="font-weight: 500">Phone</span> {{ $transaction->contactNumber }}</p>
+                        <a class="text-info" href="https://mail.google.com/mail/?view=cm&fs=1&to={{ $transaction->email }}"
+                            target="_blank">Email property</a>
                     </div>
                 </div>
                 <div class="row mt-6">
                     <div style="height: 200px; background-color: #0a6aa1; padding: 0; margin: 0;" class="col-md-6 p-0">
-                        <input type="hidden" name="latitude" id="latitude" value="{{ $transaction->latitude }}" class="required-field">
-                        <input type="hidden" name="longitude" id="longitude" value="{{ $transaction->longitude }}" class="required-field">
+                        <input type="hidden" name="latitude" id="latitude" value="{{ $transaction->latitude }}"
+                            class="required-field">
+                        <input type="hidden" name="longitude" id="longitude" value="{{ $transaction->longitude }}"
+                            class="required-field">
                         <div id="demographicMap" style="height: 100%; width: 100%;"></div>
                     </div>
                     <div style="
@@ -264,7 +272,8 @@
                             background-size: cover;
                             background-position: center;
                             background-repeat: no-repeat;
-                        " class="col-md-6">
+                        "
+                        class="col-md-6">
                     </div>
 
                 </div>
@@ -278,15 +287,16 @@
                         <table class="table-striped table">
                             <tr>
                                 <td><span style="font-weight: 500">Your Reservation</span></td>
-                                <td class="text-right">{{ $nights }} night{{ $nights > 1 ? 's' : '' }}, {{ $transaction->bedConfiguration }}</td>
+                                <td class="text-right">{{ $nights }} night{{ $nights > 1 ? 's' : '' }},
+                                    {{ $transaction->bedConfiguration }}</td>
                             </tr>
                             <tr>
                                 <td><span style="font-weight: 500">Check-in</span></td>
-                                <td class="text-right">{{ $checkIn->format("l d F Y") }}</td>
+                                <td class="text-right">{{ $checkIn->format('l d F Y') }}</td>
                             </tr>
                             <tr>
                                 <td><span style="font-weight: 500">Check-out</span></td>
-                                <td class="text-right">{{ $checkOut->format("l d F Y") }}</td>
+                                <td class="text-right">{{ $checkOut->format('l d F Y') }}</td>
                             </tr>
                             <tr>
                                 <td><span style="font-weight: 500">Prepayment</span></td>
@@ -309,7 +319,7 @@
     </div>
 @endsection
 @section('customPageJS')
-     @vite(['resources/assets/js/app.js'], 'build-checkout')
+    @vite(['resources/assets/js/app.js'], 'build-checkout')
 
     <script>
         (g => {
@@ -342,8 +352,6 @@
         });
     </script>
     <script>
-
-
         let map;
         let marker;
 
@@ -356,13 +364,18 @@
         });
 
         async function initMap() {
-            const { Map } = await google.maps.importLibrary("maps");
+            const {
+                Map
+            } = await google.maps.importLibrary("maps");
 
             let lat = parseFloat(document.getElementById("latitude").value) || 14.5995;
             let lng = parseFloat(document.getElementById("longitude").value) || 120.9842;
 
             map = new Map(document.getElementById("demographicMap"), {
-                center: { lat: lat, lng: lng },
+                center: {
+                    lat: lat,
+                    lng: lng
+                },
                 zoom: 18,
                 fullscreenControl: true,
                 zoomControl: false,
@@ -375,7 +388,10 @@
 
             marker = new google.maps.Marker({
                 map: map,
-                position: { lat: lat, lng: lng },
+                position: {
+                    lat: lat,
+                    lng: lng
+                },
                 draggable: true
             });
 
@@ -402,7 +418,9 @@
                 let lng = place.geometry.location.lng();
 
                 inputAddress.value = place.name;
-                inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
+                inputAddress.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
                 // window.Livewire.dispatch('test',  place.formatted_address );
 
                 let latInput = document.getElementById("latitude");
@@ -411,17 +429,25 @@
                 latInput.value = lat;
                 lngInput.value = lng;
 
-                latInput.dispatchEvent(new Event('input', { bubbles: true }));
-                lngInput.dispatchEvent(new Event('input', { bubbles: true }));
+                latInput.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
+                lngInput.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
 
                 place.address_components.forEach((component) => {
                     if (component.types.includes("locality")) {
                         document.getElementById("city").value = component.long_name; // City
-                        document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
+                        document.getElementById("city").dispatchEvent(new Event('input', {
+                            bubbles: true
+                        }));
                     }
                     if (component.types.includes("country")) {
                         document.getElementById("country").value = component.long_name; // Country
-                        document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
+                        document.getElementById("country").dispatchEvent(new Event('input', {
+                            bubbles: true
+                        }));
                     }
                 })
                 google.maps.event.trigger(inputAddress, 'blur');
@@ -437,6 +463,5 @@
             map.setCenter(location);
             marker.setPosition(location);
         }
-
     </script>
 @endsection
