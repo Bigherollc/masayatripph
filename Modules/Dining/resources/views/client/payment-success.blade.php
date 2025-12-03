@@ -80,6 +80,21 @@
     </style>
     @vite(['resources/assets/sass/app.scss'], 'build-dining')
 @endsection
+@section('head')
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-R0Z4FP89J5"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+
+        gtag('config', 'G-R0Z4FP89J5');
+    </script>
+
+@endsection
 @section('content')
     @php
         $transactionDate = \Carbon\Carbon::parse($transactionDetails->updated_at)->format('F d, Y h:i A');
@@ -139,7 +154,7 @@
 
     <!-- Event snippet for Purchase conversion page -->
 
-    @if ($paymentMethod == 'card')
+    @if ($transaction->paymentMethod == 'card')
         <script>
             gtag('event', 'conversion', {
                 'send_to': 'AW-17741535405/wSoYCOyr_8obEK2x6YtC',

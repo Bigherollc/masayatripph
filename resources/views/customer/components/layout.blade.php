@@ -87,7 +87,7 @@
     </noscript>
 
     @yield('customPageCSS')
-
+    @yield('head')
     <style>
         * {
             scroll-behavior: unset !important;
