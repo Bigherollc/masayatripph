@@ -17,7 +17,7 @@
                <div v-if="showTypeAhead" class="popper-destination">
                   <div class="row">
                      <div class="col-md-12 d-flex flex-column gap-2">
-                        <label>Destinations we serve "bali, Indonesia", Philippines</label>
+                        <label>Destinations in the Philippines</label>
                         <div
                            v-if="loadingSearchHotels"
                            class="d-flex justify-content-center"
