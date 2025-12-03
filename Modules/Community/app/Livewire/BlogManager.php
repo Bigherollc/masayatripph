@@ -389,12 +389,12 @@ class BlogManager extends Component
         );
 
         if (!$existingRating) {
-                $post = Post::find($postId)->share_points;
+            $post = Post::find($postId)->share_points;
 
-                if($post->share_points > 0){
-                    (new MasayaPointsService)->add($userId, $post->share_points, 'Blog Share Reward');
-                    (new MasayaPointsService)->deduct($post->user_id, $post->share_points, 'Spent for rating');
-                }
+            if ($post->share_points > 0) {
+                (new MasayaPointsService)->add($userId, $post->share_points, 'Blog Share Reward');
+                (new MasayaPointsService)->deduct($post->user_id, $post->share_points, 'Spent for rating');
+            }
             // $settings = MasayaPointsSetting::first();
             // $rewardAmount = $settings->review_reward;
             // (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
@@ -453,11 +453,14 @@ class BlogManager extends Component
         return $this->averageRatings[$postId]['count'] ?? 0;
     }
 
+    public $givePointsSuccess = false;
+
     public function openGivePointsModal($postId)
     {
         $this->givePointsPostId = $postId;
         $this->pointsInput = '';
         $this->givePointsMessage = '';
+        $this->givePointsSuccess = false;
         $this->givePointsMode = true;
     }
 
@@ -466,6 +469,7 @@ class BlogManager extends Component
         $this->givePointsMode = false;
         $this->pointsInput = '';
         $this->givePointsMessage = '';
+        $this->givePointsSuccess = false;
     }
 
     public function submitGivePoints()
@@ -518,10 +522,13 @@ class BlogManager extends Component
             });
 
             $this->givePointsMessage = "✅ You successfully gave {$pointsToGive} points!";
+            $this->pointsInput = '';
+            $this->givePointsSuccess = true;
 
-            $this->closeGivePointsModal();
+            // $this->dispatch('points-given'); // Removed as we are using Done button now
         } catch (\Exception $e) {
             $this->givePointsMessage = 'Something went wrong while giving points.';
+            $this->givePointsSuccess = false;
         }
     }
 

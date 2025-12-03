@@ -1,6 +1,9 @@
 <div>
     @if (session()->has('success'))
-        <div class="alert alert-success text-center">{{ session('success') }}</div>
+        <div class="styled-success-alert">
+            <i class="fa fa-check-circle"></i>
+            <span>{{ session('success') }}</span>
+        </div>
     @endif
 
     <section class="header-section">
@@ -15,7 +18,8 @@
                 </div>
             @else
                 <div>
-                    <a href="#" class="write-blog-btn" data-bs-toggle="modal" data-bs-target="#loginModal">Write Blog</a>
+                    <a href="#" class="write-blog-btn" data-bs-toggle="modal" data-bs-target="#loginModal">Write
+                        Blog</a>
                 </div>
             @endif
         </div>
@@ -87,13 +91,16 @@
                 </div>
 
                 <div class="col-lg-9">
-                    <div wire:loading.delay wire:target="searchTerm, selectedCategories, selectedCountries, selectedAuthors" class="w-100 text-center">
+                    <div wire:loading.delay
+                        wire:target="searchTerm, selectedCategories, selectedCountries, selectedAuthors"
+                        class="w-100 text-center">
                         <div class="spinner-border" role="status">
                             <span class="visually-hidden">Loading...</span>
                         </div>
                     </div>
 
-                    <div wire:loading.remove wire:target="searchTerm, selectedCategories, selectedCountries, selectedAuthors">
+                    <div wire:loading.remove
+                        wire:target="searchTerm, selectedCategories, selectedCountries, selectedAuthors">
                         @if ($blogs && count($blogs) === 0)
                             <p class="text-center w-100">No blogs found.</p>
                         @endif
@@ -139,7 +146,8 @@
                                                             title="Like">
                                                         </i>
                                                     @endif
-                                                    <span class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
+                                                    <span
+                                                        class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
 
                                                     <!-- Dislike Button -->
                                                     @if (Auth::check())
@@ -155,7 +163,8 @@
                                                             title="Dislike">
                                                         </i>
                                                     @endif
-                                                    <span class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
+                                                    <span
+                                                        class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
 
                                                     <!-- Share Button -->
                                                     @if (Auth::check())
@@ -169,16 +178,18 @@
                                                             title="Share">
                                                         </i>
                                                     @endif
-                                                    <span class="share-count">{{ $this->getReactionCount($blog->id, 'shares_count') }}</span>
+                                                    <span
+                                                        class="share-count">{{ $this->getReactionCount($blog->id, 'shares_count') }}</span>
 
                                                     <!-- Star Rating - Integrated with Reactions -->
-                                                    <div class="star-rating-integrated" >
+                                                    <div class="star-rating-integrated">
                                                         @if (Auth::check())
                                                             <!-- Logged in user -->
                                                             @if ($hasUserRated)
                                                                 <!-- User has rated - show their rating -->
-                                                                <div class="rating-stars-integrated" data-post-id="{{ $blog->id }}">
-                                                                    @for($i = 1; $i <= 5; $i++)
+                                                                <div class="rating-stars-integrated"
+                                                                    data-post-id="{{ $blog->id }}">
+                                                                    @for ($i = 1; $i <= 5; $i++)
                                                                         <i class="fa fa-star cursor-pointer
                                                                             {{ $i <= $userRating ? 'text-warning' : 'text-secondary' }}"
                                                                             wire:click="ratePost({{ $blog->id }}, {{ $i }})"
@@ -194,8 +205,9 @@
                                                                 </small>
                                                             @else
                                                                 <!-- User hasn't rated - show empty stars with hover effect -->
-                                                                <div class="rating-stars-integrated" data-post-id="{{ $blog->id }}">
-                                                                    @for($i = 1; $i <= 5; $i++)
+                                                                <div class="rating-stars-integrated"
+                                                                    data-post-id="{{ $blog->id }}">
+                                                                    @for ($i = 1; $i <= 5; $i++)
                                                                         <i class="fa fa-star cursor-pointer text-secondary"
                                                                             wire:click="ratePost({{ $blog->id }}, {{ $i }})"
                                                                             onmouseover="highlightStars(this, {{ $i }})"
@@ -211,8 +223,9 @@
                                                             @endif
                                                         @else
                                                             <!-- Guest user - show average rating with stars filled -->
-                                                            <div class="rating-stars-integrated" data-bs-toggle="modal" data-bs-target="#loginModal">
-                                                                @for($i = 1; $i <= 5; $i++)
+                                                            <div class="rating-stars-integrated"
+                                                                data-bs-toggle="modal" data-bs-target="#loginModal">
+                                                                @for ($i = 1; $i <= 5; $i++)
                                                                     <i class="fa fa-star cursor-pointer
                                                                         {{ $i <= $averageRating ? 'text-warning' : 'text-secondary' }}"
                                                                         style="font-size: 14px;"
@@ -228,15 +241,13 @@
 
                                                     <!-- Give Points Button -->
                                                     @if (Auth::check())
-                                                        <button
-                                                            class="btn btn-sm btn-outline-success ms-2"
+                                                        <button class="btn btn-sm btn-outline-success ms-2"
                                                             wire:click="openGivePointsModal({{ $blog->id }})"
                                                             title="Give points to this post">
                                                             <i class="fa fa-gift me-1"></i> Give Points
                                                         </button>
                                                     @else
-                                                        <button
-                                                            class="btn btn-sm btn-outline-secondary ms-2"
+                                                        <button class="btn btn-sm btn-outline-secondary ms-2"
                                                             data-bs-toggle="modal" data-bs-target="#loginModal"
                                                             title="Login to give points">
                                                             <i class="fa fa-gift me-1"></i> Give Points
@@ -282,7 +293,9 @@
                             <div class="mb-3">
                                 <label class="form-label">Blog Title</label>
                                 <input type="text" class="form-control" wire:model="title">
-                                @error('title')<span class="text-danger">{{ $message }}</span>@enderror
+                                @error('title')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
                             </div>
 
                             <div class="row">
@@ -294,12 +307,16 @@
                                             <option value="{{ $country->name }}">{{ $country->name }}</option>
                                         @endforeach
                                     </select>
-                                    @error('country')<span class="text-danger">{{ $message }}</span>@enderror
+                                    @error('country')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">City</label>
                                     <input type="text" class="form-control" wire:model="city">
-                                    @error('city')<span class="text-danger">{{ $message }}</span>@enderror
+                                    @error('city')
+                                        <span class="text-danger">{{ $message }}</span>
+                                    @enderror
                                 </div>
                             </div>
 
@@ -311,7 +328,9 @@
                                         <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                                     @endforeach
                                 </select>
-                                @error('category_id')<span class="text-danger">{{ $message }}</span>@enderror
+                                @error('category_id')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
                             </div>
 
                             <!-- Add Share Points Field -->
@@ -320,7 +339,8 @@
                                     Share Reward Points
                                     <small class="text-muted">(Points users earn when sharing this post)</small>
                                 </label>
-                                <input type="number" class="form-control" wire:model="share_points" placeholder="Enter points to reward for sharing">
+                                <input type="number" class="form-control" wire:model="share_points"
+                                    placeholder="Enter points to reward for sharing">
                                 <div class="form-text">
                                     Set how many points you want to reward users who share this post.
                                     Points will be deducted from your balance when users share.
@@ -331,13 +351,17 @@
                                 <label class="form-label">Cover Image</label>
                                 <input type="file" class="form-control" wire:model="image">
                                 <div wire:loading wire:target="image" class="mt-2">Uploading...</div>
-                                @error('image')<span class="text-danger">{{ $message }}</span>@enderror
+                                @error('image')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
                             </div>
 
                             <div class="mb-3" wire:ignore>
                                 <label class="form-label">Blog Content</label>
                                 <textarea id="post_description" class="form-control" wire:model="description"></textarea>
-                                @error('description')<span class="text-danger">{{ $message }}</span>@enderror
+                                @error('description')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
                             </div>
 
                             <button type="submit" class="btn btn-primary">
@@ -400,24 +424,28 @@
 
                     <div class="modal-body">
                         <p>Enter the number of points you want to give:</p>
-                        <input type="number" class="form-control mb-3"
-                            id="pointsInputField"
-                            onchange="@this.set('pointsInput', this.value)" 
-                            placeholder="Enter points" min="1">
+                        <input type="number" class="form-control mb-3" id="pointsInputField"
+                            onchange="@this.set('pointsInput', this.value)" placeholder="Enter points"
+                            min="1">
 
                         @if ($givePointsMessage)
-                            <div class="alert alert-info text-center">
-                                {{ $givePointsMessage }}
+                            <div class="modal-success-message">
+                                <i class="fa fa-check-circle"></i> {{ $givePointsMessage }}
                             </div>
                         @endif
                     </div>
 
                     <div class="modal-footer">
-                        <button class="btn btn-secondary" wire:click="closeGivePointsModal">Cancel</button>
-                        <button class="btn btn-primary" wire:click="submitGivePoints" wire:loading.attr="disabled">
-                            <span wire:loading.remove>Give Points</span>
-                            <span wire:loading>Processing...</span>
-                        </button>
+                        @if ($givePointsSuccess)
+                            <button class="btn btn-success" wire:click="closeGivePointsModal">Done</button>
+                        @else
+                            <button class="btn btn-secondary" wire:click="closeGivePointsModal">Cancel</button>
+                            <button class="btn btn-primary" wire:click="submitGivePoints"
+                                wire:loading.attr="disabled">
+                                <span wire:loading.remove>Give Points</span>
+                                <span wire:loading>Processing...</span>
+                            </button>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -427,230 +455,282 @@
 </div>
 
 @section('customPageJS')
-<script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
-<script>
-// Star Rating Hover Functions
-function highlightStars(element, rating) {
-    const stars = element.parentElement.querySelectorAll('.fa-star');
-    stars.forEach((star, index) => {
-        if (index < rating) {
-            star.classList.add('text-warning');
-            star.classList.remove('text-secondary');
-        }
-    });
-}
-
-function resetStars(postId, userRating) {
-    const starsContainer = document.querySelector(`[data-post-id="${postId}"]`);
-    if (!starsContainer) return;
-
-    const stars = starsContainer.querySelectorAll('.fa-star');
-    stars.forEach((star, index) => {
-        if (index < userRating) {
-            star.classList.add('text-warning');
-            star.classList.remove('text-secondary');
-        } else {
-            star.classList.remove('text-warning');
-            star.classList.add('text-secondary');
-        }
-    });
-}
-
-function resetUnratedStars(postId) {
-    const starsContainer = document.querySelector(`[data-post-id="${postId}"]`);
-    if (!starsContainer) return;
-
-    const stars = starsContainer.querySelectorAll('.fa-star');
-    stars.forEach((star) => {
-        star.classList.remove('text-warning');
-        star.classList.add('text-secondary');
-    });
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-    let tinyMceEditor = null;
-
-    // Function to initialize TinyMCE
-    function initTinyMCE() {
-        // Clean up existing editor
-        if (tinyMceEditor) {
-            tinymce.remove(tinyMceEditor);
-            tinyMceEditor = null;
+    <script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js"
+        referrerpolicy="origin"></script>
+    <style>
+        /* Styled Success Message */
+        .styled-success-alert {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #34d399;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 0.3s ease-in-out;
         }
 
-        // Find the textarea in the modal
-        const textarea = document.querySelector('#post_description');
-        if (!textarea) return;
+        .styled-success-alert i {
+            font-size: 1.25rem;
+            color: #10b981;
+        }
 
-        // Generate unique ID to avoid conflicts
-        const uniqueId = 'post_description_' + Date.now();
-        textarea.id = uniqueId;
+        /* Modal Success Message */
+        .modal-success-message {
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #6ee7b7;
+            border-radius: 0.375rem;
+            padding: 0.75rem;
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
 
-        // Initialize TinyMCE
-        tinyMceEditor = tinymce.init({
-            selector: '#' + uniqueId,
-            height: 300,
-            plugins: 'link lists image code table',
-            toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
-            setup: function(editor) {
-                // Set initial content from Livewire
-                const livewireComponent = @this;
-                editor.on('init', function() {
-                    if (livewireComponent.get('description')) {
-                        editor.setContent(livewireComponent.get('description'));
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <script>
+        // ... existing JS ...
+        // Star Rating Hover Functions
+        function highlightStars(element, rating) {
+            const stars = element.parentElement.querySelectorAll('.fa-star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('text-warning');
+                    star.classList.remove('text-secondary');
+                }
+            });
+        }
+
+        function resetStars(postId, userRating) {
+            const starsContainer = document.querySelector(`[data-post-id="${postId}"]`);
+            if (!starsContainer) return;
+
+            const stars = starsContainer.querySelectorAll('.fa-star');
+            stars.forEach((star, index) => {
+                if (index < userRating) {
+                    star.classList.add('text-warning');
+                    star.classList.remove('text-secondary');
+                } else {
+                    star.classList.remove('text-warning');
+                    star.classList.add('text-secondary');
+                }
+            });
+        }
+
+        function resetUnratedStars(postId) {
+            const starsContainer = document.querySelector(`[data-post-id="${postId}"]`);
+            if (!starsContainer) return;
+
+            const stars = starsContainer.querySelectorAll('.fa-star');
+            stars.forEach((star) => {
+                star.classList.remove('text-warning');
+                star.classList.add('text-secondary');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            let tinyMceEditor = null;
+
+            // Function to initialize TinyMCE
+            function initTinyMCE() {
+                // Clean up existing editor
+                if (tinyMceEditor) {
+                    tinymce.remove(tinyMceEditor);
+                    tinyMceEditor = null;
+                }
+
+                // Find the textarea in the modal
+                const textarea = document.querySelector('#post_description');
+                if (!textarea) return;
+
+                // Generate unique ID to avoid conflicts
+                const uniqueId = 'post_description_' + Date.now();
+                textarea.id = uniqueId;
+
+                // Initialize TinyMCE
+                tinyMceEditor = tinymce.init({
+                    selector: '#' + uniqueId,
+                    height: 300,
+                    plugins: 'link lists image code table',
+                    toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+                    setup: function(editor) {
+                        // Set initial content from Livewire
+                        const livewireComponent = @this;
+                        editor.on('init', function() {
+                            if (livewireComponent.get('description')) {
+                                editor.setContent(livewireComponent.get('description'));
+                            }
+                        });
+
+                        // Update Livewire on content change
+                        editor.on('change blur keyup', function() {
+                            const content = editor.getContent();
+                            livewireComponent.set('description', content);
+                        });
                     }
                 });
+            }
 
-                // Update Livewire on content change
-                editor.on('change blur keyup', function() {
-                    const content = editor.getContent();
-                    livewireComponent.set('description', content);
+            // Function to destroy TinyMCE
+            function destroyTinyMCE() {
+                if (tinyMceEditor) {
+                    tinymce.remove(tinyMceEditor);
+                    tinyMceEditor = null;
+                }
+            }
+
+            // Watch for modal open/close using MutationObserver
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    mutation.addedNodes.forEach(function(node) {
+                        if (node.nodeType === 1 && node.querySelector && node.querySelector(
+                                '#post_description')) {
+                            // Modal opened - wait a bit for DOM to be ready
+                            setTimeout(initTinyMCE, 100);
+                        }
+                    });
+
+                    mutation.removedNodes.forEach(function(node) {
+                        if (node.nodeType === 1 && node.querySelector && node.querySelector(
+                                '#post_description')) {
+                            // Modal closed - cleanup
+                            destroyTinyMCE();
+                        }
+                    });
+                });
+            });
+
+            // Start observing
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+
+            // Initialize if modal is already open
+            if (document.querySelector('#post_description')) {
+                setTimeout(initTinyMCE, 300);
+            }
+
+            // =======================
+            // Featured Carousel Code
+            // =======================
+            const carousel = document.querySelector('.featured-carousel');
+            const cards = document.querySelectorAll('.featured-card');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const dotsContainer = document.getElementById('carouselDots');
+
+            if (!carousel || !cards.length) return;
+
+            let currentIndex = 0;
+            const cardsPerView = getCardsPerView();
+            let autoScrollInterval;
+
+            function createDots() {
+                dotsContainer.innerHTML = '';
+                const totalDots = Math.ceil(cards.length / cardsPerView);
+
+                for (let i = 0; i < totalDots; i++) {
+                    const dot = document.createElement('div');
+                    dot.classList.add('carousel-dot');
+                    if (i === 0) dot.classList.add('active');
+                    dot.addEventListener('click', () => goToSlide(i));
+                    dotsContainer.appendChild(dot);
+                }
+            }
+
+            function getCardsPerView() {
+                if (window.innerWidth <= 768) return 1;
+                if (window.innerWidth <= 991) return 2;
+                return 3;
+            }
+
+            function updateCarousel() {
+                const cardWidth = cards[0].offsetWidth + 20;
+                carousel.style.transform = `translateX(-${currentIndex * cardWidth}px)`;
+
+                const dots = document.querySelectorAll('.carousel-dot');
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === currentIndex);
                 });
             }
-        });
-    }
 
-    // Function to destroy TinyMCE
-    function destroyTinyMCE() {
-        if (tinyMceEditor) {
-            tinymce.remove(tinyMceEditor);
-            tinyMceEditor = null;
-        }
-    }
+            function goToSlide(index) {
+                const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
+                currentIndex = Math.max(0, Math.min(index, maxIndex));
+                updateCarousel();
+            }
 
-    // Watch for modal open/close using MutationObserver
-    const observer = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-            mutation.addedNodes.forEach(function(node) {
-                if (node.nodeType === 1 && node.querySelector && node.querySelector('#post_description')) {
-                    // Modal opened - wait a bit for DOM to be ready
-                    setTimeout(initTinyMCE, 100);
+            function nextSlide() {
+                const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
+                if (currentIndex < maxIndex) {
+                    currentIndex++;
+                } else {
+                    currentIndex = 0;
                 }
-            });
+                updateCarousel();
+            }
 
-            mutation.removedNodes.forEach(function(node) {
-                if (node.nodeType === 1 && node.querySelector && node.querySelector('#post_description')) {
-                    // Modal closed - cleanup
-                    destroyTinyMCE();
+            function prevSlide() {
+                const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
+                if (currentIndex > 0) {
+                    currentIndex--;
+                } else {
+                    currentIndex = maxIndex;
                 }
-            });
-        });
-    });
+                updateCarousel();
+            }
 
-    // Start observing
-    observer.observe(document.body, {
-        childList: true,
-        subtree: true
-    });
+            function startAutoScroll() {
+                autoScrollInterval = setInterval(() => {
+                    nextSlide();
+                }, 5000);
+            }
 
-    // Initialize if modal is already open
-    if (document.querySelector('#post_description')) {
-        setTimeout(initTinyMCE, 300);
-    }
+            function stopAutoScroll() {
+                clearInterval(autoScrollInterval);
+            }
 
-    // =======================
-    // Featured Carousel Code
-    // =======================
-    const carousel = document.querySelector('.featured-carousel');
-    const cards = document.querySelectorAll('.featured-card');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const dotsContainer = document.getElementById('carouselDots');
+            function handleResize() {
+                const newCardsPerView = getCardsPerView();
+                if (newCardsPerView !== cardsPerView) {
+                    currentIndex = 0;
+                    createDots();
+                    updateCarousel();
+                }
+            }
 
-    if (!carousel || !cards.length) return;
+            prevBtn.addEventListener('click', prevSlide);
+            nextBtn.addEventListener('click', nextSlide);
+            window.addEventListener('resize', handleResize);
 
-    let currentIndex = 0;
-    const cardsPerView = getCardsPerView();
-    let autoScrollInterval;
+            carousel.addEventListener('mouseenter', stopAutoScroll);
+            carousel.addEventListener('mouseleave', startAutoScroll);
+            prevBtn.addEventListener('mouseenter', stopAutoScroll);
+            nextBtn.addEventListener('mouseleave', startAutoScroll);
 
-    function createDots() {
-        dotsContainer.innerHTML = '';
-        const totalDots = Math.ceil(cards.length / cardsPerView);
-
-        for (let i = 0; i < totalDots; i++) {
-            const dot = document.createElement('div');
-            dot.classList.add('carousel-dot');
-            if (i === 0) dot.classList.add('active');
-            dot.addEventListener('click', () => goToSlide(i));
-            dotsContainer.appendChild(dot);
-        }
-    }
-
-    function getCardsPerView() {
-        if (window.innerWidth <= 768) return 1;
-        if (window.innerWidth <= 991) return 2;
-        return 3;
-    }
-
-    function updateCarousel() {
-        const cardWidth = cards[0].offsetWidth + 20;
-        carousel.style.transform = `translateX(-${currentIndex * cardWidth}px)`;
-
-        const dots = document.querySelectorAll('.carousel-dot');
-        dots.forEach((dot, index) => {
-            dot.classList.toggle('active', index === currentIndex);
-        });
-    }
-
-    function goToSlide(index) {
-        const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
-        currentIndex = Math.max(0, Math.min(index, maxIndex));
-        updateCarousel();
-    }
-
-    function nextSlide() {
-        const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
-        if (currentIndex < maxIndex) {
-            currentIndex++;
-        } else {
-            currentIndex = 0;
-        }
-        updateCarousel();
-    }
-
-    function prevSlide() {
-        const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
-        if (currentIndex > 0) {
-            currentIndex--;
-        } else {
-            currentIndex = maxIndex;
-        }
-        updateCarousel();
-    }
-
-    function startAutoScroll() {
-        autoScrollInterval = setInterval(() => {
-            nextSlide();
-        }, 5000);
-    }
-
-    function stopAutoScroll() {
-        clearInterval(autoScrollInterval);
-    }
-
-    function handleResize() {
-        const newCardsPerView = getCardsPerView();
-        if (newCardsPerView !== cardsPerView) {
-            currentIndex = 0;
             createDots();
             updateCarousel();
-        }
-    }
-
-    prevBtn.addEventListener('click', prevSlide);
-    nextBtn.addEventListener('click', nextSlide);
-    window.addEventListener('resize', handleResize);
-
-    carousel.addEventListener('mouseenter', stopAutoScroll);
-    carousel.addEventListener('mouseleave', startAutoScroll);
-    prevBtn.addEventListener('mouseenter', stopAutoScroll);
-    nextBtn.addEventListener('mouseleave', startAutoScroll);
-
-    createDots();
-    updateCarousel();
-    startAutoScroll();
-});
-
-</script>
-
+            startAutoScroll();
+        });
+    </script>
 @endsection
