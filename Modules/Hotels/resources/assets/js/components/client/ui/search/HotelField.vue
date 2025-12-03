@@ -11,7 +11,7 @@
 		<div v-if="showTypeAhead" class="popper-destination">
 			<div class="row">
 				<div class="col-md-12 d-flex flex-column gap-2">
-					<label>{{ props.translations.destinations_philippines || 'Destinations in the Philippines' }}</label>
+					<label>Destinations we serve "bali, Indonesia", Philippines</label>
 					<div v-if="loading" class="d-flex justify-content-center">
 						<i class="fa-solid fa-spinner spinner"></i>
 					</div>
