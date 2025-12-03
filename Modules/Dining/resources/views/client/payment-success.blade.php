@@ -7,7 +7,8 @@
             content: '|';
             color: #6c757d;
         }
-         .cover-image-main {
+
+        .cover-image-main {
             height: 10rem;
             background-repeat: no-repeat;
             background-position: center;
@@ -21,7 +22,7 @@
             background-size: cover;
         }
 
-        
+
         .main {
             display: flex;
             flex-direction: column;
@@ -82,39 +83,43 @@
 @section('content')
     @php
         $transactionDate = \Carbon\Carbon::parse($transactionDetails->updated_at)->format('F d, Y h:i A');
-        $amountPaid = strtolower($transactionDetails->paymentMethod) === 'masaya points'
-        ? $transactionDetails->amountPaid . ' masaya points'
-        : (strtolower($transactionDetails->currency) === 'php'
-            ? '₱' . number_format($transactionDetails->amountPaid, 2)
-            : $transactionDetails->currency . ' ' . number_format($transactionDetails->amountPaid, 2));
+        $amountPaid =
+            strtolower($transactionDetails->paymentMethod) === 'masaya points'
+                ? $transactionDetails->amountPaid . ' masaya points'
+                : (strtolower($transactionDetails->currency) === 'php'
+                    ? '₱' . number_format($transactionDetails->amountPaid, 2)
+                    : $transactionDetails->currency . ' ' . number_format($transactionDetails->amountPaid, 2));
     @endphp
     <section class="trending pt-4 pb-0">
         <div class="container">
             <div id="dining-app">
                 <div class="row">
                     <main class="main mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
                             <circle cx="12" cy="12" r="10" />
                             <path d="M9 12l2 2 4-4" />
                         </svg>
                         <h3 class="text-2xl font-semibold">Payment Successful</h3>
-                        <p class="mt-2 text-gray-500">Thank you {{auth()->user()->firstName}} for your purchase!</p>
+                        <p class="mt-2 text-gray-500">Thank you {{ auth()->user()->firstName }} for your purchase!</p>
                         <div class="details">
                             <div>
                                 <span>Restaurant:</span>
-                                <span class="font-medium">{{$transaction->userVouchers->first()->voucherRestaurant->restaurant->name}}</span>
+                                <span
+                                    class="font-medium">{{ $transaction->userVouchers->first()->voucherRestaurant->restaurant->name }}</span>
                             </div>
                             <div>
                                 <span>Voucher:</span>
-                                <span class="font-medium">{{$transaction->userVouchers->first()->voucherRestaurant->name}}</span>
+                                <span
+                                    class="font-medium">{{ $transaction->userVouchers->first()->voucherRestaurant->name }}</span>
                             </div>
                             <div>
                                 <span>Discount:</span>
-                                <span class="font-medium">{{$transaction->userVouchers->first()->discount}}</span>
+                                <span class="font-medium">{{ $transaction->userVouchers->first()->discount }}</span>
                             </div>
                             <div>
                                 <span>Amount Paid:</span>
-                                <span class="font-medium">{{$amountPaid ?? '-'}}</span>
+                                <span class="font-medium">{{ $amountPaid ?? '-' }}</span>
                             </div>
                             <div>
                                 <span>Date & Time:</span>
@@ -122,7 +127,7 @@
                             </div>
                             <div>
                                 <span>Reference Number:</span>
-                                <span class="font-medium">{{$transactionDetails->transactionNumber}}</span>
+                                <span class="font-medium">{{ $transactionDetails->transactionNumber }}</span>
                             </div>
                         </div>
                         <a href="/membership/my-account#dining-vouchers" class="button">View Vouchers</a>
@@ -131,12 +136,23 @@
             </div>
         </div>
     </section>
+
+    <!-- Event snippet for Purchase conversion page -->
+
+    @if ($paymentMethod == 'card')
+        <script>
+            gtag('event', 'conversion', {
+                'send_to': 'AW-17741535405/wSoYCOyr_8obEK2x6YtC',
+                'value': {{ $transactionDetails->amountPaid }},
+                'currency': '{{ $transactionDetails->currency }}',
+                'transaction_id': '{{ $transactionDetails->transactionNumber }}'
+            });
+        </script>
+    @endif
 @endsection
 
 
 @section('customPageJS')
     @vite(['resources/assets/js/app.js'], 'build-dining')
-    <script>
-    </script>
+    <script></script>
 @endsection
-

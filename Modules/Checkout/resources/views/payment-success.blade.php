@@ -206,84 +206,94 @@
             border-right-style: none;
             border-bottom-style: none;
         }
-
     </style>
     @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
-    {{--    <div style="height: 50vh;" class="container py-8 d-flex justify-content-center align-items-center">--}}
-    {{--        <div class="d-flex flex-column justify-content-center justify-center align-items-center align-content-center">--}}
-    {{--            <div class="d-flex flex-column justify-center">--}}
-    {{--                <img style="width: 200px; height: 200px" src="{{asset('assets/images/success.png')}}" alt="success">--}}
-    {{--            </div>--}}
-    {{--            <div class="text-center mt-4">--}}
-    {{--                <h1 class="tw-text-2xl tw-font-semibold">Transaction complete</h1>--}}
-    {{--                <p>We have sent you information to your email address</p>--}}
-    {{--            </div>--}}
-    {{--            <div class="text-center mt-4">--}}
-    {{--                <a href="{{isset($url) ? $url : '/'}}" class="btn btn-success">--}}
-    {{--                    Return Home--}}
-    {{--                </a>--}}
-    {{--            </div>--}}
-    {{--        </div>--}}
+    {{--    <div style="height: 50vh;" class="container py-8 d-flex justify-content-center align-items-center"> --}}
+    {{--        <div class="d-flex flex-column justify-content-center justify-center align-items-center align-content-center"> --}}
+    {{--            <div class="d-flex flex-column justify-center"> --}}
+    {{--                <img style="width: 200px; height: 200px" src="{{asset('assets/images/success.png')}}" alt="success"> --}}
+    {{--            </div> --}}
+    {{--            <div class="text-center mt-4"> --}}
+    {{--                <h1 class="tw-text-2xl tw-font-semibold">Transaction complete</h1> --}}
+    {{--                <p>We have sent you information to your email address</p> --}}
+    {{--            </div> --}}
+    {{--            <div class="text-center mt-4"> --}}
+    {{--                <a href="{{isset($url) ? $url : '/'}}" class="btn btn-success"> --}}
+    {{--                    Return Home --}}
+    {{--                </a> --}}
+    {{--            </div> --}}
+    {{--        </div> --}}
 
-    {{--    </div>--}}
+    {{--    </div> --}}
     <div class="container ">
         <div class="row tw-mx-auto mt-8">
             <div class="col-md-6 col-offset-3">
                 <div class="row">
                     @php
-                        $hotelId = \Illuminate\Support\Facades\Crypt::encryptString($transaction->hotelId)."?destination=null%20%20%20%20%20%20%20%20%20%20%20%20&startDate=2025-03-24%20%20%20%20%20%20%20%20%20%20%20%20&endDate=2025-03-25%20%20%20%20%20%20%20%20%20%20%20%20&adults=2&children=0&rooms=1"
+                        $hotelId =
+                            \Illuminate\Support\Facades\Crypt::encryptString($transaction->hotelId) .
+                            '?destination=null%20%20%20%20%20%20%20%20%20%20%20%20&startDate=2025-03-24%20%20%20%20%20%20%20%20%20%20%20%20&endDate=2025-03-25%20%20%20%20%20%20%20%20%20%20%20%20&adults=2&children=0&rooms=1';
                     @endphp
                     <div class="col">
-                        <p style="font-weight: 500" class="fs-5">Thanks {{auth()->user()->firstName}}!</p>
+                        <p style="font-weight: 500" class="fs-5">Thanks {{ auth()->user()->firstName }}!</p>
                         <p class="mt-4 fs-4"><i class="fa fa-check-circle text-success mr-2"></i>Your booking in <a
-                                target="_blank" href="/hotels/{{$hotelId}}"
-                                style="font-weight: 500">{{$transaction->hotelName}}</a> was <span
+                                target="_blank" href="/hotels/{{ $hotelId }}"
+                                style="font-weight: 500">{{ $transaction->hotelName }}</a> was <span
                                 style="font-weight: 500" class=" text-success">confirmed</span>.</p>
 
                         <ul class="mt-4">
                             <li><i class="fa fa-check text-success mr-2"></i> <a target="_blank"
-                                                                                 href="/hotels/{{$hotelId}}"
-                                                                                 style="font-weight: 500">{{$transaction->hotelName}}</a>
+                                    href="/hotels/{{ $hotelId }}"
+                                    style="font-weight: 500">{{ $transaction->hotelName }}</a>
                                 is expecting
                                 you on <span
-                                    style="font-weight: 500">{{\Carbon\Carbon::parse($transaction->desiredDate ?? $transaction->checkIn)->format('d F')}}</span>
+                                    style="font-weight: 500">{{ \Carbon\Carbon::parse($transaction->desiredDate ?? $transaction->checkIn)->format('d F') }}</span>
                             </li>
-                            <li><i class="fa fa-check text-success mr-2"></i>Your <a href="#" style="font-weight: 500">payment</a>
+                            <li><i class="fa fa-check text-success mr-2"></i>Your <a href="#"
+                                    style="font-weight: 500">payment</a>
                                 will
                                 be handed by <a target="_blank"
-                                                href="/hotels/{{$hotelId}}">{{$transaction->hotelName}}</a>. The <a
+                                    href="/hotels/{{ $hotelId }}">{{ $transaction->hotelName }}</a>. The <a
                                     href="#" style="font-weight: 500">payment's</a> section below has more details.
                             </li>
-                            {{--                    <li>Make changes to your booking or ask the property a question in just few clicks</li>--}}
+                            {{--                    <li>Make changes to your booking or ask the property a question in just few clicks</li> --}}
                         </ul>
                     </div>
                 </div>
-                @if( $transaction->transactionType === 'Travel Package')
+                @if ($transaction->transactionType === 'Travel Package')
                     <div class="row mt-4">
                         <div class="col">
-                            <p class="font-semibold mr-3">{{$transaction->tourName}}</p>
+                            <p class="font-semibold mr-3">{{ $transaction->tourName }}</p>
                             <p class="d-flex">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="25"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"></path></svg>
-                                <span class="mr-3"> {{$transaction->tourCity}}, {{$transaction->tourCountry}}</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke-width="1.5" stroke="currentColor" height="25">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z">
+                                    </path>
+                                </svg>
+                                <span class="mr-3"> {{ $transaction->tourCity }}, {{ $transaction->tourCountry }}</span>
                             </p>
                         </div>
                     </div>
                 @else
                     <div class="row mt-4">
                         <div class="col">
-                            <a target="_blank" href="/hotels/{{$hotelId}}" style="font-weight: 500"
-                               class="fs-5 ">{{$transaction->hotelName}}</a>
-                            <p class="">{{$transaction->city}}, {{$transaction->country}}</p>
-                            <p class=""><span style="font-weight: 500">Phone</span> {{$transaction->contactNumber}}</p>
+                            <a target="_blank" href="/hotels/{{ $hotelId }}" style="font-weight: 500"
+                                class="fs-5 ">{{ $transaction->hotelName }}</a>
+                            <p class="">{{ $transaction->city }}, {{ $transaction->country }}</p>
+                            <p class=""><span style="font-weight: 500">Phone</span> {{ $transaction->contactNumber }}
+                            </p>
                             <a class="text-info"
-                               href="https://mail.google.com/mail/?view=cm&fs=1&to={{ $transaction->email }}"
-                               target="_blank">Email property</a>
+                                href="https://mail.google.com/mail/?view=cm&fs=1&to={{ $transaction->email }}"
+                                target="_blank">Email property</a>
                         </div>
                     </div>
                 @endif
-                @if( $transaction->transactionType === 'Travel Package')
+                @if ($transaction->transactionType === 'Travel Package')
                     <div class="row mt-6">
                         <div style="
                             height: 400px;
@@ -292,7 +302,8 @@
                             background-size: cover;
                             background-position: center;
                             background-repeat: no-repeat;
-                        " class="col-md-12">
+                        "
+                            class="col-md-12">
                         </div>
 
                     </div>
@@ -300,9 +311,9 @@
                     <div class="row mt-6">
                         <div style="height: 200px; background-color: #0a6aa1; padding: 0; margin: 0;" class="col-md-6 p-0">
                             <input type="hidden" name="latitude" id="latitude" value="{{ $transaction->latitude }}"
-                                   class="required-field">
+                                class="required-field">
                             <input type="hidden" name="longitude" id="longitude" value="{{ $transaction->longitude }}"
-                                   class="required-field">
+                                class="required-field">
                             <div id="demographicMap" style="height: 100%; width: 100%;"></div>
                         </div>
                         <div style="
@@ -312,7 +323,8 @@
                             background-size: cover;
                             background-position: center;
                             background-repeat: no-repeat;
-                        " class="col-md-6">
+                        "
+                            class="col-md-6">
                         </div>
 
                     </div>
@@ -325,14 +337,14 @@
                 @endphp
                 <div class="row mt-6">
                     <div class="col">
-                        {{--                        <pre>--}}
-                        {{--                            {{json_encode($transaction,JSON_PRETTY_PRINT)}}--}}
-                        {{--                        </pre>--}}
-                        @if( $transaction->transactionType === 'Travel Package')
+                        {{--                        <pre> --}}
+                        {{--                            {{json_encode($transaction,JSON_PRETTY_PRINT)}} --}}
+                        {{--                        </pre> --}}
+                        @if ($transaction->transactionType === 'Travel Package')
                             <table class="table-striped table">
                                 <tr>
                                     <td><span style="font-weight: 500">Tour Date</span></td>
-                                    <td class="text-right">{{ $desiredDate->format("l d F Y") }}</td>
+                                    <td class="text-right">{{ $desiredDate->format('l d F Y') }}</td>
                                 </tr>
                                 <tr>
                                     <td><span style="font-weight: 500">Total pax</span></td>
@@ -355,11 +367,11 @@
                                 </tr>
                                 <tr>
                                     <td><span style="font-weight: 500">Check-in</span></td>
-                                    <td class="text-right">{{ $checkIn->format("l d F Y") }}</td>
+                                    <td class="text-right">{{ $checkIn->format('l d F Y') }}</td>
                                 </tr>
                                 <tr>
                                     <td><span style="font-weight: 500">Check-out</span></td>
-                                    <td class="text-right">{{ $checkOut->format("l d F Y") }}</td>
+                                    <td class="text-right">{{ $checkOut->format('l d F Y') }}</td>
                                 </tr>
                                 <tr>
                                     <td><span style="font-weight: 500">Prepayment</span></td>
@@ -374,21 +386,34 @@
                 </div>
                 <div class="row mt-6 mb-8">
                     <div class="col text-center">
-                        <a href="/checkout/cancel-booking/{{ $transaction->id }}"
-                           class="btn btn-danger"
-                           onclick="return confirm('Are you sure you want to cancel this booking?');">
+                        <a href="/checkout/cancel-booking/{{ $transaction->id }}" class="btn btn-danger"
+                            onclick="return confirm('Are you sure you want to cancel this booking?');">
                             Cancel Booking
                         </a>
                     </div>
-                    <i><p class="text-danger mt-6">* This booking is non-refundable. Changing the dates of your stay is
-                            not possible</p></i>
+                    <i>
+                        <p class="text-danger mt-6">* This booking is non-refundable. Changing the dates of your stay is
+                            not possible</p>
+                    </i>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Event snippet for Purchase conversion page -->
+    @if ($paymentMethod == 'card')
+        <script>
+            gtag('event', 'conversion', {
+                'send_to': 'AW-17741535405/wSoYCOyr_8obEK2x6YtC',
+                'value': {{ $transaction->amountPaid }},
+                'currency': '{{ $transaction->currency }}',
+                'transaction_id': '{{ $transaction->transactionNumber }}'
+            });
+        </script>
+    @endif
 @endsection
 @section('customPageJS')
-     @vite(['resources/assets/js/app.js'], 'build-checkout')
+    @vite(['resources/assets/js/app.js'], 'build-checkout')
 
     <script>
         (g => {
@@ -421,12 +446,10 @@
         });
     </script>
     <script>
-
-
         let map;
         let marker;
 
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
             initMap();
 
             Livewire.hook('message.processed', (message, component) => {
@@ -435,13 +458,18 @@
         });
 
         async function initMap() {
-            const {Map} = await google.maps.importLibrary("maps");
+            const {
+                Map
+            } = await google.maps.importLibrary("maps");
 
             let lat = parseFloat(document.getElementById("latitude").value) || 14.5995;
             let lng = parseFloat(document.getElementById("longitude").value) || 120.9842;
 
             map = new Map(document.getElementById("demographicMap"), {
-                center: {lat: lat, lng: lng},
+                center: {
+                    lat: lat,
+                    lng: lng
+                },
                 zoom: 18,
                 fullscreenControl: true,
                 zoomControl: false,
@@ -454,11 +482,14 @@
 
             marker = new google.maps.Marker({
                 map: map,
-                position: {lat: lat, lng: lng},
+                position: {
+                    lat: lat,
+                    lng: lng
+                },
                 draggable: true
             });
 
-            google.maps.event.addListener(marker, 'dragend', function (event) {
+            google.maps.event.addListener(marker, 'dragend', function(event) {
                 document.getElementById('latitude').value = event.latLng.lat();
                 document.getElementById('longitude').value = event.latLng.lng();
             });
@@ -471,7 +502,7 @@
             let inputAddress = document.getElementById('address');
             let autocomplete = new google.maps.places.Autocomplete(inputAddress);
 
-            autocomplete.addListener('place_changed', function () {
+            autocomplete.addListener('place_changed', function() {
                 let place = autocomplete.getPlace();
                 if (!place.geometry) {
                     return;
@@ -481,7 +512,9 @@
                 let lng = place.geometry.location.lng();
 
                 inputAddress.value = place.name;
-                inputAddress.dispatchEvent(new Event('input', {bubbles: true}));
+                inputAddress.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
                 // window.Livewire.dispatch('test',  place.formatted_address );
 
                 let latInput = document.getElementById("latitude");
@@ -490,17 +523,25 @@
                 latInput.value = lat;
                 lngInput.value = lng;
 
-                latInput.dispatchEvent(new Event('input', {bubbles: true}));
-                lngInput.dispatchEvent(new Event('input', {bubbles: true}));
+                latInput.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
+                lngInput.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
 
                 place.address_components.forEach((component) => {
                     if (component.types.includes("locality")) {
                         document.getElementById("city").value = component.long_name; // City
-                        document.getElementById("city").dispatchEvent(new Event('input', {bubbles: true}));
+                        document.getElementById("city").dispatchEvent(new Event('input', {
+                            bubbles: true
+                        }));
                     }
                     if (component.types.includes("country")) {
                         document.getElementById("country").value = component.long_name; // Country
-                        document.getElementById("country").dispatchEvent(new Event('input', {bubbles: true}));
+                        document.getElementById("country").dispatchEvent(new Event('input', {
+                            bubbles: true
+                        }));
                     }
                 })
                 google.maps.event.trigger(inputAddress, 'blur');
@@ -516,6 +557,5 @@
             map.setCenter(location);
             marker.setPosition(location);
         }
-
     </script>
 @endsection
