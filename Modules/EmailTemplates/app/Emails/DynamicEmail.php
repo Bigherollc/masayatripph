@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\EmailTemplates\Emails;
 
 use App\Models\EmailTemplate;
@@ -86,7 +87,7 @@ class DynamicEmail extends Mailable
                 'user' => $this->user,
                 'data' => $this->data
             ]);
-            
+
             $emailTemplatesTags = EmailTemplateVariable::where('global', true)
                 ->pluck('variable_value', 'variable_key')
                 ->toArray();
@@ -94,14 +95,14 @@ class DynamicEmail extends Mailable
             $emailTemplatesTags['[Client Name]'] = $this->user->firstName;
 
             $template      = EmailTemplate::where("template_key", $this->template_key)->first();
-            
+
             if (!$template) {
                 \Log::error('Email template not found', ['template_key' => $this->template_key]);
                 return null;
             }
-            
+
             \Log::info('Found email template', ['template' => $template]);
-            
+
             try {
                 $footerSetting = GeneralSetting::where('category', 'footer_setting')->first();
                 $siteSetting   = GeneralSetting::where('category', 'site_settings')->first();
@@ -138,7 +139,12 @@ class DynamicEmail extends Mailable
 
             $subject = $this->replaceTags($template->subject, $this->data, $emailTemplatesTags);
             $body    = $this->replaceTags($template->content, $this->data, $emailTemplatesTags);
-            
+
+            if (isset($this->data['qr_code'])) {
+                $qrCodeImage = '<img src="' . $this->data['qr_code'] . '" width="300" height="300" alt="QR Code">';
+                $body = str_replace('[QrCode]', $qrCodeImage, $body);
+            }
+
             \Log::info('Processed email content', [
                 'subject' => $subject,
                 'body_length' => strlen($body)
@@ -169,6 +175,5 @@ class DynamicEmail extends Mailable
             Log::error("dynamic email:" . $th->getMessage());
             return null;
         }
-
     }
 }
