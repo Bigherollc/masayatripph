@@ -32,6 +32,9 @@ class DynamicEmail extends Mailable
         $databaseTags = EmailTemplateVariable::pluck('variable_value', 'variable_key')->toArray();
 
         foreach ($tags as $tag => $defaultValue) {
+            if ($tag === '[QrCode]') {
+                continue;
+            }
             $value = $defaultValue;
             $mapKey = $databaseTags[$tag] ?? null;
 
