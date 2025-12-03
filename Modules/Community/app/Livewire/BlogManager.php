@@ -59,6 +59,9 @@ class BlogManager extends Component
     // Share points fields
     public $title, $country, $city, $category_id, $description, $image, $share_points = 0;
 
+    public $showSuccessModal = false;
+    public $successMessage = '';
+
     protected $rules = [
         'title'         => 'required|max:255',
         'country'       => 'required|string',
@@ -72,6 +75,7 @@ class BlogManager extends Component
 
     public function createBlog()
     {
+        $this->city = is_string($this->city) ? $this->city : (string)$this->city;
         $this->validate();
 
         $description = Purifier::clean($this->description);
@@ -128,7 +132,14 @@ class BlogManager extends Component
 
         $this->closeModal();
 
-        session()->flash('success', 'Blog post created successfully!');
+        $this->successMessage = 'Blog post created successfully!';
+        $this->showSuccessModal = true;
+    }
+
+    public function closeSuccessModal()
+    {
+        $this->showSuccessModal = false;
+        $this->successMessage = '';
     }
 
 
@@ -524,8 +535,6 @@ class BlogManager extends Component
             $this->givePointsMessage = "✅ You successfully gave {$pointsToGive} points!";
             $this->pointsInput = '';
             $this->givePointsSuccess = true;
-
-            // $this->dispatch('points-given'); // Removed as we are using Done button now
         } catch (\Exception $e) {
             $this->givePointsMessage = 'Something went wrong while giving points.';
             $this->givePointsSuccess = false;

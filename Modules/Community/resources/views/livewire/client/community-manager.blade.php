@@ -452,6 +452,24 @@
         </div>
     @endif
 
+    <!-- Success Modal -->
+    @if ($showSuccessModal)
+        <div class="modal show d-block" style="background: rgba(0,0,0,0.5)">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center p-4">
+                        <div class="mb-3 text-success">
+                            <i class="fa fa-check-circle fa-4x"></i>
+                        </div>
+                        <h4 class="mb-3">Success!</h4>
+                        <p class="mb-4">{{ $successMessage }}</p>
+                        <button class="btn btn-primary px-4" wire:click="closeSuccessModal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
 </div>
 
 @section('customPageJS')
