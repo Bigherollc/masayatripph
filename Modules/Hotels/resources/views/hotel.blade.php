@@ -1,7 +1,7 @@
 @extends('masayapoints::layouts.master')
 @inject('masaya', 'App\Services\MasayaServices')
 @section('title', 'Masaya Trip - Hotel')
-{{--@vite(['resources/css/app.css', 'resources/js/app.js'])--}}
+{{-- @vite(['resources/css/app.css', 'resources/js/app.js']) --}}
 @section('customPageCSS')
     <style>
         .custom-font-h1 {
@@ -333,7 +333,6 @@
         .btn-circular .fa-share-nodes {
             font-size: 20px;
         }
-
     </style>
 @endsection
 @section('content')
@@ -353,7 +352,9 @@
             <div class="position-relative ">
                 <div class="row">
                     <div class="col-lg-6 p-2">
-                        <div class="cover-image-main" style="background-image: url('{{ str_replace(' ', '%20', getImageResource($hotel->hotelImage[0]->imagePath)) }}');"></div>
+                        <div class="cover-image-main"
+                            style="background-image: url('{{ str_replace(' ', '%20', getImageResource($hotel->hotelImage[0]->imagePath)) }}');">
+                        </div>
                     </div>
                     <div class="col-lg-6 p-2 d-none d-lg-block">
                         <div class="row h-100">
@@ -365,7 +366,9 @@
                             @if ($count > 1)
                                 @for ($x = 1; $x < $maxImages; $x++)
                                     <div class="col-md-6 px-1 {{ $x == 1 || $x == 2 ? 'pb-1' : '' }}">
-                                        <div class="cover-image" style="background-image: url('{{ str_replace(' ', '%20', getImageResource($hotel->hotelImage[$x]->imagePath)) }}');"></div>
+                                        <div class="cover-image"
+                                            style="background-image: url('{{ str_replace(' ', '%20', getImageResource($hotel->hotelImage[$x]->imagePath)) }}');">
+                                        </div>
                                     </div>
                                 @endfor
                             @endif
@@ -379,7 +382,8 @@
                         $noOfImagesPhone = $count - 1;
                     @endphp
                     <div class="position-absolute  bottom-0 end-0 mb-3 me-2">
-                        <button type="button" class="btn text-white " data-bs-toggle="modal" style="background-color: rgba(0, 0, 0, 0.5)" data-bs-target="#galleryModal">
+                        <button type="button" class="btn text-white " data-bs-toggle="modal"
+                            style="background-color: rgba(0, 0, 0, 0.5)" data-bs-target="#galleryModal">
                             <div class="d-none d-lg-block">+{{ $noOfImagesWeb }} Images</div>
                             <div class="d-block d-lg-none">+{{ $noOfImagesPhone }} Images</div>
                         </button>
@@ -393,7 +397,9 @@
                 <div class="col"></div>
                 <div class="col col-lg-2 d-flex justify-content-end">
                     <div class="share-content">
-                        <button class="btn example-popover theme d-inline-flex align-items-center" data-bs-placement="bottom" aria-expanded="false" type="button" role="button" aria-label="Share this link" tabindex="0">
+                        <button class="btn example-popover theme d-inline-flex align-items-center"
+                            data-bs-placement="bottom" aria-expanded="false" type="button" role="button"
+                            aria-label="Share this link" tabindex="0">
                             <i class="fa-solid fa-share me-2"></i>
                             <div>Share</div>
                         </button>
@@ -402,28 +408,35 @@
                             <div id="mypopover-content" class="container">
                                 <div class="row">
                                     <div class="col-sm text-center">
-                                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(Request::fullUrl()) }}" target="_blank" aria-label="facebook" class="theme">
+                                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(Request::fullUrl()) }}"
+                                            target="_blank" aria-label="facebook" class="theme">
                                             <i class="fab fa-facebook" aria-hidden="true" style="font-size: 1rem;"></i>
                                             <p class="link-opacity-100-hover">Facebook</p>
                                         </a>
                                     </div>
                                     <div class="col-sm text-center">
-                                        <a href="https://wa.me/?text=Check%20this%20hotel%20at%20Masayatrip%20Philippines%20!%20{{ urlencode(Request::fullUrl()) }}" target="_blank" rel="noopener noreferrer" aria-label="whatsapp" class="theme">
-                                            <i class="fab fa-whatsapp" aria-hidden="true" class="my-1" style="font-size: 1rem;"></i>
+                                        <a href="https://wa.me/?text=Check%20this%20hotel%20at%20Masayatrip%20Philippines%20!%20{{ urlencode(Request::fullUrl()) }}"
+                                            target="_blank" rel="noopener noreferrer" aria-label="whatsapp" class="theme">
+                                            <i class="fab fa-whatsapp" aria-hidden="true" class="my-1"
+                                                style="font-size: 1rem;"></i>
                                             <p class="link-opacity-100-hover">WhatsApp</p>
                                         </a>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-sm text-center">
-                                        <a href="https://x.com/intent/tweet?text=Check%20this%20hotel%20at%20Masayatrip%20Philippines%20!&url={{ urlencode(Request::fullUrl()) }}" target="_blank" aria-label="twitter" class="theme">
-                                            <i class="fab fa-twitter" aria-hidden="true" style="font-size: 1rem;" class="my-1"></i>
+                                        <a href="https://x.com/intent/tweet?text=Check%20this%20hotel%20at%20Masayatrip%20Philippines%20!&url={{ urlencode(Request::fullUrl()) }}"
+                                            target="_blank" aria-label="twitter" class="theme">
+                                            <i class="fab fa-twitter" aria-hidden="true" style="font-size: 1rem;"
+                                                class="my-1"></i>
                                             <p class="link-opacity-100-hover">Twitter</p>
                                         </a>
                                     </div>
                                     <div class="col-sm text-center">
-                                        <a type="button" onclick="copyLink()" id="copyLink" aria-label="copy link" class="theme">
-                                            <i class="fas fa-link" aria-hidden="true" style="font-size: 1rem;" class="my-1"></i>
+                                        <a type="button" onclick="copyLink()" id="copyLink" aria-label="copy link"
+                                            class="theme">
+                                            <i class="fas fa-link" aria-hidden="true" style="font-size: 1rem;"
+                                                class="my-1"></i>
                                             <p class="link-opacity-100-hover">Copy link</p>
                                         </a>
                                     </div>
@@ -455,16 +468,19 @@
                             @foreach ($hotel->hotelFacility as $hotelFacility)
                                 @if ($hotelFacility['isHighlight'] == 1)
                                     <div class="d-flex align-items-center text-dark">
-                                        <i class="hotel-icon {{ $hotelFacility['facility']['category']['icon'] ? $hotelFacility['facility']['category']['icon'] : 'fa fa-check' }} text-dark"></i>
+                                        <i
+                                            class="hotel-icon {{ $hotelFacility['facility']['category']['icon'] ? $hotelFacility['facility']['category']['icon'] : 'fa fa-check' }} text-dark"></i>
                                         <p class="custom-font-h6 mb-0">{{ $hotelFacility['facility']['facility'] }}</p>
                                     </div>
                                 @endif
                             @endforeach
                             <div class=""></div>
                         </div>
-                        <button type="button" data-bs-toggle="modal" data-bs-target="#amenetiesModal" class=" bg-transparent mt-2 theme d-flex align-items-center mb-5 mb-lg-0">
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#amenetiesModal"
+                            class=" bg-transparent mt-2 theme d-flex align-items-center mb-5 mb-lg-0">
                             <div class=" custom-font-h6">{{ $masaya->translate('See all property amenities') }}</div>
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height=16>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor" height=16>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                             </svg>
                         </button>
@@ -481,7 +497,9 @@
                             </svg> --}}
                             {{ $hotel['address'] }}
                             <div>
-                                <a id="map-link" href="https://www.google.com/maps?q={{$hotel['latitude']}},{{$hotel['longitude']}}" target="_blank" class="text-primary">
+                                <a id="map-link"
+                                    href="https://www.google.com/maps?q={{ $hotel['latitude'] }},{{ $hotel['longitude'] }}"
+                                    target="_blank" class="text-primary">
                                     View in Maps
                                 </a>
                             </div>
@@ -499,30 +517,36 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <div class="modal-title fs-5" id="galleryModalLabel">{{ $masaya->translate('Masaya Hotel Gallery') }}</div>
+                    <div class="modal-title fs-5" id="galleryModalLabel">{{ $masaya->translate('Masaya Hotel Gallery') }}
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-2">
                         @foreach ($hotel->hotelImage as $hotelImage)
                             <div class="col-md-6 col-lg-4 px-1">
-                                <div class="cover-modal-image " style="background-image: url('{{ str_replace(' ', '%20', getImageResource($hotelImage['imagePath'])) }}');"></div>
+                                <div class="cover-modal-image "
+                                    style="background-image: url('{{ str_replace(' ', '%20', getImageResource($hotelImage['imagePath'])) }}');">
+                                </div>
                             </div>
                         @endforeach
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn bg-theme text-white" data-bs-dismiss="modal">{{ $masaya->translate('Close') }}</button>
+                    <button type="button" class="btn bg-theme text-white"
+                        data-bs-dismiss="modal">{{ $masaya->translate('Close') }}</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="amenetiesModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="amenetiesModalLabel" aria-hidden="true">
+    <div class="modal fade" id="amenetiesModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="amenetiesModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <div class="modal-title custom-font-h2" style="color: black" id="amenetiesModalLabel">{{ $masaya->translate('Service & Amenities') }}</div>
+                    <div class="modal-title custom-font-h2" style="color: black" id="amenetiesModalLabel">
+                        {{ $masaya->translate('Service & Amenities') }}</div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body row">
@@ -535,7 +559,8 @@
                             <div class="">
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     @if (!empty($categories))
-                                        <i class="hotel-icon {{ $categories[$i]['icon'] ? $categories[$i]['icon'] : 'fa fa-check' }}"></i>
+                                        <i
+                                            class="hotel-icon {{ $categories[$i]['icon'] ? $categories[$i]['icon'] : 'fa fa-check' }}"></i>
                                         {{ $categories[$i]['category'] ? $categories[$i]['category'] : '' }}
                                     @else
                                         <i class="hotel-icon 'fa fa-check'"></i>
@@ -556,7 +581,8 @@
                             <div class="">
                                 <div class="d-flex align-items-center gap-2 mb-1">
                                     @if (!empty($categories))
-                                        <i class="hotel-icon {{ $categories[$i]['icon'] ? $categories[$i]['icon'] : 'fa fa-check' }}"></i>
+                                        <i
+                                            class="hotel-icon {{ $categories[$i]['icon'] ? $categories[$i]['icon'] : 'fa fa-check' }}"></i>
                                         {{ $categories[$i]['category'] ? $categories[$i]['category'] : '' }}
                                     @else
                                         <i class="hotel-icon 'fa fa-check'"></i>
@@ -593,30 +619,26 @@
                     'children' => $masaya->translateVue('Children 2 - 12 Yrs'),
                     'no_of_rooms' => $masaya->translateVue('No. Of Rooms'),
                     'maximum_rooms' => $masaya->translateVue('You have reached the maximum number of rooms.'),
-                    'maximum_adults' => $masaya->translateVue('You have reached the maximum number of adults, please add more rooms.'),
-                    'maximum_children' => $masaya->translateVue('You have reached the maximum number of children, please add more rooms.'),
+                    'maximum_adults' => $masaya->translateVue(
+                        'You have reached the maximum number of adults, please add more rooms.',
+                    ),
+                    'maximum_children' => $masaya->translateVue(
+                        'You have reached the maximum number of children, please add more rooms.',
+                    ),
                     'price_details' => $masaya->translateVue('Price Detail'),
                     'room' => $masaya->translateVue('Room'),
                     'night' => $masaya->translateVue('Night'),
                     'breakdown' => $masaya->translateVue('Breakdown'),
                     'total' => $masaya->translateVue('Total'),
-                    'booknow' => $masaya->translateVue('Book Now')
+                    'booknow' => $masaya->translateVue('Book Now'),
                 ];
             @endphp
 
-            <rooms
-                :hotel-id="{{ $hotel['id'] }}"
-                :hotel="{{ json_encode($hotel) }}"
-                :rooms="{{ json_encode($rooms) }}"
-                :authenticated="{{ auth()->check() ? 1 : 0 }}"
-                :start_date="'{{ session('startDate') }}'"
-                :end_date="'{{ session('endDate') }}'"
-                :total_adults="'{{ request()->adults }}'"
-                :total_children="'{{ request()->children }}'"
-                :total_rooms="'{{ request()->rooms }}'"
-                :translations="{{ json_encode($translations) }}"
-                :currency="'{{ session('currency') }}'"
-            />
+            <rooms :hotel-id="{{ $hotel['id'] }}" :hotel="{{ json_encode($hotel) }}" :rooms="{{ json_encode($rooms) }}"
+                :authenticated="{{ auth()->check() ? 1 : 0 }}" :start_date="'{{ session('startDate') }}'"
+                :end_date="'{{ session('endDate') }}'" :total_adults="'{{ request()->adults }}'"
+                :total_children="'{{ request()->children }}'" :total_rooms="'{{ request()->rooms }}'"
+                :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') }}'" />
         </div>
     @endif
 
@@ -630,9 +652,10 @@
                 <li class="list-group-item ">
                     <div class="row p-2 g-2">
                         <div class="col-md-4 p-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"height="20">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor"height="20">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                      d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+                                    d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
                             </svg>
                             {{ $masaya->translate('Check-in') }}
                         </div>
@@ -644,9 +667,10 @@
                 <li class="list-group-item ">
                     <div class="row p-2 g-2">
                         <div class="col-md-4 p-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor" height="20">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                      d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
+                                    d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15" />
                             </svg>
                             {{ $masaya->translate('Check-out') }}
                         </div>
@@ -659,27 +683,31 @@
                     <div class="row p-2 g-2">
                         <div class="col-md-4 p-0">
 
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor" height="20">
                                 <path stroke-linecap="round" stroke-linejoin="round"
-                                      d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
                             </svg>
 
                             {{ $masaya->translate('Cancellation / prepayment') }}
                         </div>
                         <div class="col-md-8 p-0">
-                            @if (!empty($hotel['cancellation']))
+                            @if (!empty($hotel['cancellation']) && isset($hotel['cancellation'][0]))
                                 <p class="custom-font-h6">
                                     {{ $hotel['cancellation'][0]['cancellationFee'] == 0 ? 'Free Cancellation' : $hotel['cancellation'][0]['cancellationFee'] . '% Cancellation Fee' }}
                                 </p>
-                                <p class="custom-font-h6">
-                                    {{ $hotel['cancellation'][0]['daysToCancel'] > 0 ? 'Cancellation is allowed ' . $hotel['cancellation'][0]['daysToCancel'] . ' days prior to your booked date.' : '' }}
-                                </p>
+
+                                @if (isset($hotel['cancellation'][0]['daysToCancel']) && $hotel['cancellation'][0]['daysToCancel'] > 0)
+                                    <p class="custom-font-h6">
+                                        {{ $hotel['cancellation'][0]['daysToCancel'] > 0 ? 'Cancellation is allowed ' . $hotel['cancellation'][0]['daysToCancel'] . ' days prior to your booked date.' : '' }}
+                                    </p>
+                                @endif
                             @endif
                             <div class="custom-font-h6 text-dark cancellation-policy" id="cancellation-policy">
                                 {!! $hotel['cancellation'][0]['policy'] !!}
 
                             </div>
-{{--                            <button id="cancellation-policy-btn" class="bg-transparent mt-2 theme custom-font-h6"> {{ $masaya->translate('See More +') }}</button>--}}
+                            {{--                            <button id="cancellation-policy-btn" class="bg-transparent mt-2 theme custom-font-h6"> {{ $masaya->translate('See More +') }}</button> --}}
                         </div>
                     </div>
                 </li>
@@ -821,8 +849,10 @@
     </script> --}}
 
 
-{{--    <script src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}"></script>--}}
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-/bQdsTh/da6pkI1MST/rWKFNjaCP5gBSY4sEBT38Q/9RBh9AH40zEOg7Hlq2THRZ" crossorigin="anonymous"></script>
+    {{--    <script src="https://maps.googleapis.com/maps/api/js?key={{ config('app.google_maps_api_key') }}"></script> --}}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-/bQdsTh/da6pkI1MST/rWKFNjaCP5gBSY4sEBT38Q/9RBh9AH40zEOg7Hlq2THRZ" crossorigin="anonymous">
+    </script>
 
     <script>
         let popover = new bootstrap.Popover(document.querySelector('.example-popover'), {
@@ -831,57 +861,57 @@
             content: document.getElementById('mypopover-content'),
         });
     </script>
-    {{--    <script>--}}
-{{--        let map;--}}
-{{--        let marker;--}}
-{{--        let latitude = parseFloat("<?php echo $hotel['latitude']; ?>")--}}
-{{--        let longitude = parseFloat("<?php echo $hotel['longitude']; ?>")--}}
-{{--        console.log('latitude',latitude)--}}
+    {{--    <script> --}}
+    {{--        let map; --}}
+    {{--        let marker; --}}
+    {{--        let latitude = parseFloat("<?php echo $hotel['latitude']; ?>") --}}
+    {{--        let longitude = parseFloat("<?php echo $hotel['longitude']; ?>") --}}
+    {{--        console.log('latitude',latitude) --}}
 
-{{--        function initMap() {--}}
-{{--            map = new google.maps.Map(document.getElementById('map'), {--}}
-{{--                center: {--}}
-{{--                    lat: latitude,--}}
-{{--                    lng: longitude--}}
-{{--                },--}}
-{{--                zoom: 20--}}
-{{--            });--}}
-{{--            marker = new google.maps.Marker({--}}
-{{--                map: map,--}}
-{{--                position: map.getCenter(),--}}
-{{--                draggable: false--}}
-{{--            });--}}
-{{--        }--}}
+    {{--        function initMap() { --}}
+    {{--            map = new google.maps.Map(document.getElementById('map'), { --}}
+    {{--                center: { --}}
+    {{--                    lat: latitude, --}}
+    {{--                    lng: longitude --}}
+    {{--                }, --}}
+    {{--                zoom: 20 --}}
+    {{--            }); --}}
+    {{--            marker = new google.maps.Marker({ --}}
+    {{--                map: map, --}}
+    {{--                position: map.getCenter(), --}}
+    {{--                draggable: false --}}
+    {{--            }); --}}
+    {{--        } --}}
 
-{{--        function copyLink() {--}}
-{{--            const url = "{{ Request::fullUrl() }}";--}}
-{{--            navigator.clipboard.writeText(url).then(() => {--}}
-{{--            const popoverContent = document.createElement('div');--}}
-{{--            popoverContent.innerHTML = 'Link copied!';--}}
-{{--            const popover = new bootstrap.Popover(document.getElementById('copyLink'), {--}}
-{{--                container: 'body',--}}
-{{--                html: true,--}}
-{{--                content: popoverContent,--}}
-{{--                trigger: 'manual'--}}
-{{--            });--}}
-{{--            popover.show();--}}
-{{--            setTimeout(() => {--}}
-{{--                popover.hide();--}}
-{{--            }, 2000);--}}
-{{--            });--}}
-{{--        }--}}
-
-
-{{--        let popover = new bootstrap.Popover(document.querySelector('.example-popover'), {--}}
-{{--            container: 'body',--}}
-{{--            html: true,--}}
-{{--            content: document.getElementById('mypopover-content'),--}}
-{{--       });
-
-{{--        window.onload = initMap;--}}
+    {{--        function copyLink() { --}}
+    {{--            const url = "{{ Request::fullUrl() }}"; --}}
+    {{--            navigator.clipboard.writeText(url).then(() => { --}}
+    {{--            const popoverContent = document.createElement('div'); --}}
+    {{--            popoverContent.innerHTML = 'Link copied!'; --}}
+    {{--            const popover = new bootstrap.Popover(document.getElementById('copyLink'), { --}}
+    {{--                container: 'body', --}}
+    {{--                html: true, --}}
+    {{--                content: popoverContent, --}}
+    {{--                trigger: 'manual' --}}
+    {{--            }); --}}
+    {{--            popover.show(); --}}
+    {{--            setTimeout(() => { --}}
+    {{--                popover.hide(); --}}
+    {{--            }, 2000); --}}
+    {{--            }); --}}
+    {{--        } --}}
 
 
-{{--    </script>--}}
+    {{--        let popover = new bootstrap.Popover(document.querySelector('.example-popover'), { --}}
+    {{--            container: 'body', --}}
+    {{--            html: true, --}}
+    {{--            content: document.getElementById('mypopover-content'), --}}
+    {{--       });
+
+{{--        window.onload = initMap; --}}
+
+
+    {{--    </script> --}}
     <script>
         (g => {
             var h, a, k, p = "The Google Maps JavaScript API",
@@ -913,8 +943,6 @@
         });
     </script>
     <script>
-
-
         let map;
         let marker;
 
@@ -928,10 +956,12 @@
 
         async function initMap() {
 
-            const {Map} = await google.maps.importLibrary("maps");
+            const {
+                Map
+            } = await google.maps.importLibrary("maps");
 
             let lat = parseFloat("<?php echo $hotel['latitude']; ?>")
-            let lng =  parseFloat("<?php echo $hotel['longitude']; ?>")
+            let lng = parseFloat("<?php echo $hotel['longitude']; ?>")
 
 
             map = new Map(document.getElementById("map"), {
@@ -969,7 +999,9 @@
                 let lng = place.geometry.location.lng();
 
                 inputAddress.value = place.name;
-                inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
+                inputAddress.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
                 // window.Livewire.dispatch('test',  place.formatted_address );
 
                 let latInput = document.getElementById("latitude");
@@ -978,17 +1010,25 @@
                 latInput.value = lat;
                 lngInput.value = lng;
 
-                latInput.dispatchEvent(new Event('input', { bubbles: true }));
-                lngInput.dispatchEvent(new Event('input', { bubbles: true }));
+                latInput.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
+                lngInput.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
 
                 place.address_components.forEach((component) => {
                     if (component.types.includes("locality")) {
                         document.getElementById("city").value = component.long_name; // City
-                        document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
+                        document.getElementById("city").dispatchEvent(new Event('input', {
+                            bubbles: true
+                        }));
                     }
                     if (component.types.includes("country")) {
                         document.getElementById("country").value = component.long_name; // Country
-                        document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
+                        document.getElementById("country").dispatchEvent(new Event('input', {
+                            bubbles: true
+                        }));
                     }
                 })
                 google.maps.event.trigger(inputAddress, 'blur');
@@ -1004,6 +1044,5 @@
             map.setCenter(location);
             marker.setPosition(location);
         }
-
     </script>
 @endsection
