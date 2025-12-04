@@ -72,8 +72,7 @@
                                     <i  :class="`${inclusion.details.icon != null ? inclusion.details.icon : 'fa fa-check'} fa-fw fs-5`"></i>
                                     <div>{{ inclusion.details.label }}</div>
                                 </div> -->
-                                <div class="d-flex flex-wrap gap-3 align-items-center">
-                                    {{ tour.details.package_inclusions }}
+                                <div class="d-flex flex-wrap gap-3 align-items-center" v-html="tour.details.package_inclusions">
                                 </div>
                             </div>
                         </TabPanel>
@@ -83,8 +82,7 @@
                                     <i  :class="`${exclusion.details.icon != null ? exclusion.details.icon : 'fa fa-check'} fa-fw fs-5`"></i>
                                     <div>{{ exclusion.details.label }}</div>
                                 </div> -->
-                                <div class="d-flex flex-wrap gap-3 align-items-center">
-                                    {{ tour.details.package_exclusions }}
+                                <div class="d-flex flex-wrap gap-3 align-items-center" v-html="tour.details.package_exclusions">
                                 </div>
                             </div>
                         </TabPanel>
