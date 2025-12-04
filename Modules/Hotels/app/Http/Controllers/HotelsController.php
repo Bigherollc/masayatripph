@@ -185,7 +185,7 @@ class HotelsController extends Controller
                 $transaction_data->currency = $currency;
                 $transaction_data->save();
             }
-            // event(new HotelBooking(Auth::user(), $transaction['transaction'], $transaction["hotel"])); // email on checkout
+
             return view('hotels::checkout', [
                 'profile'             => $profile['profile'],
                 'transaction'         => $transaction['transaction'],
