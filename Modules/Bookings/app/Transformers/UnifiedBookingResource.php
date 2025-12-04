@@ -17,10 +17,10 @@ class UnifiedBookingResource extends JsonResource
     {
         // Determine booking type from transactionTypeId
         $booking_type = $this->getBookingType();
-        
+
         // Get unified data based on type
         $unifiedData = $this->getUnifiedData($booking_type);
-        
+
         return $unifiedData;
     }
 
@@ -34,7 +34,7 @@ class UnifiedBookingResource extends JsonResource
             2 => 'tour',
             4 => 'dining',
         ];
-        
+
         return $typeMap[$this->transactionTypeId] ?? 'unknown';
     }
 
@@ -61,15 +61,35 @@ class UnifiedBookingResource extends JsonResource
     private function getHotelData(): array
     {
         $hotel_details = $this->transactionHotelDetail;
-        
+
         if (!$hotel_details || $hotel_details->count() === 0) {
             return $this->getDefaultData();
         }
-        
+
         $hotelDetail = $hotel_details[0];
         $hotel = $hotelDetail->hotel;
         $room = $hotelDetail->room;
         $nights = count($hotel_details) ?? 1;
+
+        // Cancellation Logic
+        $cancellation = \App\Models\CancellationPolicy::where('hotelId', $hotel->id)->first();
+        $cancelUntil = null;
+        $isCancellable = true;
+        $policyDescription = 'No Cancellation Policy';
+
+        if ($cancellation) {
+            $daysToCancel = $cancellation->daysToCancel;
+            $checkInDate = Carbon::parse($hotelDetail->checkIn);
+            $cancelUntilDate = $checkInDate->copy()->subDays($daysToCancel);
+
+            $cancelUntil = $cancelUntilDate->format('Y-m-d');
+
+            // If current date is greater than cancellation deadline (end of day)
+            if (Carbon::now()->gt($cancelUntilDate->endOfDay())) {
+                $isCancellable = false;
+            }
+            $policyDescription = $cancellation->policy;
+        }
 
         return [
             'booking_type' => 'hotel',
@@ -100,6 +120,11 @@ class UnifiedBookingResource extends JsonResource
                 'room_type' => $room->roomType->type ?? 'N/A',
                 'bed_configuration' => $room->roomType->bedConfiguration ?? 'N/A',
             ],
+            'cancellation_info' => [
+                'cancel_until' => $cancelUntil,
+                'is_cancellable' => $isCancellable,
+                'policy' => $policyDescription
+            ]
         ];
     }
 
@@ -109,15 +134,15 @@ class UnifiedBookingResource extends JsonResource
     private function getTourData(): array
     {
         $tour_details = $this->transactionTravelPackageDetail;
-        
+
         if (!$tour_details || $tour_details->count() === 0) {
             return $this->getDefaultData();
         }
-        
+
         $tourDetail = $tour_details[0];
         $travel_package = $tourDetail->travelPackage;
         $voucher = $travel_package->voucher ?? null;
-        
+
         // Safely get featured image
         $image = null;
         if ($voucher && $voucher->featured_image && $voucher->featured_image->first()) {
@@ -156,21 +181,21 @@ class UnifiedBookingResource extends JsonResource
     private function getDiningData(): array
     {
         $dining_details = $this->transactionDiningDetail;
-        
+
         if (!$dining_details || $dining_details->count() === 0) {
             return $this->getDefaultData();
         }
-        
+
         $diningDetail = $dining_details[0];
         $voucher_restaurant = $diningDetail->voucher;
         $restaurant = $voucher_restaurant->restaurant ?? null;
-        
+
         // Safely get featured image
         $image = null;
         if ($restaurant && $restaurant->featuredImage && $restaurant->featuredImage->first()) {
             $image = url('storage') . '/' . $restaurant->featuredImage->first()->path;
         }
-        
+
         // Safely get country name
         $country = 'N/A';
         if ($restaurant && $restaurant->country) {

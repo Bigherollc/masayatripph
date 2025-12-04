@@ -54,17 +54,19 @@
 <div class="overlay" id="popupOverlay">
     <div class="popup">
         <button class="close-btn" onclick="closePopup()">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="20">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                stroke="currentColor" height="20">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
             </svg>
 
         </button>
         <a href="/register">
 
-        <div class="">
-            <img src="{{ asset('images/landingAssets/web-popup.png') }}" alt="Construction" class="Construction">.
-            {{-- <p class="mt-2 fs-4 text-dark">We are currently building your next travel vacation. <b class="theme">Visit us again</b> for the latest updates.</p> --}}
-        </div>
+            <div class="">
+                <img src="{{ asset('images/landingAssets/SIGN_UP_POP_UP.png') }}" alt="Construction"
+                    class="Construction">.
+                {{-- <p class="mt-2 fs-4 text-dark">We are currently building your next travel vacation. <b class="theme">Visit us again</b> for the latest updates.</p> --}}
+            </div>
         </a>
 
     </div>
@@ -100,4 +102,3 @@
         }, 300);
     }
 </script>
-

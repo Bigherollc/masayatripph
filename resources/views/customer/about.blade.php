@@ -37,6 +37,46 @@
             color: #333;
         }
 
+        .about-logos-container {
+            margin-top: 50px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .about-logos-container h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .about-logos {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .about-logos img {
+            height: 275px;
+            width: auto;
+            object-fit: contain;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #eee;
+        }
+
+        .about-logos img:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
         /* EXPLORE SECTION */
         .explore-section {
             /* background: #fafafa; */
@@ -105,8 +145,8 @@
         }
 
         /* .explore-card:hover .explore-overlay {
-                        background: rgba(0, 0, 0, 0.6);
-                    } */
+                                                    background: rgba(0, 0, 0, 0.6);
+                                                } */
 
         .explore-card h3 {
             font-size: 1.4rem;
@@ -351,6 +391,8 @@
             Based in Hong Kong with offices in Bali, Manila, Taipei, Beijing, Shanghai, Chengdu, and Osaka,
             we are a vibrant community of explorers dedicated to making travel seamless, rewarding, and exciting.
         </p>
+
+
     </section>
 
     <section class="hero-section">
@@ -457,6 +499,14 @@
             <div class="feature-card">
                 <h4>Buy</h4>
                 <p>Need more points for a dream stay? Easily top up your balance by purchasing points anytime.</p>
+            </div>
+        </div>
+
+        <div class="about-logos-container">
+            <h3>Our Accreditations</h3>
+            <div class="about-logos">
+                <img src="{{ asset('assets/images/about/ASITA.jpg') }}" alt="ASITA Accreditation">
+                <img src="{{ asset('assets/images/about/DOT.jpg') }}" alt="DOT Accreditation">
             </div>
         </div>
     </section>

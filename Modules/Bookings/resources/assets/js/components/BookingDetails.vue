@@ -248,14 +248,24 @@
                                    </DataTable>
                                </div>
                            </div>
-                           <div style="border-radius: 10px; overflow: hidden;" class="card mb-4">
-                               <div class="card-body">
-                                   <h6>Cancellation policy</h6>
-                                   <p>
-                                       Failure to arrive at your hotel or properly will treated as a No-Show and incur a charge of 79% of the booking value (Hotel Policy)
-                                   </p>
-                               </div>
-                           </div>
+                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4" v-if="details?.transaction?.cancellation_info?.policy">
+                                <div class="card-body">
+                                    <h6>Cancellation policy</h6>
+                                    <p v-html="details?.transaction?.cancellation_info?.policy">
+                                    </p>
+                                    <p v-if="details?.transaction?.cancellation_info?.cancel_until">
+                                        <small>Cancel until: {{ details?.transaction?.cancellation_info?.cancel_until }}</small>
+                                    </p>
+                                </div>
+                            </div>
+                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4" v-else>
+                                <div class="card-body">
+                                    <h6>Cancellation policy</h6>
+                                    <p>
+                                        Failure to arrive at your hotel or properly will treated as a No-Show and incur a charge of 79% of the booking value (Hotel Policy)
+                                    </p>
+                                </div>
+                            </div>
 
                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4">
                                <div class="card-body">
@@ -279,8 +289,8 @@
                                </div>
                            </div>
 
-                           <div style="border-radius: 10px; overflow: hidden;" class="card mb-4">
-                               <div v-if="details?.status != 'Cancelled'" class="card-body">
+                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4">
+                                <div v-if="details?.status != 'Cancelled' && (details?.transaction?.booking_type !== 'hotel' || details?.transaction?.cancellation_info?.is_cancellable)" class="card-body">
                                    <h6 class="mb-3">{{ translations.cancel_your_booking }}</h6>
                                    <!--                                <div v-if="details.payment_method == 'Masaya Points'">-->
                                    <!--                                    <small class="custom-font-h6">{{ translations.mp_cancellation }}</small>-->
@@ -292,11 +302,15 @@
                                                :disable="cancelling" severity="danger" class="w-100"/>
                                    </div>
                                </div>
-                               <div v-else class="card-body">
-                                   <h6 class="mb-3">{{ translations.reason_for_cancellation }}</h6>
-                                   <small class="custom-font-h6">{{ details.cancellation_reason }}</small>
-                               </div>
-                           </div>
+                                <div v-else-if="details?.status != 'Cancelled' && details?.transaction?.booking_type === 'hotel' && !details?.transaction?.cancellation_info?.is_cancellable" class="card-body">
+                                    <h6 class="mb-3">Cancellation Unavailable</h6>
+                                    <p>You can no longer cancel this booking as the cancellation deadline <span v-if="details?.transaction?.cancellation_info?.cancel_until">({{ details?.transaction?.cancellation_info?.cancel_until }})</span> has passed.</p>
+                                </div>
+                                <div v-else class="card-body">
+                                    <h6 class="mb-3">{{ translations.reason_for_cancellation }}</h6>
+                                    <small class="custom-font-h6">{{ details.cancellation_reason }}</small>
+                                </div>
+                            </div>
 
                        </div>
 
