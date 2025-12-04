@@ -106,8 +106,11 @@ class SendHotelEmail
             //         // Dispatch HotelBooking event instead of sending email directly
             //         event(new HotelBooking($transactiondata->user, $transactiondata, $hotel));
             //     }
-            $diff = $event->transactionDetails->checkIn->diffInDays($event->transactionDetails->checkOut);
-            $days = max(1, $diff);
+
+            $checkIn = \Carbon\Carbon::parse($event->transactionDetails->checkIn)->timezone(config('app.timezone'));
+            $checkOut = \Carbon\Carbon::parse($event->transactionDetails->checkOut)->timezone(config('app.timezone'));
+            $nights = max(1, $checkIn->diffInDays($checkOut));
+
             $emailData = [
                 // Basic transaction info
                 'transaction_number' => $event->transaction->transactionNumber ?? '',
@@ -127,7 +130,7 @@ class SendHotelEmail
                     ($event->hotel->country ?? $event->hotel['country'] ?? ''),
                 'check_in_date' => date('D, F j, Y', strtotime($event->transactionDetails->checkIn ?? '')),
                 'check_out_date' => date('D, F j, Y', strtotime($event->transactionDetails->checkOut ?? '')),
-                'number_of_nights' => $days . ' night' . ($days > 1 ? 's' : ''),
+                'number_of_nights' => $nights . ' night' . ($nights > 1 ? 's' : ''),
                 'room_type' => $event->transactionDetails->bedConfiguration ?? '',
                 'number_of_guests' => $event->transaction->count ?? 1,
 
@@ -156,7 +159,7 @@ class SendHotelEmail
                 'hotelName' => $event->hotel->hotelName ?? $event->hotel['hotelName'] ?? 'N/A',
                 'checkInDate' => date('D, F j, Y', strtotime($event->transactionDetails->checkIn ?? '')),
                 'checkOutDate' => date('D, F j, Y', strtotime($event->transactionDetails->checkOut ?? '')),
-                'numberOfNights' => $days . ' night' . ($days > 1 ? 's' : ''),
+                'numberOfNights' => $nights . ' night' . ($nights > 1 ? 's' : ''),
                 'roomType' => $event->transactionDetails->bedConfiguration ?? '',
                 'numberOfGuests' => $event->transaction->count ?? 1,
                 'amountPaid' => number_format($event->transaction->amountPaid ?? 0, 2),
