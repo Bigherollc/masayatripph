@@ -46,7 +46,12 @@ class CheckoutController extends Controller
      */
     public function index()
     {
-        return view('checkout::index');
+        $transaction = Transaction::find(3);
+        $cancellationPolicy = null;
+        if ($transaction && $transaction->hotelId) {
+            $cancellationPolicy = CancellationPolicy::where('hotelId', $transaction->hotelId)->first();
+        }
+        return view('checkout::index', compact('cancellationPolicy', 'transaction'));
     }
 
     public function handleAirwallex(Request $request)
