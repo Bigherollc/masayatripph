@@ -400,16 +400,53 @@
                     </div>
                 </div>
                 <div class="row mt-6 mb-8">
-                    <div class="col text-center">
-                        <a href="/checkout/cancel-booking/{{ $transaction->id }}" class="btn btn-danger"
-                            onclick="return confirm('Are you sure you want to cancel this booking?');">
-                            Cancel Booking
-                        </a>
+                    @php
+                        $canCancel = false;
+                        $cancelUntilDate = null;
+                        if (isset($cancellationPolicy) && isset($transaction->checkIn)) {
+                            $checkInDate = \Carbon\Carbon::parse($transaction->checkIn);
+                            $daysToCancel = $cancellationPolicy->daysToCancel ?? 0;
+                            $cancelUntilDate = $checkInDate->copy()->subDays($daysToCancel);
+
+                            if (now()->lte($cancelUntilDate->endOfDay())) {
+                                $canCancel = true;
+                            }
+                        }
+                    @endphp
+
+                    <div class="col-12 mb-4">
+                        @if (isset($cancellationPolicy))
+                            <div class="alert alert-light text-dark">
+                                <h5 class="font-weight-bold text-dark">Cancellation Policy</h5>
+                                <p class="text-dark">
+                                    {{ $cancellationPolicy->cancellationFee == 0 ? 'Free Cancellation' : $cancellationPolicy->cancellationFee . '% Cancellation Fee' }}
+                                </p>
+                                <p class="text-dark">
+                                    {{ $cancellationPolicy->daysToCancel > 0 ? 'Cancellation is allowed ' . $cancellationPolicy->daysToCancel . ' days prior to your booked date.' : 'Cancellation is allowed until check-in.' }}
+                                </p>
+                                <div class="mt-2 text-dark">
+                                    {!! $cancellationPolicy->policy !!}
+                                </div>
+                            </div>
+                        @endif
                     </div>
-                    <i>
-                        <p class="text-danger mt-6">* This booking is non-refundable. Changing the dates of your stay is
-                            not possible</p>
-                    </i>
+
+                    <div class="col text-center">
+                        @if ($canCancel)
+                            <a href="/checkout/cancel-booking/{{ $transaction->id }}" class="btn btn-danger"
+                                onclick="return confirm('Are you sure you want to cancel this booking?');">
+                                Cancel Booking
+                            </a>
+                            @if ($cancelUntilDate)
+                                <p class="text-muted mt-2">You can cancel this booking until
+                                    {{ $cancelUntilDate->format('F d, Y') }}.</p>
+                            @endif
+                        @else
+                            <button class="btn btn-secondary" disabled>Cancel Booking Unavailable</button>
+                            <p class="text-danger mt-2">* This booking is non-refundable or the cancellation period has
+                                passed.</p>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>

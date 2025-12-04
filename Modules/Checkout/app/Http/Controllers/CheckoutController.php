@@ -440,7 +440,12 @@ class CheckoutController extends Controller
             return view('dining::client.payment-success', compact('transaction', 'transactionDetails'));
         }
 
-        return view('checkout::payment-success', compact('transaction'));
+        $cancellationPolicy = null;
+        if ($transaction && $transaction->hotelId) {
+            $cancellationPolicy = CancellationPolicy::where('hotelId', $transaction->hotelId)->first();
+        }
+
+        return view('checkout::payment-success', compact('transaction', 'cancellationPolicy'));
     }
 
     /**
