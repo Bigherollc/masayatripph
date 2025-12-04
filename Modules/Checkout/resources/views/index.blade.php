@@ -198,28 +198,37 @@
             text-overflow: ellipsis;
             font-size: 14px;
         }
-
-
     </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'build-checkout')
-   @vite(['resources/assets/sass/app.scss'], 'build-checkout')
+    @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
 @section('content')
     <div class="container py-8">
         <div id="checkout-app">
             <div class="">
                 <div class="row">
-                    <div class="col-md-7"></div>
+                    <div class="col-md-7">
+                        @if (isset($cancellationPolicy))
+                            <div class="alert alert-light text-dark">
+                                <h5 class="font-weight-bold text-dark">Cancellation Policy</h5>
+                                <p class="text-dark">
+                                    {{ $cancellationPolicy->cancellationFee == 0 ? 'Free Cancellation' : $cancellationPolicy->cancellationFee . '% Cancellation Fee' }}
+                                </p>
+                                <p class="text-dark">
+                                    {{ $cancellationPolicy->daysToCancel > 0 ? 'Cancellation is allowed ' . $cancellationPolicy->daysToCancel . ' days prior to your booked date.' : 'Cancellation is allowed until check-in.' }}
+                                </p>
+                                <div class="mt-2 text-dark">
+                                    {!! $cancellationPolicy->policy !!}
+                                </div>
+                            </div>
+                        @endif
+                    </div>
                     <div class="col-md-5">
-                        <checkout
-                            :amount="{{ 1000 }}"
-                            :masaya-amount="{{ 1750 }}"
+                        <checkout :amount="{{ 1000 }}" :masaya-amount="{{ 1750 }}"
                             :currency="{{ json_encode('PHP') }}"
                             :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
-                            :merchant-order-id="{{ json_encode(now()) }}"
-                            :transaction-id="{{ json_encode('3') }}"
-                            :coupons="{{ json_encode(\Modules\Coupon\Models\Coupon::all()) }}"
-                        />
+                            :merchant-order-id="{{ json_encode(now()) }}" :transaction-id="{{ json_encode('3') }}"
+                            :coupons="{{ json_encode(\Modules\Coupon\Models\Coupon::all()) }}" />
                     </div>
                 </div>
             </div>
