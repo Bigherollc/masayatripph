@@ -32,7 +32,7 @@ class SendHotelEmail
             //     if ($hotel) {
             //         // Get guest information
             //         $guestInformation = $transactiondata->guestInformation->first();
-                    
+
             //         // Prepare dates
             //         $dates = [];
             //         $dates[] = $hotelDetail->checkIn;
@@ -102,33 +102,38 @@ class SendHotelEmail
             //         } catch (\Exception $e) {
             //             \Log::error('Error sending hotel confirmation email: ' . $e->getMessage());
             //         }
-                
+
             //         // Dispatch HotelBooking event instead of sending email directly
             //         event(new HotelBooking($transactiondata->user, $transactiondata, $hotel));
             //     }
+
+            $checkIn = \Carbon\Carbon::parse($event->transactionDetails->checkIn)->timezone(config('app.timezone'));
+            $checkOut = \Carbon\Carbon::parse($event->transactionDetails->checkOut)->timezone(config('app.timezone'));
+            $nights = max(1, $checkIn->diffInDays($checkOut));
+
             $emailData = [
                 // Basic transaction info
                 'transaction_number' => $event->transaction->transactionNumber ?? '',
                 'transaction_id' => $event->transaction->transactionNumber ?? '',
                 'booking_confirmation_number' => $event->transaction->transactionNumber ?? '',
-                
+
                 // Customer info
                 'first_name' => $event->user->firstName ?? '',
                 'last_name' => $event->user->lastName ?? '',
                 'customer_name' => ($event->user->firstName ?? '') . ' ' . ($event->user->lastName ?? ''),
                 'customer_email' => $event->user->email ?? '',
-                
+
                 // Hotel specific info
                 'hotel_name' => $event->hotel->hotelName ?? $event->hotel['hotelName'] ?? 'N/A',
-                'hotel_address' => ($event->hotel->address ?? $event->hotel['address'] ?? '') . ' ' . 
-                                  ($event->hotel->city ?? $event->hotel['city'] ?? '') . ', ' . 
-                                  ($event->hotel->country ?? $event->hotel['country'] ?? ''),
-                'check_in_date' => date('D, F j, Y', strtotime($event->transaction->checkIn ?? '')),
-                'check_out_date' => date('D, F j, Y', strtotime($event->transaction->checkOut ?? '')),
-                'number_of_nights' => max(1, strtotime($event->transaction->checkOut ?? '') - strtotime($event->transaction->checkIn ?? '')) / (60 * 60 * 24),
-                'room_type' => $event->transaction->roomType ?? '',
+                'hotel_address' => ($event->hotel->address ?? $event->hotel['address'] ?? '') . ' ' .
+                    ($event->hotel->city ?? $event->hotel['city'] ?? '') . ', ' .
+                    ($event->hotel->country ?? $event->hotel['country'] ?? ''),
+                'check_in_date' => date('D, F j, Y', strtotime($event->transactionDetails->checkIn ?? '')),
+                'check_out_date' => date('D, F j, Y', strtotime($event->transactionDetails->checkOut ?? '')),
+                'number_of_nights' => $nights . ' night' . ($nights > 1 ? 's' : ''),
+                'room_type' => $event->transactionDetails->bedConfiguration ?? '',
                 'number_of_guests' => $event->transaction->count ?? 1,
-                
+
                 // Payment info
                 'amount_paid' => number_format($event->transaction->amountPaid ?? 0, 2),
                 'total_amount_paid' => number_format($event->transaction->amountPaid ?? 0, 2),
@@ -136,26 +141,26 @@ class SendHotelEmail
                 'currency' => $event->transaction->currency ?? 'PHP',
                 'payment_method' => $event->transaction->paymentMethod ?? 'N/A',
                 'payment_reference_no' => $event->transaction->paymentReferenceNo ?? '',
-                
+
                 // Cancellation info
                 'cancellation_policy_url' => env('APP_URL') . '/bookingDetail/' . Crypt::encryptString($event->transaction->id ?? ''),
-                
+
                 // Booking date
                 'booking_date' => date('F j, Y'),
-                
+
                 // Contact info
                 'hotel_email' => $event->hotel->email ?? $event->hotel['email'] ?? '',
                 'hotel_confirmation_code' => $event->transaction->transactionNumber ?? '',
-                
+
                 // Map to template variables
                 'transactionNumber' => $event->transaction->transactionNumber ?? '',
                 'firstName' => $event->user->firstName ?? '',
                 'lastName' => $event->user->lastName ?? '',
                 'hotelName' => $event->hotel->hotelName ?? $event->hotel['hotelName'] ?? 'N/A',
-                'checkInDate' => date('D, F j, Y', strtotime($event->transaction->checkIn ?? '')),
-                'checkOutDate' => date('D, F j, Y', strtotime($event->transaction->checkOut ?? '')),
-                'numberOfNights' => max(1, strtotime($event->transaction->checkOut ?? '') - strtotime($event->transaction->checkIn ?? '')) / (60 * 60 * 24),
-                'roomType' => $event->transaction->roomType ?? '',
+                'checkInDate' => date('D, F j, Y', strtotime($event->transactionDetails->checkIn ?? '')),
+                'checkOutDate' => date('D, F j, Y', strtotime($event->transactionDetails->checkOut ?? '')),
+                'numberOfNights' => $nights . ' night' . ($nights > 1 ? 's' : ''),
+                'roomType' => $event->transactionDetails->bedConfiguration ?? '',
                 'numberOfGuests' => $event->transaction->count ?? 1,
                 'amountPaid' => number_format($event->transaction->amountPaid ?? 0, 2),
                 'currency' => $event->transaction->currency ?? 'PHP',
@@ -170,10 +175,10 @@ class SendHotelEmail
             } elseif (isset($event->hotel['email']) && !empty($event->hotel['email'])) {
                 Mail::to($event->hotel['email'])->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
             }
-            
+
             // Send email to customer
             Mail::to($event->user->email)->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
-            
+
             \Log::info('Sending hotel confirmation email:', ['data' => $emailData, 'email' => $event->user->email]);
         } catch (\Exception $e) {
             \Log::error('Error sending hotel confirmation email:', ['error' => $e->getMessage(), 'email' => $event->user->email]);
