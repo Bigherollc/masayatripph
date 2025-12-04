@@ -696,17 +696,13 @@
                                 <p class="custom-font-h6">
                                     {{ $hotel['cancellation'][0]['cancellationFee'] == 0 ? 'Free Cancellation' : $hotel['cancellation'][0]['cancellationFee'] . '% Cancellation Fee' }}
                                 </p>
-
-                                @if (isset($hotel['cancellation'][0]['daysToCancel']) && $hotel['cancellation'][0]['daysToCancel'] > 0)
-                                    <p class="custom-font-h6">
-                                        {{ $hotel['cancellation'][0]['daysToCancel'] > 0 ? 'Cancellation is allowed ' . $hotel['cancellation'][0]['daysToCancel'] . ' days prior to your booked date.' : '' }}
-                                    </p>
-                                @endif
+                                <p class="custom-font-h6">
+                                    {{ $hotel['cancellation'][0]['daysToCancel'] > 0 ? 'Cancellation is allowed ' . $hotel['cancellation'][0]['daysToCancel'] . ' days prior to your booked date.' : '' }}
+                                </p>
+                                <div class="custom-font-h6 text-dark cancellation-policy" id="cancellation-policy">
+                                    {!! $hotel['cancellation'][0]['policy'] !!}
+                                </div>
                             @endif
-                            <div class="custom-font-h6 text-dark cancellation-policy" id="cancellation-policy">
-                                {!! $hotel['cancellation'][0]['policy'] !!}
-
-                            </div>
                             {{--                            <button id="cancellation-policy-btn" class="bg-transparent mt-2 theme custom-font-h6"> {{ $masaya->translate('See More +') }}</button> --}}
                         </div>
                     </div>
