@@ -78,20 +78,30 @@ class CheckoutController extends Controller
 
                     // ✅ Credit Masaya points
                     $user = $transaction->user;
-                    $currency = session()->get('currency') ?? 'PHP';
 
-                    $amount = $transaction->amountPaid;
-                    $currencyData = Currency::where('currency', 'PHP')->first();
-                    if ($currency != 'PHP') {
-                        $masayaServices = new MasayaServices;
-                        $amount = $masayaServices->convertToPHPValue($amount);
+                    // Update transaction with actual paid amount from intent
+                    if (isset($intent['amount']) && isset($intent['currency'])) {
+                        $transaction->amountPaid = $intent['amount'];
+                        $transaction->currency = $intent['currency'];
+                        $transaction->save();
                     }
-                    if ($currencyData) {
 
-                        if ($currencyData->currency_ratio > 0) {
-                            $pointsCredited = (int)($amount / $currencyData->currency_ratio);
-                            MasayaPointService::setPoints($user, $pointsCredited);
+                    $currency = $transaction->currency ?? 'PHP';
+                    $amountInPhp = $transaction->amountPaid;
+
+                    $phpData = Currency::where('code', 'PHP')->first();
+
+                    if ($currency !== 'PHP') {
+                        $currencyData = Currency::where('code', $currency)->first();
+                        if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
+                            $amountInUsd = $transaction->amountPaid / $currencyData->convert_rate;
+                            $amountInPhp = $amountInUsd * $phpData->convert_rate;
                         }
+                    }
+
+                    if ($phpData && $phpData->currency_ratio > 0) {
+                        $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+                        MasayaPointService::setPoints($user, $pointsCredited);
                     }
 
                     // Optionally log it in a points ledger table
@@ -243,12 +253,36 @@ class CheckoutController extends Controller
                 $intent = $airwallexService->retrievePaymentIntent($transaction->intentId);
 
                 $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
+
+                $alreadyPaid = $transaction->transactionStatusId === $status->id;
+
                 $transaction->transactionStatusId = $status->id;
                 $transaction->transactionNumber = $this->generateTransactionNo();
                 $transaction->paymentMethod = $intent['latest_payment_attempt']['payment_method']['type'];
                 $transaction->currency = $intent['currency'];
                 $transaction->amountPaid = $intent['amount'];
                 $transaction->save();
+
+                if (!$alreadyPaid) {
+                    $user = $transaction->user;
+                    $currency = $transaction->currency ?? 'PHP';
+                    $amountInPhp = $transaction->amountPaid;
+
+                    $phpData = Currency::where('code', 'PHP')->first();
+
+                    if ($currency !== 'PHP') {
+                        $currencyData = Currency::where('code', $currency)->first();
+                        if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
+                            $amountInUsd = $transaction->amountPaid / $currencyData->convert_rate;
+                            $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                        }
+                    }
+
+                    if ($phpData && $phpData->currency_ratio > 0) {
+                        $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+                        MasayaPointService::setPoints($user, $pointsCredited);
+                    }
+                }
 
 
                 if (isset($intent['metadata'])) {

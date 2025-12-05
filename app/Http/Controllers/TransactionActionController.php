@@ -7,11 +7,10 @@ use App\Actions\ConfirmTransactionAction;
 use App\Models\Customer;
 use App\Models\Transaction;
 use App\Services\MasayaPointService;
-use App\Services\MasayaServices;
+use Modules\Preference\Models\Currency;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Modules\Preference\Models\Currency;
 
 class TransactionActionController extends Controller
 {
@@ -43,47 +42,55 @@ class TransactionActionController extends Controller
                 $object = $data['data']['object'] ?? null;
 
                 if ($object && isset($object['amount'])) {
-                    $amount = $object['amount'];
-                    $points = floor($amount / 50);
-
                     $transaction = Transaction::with('user')->where('intentId', $object['id'])->first();
 
-                    $currency = $transaction->currency ?? 'PHP';
-                    $currencyData = Currency::where('currency', 'PHP')->first();
-                    if ($currency != 'PHP') {
-                        $masayaServices = new MasayaServices;
-                        $amount = $masayaServices->convertToPHPValue($amount);
-                    }
-                    if ($currencyData) {
-
-                        if ($currencyData->currency_ratio > 0) {
-                            $points = (int)($amount / $currencyData->currency_ratio);
-                        }
-                    }
-
                     if ($transaction) {
-                        try {
-                            MasayaPointService::setPoints($transaction->user, $points);
+                        // Update transaction with actual paid amount from intent
+                        if (isset($object['amount']) && isset($object['currency'])) {
+                            $transaction->amountPaid = $object['amount'];
+                            $transaction->currency = $object['currency'];
+                            $transaction->save();
+                        }
 
-                            $customer = Customer::where('userId', $transaction->userId)->first();
-                            if ($customer) {
-                                $customer->masaya_points += $points;
-                                $customer->save();
-                                Log::info('Points credited successfully', [
-                                    'userId' => $transaction->userId,
-                                    'points' => $points,
-                                ]);
-                            } else {
-                                Log::warning('No customer found for user', [
-                                    'userId' => $transaction->userId,
+                        $currency = $transaction->currency ?? 'PHP';
+                        $amountInPhp = $transaction->amountPaid;
+
+                        $phpData = Currency::where('code', 'PHP')->first();
+
+                        if ($currency !== 'PHP') {
+                            $currencyData = Currency::where('code', $currency)->first();
+                            if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
+                                $amountInUsd = $transaction->amountPaid / $currencyData->convert_rate;
+                                $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                            }
+                        }
+
+                        if ($phpData && $phpData->currency_ratio > 0) {
+                            $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+
+                            try {
+                                MasayaPointService::setPoints($transaction->user, $pointsCredited);
+
+                                $customer = Customer::where('userId', $transaction->userId)->first();
+                                if ($customer) {
+                                    $customer->masaya_points += $pointsCredited;
+                                    $customer->save();
+                                    Log::info('Points credited successfully', [
+                                        'userId' => $transaction->userId,
+                                        'points' => $pointsCredited,
+                                    ]);
+                                } else {
+                                    Log::warning('No customer found for user', [
+                                        'userId' => $transaction->userId,
+                                    ]);
+                                }
+                            } catch (\Throwable $e) {
+                                Log::error('Error while crediting points', [
+                                    'error' => $e->getMessage(),
+                                    'trace' => $e->getTraceAsString(),
+                                    'userId' => $transaction->userId ?? null,
                                 ]);
                             }
-                        } catch (\Throwable $e) {
-                            Log::error('Error while crediting points', [
-                                'error' => $e->getMessage(),
-                                'trace' => $e->getTraceAsString(),
-                                'userId' => $transaction->userId ?? null,
-                            ]);
                         }
                     } else {
                         Log::warning('Transaction not found for intent', [
