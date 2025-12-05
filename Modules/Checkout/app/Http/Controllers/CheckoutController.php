@@ -81,7 +81,7 @@ class CheckoutController extends Controller
                     $currency = session()->get('currency') ?? 'PHP';
 
                     $amount = $transaction->amountPaid;
-                    $currencyData = Currency::where('currency', $currency)->first();
+                    $currencyData = Currency::where('currency', 'PHP')->first();
                     if ($currency != 'PHP') {
                         $masayaServices = new MasayaServices;
                         $amount = $masayaServices->convertToPHPValue($amount);
