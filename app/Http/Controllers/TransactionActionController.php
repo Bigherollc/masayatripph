@@ -7,13 +7,15 @@ use App\Actions\ConfirmTransactionAction;
 use App\Models\Customer;
 use App\Models\Transaction;
 use App\Services\MasayaPointService;
+use App\Services\MasayaServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Modules\Preference\Models\Currency;
 
 class TransactionActionController extends Controller
 {
-    public function confirm($id,ConfirmTransactionAction $action)
+    public function confirm($id, ConfirmTransactionAction $action)
     {
         $action->execute($id);
         return redirect()->back();
@@ -45,6 +47,19 @@ class TransactionActionController extends Controller
                     $points = floor($amount / 50);
 
                     $transaction = Transaction::with('user')->where('intentId', $object['id'])->first();
+
+                    $currency = $transaction->currency ?? 'PHP';
+                    $currencyData = Currency::where('currency', 'PHP')->first();
+                    if ($currency != 'PHP') {
+                        $masayaServices = new MasayaServices;
+                        $amount = $masayaServices->convertToPHPValue($amount);
+                    }
+                    if ($currencyData) {
+
+                        if ($currencyData->currency_ratio > 0) {
+                            $points = (int)($amount / $currencyData->currency_ratio);
+                        }
+                    }
 
                     if ($transaction) {
                         try {
@@ -83,7 +98,6 @@ class TransactionActionController extends Controller
             }
 
             return response()->json(['status' => 'processed']);
-
         } catch (\Throwable $e) {
             Log::error('Airwallex webhook exception', [
                 'error' => $e->getMessage(),
@@ -93,7 +107,7 @@ class TransactionActionController extends Controller
         }
     }
 
-    public function cancel($id,CancelTransactionAction $action)
+    public function cancel($id, CancelTransactionAction $action)
     {
         $action->execute($id);
         return redirect()->back();

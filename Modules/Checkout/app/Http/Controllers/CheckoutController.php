@@ -82,9 +82,6 @@ class CheckoutController extends Controller
 
                     $amount = $transaction->amountPaid;
                     $currencyData = Currency::where('currency', 'PHP')->first();
-                    \Log::info([
-                        'currencyData' => $currencyData
-                    ]);
                     if ($currency != 'PHP') {
                         $masayaServices = new MasayaServices;
                         $amount = $masayaServices->convertToPHPValue($amount);
@@ -94,12 +91,6 @@ class CheckoutController extends Controller
                         if ($currencyData->currency_ratio > 0) {
                             $pointsCredited = (int)($amount / $currencyData->currency_ratio);
                             MasayaPointService::setPoints($user, $pointsCredited);
-                            \Log::info([
-                                'amount' => $amount,
-                                'currency' => $currency,
-                                'currencyData' => $currencyData,
-                                'pointsCredited' => $pointsCredited
-                            ]);
                         }
                     }
 
