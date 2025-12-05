@@ -60,7 +60,7 @@ class Employee extends Authenticatable
     /**
      * employee belongs to country
      */
-    public function country() : BelongsTo
+    public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
     }
@@ -91,5 +91,10 @@ class Employee extends Authenticatable
     public function restaurant()
     {
         return $this->belongsTo(\Modules\Dining\Models\Restaurant::class, 'restaurant_id');
+    }
+
+    public function isSuperAdmin()
+    {
+        return $this->hasRole('Super Admin') || $this->hasRole('Super-admin');
     }
 }
