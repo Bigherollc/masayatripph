@@ -9,14 +9,12 @@ use Illuminate\Support\Facades\Crypt;
 use Modules\MasayaPoints\Models\MasayaPoints;
 use Modules\Membership\Models\MembershipPlan;
 use Modules\Membership\Models\MembershipUser;
+use App\Services\MasayaServices;
 
 class MembershipFrontendController extends Controller
 {
 
-    public function __construct()
-    {
-
-    }
+    public function __construct() {}
     public function index()
     {
         $bg_color = [
@@ -25,11 +23,12 @@ class MembershipFrontendController extends Controller
             'GOLD'     => 'tw-from-yellow-500 tw-to-yellow-700',
             'PLATINUM' => 'tw-from-gray-600 tw-to-gray-900',
         ];
-        $plans = MembershipPlan::with(['privileges'])->select(['id','name','description','slug'])->get();
-        return view('membership::frontend.index',
+        $plans = MembershipPlan::with(['privileges'])->select(['id', 'name', 'description', 'slug'])->get();
+        return view(
+            'membership::frontend.index',
             [
-                'plans'=>$plans,
-                'bg_color'=>$bg_color,
+                'plans' => $plans,
+                'bg_color' => $bg_color,
             ]
         );
     }
@@ -37,16 +36,16 @@ class MembershipFrontendController extends Controller
     public function signup(Request $request)
     {
         try {
-            $plan = MembershipPlan::where('slug',$request->plan)->first();
-            if(!$plan){
+            $plan = MembershipPlan::where('slug', $request->plan)->first();
+            if (!$plan) {
                 return redirect()->to('/membership');
             }
-            return view('membership::frontend.sign-up',
+            return view(
+                'membership::frontend.sign-up',
                 [
                     'plan' => $plan
                 ]
             );
-
         } catch (\Exception $e) {
             return redirect()->to('/membership');
         }
@@ -66,7 +65,7 @@ class MembershipFrontendController extends Controller
     public function buyPlan(Request $request, $plan_id)
     {
         $membership_number = $request->membership_number;
-        if(!$membership_number){
+        if (!$membership_number) {
             $request->user()->update([
                 'membership_number' => $this->generateUniqueMembershipNumber(),
             ]);
@@ -85,10 +84,14 @@ class MembershipFrontendController extends Controller
 
         return $number;
     }
-    public function myAccount()
+    public function myAccount(MasayaServices $masayaServices)
     {
         $masaya_points = MasayaPoints::firstOrCreate(['user_id' =>  auth()->user()->id]);
         $plans = MembershipPlan::with(['privileges'])->orderBy('annual_threshold')->orderBy('to_annual_threshold')->get();
+        foreach ($plans  as $key => $plan) {
+            $plan->annual_threshold = $masayaServices->convertValue($plan->annual_threshold);
+            $plan->to_annual_threshold = $masayaServices->convertValue($plan->to_annual_threshold);
+        }
         $bg_color = [
             'BRONZE'   => 'tw-from-cyan-400 tw-to-cyan-600',
             'SILVER'   => 'tw-from-gray-300 tw-to-gray-500',
@@ -96,11 +99,12 @@ class MembershipFrontendController extends Controller
             'PLATINUM' => 'tw-from-gray-600 tw-to-gray-900',
         ];
 
-        return view('membership::frontend.my-account',
+        return view(
+            'membership::frontend.my-account',
             [
                 'masaya_points' => $masaya_points,
-                'plans'=>$plans,
-                'bg_color'=>$bg_color,
+                'plans' => $plans,
+                'bg_color' => $bg_color,
             ]
         );
     }
