@@ -20,6 +20,7 @@ use App\Models\TransactionType;
 use App\Models\User;
 use App\Services\BookingService;
 use App\Services\MasayaPointService;
+use App\Services\MasayaServices;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -79,11 +80,16 @@ class CheckoutController extends Controller
                     $user = $transaction->user;
                     $currency = session()->get('currency') ?? 'PHP';
 
+                    $amount = $transaction->amountPaid;
                     $currencyData = Currency::where('currency', $currency)->first();
+                    if ($currency != 'PHP') {
+                        $masayaServices = new MasayaServices;
+                        $amount = $masayaServices->convertToPHPValue($amount);
+                    }
                     if ($currencyData) {
 
                         if ($currencyData->currency_ratio > 0) {
-                            $pointsCredited = (int)($transaction->amount / $currencyData->currency_ratio);
+                            $pointsCredited = (int)($amount / $currencyData->currency_ratio);
                             MasayaPointService::setPoints($user, $pointsCredited);
                         }
                     }
