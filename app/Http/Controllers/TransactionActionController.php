@@ -45,6 +45,10 @@ class TransactionActionController extends Controller
                     $transaction = Transaction::with('user')->where('intentId', $object['id'])->first();
 
                     if ($transaction) {
+                        if ($transaction->transactionStatusId === 3) {
+                            Log::info('Transaction already processed', ['intentId' => $object['id']]);
+                            return response()->json(['status' => 'processed']);
+                        }
                         // Update transaction with actual paid amount from intent
                         if (isset($object['amount']) && isset($object['currency'])) {
                             $transaction->amountPaid = $object['amount'];
