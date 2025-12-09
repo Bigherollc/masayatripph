@@ -128,21 +128,20 @@ class BookingsController extends Controller
                             $h->whereDate('checkIn', $date);
                         })
 
-                        // TOUR
-                        ->orWhereHas('transactionDeal.transactionTravelPackageDetail', function ($t) use ($date) {
-                            $t->whereDate('desiredDate', $date);
-                        })
+                            // TOUR
+                            ->orWhereHas('transactionDeal.transactionTravelPackageDetail', function ($t) use ($date) {
+                                $t->whereDate('desiredDate', $date);
+                            })
 
-                        // DINING
-                        ->orWhereHas('transactionDeal.transactionDiningDetail', function ($d) use ($date) {
-                            $d->whereDate('created_at', $date);
-                        })
-                        // DINING VOUCHERS
-                        ->orWhereHas('userVouchers', function ($v) use ($date) {
-                            $v->whereDate('created_at', $date);
-                        });
+                            // DINING
+                            ->orWhereHas('transactionDeal.transactionDiningDetail', function ($d) use ($date) {
+                                $d->whereDate('created_at', $date);
+                            })
+                            // DINING VOUCHERS
+                            ->orWhereHas('userVouchers', function ($v) use ($date) {
+                                $v->whereDate('created_at', $date);
+                            });
                     });
-
                 } else {
                     $start = Carbon::parse($booking_period[0])->format('Y-m-d');
                     $end   = Carbon::parse($booking_period[1])->format('Y-m-d');
@@ -153,21 +152,21 @@ class BookingsController extends Controller
                             $h->whereDate('checkIn', '>=', $start)
                                 ->whereDate('checkOut', '<=', $end);
                         })
-                        // TOUR
-                        ->orWhereHas('transactionDeal.transactionTravelPackageDetail', function ($t) use ($start, $end) {
-                            $t->whereDate('desiredDate', '>=', $start)
-                                ->whereDate('desiredDate', '<=', $end);
-                        })
-                        // DINING
-                        ->orWhereHas('transactionDeal.transactionDiningDetail', function ($d) use ($start, $end) {
-                            $d->whereDate('created_at', '>=', $start)
-                                ->whereDate('created_at', '<=', $end);
-                        })
-                        // DINING VOUCHERS
-                        ->orWhereHas('voucher', function ($v) use ($start, $end) {
-                            $v->whereDate('created_at', '>=', $start)
-                                ->whereDate('created_at', '<=', $end);
-                        });
+                            // TOUR
+                            ->orWhereHas('transactionDeal.transactionTravelPackageDetail', function ($t) use ($start, $end) {
+                                $t->whereDate('desiredDate', '>=', $start)
+                                    ->whereDate('desiredDate', '<=', $end);
+                            })
+                            // DINING
+                            ->orWhereHas('transactionDeal.transactionDiningDetail', function ($d) use ($start, $end) {
+                                $d->whereDate('created_at', '>=', $start)
+                                    ->whereDate('created_at', '<=', $end);
+                            })
+                            // DINING VOUCHERS
+                            ->orWhereHas('userVouchers', function ($v) use ($start, $end) {
+                                $v->whereDate('created_at', '>=', $start)
+                                    ->whereDate('created_at', '<=', $end);
+                            });
                     });
                 }
 
@@ -195,7 +194,7 @@ class BookingsController extends Controller
                         $query->whereHas('transactionDeal', function ($deal) use ($typeMap) {
                             $deal->where('transactionTypeId', $typeMap['dining']);
                         })
-                        ->orWhereHas('userVouchers');
+                            ->orWhereHas('userVouchers');
                     });
                 } else {
                     $q->whereHas('transactionDeal', function ($deal) use ($booking_type, $typeMap) {
@@ -259,12 +258,12 @@ class BookingsController extends Controller
                 // Determine transaction type and amount
                 $isDeduction = $transaction->from > $transaction->to;
                 $amount = abs($transaction->to - $transaction->from);
-                
+
                 // Format description for better readability
                 $description = $transaction->description;
                 // Replace post #{id} with post title if exists in description
                 $description = preg_replace('/post #(\d+)/', 'post', $description);
-                
+
                 return (object) [
                     'id' => $transaction->id,
                     'transaction_id' => 'MP-' . str_pad($transaction->id, 8, '0', STR_PAD_LEFT),

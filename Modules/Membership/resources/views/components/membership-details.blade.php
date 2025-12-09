@@ -59,7 +59,7 @@
                                     <div
                                         class="d-flex justify-content-center align-bottom align-content-end align-items-end">
                                         <p class="text-center  tw-text-3xl ">{{ $plan['annual_spending_amount_display'] }}</p>
-                                        <span style="margin-bottom: 10px; margin-left: 5px">Php</span>
+                                        <span style="margin-bottom: 10px; margin-left: 5px">{{session('currency') ?? 'PHP'}}</span>
                                     </div>
                                     <p class="text-center ">Minimum spend</p>
                                 </div>
