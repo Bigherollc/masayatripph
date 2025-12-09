@@ -8,9 +8,8 @@
 
     <section class="header-section">
         <div class="container d-flex justify-content-between align-items-center">
-            <div class="search-bar-container w-50">
-                <input type="text" class="search-bar" placeholder="Search for blogs..."
-                    wire:model.live.debounce.500ms="searchTerm">
+            <div class="search-bar-container w-50" wire:ignore>
+                <input type="text" id="customSearchInput" class="search-bar" placeholder="Search for blogs...">
             </div>
             @if (Auth::check())
                 <div>
@@ -749,6 +748,19 @@
             createDots();
             updateCarousel();
             startAutoScroll();
+
+            // Custom AJAX Search
+            const searchInput = document.getElementById('customSearchInput');
+            let searchTimeout;
+
+            if (searchInput) {
+                searchInput.addEventListener('keyup', function(e) {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        @this.set('searchTerm', e.target.value);
+                    }, 500);
+                });
+            }
         });
     </script>
 @endsection
