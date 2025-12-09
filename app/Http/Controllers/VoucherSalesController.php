@@ -49,6 +49,11 @@ class VoucherSalesController extends Controller
     public function storeVoucherSales(Request $request)
     {
         try {
+            $checkInvoice = VoucherSale::where('invoiceId', $request->input('invoiceId'))->first();
+            if ($checkInvoice) {
+                return response()->json(['message' => 'Voucher Sales Created!'], 200);
+            }
+
             $voucherSales = new VoucherSale([
                 'customerId' => $request->input('customerId'),
                 'hotelId' => $request->input('hotelId'),

@@ -256,7 +256,7 @@ class CheckoutController extends Controller
                     $settings = MasayaPointsSetting::find(1);
 
                     if ($settings) {
-                        MasayaPointService::setPoints(auth()->user(), $settings->first_purchase_reward);
+                        MasayaPointService::setPoints(auth()->user(), $settings->first_purchase_reward, "First Purchase Reward");
                     }
                 }
 
