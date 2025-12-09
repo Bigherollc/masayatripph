@@ -161,7 +161,7 @@
                 <div class="d-flex " id="masaya_profile"
                     style="display: flex; align-items: center; gap: 40px; width: 180px;">
                     <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center">
-                    {{ Auth::user()->firstName }} {{ Auth::user()->lastName }}
+                        {{ Auth::user()->firstName }} {{ Auth::user()->lastName }}
                         <i class="icon-arrow-down profile-arrow" style="transition-duration: 300ms;"></i>
                     </a>
                 </div>
@@ -170,14 +170,16 @@
                     style="max-height: 0px; transition-duration: 600ms; white-space:nowrap;">
                     <li style="width: 110px"><a href="/profile">{{ __('messages.profile') }}</a></li>
                     <li style="width: 110px"><a href="/masayaPoints">{{ __('messages.masaya_points') }}</a></li>
-                    <li style="width: 110px"><a href="/listBooking">{{ __('messages.my_bookings') }}</a></li>
-                    <li style="width: 110px; padding-bottom: 0px !important"><a href="/me/logout">{{ __('messages.logout') }}</a></li>
+                    <li style="width: 110px"><a
+                            href="/membership/my-account#bookings">{{ __('messages.my_bookings') }}</a></li>
+                    <li style="width: 110px; padding-bottom: 0px !important"><a
+                            href="/me/logout">{{ __('messages.logout') }}</a></li>
                 </ul>
             </li>
-
         @else
             <li class="submenu dropdown d-flex d-xl-none  flex-column pt-3 gap-2">
-                <a class="custom-nav-item bg-transparent text-center" href="/register">{{ __('messages.sign_up') }}</a>
+                <a class="custom-nav-item bg-transparent text-center"
+                    href="/register">{{ __('messages.sign_up') }}</a>
                 <button class="custom-nav-button bg-theme px-2 rounded" data-bs-toggle="modal"
                     data-bs-target="#loginModal">{{ __('messages.login') }}</button>
             </li>
