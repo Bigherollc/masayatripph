@@ -49,12 +49,16 @@ class TransactionActionController extends Controller
                             Log::info('Transaction already processed', ['intentId' => $object['id']]);
                             return response()->json(['status' => 'processed']);
                         }
+
+                        // Update transaction status to PAID
+                        $transaction->transactionStatusId = 3;
+
                         // Update transaction with actual paid amount from intent
                         if (isset($object['amount']) && isset($object['currency'])) {
                             $transaction->amountPaid = $object['amount'];
                             $transaction->currency = $object['currency'];
-                            $transaction->save();
                         }
+                        $transaction->save();
 
                         $currency = $transaction->currency ?? 'PHP';
                         $amountInPhp = $transaction->amountPaid;
