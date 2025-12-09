@@ -84,6 +84,7 @@ const makePaymentIntent = async () => {
       currency: props.currency,
       orderId: props.orderId,
       merchantOrderId: props.merchantOrderId,
+      transactionId: props.transactionId,
       returnUrl: "/airwallex/checkout/" + props.transactionId,
     });
 
@@ -102,6 +103,12 @@ const makePaymentIntent = async () => {
       "Error creating payment intent:",
       error.response?.data || error.message
     );
+     toast.add({
+        severity: "error",
+        summary: "Oops",
+        detail: error.response?.data?.message || "Something went wrong. Please check your internet connection.",
+        life: 3000,
+      });
   }
 };
 const updatePaymentIntent = async (val) => {
@@ -203,8 +210,7 @@ const payWithMasaya = () => {
           toast.add({
             severity: "error",
             summary: "Oops",
-            detail:
-              "Something went wrong. Please check if you have enough points.",
+            detail: err.response?.data?.message || "Something went wrong. Please check if you have enough points.",
             life: 3000,
           });
         })

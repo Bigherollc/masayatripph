@@ -39,6 +39,7 @@ use Modules\EmailTemplates\Events\HotelBooking;
 use Modules\EmailTemplates\Events\TourBooking;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\Preference\Models\Currency;
+use Modules\Hotels\Services\BookingService as HotelBookingService;
 
 class CheckoutController extends Controller
 {
@@ -127,8 +128,37 @@ class CheckoutController extends Controller
         return response()->json(['received' => true]);
     }
 
-    public function createIntent(Request $request, AirwallexService $airwallexService)
+    public function createIntent(Request $request, AirwallexService $airwallexService, HotelBookingService $hotelBookingService)
     {
+        $merchantOrderId = $request['merchantOrderId'];
+        $transactionId = $request['transactionId'];
+
+        $transaction = null;
+        if ($transactionId) {
+            $transaction = Transaction::with('transactionDeal')->find($transactionId);
+        }
+
+        if (!$transaction) {
+            $transaction = Transaction::where('transactionNumber', $merchantOrderId)
+                ->orWhere('id', $merchantOrderId)
+                ->with('transactionDeal')
+                ->first();
+        }
+
+        if ($transaction) {
+
+            $deal = $transaction->transactionDeal->first();
+            if ($deal && $deal->transactionTypeId == 1) {
+
+                if (!$hotelBookingService->checkAvailability($transaction)) {
+                    return response()->json([
+                        'error'   => true,
+                        'message' => 'No room available. Please try another date.'
+                    ], 400);
+                }
+            }
+        }
+
         return $airwallexService->createPaymentIntent(
             $request['amount'],
             $request['currency'],
@@ -138,12 +168,32 @@ class CheckoutController extends Controller
         );
     }
 
-    public function payWithMasaya($id, Request $request)
+    public function payWithMasaya($id, Request $request, HotelBookingService $hotelBookingService)
     {
         try {
-            if (MasayaPointService::deductPoints(auth()->user(), (int)$request['amount'])) {
+            $transaction = Transaction::with(['userVouchers', 'userVouchers.voucherRestaurant', 'transactionDeal'])->where('id', $id)->first();
 
-                $transaction = Transaction::with(['userVouchers', 'userVouchers.voucherRestaurant'])->where('id', $id)->first();
+            if (!$transaction) {
+                return response()->json(['message' => 'Transaction not found'], 404);
+            }
+
+            if ($transaction->transactionStatusId == TransactionStatus::paid()) {
+                return response()->json([
+                    'message' => 'This order has already been paid.'
+                ], 400);
+            }
+
+            $deal = $transaction->transactionDeal->first();
+            // Check if it's a valid hotel transaction (TypeId 1)
+            if ($deal && $deal->transactionTypeId == 1) {
+                if (!$hotelBookingService->checkAvailability($transaction)) {
+                    return response()->json([
+                        'message' => 'No room available. Please try another date.'
+                    ], 400);
+                }
+            }
+
+            if (MasayaPointService::deductPoints(auth()->user(), (int)$request['amount'])) {
 
                 $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
                 $transaction->transactionStatusId = $status->id;
@@ -244,10 +294,29 @@ class CheckoutController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function paymentSuccess($id, AirwallexService $airwallexService)
+    public function paymentSuccess($id, AirwallexService $airwallexService, HotelBookingService $hotelBookingService)
     {
         try {
             $transaction = Transaction::with('transactionDeal.transactionType')->find($id);
+
+            if (!$transaction) {
+                return response()->json(['message' => 'Transaction not found'], 404);
+            }
+
+            if ($transaction->transactionStatusId == TransactionStatus::paid()) {
+                return response()->json([
+                    'message' => 'This order has already been paid.'
+                ], 400);
+            }
+
+            $deal = $transaction->transactionDeal->first();
+            // Check if it's a valid hotel transaction (TypeId 1)
+            if ($deal && $deal->transactionTypeId == 1) {
+                if (!$hotelBookingService->checkAvailability($transaction)) {
+
+                    return redirect()->back()->with('error', 'No room available. Please try another date.');
+                }
+            }
 
             if ($transaction->transactionStatusId !== 4) {
                 $intent = $airwallexService->retrievePaymentIntent($transaction->intentId);

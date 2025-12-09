@@ -336,9 +336,12 @@ class HotelsController extends Controller
                     DB::raw('MIN(availability) - IFNULL((
                         SELECT SUM(thd.count)
                         FROM transactionHotelDetails thd
+                        JOIN transactionDeals td ON thd.transactionDealsId = td.id
+                        JOIN transactions t ON td.transactionId = t.id
                         WHERE thd.roomId = rooms.id
                         AND thd.checkIn <= "' . $endDate . '"
                         AND thd.checkOut > "' . $startDate . '"
+                        AND t.transactionStatusId IN (' . TransactionStatus::paid() . ', ' . TransactionStatus::used() . ', ' . TransactionStatus::earn() . ')
                     ), 0) as availableRooms')
                 )
                 ->groupBy('roomTypeId', 'ratePlanId')
@@ -581,6 +584,21 @@ class HotelsController extends Controller
 
             $transaction->specialRequest = $request->special_request;
             $transaction->save();
+
+            if ($transaction->transactionStatusId == TransactionStatus::paid()) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'This order has already been paid.',
+                ], 400);
+            }
+
+            // Validate availability before proceeding with payment
+            if (!$bookingService->checkAvailability($transaction)) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'No room available. Please try another date.',
+                ], 400);
+            }
 
             if ($request->payment_mode == 'masaya_points') {
 
