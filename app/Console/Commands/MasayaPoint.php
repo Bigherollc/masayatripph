@@ -39,7 +39,7 @@ class MasayaPoint extends Command
 
         if ($settings) {
             foreach ($customers as $key => $customer) {
-                MasayaPointService::setPoints($customer->userId, $settings->birthday_reward);
+                MasayaPointService::setPoints($customer->userId, $settings->birthday_reward, "Birthday Reward");
                 $customer->masaya_points += $customer->masaya_points + $settings->birthday_reward;
                 $customer->save();
 
