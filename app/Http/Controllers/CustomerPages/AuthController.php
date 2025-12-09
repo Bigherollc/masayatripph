@@ -20,12 +20,14 @@ use Modules\EmailTemplates\Events\UserRegistered;
 use Modules\MasayaPoints\Models\MasayaPointsSetting;
 use Modules\Membership\Models\MembershipUser;
 use Illuminate\Support\Facades\Http;
+use Modules\MasayaPoints\Models\MasayaPointsTransaction;
+
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
         if (app()->environment('production')) {
-             $response = Http::asForm()->post(config('services.recaptcha.url'), [
+            $response = Http::asForm()->post(config('services.recaptcha.url'), [
                 'secret' => config('services.recaptcha.secret'),
                 'response' => $request->input('recaptcha_token'),
                 'remoteip' => $request->ip(),
@@ -77,31 +79,38 @@ class AuthController extends Controller
 
 
         // if ($request->has('is_member')) {
-            $customer = new Customer([
-                'userId' => $user->id,
-                'city' => $request->input('city'),
-                'country' => $request->input('country'),
-                'birthday' => $request->input('birthday'),
-                'is_member'=> $request->has('is_member') ? 1 : 0
-            ]);
-            $customer->save();
+        $customer = new Customer([
+            'userId' => $user->id,
+            'city' => $request->input('city'),
+            'country' => $request->input('country'),
+            'birthday' => $request->input('birthday'),
+            'is_member' => $request->has('is_member') ? 1 : 0
+        ]);
+        $customer->save();
 
-            $masayaSetting = MasayaPointsSetting::first();
+        $masayaSetting = MasayaPointsSetting::first();
 
-            if($masayaSetting) {
-                $user->masayaPoints()->updateOrCreate(
-                    ['user_id' => $user->id],
-                    [
-                        'total_points' => $masayaSetting->signup_reward,
-                        'available_points' => $masayaSetting->signup_reward
-                    ]
-                );
-            }
+        if ($masayaSetting) {
+            $user->masayaPoints()->updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'total_points' => $masayaSetting->signup_reward,
+                    'available_points' => $masayaSetting->signup_reward
+                ]
+            );
 
-            MembershipUser::create([
+            MasayaPointsTransaction::create([
                 'user_id' => $user->id,
-                'plan_id' => $request->input('plan_id')
+                'from' => 0,
+                'to' => $masayaSetting->signup_reward,
+                'description' => 'Signup Reward',
             ]);
+        }
+
+        MembershipUser::create([
+            'user_id' => $user->id,
+            'plan_id' => $request->input('plan_id')
+        ]);
         // }
         event(new UserRegistered($user));
         Auth::login($user);
@@ -126,7 +135,7 @@ class AuthController extends Controller
                     $generalSetting = GeneralSetting::where('category', 'site_settings')->first();
                     $otp = isset($generalSetting?->payload['otp']) && $generalSetting?->payload['otp'] == "0" ? 0 : 1;
 
-                    if($otp == 0){
+                    if ($otp == 0) {
                         Auth::login($user);
                         if (!session()->has('currency')) {
                             Session::put('currency', 'USD');
@@ -140,7 +149,7 @@ class AuthController extends Controller
                         }
                     }
 
-                    if($user->otp == 1) {
+                    if ($user->otp == 1) {
                         $emailBody = [
                             'subject' => 'Login with Masaya Trip - OTP',
                             'body' => 'To continue logging in to Masaya Trip, kindly use the following PIN:',
@@ -150,7 +159,7 @@ class AuthController extends Controller
                         // Keep the intended URL that was stored by middleware
                         // Session::put('successRedirectUrl', url()->previous());
 
-                        return redirect('/otp/'.$userId);
+                        return redirect('/otp/' . $userId);
                     }
                     Auth::login($user);
                     if (Auth::user()->isSuperAdmin()) {
@@ -194,7 +203,6 @@ class AuthController extends Controller
             $successRedirectUrl = session('url.intended', '/');
 
             return view('customer.otp', ['id' => $id, 'successRedirectUrl' => $successRedirectUrl]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -211,7 +219,6 @@ class AuthController extends Controller
             $otpServices->resendOtp($id, $emailBody);
 
             return back()->with(['successRedirectUrl' => $request->input('successRedirectUrl')]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -237,7 +244,6 @@ class AuthController extends Controller
                     'pageType' => 'withHeader',
                 ]);
             }
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -286,11 +292,13 @@ class AuthController extends Controller
         \Log::info('Login redirect - Previous URL: ' . url()->previous());
 
         // Check if we have a valid URL to redirect to
-        if ($intendedUrl &&
+        if (
+            $intendedUrl &&
             !str_contains($intendedUrl, '/me/login') &&
             !str_contains($intendedUrl, '/login') &&
             $intendedUrl !== route('home') &&
-            $intendedUrl !== url('/')) {
+            $intendedUrl !== url('/')
+        ) {
 
             // Clear the intended URL from session
             session()->forget('url.intended');
