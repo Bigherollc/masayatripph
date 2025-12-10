@@ -12,7 +12,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
-    
+
     @if (session()->has('success_media'))
         <div class="alert alert-info alert-dismissible fade show" role="alert">
             <i class="fas fa-info-circle me-2"></i>{{ session('success_media') }}
@@ -132,8 +132,8 @@
                 @if ($featured_image)
                     <div class="image-preview">
                         <img src="{{ $featured_image->temporaryUrl() }}" class="preview-image">
-                        <button type="button" wire:click="$set('featured_image', null)"
-                            class="remove-btn" title="Remove image">&times;</button>
+                        <button type="button" wire:click="$set('featured_image', null)" class="remove-btn"
+                            title="Remove image">&times;</button>
                     </div>
                 @elseif(count($featuredImageUrls) > 0)
                     <div class="image-preview">
@@ -151,13 +151,13 @@
         <div class="form-group">
             <label>Cover Image <small class="text-muted">(Recommended: 1200x630px, Max: 2MB)</small></label>
             <div class="file-upload-container">
-                <input type="file" wire:model="cover_image" id="cover_image" class="file-input" 
+                <input type="file" wire:model="cover_image" id="cover_image" class="file-input"
                     accept="image/jpeg,image/jpg,image/png,image/webp">
 
                 <label for="cover_image" class="upload-box">
                     <div class="upload-content">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                            stroke="currentColor" class="upload-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke-width="1.5" stroke="currentColor" class="upload-icon">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                         </svg>
                         <span class="upload-text">Click to upload cover image</span>
@@ -170,8 +170,8 @@
                 @if ($cover_image)
                     <div class="image-preview">
                         <img src="{{ $cover_image->temporaryUrl() }}" class="preview-image">
-                        <button type="button" wire:click="$set('cover_image', null)"
-                            class="remove-btn" title="Remove image">&times;</button>
+                        <button type="button" wire:click="$set('cover_image', null)" class="remove-btn"
+                            title="Remove image">&times;</button>
                     </div>
                 @elseif($coverImageUrl)
                     <div class="image-preview">
@@ -284,7 +284,8 @@
             border-radius: 0.375rem;
             overflow: hidden;
             border: 1px solid #e5e7eb;
-            margin-top: 0.5rem; /* Added margin for separation */
+            margin-top: 0.5rem;
+            /* Added margin for separation */
         }
 
         .preview-image {
@@ -331,9 +332,10 @@
     <script>
         tinymce.init({
             selector: '#post_description',
-            menubar: false,
-            plugins: 'link lists code',
-            toolbar: 'undo redo | bold italic | bullist numlist | link | code',
+            height: 300,
+            plugins: 'link lists image code table',
+            toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+            paste_data_images: true,
 
             setup: function(editor) {
                 editor.on('change keyup', function() {
