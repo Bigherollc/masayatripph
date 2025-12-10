@@ -24,6 +24,7 @@ class UserVoucher extends Model
         'transaction_id',
         'usage_limit',
         'usage_count',
+        'status',
     ];
 
     /**
@@ -33,7 +34,7 @@ class UserVoucher extends Model
      */
     protected static function newFactory()
     {
-        return \Modules\Dining\Database\Factories\UserVoucherFactory::new();   
+        return \Modules\Dining\Database\Factories\UserVoucherFactory::new();
     }
 
     /**
@@ -42,7 +43,13 @@ class UserVoucher extends Model
      * @var array
      */
     protected $appends = [
-        'restaurant_name', 'discount_type', 'discount_value', 'voucher_image', 'discount', 'remaining_usage', 'is_fully_used'
+        'restaurant_name',
+        'discount_type',
+        'discount_value',
+        'voucher_image',
+        'discount',
+        'remaining_usage',
+        'is_fully_used'
     ];
 
     public function voucherRestaurant()
@@ -53,13 +60,13 @@ class UserVoucher extends Model
     public function voucherRestaurantDetails()
     {
         $voucherDetails = UserVoucher::with('voucherRestaurant')->where('id', $this->id)->first();
-        
+
         return $voucherDetails ?? [];
     }
 
     public function transaction()
     {
-        return $this->belongsTo(Transaction::class,'transaction_id','id');
+        return $this->belongsTo(Transaction::class, 'transaction_id', 'id');
     }
 
     public function user()
@@ -73,7 +80,7 @@ class UserVoucher extends Model
         if (!$voucherRestaurant) {
             return null;
         }
-    
+
         $restaurant = $voucherRestaurant->restaurant()->first();
         return $restaurant ? $restaurant->name : null;
     }
@@ -98,7 +105,7 @@ class UserVoucher extends Model
         if ($voucherRestaurant && $voucherRestaurant->image_path) {
             // return $voucherRestaurant->image_path;
         }
-    
+
         // Fallback to restaurant image if voucher restaurant image is not available
         $restaurant = $voucherRestaurant ? $voucherRestaurant->restaurant()->first() : null;
         return $restaurant ? $restaurant->restaurant_image : null;
