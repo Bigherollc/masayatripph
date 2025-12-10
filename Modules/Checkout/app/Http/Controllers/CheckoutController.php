@@ -372,42 +372,53 @@ class CheckoutController extends Controller
                 }
 
                 if (!$alreadyPaid) {
-                    $user = $transaction->user;
-                    $currency = $transaction->currency ?? 'PHP';
+                    $transactionId = $transaction->id;
 
-                    $currency = $transaction->currency ?? 'PHP';
+                    // Use transaction lock
+                    DB::transaction(function () use ($transactionId) {
+                        $lockedTransaction = Transaction::lockForUpdate()->find($transactionId);
 
-                    // Check if points already credited
-                    if (!$transaction->accumulatedMasayaPoints) {
-                        $pointsCredited = 0;
+                        $currency = $lockedTransaction->currency ?? 'PHP';
 
-                        if ($currency === 'USD') {
-                            $pointsCredited = (int) $transaction->amountPaid;
-                        } else {
-                            $amountInPhp = $transaction->amountPaid;
-                            $phpData = Currency::where('code', 'PHP')->first();
+                        // Check again inside the lock if points were already credited
+                        if (!$lockedTransaction->accumulatedMasayaPoints) {
+                            $pointsCredited = 0;
 
-                            if ($currency !== 'PHP') {
-                                $currencyData = Currency::where('code', $currency)->first();
-                                if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
-                                    $amountInUsd = $transaction->amountPaid / $currencyData->convert_rate;
-                                    $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                            if ($currency === 'USD') {
+                                $pointsCredited = (int) $lockedTransaction->amountPaid;
+                            } else {
+                                $amountInPhp = $lockedTransaction->amountPaid;
+                                $phpData = Currency::where('code', 'PHP')->first();
+
+                                if ($currency !== 'PHP') {
+                                    $currencyData = Currency::where('code', $currency)->first();
+                                    if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
+                                        $amountInUsd = $lockedTransaction->amountPaid / $currencyData->convert_rate;
+                                        $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                                    }
+                                }
+
+                                if ($phpData && $phpData->currency_ratio > 0) {
+                                    $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
                                 }
                             }
 
-                            if ($phpData && $phpData->currency_ratio > 0) {
-                                $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+                            if ($pointsCredited > 0) {
+                                try {
+                                    MasayaPointService::setPoints($lockedTransaction->user, $pointsCredited);
+
+                                    // Mark points as credited
+                                    $lockedTransaction->accumulatedMasayaPoints = $pointsCredited;
+                                    $lockedTransaction->save();
+                                } catch (\Throwable $e) {
+                                    Log::error('Error while crediting points in paymentSuccess', [
+                                        'error' => $e->getMessage(),
+                                        'userId' => $lockedTransaction->userId ?? null,
+                                    ]);
+                                }
                             }
                         }
-
-                        if ($pointsCredited > 0) {
-                            MasayaPointService::setPoints($user, $pointsCredited);
-
-                            // Mark points as credited
-                            $transaction->accumulatedMasayaPoints = $pointsCredited;
-                            $transaction->save();
-                        }
-                    }
+                    });
                 }
 
 
