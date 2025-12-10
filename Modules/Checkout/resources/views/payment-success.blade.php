@@ -221,6 +221,108 @@
             border-right-style: none;
             border-bottom-style: none;
         }
+
+        .voucher-info-box {
+            background: linear-gradient(to right, #eef2f3, #f5f7fa);
+            border: 1px solid #e1e8ed;
+            border-left: 5px solid #1abc9c;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: flex-start;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .voucher-info-icon {
+            font-size: 24px;
+            color: #1abc9c;
+            margin-right: 15px;
+            margin-top: -2px;
+        }
+
+        .voucher-info-text {
+            color: #5a6b7c;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .voucher-card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            background: #ffffff;
+            overflow: hidden;
+            height: 100%;
+            position: relative;
+        }
+
+        .voucher-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .qr-container {
+            position: relative;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 160px;
+            height: 160px;
+            border: 2px dashed #e9ecef;
+        }
+
+        .restaurant-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        .discount-badge {
+            display: inline-block;
+            background-color: #fff0f6;
+            color: #d63384;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+
+        .btn-download {
+            border-radius: 50px;
+            padding: 8px 15px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-download:hover {
+            background-color: #1abc9c;
+            border-color: #1abc9c;
+            color: white;
+        }
+
+        .voucher-stat {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+
+        .voucher-stat i {
+            width: 24px;
+            text-align: center;
+            margin-right: 8px;
+        }
     </style>
     @vite(['resources/assets/sass/app.scss'], 'build-checkout')
 @endsection
@@ -246,6 +348,7 @@
         <div class="row tw-mx-auto mt-8">
             <div class="col-md-6 col-offset-3">
                 <div class="row">
+
                     @php
                         $hotelId =
                             \Illuminate\Support\Facades\Crypt::encryptString($transaction->hotelId) .
@@ -254,9 +357,19 @@
                     <div class="col">
                         <p style="font-weight: 500" class="fs-5">Thanks {{ auth()->user()->firstName }}!</p>
                         <p class="mt-4 fs-4"><i class="fa fa-check-circle text-success mr-2"></i>Your booking in <a
-                                target="_blank" href="/hotels/{{ $hotelId }}"
-                                style="font-weight: 500">{{ $transaction->hotelName }}</a> was <span
-                                style="font-weight: 500" class=" text-success">confirmed</span>.</p>
+                                target="_blank" href="/hotels/{{ $hotelId }}" style="font-weight: 500"
+                                class=" text-success">confirmed</span>.</p>
+                        <div class="voucher-info-box">
+                            <div class="voucher-info-icon">
+                                <i class="fa fa-info-circle"></i>
+                            </div>
+                            <div class="voucher-info-text">
+                                <strong>How to use:</strong> We are processing the final details and will send you the
+                                Official Hotel
+                                Confirmation Number via email within the next 24 hours.
+
+                            </div>
+                        </div>
 
                         <ul class="mt-4">
                             <li><i class="fa fa-check text-success mr-2"></i> <a target="_blank"
@@ -277,6 +390,8 @@
                         </ul>
                     </div>
                 </div>
+
+
                 @if ($transaction->transactionType === 'Travel Package')
                     <div class="row mt-4">
                         <div class="col">
@@ -308,6 +423,7 @@
                         </div>
                     </div>
                 @endif
+
                 @if ($transaction->transactionType === 'Travel Package')
                     <div class="row mt-6">
                         <div style="

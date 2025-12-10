@@ -41,6 +41,7 @@ class SendDiningEmail
             'currency_code'           => $event->emailData['currency_code'],
             'qr_code'            => $event->emailData['qr_code'],
             'voucher_id'         => $event->emailData['voucher_id'],
+            'voucher_name'       => $event->emailData['voucher_name'] ?? 'N/A',
             'reservation_date'   => $event->emailData['reservation_date'], // was reservationDate
             'reservation_time'   => $event->emailData['reservation_time'],  // was reservationTime
         ];
