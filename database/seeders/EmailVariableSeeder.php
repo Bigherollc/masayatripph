@@ -22,7 +22,7 @@ class EmailVariableSeeder extends Seeder
             '[SupportPhoneNumber]'    => 'support_phone_number',
             '[SupportEmail]'          => 'support_email',
             '[SocialMediaLinks]'      => 'social_media_links',
-            
+
             // User/Member Account & Welcome
             '[UserMemberID]'          => 'user_member_id',
             '[FirstName]'             => 'first_name',
@@ -30,7 +30,7 @@ class EmailVariableSeeder extends Seeder
             '[ResetPasswordLink]'     => 'reset_password_link',
             '[MemberStatus]'          => 'member_status',
             '[AccountCreationDate]'   => 'account_creation_date',
-            
+
             // Booking/Transaction Details (General)
             '[TransactionID]'         => 'transaction_id',
             '[TransactionNumber]'     => 'transaction_number',
@@ -41,7 +41,9 @@ class EmailVariableSeeder extends Seeder
             '[PaymentMethod]'         => 'payment_method',
             '[CancellationPolicyURL]' => 'cancellation_policy_url',
             '[VoucherID]'             => 'voucher_id',
-            
+            '[VoucherName]'             => 'voucher_name',
+
+
             // Legacy mappings for backward compatibility
             '[Payment Reference No.]' => 'payment_reference_no',
             '[Unit Price]'            => 'unit_price',
@@ -50,7 +52,7 @@ class EmailVariableSeeder extends Seeder
             '[Amount Paid]'           => 'amount_paid',
             '[AmountPaid]'            => 'amount_paid',
             '[Receipt]'               => 'receipt',
-            
+
             // Hotel Confirmation Specific
             '[HotelName]'             => 'hotel_name',
             '[HotelAddress]'          => 'hotel_address',
@@ -60,14 +62,14 @@ class EmailVariableSeeder extends Seeder
             '[RoomType]'              => 'room_type',
             '[NumberOfGuests]'        => 'number_of_guests',
             '[HotelConfirmationCode]' => 'hotel_confirmation_code',
-            
+
             // Tour Specific
             '[TourName]'              => 'tour_name',
             '[TourDate]'              => 'tour_date',
             '[TourTime]'              => 'tour_time',
             '[MeetingPoint]'          => 'meeting_point',
             '[TourOperatorContact]'   => 'tour_operator_contact',
-            
+
             // Dining/Restaurant Specific
             '[RestaurantName]'        => 'restaurant_name',
             '[ReservationDate]'       => 'reservation_date',
@@ -75,7 +77,7 @@ class EmailVariableSeeder extends Seeder
             '[PartySize]'             => 'party_size',
             '[SpecialRequests]'       => 'special_requests',
             '[QrCode]'                => 'qr_code',
-            
+
             // Community & Partner Sign-Up
             '[Community Blog Tittle]' => 'community_blog_title',
             '[Community Date entered]' => 'community_date_entered',
