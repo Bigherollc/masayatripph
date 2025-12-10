@@ -109,9 +109,9 @@
                 <i class="fa fa-info-circle"></i>
             </div>
             <div class="voucher-info-text">
-                <strong>How to use:</strong> We are processing the final details and will send you the Official Hotel
-                Confirmation Number via email within the next 24 hours.
-
+                <strong>How to use:</strong> To use a voucher, present its QR code at the restaurant. Please check the
+                booking policy if a prior reservation is needed. Booking details will also be sent to your registered
+                email address.
             </div>
         </div>
     </div>
