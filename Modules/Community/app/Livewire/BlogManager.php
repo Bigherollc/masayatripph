@@ -351,7 +351,7 @@ class BlogManager extends Component
             $query->with(['reactions' => fn($q) => $q->where('user_id', auth()->id())]);
         }
 
-        if ($this->searchTerm) {
+        if (strlen($this->searchTerm) > 0) {
             $query->where(
                 fn($q) =>
                 $q->where('title', 'like', "%{$this->searchTerm}%")
@@ -557,7 +557,7 @@ class BlogManager extends Component
             $query->with(['reactions' => fn($q) => $q->where('user_id', auth()->id())]);
         }
 
-        if ($this->searchTerm) {
+        if (strlen($this->searchTerm) > 0) {
             $query->where(
                 fn($q) =>
                 $q->where('title', 'like', "%{$this->searchTerm}%")
