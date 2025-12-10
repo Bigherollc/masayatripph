@@ -40,6 +40,9 @@
     <meta name="description"
         content="{{ $generalSetting['meta_description'] ??
             'Plan your dream vacation with Masaya Trip! Compare hotel deals, and explore destinations effortlessly. Book your next adventure today!' }}">
+    @if (request()->getHost() == 'masayatrip.trivionex.in')
+        <meta name="robots" content="noindex, nofollow">
+    @endif
     <meta name="keywords" content="{{ $generalSetting['meta_tags'] ?? 'Tour, Travel, Masaya Trip PH' }}">
     @livewireStyles
 
