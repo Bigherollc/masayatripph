@@ -79,7 +79,7 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token)
     {
         ResetPassword::createUrlUsing(function ($notifiable, string $token) {
-            return url('reset-password/'.$token.'?email='.$this->email);
+            return url('reset-password/' . $token . '?email=' . $this->email);
         });
         $this->notify(new ResetPassword($token));
     }
@@ -142,7 +142,7 @@ class User extends Authenticatable
 
     public function membershipPlan()
     {
-        return $this->hasOne(MembershipUser::class,'user_id') ;   // Foreign key on MembershipUser table (to MembershipPlan)
+        return $this->hasOne(MembershipUser::class, 'user_id');   // Foreign key on MembershipUser table (to MembershipPlan)
     }
 
     public function roomActionHistory()
@@ -256,13 +256,14 @@ class User extends Authenticatable
     public function coupons()
     {
         return $this->belongsToMany(Coupon::class, 'user_coupons', 'user_id', 'coupon_id')
-            ->where('isRedeemed',false);
+            ->where('isRedeemed', false);
     }
 
     public function diningVouchers()
     {
         return $this->hasMany(UserVoucher::class, 'user_id', 'id')
-            ->where('is_redeem',false);
+            ->where('is_redeem', false)
+            ->where('status', 'confirmed');
     }
 
     public function transactions()
@@ -273,7 +274,7 @@ class User extends Authenticatable
     public function getAnnualSpendingAttribute()
     {
         return $this->transactions()
-            ->whereHas('transactionStatus', function($query) {
+            ->whereHas('transactionStatus', function ($query) {
                 $query->where('transactionStatus', 'Paid');
             })->where('created_at', '>=', now()->subYear())
             ->sum('amountPaid') ?? 0;
@@ -325,10 +326,8 @@ class User extends Authenticatable
     }
 
 
-    public function posts() {
+    public function posts()
+    {
         return $this->hasMany(Post::class, 'user_id', 'id');
     }
-
-
-
 }

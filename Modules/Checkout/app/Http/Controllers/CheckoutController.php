@@ -87,6 +87,13 @@ class CheckoutController extends Controller
                         $transaction->save();
                     }
 
+                    // Update voucher status to confirmed
+                    if ($transaction->userVouchers->isNotEmpty()) {
+                        foreach ($transaction->userVouchers as $userVoucher) {
+                            $userVoucher->update(['status' => 'confirmed']);
+                        }
+                    }
+
                     $currency = $transaction->currency ?? 'PHP';
                     $amountInPhp = $transaction->amountPaid;
 
@@ -201,6 +208,13 @@ class CheckoutController extends Controller
                 $transaction->paymentMethod = \App\Enums\TransactionPaymentMethods::MASAYA_POINTS->value;
                 $transaction->amountPaid = $request['amount'];
                 $transaction->save();
+
+                // Update voucher status to confirmed
+                if ($transaction->userVouchers->isNotEmpty()) {
+                    foreach ($transaction->userVouchers as $userVoucher) {
+                        $userVoucher->update(['status' => 'confirmed']);
+                    }
+                }
 
                 $deals = TransactionDeal::where('transactionId', $transaction->id)->first();
 
@@ -331,6 +345,14 @@ class CheckoutController extends Controller
                 $transaction->currency = $intent['currency'];
                 $transaction->amountPaid = $intent['amount'];
                 $transaction->save();
+
+                // Update voucher status to confirmed
+                $transaction->load('userVouchers');
+                if ($transaction->userVouchers->isNotEmpty()) {
+                    foreach ($transaction->userVouchers as $userVoucher) {
+                        $userVoucher->update(['status' => 'confirmed']);
+                    }
+                }
 
                 if (!$alreadyPaid) {
                     $user = $transaction->user;

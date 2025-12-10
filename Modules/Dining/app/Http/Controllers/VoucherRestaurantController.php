@@ -42,7 +42,7 @@ class VoucherRestaurantController extends Controller
         // Handle different user guards
         $isPartner = Auth::guard('partner')->check();
         $isAdmin = Auth::guard('admin')->check();
-        
+
         $vouchersQuery = VoucherRestaurant::select('*')->with(['restaurant', 'userVouchers']);
         // If partner user, filter to only their assigned restaurants' vouchers (many-to-many)
         if ($isPartner) {
@@ -83,7 +83,7 @@ class VoucherRestaurantController extends Controller
                 return $query->orderBy(Restaurant::select('name')->whereColumn('restaurant.id', 'voucher_restaurant.restaurant_id'), $sortDirection);
             })
             ->when($search, function ($query) use ($searchColumn, $search) {
-                if ($searchColumn === 'restaurant') {  
+                if ($searchColumn === 'restaurant') {
                     return $query->whereHas('restaurant', function ($q) use ($search) {
                         $q->where('name', 'like', '%' . $search . '%');
                     });
@@ -93,7 +93,7 @@ class VoucherRestaurantController extends Controller
             })
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
-       
+
         // Handle restaurants based on user type
         if ($isPartner) {
             $user = Auth::guard('partner')->user();
@@ -107,7 +107,7 @@ class VoucherRestaurantController extends Controller
         } else {
             $restaurants = Restaurant::orderBy('name')->get();
         }
-        
+
         $masaya_points = MasayaPointsSetting::find(1)->points_value ?? 1;
         $uuid = Str::uuid()->toString();
         $generated_voucher = strtoupper(substr($uuid, 0, 13));
@@ -119,7 +119,7 @@ class VoucherRestaurantController extends Controller
             'generated_voucher' => $generated_voucher,
             // Pagination
             'perPage' => $perPage,
-            'sortField' => $sortField, 
+            'sortField' => $sortField,
             'sortDirection' => $sortDirection,
             // Table
             'vouchers' => $vouchers,
@@ -143,14 +143,14 @@ class VoucherRestaurantController extends Controller
 
         $voucher = new VoucherRestaurant();
         $voucher->fill($data);
-        
+
         // Determine the correct guard and user ID
         if (Auth::guard('admin')->check()) {
             $voucher->created_by = Auth::guard('admin')->user()->id;
         } elseif (Auth::guard('partner')->check()) {
             $voucher->created_by = Auth::guard('partner')->user()->id;
         }
-        
+
         $voucher->save();
 
         // Redirect based on guard type
@@ -289,10 +289,10 @@ class VoucherRestaurantController extends Controller
             // if ($currency != 'PHP') {
             //     $currencyRate =  Currency::where('code', $currency)->first();
             //         $currency_rate =  $currencyRate->convert_rate;
-                
+
             // }
             $masayaServices = new MasayaServices;
-            $rate = $masayaServices->convertValue($voucher->selling_price,$currency);
+            $rate = $masayaServices->convertValue($voucher->selling_price, $currency);
             // dd($currency,$currency_rate, $voucher->selling_price);
             $addToCart = TransactionStatus::cart();
             $transaction = Transaction::create([
@@ -310,32 +310,18 @@ class VoucherRestaurantController extends Controller
                 'transactionTypeId' => $transactionTypeId,
             ]);
 
-            // Check if user already has this voucher
-            $existingUserVoucher = UserVoucher::where('user_id', Auth::user()->id)
-                ->where('voucher_restaurant_id', $voucher->id)
-                ->first();
+            // Create new voucher record with pending status
+            UserVoucher::create([
+                'user_id' => Auth::user()->id,
+                'voucher_restaurant_id' => $voucher->id,
+                'unique_identifier' => Str::uuid()->toString(),
+                'transaction_id' => $transaction->id,
+                'usage_limit' => $voucher->usage_limit_person ?? 1,
+                'usage_count' => 0,
+                'status' => 'pending',
+            ]);
 
-            if ($existingUserVoucher) {
-                // Update existing voucher - increase usage limit
-                $existingUserVoucher->update([
-                    'usage_limit' => $existingUserVoucher->usage_limit + ($voucher->usage_limit_person ?? 1),
-                    'transaction_id' => $transaction->id, // Update to latest transaction
-                ]);
-
-                $actionDescription = 'Additional voucher usage added to existing voucher (Total usage limit: ' . $existingUserVoucher->usage_limit . ')';
-            } else {
-                // Create new voucher record
-                UserVoucher::create([
-                    'user_id' => Auth::user()->id,
-                    'voucher_restaurant_id' => $voucher->id,
-                    'unique_identifier' => Str::uuid()->toString(),
-                    'transaction_id' => $transaction->id,
-                    'usage_limit' => $voucher->usage_limit_person ?? 1,
-                    'usage_count' => 0,
-                ]);
-
-                $actionDescription = 'New voucher has been added to cart';
-            }
+            $actionDescription = 'New voucher has been added to cart';
 
             TransactionActionHistory::create([
                 'transactionId' => $transaction->id,
@@ -363,11 +349,11 @@ class VoucherRestaurantController extends Controller
     {
         // Handle both guard types
         $user = Auth::guard('admin')->user() ?? Auth::guard('partner')->user();
-        
+
         if (!$user) {
             return redirect()->back()->with('error', 'Unauthorized access.');
         }
-        
+
         $id = $user->diningDetails()->restaurantId;
         $perPage = $request->get('perPage', 10);
         $data = VoucherRestaurant::query()->where('restaurant_id', $id);
@@ -396,16 +382,16 @@ class VoucherRestaurantController extends Controller
             'bulk_action' => 'required|string|in:activate,deactivate',
             'voucher_ids' => 'required',
         ]);
-       
+
         $action = $request->input('bulk_action');
-        $voucherIds = explode(',', $request->input('voucher_ids')); 
+        $voucherIds = explode(',', $request->input('voucher_ids'));
 
         if ($action === 'activate') {
             VoucherRestaurant::whereIn('id', $voucherIds)->update(['status' => 1]);
         } elseif ($action === 'deactivate') {
             VoucherRestaurant::whereIn('id', $voucherIds)->update(['status' => 0]);
         }
-    
+
         // Redirect based on guard type
         if (Auth::guard('admin')->check()) {
             return redirect()->route('admin.dining.vouchers.index')->with('success', 'Bulk action applied successfully.');
@@ -424,10 +410,10 @@ class VoucherRestaurantController extends Controller
         // Handle different user guards
         $isPartner = Auth::guard('partner')->check();
         $isAdmin = Auth::guard('admin')->check();
-        
+
         // Base query to get vouchers with their user vouchers that have usage_count > 0
         $query = VoucherRestaurant::with([
-            'restaurant', 
+            'restaurant',
             'userVouchers' => function ($query) {
                 $query->where('usage_count', '>', 0)->with('user');
             }
@@ -468,10 +454,10 @@ class VoucherRestaurantController extends Controller
             if ($voucher->userVouchers->count() > 0) {
                 // Group user vouchers by unique_identifier
                 $groupedVouchers = $voucher->userVouchers->groupBy('unique_identifier');
-                
+
                 foreach ($groupedVouchers as $uniqueIdentifier => $userVouchersGroup) {
                     $totalUsageForGroup = $userVouchersGroup->sum('usage_count');
-                    
+
                     $csvData[] = [
                         $voucher->id,
                         $voucher->name,
@@ -504,13 +490,13 @@ class VoucherRestaurantController extends Controller
 
         // Generate CSV file
         $filename = 'voucher_usage_by_identifier_' . date('Y-m-d_H-i-s') . '.csv';
-        
+
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ];
 
-        $callback = function() use ($csvData) {
+        $callback = function () use ($csvData) {
             $file = fopen('php://output', 'w');
             foreach ($csvData as $row) {
                 fputcsv($file, $row);
