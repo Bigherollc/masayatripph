@@ -251,6 +251,7 @@ class CheckoutController extends Controller
                             'qr_code'            => $qrCodeUrl,
                             'special_requests'   => $transaction->specialRequest ?? '',
                             'voucher_id'         => $userVoucher->unique_identifier,
+                            'voucher_name'       => $voucherRestaurant->name ?? 'N/A',
                             'reservation_date'   => $userVoucher->reservation_date ?? date('F j, Y'), // was reservationDate
                             'reservation_time'   => $userVoucher->reservation_time ?? date('g:i A'),  // was reservationTime
                         ];
@@ -445,6 +446,7 @@ class CheckoutController extends Controller
                             'qr_code'            => $qrCodeUrl,
                             'special_requests'   => $transaction->specialRequest ?? '',
                             'voucher_id'         => $userVoucher->unique_identifier,
+                            'voucher_name'       => $voucherRestaurant->name ?? 'N/A',
                             'reservation_date'   => $userVoucher->reservation_date ?? date('F j, Y'), // was reservationDate
                             'reservation_time'   => $userVoucher->reservation_time ?? date('g:i A'),  // was reservationTime
                         ];
