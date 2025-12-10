@@ -589,6 +589,7 @@
                     height: 300,
                     plugins: 'link lists image code table',
                     toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
+                    paste_data_images: true,
                     setup: function(editor) {
                         // Set initial content from Livewire
                         const livewireComponent = @this;
