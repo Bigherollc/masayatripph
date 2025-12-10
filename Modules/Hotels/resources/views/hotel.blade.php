@@ -460,7 +460,7 @@
                             <span class="fa fa-star  @if ($hotel['starRating'] >= 5) {{ 'checked' }} @endif"></span>
                         </div>
                         <p class="border-b my-2 pb-2 custom-font-h6">
-                            {{ $hotel['description'] }}
+                            {!! $hotel['description'] !!}
                         </p>
                         <div class="custom-font-h2 theme mt-4 mb-2">{{ $masaya->translate('Popular Amenities') }}</div>
                         <div class="d-flex gap-4 flex-wrap">
