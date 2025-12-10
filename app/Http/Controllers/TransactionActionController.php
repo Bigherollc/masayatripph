@@ -9,6 +9,7 @@ use App\Models\Transaction;
 use App\Services\MasayaPointService;
 use Modules\Preference\Models\Currency;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -60,61 +61,68 @@ class TransactionActionController extends Controller
                         }
                         $transaction->save();
 
-                        $currency = $transaction->currency ?? 'PHP';
+                        $transactionId = $transaction->id;
+                        // Use transaction lock to prevent race conditions
+                        DB::transaction(function () use ($transactionId) {
+                            $lockedTransaction = Transaction::lockForUpdate()->find($transactionId);
 
-                        // Check if points already credited
-                        if (!$transaction->accumulatedMasayaPoints) {
-                            $pointsCredited = 0;
+                            $currency = $lockedTransaction->currency ?? 'PHP';
 
-                            if ($currency === 'USD') {
-                                $pointsCredited = (int) $transaction->amountPaid;
-                            } else {
-                                $amountInPhp = $transaction->amountPaid;
-                                $phpData = Currency::where('code', 'PHP')->first();
+                            // Check again inside the lock if points were already credited
+                            if (!$lockedTransaction->accumulatedMasayaPoints) {
+                                $pointsCredited = 0;
 
-                                if ($currency !== 'PHP') {
-                                    $currencyData = Currency::where('code', $currency)->first();
-                                    if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
-                                        $amountInUsd = $transaction->amountPaid / $currencyData->convert_rate;
-                                        $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                                if ($currency === 'USD') {
+                                    $pointsCredited = (int) $lockedTransaction->amountPaid;
+                                } else {
+                                    $amountInPhp = $lockedTransaction->amountPaid;
+                                    $phpData = Currency::where('code', 'PHP')->first();
+
+                                    if ($currency !== 'PHP') {
+                                        $currencyData = Currency::where('code', $currency)->first();
+                                        if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
+                                            $amountInUsd = $lockedTransaction->amountPaid / $currencyData->convert_rate;
+                                            $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                                        }
+                                    }
+
+                                    if ($phpData && $phpData->currency_ratio > 0) {
+                                        $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
                                     }
                                 }
 
-                                if ($phpData && $phpData->currency_ratio > 0) {
-                                    $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
-                                }
-                            }
+                                if ($pointsCredited > 0) {
+                                    try {
+                                        // Re-fetch user to ensure we have the model, though likely already loaded on the parent
+                                        MasayaPointService::setPoints($lockedTransaction->user, $pointsCredited);
 
-                            if ($pointsCredited > 0) {
-                                try {
-                                    MasayaPointService::setPoints($transaction->user, $pointsCredited);
+                                        // Mark points as credited
+                                        $lockedTransaction->accumulatedMasayaPoints = $pointsCredited;
+                                        $lockedTransaction->save();
 
-                                    // Mark points as credited
-                                    $transaction->accumulatedMasayaPoints = $pointsCredited;
-                                    $transaction->save();
-
-                                    $customer = Customer::where('userId', $transaction->userId)->first();
-                                    if ($customer) {
-                                        $customer->masaya_points += $pointsCredited;
-                                        $customer->save();
-                                        Log::info('Points credited successfully', [
-                                            'userId' => $transaction->userId,
-                                            'points' => $pointsCredited,
-                                        ]);
-                                    } else {
-                                        Log::warning('No customer found for user', [
-                                            'userId' => $transaction->userId,
+                                        $customer = Customer::where('userId', $lockedTransaction->userId)->first();
+                                        if ($customer) {
+                                            $customer->masaya_points += $pointsCredited;
+                                            $customer->save();
+                                            Log::info('Points credited successfully', [
+                                                'userId' => $lockedTransaction->userId,
+                                                'points' => $pointsCredited,
+                                            ]);
+                                        } else {
+                                            Log::warning('No customer found for user', [
+                                                'userId' => $lockedTransaction->userId,
+                                            ]);
+                                        }
+                                    } catch (\Throwable $e) {
+                                        Log::error('Error while crediting points', [
+                                            'error' => $e->getMessage(),
+                                            'trace' => $e->getTraceAsString(),
+                                            'userId' => $lockedTransaction->userId ?? null,
                                         ]);
                                     }
-                                } catch (\Throwable $e) {
-                                    Log::error('Error while crediting points', [
-                                        'error' => $e->getMessage(),
-                                        'trace' => $e->getTraceAsString(),
-                                        'userId' => $transaction->userId ?? null,
-                                    ]);
                                 }
                             }
-                        }
+                        });
                     } else {
                         Log::warning('Transaction not found for intent', [
                             'intentId' => $object['id'] ?? null,
