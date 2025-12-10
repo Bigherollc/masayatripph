@@ -95,21 +95,26 @@ class CheckoutController extends Controller
                     }
 
                     $currency = $transaction->currency ?? 'PHP';
-                    $amountInPhp = $transaction->amountPaid;
 
-                    $phpData = Currency::where('code', 'PHP')->first();
-
-                    if ($currency !== 'PHP') {
-                        $currencyData = Currency::where('code', $currency)->first();
-                        if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
-                            $amountInUsd = $transaction->amountPaid / $currencyData->convert_rate;
-                            $amountInPhp = $amountInUsd * $phpData->convert_rate;
-                        }
-                    }
-
-                    if ($phpData && $phpData->currency_ratio > 0) {
-                        $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+                    if ($currency === 'USD') {
+                        $pointsCredited = (int) $transaction->amountPaid;
                         MasayaPointService::setPoints($user, $pointsCredited);
+                    } else {
+                        $amountInPhp = $transaction->amountPaid;
+                        $phpData = Currency::where('code', 'PHP')->first();
+
+                        if ($currency !== 'PHP') {
+                            $currencyData = Currency::where('code', $currency)->first();
+                            if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
+                                $amountInUsd = $transaction->amountPaid / $currencyData->convert_rate;
+                                $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                            }
+                        }
+
+                        if ($phpData && $phpData->currency_ratio > 0) {
+                            $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+                            MasayaPointService::setPoints($user, $pointsCredited);
+                        }
                     }
 
                     // Optionally log it in a points ledger table
@@ -358,21 +363,26 @@ class CheckoutController extends Controller
                 if (!$alreadyPaid) {
                     $user = $transaction->user;
                     $currency = $transaction->currency ?? 'PHP';
-                    $amountInPhp = $transaction->amountPaid;
 
-                    $phpData = Currency::where('code', 'PHP')->first();
-
-                    if ($currency !== 'PHP') {
-                        $currencyData = Currency::where('code', $currency)->first();
-                        if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
-                            $amountInUsd = $transaction->amountPaid / $currencyData->convert_rate;
-                            $amountInPhp = $amountInUsd * $phpData->convert_rate;
-                        }
-                    }
-
-                    if ($phpData && $phpData->currency_ratio > 0) {
-                        $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+                    if ($currency === 'USD') {
+                        $pointsCredited = (int) $transaction->amountPaid;
                         MasayaPointService::setPoints($user, $pointsCredited);
+                    } else {
+                        $amountInPhp = $transaction->amountPaid;
+                        $phpData = Currency::where('code', 'PHP')->first();
+
+                        if ($currency !== 'PHP') {
+                            $currencyData = Currency::where('code', $currency)->first();
+                            if ($currencyData && $phpData && $currencyData->convert_rate > 0) {
+                                $amountInUsd = $transaction->amountPaid / $currencyData->convert_rate;
+                                $amountInPhp = $amountInUsd * $phpData->convert_rate;
+                            }
+                        }
+
+                        if ($phpData && $phpData->currency_ratio > 0) {
+                            $pointsCredited = (int)($amountInPhp / $phpData->currency_ratio);
+                            MasayaPointService::setPoints($user, $pointsCredited);
+                        }
                     }
                 }
 
