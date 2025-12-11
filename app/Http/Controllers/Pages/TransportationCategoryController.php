@@ -3,33 +3,26 @@
 namespace App\Http\Controllers\Pages;
 
 use App\Http\Controllers\Controller;
-use GuzzleHttp\Exception\ClientException;
+use App\Models\ActionHistory;
+use App\Models\TransportationCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 
 class TransportationCategoryController extends Controller
 {
     public function index()
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/transportation/category', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $categories = TransportationCategory::all();
 
             return view('transportationCategory.index', [
                 'pageType' => 'withHeader',
-                'categories' => $response['categories'],
+                'categories' => $categories,
             ]);
 
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -41,7 +34,7 @@ class TransportationCategoryController extends Controller
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -49,23 +42,17 @@ class TransportationCategoryController extends Controller
     public function show($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
-
-            $response = $client->request('GET', config('app.url').'/api/transportation/category/get/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-            ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+            $category = TransportationCategory::find($id);
+            if (!$category) {
+                return redirect()->back()->withErrors(['error' => 'Category not found']);
+            }
 
             return view('transportationCategory.edit', [
                 'pageType' => 'withHeader',
-                'category' => $response['category'],
+                'category' => $category,
             ]);
 
-        } catch (ClientException $e) {
+        } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
     }
@@ -73,103 +60,144 @@ class TransportationCategoryController extends Controller
     public function store(Request $request)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            DB::beginTransaction();
 
-            $response = $client->request('POST', config('app.url').'/api/transportation/category', [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'transportationCategory' => $request->input('transportationCategory'),
-                ],
+            $category = TransportationCategory::create([
+                'transportationCategory' => $request->input('transportationCategory'),
+                'status' => 1,
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            ActionHistory::create([
+                'userId' => Auth::id(),
+                'action' => 'Add Transportation Category',
+                'description' => 'Added '.$category->transportationCategory.' to Transportation Category',
+            ]);
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Transportation Category Added!'],
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()])->with([
+                'response' => ['message' => 'Error', 'errors' => ['error' => [$e->getMessage()]]],
+                'pageType' => 'withHeader',
+            ]);
         }
     }
 
     public function update(Request $request, $id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            DB::beginTransaction();
 
-            $response = $client->request('PUT', config('app.url').'/api/transportation/category/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
-                'json' => [
-                    'transportationCategory' => $request->input('transportationCategory'),
-                    'status' => $request->input('status') == 'on' ? 1 : 0,
-                ],
+            $category = TransportationCategory::find($id);
+            if (!$category) {
+                throw new \Exception('Category not found');
+            }
+
+            $currentName = $category->transportationCategory;
+            $newName = $request->input('transportationCategory');
+
+            $category->update([
+                'transportationCategory' => $newName,
+                'status' => $request->input('status') == 'on' ? 1 : 0,
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            ActionHistory::create([
+                'userId' => Auth::id(),
+                'action' => 'Update Transportation Category',
+                'description' => 'Updated '.$currentName.' to '.$newName.' in Transportation Category',
+            ]);
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Transportation Category Updated!'],
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()])->with([
+                'response' => ['message' => 'Error', 'errors' => ['error' => [$e->getMessage()]]],
+                'pageType' => 'withHeader',
+            ]);
         }
     }
 
     public function activate($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            DB::beginTransaction();
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', config('app.url').'/api/transportation/category/activate/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
+            $category = TransportationCategory::find($id);
+            
+            if (!$category) {
+                throw new \Exception('Category not found');
+            }
+
+            $category->status = 1;
+            $category->save();
+
+            ActionHistory::create([
+                'userId' => Auth::id(),
+                'action' => 'Activate Transportation Category',
+                'description' => 'Activated '.$category->transportationCategory.' in Transportation Category',
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Transportation Category Activated!'],
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->withErrors(['error' => $e->getMessage()])->with([
+                'response' => ['message' => 'Error', 'errors' => ['error' => [$e->getMessage()]]],
+                'pageType' => 'withHeader',
+            ]);
         }
     }
 
     public function deactivate($id)
     {
         try {
-            $client = new \GuzzleHttp\Client;
-            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            DB::beginTransaction();
             $id = Crypt::decryptString($id);
-            $response = $client->request('PUT', config('app.url').'/api/transportation/category/deactivate/'.$id, [
-                'headers' => [
-                    'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ],
+            $category = TransportationCategory::find($id);
+
+            if (!$category) {
+                throw new \Exception('Category not found');
+            }
+
+            $category->status = 0;
+            $category->save();
+
+            ActionHistory::create([
+                'userId' => Auth::id(),
+                'action' => 'Deactivate Transportation Category',
+                'description' => 'Deactivated '.$category->transportationCategory.' in Transportation Category',
             ]);
-            $response = json_decode($response->getBody()->getContents(), true);
+
+            DB::commit();
 
             return redirect()->back()->withInput()->with([
-                'response' => $response,
+                'response' => ['message' => 'Transportation Category Deactivated!'],
                 'pageType' => 'withHeader',
             ]);
 
-        } catch (ClientException $e) {
-            throw new \Exception($e->getMessage());
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->withErrors(['error' => $e->getMessage()])->with([
+                'response' => ['message' => 'Error', 'errors' => ['error' => [$e->getMessage()]]],
+                'pageType' => 'withHeader',
+            ]);
         }
     }
 }
