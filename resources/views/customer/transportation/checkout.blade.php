@@ -1,7 +1,17 @@
 @extends('customer.components.layout')
-@section('title', 'Masaya Trip - Transportation')
+@section('title', 'Masaya Trip - Dining')
 @section('customPageCSS')
     <style>
+        input::placeholder {
+
+            opacity: 0.5;
+
+        }
+
+        input::-ms-input-placeholder {
+            opacity: 0.5;
+        }
+
         .custom-font-h1 {
             font-weight: 600 !important;
             font-size: 32px;
@@ -23,9 +33,95 @@
             font-size: 14px;
         }
 
+        .search-container {
+
+            z-index: 10 !important;
+
+        }
+
+        .custom-zIndex-11 {
+            z-index: 11 !important;
+        }
+
+        .customSelect {
+            box-shadow: none !important;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            font-size: 15px !important;
+            font-weight: 200 !important;
+            color: #777;
+        }
+
+        .customSearch label {
+            font-size: 15px;
+        }
+
+        .customSearch span {
+            font-size: 15px;
+        }
+
+        .hotel-custom-dropdown {
+            position: relative;
+            top: 0;
+        }
+
+        .hotel-custom-select {
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+
+        .hotel-custom-caret {
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 6px solid black;
+            transition: 0.3s;
+        }
+
+        .hotel-custom-caret-rotate {
+            transform: rotate(180deg);
+        }
+
+        .hotel-custom-menu {
+            background: white;
+            position: absolute;
+            top: 4em;
+            left: 50%;
+            width: 100%;
+            transform: translateX(-50%);
+            opacity: 0;
+            display: none;
+            transition: 0.2s;
+            z-index: 1;
+        }
+
+        .hotel-custom-menu-open {
+            display: block;
+            opacity: 1;
+
+        }
+
+        .hotel-custom-dropdown input {
+            font-size: 15px !important;
+            font-weight: 200 !important;
+            color: #777;
+        }
+
+        .hotel-custom-dropdown input:focus {
+            border: 0px solid;
+            outline: none;
+
+        }
 
         .cover-image-main {
-            height: 25rem;
+            height: 10rem;
             background-repeat: no-repeat;
             background-position: center;
             background-size: cover;
@@ -43,6 +139,36 @@
             color: #6c757d;
         }
 
+
+        .check-list {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin: 0;
+            padding-left: 0.8rem;
+        }
+
+        .check-list li {
+            position: relative;
+            list-style-type: none;
+            padding-left: 1rem;
+            font-size: 14px;
+        }
+
+        .check-list li:before {
+            content: '';
+            display: block;
+            position: absolute;
+            left: 0;
+
+            width: 5px;
+            height: 11px;
+            border-width: 0 2px 2px 0;
+            border-style: solid;
+            border-color: #F614CD;
+            transform-origin: bottom left;
+            transform: rotate(45deg);
+        }
 
         .rating-main {
             position: relative;
@@ -130,79 +256,6 @@
             color: #F614CD;
         }
 
-
-
-        .symbol {
-            margin-left: 5px;
-            font-weight: bold;
-        }
-
-        .accordion-button {
-            outline: none;
-            box-shadow: none;
-        }
-
-        .accordion-button:not(.collapsed) {
-            background-color: transparent;
-            color: black !important;
-        }
-
-        .accordion-button:not(.collapsed)::after {
-            color: black !important;
-        }
-
-        .accordion-button::after {
-            ccolor: black !important;
-        }
-
-        .accordion-button:focus {
-            outline: none;
-            box-shadow: none;
-        }
-
-        .tooltip-container {
-            position: relative;
-            display: inline-block;
-        }
-
-        .custom-tooltip {
-            visibility: hidden;
-            opacity: 0;
-            position: absolute;
-            background-color: #ffffff;
-            color: black;
-            max-height: 15rem;
-            width: 15rem;
-            padding: 8px;
-            box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
-            border-radius: 4px;
-            white-space: normal;
-            overflow: auto;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-            z-index: 1;
-            font-size: 14px;
-        }
-
-        .tooltip-container:hover .custom-tooltip {
-            visibility: visible;
-            opacity: 1;
-        }
-
-        .transportation-icon {
-            width: 1.5rem;
-        }
-
-        .custom-sm-card {
-            font-size: 14px;
-            background: #d7ffe2;
-            color: #169100;
-            padding: 1px 6px;
-            border-radius: 6px;
-        }
-
         .iti__country-list {
             display: flex;
             flex-direction: column;
@@ -222,19 +275,32 @@
             background-color: #f1f1f1;
         }
 
+        .custom-truncate {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-height: 3em;
+            line-height: 1.5em;
+            word-wrap: break-word;
+        }
+
         .customInput {
             border: 1px solid #dcdcdc !important;
             height: 56.1px !important;
             display: flex;
             align-items: center;
+
         }
 
         .customInput:focus {
             border: 1px solid #F614CD !important;
             outline: none;
+            box-shadow: none !important;
         }
 
-        .form-select:focus {
+        .form-control:focus {
             border: 1px solid #F614CD !important;
             outline: none;
             box-shadow: none !important;
@@ -246,188 +312,133 @@
     <section class="trending pt-0">
         <div class="container">
             <div class="row">
-                <div class="col-lg-7 col-xl-8">
+                <div class="col-lg-7 col-xl-8 ">
                     <div class="single-content">
-                        <nav aria-label="breadcrumb" class="d-block mt-3">
+                        <nav aria-label="breadcrumb" class="d-block">
                             <ul class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="#">Transportation</a></li>
-                                <li class="breadcrumb-item"><a href="#">Nissan Versa</a></li>
-                                <li class="breadcrumb-item active text-muted" aria-current="page">
-                                    Checkout
+                                <li class="breadcrumb-item"><a href="{{ route('customer.transportation.list') }}">Transportation</a></li>
+                                <li class="breadcrumb-item">
+                                    <a href="{{ route('customer.transportation.show', $transportation->id) }}">{{ $transportation->voucher->name }}</a>
                                 </li>
+                                <li class="breadcrumb-item active text-muted" aria-current="page">
+                                    Checkout</li>
                             </ul>
                         </nav>
 
                         <div class="row h-100 align-items-center mt-2">
                             <div class="col-md-4 h-100 ">
-                                <img src="https://media.istockphoto.com/id/1150425295/photo/3d-illustration-of-generic-hatchback-car-perspective-view.jpg?s=612x612&w=0&k=20&c=vws8oDFjcfGpqNAybWPxsA9XROdcBh2MXW2PGEDgk-8="
-                                    style="max-height: 200px;" alt="image" class="w-100 img-fluid">
+                                <div id="carouselExampleAutoplaying" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
+                                    <div class="carousel-inner">
+                                        @forelse($transportation->voucher->images as $key => $image)
+                                        <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
+                                            <div class="cover-image-main"
+                                                style="background-image: url('{{ getImageResource($image->imagePath) }}');">
+                                            </div>
+                                        </div>
+                                        @empty
+                                        <div class="carousel-item active">
+                                            <div class="cover-image-main"
+                                                style="background-image: url('{{ asset('images/no-image-available.png') }}');">
+                                            </div>
+                                        </div>
+                                        @endforelse
+                                    </div>
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleAutoplaying" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Previous</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleAutoplaying" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Next</span>
+                                    </button>
+                                </div>
                             </div>
                             <div class="col-md-8 h-100">
+                                <div class="fs-5 lh-1 fw-bold mt-2 text-dark text-truncate">{{ $transportation->voucher->name }}</div>
+                                {{-- <div class="d-flex gap-2 mt-1">
+                                    <div class="rating" id="hotelDetails">
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                    </div>
+                                    <span>(0 Reviews)</span>
+                                </div> --}}
 
-                                <small class="theme ">Compact</small>
-                                <div class="mb-1">
-                                    <div class="text-truncate w-100 fs-5 text-dark" style="font-weight:550;">
-                                        Toyota Corolla
-                                    </div>
-                                </div>
-
-                                <div class="d-flex flex-wrap gap-2 mb-2 w-100 ">
-                                    <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                        <img src="{{ asset('/images/car/ac fan.svg') }}" class="transportation-icon" alt="">
-                                        <small>A/C</small>
-                                        <div class="custom-tooltip">
-                                            Equipped with air conditioning for a comfortable
-                                            ride.
-                                        </div>
-                                    </div>
-                                    <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                        <img src="{{ asset('/images/car/gear lever.svg') }}" class="transportation-icon" alt="">
-                                        <small>Auto</small>
-                                        <div class="custom-tooltip">
-                                            Features automatic transmission for easier driving.
-                                        </div>
-                                    </div>
-                                    <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                        <img src="{{ asset('/images/car/seats.svg') }}" class="transportation-icon" alt="">
-                                        <small>4 seats</small>
-                                        <div class="custom-tooltip">
-                                            Can accommodate up to 4 passengers.
-                                        </div>
-                                    </div>
-                                    <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                        <img src="{{ asset('/images/car/car frame.svg') }}" class="transportation-icon" alt="">
-                                        <small>2 Suitcase</small>
-                                        <div class="custom-tooltip">
-                                            Fits up to 2 medium-sized suitcases in the trunk.
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="d-flex flex-wrap gap-2 mb-2">
-                                    <div class="custom-sm-card">
-                                        Free Cancellation
-                                    </div>
-                                    <div class="custom-sm-card">
-                                        instant Confirmation
-                                    </div>
-                                    <div class="custom-sm-card">
-                                        Electric
-                                    </div>
+                                <p class="mt-2 custom-truncate" style="font-size: 14px">
+                                    {{ strip_tags($transportation->voucher->description) }}
+                                </p>
+                                <div class="d-flex my-2 gap-2 align-items-center">
+                                    <div class="custom-font-h5">{{ $transportation->startingPoint }} - {{ $transportation->endPoint }}</div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="custom-font-h2 theme mt-5 pt-3 mb-2">Pick-up and Drop-off
-                    </div>
-                    <div class="d-flex flex-column ps-5 gap-3">
-                        <div class="position-relative border rounded p-2">
-
-                            <div class="mb-2 text-dark fw-bold">Pick-up: Location</div>
-
-                            <div class="d-flex align-items-center gap-1">
-                                Date:
-                                <b class="text-dark theme custom-font-h6 fw-bold"> January 09 2024 : 10:00 am</b>
-                            </div>
-
-                            <div class="position-absolute top-0 start-0 translate-middle pe-5 me-2 mt-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="20" class="theme">
-                                    <path fill-rule="evenodd"
-                                        d="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.176 7.547 7.547 0 0 1-1.705-1.715.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248ZM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 0 1 1.925-3.546 3.75 3.75 0 0 1 3.255 3.718Z"
-                                        clip-rule="evenodd" />
-                                </svg>
-
-                            </div>
 
 
-                        </div>
-                        <div class="position-relative border rounded p-2">
 
-                            <div class="mb-2 text-dark fw-bold">Drop-off: Location</div>
+                        <form action="{{ route('customer.transportation.processCheckout') }}" method="POST" id="checkoutForm">
+                            @csrf
+                            <input type="hidden" name="transportation_id" value="{{ $transportation->id }}">
+                            <input type="hidden" name="date" value="{{ $date }}">
+                            <input type="hidden" name="time_slot" value="{{ $timeSlot }}">
 
-                            <div class="d-flex align-items-center gap-1">
-                                Date:
-                                <b class="text-dark theme custom-font-h6 fw-bold"> January 10 2024 : 10:00 am</b>
-                            </div>
+                            <div class="d-flex flex-column border mt-4 p-3 rounded">
+                                <div class="custom-font-h2 mb-1 theme">Guest Info</div>
+                                {{-- <p class="custom-font-h6">Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid, eaque.</p> --}}
 
-                            <div class="position-absolute top-0 start-0 translate-middle pe-5 me-2 mt-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="20" class="theme">
-                                    <path fill-rule="evenodd"
-                                        d="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.176 7.547 7.547 0 0 1-1.705-1.715.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248ZM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 0 1 1.925-3.546 3.75 3.75 0 0 1 3.255 3.718Z"
-                                        clip-rule="evenodd" />
-                                </svg>
-
-                            </div>
-
-
-                        </div>
-                    </div>
-                    <div class="d-flex flex-column border mt-4 p-3 rounded">
-                        <div class="custom-font-h2 mb-1 theme">Driver's info</div>
-                        <p class="custom-font-h6">
-                            Lorem ipsum dolor sit, amet consectetur adipisicing elit. Ipsa, itaque?
-                        </p>
-
-                        <div class="row mt-2">
-                            <div class="col-md-2">
-                                <div class="form-group mb-2">
-                                    <label class="custom-font-h6 m-0" for="title">
-                                        Title <span class="text-danger">*</span>
-                                    </label>
-                                    <select class="form-select py-2 px-4 rounded" id="title">
-                                        <option selected="">Mr</option>
-                                        <option value="">Mrs</option>
-                                        <option value="">Ms</option>
-                                    </select>
+                                <div class="row mt-2">
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="custom-font-h6 m-0" for="firstName">
+                                                First Name <span class="text-danger">*</span>
+                                            </label>
+                                            <input class="customInput" type="text" name="first_name" id="firstName" placeholder="First Name" value="{{ Auth::check() ? Auth::user()->firstName : '' }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="custom-font-h6 m-0" for="lastName">
+                                                Last Name <span class="text-danger">*</span></label>
+                                            <input class="customInput" type="text" name="last_name" id="lastName" placeholder="Last Name" value="{{ Auth::check() ? Auth::user()->lastName : '' }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group mb-2">
+                                            <label class="custom-font-h6 m-0" for="email">
+                                                Email <span class="text-danger">*</span>
+                                            </label>
+                                            <input class="customInput" type="email" name="email" id="email" placeholder="Email Address" value="{{ Auth::check() ? Auth::user()->email : '' }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="mb-2 w-100 d-flex flex-column gap-1">
+                                            <label class="custom-font-h6 m-0" for="phone">
+                                                Phone Number <span class="text-danger">*</span>
+                                            </label>
+                                            <input class="customInput" type="tel" name="phone" id="phone" placeholder="Phone Number" class="w-100" value="{{ Auth::check() ? Auth::user()->phoneNumber : '' }}" required>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-5">
-                                <div class="form-group mb-2">
-                                    <label class="custom-font-h6 m-0" for="firstName">
-                                        First Name (as an passport) <span class="text-danger">*</span></label>
-                                    <input class="customInput" type="text" id="firstName" placeholder="last Name" required>
+
+                            <div class="d-flex flex-column border mt-4 p-3 rounded">
+                                <div class="d-flex gap-1 align-items-center mb-1">
+                                    <div class="custom-font-h2 theme">Additional details</div> <small class="text-muted" style="font-size: 12px;">(Optional)</small>
+                                </div>
+                                <p class="custom-font-h6">Do you have special requirements?</p>
+
+                                <div class="mt-2">
+                                    <textarea class="form-control" name="special_request" rows="3"></textarea>
                                 </div>
                             </div>
-                            <div class="col-md-5">
-                                <div class="form-group mb-2">
-                                    <label class="custom-font-h6 m-0" for="lastName">
-                                        Last Name (as an passport) <span class="text-danger">*</span></label>
-                                    <input class="customInput" type="text" id="lastName" placeholder="last Name" required>
-                                </div>
-                            </div>
-                            {{-- <div class="col-md-6">
-                                <div class="form-group mb-2">
-                                    <label class="custom-font-h6 m-0" for="age">
-                                        Driver Age <span class="text-danger">*</span>
-                                    </label>
-                                    <select class="form-select py-2 px-4 rounded" id="age">
-                                        <option selected="">Between 18-30</option>
-                                        <option value="">Between 30-65</option>
-                                        <option value="">Between 65-80</option>
-                                    </select>
-                                </div>
-                            </div> --}}
-                            <div class="col-md-6">
-                                <div class="form-group mb-2">
-                                    <label class="custom-font-h6 m-0" for="email">
-                                        Email <span class="text-danger">*</span>
-                                    </label>
-                                    <input class="customInput" type="text" id="email" placeholder="Email Address" required>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-2 w-100 d-flex flex-column gap-1">
-                                    <label class="custom-font-h6 m-0" for="phone">
-                                        Phone Number <span class="text-danger">*</span>
-                                    </label>
-                                    <input class="customInput" type="tel" id="phone" placeholder="Phone Number" class="w-100" required>
-                                </div>
-                            </div>
-                        </div>
+                        </form>
+
+
+
                     </div>
 
 
-                    {{-- Button Here --}}
                 </div>
                 <!-- sidebar starts -->
                 <div class="col-lg-5 col-xl-4 ">
@@ -435,13 +446,28 @@
                         <div class="list-sidebar">
                             <div class="border rounded mt-5 p-4 py-6">
                                 <div class="mb-1 text-dark custom-font-h2">Price Details</div>
+                                @if($date)
                                 <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
-                                    <div class="custom-font-h6">3 days</div>
-                                    <div class="custom-font-h6">₱ 8,200.00</div>
+                                    <div class="custom-font-h6">Date</div>
+                                    <div class="custom-font-h6">{{ \Carbon\Carbon::parse($date)->format('M d, Y') }}</div>
+                                </div>
+                                @endif
+                                @if($timeSlot)
+                                <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
+                                    <div class="custom-font-h6">Time</div>
+                                    <div class="custom-font-h6">{{ \Carbon\Carbon::parse($timeSlot)->format('h:i A') }}</div>
+                                </div>
+                                @endif
+                                <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
+                                    <div class="custom-font-h6">Price</div>
+                                    <div class="custom-font-h6">{{ session('currency') ?? 'PHP' }} {{ number_format($transportation->voucher->price, 2) }}</div>
                                 </div>
                                 <div class="d-flex justify-content-between p-1">
                                     <div class="custom-font-h6">Total</div>
-                                    <div class="custom-font-h2 fw-bold text-dark">₱ 8,200.00</div>
+                                    <div class="custom-font-h2 fw-bold text-dark">{{ session('currency') ?? 'PHP' }} {{ number_format($transportation->voucher->price, 2) }}</div>
+                                </div>
+                                <div class="mt-3">
+                                   <button type="submit" form="checkoutForm" class="btn bg-theme text-white w-100 py-2 rounded">Confirm Booking</button>
                                 </div>
 
                             </div>
@@ -462,9 +488,7 @@
                     </div>
                 </div>
             </div>
-        </div>
     </section>
-
 
 @endsection
 
@@ -477,23 +501,13 @@
         flatpickr("#date", {
             mode: "range",
             minDate: "today",
-            enableTime: true,
-            dateFormat: "D M d, Y H:i",
-            time_24hr: true,
-            showMonths: window.innerWidth < 768 ? 1 : 2,
+            dateFormat: "D M d",
             onChange: function(selectedDates, dateStr, instance) {
 
                 console.log("Selected range:", selectedDates);
             }
         });
-
-        function updateShowMonths() {
-            let showMonthsValue = window.innerWidth < 768 ? 1 : 2;
-            datepicker.set("showMonths", showMonthsValue);
-        }
-        window.addEventListener("resize", updateShowMonths);
     </script>
-
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>

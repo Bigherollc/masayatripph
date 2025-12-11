@@ -153,7 +153,7 @@
                                         <a href="/insurances">{{ __('messages.insurances') }}</a>
                                     </li>
                                     <li>
-                                        <a href="/listTransportation">{{ __('messages.car_rentals') }}</a>
+                                        <a href="{{ route('customer.transportation.list') }}">{{ __('messages.car_rentals') }}</a>
                                     </li>
                                 </ul>
                             </li>

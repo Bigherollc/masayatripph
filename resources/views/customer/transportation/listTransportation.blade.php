@@ -139,24 +139,15 @@
     </style>
 @endsection
 @section('content')
-    @include('customer.components.comingSoon')
-
-    {{-- Remove d-none --}}
-    <section class="d-none trending pt-2">
+    <section class="trending pt-2">
         <div class="container">
             {{-- Search --}}
             <div class="border shadow-sm rounded bg-white px-4 py-5">
                 <div class="row align-items-end g-2">
                     <div class="col-md-9 h-100 px-1">
                         <label for="location">Location</label>
-                        <input id="location" class="form-control customSelect customInput rounded" list="datalistOptions" id="" placeholder="eg: Manila">
-                        <datalist id="datalistOptions">
-                            <option value="San Francisco">
-                            <option value="New York">
-                            <option value="Seattle">
-                            <option value="Los Angeles">
-                            <option value="Chicago">
-                        </datalist>
+                        <input id="location" name="location" value="{{ request('location') }}" class="form-control customSelect customInput rounded" list="datalistOptions" placeholder="eg: Manila">
+                        {{-- Datalist can be populated dynamically later if needed --}}
                     </div>
                     {{-- <div class="col-md-5 h-100 px-1">
                         <div class="d-flex align-items-center mb-1 gap-2">
@@ -183,13 +174,14 @@
 
                     <div class="col-md-3 h-100 px-1">
                         <div class="d-flex align-items-end h-100">
-                            <button type="button" class="py-1 btn bg-theme text-white w-100 d-flex justify-content-center align-items-center rounded" style="height: 56.1px " onclick="search()">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1rem">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                                </svg>
-
-                                <div class="">Search</div>
-                            </button>
+                            <form action="{{ route('customer.transportation.list') }}" method="GET" class="w-100">
+                                <button type="submit" class="py-1 btn bg-theme text-white w-100 d-flex justify-content-center align-items-center rounded" style="height: 56.1px ">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1rem">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                    </svg>
+                                    <div class="ms-1">Search</div>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -197,17 +189,17 @@
             <div class="row mt-3">
                 <div class="col-md-8 col-lg-10 mb-md-0 p-3">
                     <div class="list-results-sort">
-                        <p class="m-0">Showing 1-2 of 20 results</p>
+                        <p class="m-0">Showing {{ $transportations->firstItem() }}-{{ $transportations->lastItem() }} of {{ $transportations->total() }} results</p>
                     </div>
                 </div>
                 <div class="col-md-4 col-lg-2 p-3">
                     <div class="click-menu w-100 d-flex align-items-center justify-content-between">
                         <div class="sortby d-flex align-items-center justify-content-between ml-2 w-100 ms-md-auto">
                             <select class="niceSelect customInput">
-                                <option value="1">Sort By</option>
-                                <option value="2">Average rating</option>
-                                <option value="3">Price: low to high</option>
-                                <option value="4">Price: high to low</option>
+                                <option value="" {{ !request('sort') ? 'selected' : '' }}>Sort By</option>
+                                {{-- <option value="rating">Average rating</option> --}}
+                                <option value="price_low" {{ request('sort') == 'price_low' ? 'selected' : '' }}>Price: low to high</option>
+                                <option value="price_high" {{ request('sort') == 'price_high' ? 'selected' : '' }}>Price: high to low</option>
                             </select>
                         </div>
                     </div>
@@ -268,64 +260,40 @@
                 {{-- Transportation List --}}
                 <div class="col-sm-12 col-lg-9 p-2">
                     <div class="row">
+                        @forelse($transportations as $transportation)
                         <div class="col-md-6 col-lg-4 p-1">
                             <div class="trend-item rounded border box-shadow">
-                                <a href="">
-                                    <img src="https://media.istockphoto.com/id/1150425295/photo/3d-illustration-of-generic-hatchback-car-perspective-view.jpg?s=612x612&w=0&k=20&c=vws8oDFjcfGpqNAybWPxsA9XROdcBh2MXW2PGEDgk-8="
-                                        style="max-height: 200px;" alt="image" class="w-100 img-fluid">
+                                <a href="{{ route('customer.transportation.show', $transportation->id) }}">
+                                    @php
+                                        $image = $transportation->voucher->images->where('isPrimary', 1)->first() ?? $transportation->voucher->images->first();
+                                        $imagePath = $image ? getImageResource($image->imagePath) : asset('images/no-image-available.png');
+                                    @endphp
+                                    <div class="position-relative" style="height: 200px; overflow: hidden;">
+                                         <img src="{{ $imagePath }}"
+                                            style="height: 100%; width: 100%; object-fit: cover;" alt="{{ $transportation->voucher->name }}" class="w-100 img-fluid">
+                                    </div>
 
                                     <div class="trend-content p-3 position-relative">
 
-                                        <small class="theme ">Compact</small>
+                                        <small class="theme ">{{ $transportation->transportationCategory->name ?? 'Transportation' }}</small>
                                         <div class="mb-2">
-                                            <div class="text-truncate w-100 fs-5 text-dark" style="font-weight:550;" href="tour-single.html">
-                                                Toyota Corolla
+                                            <div class="text-truncate w-100 fs-5 text-dark" style="font-weight:550;">
+                                                {{ $transportation->voucher->name }}
                                             </div>
                                         </div>
                                         <div class="d-flex flex-wrap gap-2 mb-2">
-                                            <div class="custom-sm-card">
-                                                Free Cancellation
-                                            </div>
-                                            <div class="custom-sm-card">
-                                                instant Confirmation
-                                            </div>
-                                            <div class="custom-sm-card">
-                                                Electric
-                                            </div>
-                                            <div class="custom-sm-card">
-                                                Valid for 30 days
-                                            </div>
-
+                                            @if($transportation->voucher->custom_inclusions)
+                                                 @foreach(collect(json_decode($transportation->voucher->custom_inclusions))->take(3) as $inclusion)
+                                                     <div class="custom-sm-card">
+                                                         {{ $inclusion }}
+                                                     </div>
+                                                 @endforeach
+                                            @endif
                                         </div>
                                         <div class="mb-2">
+                                            {{-- Dynamic features can be added here if available in DB --}}
                                             <div class="tooltip-main d-flex align-items-center gap-1 text-dark">
-                                                <img src="{{ asset('/images/car/ac fan.svg') }}" class="transportation-icon" alt="">
-                                                <small>A/C</small>
-                                                <div class="tooltip-content">
-                                                    Equipped with air conditioning for a comfortable
-                                                    ride.
-                                                </div>
-                                            </div>
-                                            <div class="tooltip-main d-flex align-items-center gap-1 text-dark">
-                                                <img src="{{ asset('/images/car/gear lever.svg') }}" class="transportation-icon" alt="">
-                                                <small>Auto</small>
-                                                <div class="tooltip-content">
-                                                    Features automatic transmission for easier driving.
-                                                </div>
-                                            </div>
-                                            <div class="tooltip-main d-flex align-items-center gap-1 text-dark">
-                                                <img src="{{ asset('/images/car/seats.svg') }}" class="transportation-icon" alt="">
-                                                <small>4 seats</small>
-                                                <div class="tooltip-content">
-                                                    Can accommodate up to 4 passengers.
-                                                </div>
-                                            </div>
-                                            <div class="tooltip-main d-flex align-items-center gap-1 text-dark">
-                                                <img src="{{ asset('/images/car/car frame.svg') }}" class="transportation-icon" alt="">
-                                                <small>2 Suitcase</small>
-                                                <div class="tooltip-content">
-                                                    Fits up to 2 medium-sized suitcases in the trunk.
-                                                </div>
+                                                <small class="text-muted">{{ $transportation->startingPoint }} - {{ $transportation->endPoint }}</small>
                                             </div>
                                         </div>
 
@@ -333,18 +301,34 @@
                                         <div class="d-flex flex-column gap-1">
                                             <small style="font-size:12px">From</small>
                                             <div class="tooltip-main">
-                                                <div class="fs-6 lh-1 fw-bold theme">₱ 2,968.00 / 1000pts</div>
+                                                <div class="fs-6 lh-1 fw-bold theme">
+                                                    {{ session('currency') ?? 'PHP' }} {{ number_format($transportation->voucher->price, 2) }}
+                                                    @if($transportation->voucher->masayaPoints)
+                                                     / {{ $transportation->voucher->masayaPoints }} pts
+                                                    @endif
+                                                </div>
 
+                                                @if($transportation->voucher->masayaPoints)
                                                 <div class="tooltip-content border">
-                                                    Use <b>1000</b> Masaya points to book this transportation!
+                                                    Use <b>{{ $transportation->voucher->masayaPoints }}</b> Masaya points to book this transportation!
                                                     <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
                                                 </div>
+                                                @endif
                                             </div>
                                         </div>
 
                                     </div>
                                 </a>
                             </div>
+                        </div>
+                        @empty
+                        <div class="col-12 text-center py-5">
+                            <h4>No transportation options found.</h4>
+                        </div>
+                        @endforelse
+                        
+                        <div class="col-12 mt-4">
+                            {{ $transportations->appends(request()->input())->links('pagination::bootstrap-5') }}
                         </div>
 
                     </div>

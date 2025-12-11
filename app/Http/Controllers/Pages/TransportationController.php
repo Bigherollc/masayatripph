@@ -152,6 +152,11 @@ class TransportationController extends Controller
                 // Custom validation for file to upload
                 $validator = Validator::make($request->all(), [
                     'image.*' => 'mimes:jpeg,jpg,png|max:2048',
+                    'voucherName' => 'required|string',
+                    'quantity' => 'required|numeric',
+                    'price' => 'required|numeric',
+                    'merchantId' => 'required|exists:merchant,id',
+                    'transportationCategoryId' => 'required|exists:transportationCategory,id',
                 ]);
                 if ($validator->fails()) {
                     $response = ['errors' => $validator->messages(), 'message' => 'Error'];
@@ -316,7 +321,7 @@ class TransportationController extends Controller
                 $ctr = 0;
                 foreach ($images as $image) {
                     $imagePath[$ctr] = Storage::disk(StorageSetting::getDefaultDisk())->put('voucher_images', $image);
-                    $ctr++;
+                $ctr++;
                 }
 
                 // Add new images
@@ -327,6 +332,23 @@ class TransportationController extends Controller
                         'isPrimary' => 0, // Will be set later
                     ]);
                 }
+            }
+
+            // General Validation for Update
+            $validator = Validator::make($request->all(), [
+                 'voucherName' => 'required|string',
+                 'quantity' => 'required|numeric',
+                 'price' => 'required|numeric',
+                 'merchantId' => 'required|exists:merchant,id',
+                 'transportationCategoryId' => 'required|exists:transportationCategory,id',
+            ]);
+
+            if ($validator->fails()) {
+                 $response = ['errors' => $validator->messages(), 'message' => 'Error'];
+                 return redirect()->back()->withInput()->withErrors($response['errors'])->with([
+                     'response' => $response,
+                     'pageType' => 'withHeader',
+                 ]);
             }
 
             // Update Voucher

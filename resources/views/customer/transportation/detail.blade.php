@@ -213,10 +213,10 @@
                     <div class="single-content">
                         <nav aria-label="breadcrumb" class="d-block mt-3">
                             <ul class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="#">Transportation</a></li>
+                                <li class="breadcrumb-item"><a href="{{ route('customer.transportation.list') }}">Transportation</a></li>
 
                                 <li class="breadcrumb-item active text-muted" aria-current="page">
-                                    Nissan Versa
+                                    {{ $transportation->voucher->name }}
                                 </li>
                             </ul>
                         </nav>
@@ -224,60 +224,39 @@
 
                         <div class="row h-100 align-items-center mt-2">
                             <div class="col-md-4 h-100 ">
-                                <img src="https://media.istockphoto.com/id/1150425295/photo/3d-illustration-of-generic-hatchback-car-perspective-view.jpg?s=612x612&w=0&k=20&c=vws8oDFjcfGpqNAybWPxsA9XROdcBh2MXW2PGEDgk-8="
-                                    style="max-height: 200px;" alt="image" class="w-100 img-fluid">
+                                @php
+                                    $image = $transportation->voucher->images->where('isPrimary', 1)->first() ?? $transportation->voucher->images->first();
+                                    $imagePath = $image ? getImageResource($image->imagePath) : asset('images/no-image-available.png');
+                                @endphp
+                                <img src="{{ $imagePath }}"
+                                    style="max-height: 200px; width: 100%; object-fit: cover" alt="{{ $transportation->voucher->name }}" class="w-100 img-fluid rounded">
                             </div>
                             <div class="col-md-8 h-100">
 
-                                <small class="theme ">Compact</small>
+                                <small class="theme ">{{ $transportation->transportationCategory->name ?? 'Transportation' }}</small>
                                 <div class="mb-1">
                                     <div class="text-truncate w-100 fs-5 text-dark" style="font-weight:550;">
-                                        Toyota Corolla
+                                        {{ $transportation->voucher->name }}
                                     </div>
                                 </div>
 
                                 <div class="d-flex flex-wrap gap-2 mb-2 w-100 ">
+                                     {{-- Static icons for now, can be dynamic if amenities are stored separately --}}
                                     <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                        <img src="{{ asset('/images/car/ac fan.svg') }}" class="transportation-icon" alt="">
-                                        <small>A/C</small>
                                         <div class="custom-tooltip">
-                                            Equipped with air conditioning for a comfortable
-                                            ride.
+                                            Features available
                                         </div>
-                                    </div>
-                                    <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                        <img src="{{ asset('/images/car/gear lever.svg') }}" class="transportation-icon" alt="">
-                                        <small>Auto</small>
-                                        <div class="custom-tooltip">
-                                            Features automatic transmission for easier driving.
-                                        </div>
-                                    </div>
-                                    <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                        <img src="{{ asset('/images/car/seats.svg') }}" class="transportation-icon" alt="">
-                                        <small>4 seats</small>
-                                        <div class="custom-tooltip">
-                                            Can accommodate up to 4 passengers.
-                                        </div>
-                                    </div>
-                                    <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                        <img src="{{ asset('/images/car/car frame.svg') }}" class="transportation-icon" alt="">
-                                        <small>2 Suitcase</small>
-                                        <div class="custom-tooltip">
-                                            Fits up to 2 medium-sized suitcases in the trunk.
-                                        </div>
-                                    </div>
+                                    </div> 
                                 </div>
 
                                 <div class="d-flex flex-wrap gap-2 mb-2">
-                                    <div class="custom-sm-card">
-                                        Free Cancellation
-                                    </div>
-                                    <div class="custom-sm-card">
-                                        instant Confirmation
-                                    </div>
-                                    <div class="custom-sm-card">
-                                        Electric
-                                    </div>
+                                    @if($transportation->voucher->custom_inclusions)
+                                         @foreach(collect(json_decode($transportation->voucher->custom_inclusions))->take(5) as $inclusion)
+                                             <div class="custom-sm-card">
+                                                 {{ $inclusion }}
+                                             </div>
+                                         @endforeach
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -287,42 +266,12 @@
                         <div class="d-flex flex-column ps-5 gap-3">
                             <div class="position-relative border rounded p-2">
 
-                                <div class="mb-2 text-dark fw-bold">Pick-up: Location</div>
-
-                                <div class="d-flex align-items-center gap-1">
-                                    Date:
-                                    <b class="text-dark theme custom-font-h6 fw-bold"> January 09 2024 : 10:00 am</b>
-                                </div>
-
-                                <div class="position-absolute top-0 start-0 translate-middle pe-5 me-2 mt-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="20" class="theme">
-                                        <path fill-rule="evenodd"
-                                            d="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.176 7.547 7.547 0 0 1-1.705-1.715.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248ZM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 0 1 1.925-3.546 3.75 3.75 0 0 1 3.255 3.718Z"
-                                            clip-rule="evenodd" />
-                                    </svg>
-
-                                </div>
-
+                                <div class="mb-2 text-dark fw-bold">Pick-up: {{ $transportation->startingPoint }}</div>
 
                             </div>
                             <div class="position-relative border rounded p-2">
 
-                                <div class="mb-2 text-dark fw-bold">Drop-off: Location</div>
-
-                                <div class="d-flex align-items-center gap-1">
-                                    Date:
-                                    <b class="text-dark theme custom-font-h6 fw-bold"> January 10 2024 : 10:00 am</b>
-                                </div>
-
-                                <div class="position-absolute top-0 start-0 translate-middle pe-5 me-2 mt-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" height="20" class="theme">
-                                        <path fill-rule="evenodd"
-                                            d="M12.963 2.286a.75.75 0 0 0-1.071-.136 9.742 9.742 0 0 0-3.539 6.176 7.547 7.547 0 0 1-1.705-1.715.75.75 0 0 0-1.152-.082A9 9 0 1 0 15.68 4.534a7.46 7.46 0 0 1-2.717-2.248ZM15.75 14.25a3.75 3.75 0 1 1-7.313-1.172c.628.465 1.35.81 2.133 1a5.99 5.99 0 0 1 1.925-3.546 3.75 3.75 0 0 1 3.255 3.718Z"
-                                            clip-rule="evenodd" />
-                                    </svg>
-
-                                </div>
-
+                                <div class="mb-2 text-dark fw-bold">Drop-off: {{ $transportation->endPoint }}</div>
 
                             </div>
                         </div>
@@ -442,25 +391,32 @@
                                 <div class="text-center custom-font-h2 fw-bold text-white">
                                     Book Your Car Now
                                 </div>
-                                {{-- <div class="my-3">
-                                    <label for="date" class="text-white">Date</label>
-                                    <input type="date" id="date" name="date"
-                                        placeholder="Pickup Date & Time  - Drop-off Date & Time"
-                                        required>
-                                </div> --}}
+                                <form action="{{ route('customer.transportation.checkout', $transportation->id) }}" method="GET">
+                                    <div class="my-3">
+                                        <label for="date" class="text-white">Date</label>
+                                        <input type="date" id="date" name="date" class="form-control" placeholder="Select Date" required>
+                                    </div>
+                                    @if($transportation->schedules && $transportation->schedules->count() > 0)
+                                    <div class="my-3">
+                                        <label for="time_slot" class="text-white">Time Slot</label>
+                                        <select name="time_slot" id="time_slot" class="form-select" required>
+                                            <option value="">Select Time</option>
+                                            @foreach($transportation->schedules as $schedule)
+                                                <option value="{{ $schedule->start_time }}">{{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    @endif
 
-                                <div class="my-3 p-2 bg-white rounded">
-                                    <div class="mb-1 text-dark">Price Detail</div>
-                                    <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
-                                        <div class="custom-font-h6">3 days</div>
-                                        <div class="custom-font-h6">₱ 8,200.00</div>
+                                    <div class="my-3 p-2 bg-white rounded">
+                                        <div class="mb-1 text-dark">Price Detail</div>
+                                        <div class="d-flex justify-content-between p-1">
+                                            <div class="custom-font-h6">Price</div>
+                                            <div class="custom-font-h2 fw-bold text-dark">{{ session('currency') ?? 'PHP' }} {{ number_format($transportation->voucher->price, 2) }}</div>
+                                        </div>
                                     </div>
-                                    <div class="d-flex justify-content-between p-1">
-                                        <div class="custom-font-h6">Total</div>
-                                        <div class="custom-font-h2 fw-bold text-dark">₱ 8,200.00</div>
-                                    </div>
-                                </div>
-                                <button type="button" class="nir-btn-black w-100">Next</button>
+                                    <button type="submit" class="nir-btn-black w-100">Book Now</button>
+                                </form>
                             </div>
                         </div>
                     </div>

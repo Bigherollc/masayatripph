@@ -105,15 +105,27 @@ Route::get('/listDining', function () {
 Route::get('/diningCheckout', function () {
     return view('customer.dining.checkout');
 });
-Route::get('/transportationDetail', function () {
-    return view('customer.transportation.index');
+Route::group(['prefix' => 'transportations'], function () {
+    Route::get('/', [App\Http\Controllers\CustomerPages\TransportationController::class, 'index'])->name('customer.transportation.list');
+    Route::get('/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'show'])->name('customer.transportation.show');
+    Route::get('/checkout/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'checkout'])->name('customer.transportation.checkout');
+    Route::post('/checkout/process', [App\Http\Controllers\CustomerPages\TransportationController::class, 'processCheckout'])->name('customer.transportation.processCheckout');
+    
+    // Payment Routes
+    Route::get('/payment/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'payment'])->name('customer.transportation.payment');
+    Route::post('/payment/confirm/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'confirmBankPayment'])->name('customer.transportation.confirmBankPayment');
+    Route::get('/payment/success/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'paymentSuccess'])->name('customer.transportation.paymentSuccess');
+    Route::get('/payment/failed/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'paymentFailed'])->name('customer.transportation.paymentFailed');
 });
-Route::get('/listTransportation', function () {
-    return view('customer.transportation.listTransportation');
+// Main list route alias for consistency if needed, or redirect
+Route::get('/listTransportation', function() {
+    return redirect()->route('customer.transportation.list');
 });
-Route::get('/transportationCheckout', function () {
-    return view('customer.transportation.checkout');
+// Detail alias
+Route::get('/transportationDetail', function() {
+    return redirect()->route('customer.transportation.list'); // Redirect to list if no ID provided
 });
+
 
 Route::get('/eSim', function () {
     return view('customer.esim.index');

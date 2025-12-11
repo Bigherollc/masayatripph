@@ -118,9 +118,9 @@
                                             @foreach ($transportations as $transportation)
                                                 <tr>
                                                     <td>{{ $transportation['id'] }}</td>
-                                                    <td>{{ $transportation['voucher']['voucherName'] }}</td>
-                                                    <td>{{ $transportation['merchant']['merchantName'] }}</td>
-                                                    <td>{{ $transportation['transportation_category']['transportationCategory'] }}</td>
+                                                    <td>{{ $transportation['voucher']['voucherName'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transportation['merchant']['merchantName'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transportation['transportation_category']['transportationCategory'] ?? 'N/A' }}</td>
                                                     <td>{{ number_format($transportation['voucher']['quantity']) }}</td>
                                                     <td>{{ number_format($transportation['voucher']['noOfPax']) }}</td>
                                                     <td>{{ date('M d', strtotime($transportation['voucher']['validFrom'])) }} to {{ date('M d, Y', strtotime($transportation['voucher']['validUntil'])) }}</td>
@@ -200,9 +200,9 @@
                                             @foreach ($obsoleteTransportations as $transportation)
                                                 <tr>
                                                     <td>{{ $transportation['id'] }}</td>
-                                                    <td>{{ $transportation['voucher']['voucherName'] }}</td>
-                                                    <td>{{ $transportation['merchant']['merchantName'] }}</td>
-                                                    <td>{{ $transportation['transportation_category']['transportationCategory'] }}</td>
+                                                    <td>{{ $transportation['voucher']['voucherName'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transportation['merchant']['merchantName'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transportation['transportation_category']['transportationCategory'] ?? 'N/A' }}</td>
                                                     <td>{{ number_format($transportation['voucher']['quantity']) }}</td>
                                                     <td>{{ number_format($transportation['voucher']['noOfPax']) }}</td>
                                                     <td>{{ date('M d', strtotime($transportation['voucher']['validFrom'])) }} to {{ date('M d, Y', strtotime($transportation['voucher']['validUntil'])) }}</td>
