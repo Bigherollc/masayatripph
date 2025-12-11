@@ -23,8 +23,7 @@ class TransportationController extends Controller
     public function index(Request $request)
     {
         $query = Transportation::whereHas('voucher', function ($q) {
-            $q->where('status', 'active')
-              ->where('is_deleted', 0);
+            $q->where('status', 1);
         })->with(['voucher.images', 'schedules', 'transportationCategory']);
 
         if ($request->has('location') && $request->location != '') {
