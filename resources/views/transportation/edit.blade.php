@@ -214,6 +214,10 @@
                                     aria-selected="true">General</button>
                             </li>
                             <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="pills-schedules-tab" data-bs-toggle="pill" data-bs-target="#pills-schedules" type="button" role="tab" aria-controls="pills-schedules"
+                                    aria-selected="false">Time Slots</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
                                 <button class="nav-link" id="pills-demographics-tab" data-bs-toggle="pill" data-bs-target="#pills-demographics" type="button" role="tab"
                                     aria-controls="pills-demographics" aria-selected="false">Demographics</button>
                             </li>
@@ -228,7 +232,13 @@
                             <div class="tab-content" id="pills-tabContent">
                                 <div class="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
                                     @include('transportation.edit.general')
-                                    <button type="button" id="generalNext" class="btn btn-primary float-right">Next to Demographics</button>
+                                    <button type="button" id="generalNext" class="btn btn-primary float-right">Next to Time Slots</button>
+                                </div>
+
+                                <div class="tab-pane fade" id="pills-schedules" role="tabpanel" aria-labelledby="pills-schedules-tab">
+                                    @include('transportation.edit.schedules')
+                                    <button type="button" id="schedulesBack" class="btn btn-secondary float-left">Back to General</button>
+                                    <button type="button" id="schedulesNext" class="btn btn-primary float-right">Next to Demographics</button>
                                 </div>
 
                                 <div class="tab-pane fade" id="pills-demographics" role="tabpanel" aria-labelledby="pills-demographics-tab">
@@ -255,14 +265,19 @@
 <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>
 <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>
     <script>
-        $('#pills-general-tab, #demographicsBack').on('click', function(e) {
+        $('#pills-general-tab, #schedulesBack').on('click', function(e) {
             $('#pills-general-tab, #pills-general').addClass('show active');
-            $('#pills-demographics-tab, #pills-demographics, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions').removeClass('active');
+            $('#pills-demographics-tab, #pills-demographics, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions, #pills-schedules-tab, #pills-schedules').removeClass('active');
         });
 
-        $('#pills-demographics-tab, #generalNext, #inclusionBack').on('click', function(e) {
+        $('#pills-schedules-tab, #generalNext, #demographicsBack').on('click', function(e) {
+            $('#pills-schedules-tab, #pills-schedules').addClass('show active');
+             $('#pills-general-tab, #pills-general, #pills-demographics-tab, #pills-demographics, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions').removeClass('active');
+        });
+
+        $('#pills-demographics-tab, #schedulesNext, #inclusionBack').on('click', function(e) {
             $('#pills-demographics-tab, #pills-demographics').addClass('show active');
-            $('#pills-general-tab, #pills-general, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions').removeClass('active');
+            $('#pills-general-tab, #pills-general, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions, #pills-schedules-tab, #pills-schedules').removeClass('active');
         });
 
         $('#pills-inclusions-tab, #demographicsNext').on('click', function(e) {

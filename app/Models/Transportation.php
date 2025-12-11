@@ -36,4 +36,9 @@ class Transportation extends Model
     {
         return $this->hasOne(CarRental::class, 'transportationId', 'id');
     }
+
+    public function schedules()
+    {
+        return $this->hasMany(TransportationSchedule::class, 'transportation_id', 'id');
+    }
 }
