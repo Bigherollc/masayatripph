@@ -265,7 +265,7 @@
                             <div class="trend-item rounded border box-shadow">
                                 <a href="{{ route('customer.transportation.show', $transportation->id) }}">
                                     @php
-                                        $image = $transportation->voucher->images->where('isPrimary', 1)->first() ?? $transportation->voucher->images->first();
+                                        $image = $transportation->voucher->voucherImage->where('isPrimary', 1)->first() ?? $transportation->voucher->voucherImage->first();
                                         $imagePath = $image ? getImageResource($image->imagePath) : asset('images/no-image-available.png');
                                     @endphp
                                     <div class="position-relative" style="height: 200px; overflow: hidden;">

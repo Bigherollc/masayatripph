@@ -225,7 +225,7 @@
                         <div class="row h-100 align-items-center mt-2">
                             <div class="col-md-4 h-100 ">
                                 @php
-                                    $image = $transportation->voucher->images->where('isPrimary', 1)->first() ?? $transportation->voucher->images->first();
+                                    $image = $transportation->voucher->voucherImage->where('isPrimary', 1)->first() ?? $transportation->voucher->voucherImage->first();
                                     $imagePath = $image ? getImageResource($image->imagePath) : asset('images/no-image-available.png');
                                 @endphp
                                 <img src="{{ $imagePath }}"

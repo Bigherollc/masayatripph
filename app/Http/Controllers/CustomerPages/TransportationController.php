@@ -24,7 +24,7 @@ class TransportationController extends Controller
     {
         $query = Transportation::whereHas('voucher', function ($q) {
             $q->where('status', 1);
-        })->with(['voucher.images', 'schedules', 'transportationCategory']);
+        })->with(['voucher.voucherImage', 'schedules', 'transportationCategory']);
 
         if ($request->has('location') && $request->location != '') {
              $query->where(function($q) use ($request) {
@@ -56,7 +56,7 @@ class TransportationController extends Controller
 
     public function show($id)
     {
-        $transportation = Transportation::with(['voucher.images', 'schedules', 'transportationCategory'])
+        $transportation = Transportation::with(['voucher.voucherImage', 'schedules', 'transportationCategory'])
             ->where('id', $id)
             ->firstOrFail();
 
