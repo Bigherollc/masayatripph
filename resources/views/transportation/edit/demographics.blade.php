@@ -24,7 +24,7 @@
                     <label for="country">Country</label>
                     <input type="text" list="ccountries" name="country" id="country" class="form-control" value="{{ $transportation['voucher']['country'] }}" required>
                     <datalist id="ccountries">
-                        @foreach ($countries['countries'] as $country)
+                        @foreach ($countries as $country)
                             <option value="{{ $country['name'] }}">{{ $country['name'] }}</option>
                         @endforeach
                     </datalist>
