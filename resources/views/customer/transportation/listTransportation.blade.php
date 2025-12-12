@@ -3,6 +3,7 @@
 @section('title', 'Masaya Trip - Transportation Booking')
 
 @section('customPageCSS')
+    <!-- Inject Tailwind for specific utility needs but rely on Bootstrap for main layout to match Home -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <script>
         tailwind.config = {
@@ -10,147 +11,203 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: "#F52AB6", 
+                        primary: "#F52AB6",
                         secondary: "#FFD4F0",
-                        "primary-dark": "#D01E96",
-                        "background-light": "#F9FAFB",
-                        "background-dark": "#111827",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1F2937",
-                        "text-light": "#1F2937",
-                        "text-dark": "#F3F4F6",
-                    },
-                    borderRadius: {
-                        DEFAULT: "0.5rem",
                     },
                 },
             },
+            corePlugins: {
+               preflight: false, // Disable preflight to avoid conflict with Bootstrap
+            }
         };
     </script>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
     <style>
-        .custom-font-h1 {
-            font-weight: 500;
-            font-size: 16px;
-            color: #000000;
+        /* Copied from landingPage.blade.php to match Home Design */
+        .custom-font-h5 { font-weight: 500; font-size: 16px; }
+        .custom-font-h6 { font-weight: 400; font-size: 14px; }
+        .custom-font-h7 { font-weight: 400; font-size: 12px; }
+
+        .hero {
+            position: relative;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 60px;
         }
 
-        .custom-font-h2 {
-            font-weight: 500;
-            font-size: 14px;
-            color: #000000;
+        .hero-gradient {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1;
         }
 
-        .custom-font-h7 {
-            font-weight: 400;
-            font-size: 12px;
-        }
-
-         /* Hide the scrollbar by default */
-        .filter_section {
-            max-height: 300px;
-            overflow: hidden; 
+        .hero-video {
+            position: relative;
+            height: 70vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         
-        /* Show scrollbar on hover */
-        .filter_section:hover {
-            overflow-y: auto; 
+        .hero-video img {
+             min-width: 100%;
+             min-height: 100%;
+             object-fit: cover;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            z-index: 5;
+            max-width: 720px;
+        }
+
+        .search-container {
+            z-index: 10 !important;
+            margin-top: 16px;
+        }
+
+        @media (min-width: 992px) {
+            .hero {
+                position: relative;
+                height: 70vh;
+                margin-bottom: 120px;
+            }
+            .search-container {
+                margin-top: 0;
+                position: absolute;
+                top: 100%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
         }
         
-        /* Custom Scrollbar Styles */
+        /* Custom Tab Styling to mimic Homepage Search Component */
+        .search-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 0;
+            border-bottom: none;
+             position: absolute;
+             top: -45px;
+             left: 50%;
+             transform: translateX(-50%);
+             background: white;
+             border-radius: 10px 10px 0 0;
+             padding: 0 10px;
+             box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+        }
+        .search-tab-item {
+            padding: 10px 20px;
+            color: #6c757d;
+            font-weight: 500;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+             border-bottom: 3px solid transparent;
+        }
+        .search-tab-item:hover {
+            color: #F52AB6; /* Theme color */
+        }
+        .search-tab-item.active {
+            color: #F52AB6;
+            border-bottom: 3px solid #F52AB6;
+        }
+
+        /* Filter Sidebar Styles (retained) */
+        .filter_section { max-height: 300px; overflow: hidden; }
+        .filter_section:hover { overflow-y: auto; }
         .filter_section::-webkit-scrollbar { width: 8px; }
         .filter_section::-webkit-scrollbar-thumb { background-color: rgba(246, 20, 205, 0.55); border-radius: 6px; }
         .filter_section::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 6px; }
-        .filter_section::-webkit-scrollbar-thumb:hover { background-color: rgba(246, 20, 205, 0.71); }
-
-        .transportation-page {
-            /* Inherit global font */
+        
+        /* Custom Input Styles override */
+        .customInput {
+            border: 1px solid #dcdcdc !important;
+            height: 56.1px !important;
         }
         
-        .animate-fade-in-up {
-            animation: fade-in-up 0.8s ease-out forwards;
-        }
-        .animate-bounce-slow {
-             animation: bounce 3s infinite;
-        }
-        @keyframes fade-in-up {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes bounce {
-            0%, 100% { transform: translateY(-5%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
-            50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+        /* Global Font Fix */
+        body {
+            /* Ensure we use the theme's font, not Tailwind's default */
+            font-family: 'Poppins', sans-serif !important; 
         }
     </style>
 @endsection
 
 @section('content')
-<div class="transportation-page bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark transition-colors duration-300">
-    <main class="relative mb-5">
-        <div class="absolute top-0 left-0 w-full h-[500px] z-0">
-            <img alt="Scenic road trip landscape" class="w-full h-full object-cover brightness-75" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXC70xTQx44alxvG6HFgWhRTvkAYPO5TA7C7UfYptWQmPqGQfVCHpmHiz5157WPSOEb9YLy90TomaxdEfsRDftGzRU-MowcL7SgUP4oMMBB3Mr5q1mhGuzS9Z_i0_xyC62JCuMCJkiFowUhDu6b5PgydptDkv97YsRlSGL1QpxDinuyvW3VOzWGv60nQb9_HsgQMiKQFvP2oItLNdKo1xDnACnakTu8AzKAsQ-JJdASLlChsKXabNj8OZtlUZf6odjwTwjXLId18fs"/>
-            <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-background-light dark:to-background-dark"></div>
-        </div>
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 flex flex-col items-center">
-            <div class="text-center mb-8 animate-fade-in-up">
-                <span class="text-white text-lg font-medium tracking-wide drop-shadow-md">Masaya trip</span>
-                <h1 class="text-4xl md:text-5xl font-extrabold text-white mt-2 drop-shadow-lg leading-tight">
-                    Ride with comfort.
-                </h1>
-            </div>
+    <div class="hero">
+        <div class="hero-video">
+             <!-- Use the image from code.html or specific transport image -->
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXC70xTQx44alxvG6HFgWhRTvkAYPO5TA7C7UfYptWQmPqGQfVCHpmHiz5157WPSOEb9YLy90TomaxdEfsRDftGzRU-MowcL7SgUP4oMMBB3Mr5q1mhGuzS9Z_i0_xyC62JCuMCJkiFowUhDu6b5PgydptDkv97YsRlSGL1QpxDinuyvW3VOzWGv60nQb9_HsgQMiKQFvP2oItLNdKo1xDnACnakTu8AzKAsQ-JJdASLlChsKXabNj8OZtlUZf6odjwTwjXLId18fs" alt="Masaya Trip Transport" />
             
-            <div class="w-full max-w-5xl">
-                <div class="flex justify-center mb-0 relative top-1 z-20">
-                    <div class="bg-surface-light dark:bg-surface-dark rounded-t-xl shadow-lg inline-flex overflow-hidden">
-                         <a href="{{ route('listHotel') }}" class="flex items-center px-6 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors no-underline">
-                            <span class="material-icons-outlined mr-2 text-xl">hotel</span>
-                            <span class="font-medium">Hotels</span>
-                        </a>
-                        <a href="/listTour" class="flex items-center px-6 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors no-underline">
-                            <span class="material-icons-outlined mr-2 text-xl">landscape</span>
-                            <span class="font-medium">Tours</span>
-                        </a>
-                        <button class="flex items-center px-6 py-3 text-primary border-b-2 border-primary bg-white dark:bg-gray-800">
-                            <span class="material-icons-outlined mr-2 text-xl">directions_car</span>
-                            <span class="font-medium">Transport</span>
-                        </button>
-                        <a href="/listDining" class="flex items-center px-6 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors no-underline">
-                            <span class="material-icons-outlined mr-2 text-xl">restaurant</span>
-                            <span class="font-medium">Dining</span>
-                        </a>
-                    </div>
+            <div class="hero-gradient"></div>
+            <div class="hero-content">
+                <div class="text-white text-uppercase" style="letter-spacing: 2px;">Masaya trip</div>
+                <div class="fs-1 fw-bold text-white text-center display-4">
+                    Ride With Comfort.
                 </div>
+            </div>
+        </div>
 
+        {{-- Search Container --}}
+        <div class="container search-container w-100">
+            <!-- Tabs Positioned Above -->
+             <div class="search-tabs d-none d-md-flex">
+                <a href="{{ route('listHotel') }}" class="search-tab-item">
+                    <span class="material-icons-outlined">hotel</span> Hotels
+                </a>
+                <a href="/listTour" class="search-tab-item">
+                    <span class="material-icons-outlined">landscape</span> Tours
+                </a>
+                <a href="#" class="search-tab-item active">
+                    <span class="material-icons-outlined">directions_car</span> Transport
+                </a>
+                <a href="/listDining" class="search-tab-item">
+                    <span class="material-icons-outlined">restaurant</span> Dining
+                </a>
+            </div>
+
+            <div class="bg-white p-4 shadow rounded position-relative">
                 <form action="{{ route('customer.transportation.list') }}" method="GET">
-                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-2xl p-6 md:p-8">
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-6">
-                            <div class="md:col-span-11 grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div class="relative group">
-                                    <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 ml-1">From</label>
-                                    <div class="flex items-center border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-3 bg-gray-50 dark:bg-gray-700 group-focus-within:ring-2 group-focus-within:ring-primary group-focus-within:border-primary transition-all">
-                                        <span class="material-icons-outlined text-primary mr-3">fmd_good</span>
-                                        <input class="w-full bg-transparent border-none p-0 text-text-light dark:text-text-dark focus:ring-0 placeholder-gray-400 font-medium" placeholder="City, airport, or station" type="text">
-                                    </div>
-                                </div>
-                                <div class="relative group">
-                                    <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 ml-1">To</label>
-                                    <div class="flex items-center border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-3 bg-gray-50 dark:bg-gray-700 group-focus-within:ring-2 group-focus-within:ring-primary group-focus-within:border-primary transition-all">
-                                        <span class="material-icons-outlined text-gray-400 mr-3">place</span>
-                                        <input name="location" value="{{ request('location') }}" class="w-full bg-transparent border-none p-0 text-text-light dark:text-text-dark focus:ring-0 placeholder-gray-400 font-medium" placeholder="Where do you want to go?" type="text">
-                                    </div>
-                                </div>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-5">
+                            <label class="form-label text-muted small fw-bold text-uppercase">From</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><span class="material-icons-outlined text-primary">fmd_good</span></span>
+                                <input type="text" class="form-control customInput border-start-0 bg-light" placeholder="City, airport, or station">
                             </div>
-                            <div class="md:col-span-1 flex justify-center pt-6">
-                                <button type="submit" class="p-3 rounded-full bg-primary hover:bg-primary-dark text-white transition-colors shadow-lg">
-                                    <span class="material-icons-outlined">search</span>
-                                </button>
+                        </div>
+                        <div class="col-md-5">
+                             <label class="form-label text-muted small fw-bold text-uppercase">To</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><span class="material-icons-outlined text-muted">place</span></span>
+                                <input name="location" value="{{ request('location') }}" type="text" class="form-control customInput border-start-0 bg-light" placeholder="Where do you want to go?">
                             </div>
+                        </div>
+                        <div class="col-md-2 text-center pt-4">
+                            <button type="submit" class="btn btn-primary rounded-circle p-3 shadow-lg" style="background-color: #F52AB6; border-color: #F52AB6;">
+                                <span class="material-icons-outlined text-white">search</span>
+                            </button>
                         </div>
                     </div>
                 </form>
             </div>
         </div>
-    </main>
+    </div>
 
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8" style="z-index: 10;">
         <div class="row">
@@ -224,7 +281,7 @@
             {{-- Results Grid --}}
              <div class="col-sm-12 col-lg-9 p-2">
                  <div class="d-flex justify-content-between align-items-center mb-4">
-                     <h2 class="text-2xl font-bold text-text-light dark:text-text-dark flex items-center gap-2 m-0">
+                     <h2 class="text-2xl font-bold flex items-center gap-2 m-0">
                         <span class="w-2 h-8 bg-primary rounded-full inline-block"></span>
                         Popular Routes
                     </h2>
@@ -237,7 +294,7 @@
                             $image = $transportation->voucher->voucherImage->where('isPrimary', 1)->first() ?? $transportation->voucher->voucherImage->first();
                             $imagePath = $image ? getImageResource($image->imagePath) : asset('images/no-image-available.png');
                         @endphp
-                        <a href="{{ route('customer.transportation.show', $transportation->id) }}" class="group relative rounded-xl overflow-hidden cursor-pointer shadow-md hover:shadow-xl transition-all duration-300 block bg-white">
+                        <a href="{{ route('customer.transportation.show', $transportation->id) }}" class="group relative rounded-xl overflow-hidden cursor-pointer shadow-md hover:shadow-xl transition-all duration-300 block bg-white border no-underline text-dark" style="text-decoration: none;">
                             <div class="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors z-10"></div>
                             <img alt="{{ $transportation->voucher->name }}" class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500" src="{{ $imagePath }}">
                             <div class="absolute bottom-0 left-0 p-4 z-20 w-full text-white">
@@ -270,43 +327,39 @@
             </div>
         </div>
     </div>
-
-    <section class="bg-white dark:bg-gray-800 py-16 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <h2 class="text-3xl font-bold text-text-light dark:text-text-dark mb-4">Why book transport with Masaya?</h2>
-                <p class="text-gray-600 dark:text-gray-400">We ensure your journey is as comfortable as your destination.</p>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl text-center hover:shadow-lg transition-all duration-300 border border-transparent hover:border-primary/20">
-                    <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500">
-                        <span class="material-icons-outlined text-3xl">verified_user</span>
+    
+    <!-- Footer CTA similar to code.html but adapted -->
+    <section class="bg-white py-5">
+         <div class="container text-center">
+                <h2 class="mb-4 font-bold text-2xl">Why book transport with Masaya?</h2>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                         <div class="p-4 border rounded hover:shadow-lg transition-all">
+                             <span class="material-icons-outlined text-5xl text-danger mb-3">verified_user</span>
+                             <h4 class="font-bold">Reliable & Safe</h4>
+                             <p class="text-muted">Verified professionals for your safety.</p>
+                         </div>
                     </div>
-                    <h3 class="text-lg font-bold mb-2 text-text-light dark:text-text-dark">Reliable &amp; Safe</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">All our drivers are verified professionals with tracked vehicles for your safety.</p>
-                </div>
-                <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl text-center hover:shadow-lg transition-all duration-300 border border-transparent hover:border-primary/20">
-                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-500">
-                        <span class="material-icons-outlined text-3xl">sell</span>
+                    <div class="col-md-4">
+                         <div class="p-4 border rounded hover:shadow-lg transition-all">
+                             <span class="material-icons-outlined text-5xl text-primary mb-3">sell</span>
+                             <h4 class="font-bold">Best Price</h4>
+                             <p class="text-muted">Transparent pricing with no hidden fees.</p>
+                         </div>
                     </div>
-                    <h3 class="text-lg font-bold mb-2 text-text-light dark:text-text-dark">Best Price Guarantee</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Transparent pricing with no hidden fees. Find a cheaper price and we'll match it.</p>
-                </div>
-                <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl text-center hover:shadow-lg transition-all duration-300 border border-transparent hover:border-primary/20">
-                    <div class="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-green-500">
-                        <span class="material-icons-outlined text-3xl">support_agent</span>
+                    <div class="col-md-4">
+                         <div class="p-4 border rounded hover:shadow-lg transition-all">
+                             <span class="material-icons-outlined text-5xl text-success mb-3">support_agent</span>
+                             <h4 class="font-bold">24/7 Support</h4>
+                             <p class="text-muted">We are here to help you anytime.</p>
+                         </div>
                     </div>
-                    <h3 class="text-lg font-bold mb-2 text-text-light dark:text-text-dark">24/7 Support</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Our customer support team is available around the clock to assist you.</p>
                 </div>
-            </div>
-        </div>
+         </div>
     </section>
-</div>
 @endsection
 
 @section('customPageJS')
-{{-- Flatpickr already loaded in layout if used globally, otherwise re-add or rely on standard input --}}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
