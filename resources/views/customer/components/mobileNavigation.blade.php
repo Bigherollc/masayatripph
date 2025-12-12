@@ -99,6 +99,10 @@
             <i class="fa-solid fa-utensils"></i>
             <a href="/dining">{{ __('messages.dining') }}</a>
         </li>
+        <li>
+            <i class="fa-solid fa-car"></i>
+            <a href="{{ route('customer.transportation.list') }}">Transport</a>
+        </li>
         <li class="flex-column gap-0">
             <div class="d-flex masaya_menu" id="masaya_menu"
                 style="display: flex; align-items: center; gap: 40px; width: 180px;">
@@ -113,8 +117,7 @@
                 style="max-height: 0px; transition-duration: 600ms; white-space:nowrap">
                 <li style="width: 110px"><a href="/eSim">{{ __('messages.esim') }}</a></li>
                 <li style="width: 110px"><a href="/insurances">{{ __('messages.insurances') }}</a></li>
-                <li style="width: 110px; padding-bottom: 0px !important"><a
-                        href="/listTransportation">{{ __('messages.car_rentals') }}</a></li>
+                
             </ul>
         </li>
         <li>

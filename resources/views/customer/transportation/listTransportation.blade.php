@@ -1,393 +1,287 @@
 @extends('customer.components.layout')
 
-@section('title', 'Masaya Trip - Dining')
+@section('title', 'Masaya Trip - Transportation Booking')
+
 @section('customPageCSS')
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#F52AB6", 
+                        secondary: "#FFD4F0",
+                        "primary-dark": "#D01E96",
+                        "background-light": "#F9FAFB",
+                        "background-dark": "#111827",
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1F2937",
+                        "text-light": "#1F2937",
+                        "text-dark": "#F3F4F6",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                },
+            },
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
     <style>
-        .headerBg {
-            position: relative;
-            background-image: url('https://wallpaper.forfun.com/fetch/f3/f33575d66100db4c3830ca1f53b1efa5.jpeg');
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: cover;
-            min-height: 20rem;
-
+        /* Scoped to avoid breaking global styles where possible, though Tailwind reset might affect things */
+        .transportation-page {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .transportation-page ::-webkit-scrollbar {
+            width: 8px;
+        }
+        .transportation-page ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .transportation-page ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        .transportation-page ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
         }
 
-        .headerBg::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            z-index: 1;
+        @keyframes fade-in-up {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-
-        .customSelect {
-            box-shadow: none !important;
-            padding-top: 10px;
-            padding-bottom: 10px;
-            font-size: 15px !important;
-            font-weight: 200 !important;
-            color: #777;
+        .animate-fade-in-up {
+            animation: fade-in-up 0.8s ease-out forwards;
         }
-
-        .customSelect {
-            box-shadow: none !important;
-            padding-top: 10px;
-            padding-bottom: 10px;
-            font-size: 15px !important;
-            font-weight: 200 !important;
-            color: #777;
+        .animate-bounce-slow {
+             animation: bounce 3s infinite;
         }
-
-
-        .rating-main {
-            position: relative;
-            cursor: pointer;
-            display: inline-block;
-        }
-
-        .tooltip-content {
-            visibility: hidden;
-            width: 200px;
-            background-color: white;
-            color: black;
-            text-align: center;
-            border-radius: 5px;
-            font-size: 12px;
-            padding: 16px;
-            position: absolute;
-            z-index: 1;
-            text-align: start;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            opacity: 0;
-            transition: opacity 0.3s;
-            box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
-
-        }
-
-        .rating-main:hover .tooltip-content {
-            visibility: visible;
-            opacity: 1;
-        }
-
-        .custom-truncated {
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            text-overflow: ellipsis;
-            white-space: normal;
-        }
-
-        .custom-font-h5 {
-            font-weight: 500;
-            font-size: 16px;
-        }
-
-        .custom-font-h6 {
-            font-weight: 400;
-            font-size: 14px;
-        }
-
-        .accordion-button:not(.collapsed) {
-            background-color: transparent;
-        }
-
-        .accordion-button:hover,
-        .accordion-button:focus {
-            background-color: transparent;
-            box-shadow: none;
-        }
-
-        .accordion-button {
-            border: none;
-        }
-
-        .customInput {
-            border: 1px solid #dcdcdc !important;
-            height: 56.1px !important;
-            display: flex;
-            align-items: center;
-        }
-
-        .customInput:focus {
-            border: 1px solid #F614CD !important;
-            outline: none;
-        }
-
-        .transportation-icon {
-            height: 1.5rem;
-        }
-
-        .filter-container {
-            display: block;
-            padding-right: 2px;
-        }
-
-        .custom-sm-card {
-            font-size: 14px;
-            background: #d7ffe2;
-            color: #169100;
-            padding: 1px 6px;
-            border-radius: 6px;
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(-5%);
+                animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+            }
+            50% {
+                transform: translateY(0);
+                animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+            }
         }
     </style>
 @endsection
+
 @section('content')
-    <section class="trending pt-2">
-        <div class="container">
-            {{-- Search --}}
-            <div class="border shadow-sm rounded bg-white px-4 py-5">
-                <div class="row align-items-end g-2">
-                    <div class="col-md-9 h-100 px-1">
-                        <label for="location">Location</label>
-                        <input id="location" name="location" value="{{ request('location') }}" class="form-control customSelect customInput rounded" list="datalistOptions" placeholder="eg: Manila">
-                        {{-- Datalist can be populated dynamically later if needed --}}
+<div class="transportation-page bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark transition-colors duration-300">
+    <main class="relative">
+        <div class="absolute top-0 left-0 w-full h-[600px] z-0">
+            <img alt="Scenic road trip landscape" class="w-full h-full object-cover brightness-75" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXC70xTQx44alxvG6HFgWhRTvkAYPO5TA7C7UfYptWQmPqGQfVCHpmHiz5157WPSOEb9YLy90TomaxdEfsRDftGzRU-MowcL7SgUP4oMMBB3Mr5q1mhGuzS9Z_i0_xyC62JCuMCJkiFowUhDu6b5PgydptDkv97YsRlSGL1QpxDinuyvW3VOzWGv60nQb9_HsgQMiKQFvP2oItLNdKo1xDnACnakTu8AzKAsQ-JJdASLlChsKXabNj8OZtlUZf6odjwTwjXLId18fs"/>
+            <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-background-light dark:to-background-dark"></div>
+        </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12 flex flex-col items-center">
+            <div class="text-center mb-8 animate-fade-in-up">
+                <span class="text-white text-lg font-medium tracking-wide drop-shadow-md">Masaya trip</span>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white mt-2 drop-shadow-lg leading-tight">
+                    Your journey starts here. <br/>
+                    <span class="text-primary-300">Ride with comfort.</span>
+                </h1>
+            </div>
+            <div class="w-full max-w-5xl">
+                <div class="flex justify-center mb-0 relative top-1 z-20">
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-t-xl shadow-lg inline-flex overflow-hidden">
+                        {{-- Navigation buttons - keeping specific one active --}}
+                         <a href="{{ route('listHotel') }}" class="flex items-center px-6 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors no-underline">
+                            <span class="material-icons-outlined mr-2 text-xl">hotel</span>
+                            <span class="font-medium">Hotels</span>
+                        </a>
+                        <a href="/listTour" class="flex items-center px-6 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors no-underline">
+                            <span class="material-icons-outlined mr-2 text-xl">landscape</span>
+                            <span class="font-medium">Tours</span>
+                        </a>
+                        <button class="flex items-center px-6 py-3 text-primary border-b-2 border-primary bg-white dark:bg-gray-800">
+                            <span class="material-icons-outlined mr-2 text-xl">directions_car</span>
+                            <span class="font-medium">Transport</span>
+                        </button>
+                        <a href="/listDining" class="flex items-center px-6 py-3 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors no-underline">
+                            <span class="material-icons-outlined mr-2 text-xl">restaurant</span>
+                            <span class="font-medium">Dining</span>
+                        </a>
                     </div>
-                    {{-- <div class="col-md-5 h-100 px-1">
-                        <div class="d-flex align-items-center mb-1 gap-2">
-                            <label for="date" class="mb-0 lh-1">Choose Your Rental Period </label>
-                            <div class="tooltip-main">
-                                <svg class="theme" xmlns="http://www.w3.org/2000/svg" fill="none"
-                                    viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-                                    width="18">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" />
-                                </svg>
-                                <div class="tooltip-content">
-                                    <p>
-                                        Rentals of less than 24 hours will still be counted as one whole
-                                        day
-                                    </p>
+                </div>
+                
+                <form action="{{ route('customer.transportation.list') }}" method="GET">
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-2xl p-6 md:p-8">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-6">
+                            <div class="md:col-span-5 relative group">
+                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 ml-1">From</label>
+                                <div class="flex items-center border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-3 bg-gray-50 dark:bg-gray-700 group-focus-within:ring-2 group-focus-within:ring-primary group-focus-within:border-primary transition-all">
+                                    <span class="material-icons-outlined text-primary mr-3">fmd_good</span>
+                                    <input class="w-full bg-transparent border-none p-0 text-text-light dark:text-text-dark focus:ring-0 placeholder-gray-400 font-medium" placeholder="City, airport, or station" type="text">
                                 </div>
                             </div>
-
-                        </div>
-                        <input type="text" class="customInput " id="date" required
-                            placeholder="Pickup Date & Time  - Drop-off Date & Time">
-                    </div> --}}
-
-                    <div class="col-md-3 h-100 px-1">
-                        <div class="d-flex align-items-end h-100">
-                            <form action="{{ route('customer.transportation.list') }}" method="GET" class="w-100">
-                                <button type="submit" class="py-1 btn bg-theme text-white w-100 d-flex justify-content-center align-items-center rounded" style="height: 56.1px ">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1rem">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                                    </svg>
-                                    <div class="ms-1">Search</div>
+                            <div class="hidden md:flex md:col-span-1 justify-center pt-6">
+                                <button type="button" class="p-2 rounded-full bg-gray-100 dark:bg-gray-600 hover:bg-primary hover:text-white dark:hover:bg-primary transition-colors text-gray-400">
+                                    <span class="material-icons-outlined text-xl">swap_horiz</span>
                                 </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row mt-3">
-                <div class="col-md-8 col-lg-10 mb-md-0 p-3">
-                    <div class="list-results-sort">
-                        <p class="m-0">Showing {{ $transportations->firstItem() }}-{{ $transportations->lastItem() }} of {{ $transportations->total() }} results</p>
-                    </div>
-                </div>
-                <div class="col-md-4 col-lg-2 p-3">
-                    <div class="click-menu w-100 d-flex align-items-center justify-content-between">
-                        <div class="sortby d-flex align-items-center justify-content-between ml-2 w-100 ms-md-auto">
-                            <select class="niceSelect customInput">
-                                <option value="" {{ !request('sort') ? 'selected' : '' }}>Sort By</option>
-                                {{-- <option value="rating">Average rating</option> --}}
-                                <option value="price_low" {{ request('sort') == 'price_low' ? 'selected' : '' }}>Price: low to high</option>
-                                <option value="price_high" {{ request('sort') == 'price_high' ? 'selected' : '' }}>Price: high to low</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row g-3">
-
-                {{-- Filter --}}
-                <div class="col-sm-12 col-lg-3 d-flex flex-column gap-2 p-2">
-                    <div class="w-100 bg-white border p-3 rounded">
-                        <button data-toggle="filter" class="d-flex align-items-center justify-content-between w-100 bg-white">
-                            <div class="custom-font-h1 text-start">Car Type</div>
-                            <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.5rem;">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                            </svg>
-                        </button>
-                        <div class="filter-container mt-2">
-                            <div class="d-flex flex-column gap-2">
-                                <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="" onclick="" value="">
-                                    <small>Luxury cars</small>
-                                    <span class="ms-auto" style="font-size:14px">10</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="" onclick="" value="">
-                                    <small>SUVs</small>
-                                    <span class="ms-auto" style="font-size:14px">4</span>
+                            </div>
+                            <div class="md:col-span-6 relative group">
+                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 ml-1">To</label>
+                                <div class="flex items-center border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-3 bg-gray-50 dark:bg-gray-700 group-focus-within:ring-2 group-focus-within:ring-primary group-focus-within:border-primary transition-all">
+                                    <span class="material-icons-outlined text-gray-400 mr-3">place</span>
+                                    <input name="location" value="{{ request('location') }}" class="w-full bg-transparent border-none p-0 text-text-light dark:text-text-dark focus:ring-0 placeholder-gray-400 font-medium" placeholder="Where do you want to go?" type="text">
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="w-100 bg-white border p-3 rounded">
-                        <button data-toggle="filter" class="d-flex align-items-center justify-content-between w-100 bg-white">
-                            <div class="custom-font-h1 text-start">Seats</div>
-                            <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.5rem;">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                            </svg>
-                        </button>
-                        <div class="filter-container mt-2">
-                            <div class="d-flex flex-column gap-2">
-                                <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="" onclick="" value="">
-                                    <small>1-5 seats</small>
-                                    <span class="ms-auto" style="font-size:14px">10</span>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="" onclick="" value="">
-                                    <small>6-7 seats</small>
-                                    <span class="ms-auto" style="font-size:14px">4</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-
-                {{-- Transportation List --}}
-                <div class="col-sm-12 col-lg-9 p-2">
-                    <div class="row">
-                        @forelse($transportations as $transportation)
-                        <div class="col-md-6 col-lg-4 p-1">
-                            <div class="trend-item rounded border box-shadow">
-                                <a href="{{ route('customer.transportation.show', $transportation->id) }}">
-                                    @php
-                                        $image = $transportation->voucher->voucherImage->where('isPrimary', 1)->first() ?? $transportation->voucher->voucherImage->first();
-                                        $imagePath = $image ? getImageResource($image->imagePath) : asset('images/no-image-available.png');
-                                    @endphp
-                                    <div class="position-relative" style="height: 200px; overflow: hidden;">
-                                         <img src="{{ $imagePath }}"
-                                            style="height: 100%; width: 100%; object-fit: cover;" alt="{{ $transportation->voucher->name }}" class="w-100 img-fluid">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                            <div class="relative group">
+                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 ml-1">Pick-up Date</label>
+                                <div class="flex items-center border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-3 bg-gray-50 dark:bg-gray-700 hover:bg-white dark:hover:bg-gray-600 cursor-pointer transition-colors">
+                                    <span class="material-icons-outlined text-gray-400 mr-3">calendar_today</span>
+                                    <div class="flex flex-col w-full">
+                                        {{-- Using type date for now, can be Flatpickr later --}}
+                                        <input type="text" id="date" placeholder="Select Date" class="bg-transparent border-none p-0 text-sm font-semibold text-text-light dark:text-text-dark w-full focus:ring-0">
                                     </div>
-
-                                    <div class="trend-content p-3 position-relative">
-
-                                        <small class="theme ">{{ $transportation->transportationCategory->name ?? 'Transportation' }}</small>
-                                        <div class="mb-2">
-                                            <div class="text-truncate w-100 fs-5 text-dark" style="font-weight:550;">
-                                                {{ $transportation->voucher->name }}
-                                            </div>
-                                        </div>
-                                        <div class="d-flex flex-wrap gap-2 mb-2">
-                                            @if($transportation->voucher->custom_inclusions)
-                                                 @foreach(collect(json_decode($transportation->voucher->custom_inclusions))->take(3) as $inclusion)
-                                                     <div class="custom-sm-card">
-                                                         {{ $inclusion }}
-                                                     </div>
-                                                 @endforeach
-                                            @endif
-                                        </div>
-                                        <div class="mb-2">
-                                            {{-- Dynamic features can be added here if available in DB --}}
-                                            <div class="tooltip-main d-flex align-items-center gap-1 text-dark">
-                                                <small class="text-muted">{{ $transportation->startingPoint }} - {{ $transportation->endPoint }}</small>
-                                            </div>
-                                        </div>
-
-
-                                        <div class="d-flex flex-column gap-1">
-                                            <small style="font-size:12px">From</small>
-                                            <div class="tooltip-main">
-                                                <div class="fs-6 lh-1 fw-bold theme">
-                                                    {{ session('currency') ?? 'PHP' }} {{ number_format($transportation->voucher->price, 2) }}
-                                                    @if($transportation->voucher->masayaPoints)
-                                                     / {{ $transportation->voucher->masayaPoints }} pts
-                                                    @endif
-                                                </div>
-
-                                                @if($transportation->voucher->masayaPoints)
-                                                <div class="tooltip-content border">
-                                                    Use <b>{{ $transportation->voucher->masayaPoints }}</b> Masaya points to book this transportation!
-                                                    <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
-                                                </div>
-                                                @endif
-                                            </div>
-                                        </div>
-
+                                </div>
+                            </div>
+                            <div class="relative group">
+                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 ml-1">Passengers</label>
+                                <div class="flex items-center border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-3 bg-gray-50 dark:bg-gray-700 hover:bg-white dark:hover:bg-gray-600 cursor-pointer transition-colors">
+                                    <span class="material-icons-outlined text-gray-400 mr-3">groups</span>
+                                    <div class="flex flex-col">
+                                        <span class="text-sm font-semibold text-text-light dark:text-text-dark">2 Adults</span>
+                                        <span class="text-xs text-gray-500 dark:text-gray-400">0 Children, 2 Bags</span>
                                     </div>
-                                </a>
+                                </div>
+                            </div>
+                            <div class="relative group">
+                                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 ml-1">Vehicle Type</label>
+                                <div class="flex items-center border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-3 bg-gray-50 dark:bg-gray-700 hover:bg-white dark:hover:bg-gray-600 cursor-pointer transition-colors">
+                                    <span class="material-icons-outlined text-gray-400 mr-3">directions_car_filled</span>
+                                    <select class="w-full bg-transparent border-none p-0 text-text-light dark:text-text-dark focus:ring-0 text-sm font-semibold cursor-pointer">
+                                        <option>Any Vehicle</option>
+                                        <option>Economy Sedan</option>
+                                        <option>SUV / Van</option>
+                                        <option>Luxury</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
-                        @empty
-                        <div class="col-12 text-center py-5">
-                            <h4>No transportation options found.</h4>
-                        </div>
-                        @endforelse
-                        
-                        <div class="col-12 mt-4">
-                            {{ $transportations->appends(request()->input())->links('pagination::bootstrap-5') }}
-                        </div>
+                        <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-bold text-lg py-4 rounded-xl shadow-lg shadow-primary/40 transition-all transform hover:scale-[1.01] flex items-center justify-center gap-2">
+                            <span class="material-icons-outlined animate-pulse">search</span>
+                            Search Transport
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="fixed bottom-6 left-6 z-50 flex items-center animate-bounce-slow">
+            <div class="bg-primary text-white p-3 rounded-l-lg rounded-t-lg shadow-lg flex items-center gap-2 pr-6">
+                <span class="material-icons-outlined">chat_bubble_outline</span>
+                <span class="font-medium text-sm">Masaya Chat assist you</span>
+            </div>
+        </div>
+    </main>
 
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <h2 class="text-2xl font-bold mb-8 text-text-light dark:text-text-dark flex items-center gap-2">
+            <span class="w-2 h-8 bg-primary rounded-full inline-block"></span>
+            Popular Routes
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse($transportations as $transportation)
+                @php
+                    $image = $transportation->voucher->voucherImage->where('isPrimary', 1)->first() ?? $transportation->voucher->voucherImage->first();
+                    $imagePath = $image ? getImageResource($image->imagePath) : asset('images/no-image-available.png');
+                @endphp
+                <a href="{{ route('customer.transportation.show', $transportation->id) }}" class="group relative rounded-xl overflow-hidden cursor-pointer shadow-md hover:shadow-xl transition-all duration-300 block">
+                    <div class="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors z-10"></div>
+                    <img alt="{{ $transportation->voucher->name }}" class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500" src="{{ $imagePath }}">
+                    <div class="absolute bottom-0 left-0 p-4 z-20 w-full text-white">
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <p class="text-xs font-medium text-gray-200 mb-1">{{ $transportation->transportationCategory->name ?? 'Transportation' }}</p>
+                                <h3 class="text-xl font-bold">
+                                    {{ $transportation->startingPoint }} <span class="text-primary-300 mx-1">→</span> {{ $transportation->endPoint }}
+                                </h3>
+                            </div>
+                            <span class="bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-sm font-semibold">from {{ session('currency') ?? 'PHP' }} {{ number_format($transportation->voucher->price, 2) }}</span>
+                        </div>
+                    </div>
+                </a>
+            @empty
+                <div class="col-span-full text-center py-10">
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h4 class="text-xl text-gray-500">No transportation options found for your search.</h4>
                     </div>
                 </div>
-
-            </div>
+            @endforelse
+        </div>
+        
+        <div class="mt-8 flex justify-center">
+             {{-- Pagination --}}
+             <div class="pagination-wrapper">
+                 {{ $transportations->appends(request()->input())->links('pagination::bootstrap-5') }}
+             </div>
         </div>
     </section>
 
-
-
-
+    <section class="bg-white dark:bg-gray-800 py-16 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <h2 class="text-3xl font-bold text-text-light dark:text-text-dark mb-4">Why book transport with Masaya?</h2>
+                <p class="text-gray-600 dark:text-gray-400">We ensure your journey is as comfortable as your destination.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl text-center hover:shadow-lg transition-all duration-300 border border-transparent hover:border-primary/20">
+                    <div class="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500">
+                        <span class="material-icons-outlined text-3xl">verified_user</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-text-light dark:text-text-dark">Reliable &amp; Safe</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">All our drivers are verified professionals with tracked vehicles for your safety.</p>
+                </div>
+                <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl text-center hover:shadow-lg transition-all duration-300 border border-transparent hover:border-primary/20">
+                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-500">
+                        <span class="material-icons-outlined text-3xl">sell</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-text-light dark:text-text-dark">Best Price Guarantee</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Transparent pricing with no hidden fees. Find a cheaper price and we'll match it.</p>
+                </div>
+                <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl text-center hover:shadow-lg transition-all duration-300 border border-transparent hover:border-primary/20">
+                    <div class="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-green-500">
+                        <span class="material-icons-outlined text-3xl">support_agent</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-text-light dark:text-text-dark">24/7 Support</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Our customer support team is available around the clock to assist you.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
 @endsection
+
 @section('customPageJS')
-    {{-- Date Range --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script>
-        flatpickr("#date", {
-            mode: "range",
-            minDate: "today",
-            enableTime: true,
-            dateFormat: "D M d, Y H:i",
-            time_24hr: true,
-            showMonths: window.innerWidth < 768 ? 1 : 2,
-            onChange: function(selectedDates, dateStr, instance) {
-
-                console.log("Selected range:", selectedDates);
-            }
-        });
-
-        function updateShowMonths() {
-            let showMonthsValue = window.innerWidth < 768 ? 1 : 2;
-            datepicker.set("showMonths", showMonthsValue);
-        }
-        window.addEventListener("resize", updateShowMonths);
-    </script>
-
-    {{-- Filter --}}
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-
-            document.querySelectorAll('[data-toggle="filter"]').forEach(button => {
-                button.addEventListener('click', function() {
-                    const filterContainer = this
-                        .nextElementSibling;
-                    const filterIcon = this.querySelector(
-                        '.filter-icon');
-
-                    if (filterContainer.style.display === 'none') {
-                        filterContainer.style.display = 'block';
-                        filterIcon.style.transform = 'rotate(180deg)';
-                    } else {
-                        filterContainer.style.display = 'block';
-                        filterContainer.style.display = 'none';
-                        filterIcon.style.transform = 'rotate(0deg)';
-                    }
-                });
-            });
-        });
-    </script>
+{{-- Flatpickr already loaded in layout if used globally, otherwise re-add or rely on standard input --}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    flatpickr("#date", {
+        mode: "range",
+        minDate: "today",
+        enableTime: true,
+        dateFormat: "D M d, Y H:i",
+        time_24hr: true,
+        showMonths: window.innerWidth < 768 ? 1 : 2,
+    });
+</script>
 @endsection

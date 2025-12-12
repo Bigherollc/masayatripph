@@ -139,6 +139,9 @@
                             </li>
                             {{--                            <li><a href="/listVisa">{{ __('messages.visa') }}</a></li> --}}
                             <li><a href="/dining">{{ __('messages.dining') }}</a></li>
+                            <li>
+                                <a href="{{ route('customer.transportation.list') }}">Transport</a>
+                            </li>
                             <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                    data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
@@ -152,9 +155,7 @@
                                     <li>
                                         <a href="/insurances">{{ __('messages.insurances') }}</a>
                                     </li>
-                                    <li>
-                                        <a href="{{ route('customer.transportation.list') }}">{{ __('messages.car_rentals') }}</a>
-                                    </li>
+                                    
                                 </ul>
                             </li>
                             <li><a href="/coupons-and-deals">{{ __('messages.coupons') }}</a></li>
