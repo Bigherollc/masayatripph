@@ -170,11 +170,13 @@ class SendHotelEmail
             ];
 
             // Send email to hotel if email exists
-            if (isset($event->hotel->email) && !empty($event->hotel->email)) {
-                Mail::to($event->hotel->email)->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
-            } elseif (isset($event->hotel['email']) && !empty($event->hotel['email'])) {
-                Mail::to($event->hotel['email'])->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
-            }
+            // if (isset($event->hotel->email) && !empty($event->hotel->email)) {
+            //     Mail::to($event->hotel->email)->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
+            // } elseif (isset($event->hotel['email']) && !empty($event->hotel['email'])) {
+            //     Mail::to($event->hotel['email'])->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
+            // }
+
+            Mail::to('masayalibrary@gmail.com')->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
 
             // Send email to customer
             Mail::to($event->user->email)->send(new DynamicEmail("hotel-confirmation", $emailData, $event->user));
