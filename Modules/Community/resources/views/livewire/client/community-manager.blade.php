@@ -125,7 +125,7 @@
                                                 <div class="blog-card-content">
                                                     <span class="category">{{ $blog->country }}</span>
                                                     <h4>{{ $blog->title }}</h4>
-                                                    <p>{{ Str::limit(strip_tags($blog->description), 100) }}</p>
+                                                    {{-- <p>{{ Str::limit(strip_tags($blog->description), 100) }}</p> --}}
                                                 </div>
                                             </a>
                                             <div class="blog-card-footer">
