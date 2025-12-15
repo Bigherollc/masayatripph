@@ -544,6 +544,7 @@ class BlogManager extends Component
     public function loadBlogs()
     {
         $query = Post::with(['user', 'category', 'media'])
+            ->select('id', 'title', 'country', 'user_id', 'category_id','city')
             ->withCount([
                 'reactions as likes_count' => fn($q) => $q->where('type', 'like'),
                 'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),

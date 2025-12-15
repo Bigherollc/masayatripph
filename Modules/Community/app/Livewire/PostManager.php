@@ -32,7 +32,7 @@ class PostManager extends Component
     }
 
     public $columns = [
-        ['field' => 'title', 'title' => 'Title', ],
+        ['field' => 'title', 'title' => 'Title',],
         // ['field' => 'description', 'title' => 'Description'],
         ['field' => 'city', 'title' => 'City'],
         ['field' => 'country', 'title' => 'Country'],
@@ -63,8 +63,9 @@ class PostManager extends Component
     public function render()
     {
         $data = Post::with('user', 'category', 'media')
-        ->orderBy('created_at', 'desc')
-        ->paginate($this->perPage);
-        return view('community::livewire.post-manager',compact('data'));
+            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'status')
+            ->orderBy('created_at', 'desc')
+            ->paginate($this->perPage);
+        return view('community::livewire.post-manager', compact('data'));
     }
 }
