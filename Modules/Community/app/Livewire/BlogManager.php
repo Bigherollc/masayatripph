@@ -178,6 +178,7 @@ class BlogManager extends Component
     public function loadFeaturedBlogs()
     {
         $this->featuredBlogs = Post::where('is_featured', 1)
+            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city')
             ->with(['user', 'category', 'media'])
             ->where('status', '1')
             ->latest()
@@ -339,6 +340,7 @@ class BlogManager extends Component
     public function loadReactions()
     {
         $query = Post::with(['user', 'category', 'media'])
+            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city')
             ->withCount([
                 'reactions as likes_count'    => fn($q) => $q->where('type', 'like'),
                 'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
@@ -544,7 +546,7 @@ class BlogManager extends Component
     public function loadBlogs()
     {
         $query = Post::with(['user', 'category', 'media'])
-            ->select('id', 'title', 'country', 'user_id', 'category_id','city')
+            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city')
             ->withCount([
                 'reactions as likes_count' => fn($q) => $q->where('type', 'like'),
                 'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
