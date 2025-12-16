@@ -227,7 +227,8 @@ class HotelsController extends Controller
     {
         try {
             // Decrypt the hotel ID
-            $id = Crypt::decryptString($id);
+            // $id = Crypt::decryptString($id);
+            $id = Hotel::where('slug', $id)->first()->id;
 
             // Fetch hotel details and reviews using repository
             $hotelData = $this->hotelRepository->getHotelDetails($id, $request);

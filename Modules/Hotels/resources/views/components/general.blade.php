@@ -31,6 +31,15 @@
                 </div>
 
                 <div class="mb-3">
+                    <label for="slug" class="form-label">Slug</label>
+                    <input wire:model="slug" type="text" name="slug" class="form-control" id="slug"
+                        value="{{ old('slug') }}">
+                    @error('slug')
+                        <small style="color:red">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
                     <label for="contactNumber" class="form-label required">Hotel Contact Number <span
                             class="text-danger">*</span></label>
                     <input wire:model.live="contactNumber" type="text" name="contactNumber"

@@ -35,10 +35,13 @@ class Hotel extends Model
         'checkIn',
         'checkOut',
         'isFeatured',
+        'slug',
     ];
 
     protected $appends = [
-        'room_price', 'room_point', 'encrypted_id'
+        'room_price',
+        'room_point',
+        'encrypted_id'
     ];
 
     public function voucher()
@@ -168,20 +171,20 @@ class Hotel extends Model
 
     public function hotel_images()
     {
-        return $this->hasMany(HotelImage::class, 'hotelId', 'id')->select(['hotelId','imagePath','isPrimary']);
+        return $this->hasMany(HotelImage::class, 'hotelId', 'id')->select(['hotelId', 'imagePath', 'isPrimary']);
     }
     public function featured_image()
     {
         return $this->hasMany(HotelImage::class, 'hotelId', 'id')
-            ->where('isPrimary',1)
-            ->select(['id','hotelId','imagePath','isPrimary']);
+            ->where('isPrimary', 1)
+            ->select(['id', 'hotelId', 'imagePath', 'isPrimary']);
     }
 
     public function additional_images()
     {
         return $this->hasMany(HotelImage::class, 'hotelId', 'id')
-            ->where('isPrimary',0)
-            ->select(['id','hotelId','imagePath','isPrimary']);
+            ->where('isPrimary', 0)
+            ->select(['id', 'hotelId', 'imagePath', 'isPrimary']);
     }
 
     public function image_thumbnail()
@@ -221,26 +224,28 @@ class Hotel extends Model
     {
         return $query->whereHas('room', function ($q) use ($minPrice, $maxPrice) {
             $q->where('status', 1)
-              ->where('sellingPrice', '>=', $minPrice)
-              ->where('sellingPrice', '<=', $maxPrice);
+                ->where('sellingPrice', '>=', $minPrice)
+                ->where('sellingPrice', '<=', $maxPrice);
         });
     }
 
     public function scopeFacilities($query, $facilities)
     {
         return $query->when(count((array) $facilities) > 0, function ($query) use ($facilities) {
-            $query->whereHas('hotelFacility', fn ($q) =>
+            $query->whereHas(
+                'hotelFacility',
+                fn($q) =>
                 $q->whereIn('facilityId', $facilities)
             );
         });
     }
 
-    public function getEncryptedIdAttribute (): string
+    public function getEncryptedIdAttribute(): string
     {
         return Crypt::encryptString($this->id);
     }
 
-    public function hotelPropertyType ()
+    public function hotelPropertyType()
     {
         return $this->belongsTo(HotelPropertyType::class, 'propertyTypeId', 'id');
     }
