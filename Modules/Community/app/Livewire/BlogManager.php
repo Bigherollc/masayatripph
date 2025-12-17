@@ -17,7 +17,7 @@ use Livewire\WithPagination;
 use Livewire\WithFileUploads;
 use Mews\Purifier\Facades\Purifier;
 use Modules\MasayaPoints\Models\MasayaPoints;
-use Modules\MasayaPoints\Models\MasayaPointsSetting;
+// use Modules\MasayaPoints\Models\MasayaPointsSetting; // Unused
 use Modules\MasayaPoints\Services\MasayaPointsService;
 use Intervention\Image\Laravel\Facades\Image;
 
@@ -27,10 +27,10 @@ class BlogManager extends Component
 
     protected $paginationTheme = 'bootstrap';
     public $perPage = 9;
-    public $page = 1;
+    // public $page = 1; // Livewire handles this automatically with WithPagination trait
 
     public $featuredBlogs;
-    public $filterGroups;
+    public $filterGroups = []; // Initialize as array
 
     public $searchTerm = '';
     public $selectedCategories = [];
@@ -39,14 +39,14 @@ class BlogManager extends Component
 
     public $writeMode = false;
     public $shareMode = false;
-    public $currentBlogId;
+    // public $currentBlogId; // Unused
 
     public $shareUrl = '';
     public $sharePostId = '';
 
-    public $state = [];
+    // public $state = []; // Unused
     public $reactions = [];
-    public $countries = [];
+    // public $countries = []; // Unused, merged into filterGroups
 
     // public $userRatings = [];
     // public $averageRatings = [];
@@ -61,6 +61,7 @@ class BlogManager extends Component
 
     public $showSuccessModal = false;
     public $successMessage = '';
+    public $givePointsSuccess = false;
 
     protected $rules = [
         'title'         => 'required|max:255',
@@ -71,6 +72,32 @@ class BlogManager extends Component
         'image'         => 'nullable|image|max:2048',
         'share_points'  => 'nullable|integer|min:0|max:100000',
     ];
+
+    public function mount()
+    {
+        $this->loadFeaturedBlogs();
+        // $this->loadReactions(); // --- FIX: Removed redundant call. render() -> loadBlogs() handles this data.
+
+        // --- FIX: Move filter data loading here so it only runs once ---
+        // We also use select() to only load necessary columns to save memory.
+        $this->filterGroups = [
+            'categories' => PostCategory::select('id', 'name')->orderBy('name')->get(),
+            // Optimized country selection
+            'countries' => Post::select('country')
+                ->whereNotNull('country')
+                ->where('country', '!=', '')
+                ->distinct()
+                ->orderBy('country')
+                ->pluck('country'),
+            // CRITICAL MEMORY FIX: Select only ID and Name instead of full User models
+            'authors' => User::select('id', 'name', 'username')
+                ->whereHas('posts', function ($q) {
+                    $q->where('status', '1'); // Only show authors with active posts
+                })
+                ->orderBy('name')
+                ->get(),
+        ];
+    }
 
 
     public function createBlog()
@@ -105,10 +132,13 @@ class BlogManager extends Component
             $originalWidth = $image->width();
             $originalHeight = $image->height();
 
-            $image = $image->resize(
-                intval($originalWidth * 0.5),
-                intval($originalHeight * 0.5)
-            );
+            // Resize if too large (optional safety check)
+            if ($originalWidth > 1200) {
+                $image = $image->resize(1200, null, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                });
+            }
 
             $savedPath = StorageService::storeToMultipleDisk(
                 $filePath,
@@ -127,12 +157,12 @@ class BlogManager extends Component
         $this->reset(['title', 'country', 'city', 'category_id', 'description', 'image', 'share_points']);
         $this->resetValidation();
 
-        $this->loadFeaturedBlogs();
-        $this->loadReactions();
+        // $this->loadFeaturedBlogs(); // Not strictly necessary to reload featured on create as new posts aren't featured
+        // $this->loadReactions(); // Not necessary, render will catch it
 
         $this->closeModal();
 
-        $this->successMessage = 'Blog post created successfully!';
+        $this->successMessage = 'Blog post created successfully! It is pending approval.';
         $this->showSuccessModal = true;
     }
 
@@ -145,14 +175,13 @@ class BlogManager extends Component
 
     public function getTotalSharePoints($postId)
     {
-        $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
-        return $post ? $post->share_points : 0;
+        // Use query builder for efficiency if just checking one field
+        return DB::table('posts')->where('id', $postId)->value('share_points') ?? 0;
     }
 
     public function isPostAuthor($postId)
     {
-        $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
-        return $post && $post->user_id == Auth::id();
+        return DB::table('posts')->where('id', $postId)->where('user_id', Auth::id())->exists();
     }
 
     public function toggleWriteMode()
@@ -163,25 +192,23 @@ class BlogManager extends Component
     public function closeModal()
     {
         $this->writeMode = false;
-    }
-
-    public function mount()
-    {
-        $this->loadFeaturedBlogs();
-        $this->loadReactions();
-        // $this->loadUserRatings();
-        // $this->loadAverageRatings();
-        $this->countries = Country::get();
+        $this->resetValidation();
     }
 
 
     public function loadFeaturedBlogs()
     {
+        // Limit selected columns for related models to save memory
         $this->featuredBlogs = Post::where('is_featured', 1)
-            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')
-            ->with(['user', 'category', 'media'])
+            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points', 'created_at')
+            ->with([
+                'user:id,name,username,profile_photo_path', // Only load necessary user fields
+                'category:id,name',
+                'media'
+            ])
             ->where('status', '1')
             ->latest()
+            ->take(6) // --- FIX: Add a reasonable limit just in case
             ->get();
     }
 
@@ -196,8 +223,9 @@ class BlogManager extends Component
     {
         $userId = auth()->id();
 
-        if ($userId && $userId != null) {
-            $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
+        if ($userId) {
+            // Lightweight check
+            $post = DB::table('posts')->select('id')->where('id', $postId)->where('status', '1')->first();
 
             if ($post) {
                 $this->shareUrl = route('blog-detail', $post->id);
@@ -206,6 +234,7 @@ class BlogManager extends Component
             }
         } else {
             $this->shareMode = false;
+            // Optionally redirect to login or show message
         }
     }
 
@@ -217,25 +246,25 @@ class BlogManager extends Component
             return;
         }
 
-        $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
+        // Need full model here for business logic related to points
+        $post = Post::select('id', 'user_id', 'share_points')->find($postId);
         if (!$post) {
             return;
         }
 
-        // // Prevent multiple shares by same user
-        // $existingReaction = PostReaction::where('post_id', $postId)
-        //     ->where('user_id', $userId)
-        //     ->where('type', 'share')
-        //     ->first();
+        // Optional: Prevent author from sharing their own post for points
+        // if ($post->user_id === $userId) return;
 
-        // if ($existingReaction) {
-        //     return; // Already shared, do nothing
-        // }
+        $existingShare = PostReaction::where('post_id', $postId)
+            ->where('user_id', $userId)
+            ->where('type', 'share')
+            ->exists();
 
-        // // Prevent rewarding the author for sharing their own post
-        // if ($post->user_id === $userId) {
-        //     return;
-        // }
+        if ($existingShare) {
+            // Already shared, just close modal
+            $this->shareMode = false;
+            return;
+        }
 
         PostReaction::create([
             'post_id' => $postId,
@@ -244,30 +273,33 @@ class BlogManager extends Component
         ]);
 
         $rewardAmount = $post->share_points;
-        $authorId = $post->user_id;
 
-        $masaya_points = MasayaPoints::where('user_id', $authorId)->first();
+        // Only process points if reward is > 0 and author is not the sharer
+        if ($rewardAmount > 0 && $post->user_id !== $userId) {
+            $authorId = $post->user_id;
+            $masaya_points = MasayaPoints::where('user_id', $authorId)->first();
 
-        if ($masaya_points && $masaya_points->available_points >= $rewardAmount) {
-            $description = "Allocated {$rewardAmount} points for blog post sharing reward (Post #{$postId})";
+            if ($masaya_points && $masaya_points->available_points >= $rewardAmount) {
+                $description = "Allocated {$rewardAmount} points for blog post sharing reward (Post #{$postId})";
 
-            DB::transaction(function () use ($authorId, $userId, $rewardAmount, $description) {
-                $pointsService = new MasayaPointsService();
-                $deducted = $pointsService->deduct($authorId, $rewardAmount, $description);
-
-                if ($deducted) {
-                    $pointsService->add($userId, $rewardAmount, 'Blog Sharing Reward');
-                }
-            });
+                DB::transaction(function () use ($authorId, $userId, $rewardAmount, $description) {
+                    $pointsService = new MasayaPointsService();
+                    // Try deduct first
+                    if ($pointsService->deduct($authorId, $rewardAmount, $description)) {
+                        // Only add if deduct succeeded
+                        $pointsService->add($userId, $rewardAmount, 'Blog Sharing Reward');
+                    }
+                });
+            }
         }
 
-        $this->updateReaction($postId, $type);
+        // Update local state for immediate UI feedback before next render
+        $this->updateReactionState($postId, 'shares_count', 1);
 
         // Close share modal
         $this->shareMode = false;
 
-        // Reload data
-        $this->loadBlogs();
+        // Note: No need to call loadBlogs(), Livewire will automatically re-render automatically after this action completes.
     }
 
 
@@ -276,56 +308,67 @@ class BlogManager extends Component
         $userId = auth()->id();
 
         if (!$userId) {
-            $this->shareMode = false;
+            // Consider emitting an event to show login modal
             return;
         }
+
+        $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
 
         $existing = PostReaction::where('post_id', $postId)
             ->where('user_id', $userId)
             ->whereIn('type', ['like', 'dislike'])
             ->first();
 
-        $dbType = ($type == 'likes_count') ? 'like' : 'dislike';
 
         if (!$existing) {
+            // Create new reaction
             PostReaction::create([
                 'post_id' => $postId,
                 'user_id' => $userId,
                 'type'    => $dbType,
             ]);
-            $this->updateReaction($postId, $type);
+            $this->updateReactionState($postId, $type, 1);
         } elseif ($existing->type === $dbType) {
+            // Remove existing reaction (toggle off)
             $existing->delete();
-            $this->updateReaction($postId, $type, -1);
+            $this->updateReactionState($postId, $type, -1);
         } else {
+            // Change reaction (e.g., like to dislike)
             $oppositeType = ($existing->type == 'like') ? 'dislikes_count' : 'likes_count';
             $existing->update(['type' => $dbType]);
-            $this->updateReaction($postId, $oppositeType, -1);
-            $this->updateReaction($postId, $type);
+
+            $this->updateReactionState($postId, $oppositeType, -1);
+            $this->updateReactionState($postId, $type, 1);
         }
 
-        $this->loadReactions();
+        // We don't need to call loadReactions() here because the render() cycle will refresh data from DB anyway.
+        // The updateReactionState above handles immediate UI optmistic updates.
     }
 
-    public function updateReaction($postId, $type, $count = 1)
+    // Renamed for clarity - updates local Livewire state only for immediate UI feedback
+    private function updateReactionState($postId, $type, $change)
     {
-        $count = (int) $count;
-
-        if (isset($this->reactions[$postId])) {
-            $this->reactions[$postId][$type] = max(0, $this->reactions[$postId][$type] + $count);
+        // Ensure array key exists before trying to update
+        if (!isset($this->reactions[$postId])) {
+            // If not set, we can't optimistically update easily without knowing current count.
+            // We'll rely on the subsequent render cycle to fetch correct data.
+            return;
         }
 
-        return true;
+        $currentCount = $this->reactions[$postId][$type] ?? 0;
+        $this->reactions[$postId][$type] = max(0, $currentCount + $change);
     }
 
     public function hasReacted($postId, $type)
     {
         $userId = auth()->id();
-
         if (!$userId) return false;
 
         $dbType = ($type == 'like') ? 'like' : 'dislike';
 
+        // This might be N+1 if called in a loop in the blade view.
+        // Better to rely on eager loaded relations in loadBlogs() if possible.
+        // If used sparingly, it's okay.
         return PostReaction::where('post_id', $postId)
             ->where('user_id', $userId)
             ->where('type', $dbType)
@@ -334,99 +377,48 @@ class BlogManager extends Component
 
     public function getReactionCount($postId, $type)
     {
+        // This relies on loadReactions() being called, which we removed from mount.
+        // The view should ideally use `$blog->likes_count` directly from the main query.
         return $this->reactions[$postId][$type] ?? 0;
     }
 
-    public function loadReactions()
-    {
-        $query = Post::with(['user', 'category', 'media'])
-            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')
-            ->withCount([
-                'reactions as likes_count'    => fn($q) => $q->where('type', 'like'),
-                'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
-                'reactions as shares_count'   => fn($q) => $q->where('type', 'share'),
-            ])
-            ->where('status', '1')
-            ->latest();
-
-        if (auth()->check()) {
-            $query->with(['reactions' => fn($q) => $q->where('user_id', auth()->id())]);
-        }
-
-        if (strlen($this->searchTerm) > 0) {
-            $query->where(
-                fn($q) =>
-                $q->where('title', 'like', "%{$this->searchTerm}%")
-                // ->orWhere('description', 'like', "%{$this->searchTerm}%")
-            );
-        }
-
-        if ($this->selectedCategories) $query->whereIn('category_id', $this->selectedCategories);
-        if ($this->selectedCountries) $query->whereIn('country', $this->selectedCountries);
-        if ($this->selectedAuthors) $query->whereIn('user_id', $this->selectedAuthors);
-
-        $posts = $query->paginate($this->perPage);
-
-        $this->reactions = [];
-        foreach ($posts as $post) {
-            $this->reactions[$post->id] = [
-                'likes_count'    => $post->likes_count,
-                'dislikes_count' => $post->dislikes_count,
-                'shares_count'   => $post->shares_count,
-            ];
-        }
-    }
+    // --- FIX: Removed loadReactions() method entirely as it was redundant and memory intensive
+    // The data it calculated is already being calculated in loadBlogs() via withCount()
 
     public function ratePost($postId, $rating)
     {
         $userId = auth()->id();
-
-        if (!$userId) {
-            return;
-        }
+        if (!$userId) return;
 
         $rating = max(1, min(5, (int)$rating));
 
-        $existingRating = PostRating::where('post_id', $postId)
+        // Check if user already rated
+        $existingRatingExists = PostRating::where('post_id', $postId)
             ->where('user_id', $userId)
-            ->first();
+            ->exists();
 
         PostRating::updateOrCreate(
-            [
-                'post_id' => $postId,
-                'user_id' => $userId,
-            ],
-            [
-                'rating' => $rating
-            ]
+            ['post_id' => $postId, 'user_id' => $userId],
+            ['rating' => $rating]
         );
 
-        if (!$existingRating) {
-            $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
+        // Only award points if it's a *new* rating
+        if (!$existingRatingExists) {
+            // Select only needed fields
+            $post = Post::select('id', 'user_id', 'share_points')->find($postId);
 
-            if ($post->share_points > 0) {
-                (new MasayaPointsService)->add($userId, $post->share_points, 'Blog Share Reward');
-                (new MasayaPointsService)->deduct($post->user_id, $post->share_points, 'Spent for rating');
+            if ($post && $post->share_points > 0 && $post->user_id !== $userId) {
+                // Wrap in transaction for safety
+                DB::transaction(function () use ($userId, $post) {
+                    $pointsService = new MasayaPointsService();
+                    // Deduct from author first
+                    if ($pointsService->deduct($post->user_id, $post->share_points, "Points used for rating on Post #{$post->id}")) {
+                        // Award to rater if deduction successful
+                        $pointsService->add($userId, $post->share_points, 'Blog Rating Reward');
+                    }
+                });
             }
-            // $settings = MasayaPointsSetting::first();
-            // $rewardAmount = $settings->review_reward;
-            // (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
         }
-
-
-
-        // $this->userRatings[$postId] = $rating;
-        // $this->loadAverageRatings();
-    }
-
-    public function loadUserRatings()
-    {
-        // Deprecated to save memory
-    }
-
-    public function loadAverageRatings()
-    {
-        // Deprecated to save memory
     }
 
     // Helper methods deprecated in favor of direct model access in view
@@ -443,7 +435,6 @@ class BlogManager extends Component
         return 0;
     }
 
-    public $givePointsSuccess = false;
 
     public function openGivePointsModal($postId)
     {
@@ -470,7 +461,7 @@ class BlogManager extends Component
             return;
         }
 
-        $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($this->givePointsPostId);
+        $post = Post::select('id', 'title', 'user_id')->find($this->givePointsPostId);
         if (!$post) {
             $this->givePointsMessage = 'Post not found.';
             return;
@@ -487,9 +478,10 @@ class BlogManager extends Component
             return;
         }
 
-        $giverPoints = MasayaPoints::where('user_id', $user->id)->first();
+        // Efficient balance check
+        $giverBalance = DB::table('masaya_points')->where('user_id', $user->id)->value('available_points');
 
-        if (!$giverPoints || $giverPoints->available_points < $pointsToGive) {
+        if (!$giverBalance || $giverBalance < $pointsToGive) {
             $this->givePointsMessage = 'Insufficient balance to give points.';
             return;
         }
@@ -498,22 +490,28 @@ class BlogManager extends Component
             DB::transaction(function () use ($user, $post, $pointsToGive) {
                 $pointsService = new MasayaPointsService();
 
-                $pointsService->deduct(
+                $deducted = $pointsService->deduct(
                     $user->id,
                     $pointsToGive,
                     "Gave {$pointsToGive} points to blog - {$post->title}"
                 );
 
-                $pointsService->add(
-                    $post->user_id,
-                    $pointsToGive,
-                    "Received {$pointsToGive} points from {$user->name} for blog - {$post->title}"
-                );
+                if ($deducted) {
+                    $pointsService->add(
+                        $post->user_id,
+                        $pointsToGive,
+                        "Received {$pointsToGive} points from {$user->name} for blog - {$post->title}"
+                    );
+                } else {
+                    throw new \Exception("Failed to deduct points");
+                }
             });
 
             $this->givePointsMessage = "✅ You successfully gave {$pointsToGive} points!";
             $this->pointsInput = '';
             $this->givePointsSuccess = true;
+            // Close modal after short delay or let user close
+            // $this->closeGivePointsModal();
         } catch (\Exception $e) {
             $this->givePointsMessage = 'Something went wrong while giving points.';
             $this->givePointsSuccess = false;
@@ -522,8 +520,14 @@ class BlogManager extends Component
 
     public function loadBlogs()
     {
-        $query = Post::with(['user', 'category', 'media'])
-            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')
+        // --- FIX: Select specific columns to reduce memory usage per row ---
+        $query = Post::select('id', 'title', 'slug', 'country', 'user_id', 'category_id', 'city', 'share_points', 'created_at', 'description')
+            ->with([
+                // Optimize eager loading: select only necessary columns related models
+                'user:id,name,username,profile_photo_path',
+                'category:id,name',
+                'media' // Media usually needs full model
+            ])
             ->withCount([
                 'reactions as likes_count' => fn($q) => $q->where('type', 'like'),
                 'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
@@ -534,35 +538,49 @@ class BlogManager extends Component
             ->where('status', '1')
             ->latest();
 
-        if (auth()->check()) {
-            $query->with(['reactions' => fn($q) => $q->where('user_id', auth()->id())]);
-            // Eager load only the current user's rating for these posts
-            $query->with(['ratings' => fn($q) => $q->where('user_id', auth()->id())]);
+        $userId = auth()->id();
+        if ($userId) {
+            // Eager load specific reactions/ratings for the current user only for the paginated posts
+            $query->with([
+                'reactions' => fn($q) => $q->where('user_id', $userId)->select('post_id', 'user_id', 'type'),
+                'ratings' => fn($q) => $q->where('user_id', $userId)->select('post_id', 'user_id', 'rating')
+            ]);
         }
 
         if (strlen($this->searchTerm) > 0) {
-            $query->where(
-                fn($q) =>
-                $q->where('title', 'like', "%{$this->searchTerm}%")
-                // ->orWhere('description', 'like', "%{$this->searchTerm}%")
-            );
+            $query->where(function ($q) {
+                $q->where('title', 'like', "%{$this->searchTerm}%");
+                // Uncommenting description search will significantly slower query speed on large datasets
+                // ->orWhere('description', 'like', "%{$this->searchTerm}%");
+            });
         }
 
-        if ($this->selectedCategories) $query->whereIn('category_id', $this->selectedCategories);
-        if ($this->selectedCountries) $query->whereIn('country', $this->selectedCountries);
-        if ($this->selectedAuthors) $query->whereIn('user_id', $this->selectedAuthors);
+        if (!empty($this->selectedCategories)) $query->whereIn('category_id', $this->selectedCategories);
+        if (!empty($this->selectedCountries)) $query->whereIn('country', $this->selectedCountries);
+        if (!empty($this->selectedAuthors)) $query->whereIn('user_id', $this->selectedAuthors);
 
-        $this->filterGroups = [
-            'categories' => PostCategory::orderBy('name')->get(),
-            'countries' => Post::select('country')->distinct()->orderBy('country')->get()->pluck('country'),
-            'authors' => User::whereHas('posts')->get(),
-        ];
+        // --- FIX: REMOVED filterGroups loading from here. It is now in mount(). ---
 
-        return $query->paginate($this->perPage)->withQueryString();
+        $paginatedPosts = $query->paginate($this->perPage)->withQueryString();
+
+        // --- FIX: Populate reactions array based on the actual paginated results ---
+        // This ensures getReactionCount() works if the view relies on it,
+        // though it is better to use $blog->likes_count directly in blade.
+        $this->reactions = [];
+        foreach ($paginatedPosts as $post) {
+            $this->reactions[$post->id] = [
+                'likes_count'    => $post->likes_count,
+                'dislikes_count' => $post->dislikes_count,
+                'shares_count'   => $post->shares_count,
+            ];
+        }
+
+        return $paginatedPosts;
     }
 
     public function render()
     {
+        // loadBlogs runs on every render, fetching the paginated data.
         $blogs = $this->loadBlogs();
         return view('community::livewire.client.community-manager', [
             'blogs' => $blogs
