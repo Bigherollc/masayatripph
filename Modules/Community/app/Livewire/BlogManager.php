@@ -145,13 +145,13 @@ class BlogManager extends Component
 
     public function getTotalSharePoints($postId)
     {
-        $post = Post::find($postId);
+        $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
         return $post ? $post->share_points : 0;
     }
 
     public function isPostAuthor($postId)
     {
-        $post = Post::find($postId);
+        $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
         return $post && $post->user_id == Auth::id();
     }
 
@@ -178,7 +178,7 @@ class BlogManager extends Component
     public function loadFeaturedBlogs()
     {
         $this->featuredBlogs = Post::where('is_featured', 1)
-            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city')
+            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')
             ->with(['user', 'category', 'media'])
             ->where('status', '1')
             ->latest()
@@ -197,7 +197,7 @@ class BlogManager extends Component
         $userId = auth()->id();
 
         if ($userId && $userId != null) {
-            $post = Post::find($postId);
+            $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
 
             if ($post) {
                 $this->shareUrl = route('blog-detail', $post->id);
@@ -217,7 +217,7 @@ class BlogManager extends Component
             return;
         }
 
-        $post = Post::find($postId);
+        $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
         if (!$post) {
             return;
         }
@@ -340,7 +340,7 @@ class BlogManager extends Component
     public function loadReactions()
     {
         $query = Post::with(['user', 'category', 'media'])
-            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city')
+            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')
             ->withCount([
                 'reactions as likes_count'    => fn($q) => $q->where('type', 'like'),
                 'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
@@ -402,7 +402,7 @@ class BlogManager extends Component
         );
 
         if (!$existingRating) {
-            $post = Post::find($postId)->share_points;
+            $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($postId);
 
             if ($post->share_points > 0) {
                 (new MasayaPointsService)->add($userId, $post->share_points, 'Blog Share Reward');
@@ -470,7 +470,7 @@ class BlogManager extends Component
             return;
         }
 
-        $post = Post::find($this->givePointsPostId);
+        $post = Post::select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')->find($this->givePointsPostId);
         if (!$post) {
             $this->givePointsMessage = 'Post not found.';
             return;
@@ -523,7 +523,7 @@ class BlogManager extends Component
     public function loadBlogs()
     {
         $query = Post::with(['user', 'category', 'media'])
-            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city')
+            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city', 'share_points')
             ->withCount([
                 'reactions as likes_count' => fn($q) => $q->where('type', 'like'),
                 'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
