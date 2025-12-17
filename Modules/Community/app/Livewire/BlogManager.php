@@ -208,7 +208,7 @@ class BlogManager extends Component
             ])
             ->where('status', '1')
             ->latest()
-            // ->take(6) // --- FIX: Add a reasonable limit just in case
+            ->take(10) // --- FIX: Add a reasonable limit just in case
             ->get();
     }
 
