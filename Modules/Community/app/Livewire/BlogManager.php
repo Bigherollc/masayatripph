@@ -128,7 +128,7 @@ class BlogManager extends Component
         $this->resetValidation();
 
         $this->loadFeaturedBlogs();
-        // $this->loadReactions(); // Optimized: removed full reload
+        $this->loadReactions();
 
         $this->closeModal();
 
@@ -168,9 +168,9 @@ class BlogManager extends Component
     public function mount()
     {
         $this->loadFeaturedBlogs();
-        // $this->loadReactions(); // Optimized
+        $this->loadReactions();
         $this->loadUserRatings();
-        // $this->loadAverageRatings(); // Optimized
+        $this->loadAverageRatings();
         $this->countries = Country::get();
     }
 
@@ -180,13 +180,6 @@ class BlogManager extends Component
         $this->featuredBlogs = Post::where('is_featured', 1)
             ->select('id', 'title', 'country', 'user_id', 'category_id', 'city')
             ->with(['user', 'category', 'media'])
-            ->withCount([
-                'reactions as likes_count'    => fn($q) => $q->where('type', 'like'),
-                'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
-                'reactions as shares_count'   => fn($q) => $q->where('type', 'share'),
-                'ratings as ratings_count'
-            ])
-            ->withAvg('ratings', 'rating')
             ->where('status', '1')
             ->latest()
             ->get();
@@ -274,7 +267,7 @@ class BlogManager extends Component
         $this->shareMode = false;
 
         // Reload data
-        // $this->loadBlogs(); // Avoid full reload
+        $this->loadBlogs();
     }
 
 
@@ -311,7 +304,7 @@ class BlogManager extends Component
             $this->updateReaction($postId, $type);
         }
 
-        // $this->loadReactions(); // Optimized: Do not reload all
+        $this->loadReactions();
     }
 
     public function updateReaction($postId, $type, $count = 1)
@@ -333,7 +326,6 @@ class BlogManager extends Component
 
         $dbType = ($type == 'like') ? 'like' : 'dislike';
 
-        // Note: For better performance, we should ideally check loaded relationships if available.
         return PostReaction::where('post_id', $postId)
             ->where('user_id', $userId)
             ->where('type', $dbType)
@@ -347,42 +339,42 @@ class BlogManager extends Component
 
     public function loadReactions()
     {
-        // $query = Post::with(['user', 'category', 'media'])
-        //     ->select('id', 'title', 'country', 'user_id', 'category_id', 'city')
-        //     ->withCount([
-        //         'reactions as likes_count'    => fn($q) => $q->where('type', 'like'),
-        //         'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
-        //         'reactions as shares_count'   => fn($q) => $q->where('type', 'share'),
-        //     ])
-        //     ->where('status', '1')
-        //     ->latest();
+        $query = Post::with(['user', 'category', 'media'])
+            ->select('id', 'title', 'country', 'user_id', 'category_id', 'city')
+            ->withCount([
+                'reactions as likes_count'    => fn($q) => $q->where('type', 'like'),
+                'reactions as dislikes_count' => fn($q) => $q->where('type', 'dislike'),
+                'reactions as shares_count'   => fn($q) => $q->where('type', 'share'),
+            ])
+            ->where('status', '1')
+            ->latest();
 
-        // if (auth()->check()) {
-        //     $query->with(['reactions' => fn($q) => $q->where('user_id', auth()->id())]);
-        // }
+        if (auth()->check()) {
+            $query->with(['reactions' => fn($q) => $q->where('user_id', auth()->id())]);
+        }
 
-        // if (strlen($this->searchTerm) > 0) {
-        //     $query->where(
-        //         fn($q) =>
-        //         $q->where('title', 'like', "%{$this->searchTerm}%")
-        //             ->orWhere('description', 'like', "%{$this->searchTerm}%")
-        //     );
-        // }
+        if (strlen($this->searchTerm) > 0) {
+            $query->where(
+                fn($q) =>
+                $q->where('title', 'like', "%{$this->searchTerm}%")
+                // ->orWhere('description', 'like', "%{$this->searchTerm}%")
+            );
+        }
 
-        // if ($this->selectedCategories) $query->whereIn('category_id', $this->selectedCategories);
-        // if ($this->selectedCountries) $query->whereIn('country', $this->selectedCountries);
-        // if ($this->selectedAuthors) $query->whereIn('user_id', $this->selectedAuthors);
+        if ($this->selectedCategories) $query->whereIn('category_id', $this->selectedCategories);
+        if ($this->selectedCountries) $query->whereIn('country', $this->selectedCountries);
+        if ($this->selectedAuthors) $query->whereIn('user_id', $this->selectedAuthors);
 
-        // $data = $query->get();
+        $data = $query->get();
 
-        // $this->reactions = [];
-        // foreach ($data as $post) {
-        //     $this->reactions[$post->id] = [
-        //         'likes_count'    => $post->likes_count,
-        //         'dislikes_count' => $post->dislikes_count,
-        //         'shares_count'   => $post->shares_count,
-        //     ];
-        // }
+        $this->reactions = [];
+        foreach ($data as $post) {
+            $this->reactions[$post->id] = [
+                'likes_count'    => $post->likes_count,
+                'dislikes_count' => $post->dislikes_count,
+                'shares_count'   => $post->shares_count,
+            ];
+        }
     }
 
     public function ratePost($postId, $rating)
@@ -410,28 +402,21 @@ class BlogManager extends Component
         );
 
         if (!$existingRating) {
-            $post = Post::find($postId);
+            $post = Post::find($postId)->share_points;
 
-            if ($post && $post->share_points > 0) {
+            if ($post->share_points > 0) {
                 (new MasayaPointsService)->add($userId, $post->share_points, 'Blog Share Reward');
                 (new MasayaPointsService)->deduct($post->user_id, $post->share_points, 'Spent for rating');
             }
+            // $settings = MasayaPointsSetting::first();
+            // $rewardAmount = $settings->review_reward;
+            // (new MasayaPointsService)->add($userId, $rewardAmount, 'Blog Rating Reward');
         }
+
+
 
         $this->userRatings[$postId] = $rating;
-        // $this->loadAverageRatings(); // Optimized: Update local state instead
-
-        // Refetch average for this post only
-        $avgData = PostRating::where('post_id', $postId)
-            ->selectRaw('AVG(rating) as average_rating, COUNT(*) as total_ratings')
-            ->first();
-
-        if ($avgData) {
-            $this->averageRatings[$postId] = [
-                'average' => $avgData->average_rating ?: 0,
-                'count' => $avgData->total_ratings ?: 0
-            ];
-        }
+        $this->loadAverageRatings();
     }
 
     public function loadUserRatings()
@@ -439,20 +424,31 @@ class BlogManager extends Component
         $userId = auth()->id();
         if (!$userId) return;
 
-        // Optimization: Limit to reasonable amount or displayed posts if possible.
-        // For now, loading user's own ratings is usually safe unless they rated thousands.
-        // We will keep it but be mindful.
         $ratings = PostRating::where('user_id', $userId)
-            ->get();
+            ->get()
+            ->keyBy('post_id');
 
-        foreach ($ratings as $rating) {
-            $this->userRatings[$rating->post_id] = $rating->rating;
+        foreach ($ratings as $postId => $rating) {
+            $this->userRatings[$postId] = $rating->rating;
         }
     }
 
     public function loadAverageRatings()
     {
-        // Deprecated: No longer loading all ratings to avoid memory exhaustion
+        $postIds = Post::where('status', '1')->pluck('id');
+
+        $averages = PostRating::whereIn('post_id', $postIds)
+            ->selectRaw('post_id, AVG(rating) as average_rating, COUNT(*) as total_ratings')
+            ->groupBy('post_id')
+            ->get()
+            ->keyBy('post_id');
+
+        foreach ($postIds as $postId) {
+            $this->averageRatings[$postId] = [
+                'average' => $averages->get($postId)?->average_rating ?: 0,
+                'count' => $averages->get($postId)?->total_ratings ?: 0
+            ];
+        }
     }
 
     public function getUserRating($postId)
@@ -557,7 +553,6 @@ class BlogManager extends Component
                 'reactions as shares_count' => fn($q) => $q->where('type', 'share'),
                 'ratings as ratings_count'
             ])
-            ->withAvg('ratings', 'rating')
             ->where('status', '1')
             ->latest();
 
@@ -569,7 +564,7 @@ class BlogManager extends Component
             $query->where(
                 fn($q) =>
                 $q->where('title', 'like', "%{$this->searchTerm}%")
-                    ->orWhere('description', 'like', "%{$this->searchTerm}%")
+                // ->orWhere('description', 'like', "%{$this->searchTerm}%")
             );
         }
 
@@ -589,37 +584,8 @@ class BlogManager extends Component
     public function render()
     {
         $blogs = $this->loadBlogs();
-
-        // Populate reactions and average ratings for displayed blogs
-        $this->mapData($blogs);
-        if ($this->featuredBlogs) {
-            $this->mapData($this->featuredBlogs);
-        }
-
         return view('community::livewire.client.community-manager', [
             'blogs' => $blogs
         ]);
-    }
-
-    protected function mapData($posts)
-    {
-        foreach ($posts as $post) {
-            // Map Reactions
-            if (!isset($this->reactions[$post->id])) {
-                $this->reactions[$post->id] = [
-                    'likes_count'    => $post->likes_count ?? 0,
-                    'dislikes_count' => $post->dislikes_count ?? 0,
-                    'shares_count'   => $post->shares_count ?? 0,
-                ];
-            }
-
-            // Map Average Ratings
-            if (!isset($this->averageRatings[$post->id])) {
-                $this->averageRatings[$post->id] = [
-                    'average' => $post->ratings_avg_rating ?? 0,
-                    'count'   => $post->ratings_count ?? 0
-                ];
-            }
-        }
     }
 }
