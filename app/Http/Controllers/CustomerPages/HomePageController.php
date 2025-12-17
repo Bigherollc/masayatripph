@@ -120,19 +120,20 @@ class HomePageController extends Controller
 
     public function blogDetail($id)
     {
-        $blog = Post::with([
-            'user:id,name',
-            'media:id,post_id,file_path'
-        ])
+        $blog = Post::with(['user', 'media'])
             ->where('status', '1')
             ->select(
-                'id',
+                'user_id',
+                'category_id',
                 'title',
                 'description',
-                'country',
                 'city',
-                'user_id',
-                'created_at'
+                'country',
+                'is_featured',
+                'status',
+                'share_points',
+                'created_at',
+                'updated_at',
             )
             ->findOrFail($id);
 
