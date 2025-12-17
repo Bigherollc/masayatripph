@@ -48,8 +48,8 @@ class BlogManager extends Component
     public $reactions = [];
     public $countries = [];
 
-    public $userRatings = [];
-    public $averageRatings = [];
+    // public $userRatings = [];
+    // public $averageRatings = [];
 
     public $givePointsMode = false;
     public $givePointsPostId;
@@ -169,8 +169,8 @@ class BlogManager extends Component
     {
         $this->loadFeaturedBlogs();
         $this->loadReactions();
-        $this->loadUserRatings();
-        $this->loadAverageRatings();
+        // $this->loadUserRatings();
+        // $this->loadAverageRatings();
         $this->countries = Country::get();
     }
 
@@ -415,55 +415,32 @@ class BlogManager extends Component
 
 
 
-        $this->userRatings[$postId] = $rating;
-        $this->loadAverageRatings();
+        // $this->userRatings[$postId] = $rating;
+        // $this->loadAverageRatings();
     }
 
     public function loadUserRatings()
     {
-        $userId = auth()->id();
-        if (!$userId) return;
-
-        $ratings = PostRating::where('user_id', $userId)
-            ->get()
-            ->keyBy('post_id');
-
-        foreach ($ratings as $postId => $rating) {
-            $this->userRatings[$postId] = $rating->rating;
-        }
+        // Deprecated to save memory
     }
 
     public function loadAverageRatings()
     {
-        $postIds = Post::where('status', '1')->pluck('id');
-
-        $averages = PostRating::whereIn('post_id', $postIds)
-            ->selectRaw('post_id, AVG(rating) as average_rating, COUNT(*) as total_ratings')
-            ->groupBy('post_id')
-            ->get()
-            ->keyBy('post_id');
-
-        foreach ($postIds as $postId) {
-            $this->averageRatings[$postId] = [
-                'average' => $averages->get($postId)?->average_rating ?: 0,
-                'count' => $averages->get($postId)?->total_ratings ?: 0
-            ];
-        }
+        // Deprecated to save memory
     }
 
+    // Helper methods deprecated in favor of direct model access in view
     public function getUserRating($postId)
     {
-        return $this->userRatings[$postId] ?? 0;
+        return 0;
     }
-
     public function getAverageRating($postId)
     {
-        return $this->averageRatings[$postId]['average'] ?? 0;
+        return 0;
     }
-
     public function getRatingCount($postId)
     {
-        return $this->averageRatings[$postId]['count'] ?? 0;
+        return 0;
     }
 
     public $givePointsSuccess = false;
@@ -553,11 +530,14 @@ class BlogManager extends Component
                 'reactions as shares_count' => fn($q) => $q->where('type', 'share'),
                 'ratings as ratings_count'
             ])
+            ->withAvg('ratings', 'rating')
             ->where('status', '1')
             ->latest();
 
         if (auth()->check()) {
             $query->with(['reactions' => fn($q) => $q->where('user_id', auth()->id())]);
+            // Eager load only the current user's rating for these posts
+            $query->with(['ratings' => fn($q) => $q->where('user_id', auth()->id())]);
         }
 
         if (strlen($this->searchTerm) > 0) {
