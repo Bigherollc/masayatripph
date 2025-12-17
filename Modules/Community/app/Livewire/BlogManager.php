@@ -46,7 +46,7 @@ class BlogManager extends Component
 
     // public $state = []; // Unused
     public $reactions = [];
-    // public $countries = []; // Unused, merged into filterGroups
+    public $countries = []; // Unused, merged into filterGroups
 
     // public $userRatings = [];
     // public $averageRatings = [];
@@ -97,6 +97,7 @@ class BlogManager extends Component
                 ->orderBy('firstName')
                 ->get(),
         ];
+        $this->countries = Country::select('id', 'name')->get();
     }
 
 
