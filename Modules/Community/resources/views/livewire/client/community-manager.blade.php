@@ -113,11 +113,8 @@
                                                 $image = $blog->media->first()
                                                     ? getImageResource($blog->media->first()->file_path)
                                                     : asset('customer/images/post_default_image.png');
-                                                $averageRating = $this->getAverageRating($blog->id);
-                                                $ratingCount = $this->getRatingCount($blog->id);
-                                                $userRating = $this->getUserRating($blog->id);
-                                                $hasUserRated = $userRating > 0;
                                             @endphp
+
                                             <a href="{{ route('blog-detail', ['id' => $blog->id]) }}"
                                                 class="blog-card-link">
                                                 <img src="{{ $image }}" alt="{{ $blog->title }}"
@@ -125,131 +122,57 @@
                                                 <div class="blog-card-content">
                                                     <span class="category">{{ $blog->country }}</span>
                                                     <h4>{{ $blog->title }}</h4>
-                                                    {{-- <p>{{ Str::limit(strip_tags($blog->description), 100) }}</p> --}}
                                                 </div>
                                             </a>
+
                                             <div class="blog-card-footer">
-                                                <!-- Reaction Buttons -->
                                                 <div class="engagement-icons">
-                                                    <!-- Like Button -->
+
+                                                    {{-- LIKE --}}
                                                     @if (Auth::check())
-                                                        <i class="fa fa-thumbs-up
-                                                            {{ $this->hasReacted($blog->id, 'like') ? 'text-primary' : 'text-secondary' }}
-                                                            cursor-pointer"
-                                                            wire:click="toggleReaction({{ $blog->id }}, 'likes_count')"
-                                                            title="Like">
+                                                        <i class="fa fa-thumbs-up cursor-pointer
+                        {{ $this->hasReacted($blog->id, 'like') ? 'text-primary' : 'text-secondary' }}"
+                                                            wire:click="toggleReaction({{ $blog->id }}, 'likes_count')">
                                                         </i>
                                                     @else
-                                                        <i class="fa fa-thumbs-up text-secondary cursor-pointer"
-                                                            data-bs-toggle="modal" data-bs-target="#loginModal"
-                                                            title="Like">
-                                                        </i>
+                                                        <i class="fa fa-thumbs-up text-secondary" data-bs-toggle="modal"
+                                                            data-bs-target="#loginModal"></i>
                                                     @endif
-                                                    <span
-                                                        class="like-count">{{ $this->getReactionCount($blog->id, 'likes_count') }}</span>
+                                                    <span>{{ $blog->likes_count }}</span>
 
-                                                    <!-- Dislike Button -->
+                                                    {{-- DISLIKE --}}
                                                     @if (Auth::check())
-                                                        <i class="fa fa-thumbs-down
-                                                            {{ $this->hasReacted($blog->id, 'dislike') ? 'text-danger' : 'text-secondary' }}
-                                                            cursor-pointer"
-                                                            wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')"
-                                                            title="Dislike">
+                                                        <i class="fa fa-thumbs-down cursor-pointer
+                        {{ $this->hasReacted($blog->id, 'dislike') ? 'text-danger' : 'text-secondary' }}"
+                                                            wire:click="toggleReaction({{ $blog->id }}, 'dislikes_count')">
                                                         </i>
                                                     @else
-                                                        <i class="fa fa-thumbs-down text-secondary cursor-pointer"
-                                                            data-bs-toggle="modal" data-bs-target="#loginModal"
-                                                            title="Dislike">
-                                                        </i>
+                                                        <i class="fa fa-thumbs-down text-secondary"
+                                                            data-bs-toggle="modal" data-bs-target="#loginModal"></i>
                                                     @endif
-                                                    <span
-                                                        class="dislike-count">{{ $this->getReactionCount($blog->id, 'dislikes_count') }}</span>
+                                                    <span>{{ $blog->dislikes_count }}</span>
 
-                                                    <!-- Share Button -->
+                                                    {{-- SHARE --}}
                                                     @if (Auth::check())
-                                                        <i class="fa fa-share-alt text-secondary cursor-pointer"
-                                                            wire:click="toggleShareMode({{ $blog->id }})"
-                                                            title="Share">
+                                                        <i class="fa fa-share-alt cursor-pointer text-secondary"
+                                                            wire:click="toggleShareMode({{ $blog->id }})">
                                                         </i>
                                                     @else
-                                                        <i class="fa fa-share-alt text-secondary cursor-pointer"
-                                                            data-bs-toggle="modal" data-bs-target="#loginModal"
-                                                            title="Share">
-                                                        </i>
+                                                        <i class="fa fa-share-alt text-secondary" data-bs-toggle="modal"
+                                                            data-bs-target="#loginModal"></i>
                                                     @endif
-                                                    <span
-                                                        class="share-count">{{ $this->getReactionCount($blog->id, 'shares_count') }}</span>
+                                                    <span>{{ $blog->shares_count }}</span>
 
-                                                    <!-- Star Rating - Integrated with Reactions -->
-                                                    <div class="star-rating-integrated">
-                                                        @if (Auth::check())
-                                                            <!-- Logged in user -->
-                                                            @if ($hasUserRated)
-                                                                <!-- User has rated - show their rating -->
-                                                                <div class="rating-stars-integrated"
-                                                                    data-post-id="{{ $blog->id }}">
-                                                                    @for ($i = 1; $i <= 5; $i++)
-                                                                        <i class="fa fa-star cursor-pointer
-                                                                            {{ $i <= $userRating ? 'text-warning' : 'text-secondary' }}"
-                                                                            wire:click="ratePost({{ $blog->id }}, {{ $i }})"
-                                                                            onmouseover="highlightStars(this, {{ $i }})"
-                                                                            onmouseout="resetStars({{ $blog->id }}, {{ $userRating }})"
-                                                                            style="font-size: 14px;"
-                                                                            title="You rated {{ $userRating }} star{{ $userRating > 1 ? 's' : '' }}. Click to change">
-                                                                        </i>
-                                                                    @endfor
-                                                                </div>
-                                                                <small class="rating-text ms-1">
-                                                                    ({{ number_format($averageRating, 1) }})
-                                                                </small>
-                                                            @else
-                                                                <!-- User hasn't rated - show empty stars with hover effect -->
-                                                                <div class="rating-stars-integrated"
-                                                                    data-post-id="{{ $blog->id }}">
-                                                                    @for ($i = 1; $i <= 5; $i++)
-                                                                        <i class="fa fa-star cursor-pointer text-secondary"
-                                                                            wire:click="ratePost({{ $blog->id }}, {{ $i }})"
-                                                                            onmouseover="highlightStars(this, {{ $i }})"
-                                                                            onmouseout="resetUnratedStars({{ $blog->id }})"
-                                                                            style="font-size: 14px;"
-                                                                            title="Rate {{ $i }} star{{ $i > 1 ? 's' : '' }}">
-                                                                        </i>
-                                                                    @endfor
-                                                                </div>
-                                                                <small class="rating-text ms-1">
-                                                                    ({{ number_format($averageRating, 1) }})
-                                                                </small>
-                                                            @endif
-                                                        @else
-                                                            <!-- Guest user - show average rating with stars filled -->
-                                                            <div class="rating-stars-integrated"
-                                                                data-bs-toggle="modal" data-bs-target="#loginModal">
-                                                                @for ($i = 1; $i <= 5; $i++)
-                                                                    <i class="fa fa-star cursor-pointer
-                                                                        {{ $i <= $averageRating ? 'text-warning' : 'text-secondary' }}"
-                                                                        style="font-size: 14px;"
-                                                                        title="Average rating: {{ number_format($averageRating, 1) }} from {{ $ratingCount }} rating{{ $ratingCount > 1 ? 's' : '' }}. Login to rate">
-                                                                    </i>
-                                                                @endfor
-                                                            </div>
-                                                            <small class="rating-text ms-1">
-                                                                ({{ number_format($averageRating, 1) }})
-                                                            </small>
-                                                        @endif
-                                                    </div>
-
-                                                    <!-- Give Points Button -->
+                                                    {{-- GIVE POINTS --}}
                                                     @if (Auth::check())
                                                         <button class="btn btn-sm btn-outline-success ms-2"
-                                                            wire:click="openGivePointsModal({{ $blog->id }})"
-                                                            title="Give points to this post">
-                                                            <i class="fa fa-gift me-1"></i> Give Points
+                                                            wire:click="openGivePointsModal({{ $blog->id }})">
+                                                            <i class="fa fa-gift"></i> Give Points
                                                         </button>
                                                     @else
                                                         <button class="btn btn-sm btn-outline-secondary ms-2"
-                                                            data-bs-toggle="modal" data-bs-target="#loginModal"
-                                                            title="Login to give points">
-                                                            <i class="fa fa-gift me-1"></i> Give Points
+                                                            data-bs-toggle="modal" data-bs-target="#loginModal">
+                                                            <i class="fa fa-gift"></i> Give Points
                                                         </button>
                                                     @endif
                                                 </div>
@@ -260,6 +183,7 @@
                                             </div>
                                         </div>
                                     @endforeach
+
                                 @endif
                             </div>
                         </div>
