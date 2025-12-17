@@ -120,7 +120,7 @@ class TourForm extends Component
 
     public $voucher;
     public $package;
-
+    public $slug;
     public function mount($category = null, $subCategory = null, $touristType = null, $id = null)
     {
         $this->category = $category;
@@ -171,6 +171,7 @@ class TourForm extends Component
             $this->longitude =  $this->package->longitude;
             $this->tour_type = $this->package->tour_type;
             $this->tour_category = $this->package->tour_category;
+            $this->slug = $this->package->slug;
 
             $merchant = Merchant::with('merchantTermsAndConditions')->find($this->merchant);
             $this->terms_and_condition = $merchant->merchantTermsAndConditions->termsAndConditions ?? '';
@@ -328,6 +329,7 @@ class TourForm extends Component
                     'quantity' => 'required|integer|min:0',
                     'description' => 'required|string',
                     'itinerary' => 'required|string',
+                    'slug' => ['nullable', 'string', 'max:255', 'unique:travelPackages,slug,' . $this->id, 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
                 ];
 
 
@@ -462,6 +464,7 @@ class TourForm extends Component
                 'longitude' => $this->longitude,
                 'tour_type' => $this->tour_type,
                 'tour_category' => $this->tour_category,
+                'slug' => $this->slug,
             ];
 
             $package = TravelPackage::create($packageData);
@@ -586,6 +589,7 @@ class TourForm extends Component
                 'longitude' => $this->longitude,
                 'tour_type' => $this->tour_type,
                 'tour_category' => $this->tour_category,
+                'slug' => $this->slug,
             ];
 
             $package = TravelPackage::find($this->package->id);

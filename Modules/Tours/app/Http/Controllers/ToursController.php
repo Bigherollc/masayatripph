@@ -1,8 +1,10 @@
 <?php
+
 namespace Modules\Tours\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use App\Models\TravelPackage;
 use App\Services\MasayaServices;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -30,9 +32,9 @@ class ToursController extends Controller
     public function details($id)
     {
         try {
-
+            $tour = TravelPackage::where('slug', $id)->first();
+            $id = Crypt::encryptString($tour->id);
             return view('tours::details', compact('id'));
-
         } catch (\Throwable $th) {
             return redirect('/tours');
         }
@@ -57,7 +59,7 @@ class ToursController extends Controller
                 'user',
             ])->find(Crypt::decryptString($id));
 
-            
+
             $travel = $data->transactionDeal[0]->transactionTravelPackageDetail[0];
             $package = $travel->travelPackage;
             $voucher = $package->voucher;
@@ -79,7 +81,7 @@ class ToursController extends Controller
             // }
 
             $masayaServices = new MasayaServices;
-            $convertedPrice = $masayaServices->convertValue($basePrice,$currency);
+            $convertedPrice = $masayaServices->convertValue($basePrice, $currency);
             $data->unitPrice  = $convertedPrice;
             $data->totalPrice = $convertedPrice * $travel->count;
             $data->currency   = $currency;
@@ -92,7 +94,7 @@ class ToursController extends Controller
             $transaction        = TransactionResource::make($data)->toJson();
 
             event(new TourBooking(Auth::user(), $transaction)); // email on checkout
-                                                                //return json_decode($transaction);
+            //return json_decode($transaction);
             $paymentMethods = PaymentMethod::where('active_status', 1)->pluck('method');
             return view('tours::checkout', [
                 'transaction'        => $transaction,
@@ -101,7 +103,6 @@ class ToursController extends Controller
                 'masayaPoints'       => $masayaPoints,
                 'membershipDiscount' => $membershipDiscount,
             ]);
-
         } catch (\Throwable $th) {
             return redirect('/tours');
         }
