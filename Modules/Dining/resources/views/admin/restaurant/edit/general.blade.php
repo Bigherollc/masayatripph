@@ -1,4 +1,3 @@
-
 <!-- Include Bootstrap Fileinput CSS -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-fileinput/5.0.8/css/fileinput.min.css" rel="stylesheet">
 
@@ -47,7 +46,7 @@
                                 <select name="franchise_id" class="form-control required-field" id="franchise_id"
                                     required>
                                     <option value="">Select Franchise</option>
-                                    @foreach($franchises as $franchise)
+                                    @foreach ($franchises as $franchise)
                                     <option value="{{ $franchise->id }}" {{ $restaurant->franchise_id == $franchise->id
                                         ? 'selected' : '' }}>{{ $franchise->name }}</option>
                                     @endforeach
@@ -63,7 +62,17 @@
                                 <input type="text" name="name" class="form-control required-field" id="name"
                                     value="{{ old('name', $restaurant->name) }}" required>
                                 @error('name')
-                                <small style="color:red">{{ $message }}</small>
+                                    <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="slug" class="form-label">Slug</label>
+                                <input type="text" name="slug" class="form-control" id="slug"
+                                    value="{{ old('slug', $restaurant->slug) }}">
+                                @error('slug')
+                                    <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
@@ -80,19 +89,20 @@
                         <div class="row mb-3">
                             <div class="col-12">
                                 <label for="description" class="form-label required">About</label>
-                                <textarea name="description" class="form-control required-field" id="description"
-                                    rows="3" required>{{ old('description', $restaurant->description) }}</textarea>
+                                <textarea name="description" class="form-control required-field" id="description" rows="3" required>{{ old('description', $restaurant->description) }}</textarea>
                                 @error('description')
-                                <small style="color:red">{{ $message }}</small>
+                                    <small style="color:red">{{ $message }}</small>
                                 @enderror
                             </div>
                         </div>
                         <div class="row mb-3">
                             <div class="mb-3 col-12">
-                                <x-form.file-picker label="Featured Image" required name="featured_image" :urls="$restaurant_image"/>
+                                <x-form.file-picker label="Featured Image" required name="featured_image"
+                                    :urls="$restaurant_image" />
                             </div>
                             <div class="mb-3 col-12">
-                                <x-form.file-picker label="Additional Images" required name="additional_images" multiple :urls="$restaurant_images"/>
+                                <x-form.file-picker label="Additional Images" required name="additional_images" multiple
+                                    :urls="$restaurant_images" />
                             </div>
                         </div>
                     </div>
@@ -131,7 +141,8 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background-color: rgba(0, 128, 0, 0.5); /* Green with transparency */
+        background-color: rgba(0, 128, 0, 0.5);
+        /* Green with transparency */
         opacity: 0;
         transition: opacity 0.3s;
     }
@@ -142,45 +153,48 @@
 </style>
 
 <script>
-$(document).ready(function() {
-    $("#kv-explorer").fileinput({
-        theme: 'fas',
-        allowedFileExtensions: ['jpg', 'jpeg', 'png', 'gif'],
-        overwriteInitial: false,
-        maxFileSize: 2000,
-        maxFilesNum: 10,
-        browseClass: "btn btn-primary",
-        browseLabel: "Browse Images",
-        browseIcon: "<i class='fa fa-folder-open'></i> ",
-        removeClass: "btn btn-danger",
-        removeLabel: "Remove",
-        previewFileType: 'image',
-        initialPreviewAsData: true,
-        fileActionSettings: {
-            showRemove: false,
-            showUpload: false,
-            showZoom: false,
-        },
-        layoutTemplates: {
-            main2: '{preview} {browse}',
-            preview: '<div class="file-preview {class}">\n' +
-                '    <div class="{dropClass}">\n' +
-                '    <div class="file-preview-thumbnails">\n' +
-                '    </div>\n' +
-                '    <div class="clearfix"></div>' +
-                '    <div class="file-preview-status text-center text-success"></div>\n' +
-                '    <div class="kv-fileinput-error"></div>\n' +
-                '    </div>\n' +
-                '</div>',
-        },
-        previewSettings: {
-            image: { width: "auto", height: "160px" },
-        },
-    });
+    $(document).ready(function() {
+        $("#kv-explorer").fileinput({
+            theme: 'fas',
+            allowedFileExtensions: ['jpg', 'jpeg', 'png', 'gif'],
+            overwriteInitial: false,
+            maxFileSize: 2000,
+            maxFilesNum: 10,
+            browseClass: "btn btn-primary",
+            browseLabel: "Browse Images",
+            browseIcon: "<i class='fa fa-folder-open'></i> ",
+            removeClass: "btn btn-danger",
+            removeLabel: "Remove",
+            previewFileType: 'image',
+            initialPreviewAsData: true,
+            fileActionSettings: {
+                showRemove: false,
+                showUpload: false,
+                showZoom: false,
+            },
+            layoutTemplates: {
+                main2: '{preview} {browse}',
+                preview: '<div class="file-preview {class}">\n' +
+                    '    <div class="{dropClass}">\n' +
+                    '    <div class="file-preview-thumbnails">\n' +
+                    '    </div>\n' +
+                    '    <div class="clearfix"></div>' +
+                    '    <div class="file-preview-status text-center text-success"></div>\n' +
+                    '    <div class="kv-fileinput-error"></div>\n' +
+                    '    </div>\n' +
+                    '</div>',
+            },
+            previewSettings: {
+                image: {
+                    width: "auto",
+                    height: "160px"
+                },
+            },
+        });
 
-    // Add click event to toggle green overlay
-    $(document).on('click', '#preview-images .file-preview-image', function() {
-        $(this).toggleClass('green-overlay active');
+        // Add click event to toggle green overlay
+        $(document).on('click', '#preview-images .file-preview-image', function() {
+            $(this).toggleClass('green-overlay active');
+        });
     });
-});
 </script>
