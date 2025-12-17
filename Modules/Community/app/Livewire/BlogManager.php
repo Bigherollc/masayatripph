@@ -365,10 +365,10 @@ class BlogManager extends Component
         if ($this->selectedCountries) $query->whereIn('country', $this->selectedCountries);
         if ($this->selectedAuthors) $query->whereIn('user_id', $this->selectedAuthors);
 
-        $data = $query->get();
+        $posts = $query->paginate($this->perPage);
 
         $this->reactions = [];
-        foreach ($data as $post) {
+        foreach ($posts as $post) {
             $this->reactions[$post->id] = [
                 'likes_count'    => $post->likes_count,
                 'dislikes_count' => $post->dislikes_count,
