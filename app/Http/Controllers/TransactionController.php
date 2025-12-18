@@ -100,10 +100,10 @@ class TransactionController extends Controller
             $paid = TransactionStatus::paid();
             $currentYear = date('Y');
             $count = Transaction::with('user')->where('transactionNumber', '!=', null)
-                ->where('orderDate', '>=', $currentYear.'-01-01')
-                ->where('orderDate', '<=', ($currentYear).'-12-31')
+                ->where('orderDate', '>=', $currentYear . '-01-01')
+                ->where('orderDate', '<=', ($currentYear) . '-12-31')
                 ->get()->count();
-            $transactionNo = 'MTI-'.$currentYear.'-'.sprintf('%04d', $count + 1);
+            $transactionNo = 'MTI-' . $currentYear . '-' . sprintf('%04d', $count + 1);
 
             // return $transactionNo;
             return response()->json($transactionNo, 200);
@@ -230,7 +230,7 @@ class TransactionController extends Controller
                 if ($room->availability < $request->input('count')) {
                     DB::rollBack();
 
-                    return response()->json(['message' => 'DB Error', 'errors' => ['Quantity exceed the availability of room, available rooms are '.$room->availability.'.']]);
+                    return response()->json(['message' => 'DB Error', 'errors' => ['Quantity exceed the availability of room, available rooms are ' . $room->availability . '.']]);
                 }
 
                 $detail->count = $request->input('count');
@@ -363,7 +363,6 @@ class TransactionController extends Controller
                 'minimum' => $minimum,
                 'masayaPoints' => $masayaPoints
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -403,18 +402,20 @@ class TransactionController extends Controller
             }
 
             // Save Changes in Hotel Details
-            foreach ($transaction['transactionDeal'][0]['transactionHotelDetail'] as $detail) {
-                $room = Room::find($detail->roomId);
+            if ($request->input('type') != 'travelPackage' && !empty($transaction['transactionDeal'][0]['transactionHotelDetail'])) {
+                foreach ($transaction['transactionDeal'][0]['transactionHotelDetail'] as $detail) {
+                    $room = Room::find($detail->roomId);
 
-                // check if there's enough room availability
-                if ($room->availability < $request->input('count')) {
-                    DB::rollBack();
+                    // check if there's enough room availability
+                    if ($room->availability < $request->input('count')) {
+                        DB::rollBack();
 
-                    return response()->json(['message' => 'DB Error', 'errors' => ['Quantity exceed the availability of room, available rooms are '.$room->availability.'.']]);
+                        return response()->json(['message' => 'DB Error', 'errors' => ['Quantity exceed the availability of room, available rooms are ' . $room->availability . '.']]);
+                    }
+
+                    $detail->count = $request->input('count');
+                    $detail->save();
                 }
-
-                $detail->count = $request->input('count');
-                $detail->save();
             }
 
             ActionHistory::create([
@@ -435,10 +436,18 @@ class TransactionController extends Controller
 
                 // Cancelled
             } elseif ($request->input('transactionStatusId') == $cancelled) {
-                $cancelHotelBooking = $this->cancelHotelBooking($request, $id);
-                $cancelHotelBooking = json_decode($cancelHotelBooking->getContent());
-                if ($cancelHotelBooking->message == 'Error') {
-                    return $cancelHotelBooking;
+                if ($request->input('type') == 'travelPackage') {
+                    $response = $this->cancelTravelPackageTransaction($request, $id, $cancelled);
+                } else {
+                    $response = $this->cancelHotelBooking($request, $id);
+                }
+
+                $responseContent = json_decode($response->getContent());
+                if (isset($responseContent->error) || (isset($responseContent->message) && $responseContent->message == 'Error')) {
+                    if ($response instanceof \Illuminate\Http\JsonResponse) {
+                        return $response;
+                    }
+                    return response()->json((array)$responseContent, 500);
                 }
 
                 DB::commit();
@@ -447,10 +456,18 @@ class TransactionController extends Controller
 
                 // Cancelled By Masaya
             } elseif ($request->input('transactionStatusId') == $cancelledByMasaya) {
-                $cancelHotelBooking = $this->cancelTransaction($request, $id);
-                $cancelHotelBooking = json_decode($cancelHotelBooking->getContent());
-                if ($cancelHotelBooking->message == 'Error') {
-                    return $cancelHotelBooking;
+                if ($request->input('type') == 'travelPackage') {
+                    $response = $this->cancelTravelPackageTransaction($request, $id, $cancelledByMasaya);
+                } else {
+                    $response = $this->cancelTransaction($request, $id); // This handles cancelledByMasaya for hotels
+                }
+
+                $responseContent = json_decode($response->getContent());
+                if (isset($responseContent->error) || (isset($responseContent->message) && $responseContent->message == 'Error')) {
+                    if ($response instanceof \Illuminate\Http\JsonResponse) {
+                        return $response;
+                    }
+                    return response()->json((array)$responseContent, 500);
                 }
 
                 DB::commit();
@@ -515,6 +532,38 @@ class TransactionController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function cancelTravelPackageTransaction(Request $request, $id, $statusId)
+    {
+        try {
+            DB::beginTransaction();
+
+            $transaction = Transaction::find($id);
+            $transaction->transactionStatusId = $statusId;
+            $transaction->cancelledDate = $request->input('cancelledDate') ?? date('Y-m-d');
+            $transaction->reasonForCancellation = $request->input('reasonForCancellation') ?? 'Cancelled by Masaya Team';
+            $transaction->save();
+
+            TransactionTravelPackageDetail::whereHas('transactionDeal', function ($query) use ($id) {
+                $query->where('transactionId', $id);
+            })->update([
+                'transactionStatusId' => $statusId,
+            ]);
+
+            ActionHistory::create([
+                'userId' => auth()->id(),
+                'action' => 'Cancelled Transaction',
+                'description' => "Cancelled {$transaction->transactionNumber} in Transactions",
+            ]);
+
+            DB::commit();
+
+            return response()->json(['message' => 'Transaction Cancelled!', 'transactionId' => $id], 200);
+        } catch (\Exception $e) {
+            DB::rollBack();
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
@@ -598,7 +647,7 @@ class TransactionController extends Controller
                 $hotelName = $transactionHotelDetail['hotel']['hotelName'];
                 $hotelCheckIn = $transactionHotelDetail['hotel']['checkIn'];
                 $hotelCheckOut = $transactionHotelDetail['hotel']['checkOut'];
-                $location = $transactionHotelDetail['hotel']['address'].' '.$transactionHotelDetail['hotel']['city'].', '.$transactionHotelDetail['hotel']['country'];
+                $location = $transactionHotelDetail['hotel']['address'] . ' ' . $transactionHotelDetail['hotel']['city'] . ', ' . $transactionHotelDetail['hotel']['country'];
                 $cancellation = CancellationPolicy::where('hotelId', $transactionHotelDetail['hotelId'])->first();
             }
 
@@ -617,7 +666,7 @@ class TransactionController extends Controller
                 $cancellationCost = 0;
                 $policy = 'No Cancellation Policy';
             }
-            $cancelUntil = date('F j, Y', strtotime('-'.$daysToCancel.'days '.$checkIn));
+            $cancelUntil = date('F j, Y', strtotime('-' . $daysToCancel . 'days ' . $checkIn));
 
             $transaction->transactionStatusId = $cancelledByMasaya;
             $transaction->cancelledDate = $request->input('cancelledDate') == null ? date('Y-m-d') : $request->input('cancelledDate');
@@ -625,21 +674,21 @@ class TransactionController extends Controller
             $transaction->save();
 
             if (count($dates) > 1) {
-                $stayDate = date('F j, Y', strtotime($dates[0])).' to '.date('F j, Y', strtotime($dates[count($dates) - 1]));
+                $stayDate = date('F j, Y', strtotime($dates[0])) . ' to ' . date('F j, Y', strtotime($dates[count($dates) - 1]));
             } else {
                 $stayDate = date('F j, Y', strtotime($dates[0]));
             }
 
             $guestInformation = $transaction['guestInformation'][0];
             $details = [
-                'subject' => '[TEST BOOKING ONLY] Masaya Trip: Cancelled Booking - '.$transaction['transactionNumber'],
+                'subject' => '[TEST BOOKING ONLY] Masaya Trip: Cancelled Booking - ' . $transaction['transactionNumber'],
                 'firstName' => $guestInformation['firstName'],
                 'lastName' => $guestInformation['lastName'],
                 'email' => $guestInformation['email'],
                 'mobileNo' => $guestInformation['mobileNo'],
                 'roomType' => $roomType,
                 'hotelName' => $hotelName,
-                'user' => $transaction['user']['firstName'].' '.$transaction['user']['lastName'],
+                'user' => $transaction['user']['firstName'] . ' ' . $transaction['user']['lastName'],
                 'dates' => $stayDate,
                 'transactionNumber' => $transaction['transactionNumber'],
                 'cancelUntil' => $cancelUntil,
@@ -647,10 +696,10 @@ class TransactionController extends Controller
                 'checkOut' => date('D, F j, Y', strtotime($checkOut)),
                 'checkInTime' => date('g:i A', strtotime($hotelCheckIn)),
                 'checkOutTime' => date('g:i A', strtotime($hotelCheckOut)),
-                'reservation' => count($dates).' night(s), '.$count.' room(s)',
+                'reservation' => count($dates) . ' night(s), ' . $count . ' room(s)',
                 'ratePlan' => $room['ratePlan']['inclusion'],
                 'location' => $location,
-                'amountPaid' => $transaction->currency.' '.number_format($transaction->amountPaid),
+                'amountPaid' => $transaction->currency . ' ' . number_format($transaction->amountPaid),
                 'referenceNo' => $transaction->paymentReferenceNo,
                 'paymentMethod' => $transaction->paymentMethod,
                 'cancellationFee' => $cancellationFee,
@@ -698,7 +747,7 @@ class TransactionController extends Controller
             for ($i = 1; $i <= $currentMonth; $i++) {
                 $indexPadded = sprintf('%02d', $i);
                 $transactionMonthlyNewCount[$i - 1] = Transaction::whereYear('created_at', date('Y'))->whereMonth('created_at', $indexPadded)->count();
-                $transactionMonthlyTotalCount[$i - 1] = Transaction::where('created_at', '<=', date('Y-'.$indexPadded.'-t'))->count();
+                $transactionMonthlyTotalCount[$i - 1] = Transaction::where('created_at', '<=', date('Y-' . $indexPadded . '-t'))->count();
                 $months[$i - 1] = date('M', mktime(0, 0, 0, $indexPadded, 10));
             }
 
@@ -792,7 +841,7 @@ class TransactionController extends Controller
                 $transactionMonthlyNewCount[$i - 1] = Transaction::whereYear('created_at', date('Y'))->whereMonth('created_at', $indexPadded)->whereHas('transactionDeal.transactionHotelDetail.room.roomType.hotel', function ($query) use ($id) {
                     $query->where('id', $id);
                 })->count();
-                $transactionMonthlyTotalCount[$i - 1] = Transaction::where('created_at', '<=', date('Y-'.$indexPadded.'-t'))->whereHas('transactionDeal.transactionHotelDetail.room.roomType.hotel', function ($query) use ($id) {
+                $transactionMonthlyTotalCount[$i - 1] = Transaction::where('created_at', '<=', date('Y-' . $indexPadded . '-t'))->whereHas('transactionDeal.transactionHotelDetail.room.roomType.hotel', function ($query) use ($id) {
                     $query->where('id', $id);
                 })->count();
                 $months[$i - 1] = date('M', mktime(0, 0, 0, $indexPadded, 10));
@@ -954,7 +1003,7 @@ class TransactionController extends Controller
                 if ($room->availability < $request->input('noOfRooms')) {
                     DB::rollBack();
 
-                    return response()->json(['message' => 'DB Error', 'errors' => ['availability' => ['Quantity exceed the availability of room for the selected date(s), available rooms are '.$room->availability.'.']]]);
+                    return response()->json(['message' => 'DB Error', 'errors' => ['availability' => ['Quantity exceed the availability of room for the selected date(s), available rooms are ' . $room->availability . '.']]]);
                 }
 
                 TransactionHotelDetail::create([
@@ -1012,7 +1061,8 @@ class TransactionController extends Controller
             $contactNumber = strtok($contactNumber, '/');
             $hotel['contactNumber'] = $contactNumber;
 
-            return response()->json(['message' => 'success',
+            return response()->json([
+                'message' => 'success',
                 'transaction' => $transaction,
                 'masayaPoints' => $masayaPoints,
                 'nights' => $nights,
@@ -1020,7 +1070,8 @@ class TransactionController extends Controller
                 'hotel' => $hotel,
                 'room' => $room,
                 'roomIds' => $roomIds,
-                'roomTypeId' => $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['room']['roomTypeId']], 200);
+                'roomTypeId' => $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['room']['roomTypeId']
+            ], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -1034,7 +1085,7 @@ class TransactionController extends Controller
             $transaction = Transaction::with('user')->with('guestInformation')->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')->find($id);
             $transaction->specialRequest = $request->input('specialRequest');
             $transaction->save();
-            $mobileNo = $request->input('countryCode').''.$request->input('mobileNo');
+            $mobileNo = $request->input('countryCode') . '' . $request->input('mobileNo');
 
             // check if we have enough rooms
             foreach ($transaction['transactionDeal'][0]['transactionHotelDetail'] as $detail) {
@@ -1042,7 +1093,7 @@ class TransactionController extends Controller
                 if ($room->availability < $detail->count) {
                     DB::rollBack();
 
-                    return response()->json(['message' => 'Validation Error', 'errors' => ['availability' => ['Quantity exceed the availability of room for the selected date(s), available rooms are '.$room->availability.'.']]]);
+                    return response()->json(['message' => 'Validation Error', 'errors' => ['availability' => ['Quantity exceed the availability of room for the selected date(s), available rooms are ' . $room->availability . '.']]]);
                 }
             }
 
@@ -1127,7 +1178,7 @@ class TransactionController extends Controller
                 $hotelNo = $transactionHotelDetail['hotel']['contactNumber'];
                 $hotelCheckIn = $transactionHotelDetail['hotel']['checkIn'];
                 $hotelCheckOut = $transactionHotelDetail['hotel']['checkOut'];
-                $location = $transactionHotelDetail['hotel']['address'].' '.$transactionHotelDetail['hotel']['city'].', '.$transactionHotelDetail['hotel']['country'];
+                $location = $transactionHotelDetail['hotel']['address'] . ' ' . $transactionHotelDetail['hotel']['city'] . ', ' . $transactionHotelDetail['hotel']['country'];
                 $cancellation = CancellationPolicy::where('hotelId', $transactionHotelDetail['hotelId'])->first();
             }
 
@@ -1147,7 +1198,7 @@ class TransactionController extends Controller
                 $cancellationCost = 0;
                 $policy = 'No Cancellation Policy';
             }
-            $cancelUntil = date('F j, Y', strtotime('-'.$daysToCancel.'days '.$checkIn));
+            $cancelUntil = date('F j, Y', strtotime('-' . $daysToCancel . 'days ' . $checkIn));
 
             $transaction->transactionStatusId = $paid;
             $transaction->orderDate = $request->input('orderDate') == null ? date('Y-m-d') : $request->input('orderDate');
@@ -1167,7 +1218,7 @@ class TransactionController extends Controller
             //    }
 
             if (count($dates) > 1) {
-                $stayDate = date('F j, Y', strtotime($dates[0])).' to '.date('F j, Y', strtotime($dates[count($dates) - 1]));
+                $stayDate = date('F j, Y', strtotime($dates[0])) . ' to ' . date('F j, Y', strtotime($dates[count($dates) - 1]));
             } else {
                 $stayDate = date('F j, Y', strtotime($dates[0]));
             }
@@ -1176,7 +1227,7 @@ class TransactionController extends Controller
             $hotelEmail = $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']['email'];
             $customerEmail = $transaction['user']['email'];
             $details = [
-                'subject' => '[TEST BOOKING ONLY] Masaya Trip: Confirmed Booking - '.$transactionNumber,
+                'subject' => '[TEST BOOKING ONLY] Masaya Trip: Confirmed Booking - ' . $transactionNumber,
                 'firstName' => $guestInformation['firstName'],
                 'lastName' => $guestInformation['lastName'],
                 'email' => $guestInformation['email'],
@@ -1185,7 +1236,7 @@ class TransactionController extends Controller
                 'hotelName' => $hotelName,
                 'hotelNo' => $hotelNo,
                 'hotelEmail' => $hotelEmail,
-                'user' => $transaction['user']['firstName'].' '.$transaction['user']['lastName'],
+                'user' => $transaction['user']['firstName'] . ' ' . $transaction['user']['lastName'],
                 'dates' => $stayDate,
                 'transactionNumber' => $transactionNumber,
                 'cancelUntil' => $cancelUntil,
@@ -1193,17 +1244,17 @@ class TransactionController extends Controller
                 'checkOut' => date('D, F j, Y', strtotime($checkOut)),
                 'checkInTime' => date('g:i A', strtotime($hotelCheckIn)),
                 'checkOutTime' => date('g:i A', strtotime($hotelCheckOut)),
-                'reservation' => count($dates).' night(s), '.$count.' room(s)',
+                'reservation' => count($dates) . ' night(s), ' . $count . ' room(s)',
                 'ratePlan' => $room['ratePlan']['inclusion'],
                 'location' => $location,
-                'amountPaid' => $transaction->currency.' '.number_format($transaction->amountPaid),
+                'amountPaid' => $transaction->currency . ' ' . number_format($transaction->amountPaid),
                 'referenceNo' => $transaction->paymentReferenceNo,
                 'paymentMethod' => $transaction->paymentMethod,
                 'cancellationFee' => $cancellationFee,
                 'currency' => $transaction->currency,
                 'cancellationCost' => $cancellationCost,
                 'policy' => $policy,
-                'cancellationLink' => env('APP_URL').'/bookingDetail/'.Crypt::encryptString($id),
+                'cancellationLink' => env('APP_URL') . '/bookingDetail/' . Crypt::encryptString($id),
                 'specialRequest' => $transaction->specialRequest,
             ];
 
@@ -1231,7 +1282,7 @@ class TransactionController extends Controller
                 'check_out_date'     => date('D, F j, Y', strtotime($checkOut)),
                 'check_in_time'      => date('g:i A', strtotime($hotelCheckIn)),
                 'check_out_time'     => date('g:i A', strtotime($hotelCheckOut)),
-                'reservation_summary'=> count($dates) . ' night(s), ' . $count . ' room(s)',
+                'reservation_summary' => count($dates) . ' night(s), ' . $count . ' room(s)',
 
                 // Payment
                 'currency'           => $transaction->currency,                      // e.g. "PHP"
@@ -1242,7 +1293,7 @@ class TransactionController extends Controller
                 // Cancellation
                 'cancellation_fee'   => $cancellationFee,
                 'cancellation_cost'  => $cancellationCost,
-                'cancellation_policy'=> $policy,
+                'cancellation_policy' => $policy,
                 'cancellation_link'  => url('/bookings/detail' . Crypt::encryptString($transaction->id)),
                 'CancellationPolicyURL'  => url('/bookings/detail' . Crypt::encryptString($transaction->id)),
                 'cancellation_policy_url'  => url('/bookings/detail' . Crypt::encryptString($transaction->id)),
@@ -1269,7 +1320,7 @@ class TransactionController extends Controller
                 'transactionId' => $transaction->id,
                 'userId' => Auth::id(),
                 'action' => 'Confirmed Hotel Booking',
-                'description' => $transaction->transactionNumber.' booking has been confirmed.',
+                'description' => $transaction->transactionNumber . ' booking has been confirmed.',
             ]);
 
             DB::commit();
@@ -1317,7 +1368,7 @@ class TransactionController extends Controller
                 if ($room->availability < $detail->count) {
                     DB::rollBack();
 
-                    return response()->json(['message' => 'Validation Error', 'errors' => ['availability' => ['Quantity exceed the availability of room for the selected date(s), available rooms are '.$room->availability.'.']]]);
+                    return response()->json(['message' => 'Validation Error', 'errors' => ['availability' => ['Quantity exceed the availability of room for the selected date(s), available rooms are ' . $room->availability . '.']]]);
                 }
             }
 
@@ -1356,7 +1407,7 @@ class TransactionController extends Controller
                 $hotelName = $transactionHotelDetail['hotel']['hotelName'];
                 $hotelCheckIn = $transactionHotelDetail['hotel']['checkIn'];
                 $hotelCheckOut = $transactionHotelDetail['hotel']['checkOut'];
-                $location = $transactionHotelDetail['hotel']['address'].' '.$transactionHotelDetail['hotel']['city'].', '.$transactionHotelDetail['hotel']['country'];
+                $location = $transactionHotelDetail['hotel']['address'] . ' ' . $transactionHotelDetail['hotel']['city'] . ', ' . $transactionHotelDetail['hotel']['country'];
                 $cancellation = CancellationPolicy::where('hotelId', $transactionHotelDetail['hotelId'])->first();
             }
 
@@ -1375,7 +1426,7 @@ class TransactionController extends Controller
                 $cancellationCost = 0;
                 $policy = 'No Cancellation Policy';
             }
-            $cancelUntil = date('F j, Y', strtotime('-'.$daysToCancel.'days '.$checkIn));
+            $cancelUntil = date('F j, Y', strtotime('-' . $daysToCancel . 'days ' . $checkIn));
 
             $transaction->transactionStatusId = $cancelled;
             $transaction->cancelledDate = date('Y-m-d');
@@ -1383,7 +1434,7 @@ class TransactionController extends Controller
             $transaction->save();
 
             if (count($dates) > 1) {
-                $stayDate = date('F j, Y', strtotime($dates[0])).' to '.date('F j, Y', strtotime($dates[count($dates) - 1]));
+                $stayDate = date('F j, Y', strtotime($dates[0])) . ' to ' . date('F j, Y', strtotime($dates[count($dates) - 1]));
             } else {
                 $stayDate = date('F j, Y', strtotime($dates[0]));
             }
@@ -1424,14 +1475,14 @@ class TransactionController extends Controller
 
             $guestInformation = $transaction['guestInformation'][0];
             $details = [
-                'subject' => '[TEST BOOKING ONLY] Masaya Trip: Cancelled Booking - '.$transaction['transactionNumber'],
+                'subject' => '[TEST BOOKING ONLY] Masaya Trip: Cancelled Booking - ' . $transaction['transactionNumber'],
                 'firstName' => $guestInformation['firstName'],
                 'lastName' => $guestInformation['lastName'],
                 'email' => $guestInformation['email'],
                 'mobileNo' => $guestInformation['mobileNo'],
                 'roomType' => $roomType,
                 'hotelName' => $hotelName,
-                'user' => $transaction['user']['firstName'].' '.$transaction['user']['lastName'],
+                'user' => $transaction['user']['firstName'] . ' ' . $transaction['user']['lastName'],
                 'dates' => $stayDate,
                 'transactionNumber' => $transaction['transactionNumber'],
                 'cancelUntil' => $cancelUntil,
@@ -1439,10 +1490,10 @@ class TransactionController extends Controller
                 'checkOut' => date('D, F j, Y', strtotime($checkOut)),
                 'checkInTime' => date('g:i A', strtotime($hotelCheckIn)),
                 'checkOutTime' => date('g:i A', strtotime($hotelCheckOut)),
-                'reservation' => count($dates).' night(s), '.$count.' room(s)',
+                'reservation' => count($dates) . ' night(s), ' . $count . ' room(s)',
                 'ratePlan' => $room['ratePlan']['inclusion'],
                 'location' => $location,
-                'amountPaid' => $transaction->currency.' '.number_format($transaction->amountPaid),
+                'amountPaid' => $transaction->currency . ' ' . number_format($transaction->amountPaid),
                 'referenceNo' => $transaction->paymentReferenceNo,
                 'paymentMethod' => $transaction->paymentMethod,
                 'cancellationFee' => $cancellationFee,
@@ -1466,7 +1517,7 @@ class TransactionController extends Controller
                 'transactionId' => $transaction->id,
                 'userId' => Auth::id(),
                 'action' => 'Customer Cancelled a Hotel Booking',
-                'description' => $transaction->transactionNumber.' booking has been cancelled by customer.',
+                'description' => $transaction->transactionNumber . ' booking has been cancelled by customer.',
             ]);
 
             DB::commit();
@@ -1490,7 +1541,7 @@ class TransactionController extends Controller
                 'transactionId' => $transaction->id,
                 'userId' => Auth::id(),
                 'action' => 'Sent a Review',
-                'description' => $transaction->transactionNumber.' has been reviewed by guest.',
+                'description' => $transaction->transactionNumber . ' has been reviewed by guest.',
             ]);
 
             return response()->json(['message' => 'Review Recorded!'], 200);
@@ -1577,7 +1628,7 @@ class TransactionController extends Controller
             ActionHistory::create([
                 'userId' => auth()->id(),
                 'action' => 'Update Booking Status to Used',
-                'description' => 'Update the booking status with transaction number of '.$transaction->transactionNumber.' to used.',
+                'description' => 'Update the booking status with transaction number of ' . $transaction->transactionNumber . ' to used.',
             ]);
 
             return response()->json(['message' => 'Booking Status Updated!'], 200);

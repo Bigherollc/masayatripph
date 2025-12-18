@@ -15,6 +15,8 @@ class Transportation extends Model
         'transportationCategoryId',
         'startingPoint',
         'endPoint',
+        'startTime',
+        'endTime',
     ];
 
     public function voucher()
@@ -40,5 +42,15 @@ class Transportation extends Model
     public function schedules()
     {
         return $this->hasMany(TransportationSchedule::class, 'transportation_id', 'id');
+    }
+
+    public function routes()
+    {
+        return $this->hasMany(TransportationRoute::class, 'transportation_id', 'id');
+    }
+
+    public function references()
+    {
+        return $this->hasMany(TransportationReference::class, 'transportation_id', 'id');
     }
 }

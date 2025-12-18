@@ -1,7 +1,18 @@
 @extends('customer.components.layout')
-@section('title', 'Masaya Trip - Transportation')
+@inject('masaya', 'App\Services\MasayaServices')
+@section('title', 'Masaya Trip - Transportation Detail')
 @section('customPageCSS')
     <style>
+        .bg-profile {
+            position: relative;
+            background-image: url({{ asset('images/header/profile.jpeg') }});
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            height: 3rem;
+            width: 3rem;
+        }
+
         .custom-font-h1 {
             font-weight: 600 !important;
             font-size: 32px;
@@ -20,22 +31,21 @@
 
         .custom-font-h6 {
             font-weight: 400;
-            font-size: 14px;
+            font-size: 14px !important;
         }
-
 
         .cover-image-main {
             height: 25rem;
             background-repeat: no-repeat;
             background-position: center;
             background-size: cover;
+            width: 100%;
         }
 
-        .cover-image {
-            height: 100%;
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: cover;
+        @media (max-width: 768px) {
+            .cover-image-main {
+                height: 18rem;
+            }
         }
 
         .breadcrumb .breadcrumb-item+.breadcrumb-item:before {
@@ -43,164 +53,59 @@
             color: #6c757d;
         }
 
-
         .rating-main {
             position: relative;
             cursor: pointer;
             display: inline-block;
         }
 
-        .tooltip-content {
-            visibility: hidden;
-            width: 200px;
-            background-color: white;
-            color: black;
-            text-align: center;
-            border-radius: 5px;
-            font-size: 12px;
-            padding: 16px;
-            position: absolute;
-            z-index: 1;
-            text-align: start;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            opacity: 0;
-            transition: opacity 0.3s;
-            box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
-
-        }
-
-        .rating-main:hover .tooltip-content {
-            visibility: visible;
-            opacity: 1;
-        }
-
-        .hotel-icon {
-            width: 2rem
-        }
-
-
-        /* Terms and Condition */
-        .term-condition,
-        .cancellation-policy {
-            height: 7rem;
-            overflow: hidden;
-            position: relative;
-            transition: height 0.3s ease;
-        }
-
-        .term-condition::after,
-        .cancellation-policy::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 2rem;
-            background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, white 100%);
-        }
-
-        .term-condition.expanded::after,
-        .cancellation-policy.expanded::after {
-            opacity: 0;
-            visibility: hidden;
-        }
-
-        button.theme {
-            background-color: transparent;
-            margin-top: 0.5rem;
-            cursor: pointer;
-        }
-
-        button.theme:focus {
-            outline: none;
-        }
-
-        .policy-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .policy-item::before {
-            content: "-";
-            padding-right: 10px;
-            color: #F614CD;
-        }
-
-
-
-        .symbol {
-            margin-left: 5px;
-            font-weight: bold;
-        }
-
-        .accordion-button {
-            outline: none;
-            box-shadow: none;
-        }
-
-        .accordion-button:not(.collapsed) {
-            background-color: transparent;
-            color: black !important;
-        }
-
-        .accordion-button:not(.collapsed)::after {
-            color: black !important;
-        }
-
-        .accordion-button::after {
-            ccolor: black !important;
-        }
-
-        .accordion-button:focus {
-            outline: none;
-            box-shadow: none;
-        }
-
-        .tooltip-container {
-            position: relative;
+        span.fa-star {
             display: inline-block;
+            color: gray;
         }
 
-        .custom-tooltip {
-            visibility: hidden;
-            opacity: 0;
-            position: absolute;
-            background-color: #ffffff;
-            color: black;
-            max-height: 15rem;
-            width: 15rem;
-            padding: 8px;
-            box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
-            border-radius: 4px;
-            white-space: normal;
-            overflow: auto;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            transition: opacity 0.3s ease, visibility 0.3s ease;
-            z-index: 1;
-            font-size: 14px;
+        span.checked {
+            display: inline-block;
+            color: #ffbc00
         }
 
-        .tooltip-container:hover .custom-tooltip {
-            visibility: visible;
-            opacity: 1;
+        .customInput {
+            border: 1px solid #dcdcdc !important;
+            height: 45px !important;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.25rem;
         }
 
-        .transportation-icon {
-            width: 1.5rem;
+        .customInput:focus {
+            border: 1px solid #F614CD !important;
+            outline: none;
         }
 
-        .custom-sm-card {
-            font-size: 14px;
-            background: #d7ffe2;
-            color: #169100;
-            padding: 1px 6px;
-            border-radius: 6px;
+        .theme {
+            color: #F614CD !important;
+        }
+
+        .bg-title {
+            background-color: #F614CD;
+        }
+
+        .nir-btn-black {
+            background: #000;
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 5px;
+            display: inline-block;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .nir-btn-black:hover {
+            background: #F614CD;
+            color: #fff;
         }
     </style>
 @endsection
@@ -208,216 +113,224 @@
 
     <section class="trending pt-0">
         <div class="container">
+            @if ($errors->any())
+                <div class="alert alert-danger mt-3">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <div class="row">
                 <div class="col-lg-7 col-xl-8">
                     <div class="single-content">
-                        <nav aria-label="breadcrumb" class="d-block mt-3">
+                        <nav aria-label="breadcrumb" class="mt-1">
                             <ul class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="{{ route('customer.transportation.list') }}">Transportation</a></li>
-
+                                <li class="breadcrumb-item"><a
+                                        href="{{ route('customer.transportation.list') }}">{{ $masaya->translate('Transportation') }}</a>
+                                </li>
                                 <li class="breadcrumb-item active text-muted" aria-current="page">
-                                    {{ $transportation->voucher->name }}
+                                    {{ $transportation->voucher->voucherName }}
                                 </li>
                             </ul>
                         </nav>
 
-
-                        <div class="row h-100 align-items-center mt-2">
-                            <div class="col-md-4 h-100 ">
+                        {{-- Image Section --}}
+                        <div id="carouselExampleAutoplaying" class="carousel slide w-100 carousel-fade mt-1"
+                            data-bs-ride="carousel">
+                            <div class="carousel-inner">
                                 @php
-                                    $image = $transportation->voucher->voucherImage->where('isPrimary', 1)->first() ?? $transportation->voucher->voucherImage->first();
-                                    $imagePath = $image ? getImageResource($image->imagePath) : asset('images/no-image-available.png');
+                                    $images = $transportation->voucher->voucherImage;
+                                    if ($images->isEmpty()) {
+                                        // create a dummy collection if empty to show placeholder
+                                        $images = collect([(object) ['imagePath' => null]]);
+                                    }
                                 @endphp
-                                <img src="{{ $imagePath }}"
-                                    style="max-height: 200px; width: 100%; object-fit: cover" alt="{{ $transportation->voucher->name }}" class="w-100 img-fluid rounded">
-                            </div>
-                            <div class="col-md-8 h-100">
-
-                                <small class="theme ">{{ $transportation->transportationCategory->name ?? 'Transportation' }}</small>
-                                <div class="mb-1">
-                                    <div class="text-truncate w-100 fs-5 text-dark" style="font-weight:550;">
-                                        {{ $transportation->voucher->name }}
-                                    </div>
-                                </div>
-
-                                <div class="d-flex flex-wrap gap-2 mb-2 w-100 ">
-                                     {{-- Static icons for now, can be dynamic if amenities are stored separately --}}
-                                    <div class="tooltip-container d-flex align-items-center gap-1 text-dark">
-                                        <div class="custom-tooltip">
-                                            Features available
-                                        </div>
-                                    </div> 
-                                </div>
-
-                                <div class="d-flex flex-wrap gap-2 mb-2">
-                                    @if($transportation->voucher->custom_inclusions)
-                                         @foreach(collect(json_decode($transportation->voucher->custom_inclusions))->take(5) as $inclusion)
-                                             <div class="custom-sm-card">
-                                                 {{ $inclusion }}
-                                             </div>
-                                         @endforeach
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="custom-font-h2 theme mt-5 pt-3 mb-2">Pick-up and Drop-off
-                        </div>
-                        <div class="d-flex flex-column ps-5 gap-3">
-                            <div class="position-relative border rounded p-2">
-
-                                <div class="mb-2 text-dark fw-bold">Pick-up: {{ $transportation->startingPoint }}</div>
-
-                            </div>
-                            <div class="position-relative border rounded p-2">
-
-                                <div class="mb-2 text-dark fw-bold">Drop-off: {{ $transportation->endPoint }}</div>
-
-                            </div>
-                        </div>
-                        {{-- Review --}}
-                        <div class="custom-font-h2 theme mt-5 pt-3 mb-2">Showing 20 guest comments
-                        </div>
-
-
-                        <div class="row g-3">
-                            <div class="col-12">
-                                <div class="border rounded p-3">
-                                    <div class="d-flex gap-2">
+                                @foreach ($images as $key => $image)
+                                    @php
+                                        $imagePath = $image->imagePath
+                                            ? getImageResource($image->imagePath)
+                                            : asset('images/no-image-available.png');
+                                    @endphp
+                                    <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
                                         <div class="cover-image-main rounded"
-                                            style="background-image: url('https://wallpaper.forfun.com/fetch/f3/f33575d66100db4c3830ca1f53b1efa5.jpeg'); height: 3rem; width:3rem;">
+                                            style="background-image: url('{{ $imagePath }}');">
                                         </div>
-                                        <div class="">
-                                            <div class="text-black fs-6"> Eren Jaeger</div>
-                                            <div class="rating" id="hotelDetails">
-                                                <span class="fa fa-star"></span>
-                                                <span class="fa fa-star"></span>
-                                                <span class="fa fa-star"></span>
-                                                <span class="fa fa-star"></span>
-                                                <span class="fa fa-star"></span>
+                                    </div>
+                                @endforeach
+                            </div>
+                            @if ($images->count() > 1)
+                                <button class="carousel-control-prev" type="button"
+                                    data-bs-target="#carouselExampleAutoplaying" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Previous</span>
+                                </button>
+                                <button class="carousel-control-next" type="button"
+                                    data-bs-target="#carouselExampleAutoplaying" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    <span class="visually-hidden">Next</span>
+                                </button>
+                            @endif
+                        </div>
+
+                        <div class="fs-4 lh-1 fw-bold mt-2 text-dark">{{ $transportation->voucher->voucherName }}</div>
+                        <small
+                            class="theme">{{ $transportation->transportationCategory->name ?? 'Transportation' }}</small>
+
+                        <div class="d-flex gap-2 mt-1">
+                            <div class="rating" id="hotelDetails">
+                                <span class="fa fa-star checked"></span>
+                                <span class="fa fa-star checked"></span>
+                                <span class="fa fa-star checked"></span>
+                                <span class="fa fa-star checked"></span>
+                                <span class="fa fa-star checked"></span>
+                            </div>
+                            <span>(No Reviews Yet)</span>
+                        </div>
+
+                        {{-- Description --}}
+                        @if ($transportation->voucher->description)
+                            <div class="custom-font-h2 theme mt-4">{{ $masaya->translate('Description') }}</div>
+                            <div class="custom-font-h6">{!! $transportation->voucher->description !!}</div>
+                        @endif
+
+                        {{-- Routes / Itinerary --}}
+                        <div class="position-relative border rounded p-4 mt-3">
+                            <div class="custom-font-h2 theme mb-1">{{ $masaya->translate('Trip Schedules & Routes') }}
+                            </div>
+                            <div class="d-flex flex-column ps-2 gap-3 text-dark">
+                                @if ($transportation->references->count() > 0)
+                                    @foreach ($transportation->references as $trip)
+                                        <div class="mb-2">
+                                            <div class="fw-bold fs-6 theme">{{ $trip->starting_point }} <i
+                                                    class="fa fa-arrow-right mx-2"></i> {{ $trip->end_point }}</div>
+                                            <div class="text-muted"><span
+                                                    class="material-icons-outlined text-sm align-middle me-1"
+                                                    style="font-size: 16px;">schedule</span>
+                                                {{ \Carbon\Carbon::parse($trip->start_time)->format('h:i A') }} -
+                                                {{ \Carbon\Carbon::parse($trip->end_time)->format('h:i A') }}
+                                            </div>
+                                            <div class="text-muted"><span
+                                                    class="material-icons-outlined text-sm align-middle me-1"
+                                                    style="font-size: 16px;">place</span>
+                                                {{ $trip->city }}, {{ $trip->country }}
                                             </div>
                                         </div>
-                                    </div>
-                                    <p class="custom-font-h6 mt-2">Lorem ipsum dolor sit amet
-                                        consectetur adipisicing elit. Ratione saepe quas
-                                        nostrum
-                                        reprehenderit facere? Facilis doloremque deserunt possimus
-                                        dolorum odit!</p>
-                                    <small class=" mt-3" style="font-size: 12px">August 28,
-                                        2024</small>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="border rounded p-3">
-                                    <div class="d-flex gap-2">
-                                        <div class="cover-image-main rounded"
-                                            style="background-image: url('https://wallpaper.forfun.com/fetch/f3/f33575d66100db4c3830ca1f53b1efa5.jpeg'); height: 3rem; width:3rem;">
-                                        </div>
-                                        <div class="">
-                                            <div class="text-black fs-6">Monkey D. Luffy</div>
-                                            <div class="rating" id="hotelDetails">
-                                                <span class="fa fa-star"></span>
-                                                <span class="fa fa-star"></span>
-                                                <span class="fa fa-star"></span>
-                                                <span class="fa fa-star"></span>
-                                                <span class="fa fa-star"></span>
+                                    @endforeach
+                                @else
+                                    <div class="mb-2">
+                                        <div class="fw-bold fs-6 theme">{{ $transportation->startingPoint }} <i
+                                                class="fa fa-arrow-right mx-2"></i> {{ $transportation->endPoint }}</div>
+                                        @if ($transportation->startTime && $transportation->endTime)
+                                            <div class="text-muted"><span
+                                                    class="material-icons-outlined text-sm align-middle me-1"
+                                                    style="font-size: 16px;">schedule</span>
+                                                {{ \Carbon\Carbon::parse($transportation->startTime)->format('h:i A') }} -
+                                                {{ \Carbon\Carbon::parse($transportation->endTime)->format('h:i A') }}
                                             </div>
-                                        </div>
+                                        @endif
                                     </div>
-                                    <p class="custom-font-h6 mt-2">Lorem ipsum dolor sit amet
-                                        consectetur adipisicing elit. Ratione saepe quas
-                                        nostrum
-                                        reprehenderit facere? Facilis doloremque deserunt possimus
-                                        dolorum odit!</p>
-                                    <small class=" mt-3" style="font-size: 12px">August 28,
-                                        2024</small>
-                                </div>
+                                @endif
                             </div>
                         </div>
 
-
-                        {{-- Question --}}
-                        {{-- <div class="custom-font-h2 theme mt-6 mb-1">Frequently asked questions</div>
-                        <div class="accordion mt-2" id="questions">
-                            <div class="accordion-item">
-                                <div class="accordion-header fs-2">
-                                    <button class="accordion-button" type="button"
-                                        data-bs-toggle="collapse" data-bs-target="#bookTicket"
-                                        aria-expanded="true" aria-controls="bookTicket">
-                                        Lorem ipsum dolor sit amet?
-                                    </button>
-                                </div>
-                                <div id="bookTicket" class="accordion-collapse collapse show"
-                                    data-bs-parent="#questions">
-                                    <div class="accordion-body">
-                                        <ul>
-                                            <li class="py-1">Lorem ipsum dolor, sit amet consectetur
-                                                adipisicing elit. Velit, laudantium.</li>
-                                            <li class="py-1">Lorem ipsum dolor, sit amet consectetur
-                                                adipisicing elit. Velit, laudantium.</li>
-                                        </ul>
+                        {{-- Inclusions --}}
+                        <div class="row gy-4 mt-1">
+                            @if ($transportation->voucher->custom_inclusions)
+                                <div class="col-md-12">
+                                    <div class="h-100 border rounded p-4 w-full">
+                                        <div class="custom-font-h2 theme mb-1">{{ $masaya->translate('Features') }} </div>
+                                        <div class="d-flex flex-wrap gap-3 align-items-center">
+                                            @foreach (collect(json_decode($transportation->voucher->custom_inclusions)) as $inclusion)
+                                                <div class="d-flex gap-2 align-items-center text-dark custom-font-h6">
+                                                    <i class="fa fa-check fs-5 theme"></i>
+                                                    <div>{{ $inclusion }}</div>
+                                                </div>
+                                            @endforeach
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-
-                            <div class="accordion-item">
-                                <div class="accordion-header fs-2">
-                                    <button class="accordion-button collapsed" type="button"
-                                        data-bs-toggle="collapse" data-bs-target="#cancelTicket"
-                                        aria-expanded="false" aria-controls="cancelTicket">
-                                        Lorem ipsum dolor sit amet consectetur?
-                                    </button>
-                                </div>
-                                <div id="cancelTicket" class="accordion-collapse collapse"
-                                    data-bs-parent="#questions">
-                                    <div class="accordion-body">
-                                        Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                                        Reiciendis, necessitatibus.
-                                    </div>
-                                </div>
-                            </div>
-                        </div> --}}
-
+                            @endif
+                        </div>
 
                     </div>
-
-
                 </div>
+
                 <!-- sidebar starts -->
                 <div class="col-lg-5 col-xl-4">
                     <div class="sidebar-sticky">
-                        <div class="list-sidebar">
+                        <form action="{{ route('customer.transportation.checkout', $transportation->id) }}" method="GET">
                             <div class="border rounded bg-title mt-5 p-4 py-6">
-                                <div class="text-center custom-font-h2 fw-bold text-white">
-                                    Book Your Car Now
+                                <div class="text-center custom-font-h2 fw-bold text-white mb-3">
+                                    {{ $masaya->translate('Book Your Ride') }}
                                 </div>
-                                <form action="{{ route('customer.transportation.checkout', $transportation->id) }}" method="GET">
-                                    <div class="my-3">
-                                        <label for="date" class="text-white">Date</label>
-                                        <input type="date" id="date" name="date" class="form-control" placeholder="Select Date" required>
-                                    </div>
-                                    @if($transportation->schedules && $transportation->schedules->count() > 0)
-                                    <div class="my-3">
-                                        <label for="time_slot" class="text-white">Time Slot</label>
-                                        <select name="time_slot" id="time_slot" class="form-select" required>
-                                            <option value="">Select Time</option>
-                                            @foreach($transportation->schedules as $schedule)
-                                                <option value="{{ $schedule->start_time }}">{{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    @endif
 
-                                    <div class="my-3 p-2 bg-white rounded">
-                                        <div class="mb-1 text-dark">Price Detail</div>
-                                        <div class="d-flex justify-content-between p-1">
-                                            <div class="custom-font-h6">Price</div>
-                                            <div class="custom-font-h2 fw-bold text-dark">{{ session('currency') ?? 'PHP' }} {{ number_format($transportation->voucher->price, 2) }}</div>
+                                <div class="my-3">
+                                    <label for="date" class="text-white mb-1">{{ $masaya->translate('Date') }}</label>
+                                    <input type="text" id="date" name="date" class="customInput form-control"
+                                        placeholder="{{ $masaya->translate('Select Date') }}" required>
+                                </div>
+
+                                {{-- @if ($transportation->schedules && $transportation->schedules->count() > 0) --}}
+                                <div class="my-3">
+                                    <label for="time_slot"
+                                        class="text-white mb-1">{{ $masaya->translate('Time Slot') }}</label>
+                                    <select name="time_slot" id="time_slot" class="customInput form-select" required>
+                                        <option value="">{{ $masaya->translate('Select Time') }}</option>
+                                        @foreach ($transportation->schedules as $schedule)
+                                            <option value="{{ $schedule->start_time }}">
+                                                {{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                {{-- @endif --}}
+
+                                <div class="my-3">
+                                    <label for="passengers"
+                                        class="text-white mb-1">{{ $masaya->translate('No. of Passengers') }}</label>
+                                    <input type="number" id="passengers" name="passengers"
+                                        class="customInput form-control" min="1"
+                                        max="{{ $transportation->voucher->quantity }}" value="1" required>
+                                    <small class="text-white-50 mt-1 d-block">{{ $masaya->translate('Max Capacity') }}:
+                                        {{ $transportation->voucher->quantity }}</small>
+                                </div>
+
+                                <div class="my-3 p-3 bg-white rounded">
+                                    <div class="mb-2 text-dark">{{ $masaya->translate('Price Detail') }}</div>
+                                    <div class="d-flex justify-content-between p-1"
+                                        style="border-bottom:1px dashed #ddd;">
+                                        <div class="custom-font-h6">{{ $masaya->translate('Price / Pax') }}</div>
+                                        <div class="custom-font-h6 text-dark fw-bold">
+                                            {{ $masaya->convert($transportation->voucher->price)->format() }}
                                         </div>
                                     </div>
-                                    <button type="submit" class="nir-btn-black w-100">Book Now</button>
-                                </form>
+                                    <div class="d-flex justify-content-between p-1 pt-2">
+                                        <div class="custom-font-h6">{{ $masaya->translate('Est. Total') }}</div>
+                                        <div class="custom-font-h2 fw-bold text-dark" id="totalPriceDisplay">
+                                            {{-- Initial calculation --}}
+                                            {{ $masaya->convert($transportation->voucher->price)->format() }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit"
+                                    class="nir-btn-black w-100">{{ $masaya->translate('Book Now') }}</button>
                             </div>
+                        </form>
+
+                        {{-- Help Box --}}
+                        <div class="border rounded mt-3 p-4 py-3 bg-white">
+                            <div class="mb-1 text-dark custom-font-h2">
+                                <span class="material-icons-outlined align-middle me-1">live_help</span>
+                                {{ $masaya->translate('Need Help?') }}
+                            </div>
+                            <p class="custom-font-h6 text-dark mb-0">
+                                Call us at <b
+                                    class="theme">{{ $transportation->merchant->contactNo ?? '+123 456 7890' }}</b>
+                                <br>
+                                Email: {{ $transportation->merchant->email ?? 'support@masayatrip.com' }}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -425,9 +338,7 @@
         </div>
     </section>
 
-
 @endsection
-
 
 @section('customPageJS')
     {{-- Date Range --}}
@@ -435,22 +346,13 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
         flatpickr("#date", {
-            mode: "range",
             minDate: "today",
-            enableTime: true,
-            dateFormat: "D M d, Y H:i",
-            time_24hr: true,
-            showMonths: window.innerWidth < 768 ? 1 : 2,
-            onChange: function(selectedDates, dateStr, instance) {
-
-                console.log("Selected range:", selectedDates);
-            }
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "F j, Y",
         });
 
-        function updateShowMonths() {
-            let showMonthsValue = window.innerWidth < 768 ? 1 : 2;
-            datepicker.set("showMonths", showMonthsValue);
-        }
-        window.addEventListener("resize", updateShowMonths);
+
+        const passengerInput = document.getElementById('passengers');
     </script>
 @endsection

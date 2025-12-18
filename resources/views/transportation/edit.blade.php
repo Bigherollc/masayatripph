@@ -10,7 +10,7 @@
     <link rel='stylesheet' href={{ asset('iconpicker/css/all.css') }}>
     <link rel='stylesheet' href={{ asset('iconpicker/css/fontawesome-iconpicker.min.css') }}>
     <style>
-         .fade:not(.show) {
+        .fade:not(.show) {
             opacity: 100;
         }
 
@@ -137,15 +137,17 @@
         ul {
             list-style-type: none
         }
-        
+
         .form-input {
-            width:350px;
-            padding:10px;
-            }
-        .form-input img {
-            width:60%;
-            margin-bottom:10px;
+            width: 350px;
+            padding: 10px;
         }
+
+        .form-input img {
+            width: 60%;
+            margin-bottom: 10px;
+        }
+
         div>.required::after {
             content: '*';
             color: red
@@ -164,7 +166,8 @@
                         <div class="page-title-box">
                             <div class="float-right">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Transportation Management</a></li>
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Transportation Management</a>
+                                    </li>
                                     <li class="breadcrumb-item"><a href="">Transportation Categories</a></li>
                                     <li class="breadcrumb-item active">Edit </li>
                                 </ol>
@@ -183,7 +186,8 @@
                         </div>
                     @else
                         <div class="alert alert-danger" role="alert">
-                            <i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
+                            <i data-feather="info" class="align-self-center menu-icon "></i> <span
+                                class="font-weight-bold">Can't submit, please check the following error(s) first:</span><br>
                             <ul>
                                 @foreach (session('response')['errors'] as $error)
                                     <li> {{ $error[0] }}</li>
@@ -197,11 +201,13 @@
                 <div class="row mb-2">
                     <div class="col-12">
                         <div class="mb-0 float-left">
-                            <a href="/transportation" class="btn btn-primary m-1"> <i class="fa fa-arrow-left"></i><span> Back to
+                            <a href="/transportation" class="btn btn-primary m-1"> <i class="fa fa-arrow-left"></i><span>
+                                    Back to
                                     Transportation Vouchers</span></a>
                         </div>
                         <div class="mb-0 float-right">
-                            <button type="button" id="submit" class="btn btn-primary m-1" disabled> <span> Submit </span> <i class="fa fa-arrow-right"></i></button>
+                            <button type="button" id="submit" class="btn btn-primary m-1" disabled> <span> Submit
+                                </span> <i class="fa fa-arrow-right"></i></button>
                         </div>
                     </div>
                 </div>
@@ -210,48 +216,61 @@
                     <div class="col-12">
                         <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link active" id="pills-general-tab" data-bs-toggle="pill" data-bs-target="#pills-general" type="button" role="tab" aria-controls="pills-general"
-                                    aria-selected="true">General</button>
+                                <button class="nav-link active" id="pills-general-tab" data-bs-toggle="pill"
+                                    data-bs-target="#pills-general" type="button" role="tab"
+                                    aria-controls="pills-general" aria-selected="true">General</button>
                             </li>
-                            <li class="nav-item" role="presentation">
+                            {{-- <li class="nav-item" role="presentation">
                                 <button class="nav-link" id="pills-schedules-tab" data-bs-toggle="pill" data-bs-target="#pills-schedules" type="button" role="tab" aria-controls="pills-schedules"
                                     aria-selected="false">Time Slots</button>
-                            </li>
+                            </li> --}}
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="pills-demographics-tab" data-bs-toggle="pill" data-bs-target="#pills-demographics" type="button" role="tab"
+                                <button class="nav-link" id="pills-demographics-tab" data-bs-toggle="pill"
+                                    data-bs-target="#pills-demographics" type="button" role="tab"
                                     aria-controls="pills-demographics" aria-selected="false">Demographics</button>
                             </li>
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="pills-inclusions-tab" data-bs-toggle="pill" data-bs-target="#pills-inclusions" type="button" role="tab" aria-controls="pills-inclusions"
-                                    aria-selected="false">Inclusions and Exclusion</button>
+                                <button class="nav-link" id="pills-inclusions-tab" data-bs-toggle="pill"
+                                    data-bs-target="#pills-inclusions" type="button" role="tab"
+                                    aria-controls="pills-inclusions" aria-selected="false">Inclusions and Exclusion</button>
                             </li>
                         </ul>
-                        
-                        <form autocomplete="off" action="/transportation/update/{{$transportation['id']}}" method="POST" enctype="multipart/form-data" id="updateTransportation">
+
+                        <form autocomplete="off" action="/transportation/update/{{ $transportation['id'] }}" method="POST"
+                            enctype="multipart/form-data" id="updateTransportation">
                             @csrf
                             <div class="tab-content" id="pills-tabContent">
-                                <div class="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
+                                <div class="tab-pane fade show active" id="pills-general" role="tabpanel"
+                                    aria-labelledby="pills-general-tab">
                                     @include('transportation.edit.general')
-                                    <button type="button" id="generalNext" class="btn btn-primary float-right">Next to Time Slots</button>
+                                    <button type="button" id="generalNext" class="btn btn-primary float-right">Next to
+                                        Demographics</button>
                                 </div>
 
-                                <div class="tab-pane fade" id="pills-schedules" role="tabpanel" aria-labelledby="pills-schedules-tab">
+                                {{-- <div class="tab-pane fade" id="pills-schedules" role="tabpanel" aria-labelledby="pills-schedules-tab">
                                     @include('transportation.edit.schedules')
                                     <button type="button" id="schedulesBack" class="btn btn-secondary float-left">Back to General</button>
                                     <button type="button" id="schedulesNext" class="btn btn-primary float-right">Next to Demographics</button>
-                                </div>
+                                </div> --}}
 
-                                <div class="tab-pane fade" id="pills-demographics" role="tabpanel" aria-labelledby="pills-demographics-tab">
+                                <div class="tab-pane fade" id="pills-demographics" role="tabpanel"
+                                    aria-labelledby="pills-demographics-tab">
                                     @include('transportation.edit.demographics')
-                                    <button type="button" id="demographicsBack" class="btn btn-secondary float-left">Back to General</button>
-                                    <button type="button" id="demographicsNext" class="btn btn-primary float-right">Next to Transportation</button>
+                                    <button type="button" id="demographicsBack" class="btn btn-secondary float-left">Back
+                                        to General</button>
+                                    <button type="button" id="demographicsNext" class="btn btn-primary float-right">Next to
+                                        Transportation</button>
                                 </div>
-                                <div class="tab-pane fade" id="pills-inclusions" role="tabpanel" aria-labelledby="pills-inclusions-tab">
+                                <div class="tab-pane fade" id="pills-inclusions" role="tabpanel"
+                                    aria-labelledby="pills-inclusions-tab">
                                     @include('transportation.edit.inclusions')
-                                    <button type="button" id="inclusionBack" class="btn btn-secondary">Back to Transportation</button>
-                                    <button type="submit" type="submit" class="btn btn-primary float-right" id="inclusionsNext" disabled>Save</button>
+                                    <button type="button" id="inclusionBack" class="btn btn-secondary">Back to
+                                        Transportation</button>
+                                    <button type="submit" type="submit" class="btn btn-primary float-right"
+                                        id="inclusionsNext" disabled>Save</button>
                                 </div>
-                                <input type="hidden" name="voucherCategoryId" id="voucherCategoryId" value="{{ $voucherCategoryId }}">
+                                <input type="hidden" name="voucherCategoryId" id="voucherCategoryId"
+                                    value="{{ $voucherCategoryId }}">
                             </div>
                         </form>
                     </div>
@@ -262,31 +281,35 @@
 @endsection
 
 @section('customPageJS')
-<script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>
-<script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>
+    <script src={{ asset('iconpicker/js/bootstrap.min.js') }}></script>
+    <script src={{ asset('iconpicker/js/fontawesome-iconpicker.js') }}></script>
     <script>
-        $('#pills-general-tab, #schedulesBack').on('click', function(e) {
+        $('#pills-general-tab').on('click', function(e) {
             $('#pills-general-tab, #pills-general').addClass('show active');
-            $('#pills-demographics-tab, #pills-demographics, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions, #pills-schedules-tab, #pills-schedules').removeClass('active');
+            $('#pills-demographics-tab, #pills-demographics, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions')
+                .removeClass('active');
         });
 
-        $('#pills-schedules-tab, #generalNext, #demographicsBack').on('click', function(e) {
-            $('#pills-schedules-tab, #pills-schedules').addClass('show active');
-             $('#pills-general-tab, #pills-general, #pills-demographics-tab, #pills-demographics, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions').removeClass('active');
-        });
-
-        $('#pills-demographics-tab, #schedulesNext, #inclusionBack').on('click', function(e) {
+        $('#generalNext, #demographicsBack').on('click', function(e) {
             $('#pills-demographics-tab, #pills-demographics').addClass('show active');
-            $('#pills-general-tab, #pills-general, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions, #pills-schedules-tab, #pills-schedules').removeClass('active');
+            $('#pills-general-tab, #pills-general, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions')
+                .removeClass('active');
+        });
+
+        $('#pills-demographics-tab, #inclusionBack').on('click', function(e) {
+            $('#pills-demographics-tab, #pills-demographics').addClass('show active');
+            $('#pills-general-tab, #pills-general, #pills-transportation-tab, #pills-transportation, #pills-inclusions-tab, #pills-inclusions')
+                .removeClass('active');
         });
 
         $('#pills-inclusions-tab, #demographicsNext').on('click', function(e) {
             $('#pills-inclusions-tab, #pills-inclusions').addClass('show active');
-            $('#pills-general-tab, #pills-general, #pills-demographics-tab, #pills-demographics, #pills-transportation-tab, #pills-transportation').removeClass('active');
+            $('#pills-general-tab, #pills-general, #pills-demographics-tab, #pills-demographics, #pills-transportation-tab, #pills-transportation')
+                .removeClass('active');
         });
 
-        $(document).ready(function(){
-            carRental();  
+        $(document).ready(function() {
+            carRental();
             $('.icp-auto').iconpicker();
             document.getElementsByTagName('trix-editor')[0].value = "{!! !empty($transportation['voucher']) ? $transportation['voucher']['description'] : '' !!}"
         })
@@ -296,65 +319,62 @@
         })
 
 
-        $('#transportationCategoryId').on('change', function(){
+        $('#transportationCategoryId').on('change', function() {
             carRental();
         })
 
-        function carRental()
-        {
+        function carRental() {
             var category = $("#transportationCategoryId option:selected").text();
-            if(category == 'Car Rental')
-            {
+            if (category == 'Car Rental') {
                 $('.car-rental').css('display', 'block')
                 $('.inp-rental').attr('required', true)
-            }
-            else
-            {
+            } else {
                 $('.car-rental').css('display', 'none')
                 $('.inp-rental').attr('required', false)
             }
         }
 
-        function showPreview(event){
+        function showPreview(event) {
             $('.newElement').remove();
-            var count = parseInt("<?php echo count($transportation['voucher']['voucher_image']); ?>")
+            var count = parseInt("<?php echo $transportation->voucher->voucherImage->count(); ?>")
             var noOfImages = event.target.files.length;
             var total = count + noOfImages
-            for(i=count; i<total ; i++) {
+            for (i = count; i < total; i++) {
                 $('#tablePreviews').append(`
-                <tr id="row`+i+`" class="newElement">
+                <tr id="row` + i + `" class="newElement">
                     <td class="text-center">
-                        <input type="radio" value="`+i+`" name="primaryImage" class="primary-image required-field">
+                        <input type="radio" value="` + i + `" name="primaryImage" class="primary-image required-field">
                     </td>
                     <td>
                         <div class="form-input col-md-4">
                             <div class="preview">
-                                <img id="imagePreview`+i+`">
+                                <img id="imagePreview` + i + `">
                             </div>    
                         </div>
                     </td>
                      <td class="action">
-                        <a href="#newImages" class="btn btn-danger" id="deleteImage`+i+`" onclick="deleteRow(`+i+`)"><i class="fa fa-trash"></i> Delete</a>
+                        <a href="#newImages" class="btn btn-danger" id="deleteImage` + i + `" onclick="deleteRow(` +
+                    i + `)"><i class="fa fa-trash"></i> Delete</a>
                     </td>
                 </tr>
-                <input type="hidden" name="toDelete[]" id="toDelete`+i+`" class="newElement" value="0">
+                <input type="hidden" name="toDelete[]" id="toDelete` + i + `" class="newElement" value="0">
                 `)
                 $('#note').html("Tick radio button if you want to set an image as primary image.")
-                var preview = document.getElementById("imagePreview"+i);
+                var preview = document.getElementById("imagePreview" + i);
                 preview.style.display = "none";
             }
-            for(i=0; i<event.target.files.length ; i++) {
-                var idCtr = count+i;
+            for (i = 0; i < event.target.files.length; i++) {
+                var idCtr = count + i;
                 var src = URL.createObjectURL(event.target.files[i]);
-                var preview = document.getElementById("imagePreview"+idCtr);
+                var preview = document.getElementById("imagePreview" + idCtr);
                 preview.src = src;
                 preview.style.display = "block";
             }
         }
-        function deleteRow(index)
-        {
-            $('#row'+index).remove()
-            $('#toDelete'+index).val(1)
+
+        function deleteRow(index) {
+            $('#row' + index).remove()
+            $('#toDelete' + index).val(1)
         }
 
         $('#saveInclusion').on('click', function() {
@@ -378,8 +398,10 @@
                     } else {
                         var str = `<div class="col-4 mb-2">
                             <label class="container">
-                                <input type="checkbox" name="inclusions[]" id="check` + data['inclusion']['id'] + `" value="` + data['inclusion']['id'] + `" class="input-sm inclusions" checked>
-                                <span class="checkmark"><i class="` + data['inclusion']['icon'] + `"></i> ` + data['inclusion']['inclusion'] + `</span>
+                                <input type="checkbox" name="inclusions[]" id="check` + data['inclusion']['id'] +
+                            `" value="` + data['inclusion']['id'] + `" class="input-sm inclusions" checked>
+                                <span class="checkmark"><i class="` + data['inclusion']['icon'] + `"></i> ` + data[
+                                'inclusion']['inclusion'] + `</span>
                             </label>
                         </div>`;
                         $('#inclusionDiv').append(str)
@@ -413,8 +435,10 @@
                     } else {
                         var str = `<div class="col-4 mb-2">
                             <label class="container">
-                                <input type="checkbox" name="exclusions[]" id="check` + data['exclusion']['id'] + `" value="` + data['exclusion']['id'] + `" class="input-sm exclusions" checked>
-                                <span class="checkmark"><i class="` + data['exclusion']['icon'] + `"></i> ` + data['exclusion']['exclusion'] + `</span>
+                                <input type="checkbox" name="exclusions[]" id="check` + data['exclusion']['id'] +
+                            `" value="` + data['exclusion']['id'] + `" class="input-sm exclusions" checked>
+                                <span class="checkmark"><i class="` + data['exclusion']['icon'] + `"></i> ` + data[
+                                'exclusion']['exclusion'] + `</span>
                             </label>
                         </div>`;
                         $('#exclusionDiv').append(str)
@@ -431,50 +455,45 @@
             var required = document.getElementsByClassName('required-field')
             $('#submit').attr('disabled', false)
             $('#inclusionsNext').attr('disabled', false)
-            for(var x=0; x<required.length; x++)
-            {
-                if(required[x].value == '')
-                {
+            for (var x = 0; x < required.length; x++) {
+                if (required[x].value == '') {
                     $('#submit').attr('disabled', true)
                     $('#inclusionsNext').attr('disabled', true)
                 }
             }
         })
 
-        $('.required-field, .form-control, .trix-content').on('change', function(){
-        var required = document.getElementsByClassName('required-field')
-        $('#submit').attr('disabled', false)
-        $('#inclusionsNext').attr('disabled', false)
-        for(var x=0; x<required.length; x++)
-        {
-            if(required[x].value == '')
-            {
-                $('#submit').attr('disabled', true)
-                $('#inclusionsNext').attr('disabled', true)
+        $('.required-field, .form-control, .trix-content').on('change', function() {
+            var required = document.getElementsByClassName('required-field')
+            $('#submit').attr('disabled', false)
+            $('#inclusionsNext').attr('disabled', false)
+            for (var x = 0; x < required.length; x++) {
+                if (required[x].value == '') {
+                    $('#submit').attr('disabled', true)
+                    $('#inclusionsNext').attr('disabled', true)
+                }
             }
-        }
-    })
+        })
 
-    $('#submit, #inclusionsNext').on('click', function(event){
-        event.preventDefault();
-        var primary = document.getElementsByClassName('primary-image')
-        var hasPrimary = 0;
-        
-        for (var x = 0; x < primary.length; x++) {
-            if (primary[x].checked) {
-                hasPrimary = 1
+        $('#submit, #inclusionsNext').on('click', function(event) {
+            event.preventDefault();
+            var primary = document.getElementsByClassName('primary-image')
+            var hasPrimary = 0;
+
+            for (var x = 0; x < primary.length; x++) {
+                if (primary[x].checked) {
+                    hasPrimary = 1
+                }
             }
-        }
-        
 
-        if(primary.length == 0){
-            alert('Please upload at least 1 image')
-        }
-        else if(hasPrimary == 0 ){ 
-            alert('Select one primary image')
-        } else {
-            document.getElementById('updateTransportation').submit()
-        }
-    })
+
+            if (primary.length == 0) {
+                alert('Please upload at least 1 image')
+            } else if (hasPrimary == 0) {
+                alert('Select one primary image')
+            } else {
+                document.getElementById('updateTransportation').submit()
+            }
+        })
     </script>
 @endsection

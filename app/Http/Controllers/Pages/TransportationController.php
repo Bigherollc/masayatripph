@@ -46,7 +46,6 @@ class TransportationController extends Controller
                 'countries' => $countries,
                 'obsoleteTransportations' => $obsoleteTransportations,
             ]);
-
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
@@ -73,7 +72,6 @@ class TransportationController extends Controller
                 'voucherExclusions' => $voucherExclusions,
                 'voucherCategoryId' => $voucherCategoryId,
             ]);
-
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
@@ -89,16 +87,17 @@ class TransportationController extends Controller
                 'carRental',
                 'voucher.packageInclusion',
                 'voucher.packageExclusion',
-                'schedules'
+                'schedules',
+                'references.routes'
             ])->find($id);
 
             $countries = Country::all();
             $merchants = Merchant::all();
             $categories = TransportationCategory::where('status', 1)->get();
-            
+
             $transportationId = VoucherCategory::transportation();
             $voucherInclusions = VoucherInclusion::where('voucherCategoryId', $transportationId)->with('voucherCategory')->get();
-            
+
             // Map selected inclusions
             foreach ($voucherInclusions as $inclusion) {
                 $inclusion->isSelected = 0;
@@ -113,18 +112,18 @@ class TransportationController extends Controller
             }
 
             $voucherExclusions = VoucherExclusion::where('voucherCategoryId', $transportationId)->with('voucherCategory')->get();
-            
+
             // Map selected exclusions
             foreach ($voucherExclusions as $exclusion) {
                 $exclusion->isSelected = 0;
-                 if ($transportation->voucher && $transportation->voucher->packageExclusion) {
+                if ($transportation->voucher && $transportation->voucher->packageExclusion) {
                     foreach ($transportation->voucher->packageExclusion as $pkgExclusion) {
                         if ($pkgExclusion->voucherExclusionId == $exclusion->id) {
                             $exclusion->isSelected = 1;
                             break;
                         }
                     }
-                 }
+                }
             }
 
             return view('transportation.edit', [
@@ -137,7 +136,6 @@ class TransportationController extends Controller
                 'voucherExclusions' => $voucherExclusions,
                 'voucherCategoryId' => $transportationId,
             ]);
-
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
@@ -145,6 +143,7 @@ class TransportationController extends Controller
 
     public function store(Request $request)
     {
+
         try {
             DB::beginTransaction();
 
@@ -155,8 +154,8 @@ class TransportationController extends Controller
                     'voucherName' => 'required|string',
                     'quantity' => 'required|numeric',
                     'price' => 'required|numeric',
-                    'merchantId' => 'required|exists:merchant,id',
-                    'transportationCategoryId' => 'required|exists:transportationCategory,id',
+                    'merchantId' => 'required|exists:merchants,id',
+                    'transportationCategoryId' => 'required|exists:transportationCategories,id',
                 ]);
                 if ($validator->fails()) {
                     $response = ['errors' => $validator->messages(), 'message' => 'Error'];
@@ -182,13 +181,27 @@ class TransportationController extends Controller
                 ]);
             }
 
+            // Ensure we have at least one trip
+            \Illuminate\Support\Facades\Log::info('Checking trips...');
+            $trips = $request->input('trips', []);
+            if (empty($trips) || !isset($trips[0])) {
+                \Illuminate\Support\Facades\Log::warning('No trips found');
+                $response = ['errors' => ['trips' => ['At least one trip details (city, country, etc.) is required.']], 'message' => 'Error'];
+                return redirect()->back()->withInput()->withErrors($response['errors'])->with([
+                    'response' => $response,
+                    'pageType' => 'withHeader',
+                ]);
+            }
+            $firstTrip = $trips[0];
+
             // Create Voucher
+            \Illuminate\Support\Facades\Log::info('Creating Voucher...');
             $voucher = Voucher::create([
                 'voucherName' => $request->input('voucherName'),
                 'categoryId' => VoucherCategory::transportation(),
                 'quantity' => $request->input('quantity'),
-                'city' => $request->input('city'),
-                'country' => $request->input('country'),
+                'city' => $firstTrip['city'] ?? $request->input('city'), // Fallback if still passing old city
+                'country' => $firstTrip['country'] ?? $request->input('country'),
                 'validFrom' => $request->input('validFrom'),
                 'validUntil' => $request->input('validUntil'),
                 'noOfPax' => $request->input('noOfPax'),
@@ -197,29 +210,41 @@ class TransportationController extends Controller
                 'description' => $request->input('voucher-trixFields.description') ?? $request->input('description'), // Handle trix fields or direct input
                 'status' => 1,
             ]);
+            \Illuminate\Support\Facades\Log::info('Voucher Created ID: ' . $voucher->id);
 
-            // Create Transportation
+            // Create Transportation (Parent)
+            // We still save the first trip's start/end point to correct 'Main' column usage if needed, or leave it as the 'default' for listing.
+            // For now, let's take the first trip logic if available
+            $firstTrip = $request->input('trips.0', []);
+            \Illuminate\Support\Facades\Log::info('Creating Transportation...');
+
             $transportation = Transportation::create([
                 'transportationCategoryId' => $request->input('transportationCategoryId'),
                 'voucherId' => $voucher->id,
                 'merchantId' => $request->input('merchantId'),
-                'startingPoint' => $request->input('startingPoint'),
-                'endPoint' => $request->input('endPoint'),
+                'startingPoint' => $firstTrip['startingPoint'] ?? '',
+                'endPoint' => $firstTrip['endPoint'] ?? '',
+                'startTime' => $firstTrip['startTime'] ?? null,
+                'endTime' => $firstTrip['endTime'] ?? null,
             ]);
+            \Illuminate\Support\Facades\Log::info('Transportation Created ID: ' . $transportation->id);
 
-            // Create Transportation Schedules
-            if ($request->filled('schedules')) {
-                foreach ($request->input('schedules') as $time) {
-                    if (!empty($time)) {
-                        TransportationSchedule::create([
-                            'transportation_id' => $transportation->id,
-                            'start_time' => $time,
-                        ]);
-                    }
+            // Create Transportation References (Trips) & Routes
+            \Illuminate\Support\Facades\Log::info('Creating Transportation References...');
+            if ($request->filled('trips')) {
+                foreach ($request->input('trips') as $tripData) {
+                    TransportationSchedule::create([
+                        'transportation_id' => $transportation->id,
+                        'starting_point' => $tripData['startingPoint'],
+                        'start_time' => $tripData['startTime'],
+                        'end_point' => $tripData['endPoint'],
+                        'end_time' => $tripData['endTime'],
+                        'city' => $tripData['city'],
+                        'country' => $tripData['country'],
+                    ]);
                 }
-            }
-
-            // Create Voucher Images
+            }    // Create Voucher Images
+            \Illuminate\Support\Facades\Log::info('Creating Voucher Images...');
             $primaryImageIndex = $request->input('primaryImageIndex', 0); // Default to 0 if not set, or adjust as needed
             // NOTE: request->input('primaryImage') was used in original store call: 'primaryImageIndex' => $request->input('primaryImage'),
             $primaryImageIndex = $request->input('primaryImage');
@@ -232,7 +257,7 @@ class TransportationController extends Controller
                     'isPrimary' => $isPrimary,
                 ]);
             }
-
+            \Illuminate\Support\Facades\Log::info('Voucher Images Created');
             // Car Rental
             if ($request->input('transportationCategoryId') == TransportationCategory::carRental()) {
                 CarRental::create([
@@ -271,7 +296,7 @@ class TransportationController extends Controller
             ActionHistory::create([
                 'userId' => Auth::id(),
                 'action' => 'Add Transportation Voucher',
-                'description' => 'Added transportation voucher with name: '.$voucher->voucherName.' Transporation ID: '.$transportation->id,
+                'description' => 'Added transportation voucher with name: ' . $voucher->voucherName . ' Transporation ID: ' . $transportation->id,
             ]);
 
             DB::commit();
@@ -282,15 +307,17 @@ class TransportationController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (\Exception $e) {
             DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('Transportation Store Error: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error($e->getTraceAsString());
+
             // throw new \Exception($e->getMessage()); 
             // Better to return with error to view
-             return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()])->with([
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()])->with([
                 'response' => ['message' => 'Error: Is there any specific issue you encountered?', 'errors' => ['error' => [$e->getMessage()]]],
                 'pageType' => 'withHeader',
-             ]);
+            ]);
         }
     }
 
@@ -321,11 +348,11 @@ class TransportationController extends Controller
                 $ctr = 0;
                 foreach ($images as $image) {
                     $imagePath[$ctr] = Storage::disk(StorageSetting::getDefaultDisk())->put('voucher_images', $image);
-                $ctr++;
+                    $ctr++;
                 }
 
                 // Add new images
-                 foreach ($imagePath as $path) {
+                foreach ($imagePath as $path) {
                     VoucherImage::create([
                         'voucherId' => $transportation->voucherId,
                         'imagePath' => $path,
@@ -336,19 +363,19 @@ class TransportationController extends Controller
 
             // General Validation for Update
             $validator = Validator::make($request->all(), [
-                 'voucherName' => 'required|string',
-                 'quantity' => 'required|numeric',
-                 'price' => 'required|numeric',
-                 'merchantId' => 'required|exists:merchant,id',
-                 'transportationCategoryId' => 'required|exists:transportationCategory,id',
+                'voucherName' => 'required|string',
+                'quantity' => 'required|numeric',
+                'price' => 'required|numeric',
+                'merchantId' => 'required|exists:merchants,id',
+                'transportationCategoryId' => 'required|exists:transportationCategories,id',
             ]);
 
             if ($validator->fails()) {
-                 $response = ['errors' => $validator->messages(), 'message' => 'Error'];
-                 return redirect()->back()->withInput()->withErrors($response['errors'])->with([
-                     'response' => $response,
-                     'pageType' => 'withHeader',
-                 ]);
+                $response = ['errors' => $validator->messages(), 'message' => 'Error'];
+                return redirect()->back()->withInput()->withErrors($response['errors'])->with([
+                    'response' => $response,
+                    'pageType' => 'withHeader',
+                ]);
             }
 
             // Update Voucher
@@ -371,66 +398,31 @@ class TransportationController extends Controller
             // Original logic: Iterate all existing images (including new ones if they were refetched, but here we just added them).
             // The logic in API controller `updateTransportation` iterated `VoucherImage::where('voucherId', $transportation->voucherId)->get()`
             // `toDelete` array helps. `primaryImageIndex` refers to the index in the list of ALL images.
-            
+
             // We need to fetch all images again to match the frontend index or logic.
             // CAUTION: The frontend probably sends `toDelete` indices matching the CURRENT list of images.
             // New images are just added.
-            
+
             // Let's check how the frontend handles this. Usually `toDelete` is an array of IDs or boolean flags mapping to existing images.
             // API Controller said:
             // $imageToDelete = VoucherImage::where('voucherId', $transportation->voucherId)->get();
             // foreach ($imageToDelete as $image) { if ($request->input('toDelete')[$ctr] == 1) ... }
             // So `toDelete` is a list of flags matching the order of images in DB? That's risky but that's how it was.
-            
+
             $existingImages = VoucherImage::where('voucherId', $transportation->voucherId)->get();
             // If new images were added, they are at the end? IDK.
             // The API controller added new images BEFORE processing `toDelete`. 
-            // "$this->voucherImageController->storeVoucherImage($this->voucherImageRequest);" (adds new)
-            // "$imageToDelete = VoucherImage::where('voucherId', $transportation->voucherId)->get();" (gets all)
-            // So yes, it fetches ALL images (including new ones) and iterates.
-            
-            // IMPORTANT: `toDelete` from request probably corresponds to the images loaded in the FORM (old images).
-            // If we add new images, they shouldn't be affected by `toDelete` (which should only have flags for old images).
-            // But the API code does: `foreach ($imageToDelete as $image)` and uses `$ctr` on `$request->input('toDelete')`.
-            // If `$request->input('toDelete')` has fewer items than `$imageToDelete` (due to new images), it might error or behave weirdly.
-            // However, assume the user only deletes OLD images.
-            // Wait, the API logic was:
-            
-            /*
-            $this->voucherImageRequest->request->add([ ... 'primaryImageIndex' => -1 ]);
-            $voucherImage = $this->voucherImageController->storeVoucherImage($this->voucherImageRequest); // Adds new images
-            
-            $imageToDelete = VoucherImage::where('voucherId', $transportation->voucherId)->get(); // Get ALL (including new)
-            $ctr = 0;
-            foreach ($imageToDelete as $image) {
-                if ($request->input('toDelete')[$ctr] == 1) { ... }
-                else {
-                    $image->isPrimary = $request->input('primaryImageIndex') == $ctr; 
-                    $image->save();
-                }
-                $ctr++;
-            }
-            */
-            
-            // If `toDelete` comes from frontend, it matches the images displayed. New images aren't displayed yet.
-            // So `toDelete` length < `$imageToDelete` length.
-            // Accessing `$request->input('toDelete')[$ctr]` where `$ctr` >= length will be null/undefined.
-            // In PHP, this might throw Notice or return null (treated as 0/false).
-            // So new images won't be deleted. That works.
-            
-            // Primary Image Index: User selects one as primary. The index refers to the combined list?
-            
             $allImages = VoucherImage::where('voucherId', $transportation->voucherId)->get();
             $ctr = 0;
             $toDelete = $request->input('toDelete') ?? [];
             $primaryIndex = $request->input('primaryImage'); // Original used 'primaryImage'? verify. 'primaryImageIndex' in store, 'primaryImage' in update request usage in stored procedure? 
             // Pages/TransportationController store: 'primaryImageIndex' => $request->input('primaryImage'),
             // Pages/TransportationController update: 'primaryImageIndex' => $request->input('primaryImage'),
-            
+
             foreach ($allImages as $image) {
                 // Check if marked for deletion (only for existing indices)
                 $shouldDelete = isset($toDelete[$ctr]) && $toDelete[$ctr] == 1;
-                
+
                 if ($shouldDelete) {
                     Storage::delete($image->imagePath);
                     $image->delete();
@@ -445,15 +437,15 @@ class TransportationController extends Controller
             // Car Rental Logic
             if ($request->input('transportationCategoryId') == TransportationCategory::carRental()) {
                 if ($transportation->transportationCategoryId == TransportationCategory::carRental() && $transportation->carRental) {
-                     $transportation->carRental->update([
+                    $transportation->carRental->update([
                         'carModel' => $request->input('carModel'),
                         'plateNo' => $request->input('plateNo'),
                         'carType' => $request->input('carType'),
                         'capacity' => $request->input('capacity'),
-                     ]);
+                    ]);
                 } else {
                     // Create new if it didn't exist or wasn't car rental before
-                     CarRental::create([
+                    CarRental::create([
                         'transportationId' => $transportation->id,
                         'carModel' => $request->input('carModel'),
                         'plateNo' => $request->input('plateNo'),
@@ -469,27 +461,35 @@ class TransportationController extends Controller
             }
 
             // Update Transportation
+            // Use same $firstTrip variable
             $transportation->update([
                 'transportationCategoryId' => $request->input('transportationCategoryId'),
                 'merchantId' => $request->input('merchantId'),
-                'startingPoint' => $request->input('startingPoint'),
-                'endPoint' => $request->input('endPoint'),
+                'startingPoint' => $firstTrip['startingPoint'] ?? $transportation->startingPoint,
+                'endPoint' => $firstTrip['endPoint'] ?? $transportation->endPoint,
+                'startTime' => $firstTrip['startTime'] ?? $transportation->startTime,
+                'endTime' => $firstTrip['endTime'] ?? $transportation->endTime,
             ]);
 
-            // Update Transportation Schedules
-            TransportationSchedule::where('transportation_id', $transportation->id)->delete();
-            if ($request->filled('schedules')) {
-                foreach ($request->input('schedules') as $time) {
-                    if (!empty($time)) {
-                        TransportationSchedule::create([
-                            'transportation_id' => $transportation->id,
-                            'start_time' => $time,
-                        ]);
-                    }
-                }
-            }
+            // Recreate Trips (References)
+            \App\Models\TransportationReference::where('transportation_id', $transportation->id)->delete();
 
-            // Voucher Inclusion
+            if ($request->filled('trips')) {
+                foreach ($request->input('trips') as $tripData) {
+                    // Ensure required fields exist or handle gracefully
+                    if (empty($tripData['startingPoint'])) continue;
+
+                    $reference = \App\Models\TransportationReference::create([
+                        'transportation_id' => $transportation->id,
+                        'starting_point' => $tripData['startingPoint'],
+                        'end_point' => $tripData['endPoint'],
+                        'city' => $tripData['city'],
+                        'country' => $tripData['country'],
+                        'start_time' => $tripData['startTime'],
+                        'end_time' => $tripData['endTime'],
+                    ]);
+                }
+            }        // Voucher Inclusion
             VoucherPackageInclusion::where('voucherId', $voucher->id)->delete();
             if ($request->filled('inclusions')) {
                 foreach ($request->input('inclusions') as $inclusionId) {
@@ -517,24 +517,23 @@ class TransportationController extends Controller
             ActionHistory::create([
                 'userId' => Auth::id(),
                 'action' => 'Update Transportation Voucher',
-                'description' => 'Updated transportation voucher with name: '.$voucher->voucherName.' Transporation ID: '.$transportation->id,
+                'description' => 'Updated transportation voucher with name: ' . $voucher->voucherName . ' Transporation ID: ' . $transportation->id,
             ]);
 
             DB::commit();
-            
+
             $response = ['message' => 'Transportation Updated!'];
 
             return redirect()->back()->withInput()->with([
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (\Exception $e) {
             DB::rollBack();
-             return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()])->with([
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()])->with([
                 'response' => ['message' => 'Error', 'errors' => ['error' => [$e->getMessage()]]],
                 'pageType' => 'withHeader',
-             ]);
+            ]);
         }
     }
 
@@ -546,9 +545,9 @@ class TransportationController extends Controller
             // Verify if route passes encrypted ID. 
             // In typical Laravel routes, ID is clean unless explicitly encrypted in view.
             // The original controller did `Crypt::decryptString($id)`. I should keep it.
-            
+
             $id = Crypt::decryptString($id);
-            
+
             $voucher = Voucher::find($id);
             if (!$voucher) {
                 throw new \Exception("Voucher not found");
@@ -569,7 +568,7 @@ class TransportationController extends Controller
             ActionHistory::create([
                 'userId' => Auth::id(),
                 'action' => $action,
-                'description' => $action.' '.$voucher->voucherName,
+                'description' => $action . ' ' . $voucher->voucherName,
             ]);
 
             $response = ['message' => $message];
@@ -578,12 +577,11 @@ class TransportationController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (\Exception $e) {
-             return redirect()->back()->withErrors(['error' => $e->getMessage()])->with([
+            return redirect()->back()->withErrors(['error' => $e->getMessage()])->with([
                 'response' => ['message' => 'Error', 'errors' => ['error' => [$e->getMessage()]]],
                 'pageType' => 'withHeader',
-             ]);
+            ]);
         }
     }
 }

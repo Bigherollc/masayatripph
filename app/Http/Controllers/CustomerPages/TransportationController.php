@@ -27,10 +27,10 @@ class TransportationController extends Controller
         })->with(['voucher.voucherImage', 'schedules', 'transportationCategory']);
 
         if ($request->has('location') && $request->location != '') {
-             $query->where(function($q) use ($request) {
+            $query->where(function ($q) use ($request) {
                 $q->where('startingPoint', 'like', '%' . $request->location . '%')
-                  ->orWhere('endPoint', 'like', '%' . $request->location . '%');
-             });
+                    ->orWhere('endPoint', 'like', '%' . $request->location . '%');
+            });
         }
 
         // Apply sorting
@@ -38,15 +38,22 @@ class TransportationController extends Controller
             switch ($request->sort) {
                 case 'price_low':
                     $query->join('vouchers', 'transportations.voucherId', '=', 'vouchers.id')
-                          ->orderBy('vouchers.price', 'asc')
-                          ->select('transportations.*'); 
+                        ->orderBy('vouchers.price', 'asc')
+                        ->select('transportations.*');
                     break;
                 case 'price_high':
                     $query->join('vouchers', 'transportations.voucherId', '=', 'vouchers.id')
-                          ->orderBy('vouchers.price', 'desc')
-                          ->select('transportations.*');
+                        ->orderBy('vouchers.price', 'desc')
+                        ->select('transportations.*');
                     break;
             }
+        }
+
+        // Apply car type filter
+        if ($request->has('car_type') && is_array($request->car_type)) {
+            $query->whereHas('carRental', function ($q) use ($request) {
+                $q->whereIn('carType', $request->car_type);
+            });
         }
 
         $transportations = $query->paginate(12);
@@ -56,7 +63,7 @@ class TransportationController extends Controller
 
     public function show($id)
     {
-        $transportation = Transportation::with(['voucher.voucherImage', 'schedules', 'transportationCategory'])
+        $transportation = Transportation::with(['voucher.voucherImage', 'schedules', 'routes', 'transportationCategory'])
             ->where('id', $id)
             ->firstOrFail();
 
@@ -71,8 +78,23 @@ class TransportationController extends Controller
 
         $date = $request->input('date');
         $timeSlot = $request->input('time_slot');
+        $passengers = $request->input('passengers', 1);
 
-        return view('customer.transportation.checkout', compact('transportation', 'date', 'timeSlot'));
+        // Availability Check
+        // Clean date format if needed
+        $checkDate = date('Y-m-d', strtotime($date));
+
+        $bookedCount = TransactionTransportationDetail::where('transportationId', $transportation->id)
+            ->where('consumedAt', 'like', $checkDate . '%')
+            ->sum('count');
+
+        $totalCapacity = $transportation->voucher->quantity;
+
+        if (($bookedCount + $passengers) > $totalCapacity) {
+            return back()->withErrors(['msg' => 'Not enough seats available. Available: ' . ($totalCapacity - $bookedCount)])->withInput();
+        }
+
+        return view('customer.transportation.checkout', compact('transportation', 'date', 'timeSlot', 'passengers'));
     }
 
     public function processCheckout(Request $request)
@@ -81,10 +103,11 @@ class TransportationController extends Controller
             'transportation_id' => 'required|exists:transportations,id',
             'date' => 'required|date',
             'time_slot' => 'nullable|string',
+            'passengers' => 'required|integer|min:1',
             'first_name' => 'required|string',
             'last_name' => 'required|string',
             'email' => 'required|email',
-            'phone' => 'required|string', 
+            'phone' => 'required|string',
             'special_request' => 'nullable|string',
         ]);
 
@@ -93,35 +116,47 @@ class TransportationController extends Controller
 
             $user = Auth::user();
             $transportation = Transportation::with('voucher')->findOrFail($validated['transportation_id']);
-            
+
+            // Double Check Availability
+            $checkDate = date('Y-m-d', strtotime($validated['date']));
+            $bookedCount = TransactionTransportationDetail::where('transportationId', $transportation->id)
+                ->where('consumedAt', 'like', $checkDate . '%')
+                ->sum('count');
+
+            if (($bookedCount + $validated['passengers']) > $transportation->voucher->quantity) {
+                return back()->withErrors(['msg' => 'Not enough seats available. Please try again.'])->withInput();
+            }
+
             // 1. Transaction
             $transactionNo = $this->generateTransactionNumber();
-            
+
             $unpaidStatusId = TransactionStatus::unpaid();
             if (!$unpaidStatusId) {
-                 // Fallback if null, though unlikely if seeded
-                 $unpaidStatusId = 1; 
+                // Fallback if null, though unlikely if seeded
+                $unpaidStatusId = 1;
             }
+
+            $totalPrice = $transportation->voucher->price * $validated['passengers'];
 
             $transaction = new Transaction([
                 'transactionNumber' => $transactionNo,
-                'userId' => $user ? $user->id : null, 
+                'userId' => $user ? $user->id : null,
                 'transactionStatusId' => $unpaidStatusId,
                 'orderDate' => now(),
-                'paymentMethod' => 'N/A', 
+                'paymentMethod' => 'N/A',
                 'unitPrice' => $transportation->voucher->price,
-                'totalPrice' => $transportation->voucher->price, 
-                'currency' => 'PHP', 
+                'totalPrice' => $totalPrice,
+                'currency' => 'PHP',
             ]);
             $transaction->save();
 
             // 2. Transaction Deal & Type
             $transactionType = TransactionType::where('transactionType', 'Transportation')->first();
-            if(!$transactionType) {
-                 $transactionType = new TransactionType(['transactionType' => 'Transportation']);
-                 $transactionType->save();
+            if (!$transactionType) {
+                $transactionType = new TransactionType(['transactionType' => 'Transportation']);
+                $transactionType->save();
             }
-            
+
             $transactionDeal = new TransactionDeal([
                 'transactionId' => $transaction->id,
                 'transactionTypeId' => $transactionType->id,
@@ -132,8 +167,8 @@ class TransportationController extends Controller
             $detail = new TransactionTransportationDetail([
                 'transactionDealsId' => $transactionDeal->id,
                 'transportationId' => $transportation->id,
-                'voucherNo' => null, 
-                'count' => 1,
+                'voucherNo' => null, // Generated later or null
+                'count' => $validated['passengers'],
                 'consumedAt' => $validated['date'] . ($validated['time_slot'] ? ' ' . $validated['time_slot'] : ''),
             ]);
             $detail->save();
@@ -147,9 +182,9 @@ class TransportationController extends Controller
                 // 'specialRequest' => $validated['special_request'], // Not in fillable of GuestInformation, might belong to Transaction?
             ]);
             $guestInfo->save();
-            
+
             // Save special request to transaction if needed
-            if($validated['special_request']) {
+            if ($validated['special_request']) {
                 $transaction->specialRequest = $validated['special_request'];
                 $transaction->save();
             }
@@ -157,7 +192,6 @@ class TransportationController extends Controller
             DB::commit();
 
             return redirect()->route('customer.transportation.payment', ['id' => Crypt::encryptString($transaction->id)]);
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['msg' => 'Error processing checkout: ' . $e->getMessage()]);
@@ -169,27 +203,27 @@ class TransportationController extends Controller
         try {
             $decryptedId = Crypt::decryptString($id);
             $transaction = Transaction::with(['transactionDeal.transactionTransportationDetail.transportation.voucher.images', 'transactionDeal.transactionTransportationDetail.transportation.transportationCategory'])->findOrFail($decryptedId);
-            
+
             $detail = TransactionTransportationDetail::where('transactionDealsId', $transaction->transactionDeal->first()->id)->first();
-             
-             $transportation = $detail->transportation;
-             $date = $detail->consumedAt;
-             
-             $dateTime = new \DateTime($date);
-             $dateOnly = $dateTime->format('Y-m-d');
-             $timeSlot = $dateTime->format('H:i:s');
-             
+
+            $transportation = $detail->transportation;
+            $date = $detail->consumedAt;
+
+            $dateTime = new \DateTime($date);
+            $dateOnly = $dateTime->format('Y-m-d');
+            $timeSlot = $dateTime->format('H:i:s');
+
             return view('customer.transportation.payment', [
                 'transaction' => $transaction,
                 'transportation' => $transportation,
                 'date' => $dateOnly,
                 'timeSlot' => $timeSlot != '00:00:00' ? $timeSlot : null,
-                'masaya' => app(\App\Services\MasayaServices::class), 
-                'masayaPoints' => 0, 
-                'profile' => [], 
-                'checkAvailability' => ['message' => 'Success'], 
-                'noOfRooms' => 1, 
-                'nights' => 1, 
+                'masaya' => app(\App\Services\MasayaServices::class),
+                'masayaPoints' => 0,
+                'profile' => [],
+                'checkAvailability' => ['message' => 'Success'],
+                'noOfRooms' => 1,
+                'nights' => 1,
             ]);
         } catch (DecryptException $e) {
             abort(404);
@@ -204,12 +238,12 @@ class TransportationController extends Controller
 
             // 1. Prepare PayMaya Payload
             $client = new \GuzzleHttp\Client();
-            
+
             // Mock items
             $items = [
                 [
                     'name' => 'Transportation Booking',
-                    'quantity' => 1, 
+                    'quantity' => 1,
                     'code' => 'TRANS-' . $transaction->id,
                     'amount' => [
                         'value' => $transaction->totalPrice,
@@ -234,12 +268,12 @@ class TransportationController extends Controller
                 ]
             ];
 
-            $user = Auth::user(); 
+            $user = Auth::user();
 
             $response = $client->request('POST', 'https://pg-sandbox.paymaya.com/checkout/v1/checkouts', [
                 'headers' => [
                     'accept' => 'application/json',
-                    'authorization' => 'Basic '.base64_encode(env('MAYA_PK')),
+                    'authorization' => 'Basic ' . base64_encode(env('MAYA_PK')),
                     'content-type' => 'application/json',
                 ],
                 'body' => json_encode([
@@ -270,7 +304,6 @@ class TransportationController extends Controller
             }
 
             return back()->with('response', ['message' => 'Error', 'errors' => [['Failed to initiate payment.']]]);
-
         } catch (\Exception $e) {
             return back()->with('response', ['message' => 'Error', 'errors' => [[$e->getMessage()]]]);
         }
@@ -279,19 +312,19 @@ class TransportationController extends Controller
     public function paymentSuccess($id)
     {
         $transactionId = Crypt::decryptString($id);
-        $transaction = Transaction::find($transactionId);
+        $transaction = Transaction::with(['transactionDeal.transactionTransportationDetail.transportation.voucher', 'transactionDeal.transactionTransportationDetail.transportation.transportationCategory'])->find($transactionId);
         if ($transaction) {
             $paidStatus = TransactionStatus::where('transactionStatus', 'Paid')->first();
             $transaction->transactionStatusId = $paidStatus->id;
-            $transaction->paymentMethod = 'Credit Card'; 
+            $transaction->paymentMethod = 'Credit Card';
             $transaction->save();
         }
-        return redirect()->route('customer.transportation.list')->with('success', 'Payment Successful! Booking Confirmed.');
+        return view('customer.transportation.success', compact('transaction'));
     }
 
     public function paymentFailed($id)
     {
-         return redirect()->route('customer.transportation.payment', ['id' => $id])->with('response', ['message' => 'Validation Error', 'errors' => [['Payment Failed or Cancelled.']]]); 
+        return redirect()->route('customer.transportation.payment', ['id' => $id])->with('response', ['message' => 'Validation Error', 'errors' => [['Payment Failed or Cancelled.']]]);
     }
 
     private function generateTransactionNumber()

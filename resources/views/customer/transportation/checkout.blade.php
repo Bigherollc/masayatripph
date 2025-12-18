@@ -316,9 +316,11 @@
                     <div class="single-content">
                         <nav aria-label="breadcrumb" class="d-block">
                             <ul class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="{{ route('customer.transportation.list') }}">Transportation</a></li>
+                                <li class="breadcrumb-item"><a
+                                        href="{{ route('customer.transportation.list') }}">Transportation</a></li>
                                 <li class="breadcrumb-item">
-                                    <a href="{{ route('customer.transportation.show', $transportation->id) }}">{{ $transportation->voucher->name }}</a>
+                                    <a
+                                        href="{{ route('customer.transportation.show', $transportation->id) }}">{{ $transportation->voucher->voucherName }}</a>
                                 </li>
                                 <li class="breadcrumb-item active text-muted" aria-current="page">
                                     Checkout</li>
@@ -327,34 +329,38 @@
 
                         <div class="row h-100 align-items-center mt-2">
                             <div class="col-md-4 h-100 ">
-                                <div id="carouselExampleAutoplaying" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
+                                <div id="carouselExampleAutoplaying" class="carousel slide w-100 carousel-fade"
+                                    data-bs-ride="carousel">
                                     <div class="carousel-inner">
                                         @forelse($transportation->voucher->images as $key => $image)
-                                        <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
-                                            <div class="cover-image-main"
-                                                style="background-image: url('{{ getImageResource($image->imagePath) }}');">
+                                            <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
+                                                <div class="cover-image-main"
+                                                    style="background-image: url('{{ getImageResource($image->imagePath) }}');">
+                                                </div>
                                             </div>
-                                        </div>
                                         @empty
-                                        <div class="carousel-item active">
-                                            <div class="cover-image-main"
-                                                style="background-image: url('{{ asset('images/no-image-available.png') }}');">
+                                            <div class="carousel-item active">
+                                                <div class="cover-image-main"
+                                                    style="background-image: url('{{ asset('images/no-image-available.png') }}');">
+                                                </div>
                                             </div>
-                                        </div>
                                         @endforelse
                                     </div>
-                                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleAutoplaying" data-bs-slide="prev">
+                                    <button class="carousel-control-prev" type="button"
+                                        data-bs-target="#carouselExampleAutoplaying" data-bs-slide="prev">
                                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                                         <span class="visually-hidden">Previous</span>
                                     </button>
-                                    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleAutoplaying" data-bs-slide="next">
+                                    <button class="carousel-control-next" type="button"
+                                        data-bs-target="#carouselExampleAutoplaying" data-bs-slide="next">
                                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
                                         <span class="visually-hidden">Next</span>
                                     </button>
                                 </div>
                             </div>
                             <div class="col-md-8 h-100">
-                                <div class="fs-5 lh-1 fw-bold mt-2 text-dark text-truncate">{{ $transportation->voucher->name }}</div>
+                                <div class="fs-5 lh-1 fw-bold mt-2 text-dark text-truncate">
+                                    {{ $transportation->voucher->voucherName }}</div>
                                 {{-- <div class="d-flex gap-2 mt-1">
                                     <div class="rating" id="hotelDetails">
                                         <span class="fa fa-star"></span>
@@ -370,21 +376,25 @@
                                     {{ strip_tags($transportation->voucher->description) }}
                                 </p>
                                 <div class="d-flex my-2 gap-2 align-items-center">
-                                    <div class="custom-font-h5">{{ $transportation->startingPoint }} - {{ $transportation->endPoint }}</div>
+                                    <div class="custom-font-h5">{{ $transportation->startingPoint }} -
+                                        {{ $transportation->endPoint }}</div>
                                 </div>
                             </div>
                         </div>
 
 
 
-                        <form action="{{ route('customer.transportation.processCheckout') }}" method="POST" id="checkoutForm">
+                        @inject('masaya', 'App\Services\MasayaServices')
+                        <form action="{{ route('customer.transportation.processCheckout') }}" method="POST"
+                            id="checkoutForm">
                             @csrf
                             <input type="hidden" name="transportation_id" value="{{ $transportation->id }}">
                             <input type="hidden" name="date" value="{{ $date }}">
                             <input type="hidden" name="time_slot" value="{{ $timeSlot }}">
+                            <input type="hidden" name="passengers" value="{{ $passengers ?? 1 }}">
 
                             <div class="d-flex flex-column border mt-4 p-3 rounded">
-                                <div class="custom-font-h2 mb-1 theme">Guest Info</div>
+                                <div class="custom-font-h2 mb-1 theme">Guest Info ({{ $passengers ?? 1 }} Pax)</div>
                                 {{-- <p class="custom-font-h6">Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid, eaque.</p> --}}
 
                                 <div class="row mt-2">
@@ -393,14 +403,18 @@
                                             <label class="custom-font-h6 m-0" for="firstName">
                                                 First Name <span class="text-danger">*</span>
                                             </label>
-                                            <input class="customInput" type="text" name="first_name" id="firstName" placeholder="First Name" value="{{ Auth::check() ? Auth::user()->firstName : '' }}" required>
+                                            <input class="customInput" type="text" name="first_name" id="firstName"
+                                                placeholder="First Name"
+                                                value="{{ Auth::check() ? Auth::user()->firstName : '' }}" required>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group mb-2">
                                             <label class="custom-font-h6 m-0" for="lastName">
                                                 Last Name <span class="text-danger">*</span></label>
-                                            <input class="customInput" type="text" name="last_name" id="lastName" placeholder="Last Name" value="{{ Auth::check() ? Auth::user()->lastName : '' }}" required>
+                                            <input class="customInput" type="text" name="last_name" id="lastName"
+                                                placeholder="Last Name"
+                                                value="{{ Auth::check() ? Auth::user()->lastName : '' }}" required>
                                         </div>
                                     </div>
                                     <div class="col-md-12">
@@ -408,7 +422,9 @@
                                             <label class="custom-font-h6 m-0" for="email">
                                                 Email <span class="text-danger">*</span>
                                             </label>
-                                            <input class="customInput" type="email" name="email" id="email" placeholder="Email Address" value="{{ Auth::check() ? Auth::user()->email : '' }}" required>
+                                            <input class="customInput" type="email" name="email" id="email"
+                                                placeholder="Email Address"
+                                                value="{{ Auth::check() ? Auth::user()->email : '' }}" required>
                                         </div>
                                     </div>
                                     <div class="col-md-12">
@@ -416,7 +432,9 @@
                                             <label class="custom-font-h6 m-0" for="phone">
                                                 Phone Number <span class="text-danger">*</span>
                                             </label>
-                                            <input class="customInput" type="tel" name="phone" id="phone" placeholder="Phone Number" class="w-100" value="{{ Auth::check() ? Auth::user()->phoneNumber : '' }}" required>
+                                            <input class="customInput" type="tel" name="phone" id="phone"
+                                                placeholder="Phone Number" class="w-100"
+                                                value="{{ Auth::check() ? Auth::user()->phoneNumber : '' }}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -424,7 +442,8 @@
 
                             <div class="d-flex flex-column border mt-4 p-3 rounded">
                                 <div class="d-flex gap-1 align-items-center mb-1">
-                                    <div class="custom-font-h2 theme">Additional details</div> <small class="text-muted" style="font-size: 12px;">(Optional)</small>
+                                    <div class="custom-font-h2 theme">Additional details</div> <small class="text-muted"
+                                        style="font-size: 12px;">(Optional)</small>
                                 </div>
                                 <p class="custom-font-h6">Do you have special requirements?</p>
 
@@ -446,35 +465,48 @@
                         <div class="list-sidebar">
                             <div class="border rounded mt-5 p-4 py-6">
                                 <div class="mb-1 text-dark custom-font-h2">Price Details</div>
-                                @if($date)
-                                <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
-                                    <div class="custom-font-h6">Date</div>
-                                    <div class="custom-font-h6">{{ \Carbon\Carbon::parse($date)->format('M d, Y') }}</div>
-                                </div>
+                                @if ($date)
+                                    <div class="d-flex justify-content-between p-1"
+                                        style="border-bottom:1px dashed black;">
+                                        <div class="custom-font-h6">Date</div>
+                                        <div class="custom-font-h6">{{ \Carbon\Carbon::parse($date)->format('M d, Y') }}
+                                        </div>
+                                    </div>
                                 @endif
-                                @if($timeSlot)
-                                <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
-                                    <div class="custom-font-h6">Time</div>
-                                    <div class="custom-font-h6">{{ \Carbon\Carbon::parse($timeSlot)->format('h:i A') }}</div>
-                                </div>
+                                @if ($timeSlot)
+                                    <div class="d-flex justify-content-between p-1"
+                                        style="border-bottom:1px dashed black;">
+                                        <div class="custom-font-h6">Time</div>
+                                        <div class="custom-font-h6">
+                                            {{ \Carbon\Carbon::parse($timeSlot)->format('h:i A') }}</div>
+                                    </div>
                                 @endif
                                 <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
-                                    <div class="custom-font-h6">Price</div>
-                                    <div class="custom-font-h6">{{ session('currency') ?? 'PHP' }} {{ number_format($transportation->voucher->price, 2) }}</div>
+                                    <div class="custom-font-h6">Passengers</div>
+                                    <div class="custom-font-h6">{{ $passengers ?? 1 }} Pax</div>
+                                </div>
+                                <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
+                                    <div class="custom-font-h6">Price / Pax</div>
+                                    <div class="custom-font-h6">
+                                        {{ $masaya->convert($transportation->voucher->price)->format() }}</div>
                                 </div>
                                 <div class="d-flex justify-content-between p-1">
                                     <div class="custom-font-h6">Total</div>
-                                    <div class="custom-font-h2 fw-bold text-dark">{{ session('currency') ?? 'PHP' }} {{ number_format($transportation->voucher->price, 2) }}</div>
+                                    <div class="custom-font-h2 fw-bold text-dark">
+                                        {{ $masaya->convert($transportation->voucher->price * ($passengers ?? 1))->format() }}
+                                    </div>
                                 </div>
                                 <div class="mt-3">
-                                   <button type="submit" form="checkoutForm" class="btn bg-theme text-white w-100 py-2 rounded">Confirm Booking</button>
+                                    <button type="submit" form="checkoutForm"
+                                        class="btn bg-theme text-white w-100 py-2 rounded">Confirm Booking</button>
                                 </div>
 
                             </div>
                             <div class="border rounded mt-3 p-4 py-6">
 
                                 <div class="mb-1 text-dark custom-font-h2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" height="22">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" height="22">
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
                                     </svg>
@@ -482,7 +514,8 @@
 
                                 </div>
                                 <p class="custom-font-h6">
-                                    Vouchers are non-cancellable and non-refundable. Please ensure that all details are correct before completing your purchase. </p>
+                                    Vouchers are non-cancellable and non-refundable. Please ensure that all details are
+                                    correct before completing your purchase. </p>
                             </div>
                         </div>
                     </div>
