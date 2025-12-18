@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
+    protected $hidden = ['description'];
+
     protected $fillable = [
         'user_id',
         'category_id',
@@ -42,8 +44,8 @@ class Post extends Model
     public function featured_image()
     {
         return $this->hasMany(PostMedia::class, 'post_id', 'id')
-            ->where('isPrimary',1)
-            ->select(['id','post_id','media_type','file_path']);
+            ->where('isPrimary', 1)
+            ->select(['id', 'post_id', 'media_type', 'file_path']);
     }
 
     public function getImageAttribute()
@@ -56,5 +58,4 @@ class Post extends Model
     {
         return $this->hasMany(PostRating::class);
     }
-
 }

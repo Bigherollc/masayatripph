@@ -53,14 +53,15 @@ class HomePageController extends Controller
     // }
     // }
 
-    public function index(Request $request,
+    public function index(
+        Request $request,
         CountryController $countryController,
         RoomTypeController $roomTypeController,
         BannerController $bannerController,
         \App\Http\Controllers\HotelController $hotelController,
         TourController $tourController,
-        DiningController $diningController)
-    {
+        DiningController $diningController
+    ) {
         if (!session()->has('currency')) {
             Session::put('currency', 'USD');
         }
@@ -102,7 +103,6 @@ class HomePageController extends Controller
             // dd($data['featuredTours']);
 
             return view('customer.landingPage', $data);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -120,8 +120,24 @@ class HomePageController extends Controller
 
     public function blogDetail($id)
     {
-        $blog = Post::with(['user','media'])->where('status', '1')->findorfail($id);
-        return view('customer.community.detail',compact('blog'));
+        $blog = Post::with(['user', 'media'])
+            ->where('status', '1')
+            ->select(
+                'user_id',
+                'category_id',
+                'title',
+                'description',
+                'city',
+                'country',
+                'is_featured',
+                'status',
+                'share_points',
+                'created_at',
+                'updated_at',
+            )
+            ->findOrFail($id);
+
+        return view('customer.community.detail', compact('blog'));
     }
 
     // public function search(Request $request)
@@ -177,7 +193,6 @@ class HomePageController extends Controller
 
             //            $hotel = json_decode($response->getBody()->getContents(),true);
             return redirect('/listHotel');
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -209,7 +224,7 @@ class HomePageController extends Controller
     {
         try {
             $client = new \GuzzleHttp\Client;
-            $response = $client->request('GET', config('app.url').'/api/public/getDestinationDetails', [
+            $response = $client->request('GET', config('app.url') . '/api/public/getDestinationDetails', [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -225,7 +240,6 @@ class HomePageController extends Controller
                 'hotels' => $destination['hotels'],
                 'tours' => $destination['tours'],
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -243,7 +257,6 @@ class HomePageController extends Controller
             }
 
             return $data;
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -301,6 +314,4 @@ class HomePageController extends Controller
 
         return back()->with('success', "Your message has been sent successfully. We'll get back to you soon!");
     }
-
-
 }

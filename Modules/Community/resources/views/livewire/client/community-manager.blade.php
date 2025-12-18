@@ -113,9 +113,16 @@
                                                 $image = $blog->media->first()
                                                     ? getImageResource($blog->media->first()->file_path)
                                                     : asset('customer/images/post_default_image.png');
-                                                $averageRating = $this->getAverageRating($blog->id);
-                                                $ratingCount = $this->getRatingCount($blog->id);
-                                                $userRating = $this->getUserRating($blog->id);
+
+                                                $averageRating = $blog->ratings_avg_rating ?? 0;
+                                                $ratingCount = $blog->ratings_count ?? 0;
+
+                                                $userRating = 0;
+                                                if (Auth::check()) {
+                                                    $userRatingObj = $blog->ratings->first();
+                                                    $userRating = $userRatingObj ? $userRatingObj->rating : 0;
+                                                }
+
                                                 $hasUserRated = $userRating > 0;
                                             @endphp
                                             <a href="{{ route('blog-detail', ['id' => $blog->id]) }}"
