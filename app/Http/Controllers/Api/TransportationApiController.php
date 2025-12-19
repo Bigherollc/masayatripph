@@ -41,8 +41,17 @@ class TransportationApiController extends Controller
 
     public function storeCustomerInformation(Request $request)
     {
+        // Pre-processing to handle both Flat (Hotel-style old) and Nested (Hotel-style new) structures
+        $roomGuests = $request->input('room_guests', []);
+
+        // Detect if it's a flat array of guests (i.e., first item has 'full_name' directly)
+        if (!empty($roomGuests) && is_array($roomGuests) && isset($roomGuests[0]['full_name'])) {
+            // It is flat: [{full_name:...}, ...]. Wrap it to make it nested: [[{full_name:...}, ...]]
+            $request->merge(['room_guests' => [$roomGuests]]);
+        }
+
         $validated = $request->validate([
-            'transaction_id' => 'required|exists:transactions,id',
+            'transaction_id' => 'required',
             'room_guests' => 'required|array',
             'room_guests.*' => 'array', // Each item is a room (array)
             'room_guests.*.*.full_name' => 'required|string',
@@ -54,7 +63,15 @@ class TransportationApiController extends Controller
         try {
             DB::beginTransaction();
 
-            $transaction = Transaction::findOrFail($validated['transaction_id']);
+            // Decrypt transaction ID if encrypted
+            $transactionId = $validated['transaction_id'];
+            try {
+                $transactionId = \Illuminate\Support\Facades\Crypt::decryptString($transactionId);
+            } catch (\Exception $e) {
+                // If decryption fails, assume it's already a plain ID
+            }
+
+            $transaction = Transaction::findOrFail($transactionId);
 
             // Clear existing guest info
             GuestInformation::where('transactionId', $transaction->id)->delete();

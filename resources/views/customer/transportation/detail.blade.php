@@ -230,13 +230,13 @@
                                                     class="fa fa-arrow-right mx-2"></i> {{ $trip->end_point }}</div>
                                             <div class="text-muted"><span
                                                     class="material-icons-outlined text-sm align-middle me-1"
-                                                    style="font-size: 16px;">schedule</span>
+                                                    style="font-size: 16px;">Schedule</span>
                                                 {{ \Carbon\Carbon::parse($trip->start_time)->format('h:i A') }} -
                                                 {{ \Carbon\Carbon::parse($trip->end_time)->format('h:i A') }}
                                             </div>
                                             <div class="text-muted"><span
                                                     class="material-icons-outlined text-sm align-middle me-1"
-                                                    style="font-size: 16px;">place</span>
+                                                    style="font-size: 16px;">Place</span>
                                                 {{ $trip->city }}, {{ $trip->country }}
                                             </div>
                                         </div>
@@ -361,7 +361,7 @@
                         {{-- Help Box --}}
                         <div class="border rounded mt-3 p-4 py-3 bg-white">
                             <div class="mb-1 text-dark custom-font-h2">
-                                <span class="material-icons-outlined align-middle me-1">live_help</span>
+                                <span class="material-icons-outlined align-middle me-1"></span>
                                 {{ $masaya->translate('Need Help?') }}
                             </div>
                             <p class="custom-font-h6 text-dark mb-0">

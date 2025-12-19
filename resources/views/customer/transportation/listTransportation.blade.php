@@ -153,8 +153,7 @@
                 <div class="col-md-4 col-xl-2 px-1 mb-1">
                     <div class="click-menu w-100 d-flex align-items-center justify-content-between">
                         <div class="sortby d-flex align-items-center justify-content-between ml-2 w-100 ms-md-auto">
-                            <select class="niceSelect form-select" name="sort" id="sort"
-                                onchange="this.form.submit()">
+                            <select class="niceSelect form-select" name="sort" id="sort">
                                 <option value="" hidden disabled selected>{{ $masaya->translate('Sort By') }}</option>
                                 <option value="price_low" @if (Request::get('sort') == 'price_low') selected @endif>
                                     {{ $masaya->translate('Price: low to high') }}</option>
@@ -181,17 +180,17 @@
                         <div class="filter-container mt-2">
                             <div class="d-flex flex-column gap-2">
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="car_type[]" value="sedan"
+                                    <input type="checkbox" name="car_type[]" value="sedan" class="filter-checkbox"
                                         {{ is_array(Request::get('car_type')) && in_array('sedan', Request::get('car_type')) ? 'checked' : '' }}>
                                     <small>Economy Sedan</small>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="car_type[]" value="suv"
+                                    <input type="checkbox" name="car_type[]" value="suv" class="filter-checkbox"
                                         {{ is_array(Request::get('car_type')) && in_array('suv', Request::get('car_type')) ? 'checked' : '' }}>
                                     <small>SUV / Van</small>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="car_type[]" value="luxury"
+                                    <input type="checkbox" name="car_type[]" value="luxury" class="filter-checkbox"
                                         {{ is_array(Request::get('car_type')) && in_array('luxury', Request::get('car_type')) ? 'checked' : '' }}>
                                     <small>Luxury</small>
                                 </div>
@@ -212,12 +211,12 @@
                         <div class="filter-container mt-2">
                             @for ($i = 5; $i >= 1; $i--)
                                 <div class="d-flex gap-2 mb-1 align-items-center">
-                                    <input type="checkbox" name="rating[]" value="{{ $i }}" class="mr-1">
+                                    <input type="checkbox" name="rating[]" value="{{ $i }}"
+                                        class="mr-1 filter-checkbox">
                                     <div class="d-flex">
                                         @for ($j = 1; $j <= 5; $j++)
-                                            <span
-                                                class="material-icons-outlined text-sm {{ $j <= $i ? 'text-warning' : 'text-muted' }}"
-                                                style="font-size: 16px;">star</span>
+                                            <i class="fa{{ $j <= $i ? 's' : 'r' }} fa-star {{ $j <= $i ? 'text-warning' : 'text-muted' }}"
+                                                style="font-size: 14px;"></i>
                                         @endfor
                                     </div>
                                 </div>
@@ -263,8 +262,7 @@
                                             </div>
                                             <div class="d-flex flex-wrap gap-2 mb-2">
                                                 <small class="theme text-truncate">
-                                                    <span
-                                                        class="material-icons-outlined text-sm align-bottom">directions_car</span>
+                                                    <span class="material-icons-outlined text-sm align-bottom"></span>
                                                     {{ $transportation->voucher->voucherName }}
                                                 </small>
                                             </div>
@@ -315,27 +313,31 @@
         flatpickr("#date", {
             mode: "single",
             minDate: "today",
-            dateFormat: "Y-m-d", // Format for backend
+            dateFormat: "Y-m-d",
             altInput: true,
-            altFormat: "D M d, Y", // Format for display
+            altFormat: "D M d, Y",
         });
+    </script>
 
-        // document.addEventListener('DOMContentLoaded', function() {
-        //     document.querySelectorAll('[data-toggle="filter"]').forEach(button => {
-        //         button.addEventListener('click', function() {
-        //             const filterContainer = this.nextElementSibling;
-        //             const filterIcon = this.querySelector('.filter-icon');
+    {{-- AJAX Functionality --}}
+    <script src="{{ asset('js/transportation-list-ajax.js') }}"></script>
 
-        //             if (filterContainer.style.display === 'none' || filterContainer.style
-        //                 .display === '') {
-        //                 filterContainer.style.display = 'block';
-        //                 filterIcon.style.transform = 'rotate(180deg)';
-        //             } else {
-        //                 filterContainer.style.display = 'none';
-        //                 filterIcon.style.transform = 'rotate(0deg)';
-        //             }
-        //         });
-        //     });
-        // });
+    // document.addEventListener('DOMContentLoaded', function() {
+    // document.querySelectorAll('[data-toggle="filter"]').forEach(button => {
+    // button.addEventListener('click', function() {
+    // const filterContainer = this.nextElementSibling;
+    // const filterIcon = this.querySelector('.filter-icon');
+
+    // if (filterContainer.style.display === 'none' || filterContainer.style
+    // .display === '') {
+    // filterContainer.style.display = 'block';
+    // filterIcon.style.transform = 'rotate(180deg)';
+    // } else {
+    // filterContainer.style.display = 'none';
+    // filterIcon.style.transform = 'rotate(0deg)';
+    // }
+    // });
+    // });
+    // });
     </script>
 @endsection

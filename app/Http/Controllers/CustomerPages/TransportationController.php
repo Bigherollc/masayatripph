@@ -228,6 +228,39 @@ class TransportationController extends Controller
         }
     }
 
+    public function confirmBooking(Request $request, $id)
+    {
+        try {
+            $decryptedId = Crypt::decryptString($id);
+            $transaction = Transaction::with(['transactionDeal.transactionTransportationDetails'])->findOrFail($decryptedId);
+
+            // Save guest information
+            $guestInfo = GuestInformation::updateOrCreate(
+                ['transactionId' => $transaction->id],
+                [
+                    'firstName' => $request->input('firstName'),
+                    'lastName' => $request->input('lastName'),
+                    'email' => $request->input('email'),
+                    'mobileNo' => $request->input('phone'),
+                    'countryCode' => $request->input('countryCodeCheckout'),
+                    'specialRequest' => $request->input('specialRequest'),
+                    'desiredDate' => $request->input('desiredDate') != null ? date('Y-m-d', strtotime($request->input('desiredDate'))) : null,
+                ]
+            );
+
+            // Redirect to payment page
+            return redirect()->route('customer.transportation.payment', ['id' => $id]);
+        } catch (\Exception $e) {
+            Log::error('Error confirming transportation booking: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with([
+                'response' => [
+                    'message' => 'Validation Error',
+                    'errors' => [['An error occurred while processing your booking. Please try again.']]
+                ],
+            ]);
+        }
+    }
+
 
 
     public function payment($id)

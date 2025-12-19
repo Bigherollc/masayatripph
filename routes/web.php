@@ -118,6 +118,8 @@ Route::group(['prefix' => 'transportations'], function () {
     Route::get('/payment/success/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'paymentSuccess'])->name('customer.transportation.paymentSuccess');
     Route::get('/payment/failed/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'paymentFailed'])->name('customer.transportation.paymentFailed');
 });
+// Add confirm booking route outside the group to match tours pattern
+Route::post('/transportation/confirm-booking/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'confirmBooking'])->middleware('auth')->name('transportation.confirmBooking');
 // Main list route alias for consistency if needed, or redirect
 Route::get('/listTransportation', function () {
     return redirect()->route('customer.transportation.list');
@@ -1123,18 +1125,18 @@ Route::get('/test-success-transportation', function () {
     $transaction->currency = 'PHP';
     $transaction->paymentMethod = 'Credit Card';
     // Use the exact string 'Transportation' if that matches the logic
-    $transaction->transactionType = 'Transportation'; 
+    $transaction->transactionType = 'Transportation';
     $transaction->transportationName = 'Test Van Transfer';
     $transaction->transportationCity = 'Manila';
     $transaction->transportationCountry = 'Philippines';
     $transaction->transportationDate = now();
     $transaction->transportationPax = 2;
-    $transaction->hotelId = null; 
-    
+    $transaction->hotelId = null;
+
     $transaction->hotelName = null;
     $transaction->checkIn = null;
     $transaction->desiredDate = null;
-    
+
     // We also need to mock or handle cancellationPolicy if view uses it
     $cancellationPolicy = null;
 

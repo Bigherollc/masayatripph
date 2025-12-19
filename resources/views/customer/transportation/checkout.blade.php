@@ -102,29 +102,11 @@
                         </ul>
                     </nav>
 
-                    <transportation-checkout
-                        :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
-                        :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}"
-                        :translations="{{ json_encode(json_encode($translations)) }}"
-                        :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
-                        :user="{{ json_encode(auth()->user()) }}" :payment_gateways="{{ json_encode($payment_methods) }}"
+                    <transportation-checkout :transaction="{{ $transaction }}"
+                        :transportation="{{ json_encode($trans->transportation ?? []) }}"
+                        :payment_gateways="{{ json_encode($payment_methods) }}"
                         :user_masaya_points="{{ (int) $masayaPoints }}" :masaya_points_payment="{{ (int) $masayaPoints }}"
-                        :total_rooms="1" :total_adults="1" :total_children="0"
-                        :room_type="{ type: 'Standard', adultMax: 10, childMax: 0 }">
-                        <template #payment-option>
-                            <div id="checkout-app">
-                                <payment-checkout ref="paymentCheckout"
-                                    :membership-discount="{{ json_encode($membershipDiscount) }}"
-                                    :amount="{{ json_encode($trans->total_price) }}"
-                                    :masaya-amount="{{ (int) $masayaPoints }}"
-                                    :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
-                                    :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
-                                    :merchant-order-id="{{ json_encode(now()) }}" :success-url="'/membership/my-account'"
-                                    :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
-                                    :payment-methods="{{ json_encode($payment_methods) }}"
-                                    :membership-discount={{ $membershipDiscount }} booking-type="transportation" />
-                            </div>
-                        </template>
+                        :total_passengers="{{ $trans->total_pax ?? 1 }}" :auth="{{ json_encode(auth()->user()) }}">
                     </transportation-checkout>
 
                 </div>
@@ -134,20 +116,6 @@
                         :translations="{{ json_encode(json_encode($translations)) }}"
                         :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
                         :masaya-price="{{ (int) $masayaPoints }}">
-                        <template #payment-option>
-                            <div id="checkout-app-detail">
-                                <payment-checkout ref="paymentCheckout"
-                                    :membership-discount="{{ json_encode($membershipDiscount) }}"
-                                    :amount="{{ json_encode($trans->total_price) }}"
-                                    :masaya-amount="{{ (int) $masayaPoints }}"
-                                    :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
-                                    :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
-                                    :merchant-order-id="{{ json_encode(now()) }}" :success-url="'/membership/my-account'"
-                                    :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
-                                    :payment-methods="{{ json_encode($payment_methods) }}"
-                                    :membership-discount={{ $membershipDiscount }} booking-type="transportation" />
-                            </div>
-                        </template>
                     </transportation-checkout-detail>
                 </div>
             </div>
