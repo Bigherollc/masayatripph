@@ -36,12 +36,18 @@ class generateSlugs extends Seeder
 
         $packages = TravelPackage::with('voucher')->get();
         foreach ($packages as $package) {
-            if (empty($package->slug)) {
-                if ($package->voucher) {
-                    $slug = Str::slug($package->voucher->voucherName);
-                    $package->slug = $slug;
-                    $package->save();
+            if (empty($package->slug) && $package->voucher) {
+
+                $originalSlug = Str::slug($package->voucher->voucherName);
+                $slug = $originalSlug;
+                $count = 1;
+                while (TravelPackage::where('slug', $slug)->exists()) {
+                    $slug = $originalSlug . '-' . $count;
+                    $count++;
                 }
+
+                $package->slug = $slug;
+                $package->save();
             }
         }
     }
