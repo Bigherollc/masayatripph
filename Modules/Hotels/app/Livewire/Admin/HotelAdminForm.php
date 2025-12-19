@@ -304,6 +304,13 @@ class HotelAdminForm extends Component
 
     public function submit()
     {
+        if (empty($this->slug)) {
+            $this->slug = Str::slug($this->hotelName ?? '');
+        }
+
+        $this->validate([
+            'slug' => ['required', 'string', 'max:255', 'unique:hotels,slug,' . $this->id, 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+        ]);
 
         $data = [
             'propertyTypeId' => !empty($this->propertyTypeId) ? $this->propertyTypeId : $this->propertyTypes->first()->id,
