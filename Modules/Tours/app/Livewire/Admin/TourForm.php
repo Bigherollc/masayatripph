@@ -456,6 +456,9 @@ class TourForm extends Component
             }
 
             if (empty($this->slug) || $this->slug == '') {
+                $this->validate([
+                    'slug' => ['nullable', 'string', 'max:255', 'unique:travelPackages,slug,' . ($this->package ? $this->package->id : ''), 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+                ]);
                 $this->slug = Str::slug($this->package_name);
             }
 
