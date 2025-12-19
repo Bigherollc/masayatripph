@@ -396,6 +396,16 @@ class TourForm extends Component
 
     public function submit()
     {
+        if (empty($this->slug)) {
+            $this->slug = \Illuminate\Support\Str::slug($this->package_name);
+        }
+
+        $originalSlug = $this->slug;
+        $count = 1;
+        while (\App\Models\TravelPackage::where('slug', $this->slug)->where('id', '!=', $this->package?->id)->exists()) {
+            $this->slug = $originalSlug . '-' . $count++;
+        }
+
         $this->validate([
             'slug' => ['nullable', 'string', 'max:255', 'unique:travelPackages,slug,' . ($this->package ? $this->package->id : ''), 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
         ]);
@@ -453,13 +463,6 @@ class TourForm extends Component
                 $voucher->packageExclusion()->create([
                     'voucherExclusionId' => $exclusionId,
                 ]);
-            }
-
-            if (empty($this->slug) || $this->slug == '') {
-                $this->validate([
-                    'slug' => ['nullable', 'string', 'max:255', 'unique:travelPackages,slug,' . ($this->package ? $this->package->id : ''), 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
-                ]);
-                $this->slug = Str::slug($this->package_name);
             }
 
             $packageData = [

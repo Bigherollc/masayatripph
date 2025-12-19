@@ -308,6 +308,12 @@ class HotelAdminForm extends Component
             $this->slug = Str::slug($this->hotelName ?? '');
         }
 
+        $originalSlug = $this->slug;
+        $count = 1;
+        while (Hotel::where('slug', $this->slug)->where('id', '!=', $this->id)->exists()) {
+            $this->slug = $originalSlug . '-' . $count++;
+        }
+
         $this->validate([
             'slug' => ['required', 'string', 'max:255', 'unique:hotels,slug,' . $this->id, 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
         ]);

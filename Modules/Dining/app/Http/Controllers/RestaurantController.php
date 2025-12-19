@@ -189,8 +189,10 @@ class RestaurantController extends Controller
         }
 
         // Ensure uniqueness
-        if (Restaurant::where('slug', $data['slug'])->exists()) {
-            return redirect()->back()->with('error', 'The slug has already been taken.');
+        $originalSlug = $data['slug'];
+        $count = 1;
+        while (Restaurant::where('slug', $data['slug'])->exists()) {
+            $data['slug'] = $originalSlug . '-' . $count++;
         }
 
         // dd($data);
@@ -386,8 +388,10 @@ class RestaurantController extends Controller
         }
 
         // Ensure uniqueness excluding current restaurant
-        if (Restaurant::where('slug', $data['slug'])->where('id', '!=', $id)->exists()) {
-            return redirect()->back()->with('error', 'The slug has already been taken.');
+        $originalSlug = $data['slug'];
+        $count = 1;
+        while (Restaurant::where('slug', $data['slug'])->where('id', '!=', $id)->exists()) {
+            $data['slug'] = $originalSlug . '-' . $count++;
         }
         $restaurant->update($data);
 
