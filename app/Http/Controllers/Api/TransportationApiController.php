@@ -44,9 +44,10 @@ class TransportationApiController extends Controller
         $validated = $request->validate([
             'transaction_id' => 'required|exists:transactions,id',
             'room_guests' => 'required|array',
-            'room_guests.*.full_name' => 'required|string',
-            'room_guests.*.email' => 'required|email',
-            'room_guests.*.mobile_no' => 'nullable|string',
+            'room_guests.*' => 'array', // Each item is a room (array)
+            'room_guests.*.*.full_name' => 'required|string',
+            'room_guests.*.*.email' => 'required|email',
+            'room_guests.*.*.mobile_no' => 'nullable|string',
             'special_request' => 'nullable|string',
         ]);
 
@@ -55,16 +56,22 @@ class TransportationApiController extends Controller
 
             $transaction = Transaction::findOrFail($validated['transaction_id']);
 
-            // Clear existing guest info for this transaction to avoid duplicates if re-submitted
+            // Clear existing guest info
             GuestInformation::where('transactionId', $transaction->id)->delete();
 
-            foreach ($validated['room_guests'] as $guest) {
-                GuestInformation::create([
-                    'transactionId' => $transaction->id,
-                    'fullName' => $guest['full_name'],
-                    'email' => $guest['email'],
-                    'mobileNo' => $guest['mobile_no'] ?? null,
-                ]);
+            // Handle nested structure: room_guests is [[guest1...], [guest2...]]
+            foreach ($validated['room_guests'] as $room) {
+                foreach ($room as $guest) {
+                    // Check if guest is valid or empty object (in case of empty slots)
+                    if (empty($guest['full_name'])) continue;
+
+                    GuestInformation::create([
+                        'transactionId' => $transaction->id,
+                        'fullName' => $guest['full_name'],
+                        'email' => $guest['email'],
+                        'mobileNo' => $guest['mobile_no'] ?? null,
+                    ]);
+                }
             }
 
             if (isset($validated['special_request'])) {

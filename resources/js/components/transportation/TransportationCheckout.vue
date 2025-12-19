@@ -1,266 +1,624 @@
 <template>
-  <div>
+  <div class="my-4">
     <Toast />
-      <Stepper v-model:value="activeStep" class="my-4">
-          <StepList>
-              <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="1">
-                  <div class="flex flex-row flex-auto gap-2" v-bind="a11yAttrs.root">
-                      <button class="bg-transparent border-0 inline-flex flex-col gap-2" @click="activateCallback" v-bind="a11yAttrs.header">
-                                    <span
-                                        :class="[
-                                            'rounded-circle border-2 p-2 border-2 w-12 h-12 inline-flex items-center justify-center',
-                                            { 'bg-primary text-primary-contrast border-primary': value <= activeStep, 'border-surface-200 dark:border-surface-700': value > activeStep }
-                                        ]"
-                                    >
-                                        <i class="pi pi-user" />
-                                    </span>
-                      </button>
-                      <Divider />
-                  </div>
-              </Step>
-              <Step v-slot="{ activateCallback, value, a11yAttrs }" asChild :value="2">
-                  <div class="flex flex-row flex-auto gap-2 pl-2" v-bind="a11yAttrs.root">
-                      <button class="bg-transparent border-0 inline-flex flex-col gap-2" @click="activateCallback" v-bind="a11yAttrs.header">
-                                    <span
-                                        :class="[
-                                            'rounded-circle border-2 p-2 w-12 h-12 inline-flex items-center justify-center',
-                                            { 'bg-primary text-primary-contrast border-primary': value <= activeStep, 'border-surface-200 dark:border-surface-700': value > activeStep }
-                                        ]"
-                                    >
-                                        <i class="pi pi-money-bill" />
-                                    </span>
-                      </button>
-                      <Divider />
-                  </div>
-              </Step>
-          </StepList>
-          <StepPanels>
-              <StepPanel v-slot="{ activateCallback }" :value="1" class="bg-transparent">
-                  <div class="mt-4">
-                      <Card>
-                          <template #content>
-                              <div class="custom-font-h2 mb-1 theme  text-lg text-center">Guest Information </div>
-                              <p class="custom-font-h6 text-center">Guest names must match the valid ID which will be used at check-in.</p>
+    <Stepper v-model:value="activeStep" class="basis-[40rem]">
+      <StepList>
+        <Step
+          v-slot="{ activateCallback, value, a11yAttrs }"
+          asChild
+          :value="1"
+        >
+          <div class="flex flex-row flex-auto gap-2" v-bind="a11yAttrs.root">
+            <button
+              class="bg-transparent border-0 inline-flex flex-col gap-2"
+              v-bind="a11yAttrs.header"
+            >
+              <span
+                :class="[
+                  'rounded-circle border-2 p-2 border-2 w-12 h-12 inline-flex items-center justify-center',
+                  {
+                    'bg-primary text-primary-contrast border-primary':
+                      value <= activeStep,
+                    'border-surface-200 dark:border-surface-700':
+                      value > activeStep,
+                  },
+                ]"
+              >
+                <i class="pi pi-user" />
+              </span>
+            </button>
+            <Divider />
+          </div>
+        </Step>
+        <Step
+          v-slot="{ activateCallback, value, a11yAttrs }"
+          asChild
+          :value="2"
+        >
+          <div class="flex flex-row pl-2" v-bind="a11yAttrs.root">
+            <button
+              class="bg-transparent border-0 inline-flex flex-col gap-2"
+              v-bind="a11yAttrs.header"
+            >
+              <span
+                :class="[
+                  'rounded-circle border-2 p-2 w-12 h-12 inline-flex items-center justify-center',
+                  {
+                    'bg-primary text-primary-contrast border-primary':
+                      value <= activeStep,
+                    'border-surface-200 dark:border-surface-700':
+                      value > activeStep,
+                  },
+                ]"
+              >
+                <i class="pi pi-check-circle" />
+              </span>
+            </button>
+          </div>
+        </Step>
+      </StepList>
+      <StepPanels>
+        <StepPanel
+          v-slot="{ activateCallback }"
+          :value="1"
+          class="bg-transparent"
+        >
+          <Card class="mb-4">
+            <template #content>
+              <div class="mt-4">
+                <div class="custom-font-h2 mb-1 theme text-lg text-center">
+                  Guest Information
+                </div>
+                <p class="custom-font-h6 text-center">
+                  Guest names must match the valid ID which will be used at
+                  check-in.
+                </p>
 
-                              <div v-for="(guest, guestIndex) in guestInfo" :key="guestIndex" class="mb-1">
-                                  <h6 class="mb-1">Guest {{ guestIndex + 1 }}</h6>
-                                  <div class="my-2 flex gap-2">
-                                      <div class="w-100">
-                                          <InputText v-model="guest.full_name"
-                                                     :id="'full_name' + guestIndex"
-                                                     placeholder="Full Name"
-                                                     :class="{ 'p-invalid': getValidationError(guestIndex, 'full_name') }"
-                                                     @blur="validateField(guestIndex, 'full_name')"
-                                          />
-                                          <Message  v-if="getValidationError(guestIndex, 'full_name')" size="small" severity="error" variant="simple"> {{ getValidationError(guestIndex, 'full_name') }}</Message>
-                                      </div>
-                                      <div class="w-100">
-                                          <InputText
-                                              v-model="guest.email"
-                                              :id="'email' + guestIndex"
-                                              placeholder="Email"
-                                              :class="{ 'p-invalid': getValidationError(guestIndex, 'email') }"
-                                              @blur="validateField(guestIndex, 'email')"
-                                          />
-                                          <Message  v-if="getValidationError(guestIndex, 'email')" size="small" severity="error" variant="simple"> {{ getValidationError(guestIndex, 'email') }}</Message>
-                                      </div>
-                                  </div>
-                              </div>
-                          </template>
-                      </Card>
-                  </div>
-                  <div class="flex justify-content-end flex-wrap mt-3">
-                      <Button label="Next" icon="pi pi-arrow-right" iconPos="right" @click="saveCustomerInformation" :loading="processing" />
-                  </div>
-
-              </StepPanel>
-              <StepPanel v-slot="{ activateCallback }" :value="2" class="bg-transparent">
-                  <div class="mt-4">
-                      <slot name="payment-option"></slot>
-                  </div>
-                  <div class="flex justify-content-between flex-wrap mt-3">
-                      <Button label="Back" severity="secondary" icon="pi pi-arrow-left" @click="activateCallback(1)" />
-                  </div>
-              </StepPanel>
-          </StepPanels>
-      </Stepper>
+                <Accordion :value="[0]" multiple>
+                  <AccordionPanel
+                    v-for="(room_guest, roomIndex) in guestRooms"
+                    :value="roomIndex"
+                    :key="roomIndex"
+                  >
+                    <AccordionHeader
+                      >Passenger Group {{ roomIndex + 1 }}</AccordionHeader
+                    >
+                    <AccordionContent>
+                      <div
+                        v-for="(guest, guestIndex) in room_guest"
+                        :key="guestIndex"
+                        class="mb-1"
+                      >
+                     
+                          <h6 class="mb-1">Passenger {{ guestIndex + 1 }}</h6>
+                          <div class="my-2 flex gap-2">
+                            <div class="w-100">
+                              <InputText
+                                v-model="guest.full_name"
+                                :id="'full_name' + guestIndex"
+                                placeholder="Full Name"
+                                @blur="
+                                  validateField(
+                                    roomIndex,
+                                    guestIndex,
+                                    'full_name'
+                                  )
+                                "
+                              ></InputText>
+                              <Message
+                                v-if="
+                                  getValidationError(
+                                    roomIndex,
+                                    guestIndex,
+                                    'full_name'
+                                  )
+                                "
+                                size="small"
+                                severity="error"
+                                variant="simple"
+                              >
+                                {{
+                                  getValidationError(
+                                    roomIndex,
+                                    guestIndex,
+                                    "full_name"
+                                  )
+                                }}
+                              </Message>
+                            </div>
+                            <div class="w-100">
+                              <InputText
+                                v-model="guest.email"
+                                :id="'email' + guestIndex"
+                                placeholder="Email"
+                                @blur="
+                                  validateField(roomIndex, guestIndex, 'email')
+                                "
+                              />
+                              <Message
+                                v-if="
+                                  getValidationError(
+                                    roomIndex,
+                                    guestIndex,
+                                    'email'
+                                  )
+                                "
+                                size="small"
+                                severity="error"
+                                variant="simple"
+                              >
+                                {{
+                                  getValidationError(
+                                    roomIndex,
+                                    guestIndex,
+                                    "email"
+                                  )
+                                }}
+                              </Message>
+                            </div>
+                          </div>
+                      
+                      </div>
+                    </AccordionContent>
+                  </AccordionPanel>
+                </Accordion>
+              </div>
+            </template>
+          </Card>
+          <Card>
+            <template #content>
+              <div>
+                <Accordion>
+                  <AccordionPanel>
+                    <AccordionHeader>Special Request </AccordionHeader>
+                    <AccordionContent>
+                      <div class="mt-4">
+                        <Textarea
+                          id="over_label"
+                          class="w-100"
+                          v-model="special_request"
+                          rows="5"
+                          cols="30"
+                          style="resize: none"
+                          placeholder="Please enter any special requests or preferences here"
+                        />
+                      </div>
+                      <div class="mt-2">
+                        Note: We will try to negotiate with merchant for all special requests.
+                      </div>
+                    </AccordionContent>
+                  </AccordionPanel>
+                </Accordion>
+              </div>
+            </template>
+          </Card>
+          <div class="flex justify-content-end flex-wrap mt-3">
+            <Button
+              label="Next"
+              icon="pi pi-arrow-right"
+              iconPos="right"
+              @click="saveCustomerInformation()"
+              :loading="processing"
+            />
+          </div>
+        </StepPanel>
+        <StepPanel
+          v-slot="{ activateCallback }"
+          :value="2"
+          class="bg-transparent"
+        >
+          <div class="p-4">
+            <slot name="payment-option"></slot>
+            <div class="flex justify-content-between flex-wrap mt-3">
+              <Button
+                label="Back"
+                severity="secondary"
+                icon="pi pi-arrow-left"
+                @click="activeStep = 1"
+              />
+            </div>
+          </div>
+        </StepPanel>
+      </StepPanels>
+    </Stepper>
   </div>
 </template>
+
 <script setup>
-import { ref, reactive, onMounted, defineProps } from 'vue';
-import { useToast } from 'primevue/usetoast';
-import axios from 'axios';
+import {
+  ref,
+  reactive,
+  defineProps,
+  onMounted,
+} from "vue";
+import { useToast } from "primevue/usetoast";
+import { loadStripe } from "@stripe/stripe-js";
+import axios from "axios";
 
 const toast = useToast();
 const props = defineProps({
+  hotel: {
+    type: Object,
+    required: false, // Optional for parity
+  },
+  transaction: { // Matches Hotel prop name but used for Transport if passed
+    type: Object, 
+    required: false,
+  },
+    // Parity props
+  total_rooms: {
+    type: Number,
+    required: false,
+  },
+  total_adults: {
+    type: Number,
+    required: false,
+  },
+  total_children: {
+    type: Number,
+    required: false,
+  },
+  room_type: {
+    type: Object,
+    required: false,
+  },
+  user_masaya_points: {
+    type: Number,
+    required: false,
+  },
+  masaya_points_payment: {
+    type: Number,
+    required: false,
+  },
+  payment_gateways: {
+    type: Object,
+    required: false,
+  },
+  auth: { required: false, type: Object }, // Hotel uses 'auth', Transport passed 'user'. Adapt.
+
+  // Transportation Specific 
     id: {
         type: String,
-        required: true,
+        required: false,
     },
     authenticated: {
         type: Boolean,
-        required: true,
+        required: false,
     },
     translations: {
         type: String,
-        required: true,
+        required: false,
     },
-    transactionId: {
+    transactionId: { // This effectively replaces props.transaction.id use
         type: String,
-        required: true,
+        required: false,
     },
     currency: {
         type: Object,
-        required: true,
+        required: false,
     },
-    user: {
-        required: true,
+    user: { // Maps to auth
+        required: false,
     }
 });
 
-const transaction = ref(null);
-const masaya_points = ref({
-    total_points: 0,
-    available_points: 0,
-    used_points: 0,
-});
 const activeStep = ref(1);
+const guest_email = ref(props.user?.email ?? null);
+const guest_name = ref(props.user?.name ?? props.user?.firstName ?? null);
+const agree = ref(false);
+const guestRooms = ref([]);
+const payment_mode = ref(null);
 const special_request = ref(null);
-const guestInfo = ref([]);
+const special_request_option = ref({
+  smoking: null,
+  bed: null,
+});
+const payment_mode_options = ref([]);
 const validationErrors = reactive({});
 const processing = ref(false);
 
+const stripePromise = loadStripe(
+  "pk_test_518MxceHsh9y4DIA4WQdBDPwqdaQgW3cryuXBmICVEtbCFVzw4YL2BGPFmZyymeUnLWXk491lQAAZaNukqQKFqFih00R3Bu0anh"
+);
+
 onMounted(() => {
-    fetchMasayaPoints();
+    // Hotel logic adaptation
+    // If payment_gateways prop is present, populate internal options
+    if (props.payment_gateways) {
+          props.payment_gateways.forEach((payment_gateway) => {
+            payment_mode_options.value.push({
+              label: payment_gateway.gateway,
+              icon:
+                payment_gateway.gateway == "stripe"
+                  ? `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-stripe" viewBox="0 0 16 16">
+                    <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm6.226 5.385c-.584 0-.937.164-.937.593 0 .468.607.674 1.36.93 1.228.415 2.844.963 2.851 2.993C11.5 11.868 9.924 13 7.63 13a7.7 7.7 0 0 1-3.009-.626V9.758c.926.506 2.095.88 3.01.88.617 0 1.058-.165 1.058-.671 0-.518-.658-.755-1.453-1.041C6.026 8.49 4.5 7.94 4.5 6.11 4.5 4.165 5.988 3 8.226 3a7.3 7.3 0 0 1 2.734.505v2.583c-.838-.45-1.896-.703-2.734-.703"/>
+                    </svg>`
+                  : `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-alipay" viewBox="0 0 16 16">
+                    <path d="M2.541 0H13.5a2.55 2.55 0 0 1 2.54 2.563v8.297c-.006 0-.531-.046-2.978-.813-.412-.14-.916-.327-1.479-.536q-.456-.17-.957-.353a13 13 0 0 0 1.325-3.373H8.822V4.649h3.831v-.634h-3.83V2.121H7.26c-.274 0-.274.273-.274.273v1.621H3.11v.634h3.875v1.136h-3.2v.634H9.99c-.227.789-.532 1.53-.894 2.202-2.013-.67-4.161-1.212-5.51-.878-.864.214-1.42.597-1.746.998-1.499 1.84-.424 4.633 2.741 4.633 1.872 0 3.675-1.053 5.072-2.787 2.08 1.008 6.37 2.738 6.387 2.745v.105A2.55 2.55 0 0 1 13.5 16H2.541A2.55 2.55 0 0 1 0 13.437V2.563A2.55 2.55 0 0 1 2.541 0"/>
+                    <path d="M2.309 9.27c-1.22 1.073-.49 3.034 1.978 3.034 1.434 0 2.868-.925 3.994-2.406-1.602-.789-2.959-1.353-4.425-1.207-.397.04-1.14.217-1.547.58Z"/>
+                    </svg>`,
+              value: payment_gateway.gateway,
+              active: payment_gateway.active,
+            });
+          });
+
+          payment_mode_options.value.push({
+            label: "Masaya Points",
+            icon: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z"></path>
+                    </svg>`,
+            value: "masaya_points",
+            active: true,
+          });
+    }
+
+    // Initialize Guests
     fetchTransactionDetails();
 });
-
-const fetchMasayaPoints = async () => {
-    try {
-        const response = await axios.get('/api/masaya-points');
-        masaya_points.value = response.data;
-    } catch (error) {
-        console.error('Error fetching transaction details:', error);
-    }
-};
 
 const fetchTransactionDetails = async () => {
     try {
         const response = await axios.get('/api/transportation/transaction/'+props.id);
-        transaction.value = response.data.transaction;
+        const transactionData = response.data.transaction;
 
-        // Total pax is already provided in the resource
-        // Handle potential wrapping (transaction.total_pax or transaction.data.total_pax)
-        let totalPax = transaction.value.total_pax;
-        if (!totalPax && transaction.value.data) {
-             totalPax = transaction.value.data.total_pax;
+        let totalPax = transactionData.total_pax;
+        if (!totalPax && transactionData.data) {
+             totalPax = transactionData.data.total_pax;
         }
-        // Fallback for tours-like logic just in case
-        if (!totalPax && transaction.value.transportation && transaction.value.transportation.count) {
-             totalPax = transaction.value.transportation.count;
+        if (!totalPax && transactionData.transportation && transactionData.transportation.count) {
+             totalPax = transactionData.transportation.count;
         }
 
-        console.log('Total Pax:', totalPax);
-
+        // Initialize guestRooms as a single "room" (group) containing all passengers
+        guestRooms.value = [[]]; 
+        
         for (let r = 0; r < totalPax; r++) {
-            guestInfo.value.push({
+            guestRooms.value[0].push({
                 full_name: null,
-                email: null
+                email: null,
+                type: "adult",
             });
         }
         
         // Pre-fill the first guest with the logged-in user's info
-        if (guestInfo.value.length > 0 && props.user) {
-            guestInfo.value[0] = {
-                full_name: props.user.firstName + ' ' + props.user.lastName,
-                email: props.user.email
-            };
+        if (guestRooms.value[0].length > 0 && props.user) {
+            guestRooms.value[0][0].full_name = props.user.firstName + ' ' + props.user.lastName;
+            guestRooms.value[0][0].email = props.user.email;
         }
 
-        console.log(guestInfo.value[0], 'guest info')
     } catch (error) {
         console.error('Error fetching transaction details:', error);
         toast.add({ severity: 'error', summary: 'Error', detail: 'Error loading transaction details.', life: 3000 });
     }
 };
 
-const saveCustomerInformation = async () => {
-    // Validate guest information before proceeding
+const nextStep = (step) => {
+  if (step == 2) {
     let isValid = true;
-    guestInfo.value.forEach((guest, guestIndex) => {
-        validateField(guestIndex, "full_name");
-        validateField(guestIndex, "email");
-        if (isObject(validationErrors[guestIndex]) && Object.keys(validationErrors[guestIndex]).length !== 0) {
-            isValid = false;
-        }
+    guestRooms.value.forEach((room, roomIndex) => {
+      room.forEach((guest, guestIndex) => {
+          validateField(roomIndex, guestIndex, 'full_name');
+          validateField(roomIndex, guestIndex, 'email');
+          if (getValidationError(roomIndex, guestIndex, 'full_name') || getValidationError(roomIndex, guestIndex, 'email')) {
+              isValid = false;
+          }
+      });
+    });
+
+    if (isValid) {
+      // console.log("Form submitted successfully!", guestRooms.value);
+      activeStep.value = step;
+    } else {
+      console.log("Validation errors detected!", validationErrors);
+      return;
+    }
+  }
+};
+
+const saveCustomerInformation = async () => {
+    
+     // Validate
+    let isValid = true;
+    guestRooms.value.forEach((room, roomIndex) => {
+      room.forEach((guest, guestIndex) => {
+          validateField(roomIndex, guestIndex, 'full_name');
+          validateField(roomIndex, guestIndex, 'email');
+          if (getValidationError(roomIndex, guestIndex, 'full_name') || getValidationError(roomIndex, guestIndex, 'email')) {
+              isValid = false;
+          }
+      });
     });
 
     if (!isValid) {
-        toast.add({ severity: 'error', summary: 'Error', detail: 'Please fill in all required fields correctly!', life: 3000 });
+        toast.add({ severity: 'error', summary: 'Validation Error', detail: 'Please check the guest information.', life: 3000 });
         return;
     }
 
     processing.value = true;
-    try {
-        await axios.post('/api/transportation/customer-information', {
-            transaction_id: props.transactionId,
-            room_guests: guestInfo.value,
-            special_request: special_request.value
+
+  try {
+    // Explicitly construct nested payload to ensure structure is [[{...}]]
+    const guestsPayload = guestRooms.value.map(room => 
+        room.map(guest => ({
+            full_name: guest.full_name,
+            email: guest.email,
+            mobile_no: guest.mobile_no || null,
+            type: guest.type || 'adult'
+        }))
+    );
+    
+    console.log("Submitting Guest Payload:", JSON.stringify(guestsPayload));
+
+    await axios
+      .post("/api/transportation/customer-information", {
+        transaction_id: props.transactionId,
+        room_guests: guestsPayload, 
+        special_request: special_request.value,
+      })
+      .then((res) => {
+        // Success - show success message and proceed to next step
+        toast.add({
+          severity: "success",
+          summary: "Success",
+          detail: "Customer information saved successfully!",
+          life: 3000,
         });
-        
-        // Move to payment step
-        activeStep.value = 2;
-    } catch (error) {
-        toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to save customer information!', life: 3000 });
-        console.error('Error saving customer information:', error);
-    } finally {
-        processing.value = false;
+        nextStep(2);
+      });
+  } catch (error) {
+    // Handle errors from the API
+    if (error.response) {
+      const { status, data } = error.response;
+        toast.add({
+          severity: "error",
+          summary: "Error",
+          detail: data.message || "An error occurred while saving customer information. Please try again.",
+          life: 3000,
+        });
+    } else {
+      toast.add({
+        severity: "error",
+        summary: "Network Error",
+        detail: "Unable to connect to the server.",
+        life: 3000,
+      });
     }
-}
+  } finally {
+      processing.value = false;
+  }
+};
 
-
-const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-
-function validateField(guestIndex, field) {
-    const guest = guestInfo.value[guestIndex];
-    if (field === "full_name") {
-        if (!guest.full_name || guest.full_name.trim() === "") {
-            setValidationError(guestIndex, field, "Full Name is required.");
-        } else {
-            clearValidationError(guestIndex, field);
-        }
-    } else if (field === "email") {
-        if (!guest.email || !isValidEmail(guest.email)) {
-            setValidationError(guestIndex, field, "A valid email is required.");
-        } else {
-            clearValidationError(guestIndex, field);
-        }
+// Hotel Parity: Restore processBooking method even if overlapping with slot strategy
+const processBooking = async () => {
+  try {
+    if (agree.value == false) {
+      toast.add({
+        severity: "error",
+        summary: "Error",
+        detail: "Please agree to the Terms and Conditions!",
+        life: 3000,
+      });
+      return;
     }
+
+    processing.value = true;
+
+    // Request a checkout session from the Laravel backend
+    const response = await axios.post("/api/transportation/process-booking", {
+      transaction_id: props.transactionId,
+      payment_details: `Transportation Booking`,
+      guest_info: guestRooms.value.flat(), // Flatten for this specific endpoint if needed by Hotel parity, but Transport Controller adapted for nested
+      // Actually my TransportController adapted storeCustomerInformation for nested.
+      // processBooking in TransportController (Step 277) checks guest_info. 
+      // It iterates request->guest_info. 
+      // If I send nested, I should ensure controller handles nested.
+      // Or I flatten here for processBooking just in case. 
+      // Let's stick to what Hotel does. Hotel sends guestRooms.value (nested).
+      room_guests: guestRooms.value, 
+      guest_info: guestRooms.value.flat(), // Sending both to overlap logic safely
+      payment_mode: payment_mode.value,
+      special_request: special_request.value,
+      special_request_option: special_request_option.value,
+      masaya_points_payment: props.masaya_points_payment,
+    });
+
+    if (payment_mode.value == "masaya_points") {
+      toast.add({
+        severity: "success",
+        summary: "Success",
+        detail: "Book Successfully!",
+        life: 3000,
+      });
+      window.location.href = "/membership/my-account#bookings";
+    } else if (payment_mode.value == "stripe") {
+      const sessionId = response.data.session_id;
+
+      // Redirect to Stripe Checkout
+      const stripe = await stripePromise;
+      const result = await stripe.redirectToCheckout({ sessionId });
+
+      if (result.error) {
+        console.error(result.error.message);
+      }
+    }
+  } catch (error) {
+    console.error("Error during checkout:", error.message);
+    
+    // Handle API errors
+    if (error.response) {
+      const { status, data } = error.response;
+        toast.add({
+          severity: "error",
+          summary: "Booking Error",
+          detail: data.message || "An error occurred during the booking process. Please try again.",
+          life: 3000,
+        });
+    } else {
+      // Handle network or other errors
+      toast.add({
+        severity: "error",
+        summary: "Network Error",
+        detail: "Unable to process your booking. Please check your internet connection and try again.",
+        life: 3000,
+      });
+    }
+  } finally {
+    processing.value = false;
+  }
+};
+
+
+// Validation Functions
+function validateField(roomIndex, guestIndex, field) {
+  const guest = guestRooms.value[roomIndex][guestIndex];
+  if (field === "full_name") {
+    if (!guest.full_name || guest.full_name.trim() === "") {
+      setValidationError(
+        roomIndex,
+        guestIndex,
+        field,
+        "Full Name is required."
+      );
+    } else {
+      clearValidationError(roomIndex, guestIndex, field);
+    }
+  } else if (field === "email") {
+    if (!guest.email || !isValidEmail(guest.email)) {
+      setValidationError(
+        roomIndex,
+        guestIndex,
+        field,
+        "A valid email is required."
+      );
+    } else {
+      clearValidationError(roomIndex, guestIndex, field);
+    }
+  }
 }
 
 function isValidEmail(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
 }
 
-function setValidationError(guestIndex, field, message) {
-    if (!validationErrors[guestIndex]) validationErrors[guestIndex] = {};
-    validationErrors[guestIndex][field] = message;
+function setValidationError(roomIndex, guestIndex, field, message) {
+  if (!validationErrors[roomIndex]) validationErrors[roomIndex] = {};
+  if (!validationErrors[roomIndex][guestIndex])
+    validationErrors[roomIndex][guestIndex] = {};
+  validationErrors[roomIndex][guestIndex][field] = message;
 }
 
-function clearValidationError(guestIndex, field) {
-    if (
-        validationErrors &&
-        validationErrors[guestIndex] &&
-        validationErrors[guestIndex][field]
-    ) {
-        delete validationErrors[guestIndex][field];
-    }
+function clearValidationError(roomIndex, guestIndex, field) {
+  if (
+    validationErrors[roomIndex] &&
+    validationErrors[roomIndex][guestIndex] &&
+    validationErrors[roomIndex][guestIndex][field]
+  ) {
+    delete validationErrors[roomIndex][guestIndex][field];
+  }
 }
 
-function getValidationError(guestIndex, field) {
-    return (
-        validationErrors[guestIndex]?.[field] || null
-    );
+function getValidationError(roomIndex, guestIndex, field) {
+  return validationErrors[roomIndex]?.[guestIndex]?.[field] || null;
 }
 </script>

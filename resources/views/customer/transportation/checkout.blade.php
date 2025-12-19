@@ -107,7 +107,10 @@
                         :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}"
                         :translations="{{ json_encode(json_encode($translations)) }}"
                         :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
-                        :user="{{ json_encode(auth()->user()) }}">
+                        :user="{{ json_encode(auth()->user()) }}" :payment_gateways="{{ json_encode($payment_methods) }}"
+                        :user_masaya_points="{{ (int) $masayaPoints }}" :masaya_points_payment="{{ (int) $masayaPoints }}"
+                        :total_rooms="1" :total_adults="1" :total_children="0"
+                        :room_type="{ type: 'Standard', adultMax: 10, childMax: 0 }">
                         <template #payment-option>
                             <div id="checkout-app">
                                 <payment-checkout ref="paymentCheckout"

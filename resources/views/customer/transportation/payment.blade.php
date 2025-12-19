@@ -266,7 +266,8 @@
     </style>
 @endsection
 {{-- Debit/Credit Card Payment Form --}}
-<div class="modal fade" id="creditCardModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="creditCardModalLabel" aria-hidden="true">
+<div class="modal fade" id="creditCardModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="creditCardModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
             <div class="d-flex justify-content-end p-3 ">
@@ -277,7 +278,8 @@
             <div class="modal-body px-4">
                 <div class="d-flex flex-column justify-content-center align-items-center mb-5">
                     <div class="fs-3 fw-bold text-center text-dark">Confirm Payment</div>
-                    <p class="text-center">You will be redirected to our secure payment partner (PayMaya) to complete your transaction safely.</p>
+                    <p class="text-center">You will be redirected to our secure payment partner (PayMaya) to complete
+                        your transaction safely.</p>
                 </div>
                 {{-- RESPONSE MESSAGE STARTS HERE --}}
                 @if (session('response') !== null)
@@ -289,7 +291,8 @@
                     @else
                         <div class="alert alert-danger mb-5 pb-2 pt-2 px-2 rounded" role="alert">
                             <i data-feather="info" class="align-self-center menu-icon"></i>
-                            <small class="font-weight-bold mb-2">{{ $masaya->translate("Can't submit, please check the following error(s) first:") }}</small><br>
+                            <small
+                                class="font-weight-bold mb-2">{{ $masaya->translate("Can't submit, please check the following error(s) first:") }}</small><br>
                             <ul>
                                 @foreach (session('response')['errors'] as $error)
                                     <li> <small class="text-danger">- {{ $error[0] }}</small></li><br>
@@ -299,18 +302,21 @@
                     @endif
                 @endif
                 {{-- ENDS HERE --}}
-                
-                <form action="{{ route('customer.transportation.confirmBankPayment', ['id' => request()->route('id')]) }}" method="POST" id="formCreditCard">
+
+                <form
+                    action="{{ route('customer.transportation.confirmBankPayment', ['id' => request()->route('id')]) }}"
+                    method="POST" id="formCreditCard">
                     @csrf
                     <div class="row g-3">
                         <div class="col-12 mt-3">
                             <div class="comment-btn mb-2 pb-2 text-center border-b">
-                                <button type="submit" class="btn bg-theme text-white w-100 py-2 rounded">Proceed to Payment</button>
+                                <button type="submit" class="btn bg-theme text-white w-100 py-2 rounded">Proceed to
+                                    Payment</button>
                             </div>
                         </div>
                     </div>
                 </form>
-                
+
             </div>
 
         </div>
@@ -322,9 +328,13 @@
         <div class="container">
             <nav aria-label="breadcrumb" class="d-block mt-5">
                 <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ route('customer.transportation.list') }}">Transportation</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('customer.transportation.show', ['id' => $transportation->id]) }}">{{ $transportation->voucher->voucherName }}</a></li>
-                    <li class="breadcrumb-item active text-muted" aria-current="page"> {{ $masaya->translate('Payment') }}</li>
+                    <li class="breadcrumb-item"><a href="{{ route('customer.transportation.list') }}">Transportation</a>
+                    </li>
+                    <li class="breadcrumb-item"><a
+                            href="{{ route('customer.transportation.show', ['id' => $transportation->id]) }}">{{ $transportation->voucher->voucherName }}</a>
+                    </li>
+                    <li class="breadcrumb-item active text-muted" aria-current="page"> {{ $masaya->translate('Payment') }}
+                    </li>
                 </ul>
             </nav>
             <div class="row">
@@ -332,20 +342,24 @@
                     <div class="single-content">
                         <div class="row align-items-center gy-2 mt-2">
                             <div class="col-xl-4">
-                                <div id="transportationCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+                                <div id="transportationCarousel" class="carousel slide carousel-fade"
+                                    data-bs-ride="carousel">
                                     <div class="carousel-inner">
                                         @foreach ($transportation->voucher->images as $key => $image)
                                             <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
-                                                <div class="cover-image-main" style="background-image: url('{{ Storage::url($image->imagePath) }}');">
+                                                <div class="cover-image-main"
+                                                    style="background-image: url('{{ Storage::url($image->imagePath) }}');">
                                                 </div>
                                             </div>
                                         @endforeach
                                     </div>
-                                    <button class="carousel-control-prev" type="button" data-bs-target="#transportationCarousel" data-bs-slide="prev">
+                                    <button class="carousel-control-prev" type="button"
+                                        data-bs-target="#transportationCarousel" data-bs-slide="prev">
                                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                                         <span class="visually-hidden">Previous</span>
                                     </button>
-                                    <button class="carousel-control-next" type="button" data-bs-target="#transportationCarousel" data-bs-slide="next">
+                                    <button class="carousel-control-next" type="button"
+                                        data-bs-target="#transportationCarousel" data-bs-slide="next">
                                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
                                         <span class="visually-hidden">Next</span>
                                     </button>
@@ -360,17 +374,19 @@
                                 <div class="my-4">
                                     <div class="d-flex align-items-center gap-2">
                                         <i class="fa fa-map-marker text-primary"></i>
-                                        <div class="text-dark">{{ $transportation->startingPoint }} - {{ $transportation->endPoint }}</div>
+                                        <div class="text-dark">{{ $transportation->startingPoint }} -
+                                            {{ $transportation->endPoint }}</div>
                                     </div>
                                     <div class="d-flex align-items-center gap-2 mt-2">
                                         <i class="fa fa-calendar text-primary"></i>
                                         <div class="text-dark">Date: <b>{{ date('D M d, Y', strtotime($date)) }}</b></div>
                                     </div>
-                                    @if($timeSlot)
-                                    <div class="d-flex align-items-center gap-2 mt-2">
-                                        <i class="fa fa-clock text-primary"></i>
-                                        <div class="text-dark">Time: <b>{{ date('g:i A', strtotime($timeSlot)) }}</b></div>
-                                    </div>
+                                    @if ($timeSlot)
+                                        <div class="d-flex align-items-center gap-2 mt-2">
+                                            <i class="fa fa-clock text-primary"></i>
+                                            <div class="text-dark">Time: <b>{{ date('g:i A', strtotime($timeSlot)) }}</b>
+                                            </div>
+                                        </div>
                                     @endif
                                 </div>
 
@@ -383,7 +399,8 @@
                                 <div class="mb-1 text-dark custom-font-h2">{{ $masaya->translate('Price Details') }}</div>
                                 <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
                                     <div class="custom-font-h6">Base Price</div>
-                                    <div class="custom-font-h6"> {{ $masaya->convert($transportation->voucher->price) }}</div>
+                                    <div class="custom-font-h6"> {{ $masaya->convert($transportation->voucher->price) }}
+                                    </div>
                                 </div>
                                 <div class="d-flex justify-content-between p-1">
                                     <div class="custom-font-h6">{{ $masaya->translate('Total') }}</div>
@@ -403,7 +420,8 @@
                                     </div>
                                 @else
                                     <div class="alert alert-danger mb-5 pb-2 pt-2 px-2" role="alert">
-                                        <i data-feather="info" class="align-self-center menu-icon"></i> <small class="font-weight-bold">{{ $masaya->translate('Booking Failed') }}:</small><br>
+                                        <i data-feather="info" class="align-self-center menu-icon"></i> <small
+                                            class="font-weight-bold">{{ $masaya->translate('Booking Failed') }}:</small><br>
                                         <ul>
                                             @foreach (session('response')['errors'] as $error)
                                                 <li> <small>{{ $masaya->translate($error[0]) }}</small></li><br>
@@ -413,22 +431,83 @@
                                 @endif
                             @endif
 
-                            <div class="custom-font-h2 mb-1 theme">{{ $masaya->translate('How do you want to pay?') }}</div>
+                            <div class="custom-font-h2 mb-1 theme">{{ $masaya->translate('How do you want to pay?') }}
+                            </div>
                             <div class="row g-2">
                                 <div class="col-md-6 col-xl-4 px-1">
-                                    <a type="button" id="btnBankPayment" class="nir-btn-black d-flex justify-content-center gap-2 custom-font-h6 w-100" data-bs-toggle="modal" data-bs-target="#creditCardModal">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
+                                    <form
+                                        action="/voucherPayment/transportation/paymaya/{{ Crypt::encryptString($transaction->id) }}"
+                                        id="payWithMaya" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="amountPaid"
+                                            value="{{ Crypt::encryptString($transaction->totalPrice) }}">
+                                        <button type="submit" id="btnPayWithMaya"
+                                            class="nir-btn-black d-flex justify-content-center gap-2 custom-font-h6 w-100">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" width="20">
                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                     d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
                                             </svg>
                                             {{ $masaya->translate('Debit/Credit Card') }}
+                                        </button>
+                                    </form>
+                                </div>
+
+                                @php
+                                    $memberMasayaPoints = !empty($memberDetails['masaya_points'])
+                                        ? $memberDetails['masaya_points'][0]['masayaPoints']
+                                        : 0;
+                                    $count =
+                                        $transaction->transactionDeal[0]->transactionTransportationDetails[0]->count;
+                                    $totalPointsRequired = $transportation->voucher->masayaPoints * $count;
+                                    $diff = $totalPointsRequired - $memberMasayaPoints;
+                                @endphp
+                                <div class="col-md-6 col-xl-4 px-1">
+                                    @if ($diff > 0 || $totalPointsRequired == 0)
+                                        <button type="button" data-bs-toggle="modal"
+                                            data-bs-target="{{ $checkAvailability['message'] == 'Validation Error' ? '#notAvailable' : '#masayaPointsConfirmation' }}"
+                                            id="btnMasayaPoints"
+                                            class="nir-btn-black d-flex justify-content-center gap-2 custom-font-h6 w-100">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" width="20">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
+                                            </svg>
+
+                                            Masaya {{ $masaya->translate('Points') }}
+                                        </button>
+                                    @else
+                                        <a href="/voucherPayment/transportation/sendOtp/{{ Crypt::encryptString($transaction->id) }}"
+                                            id="btnMasayaPoints"
+                                            class="nir-btn-black d-flex justify-content-center gap-2 custom-font-h6">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" width="20">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
+                                            </svg>
+
+                                            Masaya {{ $masaya->translate('Points') }}
                                         </a>
+                                    @endif
                                 </div>
                                 <div class="col-md-6 col-xl-4 px-1">
-                                   <!-- Masaya Points Placeholder/Implementation -->
-                                </div>
-                                <div class="col-md-6 col-xl-4 px-1">
-                                   <!-- Epic Points Placeholder/Implementation -->
+                                    <form
+                                        action="/voucherPayment/transportation/epicPoints/{{ Crypt::encryptString($transaction->id) }}"
+                                        id="confirmEpicPointsPayment" method="GET">
+                                        @csrf
+                                        <input type="hidden" name="amountPaid"
+                                            value="{{ Crypt::encryptString($masaya->convertValue($transaction->totalPrice)) }}">
+                                        <button type="submit" id="btnEpicPoints"
+                                            class="nir-btn-black d-flex justify-content-center gap-2 custom-font-h6 w-100">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" width="20">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="m21 7.5-2.25-1.313M21 7.5v2.25m0-2.25-2.25 1.313M3 7.5l2.25-1.313M3 7.5l2.25 1.313M3 7.5v2.25m9 3 2.25-1.313M12 12.75l-2.25-1.313M12 12.75V15m0 6.75 2.25-1.313M12 21.75V19.5m0 2.25-2.25-1.313m0-16.875L12 2.25l2.25 1.313M21 14.25v2.25l-2.25 1.313m-13.5 0L3 16.5v-2.25" />
+                                            </svg>
+
+                                            {{ $masaya->translate('Epic Points') }}
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                         </div>
@@ -441,10 +520,13 @@
                             {{-- Web Price --}}
                             <div class="d-none d-lg-block">
                                 <div class="border rounded mt-3 p-4 py-6">
-                                    <div class="mb-1 text-dark custom-font-h2">{{ $masaya->translate('Price Details') }}</div>
-                                    <div class="d-flex justify-content-between p-1" style="border-bottom:1px dashed black;">
+                                    <div class="mb-1 text-dark custom-font-h2">{{ $masaya->translate('Price Details') }}
+                                    </div>
+                                    <div class="d-flex justify-content-between p-1"
+                                        style="border-bottom:1px dashed black;">
                                         <div class="custom-font-h6">Base Price</div>
-                                        <div class="custom-font-h6"> {{ $masaya->convert($transportation->voucher->price) }}</div>
+                                        <div class="custom-font-h6">
+                                            {{ $masaya->convert($transportation->voucher->price) }}</div>
                                     </div>
                                     <div class="d-flex justify-content-between p-1">
                                         <div class="custom-font-h6">{{ $masaya->translate('Total') }}</div>
@@ -468,24 +550,28 @@
 
 
     {{-- Masaya Modal --}}
-    <div class="modal fade" id="masayaPointsConfirmation" tabindex="-1" aria-labelledby="masayaPointsConfirmationLabel" aria-hidden="true">
+    <div class="modal fade" id="masayaPointsConfirmation" tabindex="-1" aria-labelledby="masayaPointsConfirmationLabel"
+        aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="masayaPointsConfirmationLabel">{{ $masaya->translate('Insufficient Masaya Points') }}</h1>
+                    <h1 class="modal-title fs-5" id="masayaPointsConfirmationLabel">
+                        {{ $masaya->translate('Insufficient Masaya Points') }}</h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <p class="text-dark">
-                        {{ $masaya->translate('You don’t have enough points to complete this booking. Your current balance is') }} <b
-                            class="theme">{{ $memberMasayaPoints != null ? $memberMasayaPoints : 0 }} Masaya {{ $masaya->translate('Points') }}</b>.
+                        {{ $masaya->translate('You don’t have enough points to complete this booking. Your current balance is') }}
+                        <b class="theme">{{ $memberMasayaPoints != null ? $memberMasayaPoints : 0 }} Masaya
+                            {{ $masaya->translate('Points') }}</b>.
                         <br>
                         <br>
                         {{ $masaya->translate('To continue, please click the button below to buy more points in the Masaya Store, or you may choose to go back and explore other options.') }}
                     </p>
                 </div>
                 <div class="modal-footer">
-                    <a href="/masayaPoints?tid={{ Crypt::encryptString($transaction['id']) }}&type=hotel" target="_blank" class="nir-btn-black">{{ $masaya->translate('Visit Masaya Store') }}</a>
+                    <a href="/masayaPoints?tid={{ Crypt::encryptString($transaction['id']) }}&type=hotel" target="_blank"
+                        class="nir-btn-black">{{ $masaya->translate('Visit Masaya Store') }}</a>
                 </div>
             </div>
         </div>
@@ -571,10 +657,11 @@
             if (!luhnCheck(cardNumber)) return false;
             return true;
         }
+
         function luhnCheck(cardNumber) {
             let sum = 0;
             let alternate = false;
-            for (let i = cardNumber.length - 1; i >= 0; i --) {
+            for (let i = cardNumber.length - 1; i >= 0; i--) {
                 let digit = parseInt(cardNumber[i], 10);
                 if (alternate) {
                     digit *= 2;
@@ -585,11 +672,13 @@
             }
             return sum % 10 === 0;
         }
+
         function validateCardCode(cvv) {
             cvv = cvv.replace(/\D/g, '');
             if (cvv.length < 3 || cvv.length > 4) return false;
             return true;
         }
+
         function validateExpirationDate(expirationDate) {
             const dateFormat = /^\d{4}\/(0[1-9]|1[0-2])$/;
             if (!dateFormat.test(expirationDate)) return false;
@@ -600,23 +689,24 @@
             if (year < currentYear || (year == currentYear && month < currentMonth)) return false;
             return true;
         }
+
         function submitCreditCard() {
             document.getElementById('formCreditCard').submit();
         }
         var checkAvailability = '<?php echo $checkAvailability['message']; ?>'
-        $('#btnConfirmBooking').on('click', function(event) {
-            event.preventDefault()
-            document.getElementById('confirmBooking').submit()
-        })
-
-        $('#btnBankPayment').on('click', function(event) {
+        $('#btnPayWithMaya').on('click', function(event) {
             event.preventDefault()
             if (checkAvailability == 'Validation Error') {
                 $('#notAvailable').modal('show')
                 return false
             }
-            // document.getElementById('confirmBankPayment').submit()
+            document.getElementById('payWithMaya').submit()
         })
+
+        // $('#btnBankPayment').on('click', function(event) {
+        //     event.preventDefault()
+        //     document.getElementById('confirmBankPayment').submit()
+        // })
 
         $('#btnEpicPoints').on('click', function(event) {
             event.preventDefault()
@@ -627,13 +717,13 @@
             document.getElementById('confirmEpicPointsPayment').submit()
         })
 
-        //$('#btnMasayaPoints').on('click', function(event) {
-        //event.preventDefault()
-        // if(checkAvailability == 'Validation Error'){
-        //$('#notAvailable').modal('show')
-        //return false
-        //}
-        //})
+        $('#btnMasayaPoints').on('click', function(event) {
+            // event.preventDefault() // Let it open modal or link
+            if (checkAvailability == 'Validation Error') {
+                $('#notAvailable').modal('show')
+                return false
+            }
+        })
         $('#btnXenditPayment').on('click', function(event) {
             event.preventDefault()
             document.getElementById('confirmXenditPayment').submit()
