@@ -34,10 +34,10 @@ class VoucherPaymentController extends Controller
             $paymentReferenceNo = Str::random(20);
             $amountPaid = Crypt::decryptString($request->input('amountPaid'));
 
-            $rrn = $client->request('POST', env('API_URL').'/customer/saveReferenceNo/'.$transactionId, [
+            $rrn = $client->request('POST', env('API_URL') . '/customer/saveReferenceNo/' . $transactionId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'paymentReferenceNo' => $paymentReferenceNo,
@@ -47,15 +47,18 @@ class VoucherPaymentController extends Controller
             if ($voucherCategory == 'tours') {
                 $transaction = new TourController;
                 $transaction = $transaction->getTransactionItems($id, $amountPaid, $paymentReferenceNo);
+            } elseif ($voucherCategory == 'transportation') {
+                $transaction = new TransportationController;
+                $transaction = $transaction->getTransactionItems($id, $amountPaid, $paymentReferenceNo);
             }
 
             $transaction['currency'] = 'PHP'; // change to stored currency
 
             // Paymaya
-            $response = $client->request('POST', env('API_URL').'/paymaya/pay', [
+            $response = $client->request('POST', env('API_URL') . '/paymaya/pay', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'transaction' => $transaction,
@@ -64,7 +67,6 @@ class VoucherPaymentController extends Controller
             $response = json_decode($response->getBody()->getContents(), true);
 
             return redirect($response['redirectUrl']);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -75,10 +77,10 @@ class VoucherPaymentController extends Controller
         try {
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
-            $response = $client->request('POST', env('API_URL').'/paymaya/success/'.$paymentReferenceNo, [
+            $response = $client->request('POST', env('API_URL') . '/paymaya/success/' . $paymentReferenceNo, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $paymaya = json_decode($response->getBody()->getContents(), true);
@@ -93,10 +95,19 @@ class VoucherPaymentController extends Controller
                     'currency' => $paymaya[0]['currency'],
                 ];
                 $transaction = $transaction->paymentSuccess($paymentRequest);
+            } elseif ($voucherCategory == 'transportation') {
+                $transaction = new TransportationController;
+                $paymentRequest = [
+                    'paymentMethod' => $paymaya[0]['fundSource']['details']['scheme'],
+                    'amount' => $paymaya[0]['amount'],
+                    'paymentReferenceNo' => $paymentReferenceNo,
+                    'transactionId' => $id,
+                    'currency' => $paymaya[0]['currency'],
+                ];
+                $transaction = $transaction->processPaymentSuccess($paymentRequest);
             }
 
             return $transaction;
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -111,8 +122,7 @@ class VoucherPaymentController extends Controller
             ];
             $this->otpService->generateOTP(Auth::id(), $emailBody);
 
-            return redirect('/voucherPayment/'.$voucherCategory.'/otp/'.$transactionId);
-
+            return redirect('/voucherPayment/' . $voucherCategory . '/otp/' . $transactionId);
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -130,7 +140,6 @@ class VoucherPaymentController extends Controller
                 'transactionId' => $transactionId,
                 'voucherCategory' => $voucherCategory,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -142,14 +151,13 @@ class VoucherPaymentController extends Controller
             $userId = Auth::id();
             $otpLogin = $this->otpService->otpLogin($request->input('otp'), $userId);
             if ($otpLogin == 'OK') {
-                return redirect('/voucherPayment/'.$voucherCategory.'/confirm/'.$id);
+                return redirect('/voucherPayment/' . $voucherCategory . '/confirm/' . $id);
             } else {
                 return redirect()->back()->withInput()->with([
                     'otpMessage' => $otpLogin,
                     'pageType' => 'withHeader',
                 ]);
             }
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -164,10 +172,10 @@ class VoucherPaymentController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($transactionId);
-            $response = $client->request('GET', env('API_URL').'/transaction/get/'.$id, [
+            $response = $client->request('GET', env('API_URL') . '/transaction/get/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'type' => $voucherCategory,
@@ -177,9 +185,11 @@ class VoucherPaymentController extends Controller
 
             if ($voucherCategory == 'tours') {
                 $voucher = $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package'];
+            } elseif ($voucherCategory == 'transportation') {
+                $voucher = $transaction['transaction']['transaction_deal'][0]['transaction_transportation_details'][0]['transportation'];
             }
 
-            $response = $client->request('GET', env('API_URL').'/public/voucherUserReview/active/'.$transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucherId'], [
+            $response = $client->request('GET', env('API_URL') . '/public/voucherUserReview/active/' . $transaction['transaction']['transaction_deal'][0]['transaction_travel_package_detail'][0]['travel_package']['voucherId'], [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'No Auth',
@@ -187,10 +197,10 @@ class VoucherPaymentController extends Controller
             ]);
 
             $reviews = json_decode($response->getBody()->getContents(), true);
-            $response = $client->request('GET', env('API_URL').'/customer/profile/'.Auth::id(), [
+            $response = $client->request('GET', env('API_URL') . '/customer/profile/' . Auth::id(), [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
 
@@ -212,7 +222,6 @@ class VoucherPaymentController extends Controller
                 'safetyMeasures' => ($reviews['reviews'][0]['safetyMeasures'] / 5) * 100,
                 'average' => $reviews['average'],
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -224,11 +233,12 @@ class VoucherPaymentController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $masayaPoints = Crypt::decryptString($request->input('masayaPoints'));
-            $response = $client->request('PUT', env('MASAYA_POINT_API_URL').'/member/deduct/'.Auth::id(), [
+            $response = $client->request('PUT', env('MASAYA_POINT_API_URL') . '/member/deduct/' . Auth::id(), [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
-                ], 'json' => [
+                    'Authorization' => 'Bearer ' . $token,
+                ],
+                'json' => [
                     'masayaPoints' => $masayaPoints,
                 ],
             ]);
@@ -244,10 +254,19 @@ class VoucherPaymentController extends Controller
                     'transactionId' => $id,
                 ];
                 $payment = $payment->paymentSuccess($paymentRequest);
+            } elseif ($voucherCategory == 'transportation') {
+                $payment = new TransportationController;
+                $paymentRequest = [
+                    'paymentMethod' => 'Masaya Points',
+                    'amount' => $masayaPoints,
+                    'paymentReferenceNo' => Str::random(20),
+                    'currency' => 'MP',
+                    'transactionId' => $id,
+                ];
+                $payment = $payment->processPaymentSuccess($paymentRequest);
             }
 
             return $payment;
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -260,7 +279,6 @@ class VoucherPaymentController extends Controller
                 'tid' => $tid,
                 'voucherCategory' => $voucherCategory,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -272,10 +290,10 @@ class VoucherPaymentController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $id = Crypt::decryptString($tid);
-            $response = $client->request('GET', env('API_URL').'/transaction/get/'.$id, [
+            $response = $client->request('GET', env('API_URL') . '/transaction/get/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'type' => $voucherCategory,
@@ -284,10 +302,10 @@ class VoucherPaymentController extends Controller
             $transaction = json_decode($response->getBody()->getContents(), true);
 
             // Epic Points
-            $response = $client->request('POST', env('API_URL').'/epicPoints/sendOtp', [
+            $response = $client->request('POST', env('API_URL') . '/epicPoints/sendOtp', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'memberId' => $request->input('memberId'),
@@ -303,12 +321,12 @@ class VoucherPaymentController extends Controller
                     'response' => [
                         'message' => 'Epic Error',
                         'errors' => ['error' => [$data['response']['error']]],
-                    ]]);
+                    ]
+                ]);
             } else {
 
-                return redirect('/voucherPayment/'.$voucherCategory.'/epicPoints/otp/'.$tid.'?refId='.$data['response']['refId'].'&digits='.$data['response']['last4Digits'].'&memId='.Crypt::encryptString($request->input('memberId')));
+                return redirect('/voucherPayment/' . $voucherCategory . '/epicPoints/otp/' . $tid . '?refId=' . $data['response']['refId'] . '&digits=' . $data['response']['last4Digits'] . '&memId=' . Crypt::encryptString($request->input('memberId')));
             }
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -341,10 +359,10 @@ class VoucherPaymentController extends Controller
             $id = Crypt::decryptString($tid);
             $paymentReferenceNo = Str::random(20);
 
-            $response = $client->request('GET', env('API_URL').'/transaction/get/'.$id, [
+            $response = $client->request('GET', env('API_URL') . '/transaction/get/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'type' => $voucherCategory,
@@ -353,10 +371,10 @@ class VoucherPaymentController extends Controller
             $transaction = json_decode($response->getBody()->getContents(), true);
 
             // Epic Points
-            $response = $client->request('POST', env('API_URL').'/epicPoints/verify', [
+            $response = $client->request('POST', env('API_URL') . '/epicPoints/verify', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'memberId' => Crypt::decryptString($request->input('memberId')),
@@ -374,7 +392,8 @@ class VoucherPaymentController extends Controller
                     'response' => [
                         'message' => 'Epic Error',
                         'errors' => ['error' => [$data['response']['error']]],
-                    ]]);
+                    ]
+                ]);
             } else {
                 if ($voucherCategory == 'tours') {
                     $payment = new TourController;
@@ -386,11 +405,20 @@ class VoucherPaymentController extends Controller
                         'currency' => 'EP',
                     ];
                     $payment = $payment->paymentSuccess($paymentRequest);
+                } elseif ($voucherCategory == 'transportation') {
+                    $payment = new TransportationController;
+                    $paymentRequest = [
+                        'paymentMethod' => 'Epic Points',
+                        'amount' => $transaction['transaction']['totalPrice'],
+                        'paymentReferenceNo' => $paymentReferenceNo,
+                        'transactionId' => $tid,
+                        'currency' => 'EP',
+                    ];
+                    $payment = $payment->processPaymentSuccess($paymentRequest);
                 }
 
                 return $payment;
             }
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }

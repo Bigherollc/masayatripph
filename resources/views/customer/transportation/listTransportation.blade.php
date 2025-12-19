@@ -181,17 +181,17 @@
                         <div class="filter-container mt-2">
                             <div class="d-flex flex-column gap-2">
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="car_type[]" onchange="this.form.submit()" value="sedan"
+                                    <input type="checkbox" name="car_type[]" value="sedan"
                                         {{ is_array(Request::get('car_type')) && in_array('sedan', Request::get('car_type')) ? 'checked' : '' }}>
                                     <small>Economy Sedan</small>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="car_type[]" onchange="this.form.submit()" value="suv"
+                                    <input type="checkbox" name="car_type[]" value="suv"
                                         {{ is_array(Request::get('car_type')) && in_array('suv', Request::get('car_type')) ? 'checked' : '' }}>
                                     <small>SUV / Van</small>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="car_type[]" onchange="this.form.submit()" value="luxury"
+                                    <input type="checkbox" name="car_type[]" value="luxury"
                                         {{ is_array(Request::get('car_type')) && in_array('luxury', Request::get('car_type')) ? 'checked' : '' }}>
                                     <small>Luxury</small>
                                 </div>
@@ -320,22 +320,22 @@
             altFormat: "D M d, Y", // Format for display
         });
 
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('[data-toggle="filter"]').forEach(button => {
-                button.addEventListener('click', function() {
-                    const filterContainer = this.nextElementSibling;
-                    const filterIcon = this.querySelector('.filter-icon');
+        // document.addEventListener('DOMContentLoaded', function() {
+        //     document.querySelectorAll('[data-toggle="filter"]').forEach(button => {
+        //         button.addEventListener('click', function() {
+        //             const filterContainer = this.nextElementSibling;
+        //             const filterIcon = this.querySelector('.filter-icon');
 
-                    if (filterContainer.style.display === 'none' || filterContainer.style
-                        .display === '') {
-                        filterContainer.style.display = 'block';
-                        filterIcon.style.transform = 'rotate(180deg)';
-                    } else {
-                        filterContainer.style.display = 'none';
-                        filterIcon.style.transform = 'rotate(0deg)';
-                    }
-                });
-            });
-        });
+        //             if (filterContainer.style.display === 'none' || filterContainer.style
+        //                 .display === '') {
+        //                 filterContainer.style.display = 'block';
+        //                 filterIcon.style.transform = 'rotate(180deg)';
+        //             } else {
+        //                 filterContainer.style.display = 'none';
+        //                 filterIcon.style.transform = 'rotate(0deg)';
+        //             }
+        //         });
+        //     });
+        // });
     </script>
 @endsection

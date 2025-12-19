@@ -26,7 +26,7 @@ class TransportationController extends Controller
     {
         $query = Transportation::whereHas('voucher', function ($q) {
             $q->where('status', 1);
-        })->with(['voucher.voucherImage', 'schedules', 'transportationCategory']);
+        })->with(['voucher.voucherImage', 'voucher.reviews', 'schedules', 'transportationCategory']);
 
         if ($request->has('location') && $request->location != '') {
             $query->where(function ($q) use ($request) {
@@ -59,6 +59,10 @@ class TransportationController extends Controller
         }
 
         $transportations = $query->paginate(12);
+
+        if ($request->ajax()) {
+            return view('customer.transportation.partials.list_items', compact('transportations'))->render();
+        }
 
         return view('customer.transportation.listTransportation', compact('transportations'));
     }
@@ -241,14 +245,25 @@ class TransportationController extends Controller
             $dateOnly = $dateTime->format('Y-m-d');
             $timeSlot = $dateTime->format('H:i:s');
 
+            $client = new \GuzzleHttp\Client;
+            $token = Auth::user()->createToken('auth_token')->plainTextToken;
+            $response = $client->request('GET', config('app.url') . '/api/customer/profile/' . Auth::id(), [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Bearer ' . $token,
+                ],
+            ]);
+            $profile = json_decode($response->getBody()->getContents(), true);
+
             return view('customer.transportation.payment', [
                 'transaction' => $transaction,
                 'transportation' => $transportation,
                 'date' => $dateOnly,
                 'timeSlot' => $timeSlot != '00:00:00' ? $timeSlot : null,
                 'masaya' => app(\App\Services\MasayaServices::class),
-                'masayaPoints' => 0,
-                'profile' => [],
+                'masayaPoints' => 0, // This variable seems unused in blade if we use memberDetails, but keeping it
+                'memberDetails' => $profile['profile'], // matching TourController
+                'profile' => $profile['profile'], // keeping for compatibility if needed
                 'checkAvailability' => ['message' => 'Success'],
                 'noOfRooms' => 1,
                 'nights' => 1,
@@ -353,6 +368,60 @@ class TransportationController extends Controller
     public function paymentFailed($id)
     {
         return redirect()->route('customer.transportation.payment', ['id' => $id])->with('response', ['message' => 'Validation Error', 'errors' => [['Payment Failed or Cancelled.']]]);
+    }
+
+    public function getTransactionItems($transactionId, $amountPaid, $paymentReferenceNo)
+    {
+        try {
+            $transactionId = Crypt::decryptString($transactionId);
+            $transaction = Transaction::with(['transactionDeal.transactionTransportationDetails.transportation.voucher', 'transactionDeal.transactionTransportationDetails.transportation.transportationCategory'])->findOrFail($transactionId);
+
+            $items = [];
+            $item = $transaction->transactionDeal[0]->transactionTransportationDetails[0];
+
+            $rooms = [
+                'amount' => ['value' => $item->transportation->voucher->price, 'description' => 'per person'],
+                'totalAmount' => ['value' => $amountPaid],
+                'name' => $item->transportation->voucher->voucherName,
+                'code' => 'TRANS-' . $item->transportation->id,
+                'description' => 'Transportation Booking',
+                'quantity' => $item->count,
+            ];
+
+            array_push($items, $rooms);
+
+            $transactionDetails = [
+                'successRedirectUrl' => env('APP_URL') . '/voucherPayment/transportation/paymaya/success/' . $paymentReferenceNo . '/' . Crypt::encryptString($transactionId),
+                'failureRedirectUrl' => env('APP_URL') . '/transportation/payment/' . Crypt::encryptString($transactionId),
+                'items' => $items,
+                'transaction' => $transaction,
+                'amountPaid' => $amountPaid,
+                'paymentReferenceNo' => $paymentReferenceNo,
+            ];
+
+            return $transactionDetails;
+        } catch (\Exception $e) {
+            throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function processPaymentSuccess($request)
+    {
+        try {
+            $id = Crypt::decryptString($request['transactionId']);
+            $transaction = Transaction::findOrFail($id);
+
+            $paidStatus = TransactionStatus::where('transactionStatus', 'Paid')->first();
+            $transaction->transactionStatusId = $paidStatus->id;
+            $transaction->paymentMethod = $request['paymentMethod'];
+            $transaction->paymentReferenceNo = $request['paymentReferenceNo'];
+            $transaction->save();
+
+            // Should redirect to success page
+            return redirect()->route('customer.transportation.paymentSuccess', ['id' => Crypt::encryptString($id)]);
+        } catch (\Exception $e) {
+            throw new \Exception($e->getMessage());
+        }
     }
 
     private function generateTransactionNumber()
