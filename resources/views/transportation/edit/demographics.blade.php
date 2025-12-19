@@ -2,7 +2,7 @@
     <div class="card-body-main">
         <h5 class="mb-3">Trip Schedules & Routes</h5>
         <div id="tripsContainer">
-            @forelse($transportation->references as $tIndex => $trip)
+            @forelse($transportation->schedules as $tIndex => $trip)
                 <div class="trip-block border rounded p-3 mb-3 bg-light" id="tripRow{{ $tIndex }}">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h6 class="fw-bold text-primary">Trip Option #{{ $tIndex + 1 }}</h6>

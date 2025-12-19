@@ -88,7 +88,7 @@ class TransportationController extends Controller
                 'voucher.packageInclusion',
                 'voucher.packageExclusion',
                 'schedules',
-                'references.routes'
+                // 'references.routes'
             ])->find($id);
 
             $countries = Country::all();
@@ -472,21 +472,20 @@ class TransportationController extends Controller
             ]);
 
             // Recreate Trips (References)
-            \App\Models\TransportationReference::where('transportation_id', $transportation->id)->delete();
+            TransportationSchedule::where('transportation_id', $transportation->id)->delete();
 
             if ($request->filled('trips')) {
                 foreach ($request->input('trips') as $tripData) {
                     // Ensure required fields exist or handle gracefully
                     if (empty($tripData['startingPoint'])) continue;
-
-                    $reference = \App\Models\TransportationReference::create([
+                    TransportationSchedule::create([
                         'transportation_id' => $transportation->id,
                         'starting_point' => $tripData['startingPoint'],
+                        'start_time' => $tripData['startTime'],
                         'end_point' => $tripData['endPoint'],
+                        'end_time' => $tripData['endTime'],
                         'city' => $tripData['city'],
                         'country' => $tripData['country'],
-                        'start_time' => $tripData['startTime'],
-                        'end_time' => $tripData['endTime'],
                     ]);
                 }
             }        // Voucher Inclusion
