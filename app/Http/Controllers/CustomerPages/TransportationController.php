@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Encryption\DecryptException;
 
 class TransportationController extends Controller
@@ -63,14 +64,14 @@ class TransportationController extends Controller
 
     public function show($id)
     {
-        $transportation = Transportation::with(['voucher.voucherImage', 'schedules', 'routes', 'transportationCategory'])
+        $transportation = Transportation::with(['voucher.voucherImage', 'schedules', 'transportationCategory'])
             ->where('id', $id)
             ->firstOrFail();
 
         return view('customer.transportation.detail', compact('transportation'));
     }
 
-    public function checkout(Request $request, $id)
+    public function book(Request $request, $id)
     {
         $transportation = Transportation::with(['voucher', 'schedules', 'transportationCategory'])
             ->where('id', $id)
@@ -80,8 +81,22 @@ class TransportationController extends Controller
         $timeSlot = $request->input('time_slot');
         $passengers = $request->input('passengers', 1);
 
+        // Validation
+        if (!$date) {
+            return back()->withErrors(['msg' => 'Please select a date for your trip.'])->withInput();
+        }
+
+        // Validate time slot if multiple schedules exist
+        if ($transportation->schedules->count() > 1 && !$timeSlot) {
+            return back()->withErrors(['msg' => 'Please select a time slot for your trip.'])->withInput();
+        }
+
+        // If single schedule and no time passed
+        if ($transportation->schedules->count() == 1 && !$timeSlot) {
+            $timeSlot = $transportation->schedules->first()->start_time;
+        }
+
         // Availability Check
-        // Clean date format if needed
         $checkDate = date('Y-m-d', strtotime($date));
 
         $bookedCount = TransactionTransportationDetail::where('transportationId', $transportation->id)
@@ -94,49 +109,21 @@ class TransportationController extends Controller
             return back()->withErrors(['msg' => 'Not enough seats available. Available: ' . ($totalCapacity - $bookedCount)])->withInput();
         }
 
-        return view('customer.transportation.checkout', compact('transportation', 'date', 'timeSlot', 'passengers'));
-    }
-
-    public function processCheckout(Request $request)
-    {
-        $validated = $request->validate([
-            'transportation_id' => 'required|exists:transportations,id',
-            'date' => 'required|date',
-            'time_slot' => 'nullable|string',
-            'passengers' => 'required|integer|min:1',
-            'first_name' => 'required|string',
-            'last_name' => 'required|string',
-            'email' => 'required|email',
-            'phone' => 'required|string',
-            'special_request' => 'nullable|string',
-        ]);
-
+        // Create Pending Transaction
         try {
             DB::beginTransaction();
 
             $user = Auth::user();
-            $transportation = Transportation::with('voucher')->findOrFail($validated['transportation_id']);
-
-            // Double Check Availability
-            $checkDate = date('Y-m-d', strtotime($validated['date']));
-            $bookedCount = TransactionTransportationDetail::where('transportationId', $transportation->id)
-                ->where('consumedAt', 'like', $checkDate . '%')
-                ->sum('count');
-
-            if (($bookedCount + $validated['passengers']) > $transportation->voucher->quantity) {
-                return back()->withErrors(['msg' => 'Not enough seats available. Please try again.'])->withInput();
-            }
 
             // 1. Transaction
             $transactionNo = $this->generateTransactionNumber();
+            $unpaidStatusId = TransactionStatus::unpaid() ?? 1;
 
-            $unpaidStatusId = TransactionStatus::unpaid();
-            if (!$unpaidStatusId) {
-                // Fallback if null, though unlikely if seeded
-                $unpaidStatusId = 1;
-            }
+            $totalPrice = $transportation->voucher->price * $passengers;
 
-            $totalPrice = $transportation->voucher->price * $validated['passengers'];
+            // Handle currency conversion if needed (similar to Tours but keeping simple for now or copying Tours logic)
+            $currency = session('currency', 'PHP');
+            // For now assume price is in PHP base. If convert, need service.
 
             $transaction = new Transaction([
                 'transactionNumber' => $transactionNo,
@@ -146,16 +133,14 @@ class TransportationController extends Controller
                 'paymentMethod' => 'N/A',
                 'unitPrice' => $transportation->voucher->price,
                 'totalPrice' => $totalPrice,
-                'currency' => 'PHP',
+                'currency' => $currency,
             ]);
             $transaction->save();
 
             // 2. Transaction Deal & Type
-            $transactionType = TransactionType::where('transactionType', 'Transportation')->first();
-            if (!$transactionType) {
-                $transactionType = new TransactionType(['transactionType' => 'Transportation']);
-                $transactionType->save();
-            }
+            $transactionType = TransactionType::firstOrCreate(
+                ['transactionType' => 'Transportation']
+            );
 
             $transactionDeal = new TransactionDeal([
                 'transactionId' => $transaction->id,
@@ -167,36 +152,68 @@ class TransportationController extends Controller
             $detail = new TransactionTransportationDetail([
                 'transactionDealsId' => $transactionDeal->id,
                 'transportationId' => $transportation->id,
-                'voucherNo' => null, // Generated later or null
-                'count' => $validated['passengers'],
-                'consumedAt' => $validated['date'] . ($validated['time_slot'] ? ' ' . $validated['time_slot'] : ''),
+                'voucherNo' => null, // or generate voucher no
+                'count' => $passengers,
+                'consumedAt' => $date . ($timeSlot ? ' ' . $timeSlot : ''),
             ]);
             $detail->save();
 
-            // 4. Guest Information
-            $guestInfo = new GuestInformation([
-                'transactionId' => $transaction->id,
-                'fullName' => $validated['first_name'] . ' ' . $validated['last_name'],
-                'email' => $validated['email'],
-                'mobileNo' => $validated['phone'],
-                // 'specialRequest' => $validated['special_request'], // Not in fillable of GuestInformation, might belong to Transaction?
-            ]);
-            $guestInfo->save();
-
-            // Save special request to transaction if needed
-            if ($validated['special_request']) {
-                $transaction->specialRequest = $validated['special_request'];
-                $transaction->save();
-            }
-
             DB::commit();
 
-            return redirect()->route('customer.transportation.payment', ['id' => Crypt::encryptString($transaction->id)]);
+            // Redirect to Checkout Page
+            return redirect()->route('customer.transportation.checkout', Crypt::encryptString($transaction->id));
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['msg' => 'Error processing checkout: ' . $e->getMessage()]);
+            return back()->withErrors(['msg' => 'Error isolating booking: ' . $e->getMessage()]);
         }
     }
+
+    public function checkout($id)
+    {
+        // dd($id);
+        try {
+            if (Auth::check() && ! Auth::user()->isCustomer()) {
+                return redirect('/adminLogin')->with(['error' => 'This is an admin account. Please use a different browser or log out your administrator account to browse Masaya Trip.']);
+            }
+
+            $decryptedId = Crypt::decryptString($id);
+            $data = Transaction::with([
+                'transactionDeal.transactionTransportationDetail.transportation.voucher.voucherImage',
+                'transactionDeal.transactionTransportationDetail.transportation.voucher.merchant.merchantPolicy',
+                'transactionDeal.transactionTransportationDetail.transportation.voucher.merchant.merchantTermsAndConditions',
+                'guestInformation',
+                'user',
+            ])->find($decryptedId);
+
+            if (!$data) {
+                return redirect('/transportations');
+            }
+
+            // Prepare data for Vue similar to Tours
+            $transportation_detail = $data->transactionDeal[0]->transactionTransportationDetail[0];
+            $currency = $data->currency;
+
+            // Calculate Masaya Points for view
+            $unitPoints = $transportation_detail->transportation->voucher->masayaPoints;
+            $masayaPoints = $unitPoints * $transportation_detail->count;
+
+            $transaction = \App\Http\Resources\Transportation\TransactionResource::make($data)->toJson();
+            $paymentMethods = \Modules\PaymentGateway\Models\PaymentMethod::where('active_status', 1)->pluck('method');
+            return view('customer.transportation.checkout', [
+                'transaction'        => $transaction,
+                'id'                 => $id,
+                'payment_methods'    => $paymentMethods,
+                'masayaPoints'       => $masayaPoints,
+                'membershipDiscount' => 0, // Implement if needed
+            ]);
+        } catch (\Exception $e) {
+            // Log the error
+            Log::error('Error loading checkout: ' . $e->getMessage());
+            return redirect('/transportations')->withErrors(['msg' => 'Error loading checkout: ' . $e->getMessage()]);
+        }
+    }
+
+
 
     public function payment($id)
     {

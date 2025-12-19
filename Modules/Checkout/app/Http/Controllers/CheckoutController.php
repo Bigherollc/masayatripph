@@ -18,6 +18,7 @@ use App\Models\TransactionDiningDetails;
 use App\Models\TransactionStatus;
 use App\Models\TransactionType;
 use App\Models\User;
+use App\Models\TransactionTransportationDetail;
 use App\Services\BookingService;
 use App\Services\MasayaPointService;
 use App\Services\MasayaServices;
@@ -216,6 +217,17 @@ class CheckoutController extends Controller
                 }
             }
 
+            // Check if it's a valid Transportation transaction
+            $transportationType = TransactionType::where('transactionType', 'Transportation')->first();
+            if ($deal && $transportationType && $deal->transactionTypeId == $transportationType->id) {
+                $details = TransactionTransportationDetail::where('transactionDealsId', $deal->id)->first();
+                if ($details && $details->transportation->voucher->quantity < $details->count) {
+                    return response()->json([
+                        'message' => 'Not enough seats available.'
+                    ], 400);
+                }
+            }
+
             if (MasayaPointService::deductPoints(auth()->user(), (int)$request['amount'])) {
 
                 $status = TransactionStatus::where('transactionStatus', \App\Enums\TransactionStatus::PAID)->select(['id'])->first();
@@ -292,6 +304,21 @@ class CheckoutController extends Controller
                 }
 
                 if ($deals && $deals->transactionTypeId === 2) {
+                    return response()->json(['message' => 'Success'], 200);
+                } elseif ($deals && $transportationType && $deals->transactionTypeId == $transportationType->id) {
+
+                    $details = TransactionTransportationDetail::where('transactionDealsId', $deals->id)->first();
+                    if ($details) {
+                        $details->transportation->voucher->decrement('quantity', $details->count);
+                    }
+
+                    TransactionActionHistory::create([
+                        'transactionId' => $transaction->id,
+                        'userId' => $transaction->userId,
+                        'action' => 'Paid Transportation Voucher',
+                        'description' => $transaction->transactionNumber . ' booking has been confirmed and paid via Masaya Points.',
+                    ]);
+
                     return response()->json(['message' => 'Success'], 200);
                 } else {
                     return $this->success($id);
@@ -553,6 +580,14 @@ class CheckoutController extends Controller
                     ->where('hotelImages.isPrimary', 1)
                     ->orderBy('hotelImages.created_at', 'desc');
             })
+            ->leftJoin('transactionTransportationDetails', 'transactionTransportationDetails.transactionDealsId', '=', 'transactionDeals.id')
+            ->leftJoin('transportations', 'transportations.id', '=', 'transactionTransportationDetails.transportationId')
+            ->leftJoin('vouchers as transVouchers', 'transportations.voucherId', '=', 'transVouchers.id')
+            ->leftJoin('voucherImages as transImages', function ($join) {
+                $join->on('transImages.voucherId', '=', 'transVouchers.id')
+                    ->where('transImages.isPrimary', 1)
+                    ->orderBy('transImages.created_at', 'desc');
+            })
             ->where('transactions.transactionStatusId', 3)
             ->select([
                 'transactions.id',
@@ -585,7 +620,13 @@ class CheckoutController extends Controller
                 'transactionHotelDetails.checkOut',
                 'transactionHotelDetails.count',
                 'hotelImages.imagePath as image',
-                'transactionHotelDetails.hotelId'
+                'transactionHotelDetails.hotelId',
+                'transVouchers.voucherName as transportationName',
+                'transVouchers.city as transportationCity',
+                'transVouchers.country as transportationCountry',
+                'transImages.imagePath as transportationImage',
+                'transactionTransportationDetails.consumedAt as transportationDate',
+                'transactionTransportationDetails.count as transportationPax'
             ])
             ->find($transactionId);
 

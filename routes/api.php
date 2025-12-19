@@ -97,6 +97,7 @@ use Illuminate\Support\Facades\Route;
 | Auth Routes
 |--------------------------------------------------------------------------
 */
+
 Route::post('/register', [RegisterController::class, 'register']);
 Route::post('/login', [LoginController::class, 'login']);
 Route::get('/me', [AuthController::class, 'me']);
@@ -117,6 +118,17 @@ Route::prefix('voucher')->group(function () {
 });
 
 Route::post('/mock/invoice/store', [PaymentController::class, 'mockStoreInvoice']);
+
+/*
+|--------------------------------------------------------------------------
+| Transportation Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('transportation')->group(function () {
+    Route::post('/customer-information', [\App\Http\Controllers\Api\TransportationApiController::class, 'storeCustomerInformation']);
+    Route::post('/process-booking', [\App\Http\Controllers\Api\TransportationApiController::class, 'processBooking']);
+    Route::get('/transaction/{id}', [\App\Http\Controllers\Api\TransportationApiController::class, 'transactionDetails']);
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -584,7 +596,6 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::prefix('/image')->group(function () {
             Route::put('/update', [RoomTypeController::class, 'updateRoomTypeImages']);
         });
-
     });
 
     /*
@@ -1181,7 +1192,7 @@ Route::prefix('translate')->group(function () {
     Route::post('/batch', [\App\Http\Controllers\Api\TranslationController::class, 'translateBatch']);
     Route::post('/detect', [\App\Http\Controllers\Api\TranslationController::class, 'detectLanguage']);
     Route::get('/languages', [\App\Http\Controllers\Api\TranslationController::class, 'getSupportedLanguages']);
-    Route::get('/test', function() {
+    Route::get('/test', function () {
         try {
             $service = app(\App\Services\GoogleTranslateService::class);
             $result = $service->translate('Hello World', 'ko', 'en');

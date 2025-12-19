@@ -107,6 +107,29 @@
             background: #F614CD;
             color: #fff;
         }
+
+        /* Flatpickr Custom Theme */
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange,
+        .flatpickr-day.selected.inRange,
+        .flatpickr-day.startRange.inRange,
+        .flatpickr-day.endRange.inRange,
+        .flatpickr-day.selected:focus,
+        .flatpickr-day.startRange:focus,
+        .flatpickr-day.endRange:focus,
+        .flatpickr-day.selected:hover,
+        .flatpickr-day.startRange:hover,
+        .flatpickr-day.endRange:hover,
+        .flatpickr-day.selected.prevMonthDay,
+        .flatpickr-day.startRange.prevMonthDay,
+        .flatpickr-day.endRange.prevMonthDay,
+        .flatpickr-day.selected.nextMonthDay,
+        .flatpickr-day.startRange.nextMonthDay,
+        .flatpickr-day.endRange.nextMonthDay {
+            background: #F614CD !important;
+            border-color: #F614CD !important;
+        }
     </style>
 @endsection
 @section('content')
@@ -200,8 +223,8 @@
                             <div class="custom-font-h2 theme mb-1">{{ $masaya->translate('Trip Schedules & Routes') }}
                             </div>
                             <div class="d-flex flex-column ps-2 gap-3 text-dark">
-                                @if ($transportation->references->count() > 0)
-                                    @foreach ($transportation->references as $trip)
+                                @if ($transportation->schedules->count() > 0)
+                                    @foreach ($transportation->schedules as $trip)
                                         <div class="mb-2">
                                             <div class="fw-bold fs-6 theme">{{ $trip->starting_point }} <i
                                                     class="fa fa-arrow-right mx-2"></i> {{ $trip->end_point }}</div>
@@ -260,7 +283,9 @@
                 <!-- sidebar starts -->
                 <div class="col-lg-5 col-xl-4">
                     <div class="sidebar-sticky">
-                        <form action="{{ route('customer.transportation.checkout', $transportation->id) }}" method="GET">
+                        <form id="bookingForm" action="{{ route('customer.transportation.book', $transportation->id) }}"
+                            method="POST">
+                            @csrf
                             <div class="border rounded bg-title mt-5 p-4 py-6">
                                 <div class="text-center custom-font-h2 fw-bold text-white mb-3">
                                     {{ $masaya->translate('Book Your Ride') }}
@@ -269,23 +294,32 @@
                                 <div class="my-3">
                                     <label for="date" class="text-white mb-1">{{ $masaya->translate('Date') }}</label>
                                     <input type="text" id="date" name="date" class="customInput form-control"
-                                        placeholder="{{ $masaya->translate('Select Date') }}" required>
+                                        placeholder="{{ $masaya->translate('Select Date') }}">
                                 </div>
 
-                                {{-- @if ($transportation->schedules && $transportation->schedules->count() > 0) --}}
-                                <div class="my-3">
-                                    <label for="time_slot"
-                                        class="text-white mb-1">{{ $masaya->translate('Time Slot') }}</label>
-                                    <select name="time_slot" id="time_slot" class="customInput form-select" required>
-                                        <option value="">{{ $masaya->translate('Select Time') }}</option>
-                                        @foreach ($transportation->schedules as $schedule)
-                                            <option value="{{ $schedule->start_time }}">
-                                                {{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                {{-- @endif --}}
+                                @if ($transportation->schedules && $transportation->schedules->count() > 1)
+                                    <div class="my-3">
+                                        <label for="time_slot"
+                                            class="text-white mb-1">{{ $masaya->translate('Time Slot') }}</label>
+                                        <select name="time_slot" id="time_slot" class="customInput form-select">
+                                            <option value="">{{ $masaya->translate('Select Time') }}</option>
+                                            @foreach ($transportation->schedules as $schedule)
+                                                <option value="{{ $schedule->start_time }}">
+                                                    {{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @elseif ($transportation->schedules && $transportation->schedules->count() == 1)
+                                    <div class="my-3">
+                                        <label class="text-white mb-1">{{ $masaya->translate('Time Slot') }}</label>
+                                        <div class="customInput form-control text-muted" style="background-color: #e9ecef;">
+                                            {{ \Carbon\Carbon::parse($transportation->schedules->first()->start_time)->format('h:i A') }}
+                                        </div>
+                                        <input type="hidden" name="time_slot" id="time_slot"
+                                            value="{{ $transportation->schedules->first()->start_time }}">
+                                    </div>
+                                @endif
 
                                 <div class="my-3">
                                     <label for="passengers"
@@ -314,8 +348,13 @@
                                         </div>
                                     </div>
                                 </div>
-                                <button type="submit"
-                                    class="nir-btn-black w-100">{{ $masaya->translate('Book Now') }}</button>
+                                @if (Auth::check())
+                                    <button type="button" onclick="validateAndSubmit()"
+                                        class="nir-btn-black w-100">{{ $masaya->translate('Book Now') }}</button>
+                                @else
+                                    <a href="#" class="nir-btn-black w-100" data-bs-toggle="modal"
+                                        data-bs-target="#loginModal">{{ $masaya->translate('Book Now') }}</a>
+                                @endif
                             </div>
                         </form>
 
@@ -344,6 +383,7 @@
     {{-- Date Range --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         flatpickr("#date", {
             minDate: "today",
@@ -352,7 +392,36 @@
             altFormat: "F j, Y",
         });
 
-
         const passengerInput = document.getElementById('passengers');
+
+        function validateAndSubmit() {
+            const date = document.getElementById('date').value;
+            const timeSlot = document.getElementById('time_slot');
+
+            if (!date) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Date Required',
+                    text: 'Please select a date for your trip.',
+                    confirmButtonColor: '#F614CD'
+                });
+                return;
+            }
+
+            // Only validate time slot if the element exists and is a select dropdown (visible option)
+            // or if it's a hidden input with empty value (though hidden logic sets it automatically)
+            // But main check is: if select exists, it must have value
+            if (timeSlot && timeSlot.tagName === 'SELECT' && !timeSlot.value) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Time Slot Required',
+                    text: 'Please select a time slot for your trip.',
+                    confirmButtonColor: '#F614CD'
+                });
+                return;
+            }
+
+            document.getElementById('bookingForm').submit();
+        }
     </script>
 @endsection
