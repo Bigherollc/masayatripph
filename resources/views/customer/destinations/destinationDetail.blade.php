@@ -220,7 +220,8 @@
             <div class="header-content">
                 {{-- <p class="mb-0">{{ Request::get('destination') }}</p> --}}
                 <a href="/listDestination" class="text-white pb-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" width="20">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18" />
                     </svg>
 
@@ -286,22 +287,26 @@
 
             <div class="row g-3 py-3 flex-nowrap scroll-row">
                 <div class="col-12 col-lg-4 px-2">
-                    <button type="button" data-bs-toggle="offcanvas" data-bs-target="#aboutManilaOffCanvas" aria-controls="aboutManilaOffCanvas"
+                    <button type="button" data-bs-toggle="offcanvas" data-bs-target="#aboutManilaOffCanvas"
+                        aria-controls="aboutManilaOffCanvas"
                         class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
                         <img src="{{ asset('images/tour/location.svg') }}" class="tour-icon" alt="location">
-                        <div class="one-truncated"> {{ $masaya->translate('About')}} {{ Request::get('destination') }}</div>
+                        <div class="one-truncated"> {{ $masaya->translate('About') }} {{ Request::get('destination') }}
+                        </div>
                     </button>
                 </div>
                 <div class="col-12 col-lg-4 px-2">
-                    <a href="#tours" class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
+                    <a href="#tours"
+                        class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
                         <img src="{{ asset('images/tour/travel.svg') }}" class="tour-icon" alt="Travel">
                         <div class="text-dark one-truncated">{{ $masaya->translate('Tours') }}</div>
                     </a>
                 </div>
                 <div class="col-12 col-lg-4 px-2">
-                    <a href="#hotels" class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
+                    <a href="#hotels"
+                        class="tour-btn custom-font-h5 d-flex flex-column align-items-center justify-content-center gap-2 bg-white rounded w-100 py-3 ">
                         <img src="{{ asset('images/tour/hotel.svg') }}" class="tour-icon" alt="Hotel">
-                        <div class="text-dark one-truncated">{{ $masaya->translate('Hotels')}}</div>
+                        <div class="text-dark one-truncated">{{ $masaya->translate('Hotels') }}</div>
                     </a>
                 </div>
 
@@ -315,7 +320,8 @@
         </button>
     </div>
     {{-- About Offcanvas get nalang ung id ng destination then lagay nalang dito sa id ng offcanvas eg:about{{destination->id}}OffCanvas same sa about button sa taas --}}
-    <div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="aboutManilaOffCanvas" aria-labelledby="aboutManilaOffCanvasLabel">
+    <div class="offcanvas offcanvas-end custom-offcanvas" tabindex="-1" id="aboutManilaOffCanvas"
+        aria-labelledby="aboutManilaOffCanvasLabel">
         <div class="offcanvas-header d-flex align-items-center">
             <div class="fs-5 custom-font-h5 text-dark" class="offcanvas-title" id="aboutManilaOffCanvasLabel">
                 {{ $masaya->translate('What to know before visiting') }} {{ $destination['country'] }}
@@ -324,12 +330,12 @@
         </div>
         <div class="offcanvas-body">
             <div class="text-dark custom-font-h5 mb-2">General
-                {{ $masaya->translate('Info')}}</div>
+                {{ $masaya->translate('Info') }}</div>
             <p class="custom-font-h6">{{ $destination['description'] }}</p>
             <div class="row g-4 mt-4">
                 <div class="col-md-6 col-lg-4">
                     <div class="custom-font-h6 theme mb-1">
-                        {{ $masaya->translate('Time Zone')}}
+                        {{ $masaya->translate('Time Zone') }}
                     </div>
                     <div class="fs-5 custom-font-h5 text-dark">
                         {{ $destination['timezone'] }}
@@ -400,9 +406,9 @@
                                 <b class="theme"> {{ Request::get('destination') }}</b>
                             </div>
                             <p>
-                               {{ $masaya->translate('Book the best hotel rooms for
-                                unparalleled comfort and luxury.
-                                Your perfect stay awaits!') }}
+                                {{ $masaya->translate('Book the best hotel rooms for
+                                                                                                                                                                                                                                                                unparalleled comfort and luxury.
+                                                                                                                                                                                                                                                                Your perfect stay awaits!') }}
                             </p>
                         </div>
                     </div>
@@ -414,9 +420,10 @@
                         @if ($hotel->country == Request::get('destination') || $hotel->city == Request::get('destination'))
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel->id) }}">
+                                    <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ $hotel->slug }}">
                                         <div class="trend-image position-relative">
-                                            <div class="card-bg-img" style="background-image: url('{{ getImageResource($hotel->hotelImage[0]->imagePath) }}')">
+                                            <div class="card-bg-img"
+                                                style="background-image: url('{{ getImageResource($hotel->hotelImage[0]->imagePath) }}')">
                                             </div>
                                             <div class="color-overlay">
                                             </div>
@@ -428,35 +435,46 @@
                                         <div class="d-flex flex-column">
                                             <small class="theme text-truncate"> {{ $hotel->city }},
                                                 {{ $hotel->country }}</small>
-                                            <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($hotel->id) }}">
+                                            <a class="text-truncate w-100 fs-5" style="font-weight:550;"
+                                                href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ $hotel->slug }}">
                                                 {{ $hotel->hotelName }} </a>
                                         </div>
 
                                         <div class="tooltip-main d-flex align-items-center mb-1">
                                             <div class="rating">
-                                                <span class="fa fa-star {{ $hotel->starRating >= 1 ? 'checked' : '' }}"></span>
-                                                <span class="fa fa-star {{ $hotel->starRating >= 2 ? 'checked' : '' }}"></span>
-                                                <span class="fa fa-star {{ $hotel->starRating >= 3 ? 'checked' : '' }}"></span>
-                                                <span class="fa fa-star {{ $hotel->starRating >= 4 ? 'checked' : '' }}"></span>
-                                                <span class="fa fa-star {{ $hotel->starRating >= 5 ? 'checked' : '' }}"></span>
+                                                <span
+                                                    class="fa fa-star {{ $hotel->starRating >= 1 ? 'checked' : '' }}"></span>
+                                                <span
+                                                    class="fa fa-star {{ $hotel->starRating >= 2 ? 'checked' : '' }}"></span>
+                                                <span
+                                                    class="fa fa-star {{ $hotel->starRating >= 3 ? 'checked' : '' }}"></span>
+                                                <span
+                                                    class="fa fa-star {{ $hotel->starRating >= 4 ? 'checked' : '' }}"></span>
+                                                <span
+                                                    class="fa fa-star {{ $hotel->starRating >= 5 ? 'checked' : '' }}"></span>
                                             </div>
                                             <div class="tooltip-content border">
                                                 {{ $hotel->starRating }}-star property.
                                             </div>
                                         </div>
 
-                                        @if(count($hotel->room) > 0)
+                                        @if (count($hotel->room) > 0)
                                             <div class="d-flex flex-column gap-1">
                                                 <small class="mt-3" style="font-size:12px">From</small>
                                                 <div class="tooltip-main">
                                                     <div class="fs-6 lh-1 fw-bold theme">
-                                                        {{ $masaya->convert($hotel->room[0]['price']) }} / {{ number_format($hotel->room[0]['masayaPoints']) }} pts</div>
+                                                        {{ $masaya->convert($hotel->room[0]['price']) }} /
+                                                        {{ number_format($hotel->room[0]['masayaPoints']) }} pts</div>
                                                     <div class="tooltip-content border">
-                                                        Use <b>{{ number_format($hotel->room[0]['masayaPoints']) }}</b> Masaya points to book this hotel!
+                                                        Use <b>{{ number_format($hotel->room[0]['masayaPoints']) }}</b>
+                                                        Masaya points to book this hotel!
                                                         @if (Auth::user())
-                                                            <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
+                                                            <a href="/masayaPoints" class="fw-bold theme">Buy masaya
+                                                                points here</a>.
                                                         @else
-                                                            <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                                            <a href="#" data-bs-toggle="modal"
+                                                                data-bs-target="#loginModal" class="fw-bold theme">Log in
+                                                                to purchase Masaya points!</a>.
                                                         @endif
                                                     </div>
                                                 </div>
@@ -476,8 +494,10 @@
 
                         <a href="/hotels?destination={{ Request::get('destination') }}&startDate={{ date('Y-m-d') }}">
                             See More
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor" width="20">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
                             </svg>
                         </a>
                     </div>
@@ -502,8 +522,8 @@
                             </div>
                             <p>
                                 {{ $masaya->translate('Book the best hotel rooms for
-                                unparalleled comfort and luxury.
-                                Your perfect stay awaits!') }}
+                                                                                                                                                                                                                                                                unparalleled comfort and luxury.
+                                                                                                                                                                                                                                                                Your perfect stay awaits!') }}
                             </p>
                         </div>
                     </div>
@@ -515,12 +535,16 @@
                     @foreach ($tours as $voucher)
                         <div class="px-2">
                             <div class="trend-item rounded border box-shadow">
-                                <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($voucher->travelPackage->id) }}">
+                                <a
+                                    href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ $voucher->travelPackage->slug }}">
                                     <div class="trend-image position-relative">
                                         @if (count($voucher->voucherImage) > 0)
-                                            <div class="card-bg-img" style="background-image: url('{{ getImageResource($voucher->voucherImage[0]->imagePath) }}')"></div>
+                                            <div class="card-bg-img"
+                                                style="background-image: url('{{ getImageResource($voucher->voucherImage[0]->imagePath) }}')">
+                                            </div>
                                         @else
-                                            <div class="card-bg-img" style="background-image: url('/images/masaya-favicon.png')"></div>
+                                            <div class="card-bg-img"
+                                                style="background-image: url('/images/masaya-favicon.png')"></div>
                                         @endif
                                         <div class="color-overlay">
                                         </div>
@@ -531,7 +555,8 @@
                                     <div class="d-flex flex-column mb-1">
                                         <small class="theme text-truncate"> {{ $voucher->city }},
                                             {{ $voucher->country }}</small>
-                                        <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($voucher->travelPackage->id) }}">
+                                        <a class="text-truncate w-100 fs-5" style="font-weight:550;"
+                                            href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ $voucher->travelPackage->slug }}">
                                             {{ $voucher->voucherName }}</a>
                                     </div>
                                     <div class="d-flex flex-wrap gap-2 mb-2">
@@ -544,13 +569,17 @@
                                         <small style="font-size:12px">From</small>
                                         <div class="tooltip-main">
                                             <div class="fs-6 lh-1 fw-bold theme">
-                                                {{ $masaya->convert($voucher->price) }} / {{ number_format($voucher->masayaPoints) }}</div>
+                                                {{ $masaya->convert($voucher->price) }} /
+                                                {{ number_format($voucher->masayaPoints) }}</div>
                                             <div class="tooltip-content border">
-                                                Use <b>{{ number_format($voucher->masayaPoints) }}</b> Masaya points to book this tour!
+                                                Use <b>{{ number_format($voucher->masayaPoints) }}</b> Masaya points to
+                                                book this tour!
                                                 @if (Auth::user())
-                                                    <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
+                                                    <a href="/masayaPoints" class="fw-bold theme">Buy masaya points
+                                                        here</a>.
                                                 @else
-                                                    <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                                    <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal"
+                                                        class="fw-bold theme">Log in to purchase Masaya points!</a>.
                                                 @endif
                                             </div>
                                         </div>
@@ -564,10 +593,13 @@
                 </div>
                 @if (count($tours) >= 6)
                     <div class="float-end p-3">
-                        <a href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}?location={{ Request::get('destination') }}">
+                        <a
+                            href="{{ Module::has('Tours') ? '/tours' : '/listTour' }}?location={{ Request::get('destination') }}">
                             See More
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor" width="20">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
                             </svg>
                         </a>
                     </div>
@@ -590,7 +622,7 @@
                                 in {{ Request::get('destination') }}
                             </div>
                             <p>
-                               Book the best restaurants in {{ $masaya->translate('Dinings') }}
+                                Book the best restaurants in {{ $masaya->translate('Dinings') }}
                                 for every taste. Great food is
                                 waiting for you!
                             </p>
@@ -605,12 +637,15 @@
                         @if ($dining->vouchers->count() > 0)
                             <div class="px-2">
                                 <div class="trend-item rounded border box-shadow">
-                                    <a href="/dining/restaurant/{{ $dining->id }}">
+                                    <a href="/dining/restaurant/{{ $dining->slug }}">
                                         <div class="trend-image position-relative">
                                             @if (count($dining->featuredImage) > 0)
-                                                <div class="card-bg-img" style="background-image: url('{{ getImageResource($dining->featuredImage->first()->path) }}')"></div>
+                                                <div class="card-bg-img"
+                                                    style="background-image: url('{{ getImageResource($dining->featuredImage->first()->path) }}')">
+                                                </div>
                                             @else
-                                                <div class="card-bg-img" style="background-image: url('/images/masaya-favicon.png')"></div>
+                                                <div class="card-bg-img"
+                                                    style="background-image: url('/images/masaya-favicon.png')"></div>
                                             @endif
                                             <div class="color-overlay">
                                             </div>
@@ -621,25 +656,33 @@
                                         <div class="d-flex flex-column mb-1">
                                             <small class="theme text-truncate"> {{ $dining->city }},
                                                 {{ $dining->country->name }}</small>
-                                            <a class="text-truncate w-100 fs-5" style="font-weight:550;" href="/dining/restaurant/{{ $dining->id }}">
+                                            <a class="text-truncate w-100 fs-5" style="font-weight:550;"
+                                                href="/dining/restaurant/{{ $dining->slug }}">
                                                 {{ $dining->name }}</a>
                                         </div>
                                         <div class="d-flex flex-wrap gap-2 mb-2">
                                             <div class="custom-sm-card">
-                                                Valid until {{ date('F j, Y', strtotime($dining->vouchers->first()->validity_to)) }}
+                                                Valid until
+                                                {{ date('F j, Y', strtotime($dining->vouchers->first()->validity_to)) }}
                                             </div>
                                         </div>
                                         <div class="d-flex flex-column gap-1">
                                             <small style="font-size:12px">From</small>
                                             <div class="tooltip-main">
                                                 <div class="fs-6 lh-1 fw-bold theme">
-                                                    {{ $masaya->convert($dining->vouchers->first()->selling_price) }} / {{ number_format($dining->vouchers->first()->masaya_points) }}</div>
+                                                    {{ $masaya->convert($dining->vouchers->first()->selling_price) }} /
+                                                    {{ number_format($dining->vouchers->first()->masaya_points) }}</div>
                                                 <div class="tooltip-content border">
-                                                    Use <b>{{ number_format($dining->vouchers->first()->masaya_points) }}</b> Masaya points to book this tour!
+                                                    Use
+                                                    <b>{{ number_format($dining->vouchers->first()->masaya_points) }}</b>
+                                                    Masaya points to book this tour!
                                                     @if (Auth::user())
-                                                        <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
+                                                        <a href="/masayaPoints" class="fw-bold theme">Buy masaya points
+                                                            here</a>.
                                                     @else
-                                                        <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal" class="fw-bold theme">Log in to purchase Masaya points!</a>.
+                                                        <a href="#" data-bs-toggle="modal"
+                                                            data-bs-target="#loginModal" class="fw-bold theme">Log in to
+                                                            purchase Masaya points!</a>.
                                                     @endif
                                                 </div>
                                             </div>
@@ -656,8 +699,10 @@
                     <div class="float-end p-3">
                         <a href="/dining?location={{ Request::get('destination') }}">
                             See More
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="20">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor" width="20">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M17.25 8.25 21 12m0 0-3.75 3.75M21 12H3" />
                             </svg>
                         </a>
                     </div>
