@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Str;
 
 class TransportationController extends Controller
 {
@@ -149,10 +150,14 @@ class TransportationController extends Controller
             $transactionDeal->save();
 
             // 3. Transportation Detail
+            do {
+                $voucherNo = Str::upper(Str::random(18));
+            } while (TransactionTransportationDetail::where('voucherNo', $voucherNo)->exists());
+
             $detail = new TransactionTransportationDetail([
                 'transactionDealsId' => $transactionDeal->id,
                 'transportationId' => $transportation->id,
-                'voucherNo' => null, // or generate voucher no
+                'voucherNo' => $voucherNo,
                 'count' => $passengers,
                 'consumedAt' => $date . ($timeSlot ? ' ' . $timeSlot : ''),
             ]);
@@ -178,19 +183,25 @@ class TransportationController extends Controller
 
             $decryptedId = Crypt::decryptString($id);
             $data = Transaction::with([
-                'transactionDeal.transactionTransportationDetail.transportation.voucher.voucherImage',
-                'transactionDeal.transactionTransportationDetail.transportation.voucher.merchant.merchantPolicy',
-                'transactionDeal.transactionTransportationDetail.transportation.voucher.merchant.merchantTermsAndConditions',
+                'transactionDeal.transactionTransportationDetails.transportation.voucher.voucherImage',
+                'transactionDeal.transactionTransportationDetails.transportation.merchant.merchantPolicy',
+                'transactionDeal.transactionTransportationDetails.transportation.merchant.merchantTermsAndConditions',
                 'guestInformation',
                 'user',
             ])->find($decryptedId);
 
             if (!$data) {
+                Log::error('Error loading: ' . $decryptedId);
                 return redirect('/transportations');
             }
 
+            if ($data->transactionDeal->isEmpty() || $data->transactionDeal[0]->transactionTransportationDetails->isEmpty()) {
+                Log::error('Transaction data incomplete for ID: ' . $decryptedId);
+                return redirect('/transportations')->withErrors(['msg' => 'Transaction data incomplete.']);
+            }
+
             // Prepare data for Vue similar to Tours
-            $transportation_detail = $data->transactionDeal[0]->transactionTransportationDetail[0];
+            $transportation_detail = $data->transactionDeal[0]->transactionTransportationDetails[0];
             $currency = $data->currency;
 
             // Calculate Masaya Points for view
@@ -219,7 +230,7 @@ class TransportationController extends Controller
     {
         try {
             $decryptedId = Crypt::decryptString($id);
-            $transaction = Transaction::with(['transactionDeal.transactionTransportationDetail.transportation.voucher.images', 'transactionDeal.transactionTransportationDetail.transportation.transportationCategory'])->findOrFail($decryptedId);
+            $transaction = Transaction::with(['transactionDeal.transactionTransportationDetails.transportation.voucher.images', 'transactionDeal.transactionTransportationDetails.transportation.transportationCategory'])->findOrFail($decryptedId);
 
             $detail = TransactionTransportationDetail::where('transactionDealsId', $transaction->transactionDeal->first()->id)->first();
 
@@ -329,7 +340,7 @@ class TransportationController extends Controller
     public function paymentSuccess($id)
     {
         $transactionId = Crypt::decryptString($id);
-        $transaction = Transaction::with(['transactionDeal.transactionTransportationDetail.transportation.voucher', 'transactionDeal.transactionTransportationDetail.transportation.transportationCategory'])->find($transactionId);
+        $transaction = Transaction::with(['transactionDeal.transactionTransportationDetails.transportation.voucher', 'transactionDeal.transactionTransportationDetails.transportation.transportationCategory'])->find($transactionId);
         if ($transaction) {
             $paidStatus = TransactionStatus::where('transactionStatus', 'Paid')->first();
             $transaction->transactionStatusId = $paidStatus->id;

@@ -20,12 +20,12 @@ class TransportationApiController extends Controller
             $id = \Illuminate\Support\Facades\Crypt::decryptString($id);
 
             $transaction = Transaction::with([
-                'transactionDeal.transactionTransportationDetail.transportation.voucher.voucherImage',
-                'transactionDeal.transactionTransportationDetail.transportation.voucher.merchant.merchantPolicy',
-                'transactionDeal.transactionTransportationDetail.transportation.voucher.merchant.merchantTermsAndConditions',
+                'transactionDeal.transactionTransportationDetails.transportation.voucher.voucherImage',
+                'transactionDeal.transactionTransportationDetails.transportation.merchant.merchantPolicy',
+                'transactionDeal.transactionTransportationDetails.transportation.merchant.merchantTermsAndConditions',
                 'guestInformation',
                 'user',
-                'transactionDeal.transactionTransportationDetail.transportation.schedules'
+                'transactionDeal.transactionTransportationDetails.transportation.schedules'
             ])
                 ->find($id);
 
@@ -109,13 +109,13 @@ class TransportationApiController extends Controller
                 // Assume it might be raw ID if decrypt fails or ignore
             }
 
-            $transaction = Transaction::with(['transactionDeal.transactionTransportationDetail.transportation.voucher', 'transactionDeal.transactionTransportationDetail.transportation'])->find($id);
+            $transaction = Transaction::with(['transactionDeal.transactionTransportationDetails.transportation.voucher', 'transactionDeal.transactionTransportationDetails.transportation'])->find($id);
 
             if (!$transaction) {
                 return response()->json(['status' => 'error', 'message' => 'Transaction not found!'], 500);
             }
 
-            $transportation_details = $transaction->transactionDeal[0]->transactionTransportationDetail[0];
+            $transportation_details = $transaction->transactionDeal[0]->transactionTransportationDetails[0];
             $voucher = $transportation_details->transportation->voucher;
 
             if ($voucher->quantity <  $transportation_details->count) {
@@ -205,7 +205,7 @@ class TransportationApiController extends Controller
                 // Implement Stripe payment
                 // Create Stripe session
                 $stripe = new \Stripe\StripeClient(env('STRIPE_SECRET'));
-                
+
                 $session = $stripe->checkout->sessions->create([
                     'payment_method_types' => ['card'],
                     'line_items' => [[
@@ -222,9 +222,9 @@ class TransportationApiController extends Controller
                     'success_url' => route('customer.transportation.paymentSuccess', ['id' => $request->transaction_id]),
                     'cancel_url' => route('customer.transportation.paymentFailed', ['id' => $request->transaction_id]),
                 ]);
-                
+
                 DB::commit();
-                
+
                 return response()->json([
                     'status' => 'success',
                     'session_id' => $session->id,
@@ -233,7 +233,7 @@ class TransportationApiController extends Controller
             } else {
                 // For other payment methods (like bank transfer), just mark as pending
                 DB::commit();
-                
+
                 return response()->json([
                     'status' => 'success',
                     'message' => 'Booking processed (Payment pending)'

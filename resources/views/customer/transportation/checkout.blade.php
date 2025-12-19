@@ -108,7 +108,7 @@
                         :translations="{{ json_encode(json_encode($translations)) }}"
                         :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
                         :user="{{ json_encode(auth()->user()) }}">
-                        <template #payment-options>
+                        <template #payment-option>
                             <div id="checkout-app">
                                 <payment-checkout ref="paymentCheckout"
                                     :membership-discount="{{ json_encode($membershipDiscount) }}"
@@ -116,12 +116,10 @@
                                     :masaya-amount="{{ (int) $masayaPoints }}"
                                     :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
                                     :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
-                                    :merchant-order-id="{{ json_encode(now()) }}" 
-                                    :success-url="'/membership/my-account'"
+                                    :merchant-order-id="{{ json_encode(now()) }}" :success-url="'/membership/my-account'"
                                     :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
                                     :payment-methods="{{ json_encode($payment_methods) }}"
-                                    :membership-discount={{ $membershipDiscount }} 
-                                    booking-type="transportation" />
+                                    :membership-discount={{ $membershipDiscount }} booking-type="transportation" />
                             </div>
                         </template>
                     </transportation-checkout>
@@ -133,7 +131,7 @@
                         :translations="{{ json_encode(json_encode($translations)) }}"
                         :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
                         :masaya-price="{{ (int) $masayaPoints }}">
-                        <template #payment-options>
+                        <template #payment-option>
                             <div id="checkout-app-detail">
                                 <payment-checkout ref="paymentCheckout"
                                     :membership-discount="{{ json_encode($membershipDiscount) }}"
@@ -141,12 +139,10 @@
                                     :masaya-amount="{{ (int) $masayaPoints }}"
                                     :currency="{{ json_encode(session('currency') ?? 'PHP') }}"
                                     :order-id="{{ json_encode(\Illuminate\Support\Str::random(12)) }}"
-                                    :merchant-order-id="{{ json_encode(now()) }}" 
-                                    :success-url="'/membership/my-account'"
+                                    :merchant-order-id="{{ json_encode(now()) }}" :success-url="'/membership/my-account'"
                                     :transaction-id="{{ json_encode(\Illuminate\Support\Facades\Crypt::decryptString($trans->id)) }}"
                                     :payment-methods="{{ json_encode($payment_methods) }}"
-                                    :membership-discount={{ $membershipDiscount }} 
-                                    booking-type="transportation" />
+                                    :membership-discount={{ $membershipDiscount }} booking-type="transportation" />
                             </div>
                         </template>
                     </transportation-checkout-detail>

@@ -14,7 +14,7 @@ class TransactionResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $transportation_detail = $this->transactionDeal[0]->transactionTransportationDetail[0];
+        $transportation_detail = $this->transactionDeal[0]->transactionTransportationDetails[0];
         return [
             'id' => Crypt::encryptString($this->id),
             'unit_price' => $this->unitPrice,

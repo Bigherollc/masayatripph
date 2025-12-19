@@ -70,13 +70,13 @@
                       </Card>
                   </div>
                   <div class="flex justify-content-end flex-wrap mt-3">
-                      <Button label="Next" icon="pi pi-arrow-right" iconPos="right" @click="saveCustomerInformation" />
+                      <Button label="Next" icon="pi pi-arrow-right" iconPos="right" @click="saveCustomerInformation" :loading="processing" />
                   </div>
 
               </StepPanel>
               <StepPanel v-slot="{ activateCallback }" :value="2" class="bg-transparent">
                   <div class="mt-4">
-                      <slot name="payment-options"></slot>
+                      <slot name="payment-option"></slot>
                   </div>
                   <div class="flex justify-content-between flex-wrap mt-3">
                       <Button label="Back" severity="secondary" icon="pi pi-arrow-left" @click="activateCallback(1)" />
@@ -126,10 +126,9 @@ const masaya_points = ref({
 });
 const activeStep = ref(1);
 const special_request = ref(null);
-const agree = ref(false);
 const guestInfo = ref([]);
 const validationErrors = reactive({});
-
+const processing = ref(false);
 
 onMounted(() => {
     fetchMasayaPoints();
@@ -151,8 +150,19 @@ const fetchTransactionDetails = async () => {
         transaction.value = response.data.transaction;
 
         // Total pax is already provided in the resource
-        
-        for (let r = 0; r < transaction.value.total_pax; r++) {
+        // Handle potential wrapping (transaction.total_pax or transaction.data.total_pax)
+        let totalPax = transaction.value.total_pax;
+        if (!totalPax && transaction.value.data) {
+             totalPax = transaction.value.data.total_pax;
+        }
+        // Fallback for tours-like logic just in case
+        if (!totalPax && transaction.value.transportation && transaction.value.transportation.count) {
+             totalPax = transaction.value.transportation.count;
+        }
+
+        console.log('Total Pax:', totalPax);
+
+        for (let r = 0; r < totalPax; r++) {
             guestInfo.value.push({
                 full_name: null,
                 email: null
@@ -160,7 +170,7 @@ const fetchTransactionDetails = async () => {
         }
         
         // Pre-fill the first guest with the logged-in user's info
-        if (guestInfo.value.length > 0) {
+        if (guestInfo.value.length > 0 && props.user) {
             guestInfo.value[0] = {
                 full_name: props.user.firstName + ' ' + props.user.lastName,
                 email: props.user.email
@@ -170,6 +180,7 @@ const fetchTransactionDetails = async () => {
         console.log(guestInfo.value[0], 'guest info')
     } catch (error) {
         console.error('Error fetching transaction details:', error);
+        toast.add({ severity: 'error', summary: 'Error', detail: 'Error loading transaction details.', life: 3000 });
     }
 };
 
@@ -189,6 +200,7 @@ const saveCustomerInformation = async () => {
         return;
     }
 
+    processing.value = true;
     try {
         await axios.post('/api/transportation/customer-information', {
             transaction_id: props.transactionId,
@@ -201,12 +213,13 @@ const saveCustomerInformation = async () => {
     } catch (error) {
         toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to save customer information!', life: 3000 });
         console.error('Error saving customer information:', error);
+    } finally {
+        processing.value = false;
     }
 }
 
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-
 
 function validateField(guestIndex, field) {
     const guest = guestInfo.value[guestIndex];

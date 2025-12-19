@@ -12,8 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('transportations', function (Blueprint $table) {
-            $table->time('startTime')->nullable()->after('endPoint');
-            $table->time('endTime')->nullable()->after('startTime');
+            if (!Schema::hasColumn('transportations', 'startTime')) {
+                $table->time('startTime')->nullable()->after('endPoint');
+            }
+            if (!Schema::hasColumn('transportations', 'endTime')) {
+                $table->time('endTime')->nullable()->after('startTime');
+            }
         });
     }
 
