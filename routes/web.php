@@ -107,6 +107,11 @@ Route::get('/diningCheckout', function () {
 });
 Route::group(['prefix' => 'transportations'], function () {
     Route::get('/', [App\Http\Controllers\CustomerPages\TransportationController::class, 'index'])->name('customer.transportation.list');
+    
+    // New Transport Wizard Route
+    Route::get('/wizard', function () {
+        return view('customer.transportation.wizard');
+    })->name('customer.transportation.wizard');
     Route::post('/book/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'book'])->name('customer.transportation.book');
     Route::get('/checkout/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'checkout'])->name('customer.transportation.checkout');
     Route::get('/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'show'])->name('customer.transportation.show');
@@ -838,6 +843,25 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::post('/store', [TransportationController::class, 'store']);
         Route::post('/update/{id}', [TransportationController::class, 'update']);
         Route::get('/activateDeactivateVoucher/{id}', [TransportationController::class, 'activateDeactivateVoucher']);
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Transport Vehicle Routes (New Wizard System)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('transportVehicle')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'index']);
+        Route::get('/create', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'create']);
+        Route::post('/store', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'store']);
+        Route::get('/edit/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'show']);
+        Route::post('/update/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'update']);
+        Route::get('/toggle/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'toggleStatus']);
+        Route::post('/delete/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'destroy']);
+        Route::post('/updateGoogleMapsKey', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'updateGoogleMapsKey']);
+        Route::get('/bookings', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'allBookings']);
+        Route::get('/vehicle-bookings/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'bookings']);
+        Route::post('/booking/{id}/status', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'updateBookingStatus']);
     });
 
     /*
