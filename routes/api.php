@@ -132,6 +132,25 @@ Route::prefix('transportation')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+| Transport Wizard Routes (New Transport Booking System)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('transport-wizard')->group(function () {
+    Route::get('/map-config', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getMapConfig']);
+    Route::get('/payment-gateways', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getPaymentGateways']);
+    Route::get('/vehicles', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getVehicles']);
+    Route::get('/vehicles/{id}', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getVehicle']);
+    Route::post('/check-service-area', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'checkServiceArea']);
+    Route::post('/calculate-estimate', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'calculateEstimate']);
+    Route::post('/available-vehicles', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getAvailableVehicles']);
+    Route::post('/booking', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'createBooking']);
+    Route::get('/booking/{id}', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getBooking']);
+    Route::post('/booking/{id}/payment', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'processPayment']);
+    Route::post('/booking/{id}/confirm-payment', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'confirmPayment']);
+});
+
+/*
+|--------------------------------------------------------------------------
 | Public API Routes - api endpoints that can be accessed without authentication
 |--------------------------------------------------------------------------
 */
