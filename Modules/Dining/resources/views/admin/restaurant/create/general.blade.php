@@ -64,7 +64,9 @@
                         <div class="row mb-3">
                             <div class="col-12">
                                 <label for="description" class="form-label required">About</label>
-                                <textarea name="description" class="form-control required-field" id="description" rows="3" required>{{ old('description') }}</textarea>
+                                <div id="editor-container-description" style="height: 300px;">{!! old('description') !!}
+                                </div>
+                                <textarea name="description" class="form-control required-field d-none" id="description" rows="3" required>{{ old('description') }}</textarea>
                                 @error('contact.*.description')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror

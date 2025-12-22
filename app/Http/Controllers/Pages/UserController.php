@@ -32,12 +32,12 @@ class UserController extends Controller
                 return '404 Page';
             }
 
-            $json = $userTypeId == UserType::diningAdmin() ? [ 'restaurantId' => $request->get('restaurantId') ] : [ 'hotelId' => $request->get('hotelId') ];
+            $json = $userTypeId == UserType::diningAdmin() ? ['restaurantId' => $request->get('restaurantId')] : ['hotelId' => $request->get('hotelId')];
 
-            $response = $client->request('GET', config('app.url').'/api/user/list/'.$userTypeId, [
+            $response = $client->request('GET', config('app.url') . '/api/user/list/' . $userTypeId, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
 
                 'json' => $json,
@@ -46,35 +46,34 @@ class UserController extends Controller
             $users = json_decode($response->getBody()->getContents(), true);
 
             if ($userTypeId == UserType::diningAdmin()) {
-                $response = $client->request('GET', config('app.url').'/api/dining/restaurants', [
+                $response = $client->request('GET', config('app.url') . '/api/dining/restaurants', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $restaurants = json_decode($response->getBody()->getContents(), true);
-    
-                return view('users.'.$userType.'.index', [
+
+                return view('users.' . $userType . '.index', [
                     'pageType' => 'withHeader',
                     'users' => $users,
                     'restaurants' => $restaurants['restaurants'],
                 ]);
             } else {
-                $response = $client->request('GET', config('app.url').'/api/hotel', [
+                $response = $client->request('GET', config('app.url') . '/api/hotel', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $hotels = json_decode($response->getBody()->getContents(), true);
-    
-                return view('users.'.$userType.'.index', [
+
+                return view('users.' . $userType . '.index', [
                     'pageType' => 'withHeader',
                     'users' => $users,
                     'hotels' => $hotels['hotels'],
                 ]);
             }
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -92,19 +91,19 @@ class UserController extends Controller
                     'pageType' => 'withHeader',
                 ]);
             } elseif ($userTypeId == 2) {
-                $response = $client->request('GET', config('app.url').'/api/hotel', [
+                $response = $client->request('GET', config('app.url') . '/api/hotel', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
 
                 $hotels = json_decode($response->getBody()->getContents(), true);
 
-                $response = $client->request('GET', config('app.url').'/api/userType/hotel', [
+                $response = $client->request('GET', config('app.url') . '/api/userType/hotel', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $userTypes = json_decode($response->getBody()->getContents(), true);
@@ -115,10 +114,10 @@ class UserController extends Controller
                     'userTypes' => $userTypes,
                 ]);
             } elseif ($userTypeId == 3) {
-                $response = $client->request('GET', config('app.url').'/api/country', [
+                $response = $client->request('GET', config('app.url') . '/api/country', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $response = json_decode($response->getBody()->getContents(), true);
@@ -128,20 +127,20 @@ class UserController extends Controller
                     'countries' => $response,
                 ]);
             } elseif ($userTypeId == 4) {
-                $response = $client->request('GET', config('app.url').'/api/dining/restaurants', [
+                $response = $client->request('GET', config('app.url') . '/api/dining/restaurants', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
 
                 $restaurants = json_decode($response->getBody()->getContents(), true);
 
 
-                $response = $client->request('GET', config('app.url').'/api/userType/dining', [
+                $response = $client->request('GET', config('app.url') . '/api/userType/dining', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $userTypes = json_decode($response->getBody()->getContents(), true);
@@ -154,7 +153,6 @@ class UserController extends Controller
             } else {
                 return '404 Page';
             }
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -174,12 +172,12 @@ class UserController extends Controller
                 $userTypeId == UserType::customer();
             } elseif ($userTypeId == 4) {
                 $userTypeId == UserType::diningAdmin();
-            } 
+            }
 
             // Return error if password and confirm password do not match
             if ($request->input('password') != $request->input('confirm_password')) {
                 $response = ['errors' => ['password' => ['Password and Confirm Password do not match!']], 'message' => 'Error'];
-            
+
                 return redirect()->back()->withInput()->withErrors($response['errors'])->with([
                     'response' => $response,
                     'pageType' => 'withHeader',
@@ -187,10 +185,10 @@ class UserController extends Controller
             }
 
             // Add to users table
-            $response = $client->request('POST', config('app.url').'/api/user/store', [
+            $response = $client->request('POST', config('app.url') . '/api/user/store', [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'firstName' => $request->input('firstName'),
@@ -211,10 +209,10 @@ class UserController extends Controller
             if ($response['message'] == 'User Created!') {
                 if ($userTypeId != UserType::superAdmin() && $userTypeId != UserType::customer() && $userTypeId != UserType::diningAdmin()) {
                     $user = $response;
-                    $response = $client->request('POST', config('app.url').'/api/hotelUser/store', [
+                    $response = $client->request('POST', config('app.url') . '/api/hotelUser/store', [
                         'headers' => [
                             'Accept' => 'application/json',
-                            'Authorization' => 'Bearer '.$token,
+                            'Authorization' => 'Bearer ' . $token,
                         ],
                         'json' => [
                             'hotelId' => $request->input('hotelId'),
@@ -225,10 +223,10 @@ class UserController extends Controller
                     $response = json_decode($response->getBody()->getContents(), true);
                 } elseif ($userTypeId == UserType::diningAdmin()) {
                     $user = $response;
-                    $response = $client->request('POST', config('app.url').'/api/diningUser/store', [
+                    $response = $client->request('POST', config('app.url') . '/api/diningUser/store', [
                         'headers' => [
                             'Accept' => 'application/json',
-                            'Authorization' => 'Bearer '.$token,
+                            'Authorization' => 'Bearer ' . $token,
                         ],
                         'json' => [
                             'restaurantId' => $request->input('restaurantId'),
@@ -244,7 +242,6 @@ class UserController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -258,10 +255,10 @@ class UserController extends Controller
             $client = new \GuzzleHttp\Client;
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
 
-            $response = $client->request('GET', config('app.url').'/api/user/'.$userTypeId.'/'.$id, [
+            $response = $client->request('GET', config('app.url') . '/api/user/' . $userTypeId . '/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $user = json_decode($response->getBody()->getContents(), true);
@@ -272,18 +269,18 @@ class UserController extends Controller
                     'user' => $user,
                 ]);
             } elseif ($userTypeId == 2) {
-                $response = $client->request('GET', config('app.url').'/api/hotel', [
+                $response = $client->request('GET', config('app.url') . '/api/hotel', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $hotels = json_decode($response->getBody()->getContents(), true);
 
-                $response = $client->request('GET', config('app.url').'/api/userType/hotel', [
+                $response = $client->request('GET', config('app.url') . '/api/userType/hotel', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $userTypes = json_decode($response->getBody()->getContents(), true);
@@ -295,18 +292,18 @@ class UserController extends Controller
                     'userTypes' => $userTypes,
                 ]);
             } elseif ($userTypeId == 4) {
-                $response = $client->request('GET', config('app.url').'/api/dining/restaurants', [
+                $response = $client->request('GET', config('app.url') . '/api/dining/restaurants', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $restaurants = json_decode($response->getBody()->getContents(), true);
 
-                $response = $client->request('GET', config('app.url').'/api/userType/dining', [
+                $response = $client->request('GET', config('app.url') . '/api/userType/dining', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $userTypes = json_decode($response->getBody()->getContents(), true);
@@ -318,10 +315,10 @@ class UserController extends Controller
                     'userTypes' => $userTypes,
                 ]);
             } else {
-                $response = $client->request('GET', config('app.url').'/api/country', [
+                $response = $client->request('GET', config('app.url') . '/api/country', [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
                 $countries = json_decode($response->getBody()->getContents(), true);
@@ -332,7 +329,6 @@ class UserController extends Controller
                     'countries' => $countries,
                 ]);
             }
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -357,10 +353,10 @@ class UserController extends Controller
             }
 
             // Update users table
-            $response = $client->request('POST', config('app.url').'/api/user/update/'.$id, [
+            $response = $client->request('POST', config('app.url') . '/api/user/update/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
                 'json' => [
                     'firstName' => $request->input('firstName'),
@@ -380,10 +376,10 @@ class UserController extends Controller
             // update hotel users table
             if ($userTypeId != UserType::superAdmin() && $userTypeId != UserType::customer() && $userTypeId != UserType::diningAdmin()) {
                 $hotelUserId = Crypt::decryptString($request->input('hotelUserId'));
-                $response = $client->request('PUT', config('app.url').'/api/hotelUser/update/'.$hotelUserId, [
+                $response = $client->request('PUT', config('app.url') . '/api/hotelUser/update/' . $hotelUserId, [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                     'json' => [
                         'hotelId' => $request->input('hotelId'),
@@ -394,10 +390,10 @@ class UserController extends Controller
                 $response = json_decode($response->getBody()->getContents(), true);
             } elseif ($userTypeId == UserType::diningAdmin()) {
                 $diningUserId = Crypt::decryptString($request->input('diningUserId'));
-                $response = $client->request('PUT', config('app.url').'/api/diningUser/update/'.$diningUserId, [
+                $response = $client->request('PUT', config('app.url') . '/api/diningUser/update/' . $diningUserId, [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                     'json' => [
                         'restaurantId' => $request->input('restaurantId'),
@@ -412,7 +408,6 @@ class UserController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -425,10 +420,10 @@ class UserController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
 
-            $response = $client->request('PUT', config('app.url').'/api/user/deactivate/'.$request->id, [
+            $response = $client->request('PUT', config('app.url') . '/api/user/deactivate/' . $request->id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $response = json_decode($response->getBody()->getContents(), true);
@@ -437,7 +432,6 @@ class UserController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -451,10 +445,10 @@ class UserController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
 
-            $response = $client->request('PUT', config('app.url').'/api/user/activate/'.$request->id, [
+            $response = $client->request('PUT', config('app.url') . '/api/user/activate/' . $request->id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $response = json_decode($response->getBody()->getContents(), true);
@@ -463,7 +457,6 @@ class UserController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -477,10 +470,10 @@ class UserController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
 
-            $response = $client->request('DELETE', config('app.url').'/api/user/delete/'.$id, [
+            $response = $client->request('DELETE', config('app.url') . '/api/user/delete/' . $id, [
                 'headers' => [
                     'Accept' => 'application/json',
-                    'Authorization' => 'Bearer '.$token,
+                    'Authorization' => 'Bearer ' . $token,
                 ],
             ]);
             $response = json_decode($response->getBody()->getContents(), true);
@@ -489,7 +482,6 @@ class UserController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -503,7 +495,28 @@ class UserController extends Controller
             $token = Auth::user()->createToken('auth_token')->plainTextToken;
             $userId = Auth::user()['id'];
 
-            $user = User::find($request->id);
+            $user = null;
+            if ($request->has('user_id')) {
+                $user = User::find($request->user_id);
+            } elseif ($request->has('id')) {
+                $user = User::find($request->id);
+            }
+
+            if (!$user && $id) {
+                try {
+                    $decryptedId = Crypt::decryptString($id);
+                    $user = User::find($decryptedId);
+                } catch (\Exception $e) {
+                    $user = User::find($id);
+                }
+            }
+
+            if (!$user) {
+                return redirect()->back()->with([
+                    'response' => ['message' => 'User not found', 'status' => 'error'],
+                    'pageType' => 'withHeader',
+                ]);
+            }
 
             $status = Password::sendResetLink(['email' => $user->email]);
 
@@ -511,7 +524,6 @@ class UserController extends Controller
                 //  'response' => $status,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -525,10 +537,10 @@ class UserController extends Controller
 
             $ids = explode(',', $request->input('id'));
             foreach ($ids as $id) {
-                $response = $client->request('PUT', config('app.url').'/api/user/deactivate/'.$id, [
+                $response = $client->request('PUT', config('app.url') . '/api/user/deactivate/' . $id, [
                     'headers' => [
                         'Accept' => 'application/json',
-                        'Authorization' => 'Bearer '.$token,
+                        'Authorization' => 'Bearer ' . $token,
                     ],
                 ]);
             }
@@ -539,7 +551,6 @@ class UserController extends Controller
                 'response' => $response,
                 'pageType' => 'withHeader',
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -549,13 +560,12 @@ class UserController extends Controller
     {
         try {
             $id = Auth::id();
-            $user = User::where('id', $id)->first();     
+            $user = User::where('id', $id)->first();
 
             return view('users.profile.index', [
                 'pageType' => 'withHeader',
                 'user' => $user,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }
@@ -571,7 +581,6 @@ class UserController extends Controller
                 'pageType' => 'withHeader',
                 'user' => $user,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
         }

@@ -43,7 +43,9 @@
                         <div class="row mb-3">
                             <div class="col-12">
                                 <label for="termsAndConditions" class="form-label">Terms and Conditions</label>
-                                <textarea name="termsAndConditions" class="form-control required-field" id="termsAndConditions" rows="6">{{ old('termsAndConditions', $restaurant->termsAndConditions) }}</textarea>
+                                <div id="editor-container-termsAndConditions" style="height: 300px;">
+                                    {!! old('termsAndConditions', $restaurant->termsAndConditions) !!}</div>
+                                <textarea name="termsAndConditions" class="form-control required-field d-none" id="termsAndConditions" rows="6">{{ old('termsAndConditions', $restaurant->termsAndConditions) }}</textarea>
                                 @error('termsAndConditions')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
@@ -55,5 +57,3 @@
         </div>
     </div>
 </div>
-
-

@@ -64,8 +64,10 @@
                     <label for="description" class="form-label required">Description <span
                             class="text-danger">*</span></label>
                     <div wire:ignore>
-                        <textarea wire:model="description" name="description" id="description" cols="30" rows="10"
-                            class="form-control required-field" required>{{ old('description') }}</textarea>
+                        <div id="editor-description" style="height: 400px;">
+                            {!! $description ?? '' !!}
+                        </div>
+                        <input type="hidden" name="description" id="description" wire:model="description">
                     </div>
                     @error('description')
                         <small style="color:red">{{ $message }}</small>
