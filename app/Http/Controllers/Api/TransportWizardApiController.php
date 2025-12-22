@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use Modules\PaymentGateways\Models\PaymentGateway;
+use Modules\PaymentGateway\Models\PaymentMethod;
+use Modules\Checkout\Services\AirwallexService;
 
 class TransportWizardApiController extends Controller
 {
@@ -26,23 +27,35 @@ class TransportWizardApiController extends Controller
     }
 
     /**
-     * Get available payment gateways (public endpoint)
-     * Only returns active gateways with public information
+     * Get available payment methods (public endpoint)
+     * Only returns active payment methods with public information
      */
     public function getPaymentGateways(): JsonResponse
     {
-        $gateways = PaymentGateway::where('active', true)->get();
+        $methods = PaymentMethod::where('active_status', 1)
+            ->with('paymentMethodCredentials')
+            ->get();
         
-        $result = $gateways->map(function ($gateway) {
-            $credentials = json_decode($gateway->credentials);
+        $result = $methods->map(function ($method) {
+            // Get credentials from related table
+            $credentials = $method->paymentMethodCredentials->first()?->credentials ?? [];
+            
+            // Extract public key based on payment method
+            $publishableKey = null;
+            $methodLower = strtolower($method->method);
+            
+            if (str_contains($methodLower, 'stripe')) {
+                $publishableKey = $credentials['publishable_key'] ?? null;
+            } elseif (str_contains($methodLower, 'airwallex')) {
+                $publishableKey = $credentials['client_id'] ?? null;
+            }
+            
             return [
-                'label' => $gateway->label,
-                'logo' => $gateway->logo,
-                'gateway' => $gateway->gateway,
-                'key' => $gateway->gateway == 'stripe' 
-                    ? ($credentials->publishable_key ?? null)
-                    : ($credentials->alipay_public_key ?? null),
-                'active' => $gateway->active,
+                'id' => $method->id,
+                'method' => $method->method,
+                'logo' => $method->payment_method_logo,
+                'key' => $publishableKey,
+                'active' => $method->active_status,
             ];
         });
 
@@ -64,6 +77,134 @@ class TransportWizardApiController extends Controller
             'api_key' => $apiKey,
             'enabled' => !empty($apiKey),
         ]);
+    }
+
+    /**
+     * Create Airwallex payment intent for transportation booking
+     */
+    public function createPaymentIntent(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'amount' => 'required|numeric|min:1',
+            'currency' => 'required|string|max:3',
+            'booking_id' => 'required|integer',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+            $airwallexService = app(AirwallexService::class);
+            
+            $booking = TransportBooking::find($request->booking_id);
+            if (!$booking) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Booking not found',
+                ], 404);
+            }
+
+            $merchantOrderId = $booking->booking_number;
+            $returnUrl = '/transport-wizard/payment-success/' . $booking->id;
+
+            $result = $airwallexService->createPaymentIntent(
+                $request->amount,
+                $request->currency,
+                $merchantOrderId,
+                $booking->id,
+                $returnUrl
+            );
+
+            if (isset($result['error']) && $result['error']) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message'] ?? 'Failed to create payment intent',
+                ], 400);
+            }
+
+            // Store intent ID on booking
+            $booking->update(['payment_intent_id' => $result['id'] ?? null]);
+
+            return response()->json([
+                'success' => true,
+                'intent_id' => $result['id'],
+                'client_secret' => $result['client_secret'],
+                'currency' => $result['currency'] ?? $request->currency,
+                'mode' => $result['mode'] ?? 'demo',
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Transport payment intent creation failed', [
+                'error' => $e->getMessage(),
+                'booking_id' => $request->booking_id,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create payment intent: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Handle Airwallex payment success callback
+     */
+    public function handlePaymentSuccess(Request $request, int $bookingId): JsonResponse
+    {
+        try {
+            $booking = TransportBooking::find($bookingId);
+            
+            if (!$booking) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Booking not found',
+                ], 404);
+            }
+
+            if ($booking->payment_status === 'paid') {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Payment already confirmed',
+                    'booking' => $this->formatBookingResponse($booking),
+                ]);
+            }
+
+            // Retrieve intent to verify payment
+            $airwallexService = app(AirwallexService::class);
+            $intent = $airwallexService->retrievePaymentIntent($booking->payment_intent_id);
+
+            if (isset($intent['status']) && $intent['status'] === 'SUCCEEDED') {
+                $booking->markAsPaid(
+                    $intent['latest_payment_attempt']['payment_method']['type'] ?? 'Airwallex',
+                    $intent['id']
+                );
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Payment confirmed',
+                    'booking' => $this->formatBookingResponse($booking->fresh()),
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Payment not yet confirmed',
+                'status' => $intent['status'] ?? 'unknown',
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Transport payment success handling failed', [
+                'error' => $e->getMessage(),
+                'booking_id' => $bookingId,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to verify payment',
+            ], 500);
+        }
     }
 
     /**

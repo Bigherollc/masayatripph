@@ -36,7 +36,11 @@
 @endsection
 
 @section('content')
-<div id="transport-wizard-root" class="transport-wizard-container"></div>
+<div id="transport-wizard-root" 
+     class="transport-wizard-container"
+     data-auth="{{ auth()->check() ? 'true' : 'false' }}"
+     data-user="{{ auth()->check() ? json_encode(['id' => auth()->id(), 'name' => auth()->user()->firstName . ' ' . auth()->user()->lastName, 'email' => auth()->user()->email, 'phone' => auth()->user()->mobileNo ?? '']) : 'null' }}"
+></div>
 @endsection
 
 @section('customPageJS')

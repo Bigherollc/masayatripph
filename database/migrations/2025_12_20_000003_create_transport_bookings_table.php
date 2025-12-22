@@ -63,6 +63,7 @@ return new class extends Migration
             $table->string('payment_method')->nullable();
             $table->string('payment_status')->default('pending'); // pending, paid, failed, refunded
             $table->string('payment_reference')->nullable();
+            $table->string('payment_intent_id')->nullable(); // For Airwallex/Stripe payment intents
             $table->timestamp('paid_at')->nullable();
             
             // Booking status

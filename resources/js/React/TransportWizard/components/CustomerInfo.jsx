@@ -64,70 +64,72 @@ function CustomerInfo() {
                             Enter your details to start your premium ride experience.
                         </p>
 
-                        <form onSubmit={handleSubmit}>
-                            <div className="tw-mb-6">
+                        <form onSubmit={handleSubmit} className="tw-space-y-5">
+                            <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-3">
                                     Service Type
                                 </label>
-                                <div className="tw-grid tw-grid-cols-2 tw-gap-4">
+                                <div className="tw-grid tw-grid-cols-2 tw-gap-3">
+                                    {/* Pickup & Drop Option */}
                                     <button
                                         type="button"
                                         onClick={() => updateWizardData({ serviceType: 'pickup_drop' })}
-                                        className={`tw-p-4 tw-rounded-xl tw-border-2 tw-text-left tw-transition-all ${
+                                        className={`tw-relative tw-p-4 tw-rounded-xl tw-border-2 tw-text-left tw-transition-all tw-h-full ${
                                             wizardData.serviceType === 'pickup_drop'
                                                 ? 'tw-border-purple-600 tw-bg-purple-50'
-                                                : 'tw-border-gray-200 hover:tw-border-gray-300'
+                                                : 'tw-border-gray-200 hover:tw-border-gray-300 hover:tw-bg-gray-50'
                                         }`}
                                     >
-                                        <div className="tw-flex tw-items-center tw-justify-between tw-mb-2">
-                                            <svg className="tw-w-6 tw-h-6 tw-text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        {wizardData.serviceType === 'pickup_drop' && (
+                                            <div className="tw-absolute tw-top-3 tw-right-3 tw-w-5 tw-h-5 tw-rounded-full tw-bg-purple-600 tw-flex tw-items-center tw-justify-center">
+                                                <svg className="tw-w-3 tw-h-3 tw-text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                        )}
+                                        <div className="tw-w-10 tw-h-10 tw-rounded-lg tw-bg-purple-100 tw-flex tw-items-center tw-justify-center tw-mb-3">
+                                            <svg className="tw-w-5 tw-h-5 tw-text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                                             </svg>
-                                            {wizardData.serviceType === 'pickup_drop' && (
-                                                <div className="tw-w-5 tw-h-5 tw-rounded-full tw-bg-purple-600 tw-flex tw-items-center tw-justify-center">
-                                                    <svg className="tw-w-3 tw-h-3 tw-text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                                    </svg>
-                                                </div>
-                                            )}
                                         </div>
-                                        <h3 className="tw-font-semibold tw-text-gray-800">Pickup & Drop</h3>
-                                        <p className="tw-text-sm tw-text-gray-500">One-way or round trip point-to-point service</p>
+                                        <h3 className="tw-font-semibold tw-text-gray-800 tw-mb-1">Pickup & Drop</h3>
+                                        <p className="tw-text-xs tw-text-gray-500 tw-leading-relaxed">Point-to-point transfer service</p>
                                     </button>
 
+                                    {/* Car Hire Option */}
                                     <button
                                         type="button"
                                         onClick={() => updateWizardData({ serviceType: 'car_hire' })}
-                                        className={`tw-p-4 tw-rounded-xl tw-border-2 tw-text-left tw-transition-all ${
+                                        className={`tw-relative tw-p-4 tw-rounded-xl tw-border-2 tw-text-left tw-transition-all tw-h-full ${
                                             wizardData.serviceType === 'car_hire'
                                                 ? 'tw-border-purple-600 tw-bg-purple-50'
-                                                : 'tw-border-gray-200 hover:tw-border-gray-300'
+                                                : 'tw-border-gray-200 hover:tw-border-gray-300 hover:tw-bg-gray-50'
                                         }`}
                                     >
-                                        <div className="tw-flex tw-items-center tw-justify-between tw-mb-2">
-                                            <svg className="tw-w-6 tw-h-6 tw-text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        {wizardData.serviceType === 'car_hire' && (
+                                            <div className="tw-absolute tw-top-3 tw-right-3 tw-w-5 tw-h-5 tw-rounded-full tw-bg-purple-600 tw-flex tw-items-center tw-justify-center">
+                                                <svg className="tw-w-3 tw-h-3 tw-text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                        )}
+                                        <div className="tw-w-10 tw-h-10 tw-rounded-lg tw-bg-purple-100 tw-flex tw-items-center tw-justify-center tw-mb-3">
+                                            <svg className="tw-w-5 tw-h-5 tw-text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                             </svg>
-                                            {wizardData.serviceType === 'car_hire' && (
-                                                <div className="tw-w-5 tw-h-5 tw-rounded-full tw-bg-purple-600 tw-flex tw-items-center tw-justify-center">
-                                                    <svg className="tw-w-3 tw-h-3 tw-text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                                    </svg>
-                                                </div>
-                                            )}
                                         </div>
-                                        <h3 className="tw-font-semibold tw-text-gray-800">Car Hire</h3>
-                                        <p className="tw-text-sm tw-text-gray-500">Rent a car with a dedicated driver for a duration</p>
+                                        <h3 className="tw-font-semibold tw-text-gray-800 tw-mb-1">Car Hire</h3>
+                                        <p className="tw-text-xs tw-text-gray-500 tw-leading-relaxed">Hire with driver by the hour</p>
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="tw-mb-4">
+                            <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
                                     Full Name
                                 </label>
                                 <div className="tw-relative">
-                                    <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-pl-3 tw-text-gray-400">
+                                    <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-pl-4 tw-text-gray-400">
                                         <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                         </svg>
@@ -136,8 +138,8 @@ function CustomerInfo() {
                                         type="text"
                                         value={wizardData.customerName}
                                         onChange={handleChange('customerName')}
-                                        placeholder="e.g. Alex Morgan"
-                                        className={`tw-w-full tw-pl-10 tw-pr-4 tw-py-3 tw-border tw-rounded-xl tw-focus:ring-2 tw-focus:ring-purple-500 tw-focus:border-transparent ${
+                                        placeholder="Enter your full name"
+                                        className={`tw-w-full tw-pl-12 tw-pr-4 tw-py-3 tw-border tw-rounded-xl focus:tw-ring-2 focus:tw-ring-purple-500 focus:tw-border-purple-500 tw-outline-none tw-transition-all ${
                                             errors.customerName ? 'tw-border-red-500' : 'tw-border-gray-300'
                                         }`}
                                     />
@@ -147,12 +149,12 @@ function CustomerInfo() {
                                 )}
                             </div>
 
-                            <div className="tw-mb-4">
+                            <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
                                     Email Address
                                 </label>
                                 <div className="tw-relative">
-                                    <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-pl-3 tw-text-gray-400">
+                                    <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-pl-4 tw-text-gray-400">
                                         <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                         </svg>
@@ -161,8 +163,8 @@ function CustomerInfo() {
                                         type="email"
                                         value={wizardData.customerEmail}
                                         onChange={handleChange('customerEmail')}
-                                        placeholder="alex@example.com"
-                                        className={`tw-w-full tw-pl-10 tw-pr-4 tw-py-3 tw-border tw-rounded-xl tw-focus:ring-2 tw-focus:ring-purple-500 tw-focus:border-transparent ${
+                                        placeholder="your@email.com"
+                                        className={`tw-w-full tw-pl-12 tw-pr-4 tw-py-3 tw-border tw-rounded-xl focus:tw-ring-2 focus:tw-ring-purple-500 focus:tw-border-purple-500 tw-outline-none tw-transition-all ${
                                             errors.customerEmail ? 'tw-border-red-500' : 'tw-border-gray-300'
                                         }`}
                                     />
@@ -172,7 +174,7 @@ function CustomerInfo() {
                                 )}
                             </div>
 
-                            <div className="tw-mb-6">
+                            <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
                                     Phone Number
                                 </label>
@@ -180,23 +182,21 @@ function CustomerInfo() {
                                     <select
                                         value={wizardData.customerCountryCode}
                                         onChange={handleChange('customerCountryCode')}
-                                        className="tw-w-24 tw-py-3 tw-px-3 tw-border tw-border-gray-300 tw-rounded-xl tw-focus:ring-2 tw-focus:ring-purple-500"
+                                        className="tw-w-28 tw-py-3 tw-px-3 tw-border tw-border-gray-300 tw-rounded-xl focus:tw-ring-2 focus:tw-ring-purple-500 focus:tw-border-purple-500 tw-outline-none tw-bg-white tw-text-sm"
                                     >
                                         {COUNTRY_CODES.map(({ code, country }) => (
                                             <option key={code} value={code}>{country} {code}</option>
                                         ))}
                                     </select>
-                                    <div className="tw-relative tw-flex-1">
-                                        <input
-                                            type="tel"
-                                            value={wizardData.customerPhone}
-                                            onChange={handleChange('customerPhone')}
-                                            placeholder="(555) 987-6543"
-                                            className={`tw-w-full tw-px-4 tw-py-3 tw-border tw-rounded-xl tw-focus:ring-2 tw-focus:ring-purple-500 tw-focus:border-transparent ${
-                                                errors.customerPhone ? 'tw-border-red-500' : 'tw-border-gray-300'
-                                            }`}
-                                        />
-                                    </div>
+                                    <input
+                                        type="tel"
+                                        value={wizardData.customerPhone}
+                                        onChange={handleChange('customerPhone')}
+                                        placeholder="912 345 6789"
+                                        className={`tw-flex-1 tw-px-4 tw-py-3 tw-border tw-rounded-xl focus:tw-ring-2 focus:tw-ring-purple-500 focus:tw-border-purple-500 tw-outline-none tw-transition-all ${
+                                            errors.customerPhone ? 'tw-border-red-500' : 'tw-border-gray-300'
+                                        }`}
+                                    />
                                 </div>
                                 {errors.customerPhone && (
                                     <p className="tw-mt-1 tw-text-sm tw-text-red-500">{errors.customerPhone}</p>
@@ -205,7 +205,7 @@ function CustomerInfo() {
 
                             <button
                                 type="submit"
-                                className="tw-w-full tw-bg-purple-600 tw-text-white tw-py-4 tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-justify-center tw-gap-2 hover:tw-bg-purple-700 tw-transition-colors"
+                                className="tw-w-full tw-bg-purple-600 tw-text-white tw-py-3.5 tw-rounded-xl tw-font-semibold tw-flex tw-items-center tw-justify-center tw-gap-2 hover:tw-bg-purple-700 tw-transition-colors tw-shadow-lg tw-shadow-purple-200"
                             >
                                 Continue to Destination
                                 <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -213,11 +213,11 @@ function CustomerInfo() {
                                 </svg>
                             </button>
 
-                            <p className="tw-text-center tw-text-sm tw-text-gray-500 tw-mt-4">
+                            <p className="tw-text-center tw-text-xs tw-text-gray-500 tw-mt-4">
                                 By continuing, you agree to our{' '}
-                                <a href="#" className="tw-text-purple-600 hover:tw-underline">Terms of Service</a>
+                                <a href="#" className="tw-text-purple-600 hover:tw-underline">Terms</a>
                                 {' '}and{' '}
-                                <a href="#" className="tw-text-purple-600 hover:tw-underline">Privacy Policy</a>.
+                                <a href="#" className="tw-text-purple-600 hover:tw-underline">Privacy Policy</a>
                             </p>
                         </form>
                     </div>

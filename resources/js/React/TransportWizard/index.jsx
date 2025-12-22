@@ -6,10 +6,17 @@ import TransportWizardApp from './App';
 const container = document.getElementById('transport-wizard-root');
 
 if (container) {
+    // Read auth data from container data attributes
+    const isAuthenticated = container.dataset.auth === 'true';
+    const userData = container.dataset.user !== 'null' ? JSON.parse(container.dataset.user) : null;
+    
     const root = ReactDOM.createRoot(container);
     root.render(
         <React.StrictMode>
-            <TransportWizardApp />
+            <TransportWizardApp 
+                isAuthenticated={isAuthenticated} 
+                user={userData} 
+            />
         </React.StrictMode>
     );
 }

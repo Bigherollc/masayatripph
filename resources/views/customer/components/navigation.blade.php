@@ -140,9 +140,9 @@
                             {{--                            <li><a href="/listVisa">{{ __('messages.visa') }}</a></li> --}}
                             <li><a href="/dining">{{ __('messages.dining') }}</a></li>
                             <li>
-                                <a href="{{ route('customer.transportation.list') }}">Transport</a>
+                                <a href="{{ route('customer.transportation.wizard') }}">Transport</a>
                             </li>
-                            <li class="submenu dropdown">
+                            <!-- <li class="submenu dropdown">
                                 <a href="#" class="dropdown-toggle d-flex gap-1 align-items-center"
                                    data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
                                     {{ __('messages.masaya_plus') }}
@@ -157,7 +157,7 @@
                                     </li>
                                     
                                 </ul>
-                            </li>
+                            </li> -->
                             <li><a href="/coupons-and-deals">{{ __('messages.coupons') }}</a></li>
                             <li><a href="/community">{{ __('messages.community') }}</a></li>
                             <li><a href="/membership">{{ __('messages.membership') }}</a></li>

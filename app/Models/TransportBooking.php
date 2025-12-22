@@ -46,6 +46,7 @@ class TransportBooking extends Model
         'payment_method',
         'payment_status',
         'payment_reference',
+        'payment_intent_id',
         'paid_at',
         'status',
         'special_request',

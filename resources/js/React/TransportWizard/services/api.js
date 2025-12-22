@@ -68,6 +68,18 @@ export const transportApi = {
         const response = await axios.get(`${API_BASE}/payment-gateways`);
         return response.data;
     },
+
+    // Create Airwallex payment intent
+    createPaymentIntent: async (data) => {
+        const response = await axios.post(`${API_BASE}/create-intent`, data);
+        return response.data;
+    },
+
+    // Handle payment success
+    handlePaymentSuccess: async (bookingId) => {
+        const response = await axios.get(`${API_BASE}/payment-success/${bookingId}`);
+        return response.data;
+    },
 };
 
 export default transportApi;
