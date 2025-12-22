@@ -26,7 +26,7 @@ const STEPS = [
     { id: 4, title: 'Payment', component: PaymentStep },
 ];
 
-function TransportWizardApp() {
+function TransportWizardApp({ isAuthenticated = false, user = null }) {
     const [currentStep, setCurrentStep] = useState(1);
     const [isComplete, setIsComplete] = useState(false);
     const [mapConfig, setMapConfig] = useState({ api_key: null, enabled: false });
@@ -138,6 +138,8 @@ function TransportWizardApp() {
         currentStep,
         wizardData,
         mapConfig,
+        isAuthenticated,
+        user,
         updateWizardData,
         nextStep,
         prevStep,
