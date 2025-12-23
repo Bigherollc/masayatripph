@@ -1,6 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useWizard } from '../App';
 import transportApi from '../services/api';
+
+// Track if Airwallex SDK has been initialized globally
+let airwallexInitialized = false;
 
 function PaymentStep() {
     const { wizardData, updateWizardData, prevStep, completeBooking, isAuthenticated } = useWizard();
@@ -64,8 +67,14 @@ function PaymentStep() {
         };
     }, [isAirwallex, bookingCreated]);
     
-    const loadAirwallexDropIn = async () => {
+    const loadAirwallexDropIn = useCallback(async () => {
         if (!bookingCreated) return;
+        
+        // Prevent re-initialization if already loading or mounted
+        if (dropInInstanceRef.current) {
+            console.log('Airwallex drop-in already mounted');
+            return;
+        }
             
         setAirwallexLoading(true);
         try {
@@ -84,11 +93,24 @@ function PaymentStep() {
     
             // Dynamically import Airwallex SDK
             const { init, createElement } = await import('@airwallex/components-sdk');
-                
-            await init({
-                env: intentResult.mode || 'demo',
-                enabledElements: ['payments'],
-            });
+            
+            // Only initialize once globally
+            if (!airwallexInitialized) {
+                try {
+                    await init({
+                        env: intentResult.mode || 'demo',
+                        enabledElements: ['payments'],
+                    });
+                    airwallexInitialized = true;
+                } catch (initError) {
+                    // If init fails due to already being initialized, continue
+                    if (!initError.message?.includes('redefine')) {
+                        throw initError;
+                    }
+                    console.log('Airwallex SDK already initialized, continuing...');
+                    airwallexInitialized = true;
+                }
+            }
     
             const dropInInstance = await createElement('dropIn', {
                 intent_id: intentResult.intent_id,
@@ -139,7 +161,7 @@ function PaymentStep() {
             setError('Failed to load payment form. Please refresh and try again.');
             setAirwallexLoading(false);
         }
-    };
+    }, [bookingCreated, totalAmount, currency, completeBooking]);
     
     const handleSubmit = async (e) => {
         e.preventDefault();
