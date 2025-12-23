@@ -2,6 +2,40 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useWizard } from '../App';
 import transportApi from '../services/api';
 
+// Singleton promise for Airwallex SDK loading
+let airwallexLoadPromise = null;
+
+const loadAirwallexSDK = async (env = 'demo') => {
+    // If already loading or loaded, return the existing promise
+    if (airwallexLoadPromise) {
+        return airwallexLoadPromise;
+    }
+    
+    // Create a new load promise
+    airwallexLoadPromise = (async () => {
+        try {
+            const airwallexModule = await import('@airwallex/components-sdk');
+            
+            // Initialize only once
+            if (!window._airwallexInitialized) {
+                await airwallexModule.init({
+                    env: env,
+                    enabledElements: ['payments'],
+                });
+                window._airwallexInitialized = true;
+            }
+            
+            return airwallexModule;
+        } catch (error) {
+            // Reset promise on error so retry is possible
+            airwallexLoadPromise = null;
+            throw error;
+        }
+    })();
+    
+    return airwallexLoadPromise;
+};
+
 function PaymentStep() {
     const { wizardData, updateWizardData, prevStep, completeBooking, isAuthenticated } = useWizard();
     const [paymentMethods, setPaymentMethods] = useState([]);
@@ -97,58 +131,9 @@ function PaymentStep() {
                 return;
             }
     
-            // Dynamically import Airwallex SDK - handle if already loaded
-            let init, createElement;
-            
-            // Check if SDK is already on window (from previous load)
-            if (window.AirwallexComponentsSDK && window.Airwallex) {
-                console.log('Airwallex SDK already on window, reusing');
-                init = window.Airwallex.init || (async () => { console.log('Already initialized'); });
-                createElement = window.Airwallex.createElement;
-            } else {
-                try {
-                    const airwallexModule = await import('@airwallex/components-sdk');
-                    init = airwallexModule.init;
-                    createElement = airwallexModule.createElement;
-                    
-                    // Store reference for future use
-                    window.Airwallex = { init, createElement };
-                } catch (importError) {
-                    // If import fails due to redefine, the SDK is already loaded
-                    if (importError.message?.includes('redefine')) {
-                        console.log('Airwallex module conflict, checking window');
-                        if (window.Airwallex) {
-                            init = window.Airwallex.init;
-                            createElement = window.Airwallex.createElement;
-                        } else {
-                            throw new Error('Airwallex SDK not accessible after import error');
-                        }
-                    } else {
-                        throw importError;
-                    }
-                }
-            }
-            
-            // Only initialize if not already done
-            if (!window._airwallexInitialized) {
-                try {
-                    await init({
-                        env: intentResult.mode || 'demo',
-                        enabledElements: ['payments'],
-                    });
-                    window._airwallexInitialized = true;
-                } catch (initError) {
-                    // If init fails due to already being initialized, continue
-                    if (initError.message?.includes('redefine') || initError.message?.includes('already')) {
-                        console.log('Airwallex SDK already initialized, continuing...');
-                        window._airwallexInitialized = true;
-                    } else {
-                        throw initError;
-                    }
-                }
-            } else {
-                console.log('Airwallex SDK already initialized, skipping init');
-            }
+            // Load Airwallex SDK using singleton pattern
+            const airwallexModule = await loadAirwallexSDK(intentResult.mode || 'demo');
+            const { createElement } = airwallexModule;
     
             const dropInInstance = await createElement('dropIn', {
                 intent_id: intentResult.intent_id,
