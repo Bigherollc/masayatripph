@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizard } from '../App';
 import transportApi from '../services/api';
-// Static import - loads once at bundle time (like Vue component)
-import { init as airwallexInit, createElement as airwallexCreateElement } from '@airwallex/components-sdk';
 
-// Track initialization state
-let airwallexInitialized = false;
+// Cache Airwallex module reference
+let airwallexModuleCache = null;
+let airwallexInitPromise = null;
 
 function PaymentStep() {
     const { wizardData, updateWizardData, prevStep, completeBooking, isAuthenticated } = useWizard();
@@ -150,16 +149,23 @@ function PaymentStep() {
                 return;
             }
     
-            // Initialize Airwallex SDK only once (static import)
-            if (!airwallexInitialized) {
-                await airwallexInit({
-                    env: intentResult.mode || 'demo',
-                    enabledElements: ['payments'],
-                });
-                airwallexInitialized = true;
+            // Load and initialize Airwallex SDK (cached after first load)
+            if (!airwallexModuleCache) {
+                if (!airwallexInitPromise) {
+                    airwallexInitPromise = (async () => {
+                        const module = await import('@airwallex/components-sdk');
+                        await module.init({
+                            env: intentResult.mode || 'demo',
+                            enabledElements: ['payments'],
+                        });
+                        airwallexModuleCache = module;
+                        return module;
+                    })();
+                }
+                await airwallexInitPromise;
             }
     
-            const dropInInstance = await airwallexCreateElement('dropIn', {
+            const dropInInstance = await airwallexModuleCache.createElement('dropIn', {
                 intent_id: intentResult.intent_id,
                 client_secret: intentResult.client_secret,
                 currency: intentResult.currency || currency,
