@@ -38,11 +38,14 @@
                                     : asset('customer/images/post_default_image.png');
                             @endphp
                             <div class="featured-card">
-                                <img src="{{ $image }}" alt="{{ $featured->title }}" class="featured-card-image">
-                                <div class="featured-card-content">
-                                    <h5>{{ $featured->title }}</h5>
-                                    <span>By {{ $featured->user->name ?? 'Unknown' }}</span>
-                                </div>
+                                <a href="{{ route('blog-detail', ['id' => $featured->id]) }}">
+                                    <img src="{{ $image }}" alt="{{ $featured->title }}"
+                                        class="featured-card-image">
+                                    <div class="featured-card-content">
+                                        <h5>{{ $featured->title }}</h5>
+                                        <span>By {{ $featured->user->name ?? 'Unknown' }}</span>
+                                    </div>
+                                </a>
                             </div>
                         @empty
                             <p class="text-center w-100">No featured blogs available yet.</p>
@@ -355,10 +358,19 @@
                             </div>
 
                             <div class="mb-3">
+                                <label class="form-label">Featured Image</label>
+                                <input type="file" class="form-control" wire:model="featured_image">
+                                <div wire:loading wire:target="featured_image" class="mt-2">Uploading...</div>
+                                @error('featured_image')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="mb-3">
                                 <label class="form-label">Cover Image</label>
-                                <input type="file" class="form-control" wire:model="image">
-                                <div wire:loading wire:target="image" class="mt-2">Uploading...</div>
-                                @error('image')
+                                <input type="file" class="form-control" wire:model="cover_image">
+                                <div wire:loading wire:target="cover_image" class="mt-2">Uploading...</div>
+                                @error('cover_image')
                                     <span class="text-danger">{{ $message }}</span>
                                 @enderror
                             </div>

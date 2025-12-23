@@ -57,7 +57,14 @@ class BlogManager extends Component
     public $givePointsMessage;
 
     // Share points fields
-    public $title, $country, $city, $category_id, $description, $image, $share_points = 0;
+    public $title = '';
+    public $country = '';
+    public $city = '';
+    public $category_id = '';
+    public $description = '';
+    public $featured_image;
+    public $cover_image;
+    public $share_points = 0;
 
     public $showSuccessModal = false;
     public $successMessage = '';
@@ -69,7 +76,8 @@ class BlogManager extends Component
         'city'          => 'required|string',
         'category_id'   => 'required|exists:posts_category,id',
         'description'   => 'required',
-        'image'         => 'nullable|image|max:2048',
+        'featured_image'         => 'required|image|max:2048',
+        'cover_image'         => 'required|image|max:2048',
         'share_points'  => 'nullable|integer|min:0|max:100000',
     ];
 
@@ -123,12 +131,12 @@ class BlogManager extends Component
         $post = Post::create($data);
 
         // Handle image upload
-        if (!empty($this->image)) {
-            $fileName = $this->image->getClientOriginalName();
+        if (!empty($this->featured_image)) {
+            $fileName = $this->featured_image->getClientOriginalName();
             $filePath = 'uploads/posts/' . $fileName;
 
-            $upload = $this->image;
-            $image = Image::read($this->image);
+            $upload = $this->featured_image;
+            $image = Image::read($this->featured_image);
 
             $originalWidth = $image->width();
             $originalHeight = $image->height();
@@ -151,11 +159,46 @@ class BlogManager extends Component
                 'media_type'  => 'image',
                 'file_path'   => $savedPath,
                 'caption'     => null,
-                'order_index' => 0
+                'order_index' => 0,
+                'isPrimary'   => 1
             ]);
         }
 
-        $this->reset(['title', 'country', 'city', 'category_id', 'description', 'image', 'share_points']);
+        if (!empty($this->cover_image)) {
+            $fileName = $this->cover_image->getClientOriginalName();
+            $filePath = 'uploads/posts/' . $fileName;
+
+            $upload = $this->cover_image;
+            $image = Image::read($this->cover_image);
+
+            $originalWidth = $image->width();
+            $originalHeight = $image->height();
+
+            // Resize if too large (optional safety check)
+            if ($originalWidth > 1200) {
+                $image = $image->resize(1200, null, function ($constraint) {
+                    $constraint->aspectRatio();
+                    $constraint->upsize();
+                });
+            }
+
+            $savedPath = StorageService::storeToMultipleDisk(
+                $filePath,
+                $image->encodeByExtension($upload->getClientOriginalExtension(), quality: 70)
+            );
+
+            PostMedia::create([
+                'post_id'     => $post->id,
+                'media_type'  => 'image',
+                'file_path'   => $savedPath,
+                'caption'     => null,
+                'order_index' => 0,
+                'isPrimary'   => 0
+            ]);
+        }
+
+
+        $this->reset(['title', 'country', 'city', 'category_id', 'description', 'featured_image', 'cover_image', 'share_points']);
         $this->resetValidation();
 
         // $this->loadFeaturedBlogs(); // Not strictly necessary to reload featured on create as new posts aren't featured
