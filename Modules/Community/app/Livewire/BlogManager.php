@@ -49,7 +49,7 @@ class BlogManager extends Component
     public $countries = []; // Unused, merged into filterGroups
 
     // public $userRatings = [];
-    // public $averageRatings = [];
+    public $averageRatings = [];
 
     public $givePointsMode = false;
     public $givePointsPostId;
