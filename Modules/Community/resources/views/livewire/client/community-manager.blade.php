@@ -1,4 +1,5 @@
 <div>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     @if (session()->has('success'))
         <div class="styled-success-alert">
             <i class="fa fa-check-circle"></i>
@@ -363,8 +364,39 @@
                             </div>
 
                             <div class="mb-3">
-                                <x-form.tinymce wire:model="description" id="post_description"
-                                    label="Blog Content" />
+                                <div class="mb-3" wire:ignore>
+                                    <label class="form-label">Blog Content</label>
+                                    <div x-data="{
+                                        content: @entangle('description'),
+                                        quill: null,
+                                        init() {
+                                            this.$nextTick(() => {
+                                                this.quill = new Quill(this.$refs.quillEditor, {
+                                                    theme: 'snow',
+                                                    modules: {
+                                                        toolbar: toolbarOptions
+                                                    }
+                                                });
+                                                this.quill.on('text-change', () => {
+                                                    this.content = this.quill.root.innerHTML;
+                                                });
+                                    
+                                                // Initial set
+                                                if (this.content) {
+                                                    this.quill.root.innerHTML = this.content;
+                                                }
+                                    
+                                                this.$watch('content', (value) => {
+                                                    if (this.quill && value !== this.quill.root.innerHTML) {
+                                                        this.quill.root.innerHTML = value ?? '';
+                                                    }
+                                                });
+                                            });
+                                        }
+                                    }">
+                                        <div x-ref="quillEditor" style="height: 300px;"></div>
+                                    </div>
+                                </div>
                             </div>
 
                             <button type="submit" class="btn btn-primary">
@@ -476,6 +508,61 @@
 </div>
 
 @section('customPageJS')
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script>
+        const toolbarOptions = [
+            ['bold', 'italic', 'underline', 'strike'], // toggled buttons
+            ['blockquote', 'code-block'],
+            ['link', 'image', 'video', 'formula'],
+
+            [{
+                'header': 1
+            }, {
+                'header': 2
+            }], // custom button values
+            [{
+                'list': 'ordered'
+            }, {
+                'list': 'bullet'
+            }, {
+                'list': 'check'
+            }],
+            [{
+                'script': 'sub'
+            }, {
+                'script': 'super'
+            }], // superscript/subscript
+            [{
+                'indent': '-1'
+            }, {
+                'indent': '+1'
+            }], // outdent/indent
+            [{
+                'direction': 'rtl'
+            }], // text direction
+
+            [{
+                'size': ['small', false, 'large', 'huge']
+            }], // custom dropdown
+            [{
+                'header': [1, 2, 3, 4, 5, 6, false]
+            }],
+
+            [{
+                'color': []
+            }, {
+                'background': []
+            }], // dropdown with defaults from theme
+            [{
+                'font': []
+            }],
+            [{
+                'align': []
+            }],
+
+            ['clean'] // remove formatting button
+        ];
+    </script>
     <style>
         /* Styled Success Message */
         .styled-success-alert {
