@@ -116,7 +116,7 @@
                                </div>
                            </div>
 
-                           <div style="border-radius: 10px; overflow: hidden; background-color: #176aae; color: white" class="card bg-blue mb-4">
+                           <!-- <div style="border-radius: 10px; overflow: hidden; background-color: #176aae; color: white" class="card bg-blue mb-4">
                                <div class="card-body">
                                    <div class="row">
                                        <div class="col-8 d-flex">
@@ -137,7 +137,7 @@
                                        </div>
                                    </div>
                                </div>
-                           </div>
+                           </div> -->
                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4" v-if="details?.transaction.booking_type === 'hotel'">
                                <div class="card-body">
                                    <h6 class="mb-3">{{ translations.room_information }}</h6>
