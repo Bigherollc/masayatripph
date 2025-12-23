@@ -107,7 +107,7 @@ Route::get('/diningCheckout', function () {
 });
 Route::group(['prefix' => 'transportations'], function () {
     Route::get('/', [App\Http\Controllers\CustomerPages\TransportationController::class, 'index'])->name('customer.transportation.list');
-    
+
     // New Transport Wizard Route
     Route::get('/wizard', function () {
         return view('customer.transportation.wizard');
@@ -652,6 +652,7 @@ Route::group(['middleware' => 'auth:admin'], function () {
             Route::post('/store', [TransactionController::class, 'store']);
             Route::get('/view/{id}', [TransactionController::class, 'show']);
             Route::post('/update/{id}', [TransactionController::class, 'update']);
+            Route::post('/saveDetails/{id}', [TransactionController::class, 'saveDetails']);
             Route::get('/delete/{id}', [TransactionController::class, 'delete']);
             Route::get('/cancel/{id}', [TransactionController::class, 'cancel']);
         });

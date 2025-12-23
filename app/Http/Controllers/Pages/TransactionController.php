@@ -16,6 +16,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
+use App\Models\Room;
+use App\Models\TransactionDeal;
+use App\Models\TransactionHotelDetail;
+use App\Models\GuestInformation;
+use Carbon\Carbon;
+use App\Models\TransactionActionHistory;
 
 class TransactionController extends Controller
 {
@@ -485,6 +491,160 @@ class TransactionController extends Controller
             ]);
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function saveDetails(Request $request, $type, $id)
+    {
+        try {
+            DB::beginTransaction();
+            $transaction = Transaction::with('transactionDeal.transactionHotelDetail.room')->with('guestInformation')->find($id);
+
+            if (!$transaction) {
+                return redirect()->back()->with(['response' => ['message' => 'Error', 'errors' => ['Transaction not found']]]);
+            }
+
+            // Update basic transaction details
+            $transaction->paymentReferenceNo = $request->input('paymentReferenceNo');
+            $transaction->transactionStatusId = $request->input('transactionStatusId');
+            $transaction->orderDate = $request->input('orderDate');
+            $transaction->specialRequest = $request->input('specialRequest');
+            $transaction->currency = $request->input('currency') ?? $transaction->currency;
+            $transaction->paymentMethod = $request->input('paymentMethod') ?? $transaction->paymentMethod;
+            $transaction->amountPaid = $request->input('amountPaid');
+
+            // Handle details update (Dates, Rooms, Quantity)
+            if ($type == 'room') {
+                $currentDetails = $transaction->transactionDeal->first()->transactionHotelDetail;
+                $firstDetail = $currentDetails->first();
+                $oldRoomId = $firstDetail->roomId;
+                $currentRoom = Room::find($oldRoomId);
+
+                $newCheckIn = $request->input('checkIn');
+                $newCheckOut = $request->input('checkOut');
+                $newQuantity = $request->input('quantity');
+
+                // Check if dates or quantity changed
+                $datesChanged = ($newCheckIn != $firstDetail->checkIn || $newCheckOut != $firstDetail->checkOut);
+                $quantityChanged = ($newQuantity != $firstDetail->count);
+
+                if ($datesChanged || $quantityChanged) {
+                    $startDate = Carbon::parse($newCheckIn);
+                    $endDate = Carbon::parse($newCheckOut);
+
+                    // Identify needed rooms based on type and dates
+                    // We need rooms for [startDate, endDate)
+                    // Assuming we keep the same Room Type and Rate Plan
+                    $roomTypeId = $currentRoom->roomTypeId;
+                    $ratePlanId = $currentRoom->ratePlanId; // Need to ensure we stick to same plan
+
+                    $neededRooms = Room::where('roomTypeId', $roomTypeId)
+                        ->where('ratePlanId', $ratePlanId)
+                        ->where('date', '>=', $startDate->format('Y-m-d'))
+                        ->where('date', '<', $endDate->format('Y-m-d'))
+                        ->get();
+
+                    // Verify we found rooms for all nights
+                    $daysDiff = $startDate->diffInDays($endDate);
+                    if ($neededRooms->count() != $daysDiff) {
+                        DB::rollBack();
+                        return redirect()->back()->with(['response' => ['message' => 'DB Error', 'errors' => ['Rooms not available for the selected dates.']]]);
+                    }
+
+                    // Check availability for NEW rooms
+                    // Note: If we are keeping some old rooms (overlapping dates), we need to accounting for self-usage.
+                    // Simplest logic: Restore old usage first, then check new usage.
+
+                    // 1. Restore/Increment old availability
+                    foreach ($currentDetails as $detail) {
+                        $r = Room::find($detail->roomId);
+                        $r->availability += $detail->count;
+                        $r->save();
+                    }
+
+                    // 2. Check and Decrement new availability
+                    $newTotalPrice = 0;
+                    $newSubTotal = 0;
+
+                    foreach ($neededRooms as $room) {
+                        if ($room->availability < $newQuantity) {
+                            DB::rollBack();
+                            // Revert: Complex if we saved some. But Transaction rollback handles DB changes.
+                            return redirect()->back()->with(['response' => ['message' => 'DB Error', 'errors' => ["Not enough availability for date: " . $room->date]]]);
+                        }
+                        $room->availability -= $newQuantity;
+                        $room->save();
+
+                        $newTotalPrice += ($room->sellingPrice * $newQuantity);
+                        $newSubTotal += $room->sellingPrice; // unit price
+                    }
+
+                    // 3. Update Transaction amounts
+                    $transaction->totalPrice = $newTotalPrice;
+                    $transaction->unitPrice = $newSubTotal; // Rough estimate if unit price varies or is aggregate
+
+                    // 4. Delete old details and create new ones
+                    TransactionHotelDetail::where('transactionDealsId', $transaction->transactionDeal->first()->id)->delete();
+
+                    foreach ($neededRooms as $room) {
+                        TransactionHotelDetail::create([
+                            'transactionDealsId' => $transaction->transactionDeal->first()->id,
+                            'roomId' => $room->id,
+                            'count' => $newQuantity,
+                            'hotelId' => $room->hotelId,
+                            'checkIn' => $newCheckIn,
+                            'checkOut' => $newCheckOut
+                        ]);
+                    }
+                }
+            }
+
+            // Save Guest Info
+            $firstName = $request->input('firstName');
+            $lastName = $request->input('lastName');
+            $email = $request->input('email');
+            $mobileNo = $request->input('mobileNo');
+
+            if ($transaction->guestInformation->isNotEmpty()) {
+                $guest = $transaction->guestInformation->first();
+                $guest->firstName = $firstName;
+                $guest->lastName = $lastName;
+                $guest->email = $email;
+                $guest->mobileNo = $mobileNo;
+                $guest->save();
+            } else {
+                GuestInformation::create([
+                    'transactionId' => $id,
+                    'firstName' => $firstName,
+                    'lastName' => $lastName,
+                    'email' => $email,
+                    'mobileNo' => $mobileNo,
+                ]);
+            }
+
+            // Save Cancellation info if applicable
+            if (
+                $transaction->transactionStatusId == TransactionStatus::cancelled() ||
+                $transaction->transactionStatusId == TransactionStatus::cancelledByMasaya()
+            ) {
+                $transaction->cancelledDate = $request->input('cancelledDate');
+                $transaction->reasonForCancellation = $request->input('reasonForCancellation');
+            }
+
+            $transaction->save();
+
+            ActionHistory::create([
+                'userId' => Auth::id(),
+                'action' => 'Update Transaction (Direct)',
+                'description' => "Updated Details for {$transaction->transactionNumber}",
+            ]);
+
+            DB::commit();
+
+            return redirect()->back()->with(['response' => ['message' => 'Transaction Updated Successfully!']]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with(['response' => ['message' => 'Error', 'errors' => [$e->getMessage()]]]);
         }
     }
 
