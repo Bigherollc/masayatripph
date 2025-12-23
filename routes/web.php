@@ -425,6 +425,7 @@ Route::group(['middleware' => 'auth'], function () {
 | Auth Routes
 */
 Route::get('/adminLogin', [AuthenticatedSessionController::class, 'create'])->name('adminLogin');
+Route::post('/adminLogin', [AuthenticatedSessionController::class, 'store']);
 Route::post('/adminLogin/sendOtp', [LoginController::class, 'login']);
 Route::get('/adminLogin/otp/{id}', [LoginController::class, 'otp']);
 Route::post('/adminLogin/otpLogin/{id}', [LoginController::class, 'otpLogin']);
