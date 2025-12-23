@@ -192,13 +192,13 @@ function ServiceSelection() {
     }, [wizardData.serviceType, wizardData.pickupLatitude, wizardData.pickupLongitude, wizardData.dropoffLatitude, wizardData.dropoffLongitude]);
 
     // Trigger estimate calculation when both locations are set
-    useEffect(() => {
-        if (wizardData.serviceType === 'pickup_drop' && 
-            wizardData.pickupLatitude && wizardData.dropoffLatitude) {
-            calculateTripEstimate();
-        }
-    }, [wizardData.pickupLatitude, wizardData.pickupLongitude, 
-        wizardData.dropoffLatitude, wizardData.dropoffLongitude, calculateTripEstimate]);
+    // useEffect(() => {
+    //     if (wizardData.serviceType === 'pickup_drop' && 
+    //         wizardData.pickupLatitude && wizardData.dropoffLatitude) {
+    //         calculateTripEstimate();
+    //     }
+    // }, [wizardData.pickupLatitude, wizardData.pickupLongitude, 
+    //     wizardData.dropoffLatitude, wizardData.dropoffLongitude, calculateTripEstimate]);
 
     const validateForm = () => {
         const newErrors = {};
@@ -253,7 +253,7 @@ function ServiceSelection() {
     const today = new Date().toISOString().split('T')[0];
 
     return (
-        <div className="tw-max-w-6xl tw-mx-auto">
+        <div className="">
             <div className="tw-grid tw-grid-cols-1 lg:tw-grid-cols-2 tw-gap-8">
                 {/* Form Section */}
                 <div className="tw-bg-white tw-rounded-2xl tw-shadow-lg tw-p-8">
@@ -499,7 +499,7 @@ function ServiceSelection() {
                     </div>
 
                     {/* Trip Estimate Card */}
-                    {wizardData.serviceType === 'pickup_drop' && wizardData.pickupLatitude && wizardData.dropoffLatitude && (
+                    {/* {wizardData.serviceType === 'pickup_drop' && wizardData.pickupLatitude && wizardData.dropoffLatitude && (
                         <div className="tw-absolute tw-bottom-4 tw-left-4 tw-right-4 tw-bg-white tw-rounded-xl tw-shadow-lg tw-p-4">
                             <div className="tw-text-xs tw-text-gray-500 tw-uppercase tw-tracking-wide tw-mb-2">
                                 Trip Estimation
@@ -530,7 +530,7 @@ function ServiceSelection() {
                                 </div>
                             ) : null}
                         </div>
-                    )}
+                    )} */}
                 </div>
             </div>
         </div>

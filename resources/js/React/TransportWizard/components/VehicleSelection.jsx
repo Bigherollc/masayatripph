@@ -89,7 +89,7 @@ function VehicleSelection() {
 
     if (error) {
         return (
-            <div className="tw-max-w-6xl tw-mx-auto">
+            <div className="">
                 <div className="tw-bg-white tw-rounded-2xl tw-shadow-lg tw-p-8">
                     <div className="tw-text-center tw-py-12">
                         <svg className="tw-w-16 tw-h-16 tw-mx-auto tw-text-red-400 tw-mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

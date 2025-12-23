@@ -213,7 +213,7 @@ function PaymentStep() {
     const currency = wizardData.selectedVehicle?.pricing?.currency || 'PHP';
 
     return (
-        <div className="tw-max-w-6xl tw-mx-auto">
+        <div className="">
             <div className="tw-grid tw-grid-cols-1 lg:tw-grid-cols-3 tw-gap-8">
                 {/* Payment Form */}
                 <div className="lg:tw-col-span-2">

@@ -39,9 +39,11 @@ class AirwallexService
             ]);
 
             $data = json_decode($response->getBody()->getContents(), true);
+            dd($data);
             return $data['token'] ?? null;
         } catch (RequestException $e) {
             // Log the error if needed
+            dd($e);
             \Log::error('Airwallex Auth Failed: ' . $e->getMessage());
             return null;
         }
@@ -53,14 +55,10 @@ class AirwallexService
      */
     public function createPaymentIntent($amount, $currency, $merchantOrderId, $requestId,$returnUrl)
     {
-
-
-         $token = $this->authenticate();
+        $token = $this->authenticate();
         if (!is_string($token) || empty($token)) {
             return ['error' => true, 'message' => 'Authentication failed'];
         }
-
-
         try {
             $response = $this->client->post($this->apiUrl . '/pa/payment_intents/create', [
                 'headers' => [
