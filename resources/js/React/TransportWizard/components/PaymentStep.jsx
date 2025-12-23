@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useWizard } from '../App';
 import transportApi from '../services/api';
 
@@ -15,6 +15,11 @@ function PaymentStep() {
     const [airwallexLoading, setAirwallexLoading] = useState(false);
     const dropInRef = useRef(null);
     const dropInInstanceRef = useRef(null);
+    const loadingAirwallexRef = useRef(false);
+
+    // Define these early so they can be used in loadAirwallexDropIn
+    const totalAmount = wizardData.estimate?.total_fare || 0;
+    const currency = wizardData.selectedVehicle?.pricing?.currency || 'PHP';
 
     useEffect(() => {
         fetchPaymentMethods();
@@ -52,7 +57,7 @@ function PaymentStep() {
     // Load Airwallex SDK when Airwallex is selected and booking is created
     useEffect(() => {
         if (isAirwallex && bookingCreated) {
-            loadAirwallexDropIn();
+            loadAirwallexDropIn(bookingCreated, totalAmount, currency);
         }
             
         return () => {
@@ -60,34 +65,38 @@ function PaymentStep() {
             if (dropInInstanceRef.current) {
                 try {
                     dropInInstanceRef.current.unmount();
+                    dropInInstanceRef.current = null;
                 } catch (e) {
                     console.log('Airwallex cleanup:', e);
                 }
             }
         };
-    }, [isAirwallex, bookingCreated]);
+    }, [isAirwallex, bookingCreated, totalAmount, currency]);
     
-    const loadAirwallexDropIn = useCallback(async () => {
-        if (!bookingCreated) return;
+    const loadAirwallexDropIn = async (booking, amount, curr) => {
+        if (!booking) return;
         
         // Prevent re-initialization if already loading or mounted
-        if (dropInInstanceRef.current) {
-            console.log('Airwallex drop-in already mounted');
+        if (loadingAirwallexRef.current || dropInInstanceRef.current) {
+            console.log('Airwallex drop-in already loading or mounted');
             return;
         }
-            
+        
+        loadingAirwallexRef.current = true;
         setAirwallexLoading(true);
+        
         try {
             // Create payment intent
             const intentResult = await transportApi.createPaymentIntent({
-                amount: totalAmount,
-                currency: currency,
-                booking_id: bookingCreated.id,
+                amount: amount,
+                currency: curr,
+                booking_id: booking.id,
             });
     
             if (!intentResult.success) {
                 setError(intentResult.message || 'Failed to create payment intent');
                 setAirwallexLoading(false);
+                loadingAirwallexRef.current = false;
                 return;
             }
     
@@ -115,7 +124,7 @@ function PaymentStep() {
             const dropInInstance = await createElement('dropIn', {
                 intent_id: intentResult.intent_id,
                 client_secret: intentResult.client_secret,
-                currency: intentResult.currency || currency,
+                currency: intentResult.currency || curr,
                 theme: {
                     palette: { primary: '#9333ea' },
                 },
@@ -137,7 +146,7 @@ function PaymentStep() {
                     console.log('Payment success:', event.detail);
                     // Verify payment on backend
                     try {
-                        const verifyResult = await transportApi.handlePaymentSuccess(bookingCreated.id);
+                        const verifyResult = await transportApi.handlePaymentSuccess(booking.id);
                         if (verifyResult.success) {
                             completeBooking(verifyResult.booking);
                         } else {
@@ -146,7 +155,7 @@ function PaymentStep() {
                     } catch (err) {
                         console.error('Payment verification error:', err);
                         // Still complete if intent succeeded
-                        completeBooking(bookingCreated);
+                        completeBooking(booking);
                     }
                 });
     
@@ -160,8 +169,10 @@ function PaymentStep() {
             console.error('Failed to load Airwallex:', err);
             setError('Failed to load payment form. Please refresh and try again.');
             setAirwallexLoading(false);
+        } finally {
+            loadingAirwallexRef.current = false;
         }
-    }, [bookingCreated, totalAmount, currency, completeBooking]);
+    };
     
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -230,9 +241,6 @@ function PaymentStep() {
             setLoading(false);
         }
     };
-
-    const totalAmount = wizardData.estimate?.total_fare || 0;
-    const currency = wizardData.selectedVehicle?.pricing?.currency || 'PHP';
 
     return (
         <div className="">
