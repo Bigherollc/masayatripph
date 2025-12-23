@@ -1,40 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizard } from '../App';
 import transportApi from '../services/api';
+// Static import - loads once at bundle time (like Vue component)
+import { init as airwallexInit, createElement as airwallexCreateElement } from '@airwallex/components-sdk';
 
-// Singleton promise for Airwallex SDK loading
-let airwallexLoadPromise = null;
-
-const loadAirwallexSDK = async (env = 'demo') => {
-    // If already loading or loaded, return the existing promise
-    if (airwallexLoadPromise) {
-        return airwallexLoadPromise;
-    }
-    
-    // Create a new load promise
-    airwallexLoadPromise = (async () => {
-        try {
-            const airwallexModule = await import('@airwallex/components-sdk');
-            
-            // Initialize only once
-            if (!window._airwallexInitialized) {
-                await airwallexModule.init({
-                    env: env,
-                    enabledElements: ['payments'],
-                });
-                window._airwallexInitialized = true;
-            }
-            
-            return airwallexModule;
-        } catch (error) {
-            // Reset promise on error so retry is possible
-            airwallexLoadPromise = null;
-            throw error;
-        }
-    })();
-    
-    return airwallexLoadPromise;
-};
+// Track initialization state
+let airwallexInitialized = false;
 
 function PaymentStep() {
     const { wizardData, updateWizardData, prevStep, completeBooking, isAuthenticated } = useWizard();
@@ -44,13 +15,17 @@ function PaymentStep() {
     const [specialRequest, setSpecialRequest] = useState('');
     const [bookingCreated, setBookingCreated] = useState(null);
     const [airwallexLoading, setAirwallexLoading] = useState(false);
+    const [creatingBooking, setCreatingBooking] = useState(false);
     const dropInRef = useRef(null);
     const dropInInstanceRef = useRef(null);
     const loadingAirwallexRef = useRef(false);
 
-    // Define these early so they can be used in loadAirwallexDropIn
     const totalAmount = wizardData.estimate?.total_fare || 0;
     const currency = wizardData.selectedVehicle?.pricing?.currency || 'PHP';
+
+    // Check if selected payment method is Airwallex
+    const isAirwallex = wizardData.paymentMethod?.toLowerCase().includes('airwallex') || 
+                        wizardData.paymentMethod?.toLowerCase().includes('e-payment');
 
     useEffect(() => {
         fetchPaymentMethods();
@@ -60,10 +35,8 @@ function PaymentStep() {
         try {
             const result = await transportApi.getPaymentGateways();
             if (result.payment_gateways) {
-                // Filter active methods
                 let activeGateways = result.payment_gateways.filter(g => g.active == 1);
                 
-                // Filter out Masaya Points if user is not authenticated
                 if (!isAuthenticated) {
                     activeGateways = activeGateways.filter(g => 
                         !g.method.toLowerCase().includes('masaya') && 
@@ -72,7 +45,6 @@ function PaymentStep() {
                 }
                 
                 setPaymentMethods(activeGateways);
-                // Set default selection to first active method if none selected
                 if (activeGateways.length > 0 && !wizardData.paymentMethod) {
                     updateWizardData({ paymentMethod: activeGateways[0].method });
                 }
@@ -82,32 +54,79 @@ function PaymentStep() {
         }
     };
 
-    // Check if selected payment method is Airwallex
-    const isAirwallex = wizardData.paymentMethod?.toLowerCase().includes('airwallex');
-    
-    // Load Airwallex SDK when Airwallex is selected and booking is created
-    useEffect(() => {
-        if (isAirwallex && bookingCreated) {
-            loadAirwallexDropIn(bookingCreated, totalAmount, currency);
-        }
-            
-        return () => {
-            // Cleanup Airwallex instance
-            if (dropInInstanceRef.current) {
-                try {
-                    dropInInstanceRef.current.unmount();
-                    dropInInstanceRef.current = null;
-                } catch (e) {
-                    console.log('Airwallex cleanup:', e);
-                }
+    // Handle payment method selection
+    const handlePaymentMethodChange = async (method) => {
+        // Cleanup previous Airwallex instance
+        if (dropInInstanceRef.current) {
+            try {
+                dropInInstanceRef.current.unmount();
+                dropInInstanceRef.current = null;
+            } catch (e) {
+                console.log('Airwallex cleanup:', e);
             }
-        };
-    }, [isAirwallex, bookingCreated, totalAmount, currency]);
+        }
+        
+        updateWizardData({ paymentMethod: method });
+        setError(null);
+        
+        const isAirwallexMethod = method.toLowerCase().includes('airwallex') || 
+                                  method.toLowerCase().includes('e-payment');
+        
+        // If Airwallex is selected, create booking and show drop-in immediately
+        if (isAirwallexMethod && !bookingCreated) {
+            await createBookingAndShowDropIn();
+        } else if (isAirwallexMethod && bookingCreated) {
+            // Booking already created, just show drop-in
+            await loadAirwallexDropIn(bookingCreated);
+        }
+    };
+
+    // Create booking and load Airwallex drop-in
+    const createBookingAndShowDropIn = async () => {
+        if (creatingBooking) return;
+        
+        setCreatingBooking(true);
+        setError(null);
+        
+        try {
+            const bookingResult = await transportApi.createBooking({
+                customer_name: wizardData.customerName,
+                customer_email: wizardData.customerEmail,
+                customer_phone: wizardData.customerPhone,
+                customer_country_code: wizardData.customerCountryCode,
+                service_type: wizardData.serviceType,
+                vehicle_id: wizardData.selectedVehicle.id,
+                pickup_address: wizardData.pickupAddress,
+                pickup_latitude: wizardData.pickupLatitude,
+                pickup_longitude: wizardData.pickupLongitude,
+                dropoff_address: wizardData.dropoffAddress,
+                dropoff_latitude: wizardData.dropoffLatitude,
+                dropoff_longitude: wizardData.dropoffLongitude,
+                pickup_date: wizardData.pickupDate,
+                pickup_time: wizardData.pickupTime,
+                schedule_now: wizardData.scheduleNow,
+                hire_duration_type: wizardData.hireDurationType,
+                hire_duration_value: wizardData.hireDurationValue,
+                special_request: specialRequest,
+            });
+
+            if (bookingResult.success) {
+                setBookingCreated(bookingResult.booking);
+                await loadAirwallexDropIn(bookingResult.booking);
+            } else {
+                setError(bookingResult.message || 'Failed to create booking');
+            }
+        } catch (err) {
+            console.error('Booking creation failed:', err);
+            setError('Failed to create booking. Please try again.');
+        } finally {
+            setCreatingBooking(false);
+        }
+    };
     
-    const loadAirwallexDropIn = async (booking, amount, curr) => {
+    const loadAirwallexDropIn = async (booking) => {
         if (!booking) return;
         
-        // Prevent re-initialization if already loading or mounted
         if (loadingAirwallexRef.current || dropInInstanceRef.current) {
             console.log('Airwallex drop-in already loading or mounted');
             return;
@@ -119,8 +138,8 @@ function PaymentStep() {
         try {
             // Create payment intent
             const intentResult = await transportApi.createPaymentIntent({
-                amount: amount,
-                currency: curr,
+                amount: totalAmount,
+                currency: currency,
                 booking_id: booking.id,
             });
     
@@ -131,14 +150,19 @@ function PaymentStep() {
                 return;
             }
     
-            // Load Airwallex SDK using singleton pattern
-            const airwallexModule = await loadAirwallexSDK(intentResult.mode || 'demo');
-            const { createElement } = airwallexModule;
+            // Initialize Airwallex SDK only once (static import)
+            if (!airwallexInitialized) {
+                await airwallexInit({
+                    env: intentResult.mode || 'demo',
+                    enabledElements: ['payments'],
+                });
+                airwallexInitialized = true;
+            }
     
-            const dropInInstance = await createElement('dropIn', {
+            const dropInInstance = await airwallexCreateElement('dropIn', {
                 intent_id: intentResult.intent_id,
                 client_secret: intentResult.client_secret,
-                currency: intentResult.currency || curr,
+                currency: intentResult.currency || currency,
                 theme: {
                     palette: { primary: '#9333ea' },
                 },
@@ -158,7 +182,6 @@ function PaymentStep() {
     
                 dropInInstance.on('success', async (event) => {
                     console.log('Payment success:', event.detail);
-                    // Verify payment on backend
                     try {
                         const verifyResult = await transportApi.handlePaymentSuccess(booking.id);
                         if (verifyResult.success) {
@@ -168,7 +191,6 @@ function PaymentStep() {
                         }
                     } catch (err) {
                         console.error('Payment verification error:', err);
-                        // Still complete if intent succeeded
                         completeBooking(booking);
                     }
                 });
@@ -188,11 +210,31 @@ function PaymentStep() {
         }
     };
     
+    // Cleanup on unmount
+    useEffect(() => {
+        return () => {
+            if (dropInInstanceRef.current) {
+                try {
+                    dropInInstanceRef.current.unmount();
+                    dropInInstanceRef.current = null;
+                } catch (e) {
+                    console.log('Airwallex cleanup:', e);
+                }
+            }
+        };
+    }, []);
+    
+    // Handle form submission for non-Airwallex payments only
     const handleSubmit = async (e) => {
         e.preventDefault();
         
         if (!wizardData.paymentMethod) {
             setError('Please select a payment method');
+            return;
+        }
+        
+        // Airwallex is handled via radio button selection
+        if (isAirwallex) {
             return;
         }
 
@@ -223,15 +265,7 @@ function PaymentStep() {
             });
 
             if (bookingResult.success) {
-                setBookingCreated(bookingResult.booking);
-                
-                // For Airwallex, the drop-in will handle payment
-                if (isAirwallex) {
-                    // Drop-in will be loaded via useEffect
-                    return;
-                }
-                
-                // For other payment methods (demo/direct)
+                // For non-Airwallex payment methods (demo/direct)
                 const confirmResult = await transportApi.confirmPayment(
                     bookingResult.booking.id,
                     { 
@@ -297,8 +331,9 @@ function PaymentStep() {
                                                     name="paymentMethod"
                                                     value={method.method}
                                                     checked={wizardData.paymentMethod === method.method}
-                                                    onChange={(e) => updateWizardData({ paymentMethod: e.target.value })}
+                                                    onChange={(e) => handlePaymentMethodChange(e.target.value)}
                                                     className="tw-sr-only"
+                                                    disabled={creatingBooking || airwallexLoading}
                                                 />
                                                 <div className={`tw-w-5 tw-h-5 tw-rounded-full tw-border-2 tw-mr-4 tw-flex tw-items-center tw-justify-center ${
                                                     wizardData.paymentMethod === method.method
@@ -331,14 +366,16 @@ function PaymentStep() {
                                 </div>
                             </div>
 
-                            {/* Airwallex Drop-in Container */}
-                            {isAirwallex && bookingCreated && (
+                            {/* Airwallex Drop-in Container - Shows immediately when Airwallex selected */}
+                            {isAirwallex && (
                                 <div className="tw-mb-8">
                                     <div className="tw-p-4 tw-bg-gray-50 tw-rounded-xl tw-border tw-border-gray-200">
-                                        {airwallexLoading && (
+                                        {(airwallexLoading || creatingBooking) && (
                                             <div className="tw-flex tw-items-center tw-justify-center tw-py-8">
                                                 <div className="tw-animate-spin tw-rounded-full tw-h-8 tw-w-8 tw-border-b-2 tw-border-purple-600 tw-mr-3"></div>
-                                                <span className="tw-text-gray-600">Loading payment form...</span>
+                                                <span className="tw-text-gray-600">
+                                                    {creatingBooking ? 'Creating booking...' : 'Loading payment form...'}
+                                                </span>
                                             </div>
                                         )}
                                         <div ref={dropInRef} id="transport-airwallex-dropin"></div>
@@ -368,8 +405,8 @@ function PaymentStep() {
                                 <span className="tw-text-sm tw-font-medium">SSL ENCRYPTED</span>
                             </div>
 
-                            {/* Submit Button - Hide when Airwallex drop-in is active */}
-                            {!(isAirwallex && bookingCreated) && (
+                            {/* Submit Button - Only show for non-Airwallex methods */}
+                            {!isAirwallex && (
                                 <>
                                     <button
                                         type="submit"
@@ -402,6 +439,16 @@ function PaymentStep() {
                                         <a href="#" className="tw-text-purple-600 hover:tw-underline">Privacy Policy</a>.
                                     </p>
                                 </>
+                            )}
+                            
+                            {/* Terms for Airwallex */}
+                            {isAirwallex && (
+                                <p className="tw-text-center tw-text-sm tw-text-gray-500 tw-mt-4">
+                                    By completing payment, you agree to our{' '}
+                                    <a href="#" className="tw-text-purple-600 hover:tw-underline">Terms of Service</a>
+                                    {' '}and{' '}
+                                    <a href="#" className="tw-text-purple-600 hover:tw-underline">Privacy Policy</a>.
+                                </p>
                             )}
                         </form>
                     </div>
