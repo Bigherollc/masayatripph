@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
+use GuzzleHttp\Exception\ClientException;
 use Redirect;
 
 class UserController extends Controller
