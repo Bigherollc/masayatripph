@@ -30,6 +30,13 @@ function PaymentStep() {
         fetchPaymentMethods();
     }, []);
 
+    // Auto-trigger Airwallex when it becomes selected (including auto-selection)
+    useEffect(() => {
+        if (isAirwallex && !bookingCreated && !creatingBooking && paymentMethods.length > 0) {
+            createBookingAndShowDropIn();
+        }
+    }, [isAirwallex, paymentMethods]);
+
     const fetchPaymentMethods = async () => {
         try {
             const result = await transportApi.getPaymentGateways();
