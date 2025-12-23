@@ -3,7 +3,7 @@
     <ConfirmDialog />
     <div class="card">
         <div class="card-header">
-            <h5>{{ status ? 'Active' : 'Inactive' }} Hotels</h5>
+            <!-- <h5>{{ status ? 'Active' : 'Inactive' }} Hotels</h5> -->
             <small>Below are the list of hotels.</small>
         </div>
         <div class="card-body">
