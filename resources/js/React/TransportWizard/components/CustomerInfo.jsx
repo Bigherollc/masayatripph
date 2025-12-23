@@ -53,7 +53,7 @@ function CustomerInfo() {
     };
 
     return (
-        <div className="tw-max-w-4xl tw-mx-auto">
+        <div className="">
             <div className="tw-bg-white tw-rounded-2xl tw-shadow-lg tw-overflow-hidden">
                 <div className="tw-grid tw-grid-cols-1 lg:tw-grid-cols-2">
                     <div className="tw-p-8">
@@ -129,7 +129,7 @@ function CustomerInfo() {
                                     Full Name
                                 </label>
                                 <div className="tw-relative">
-                                    <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-pl-4 tw-text-gray-400">
+                                    <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-text-gray-400">
                                         <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                         </svg>
@@ -154,7 +154,7 @@ function CustomerInfo() {
                                     Email Address
                                 </label>
                                 <div className="tw-relative">
-                                    <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-pl-4 tw-text-gray-400">
+                                    <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-text-gray-400">
                                         <svg className="tw-w-5 tw-h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                         </svg>
@@ -227,13 +227,13 @@ function CustomerInfo() {
                         <div 
                             className="tw-absolute tw-inset-0 tw-opacity-30"
                             style={{
-                                backgroundImage: 'url(https://images.unsplash.com/photo-1449965408869-ebd5ad958ca6?w=800&h=1000&fit=crop)',
+                                backgroundImage: 'url(https://images.pexels.com/photos/787472/pexels-photo-787472.jpeg?w=800&h=1000&fit=crop)',
                                 backgroundSize: 'cover',
                                 backgroundPosition: 'center',
                             }}
                         ></div>
                         
-                        <div className="tw-absolute tw-top-6 tw-right-6 tw-text-white tw-text-opacity-80 tw-z-10">
+                        <div className="tw-absolute tw-top-6 tw-text-white tw-text-opacity-80 tw-z-10">
                             <span className="tw-text-sm tw-font-medium tw-tracking-wider">PREMIUM</span>
                             <h2 className="tw-text-3xl tw-font-bold">RIDE EXPERIENCE</h2>
                         </div>
