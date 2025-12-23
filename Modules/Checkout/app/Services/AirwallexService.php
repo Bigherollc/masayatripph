@@ -39,11 +39,9 @@ class AirwallexService
             ]);
 
             $data = json_decode($response->getBody()->getContents(), true);
-            dd($data);
             return $data['token'] ?? null;
         } catch (RequestException $e) {
             // Log the error if needed
-            dd($e);
             \Log::error('Airwallex Auth Failed: ' . $e->getMessage());
             return null;
         }
