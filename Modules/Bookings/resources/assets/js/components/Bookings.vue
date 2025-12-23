@@ -40,7 +40,7 @@
                     </template>
                 </Column>
                 <!-- <Column field="type" header="Type"></Column> -->
-                <Column header="Hotel / Tour / Dining Details" style="width: 30%"  class="text-center">
+                <Column header="Hotel / Tour Details" style="width: 30%"  class="text-center">
                     <template #body="{ data }">
                         <div class="d-flex align-items-center">
                             <div class="d-flex flex-column align-items-center justify-content-center text-center  p-1">
@@ -153,8 +153,7 @@
     const types = ref([
         { label: 'All', value: 'all' },
         { label: 'Hotels', value: 'hotels' },
-        { label: 'Tours', value: 'tours' },
-        { label: 'Dining', value: 'dining' }
+        { label: 'Tours', value: 'tours' }
     ]);
     const statuses = ref([
         { label: 'All', value: 'all' },
@@ -217,8 +216,7 @@
     const getTypeSeverity = (type) => {
         const severities = {
             hotel: 'info',
-            tour: 'warning',
-            dining: 'success'
+            tour: 'warning'
         };
         return severities[type] || 'secondary';
     };

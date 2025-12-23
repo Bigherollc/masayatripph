@@ -99,12 +99,11 @@ class BookingsController extends Controller
             ->where('userId', auth()->user()->id)
             ->whereIn('transactionStatusId', $statuses)
 
-            // ⭐ SHOW ONLY BOOKINGS WITH (HOTEL OR TOUR OR DINING)
+            // ⭐ SHOW ONLY BOOKINGS WITH (HOTEL OR TOUR)
             ->where(function ($q) {
                 $q->whereHas('transactionDeal', function ($deal) {
                     $deal->whereHas('transactionHotelDetail')
-                        ->orWhereHas('transactionTravelPackageDetail')
-                        ->orWhereHas('transactionDiningDetail.voucher');
+                        ->orWhereHas('transactionTravelPackageDetail');
                 });
             })
 
@@ -131,15 +130,6 @@ class BookingsController extends Controller
                             // TOUR
                             ->orWhereHas('transactionDeal.transactionTravelPackageDetail', function ($t) use ($date) {
                                 $t->whereDate('desiredDate', $date);
-                            })
-
-                            // DINING
-                            ->orWhereHas('transactionDeal.transactionDiningDetail', function ($d) use ($date) {
-                                $d->whereDate('created_at', $date);
-                            })
-                            // DINING VOUCHERS
-                            ->orWhereHas('userVouchers', function ($v) use ($date) {
-                                $v->whereDate('created_at', $date);
                             });
                     });
                 } else {
@@ -156,16 +146,6 @@ class BookingsController extends Controller
                             ->orWhereHas('transactionDeal.transactionTravelPackageDetail', function ($t) use ($start, $end) {
                                 $t->whereDate('desiredDate', '>=', $start)
                                     ->whereDate('desiredDate', '<=', $end);
-                            })
-                            // DINING
-                            ->orWhereHas('transactionDeal.transactionDiningDetail', function ($d) use ($start, $end) {
-                                $d->whereDate('created_at', '>=', $start)
-                                    ->whereDate('created_at', '<=', $end);
-                            })
-                            // DINING VOUCHERS
-                            ->orWhereHas('userVouchers', function ($v) use ($start, $end) {
-                                $v->whereDate('created_at', '>=', $start)
-                                    ->whereDate('created_at', '<=', $end);
                             });
                     });
                 }
@@ -173,10 +153,10 @@ class BookingsController extends Controller
                 $q->whereIn('transactionStatusId', $statuses);
             })
 
-            // TYPE FILTER
+            // TYPE FILTER (Hotels and Tours only)
             ->when($booking_type == 'all', function ($q) {
                 $q->whereHas('transactionDeal', function ($q) {
-                    $q->whereIn('transactionTypeId', [1, 2, 4]);
+                    $q->whereIn('transactionTypeId', [1, 2]); // 1=Hotels, 2=Tours
                 });
             })
 
@@ -184,23 +164,12 @@ class BookingsController extends Controller
 
                 $typeMap = [
                     'hotels' => 1,
-                    'tours'  => 2,
-                    'dining' => 4
+                    'tours'  => 2
                 ];
 
-                if ($booking_type === 'dining') {
-                    // For dining, check both transactionDeal AND userVouchers
-                    $q->where(function ($query) use ($typeMap) {
-                        $query->whereHas('transactionDeal', function ($deal) use ($typeMap) {
-                            $deal->where('transactionTypeId', $typeMap['dining']);
-                        })
-                            ->orWhereHas('userVouchers');
-                    });
-                } else {
-                    $q->whereHas('transactionDeal', function ($deal) use ($booking_type, $typeMap) {
-                        $deal->where('transactionTypeId', $typeMap[$booking_type] ?? 1);
-                    });
-                }
+                $q->whereHas('transactionDeal', function ($deal) use ($booking_type, $typeMap) {
+                    $deal->where('transactionTypeId', $typeMap[$booking_type] ?? 1);
+                });
             })
 
             ->orderBy('created_at', 'desc')
