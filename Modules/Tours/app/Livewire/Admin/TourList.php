@@ -43,7 +43,7 @@ class TourList extends Component
         ['field' => 'validity_period', 'title' => 'Validity Period'],
         ['field' => 'city', 'title' => 'City'],
         ['field' => 'country', 'title' => 'Country'],
-        ['field' => 'isFeatured', 'title' => 'Featured','type' => 'is_featured'],
+        ['field' => 'isFeatured', 'title' => 'Featured', 'type' => 'is_featured'],
     ];
 
     public $category = null;
@@ -91,13 +91,13 @@ class TourList extends Component
             ->leftJoin('merchants', 'merchants.id', '=', 'travelPackages.merchantId')
             ->leftJoin('vouchers', 'vouchers.id', '=', 'travelPackages.voucherId')
             ->where(function ($query) {
-                $query->where('vouchers.voucherName', 'like', '%'.$this->search.'%')
-                    ->orWhere('merchants.merchantName', 'like', '%'.$this->search.'%')
-                    ->orWhere('travelPackages.tourCategory', 'like', '%'.$this->search.'%')
-                    ->orWhere('travelPackages.tourSubCategory', 'like', '%'.$this->search.'%')
-                    ->orWhere('travelPackages.touristCategory', 'like', '%'.$this->search.'%')
-                    ->orWhere('vouchers.city', 'like', '%'.$this->search.'%')
-                    ->orWhere('vouchers.country', 'like', '%'.$this->search.'%');
+                $query->where('vouchers.voucherName', 'like', '%' . $this->search . '%')
+                    ->orWhere('merchants.merchantName', 'like', '%' . $this->search . '%')
+                    ->orWhere('travelPackages.tourCategory', 'like', '%' . $this->search . '%')
+                    ->orWhere('travelPackages.tourSubCategory', 'like', '%' . $this->search . '%')
+                    ->orWhere('travelPackages.touristCategory', 'like', '%' . $this->search . '%')
+                    ->orWhere('vouchers.city', 'like', '%' . $this->search . '%')
+                    ->orWhere('vouchers.country', 'like', '%' . $this->search . '%');
             })
             ->when($this->category, function ($query) {
                 $query->where('travelPackages.tourCategory', $this->category);
@@ -110,7 +110,7 @@ class TourList extends Component
             })
             ->select([
                 'travelPackages.isFeatured',
-                'vouchers.id',
+                'travelPackages.id',
                 'vouchers.voucherName as travelName',
                 DB::raw('CONCAT(
                         UPPER(LEFT(travelPackages.tourCategory, 1)), LOWER(SUBSTRING(travelPackages.tourCategory, 2)), " ",
@@ -127,12 +127,12 @@ class TourList extends Component
                 'vouchers.city',
                 'vouchers.country',
                 'merchants.merchantName',
-            ])->orderBy('id', 'DESC')
+            ])->orderBy('travelPackages.id', 'DESC')
             ->paginate($this->perPage);
 
-            foreach ($data as $item) {
-                $this->featured[$item->id] = (bool) $item->isFeatured;
-            }
+        foreach ($data as $item) {
+            $this->featured[$item->id] = (bool) $item->isFeatured;
+        }
 
         return view('tours::livewire.admin.tour-list', compact('data'));
     }
