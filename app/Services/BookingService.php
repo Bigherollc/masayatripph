@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Modules\Dining\Emails\VoucherMail;
 use Modules\EmailTemplates\Events\HotelBooking;
+use Modules\EmailTemplates\Events\TourBooking;
 
 class BookingService
 {
@@ -293,53 +294,90 @@ class BookingService
     public static function resendTourReceipt($id)
     {
         try {
-            $transaction = Transaction::with('user')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion')
-                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion')
-                ->with('guestInformation')
+            // Complex join query as requested by user
+            $transaction = Transaction::query()
+                ->leftJoin('transactionDeals', 'transactions.id', '=', 'transactionDeals.transactionId')
+                ->leftJoin('transactionTypes', 'transactionTypes.id', '=', 'transactionDeals.transactionTypeId')
+                ->leftJoin('transactionTravelPackageDetails', 'transactionTravelPackageDetails.transactionDealsId', '=', 'transactionDeals.id')
+                ->leftJoin('travelPackages', 'travelPackages.id', '=', 'transactionTravelPackageDetails.travelPackageId')
+                ->leftJoin('vouchers', 'travelPackages.voucherId', '=', 'vouchers.id')
+                ->leftJoin('voucherImages', function ($join) {
+                    $join->on('voucherImages.voucherId', '=', 'vouchers.id')
+                        ->where('voucherImages.isPrimary', 1)
+                        ->orderBy('voucherImages.created_at', 'desc');
+                })
+                ->leftJoin('transactionHotelDetails', 'transactionHotelDetails.transactionDealsId', '=', 'transactionDeals.id')
+                ->leftJoin('hotels', 'hotels.id', '=', 'transactionHotelDetails.hotelId')
+                ->leftJoin('rooms', 'rooms.id', '=', 'transactionHotelDetails.roomId')
+                ->leftJoin('roomTypes', 'roomTypes.id', '=', 'rooms.roomTypeId')
+                ->leftJoin('hotelImages', function ($join) {
+                    $join->on('hotelImages.hotelId', '=', 'hotels.id')
+                        ->where('hotelImages.isPrimary', 1)
+                        ->orderBy('hotelImages.created_at', 'desc');
+                })
+                ->leftJoin('transactionTransportationDetails', 'transactionTransportationDetails.transactionDealsId', '=', 'transactionDeals.id')
+                ->leftJoin('transportations', 'transportations.id', '=', 'transactionTransportationDetails.transportationId')
+                ->leftJoin('vouchers as transVouchers', 'transportations.voucherId', '=', 'transVouchers.id')
+                ->leftJoin('voucherImages as transImages', function ($join) {
+                    $join->on('transImages.voucherId', '=', 'transVouchers.id')
+                        ->where('transImages.isPrimary', 1)
+                        ->orderBy('transImages.created_at', 'desc');
+                })
+                // ->where('transactions.transactionStatusId', 3) // Removed specific status check to allow resending generally if needed, or keep if strict
+                ->select([
+                    'transactions.id',
+                    'transactions.transactionNumber',
+                    'transactions.amountPaid',
+                    'transactions.currency',
+                    'transactions.paymentMethod',
+                    'transactions.paymentReferenceNo',
+                    'transactions.specialRequest',
+                    'hotels.hotelName',
+                    'hotels.city',
+                    'hotels.country',
+                    'hotels.latitude',
+                    'hotels.longitude',
+                    'hotels.contactNumber',
+                    'hotels.email as hotelEmail',
+                    'hotels.checkIn as hotelCheckIn',
+                    'hotels.checkOut as hotelCheckOut',
+                    'hotels.address',
+                    'transactionTypes.transactionType',
+                    'transactionTravelPackageDetails.desiredDate',
+                    'transactionTravelPackageDetails.pax',
+                    'vouchers.city  as tourCity',
+                    'vouchers.country  as tourCountry',
+                    'vouchers.voucherName  as tourName',
+                    'voucherImages.imagePath  as tourImage',
+                    'roomTypes.bedConfiguration',
+                    'roomTypes.type',
+                    'transactionHotelDetails.checkIn',
+                    'transactionHotelDetails.checkOut',
+                    'transactionHotelDetails.count',
+                    'hotelImages.imagePath as image',
+                    'transactionHotelDetails.hotelId',
+                    'transVouchers.voucherName as transportationName',
+                    'transVouchers.city as transportationCity',
+                    'transVouchers.country as transportationCountry',
+                    'transImages.imagePath as transportationImage',
+                    'transactionTransportationDetails.consumedAt as transportationDate',
+                    'transactionTransportationDetails.count as transportationPax'
+                ])
                 ->find($id);
 
-            if (!$transaction) {
+            // Load transaction data for event dispatching
+            $transactiondata = Transaction::with('user', 'guestInformation', 'transactionDeal.transactionHotelDetail.room.roomType.hotel')
+                ->find($id);
+
+            if (!$transactiondata) {
                 return response()->json(['error' => 'Transaction not found'], 404);
             }
 
-            $transactionNumber = $transaction->transactionNumber;
-
-            $customerEmail[0] = $transaction->user->email;
-            if (isset($transaction['guestInformation'][0]['email']) && $transaction['guestInformation'][0]['email'] != $transaction->user->email) {
-                $customerEmail[1] = $transaction['guestInformation'][0]['email'];
-            }
-
-            $customerMobile[0] = $transaction->user->mobileNumber;
-            if (isset($transaction['guestInformation'][0]['mobileNo']) && $transaction['guestInformation'][0]['mobileNo'] != $transaction->user->mobileNumber) {
-                $customerMobile[1] = $transaction['guestInformation'][0]['mobileNo'];
-            }
-
-            $emailBody = [
-                'subject' => 'Masaya Trip: Confirm Voucher Booking - ' . $transactionNumber,
-                'guestInformation' => $transaction['guestInformation'][0],
-                'voucherNos' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'],
-                'travelPackageDetails' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage'],
-                'voucherDetails' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['voucher'],
-                'inclusions' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['voucher']['packageInclusion'],
-                'exclusions' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['voucher']['packageExclusion'],
-                'merchantDetails' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['merchant'],
-                'transactionNo' => $transactionNumber,
-                'paymentMethod' => $transaction->paymentMethod,
-                'amount' => $transaction->amountPaid,
-                'currency' => $transaction->currency,
-                'paymentReferenceNo' => $transaction->paymentReferenceNo,
-                'specialRequest' => $transaction->specialRequest,
-                'customerMobile' => $customerMobile,
-                'customerEmail' => $customerEmail,
-                'voucherLink' => env('APP_URL') . '/tourBookingDetail/' . Crypt::encryptString($id),
-                'desiredDate' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['desiredDate'],
-            ];
-
-            // Re-sending logic similar to tourMail but without DB updates
-            Mail::to($customerEmail)->send(new ConfirmTourEmail($emailBody));
+            // Dispatch TourBooking event
+            // Note: Event constructor takes ($user, $transaction).
+            // Passing $transactiondata (Eloquent model) as the second argument which is usually what the Listener expects for relational data.
+            // The User's snippet used 3 args, but the class defined has 2. I'm using the 2 available.
+            event(new TourBooking($transactiondata->user, $transactiondata));
 
             return response()->json(['message' => 'Tour booking confirmation sent.']);
         } catch (\Exception $e) {
