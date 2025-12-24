@@ -8,19 +8,19 @@
         </li> --}}
         <ul class="mb-0 list-unstyled topbar-nav d-flex">
             <li class="hide-phone app-search">
-                <form role="search" class="">
+                {{-- <form role="search" class="">
                     <input type="text" id="AllCompo" placeholder="Search..." class="form-control">
                     <a class="d-flex justify-content-center align-items-center" href=""><i class="fas fa-search"></i></a>
-                </form>
+                </form> --}}
             </li>
         </ul>
         <ul class="float-right mb-0 list-unstyled topbar-nav ">
             <li class="dropdown">
-                <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
-                   aria-haspopup="false" aria-expanded="false">
-                    <img src="{{asset('images/masaya-favicon.png')}}" alt="profile-user" class="rounded-circle" />
+                <a class="nav-link d-flex align-items-center dropdown-toggle waves-effect waves-light nav-user"
+                    data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                    <img src="{{ asset('images/masaya-favicon.png') }}" alt="profile-user" class="rounded-circle" />
                     <span class="ml-2 nav-user-name">
-                        @if(auth()->guard('partner')->check())
+                        @if (auth()->guard('partner')->check())
                             {{ auth()->guard('partner')->user()->firstName }}
                         @elseif(auth()->guard('web')->check())
                             {{ auth()->guard('web')->user()->firstName }}
@@ -33,31 +33,34 @@
                     </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
-                    @if(auth()->guard('partner')->check())
-                        <a href="/partner/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i>Profile</a>
+                    @if (auth()->guard('partner')->check())
+                        <a href="/partner/profile" class="dropdown-item" type="submit"><i
+                                class="mr-2 dripicons-user text-muted"></i>Profile</a>
                     @elseif(auth()->guard('admin')->check() && auth()->guard('admin')->user()->role_name != 'Hotel Manager')
-                        <a href="/admin/employee/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i>Employee Profile</a>
+                        <a href="/admin/employee/profile" class="dropdown-item" type="submit"><i
+                                class="mr-2 dripicons-user text-muted"></i>Employee Profile</a>
                     @else
-                        <a href="/user/profile" class="dropdown-item" type="submit"><i class="mr-2 dripicons-user text-muted"></i> Profile</a>
+                        <a href="/user/profile" class="dropdown-item" type="submit"><i
+                                class="mr-2 dripicons-user text-muted"></i> Profile</a>
                     @endif
 
                     @php
                         // Determine the correct logout route based on user type
                         $logoutRoute = 'logout'; // Default admin logout
-                        
+
                         // Check partner guard first for restaurant managers
-                        if(auth()->guard('partner')->check()) {
+                        if (auth()->guard('partner')->check()) {
                             $logoutRoute = 'partner.logout';
                         }
                         // Check web guard for other web users
-                        elseif(auth()->guard('web')->check()) {
+                        elseif (auth()->guard('web')->check()) {
                             $user = auth()->guard('web')->user();
-                            if($user->hasRole('Restaurant Manager')) {
+                            if ($user->hasRole('Restaurant Manager')) {
                                 $logoutRoute = 'partner.logout';
                             }
                         }
                         // Then check admin guard for employees
-                        elseif(auth()->guard('admin')->check()) {
+                        elseif (auth()->guard('admin')->check()) {
                             // Use default logout for admin employees
                         }
                     @endphp
