@@ -59,7 +59,6 @@ Route::middleware('guest')->group(function () {
 
     Route::post('me/forgot-password', [PasswordResetLinkController::class, 'storeCustomer'])
         ->name('forgot-password.email');
-
 });
 
 Route::middleware('auth')->group(function () {
@@ -82,6 +81,7 @@ Route::middleware('auth')->group(function () {
     //    Route::get('logout', [AuthenticatedSessionController::class, 'destroy'])
     //                ->name('logout');
 
-    Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
-        ->name('logout');
 });
+
+Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->name('logout');
