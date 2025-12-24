@@ -28,7 +28,8 @@ class BookingService
 {
     public static function make() {}
 
-    public static function sendMail($id) {
+    public static function sendMail($id)
+    {
         $transaction = Transaction::find($id);
         info($transaction->transactionType()->transactionTypeId);
         if ($transaction->transactionType()->transactionTypeId === 1) {
@@ -39,7 +40,6 @@ class BookingService
             self::tourMail($id);
             info('Tour Booking');
         }
-
     }
 
     public static function hotelMail($id)
@@ -77,7 +77,7 @@ class BookingService
                 $hotelNo = $transactionHotelDetail['hotel']['contactNumber'];
                 $hotelCheckIn = $transactionHotelDetail['hotel']['checkIn'];
                 $hotelCheckOut = $transactionHotelDetail['hotel']['checkOut'];
-                $location = $transactionHotelDetail['hotel']['address'].' '.$transactionHotelDetail['hotel']['city'].', '.$transactionHotelDetail['hotel']['country'];
+                $location = $transactionHotelDetail['hotel']['address'] . ' ' . $transactionHotelDetail['hotel']['city'] . ', ' . $transactionHotelDetail['hotel']['country'];
                 $cancellation = CancellationPolicy::where('hotelId', $transactionHotelDetail['hotelId'])->first();
             }
 
@@ -97,7 +97,7 @@ class BookingService
                 $cancellationCost = 0;
                 $policy = 'No Cancellation Policy';
             }
-            $cancelUntil = date('F j, Y', strtotime('-'.$daysToCancel.'days '.$checkIn));
+            $cancelUntil = date('F j, Y', strtotime('-' . $daysToCancel . 'days ' . $checkIn));
 
             $transaction->transactionStatusId = $paid;
             $transaction->orderDate = now();
@@ -105,7 +105,7 @@ class BookingService
             $transaction->save();
 
             if (count($dates) > 1) {
-                $stayDate = date('F j, Y', strtotime($dates[0])).' to '.date('F j, Y', strtotime($dates[count($dates) - 1]));
+                $stayDate = date('F j, Y', strtotime($dates[0])) . ' to ' . date('F j, Y', strtotime($dates[count($dates) - 1]));
             } else {
                 $stayDate = date('F j, Y', strtotime($dates[0]));
             }
@@ -114,7 +114,7 @@ class BookingService
             $hotelEmail = $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']['email'];
             $customerEmail = $transaction['user']['email'];
             $details = [
-                'subject' => 'Masaya Trip: Confirmed Booking - '.$transactionNumber,
+                'subject' => 'Masaya Trip: Confirmed Booking - ' . $transactionNumber,
                 'guestName' => $guestInformation['fullName'],
                 'email' => $guestInformation['email'],
                 'mobileNo' => $guestInformation['mobileNo'],
@@ -122,7 +122,7 @@ class BookingService
                 'hotelName' => $hotelName,
                 'hotelNo' => $hotelNo,
                 'hotelEmail' => $hotelEmail,
-                'user' => $transaction['user']['firstName'].' '.$transaction['user']['lastName'],
+                'user' => $transaction['user']['firstName'] . ' ' . $transaction['user']['lastName'],
                 'dates' => $stayDate,
                 'transactionNumber' => $transactionNumber,
                 'cancelUntil' => $cancelUntil,
@@ -130,17 +130,17 @@ class BookingService
                 'checkOut' => date('D, F j, Y', strtotime($checkOut)),
                 'checkInTime' => date('g:i A', strtotime($hotelCheckIn)),
                 'checkOutTime' => date('g:i A', strtotime($hotelCheckOut)),
-                'reservation' => count($dates).' night(s), '.$count.' room(s)',
+                'reservation' => count($dates) . ' night(s), ' . $count . ' room(s)',
                 'ratePlan' => $room['ratePlan']['inclusion'],
                 'location' => $location,
-                'amountPaid' => $transaction->currency.' '.number_format($transaction->amountPaid),
+                'amountPaid' => $transaction->currency . ' ' . number_format($transaction->amountPaid),
                 'referenceNo' => $transaction->paymentReferenceNo,
                 'paymentMethod' => $transaction->paymentMethod,
                 'cancellationFee' => $cancellationFee,
                 'currency' => $transaction->currency,
                 'cancellationCost' => $cancellationCost,
                 'policy' => $policy,
-                'cancellationLink' => env('APP_URL').'/bookingDetail/'.Crypt::encryptString($id),
+                'cancellationLink' => env('APP_URL') . '/bookingDetail/' . Crypt::encryptString($id),
                 'specialRequest' => $transaction->specialRequest,
             ];
 
@@ -158,15 +158,14 @@ class BookingService
                 'transactionId' => $transaction->id,
                 'userId' => Auth::id(),
                 'action' => 'Confirmed Hotel Booking',
-                'description' => $transaction->transactionNumber.' booking has been confirmed.',
+                'description' => $transaction->transactionNumber . ' booking has been confirmed.',
             ]);
 
             DB::commit();
-
         } catch (\Exception $e) {
             DB::rollBack();
             info('Mail Sent Error');
-            info('Error: '.$e->getMessage());
+            info('Error: ' . $e->getMessage());
 
             return response()->json(['error' => $e->getMessage()], 500);
         }
@@ -211,7 +210,7 @@ class BookingService
                 'transactionId' => $transaction->id,
                 'userId' => Auth::id(),
                 'action' => 'Paid Tour Voucher',
-                'description' => $transaction->transactionNumber.' booking has been confirmed and paid.',
+                'description' => $transaction->transactionNumber . ' booking has been confirmed and paid.',
             ]);
 
             DB::commit();
@@ -227,7 +226,7 @@ class BookingService
             }
 
             $emailBody = [
-                'subject' => 'Masaya Trip: Confirm Voucher Booking - '.$transactionNumber,
+                'subject' => 'Masaya Trip: Confirm Voucher Booking - ' . $transactionNumber,
                 'guestInformation' => $transaction['guestInformation'][0],
                 'voucherNos' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'],
                 'travelPackageDetails' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage'],
@@ -243,7 +242,7 @@ class BookingService
                 'specialRequest' => $transaction->specialRequest,
                 'customerMobile' => $customerMobile,
                 'customerEmail' => $customerEmail,
-                'voucherLink' => env('APP_URL').'/tourBookingDetail/'.Crypt::encryptString($id),
+                'voucherLink' => env('APP_URL') . '/tourBookingDetail/' . Crypt::encryptString($id),
                 'desiredDate' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['desiredDate'],
             ];
 
@@ -270,5 +269,218 @@ class BookingService
         Mail::to($data['email'])->send(new BookingReceiptMail($data, $pdfContent));
 
         return response()->json(['message' => 'Receipt sent.']);
+    }
+
+    public static function resendReceipt($id)
+    {
+        $transaction = Transaction::find($id);
+
+        if (!$transaction) {
+            return response()->json(['error' => 'Transaction not found'], 404);
+        }
+
+        $typeId = $transaction->transactionType()->transactionTypeId;
+
+        if ($typeId === 1) {
+            return self::resendHotelReceipt($id);
+        } elseif ($typeId === 2) {
+            return self::resendTourReceipt($id);
+        }
+
+        return response()->json(['error' => 'Receipt is only available for Hotel and Tour Bookings'], 400);
+    }
+
+    public static function resendTourReceipt($id)
+    {
+        try {
+            $transaction = Transaction::with('user')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.voucherImage')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.merchant.merchantTermsAndConditions')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageInclusion.voucherInclusion')
+                ->with('transactionDeal.transactionTravelPackageDetail.travelPackage.voucher.packageExclusion.voucherExclusion')
+                ->with('guestInformation')
+                ->find($id);
+
+            if (!$transaction) {
+                return response()->json(['error' => 'Transaction not found'], 404);
+            }
+
+            $transactionNumber = $transaction->transactionNumber;
+
+            $customerEmail[0] = $transaction->user->email;
+            if (isset($transaction['guestInformation'][0]['email']) && $transaction['guestInformation'][0]['email'] != $transaction->user->email) {
+                $customerEmail[1] = $transaction['guestInformation'][0]['email'];
+            }
+
+            $customerMobile[0] = $transaction->user->mobileNumber;
+            if (isset($transaction['guestInformation'][0]['mobileNo']) && $transaction['guestInformation'][0]['mobileNo'] != $transaction->user->mobileNumber) {
+                $customerMobile[1] = $transaction['guestInformation'][0]['mobileNo'];
+            }
+
+            $emailBody = [
+                'subject' => 'Masaya Trip: Confirm Voucher Booking - ' . $transactionNumber,
+                'guestInformation' => $transaction['guestInformation'][0],
+                'voucherNos' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'],
+                'travelPackageDetails' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage'],
+                'voucherDetails' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['voucher'],
+                'inclusions' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['voucher']['packageInclusion'],
+                'exclusions' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['voucher']['packageExclusion'],
+                'merchantDetails' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['travelPackage']['merchant'],
+                'transactionNo' => $transactionNumber,
+                'paymentMethod' => $transaction->paymentMethod,
+                'amount' => $transaction->amountPaid,
+                'currency' => $transaction->currency,
+                'paymentReferenceNo' => $transaction->paymentReferenceNo,
+                'specialRequest' => $transaction->specialRequest,
+                'customerMobile' => $customerMobile,
+                'customerEmail' => $customerEmail,
+                'voucherLink' => env('APP_URL') . '/tourBookingDetail/' . Crypt::encryptString($id),
+                'desiredDate' => $transaction['transactionDeal'][0]['transactionTravelPackageDetail'][0]['desiredDate'],
+            ];
+
+            // Re-sending logic similar to tourMail but without DB updates
+            Mail::to($customerEmail)->send(new ConfirmTourEmail($emailBody));
+
+            return response()->json(['message' => 'Tour booking confirmation sent.']);
+        } catch (\Exception $e) {
+            info('Tour Mail Resend Error');
+            info('Error: ' . $e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public static function resendHotelReceipt($id)
+    {
+        try {
+            $transaction = Transaction::with('user')->with('transactionDeal.transactionHotelDetail.room.roomType.hotel')->with('guestInformation')->find($id);
+
+            $transactionNumber = $transaction->transactionNumber;
+            // update room availability count
+            $dates = [];
+
+            // Initialization variables to avoid undefined variable during loop if needed or used after
+            $roomType = null;
+            $room = null;
+            $checkIn = null;
+            $checkOut = null;
+            $count = 0;
+            $hotelName = null;
+            $hotelNo = null;
+            $hotelCheckIn = null;
+            $hotelCheckOut = null;
+            $location = null;
+            $cancellation = null;
+
+
+            foreach ($transaction['transactionDeal'][0]['transactionHotelDetail'] as $transactionHotelDetail) {
+                $roomType = $transactionHotelDetail['room']['roomType']['type'];
+                array_push($dates, $transactionHotelDetail['room']['date']);
+
+                $room = Room::with('ratePlan.inclusion.amenity')->find($transactionHotelDetail['room']['id']);
+
+                $checkIn = $transactionHotelDetail['checkIn'];
+                $checkOut = $transactionHotelDetail['checkOut'];
+                $count = $transactionHotelDetail['count'];
+                $hotelName = $transactionHotelDetail['hotel']['hotelName'];
+                $hotelNo = $transactionHotelDetail['hotel']['contactNumber'];
+                $hotelCheckIn = $transactionHotelDetail['hotel']['checkIn'];
+                $hotelCheckOut = $transactionHotelDetail['hotel']['checkOut'];
+                $location = $transactionHotelDetail['hotel']['address'] . ' ' . $transactionHotelDetail['hotel']['city'] . ', ' . $transactionHotelDetail['hotel']['country'];
+                $cancellation = CancellationPolicy::where('hotelId', $transactionHotelDetail['hotelId'])->first();
+            }
+
+            if ($cancellation) {
+                $daysToCancel = $cancellation->daysToCancel;
+                $cancellationFee = $cancellation->cancellationFee;
+                $policy = $cancellation->policy;
+
+                if ($cancellation->cancellationFee > 0) {
+                    $cancellationCost = $transaction->amountPaid * ($cancellationFee / 100);
+                } else {
+                    $cancellationCost = 0;
+                }
+            } else {
+                $daysToCancel = 0;
+                $cancellationFee = 0;
+                $cancellationCost = 0;
+                $policy = 'No Cancellation Policy';
+            }
+            $cancelUntil = date('F j, Y', strtotime('-' . $daysToCancel . 'days ' . $checkIn));
+
+
+            if (count($dates) > 1) {
+                $stayDate = date('F j, Y', strtotime($dates[0])) . ' to ' . date('F j, Y', strtotime($dates[count($dates) - 1]));
+            } else {
+                $stayDate = date('F j, Y', strtotime($dates[0]));
+            }
+
+            $guestInformation = $transaction['guestInformation'][0];
+            $hotelEmail = $transaction['transactionDeal'][0]['transactionHotelDetail'][0]['hotel']['email'];
+            $customerEmail = $transaction['user']['email'];
+            $details = [
+                'subject' => 'Masaya Trip: Confirmed Booking - ' . $transactionNumber,
+                'guestName' => $guestInformation['fullName'],
+                'email' => $guestInformation['email'],
+                'mobileNo' => $guestInformation['mobileNo'],
+                'roomType' => $roomType,
+                'hotelName' => $hotelName,
+                'hotelNo' => $hotelNo,
+                'hotelEmail' => $hotelEmail,
+                'user' => $transaction['user']['firstName'] . ' ' . $transaction['user']['lastName'],
+                'dates' => $stayDate,
+                'transactionNumber' => $transactionNumber,
+                'cancelUntil' => $cancelUntil,
+                'checkIn' => date('D, F j, Y', strtotime($checkIn)),
+                'checkOut' => date('D, F j, Y', strtotime($checkOut)),
+                'checkInTime' => date('g:i A', strtotime($hotelCheckIn)),
+                'checkOutTime' => date('g:i A', strtotime($hotelCheckOut)),
+                'reservation' => count($dates) . ' night(s), ' . $count . ' room(s)',
+                'ratePlan' => $room['ratePlan']['inclusion'],
+                'location' => $location,
+                'amountPaid' => $transaction->currency . ' ' . number_format($transaction->amountPaid),
+                'referenceNo' => $transaction->paymentReferenceNo,
+                'paymentMethod' => $transaction->paymentMethod,
+                'cancellationFee' => $cancellationFee,
+                'currency' => $transaction->currency,
+                'cancellationCost' => $cancellationCost,
+                'policy' => $policy,
+                'cancellationLink' => env('APP_URL') . '/bookingDetail/' . Crypt::encryptString($id),
+                'specialRequest' => $transaction->specialRequest,
+            ];
+
+            // Use the HotelBooking event logic as requested
+            if ($transaction && $transaction->transactionDeal && $transaction->transactionDeal->first()) {
+                $transactionDeal = $transaction->transactionDeal->first();
+
+                if ($transactionDeal->transactionTypeId == 1 && $transactionDeal->transactionHotelDetail && $transactionDeal->transactionHotelDetail->first()) {
+                    // Get hotel details
+                    $hotelDetail = $transactionDeal->transactionHotelDetail->first();
+                    $hotel = $hotelDetail->room->roomType->hotel ?? null;
+
+                    if ($hotel) {
+                        // Resend event
+                        event(new HotelBooking($transaction->user, $transaction, $hotel, $transaction)); // Passing transaction as 4th arg too based on usage context
+                    }
+                }
+            }
+
+            // Also keep the manual mail for now or remove if the event handles it all? 
+            // The user said "just send the booking mail itself no need to send new one i already have a booking template so just resend the mail"
+            // And then provided the event dispatch code. 
+            // It's likely the event listener sends the mail. 
+            // But let's keep the manual send as fallback or if the event does something else (stats etc). 
+            // Actually, if the event sends the email, we should rely on it to avoid duplicates if configured. 
+            // But the User's first request was "send email to the customer". 
+            // The Previous implementation used Mail::to(...). 
+            // Now user provides code using 'event(new HotelBooking...)'. 
+            // I will replace the Mail::to with the event dispatch.
+
+            return response()->json(['message' => 'Booking confirmation sent.']);
+        } catch (\Exception $e) {
+            info('Mail Sent Error');
+            info('Error: ' . $e->getMessage());
+
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }

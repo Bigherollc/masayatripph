@@ -14,6 +14,7 @@ use Modules\Bookings\Transformers\BookingResource;
 use Modules\Bookings\Transformers\TransactionBookingresource;
 use Modules\Hotels\Services\BookingService as HotelBookingService;
 use Modules\MasayaPoints\Models\MasayaPointsTransaction;
+use App\Services\BookingService as GlobalBookingService;
 
 class BookingsController extends Controller
 {
@@ -290,6 +291,16 @@ class BookingsController extends Controller
             return response()->json(['message' => 'Successfully Cancelled!', 'transaction' => $transaction], 200);
         } catch (\Exception $e) {
             DB::rollBack();
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function sendReceipt($id)
+    {
+        try {
+            $id = Crypt::decryptString($id);
+            return GlobalBookingService::resendReceipt($id);
+        } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }

@@ -271,7 +271,10 @@
                                <div class="card-body">
                                    <div class="d-flex justify-content-between">
                                        <h6>Payment Information</h6>
-                                       <a href="#" class="text-info block"><i class="fa fa-file-alt"></i> Send e-receipt by email</a>
+                                       <a href="#" class="text-info block" @click.prevent="sendReceipt">
+                                            <i class="fa" :class="{'fa-spin fa-spinner': sendingReceipt, 'fa-file-alt': !sendingReceipt}"></i> 
+                                            {{ sendingReceipt ? 'Sending...' : 'Send e-receipt by email' }}
+                                       </a>
                                    </div>
                                    <hr>
                                    <div>
@@ -361,6 +364,7 @@ const props = defineProps({
 const loading = ref(false);
 const details = ref(null);
 const cancelling = ref(false);
+const sendingReceipt = ref(false);
 const reason = ref(null);
 const mapContainer = ref(null);
 
@@ -467,6 +471,23 @@ const cancelBooking = async () => {
         console.error('Error during cancelation:', error.message);
     } finally {
         cancelling.value = false;
+    }
+};
+
+const sendReceipt = async () => {
+    if (sendingReceipt.value) return;
+    
+    sendingReceipt.value = true;
+
+    try {
+        const response = await axios.post(`/api/bookings/send-receipt/${props.id}`);
+        toast.add({severity: 'success', summary: 'Success', detail: 'Booking confirmation sent to your email!', life: 3000});
+    } catch (error) {
+        console.error('Error sending receipt:', error);
+        const errorMsg = error.response?.data?.error || 'Failed to send receipt.';
+        toast.add({severity: 'error', summary: 'Error', detail: errorMsg, life: 3000});
+    } finally {
+        sendingReceipt.value = false;
     }
 };
 
