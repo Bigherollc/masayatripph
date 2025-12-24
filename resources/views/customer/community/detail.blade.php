@@ -154,8 +154,8 @@
             <h1 class="article-title">{{ $blog->title }}</h1>
             <div class="article-meta">
                 <div class="meta-item">
-                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=2788&auto=format&fit=crop"
-                        alt="Author" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                    {{-- <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=2788&auto=format&fit=crop"
+                        alt="Author" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;"> --}}
                     <span>By {{ $blog->user->firstName ?? 'Jane Doe' }}</span>
                 </div>
                 <div class="meta-item">
