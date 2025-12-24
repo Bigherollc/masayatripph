@@ -857,6 +857,47 @@
             content: document.getElementById('mypopover-content'),
         });
     </script>
+
+    <script>
+        function copyLink() {
+            const url = window.location.href;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(() => {
+                    const linkElement = document.getElementById('copyLink');
+                    const textElement = linkElement.querySelector('p');
+                    const originalText = textElement.innerText;
+
+                    textElement.innerText = 'Copied!';
+
+                    setTimeout(() => {
+                        textElement.innerText = originalText;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    alert('Link copied to clipboard!');
+                });
+            } else {
+                // Fallback
+                const tempInput = document.createElement("input");
+                tempInput.value = url;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand("copy");
+                    const linkElement = document.getElementById('copyLink');
+                    const textElement = linkElement.querySelector('p');
+                    const originalText = textElement.innerText;
+                    textElement.innerText = 'Copied!';
+                    setTimeout(() => {
+                        textElement.innerText = originalText;
+                    }, 2000);
+                } catch (e) {
+                    alert('Link copied to clipboard!');
+                }
+                document.body.removeChild(tempInput);
+            }
+        }
+    </script>
     {{--    <script> --}}
     {{--        let map; --}}
     {{--        let marker; --}}
