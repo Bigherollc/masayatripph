@@ -626,10 +626,10 @@
                                 <p class="text-muted mt-2">You can cancel this booking until
                                     {{ $cancelUntilDate->format('F d, Y') }}.</p>
                             @endif
-                            {{-- @else
+                        @else
                             <button class="btn btn-secondary" disabled>Cancel Booking Unavailable</button>
                             <p class="text-danger mt-2">* This booking is non-refundable or the cancellation period has
-                                passed.</p> --}}
+                                passed.</p>
                         @endif
                     </div>
                 </div>
@@ -723,7 +723,7 @@
                     lat: lat,
                     lng: lng
                 },
-                draggable: true
+                draggable: false
             });
 
             google.maps.event.addListener(marker, 'dragend', function(event) {
