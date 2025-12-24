@@ -1032,12 +1032,7 @@
             marker = new google.maps.Marker({
                 map: map,
                 position: map.getCenter(),
-                draggable: true
-            });
-
-            google.maps.event.addListener(marker, 'dragend', function(event) {
-                document.getElementById('latitude').value = event.latLng.lat();
-                document.getElementById('longitude').value = event.latLng.lng();
+                draggable: false
             });
             initAutocomplete();
         }
