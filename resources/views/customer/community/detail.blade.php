@@ -135,11 +135,12 @@
 @endsection
 
 @section('content')
-   @php
-        $image = $blog->media->first()
-            ? getImageResource($blog->media->first()->file_path)
+    @php
+        $image = $blog->coverImage
+            ? getImageResource($blog->coverImage->file_path)
             : asset('customer/images/post_default_image.png');
     @endphp
+
     <div class="article-header"
         style="background-image: url('{{ $image }}'); background-size: cover; background-position: center;">
         <div class="position-absolute container bottom-0 text-white mb-3">
