@@ -292,7 +292,7 @@
                                </div>
                            </div>
 
-                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4">
+                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4" v-if="details?.transaction?.booking_type === 'hotel' || details?.status === 'Cancelled'">
                                 <div v-if="details?.status != 'Cancelled' && (details?.transaction?.booking_type !== 'hotel' || details?.transaction?.cancellation_info?.is_cancellable)" class="card-body">
                                    <h6 class="mb-3">{{ translations.cancel_your_booking }}</h6>
                                    <!--                                <div v-if="details.payment_method == 'Masaya Points'">-->
