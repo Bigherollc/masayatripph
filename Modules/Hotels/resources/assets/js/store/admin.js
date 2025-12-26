@@ -33,8 +33,29 @@ const admin = {
         },
     },
     actions: {
-        async fetchHotels({ commit, state }) {
+        async fetchHotels({ commit, state }, payload = {}) {
             commit('SET_STATE', { loading: true });
+
+            // Update filters from payload
+            const newFilters = { ...state.filters };
+            let filtersChanged = false;
+            ['search', 'status', 'featured', 'propertyType'].forEach(key => {
+                if (payload[key] !== undefined) {
+                    newFilters[key] = payload[key];
+                    filtersChanged = true;
+                }
+            });
+            if (filtersChanged) {
+                commit('SET_STATE', { filters: newFilters });
+            }
+
+            // Update pagination from payload
+            if (payload.page || payload.perPage) {
+                commit('SET_PAGINATION', {
+                    current_page: payload.page || state.pagination.current_page,
+                    perPage: payload.perPage || state.pagination.perPage
+                });
+            }
 
             try {
                 const response = await axios.get('/api/admin/hotel/fetch', {
@@ -95,7 +116,7 @@ const admin = {
             try {
                 await axios.put(`/api/admin/hotel/set-status/${hotelId}`);
                 const updatedHotel = state.hotels.find(hotel => hotel.encrypted_id === hotelId);
-                
+
                 const updatedHotels = state.hotels.map(hotel =>
                     hotel.id === updatedHotel.id
                         ? { ...hotel, status: updatedHotel.status ? 0 : 1 }
@@ -135,7 +156,7 @@ const admin = {
                 commit('SET_STATE', { loading: false });
             }
         },
-        updateFilter({ commit, dispatch }, {key, value}) {
+        updateFilter({ commit, dispatch }, { key, value }) {
             commit('SET_STATE', { key, value });
             dispatch('fetchHotels');
         },

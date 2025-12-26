@@ -8,6 +8,9 @@
         </div>
         <div class="card-body">
             <Toolbar class="mb-6 border-0">
+                <template #start>
+                    <InputText v-model="search" placeholder="Search" class="mr-2" @input="onSearchInput" @keydown.enter="fetchHotels" />
+                </template>
                 <template #end>
                     <Button
                         v-if="canCreate"
@@ -147,6 +150,7 @@ import Button from 'primevue/button';
 import Toolbar from 'primevue/toolbar';
 import Checkbox from 'primevue/checkbox';
 import Paginator from 'primevue/paginator';
+import InputText from 'primevue/inputtext';
 
 const confirm = useConfirm();
 const toast = useToast();
@@ -178,9 +182,27 @@ const selectAllIndeterminate = computed(() =>
     selectedHotels.value.length < hotels.value.length
 );
 
+const search = ref('');
+
+const debounce = (fn, delay) => {
+    let timeoutId;
+    return (...args) => {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => fn(...args), delay);
+    };
+};
+
+const onSearchInput = debounce(() => {
+    fetchHotels();
+}, 500);
+
 const fetchHotels = async () => {
     try {
-        await store.dispatch('admin/fetchHotels');
+        await store.dispatch('admin/fetchHotels', {
+            search: search.value,
+            page: currentPage.value,
+            perPage: rowsPerPage.value,
+        });
     } catch (error) {
         toast.add({
             severity: 'error',
