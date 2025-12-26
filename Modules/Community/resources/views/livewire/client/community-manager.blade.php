@@ -302,7 +302,7 @@
                             <!-- Form fields remain the same -->
                             <div class="mb-3">
                                 <label class="form-label">Blog Title</label>
-                                <input type="text" class="form-control" wire:model="title">
+                                <input type="text" class="form-control" id="blogTitle" placeholder="Blog Title">
                                 @error('title')
                                     <span class="text-danger">{{ $message }}</span>
                                 @enderror
@@ -323,7 +323,8 @@
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">City</label>
-                                    <input type="text" class="form-control" wire:model="city">
+
+                                    <input type="text" class="form-control" id="blogCity" placeholder="City">
                                     @error('city')
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
@@ -349,8 +350,10 @@
                                     Share Reward Points
                                     <small class="text-muted">(Points users earn when sharing this post)</small>
                                 </label>
-                                <input type="number" class="form-control" wire:model="share_points"
-                                    placeholder="Enter points to reward for sharing">
+                                <input type="number" class="form-control" id="sharePoints"
+                                    placeholder="Enter points to reward for sharing" min="0" step="1"
+                                    value="0">
+
                                 <div class="form-text">
                                     Set how many points you want to reward users who share this post.
                                     Points will be deducted from your balance when users share.
@@ -411,10 +414,21 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="btn btn-primary">
+                            {{-- <button type="submit" class="btn btn-primary">
                                 <span wire:loading.remove wire:target="createBlog">Publish Blog Post</span>
                                 <span wire:loading wire:target="createBlog">Publishing...</span>
+                            </button> --}}
+
+                            <button type="button" class="btn btn-primary d-flex align-items-center gap-2"
+                                id="publishBtn" onclick="submitBlog()">
+
+                                <span id="publishText">Publish Blog Post</span>
+
+                                <span id="publishSpinner" class="spinner-border spinner-border-sm d-none"
+                                    role="status" aria-hidden="true"></span>
                             </button>
+
+
                         </form>
                     </div>
                 </div>
@@ -574,6 +588,32 @@
 
             ['clean'] // remove formatting button
         ];
+
+        function submitBlog() {
+            const btn = document.getElementById('publishBtn');
+            const spinner = document.getElementById('publishSpinner');
+            const text = document.getElementById('publishText');
+
+            // UI → loading state
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            text.innerText = 'Publishing...';
+
+            // Get values
+            const title = document.getElementById('blogTitle')?.value ?? '';
+            const city = document.getElementById('blogCity')?.value ?? '';
+            const sharePoints = document.getElementById('sharePoints')?.value ?? 0;
+
+            // Push to Livewire
+            @this.set('title', title);
+            @this.set('city', city);
+            @this.set('share_points', sharePoints);
+
+            // Call Livewire method
+            setTimeout(() => {
+                @this.call('createBlog');
+            }, 50);
+        }
     </script>
     <style>
         /* Styled Success Message */
