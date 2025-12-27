@@ -16,23 +16,23 @@ class generateSlugs extends Seeder
      */
     public function run(): void
     {
-        // $hotels = Hotel::get();
-        // foreach ($hotels as $hotel) {
-        //     if (empty($hotel->slug)) {
-        //         $slug = Str::slug($hotel->hotelName);
-        //         $hotel->slug = $slug;
-        //         $hotel->save();
-        //     }
-        // }
+        $hotels = Hotel::get();
+        foreach ($hotels as $hotel) {
+            if (empty($hotel->slug)) {
+                $slug = Str::slug($hotel->hotelName);
+                $hotel->slug = $slug;
+                $hotel->save();
+            }
+        }
 
-        // $restaurants = Restaurant::get();
-        // foreach ($restaurants as $restaurant) {
-        //     if (empty($restaurant->slug)) {
-        //         $slug = Str::slug($restaurant->name);
-        //         $restaurant->slug = $slug;
-        //         $restaurant->save();
-        //     }
-        // }
+        $restaurants = Restaurant::get();
+        foreach ($restaurants as $restaurant) {
+            if (empty($restaurant->slug)) {
+                $slug = Str::slug($restaurant->name);
+                $restaurant->slug = $slug;
+                $restaurant->save();
+            }
+        }
 
         $packages = TravelPackage::with('voucher')->get();
         foreach ($packages as $package) {
