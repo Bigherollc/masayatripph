@@ -31,6 +31,15 @@
                 </div>
 
                 <div class="mb-3">
+                    <label for="slug" class="form-label">Slug</label>
+                    <input wire:model="slug" type="text" name="slug" class="form-control" id="slug"
+                        value="{{ old('slug') }}">
+                    @error('slug')
+                        <small style="color:red">{{ $message }}</small>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
                     <label for="contactNumber" class="form-label required">Hotel Contact Number <span
                             class="text-danger">*</span></label>
                     <input wire:model.live="contactNumber" type="text" name="contactNumber"
@@ -55,8 +64,10 @@
                     <label for="description" class="form-label required">Description <span
                             class="text-danger">*</span></label>
                     <div wire:ignore>
-                        <textarea wire:model="description" name="description" id="description" cols="30" rows="10"
-                            class="form-control required-field" required>{{ old('description') }}</textarea>
+                        <div id="editor-description" style="height: 400px;">
+                            {!! $description ?? '' !!}
+                        </div>
+                        <input type="hidden" name="description" id="description" wire:model="description">
                     </div>
                     @error('description')
                         <small style="color:red">{{ $message }}</small>

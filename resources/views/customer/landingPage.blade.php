@@ -402,7 +402,7 @@
             @if (!empty($banners) && count($banners))
                 @if ($banners[0]['banner'] == 'video')
                     <video autoplay muted loop id="vid" poster="{{ asset('images/template/sample-banner.webp') }}">
-                        <source src="{{ url('storage/'.$banners[0]['path']) }}" type="video/mp4">
+                        <source src="{{ url('storage/' . $banners[0]['path']) }}" type="video/mp4">
                     </video>
                 @else
                     <div id="heroCarousel" class="carousel slide w-100 carousel-fade" data-bs-ride="carousel">
@@ -487,7 +487,7 @@
                     @foreach ($featuredHotels as $featuredHotel)
                         <div class="px-2">
                             <div class="trend-item rounded border box-shadow">
-                                <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}"
+                                <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ $featuredHotel['slug'] }}"
                                     aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredHotel['hotelName'])), [], null, $featuredHotel['hotelName']) }} Image">
                                     <div class="trend-image position-relative">
 
@@ -503,7 +503,7 @@
 
                                     <small class="theme ">@autotransCity($featuredHotel['city']), @autotransCountry($featuredHotel['country'])</small>
                                     <div class="d-flex">
-                                        <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ Crypt::encryptString($featuredHotel['id']) }}"
+                                        <a href="{{ Module::has('Hotels') ? '/hotels' : '/hotelPage' }}/{{ $featuredHotel['slug'] }}"
                                             class="text-truncate w-100 fs-5" style="font-weight:550;">
                                             @autotransHotel(trim($featuredHotel['hotelName']))
                                         </a>
@@ -585,7 +585,7 @@
                     @foreach ($featuredTours as $featuredTour)
                         <div class="px-2">
                             <div class="trend-item rounded border box-shadow">
-                                <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($featuredTour['id']) }}"
+                                <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ $featuredTour['slug'] }}"
                                     aria-label=" {{ __('messages.' . strtolower(str_replace(' ', '_', $featuredTour['voucher']['city'])), [], null, $featuredTour['voucher']['country']) }} Image">
                                     <div class="trend-image position-relative">
                                         @if ($featuredTour->voucher->featured_image->first())
@@ -604,7 +604,7 @@
                                         @endif @autotransCountry($featuredTour['voucher']['country'])
                                     </small>
                                     <div class="d-flex">
-                                        <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ Crypt::encryptString($featuredTour['id']) }}"
+                                        <a href="{{ Module::has('Tours') ? '/tours' : '/tourDetail' }}/{{ $featuredTour['slug'] }}"
                                             class="text-truncate w-100 fs-5" style="font-weight:550;">
                                             @autotransHotel(trim($featuredTour['voucher']['voucherName']))
                                         </a>
@@ -684,7 +684,7 @@
                     @foreach ($featuredDinings as $featuredDining)
                         <div class="px-2">
                             <div class="trend-item rounded border box-shadow">
-                                <a href="/dining/restaurant/{{ $featuredDining['id'] }}">
+                                <a href="/dining/restaurant/{{ $featuredDining['slug'] }}">
                                     <div class="trend-image position-relative">
                                         @if ($featuredDining->featuredImage->first())
                                             <div class="card-bg-img lazy-bg"
@@ -698,7 +698,7 @@
 
                                     <small class="theme ">@autotransCity($featuredDining['city']), @autotransCountry($featuredDining['country']['name'])</small>
                                     <div class="d-flex">
-                                        <a href="/dining/restaurant/{{ $featuredDining['id'] }}"
+                                        <a href="/dining/restaurant/{{ $featuredDining['slug'] }}"
                                             class="text-truncate w-100 fs-5" style="font-weight:550;">
                                             @autotransHotel(trim($featuredDining['name']))
                                         </a>
@@ -807,8 +807,8 @@
 
     <style>
         /* ==========================
-               ALERT MESSAGES
-            =========================== */
+                                       ALERT MESSAGES
+                                    =========================== */
         .alert-message {
             padding: 15px 25px;
             margin-bottom: 25px;
@@ -846,8 +846,8 @@
         }
 
         /* ==========================
-               CONTACT FORM WRAPPER
-            =========================== */
+                                       CONTACT FORM WRAPPER
+                                    =========================== */
         .contact-form-wrapper {
             background: #fff;
             padding: 60px;
@@ -878,8 +878,8 @@
         }
 
         /* ==========================
-               FORM FIELDS
-            =========================== */
+                                       FORM FIELDS
+                                    =========================== */
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -938,8 +938,8 @@
         }
 
         /* ==========================
-               SUBMIT BUTTON
-            =========================== */
+                                       SUBMIT BUTTON
+                                    =========================== */
         .submit-btn {
             width: 100%;
             padding: 18px;
@@ -986,8 +986,8 @@
         }
 
         /* ==========================
-               RESPONSIVE STYLES
-            =========================== */
+                                       RESPONSIVE STYLES
+                                    =========================== */
         @media (max-width: 768px) {
             .contact-form-wrapper {
                 padding: 40px 30px;
@@ -1041,13 +1041,15 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="name">Full Name <span>*</span></label>
-                            <input type="text" id="name" name="name" class="form-control" required placeholder="Enter name">
+                            <input type="text" id="name" name="name" class="form-control" required
+                                placeholder="Enter name">
                             <span class="field-error" id="error-name"></span>
                         </div>
 
                         <div class="form-group">
                             <label for="email">Email Address <span>*</span></label>
-                            <input type="email" id="email" name="email" class="form-control" required placeholder="Enter Email">
+                            <input type="email" id="email" name="email" class="form-control" required
+                                placeholder="Enter Email">
                             <span class="field-error" id="error-email"></span>
                         </div>
                     </div>
@@ -1055,20 +1057,23 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="phone">Phone Number</label>
-                            <input type="tel" id="phone" name="phone" class="form-control" placeholder="Enter Phone">
+                            <input type="tel" id="phone" name="phone" class="form-control"
+                                placeholder="Enter Phone">
                             <span class="field-error" id="error-phone"></span>
                         </div>
 
                         <div class="form-group">
                             <label for="subject">Subject</label>
-                            <input type="text" id="subject" name="subject" class="form-control" placeholder="Enter Subject">
+                            <input type="text" id="subject" name="subject" class="form-control"
+                                placeholder="Enter Subject">
                             <span class="field-error" id="error-subject"></span>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label for="message">Message <span>*</span></label>
-                        <textarea id="message" name="message" class="form-control" required placeholder="Tell us more about your inquiry..."></textarea>
+                        <textarea id="message" name="message" class="form-control" required
+                            placeholder="Tell us more about your inquiry..."></textarea>
                         <span class="field-error" id="error-message"></span>
                     </div>
 
@@ -1198,11 +1203,11 @@
     </script>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('contactForm');
             const submitBtn = document.getElementById('contact-submit-btn');
 
-            form.addEventListener('submit', function (e) {
+            form.addEventListener('submit', function(e) {
                 e.preventDefault();
 
                 // Clear old errors
@@ -1215,63 +1220,64 @@
                 const formData = new FormData(form);
 
                 fetch("{{ route('contact.submit') }}", {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
-                        'Accept': 'application/json'
-                    },
-                    body: formData
-                })
-                .then(async response => {
-                    const data = await response.json();
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                            'Accept': 'application/json'
+                        },
+                        body: formData
+                    })
+                    .then(async response => {
+                        const data = await response.json();
 
-                    if (response.ok) {
-                        // ✅ Success Message
-                        form.reset();
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Message Sent!',
-                            text: data.message || "Your message has been sent successfully. We'll get back to you soon!",
-                            confirmButtonColor: '#667eea'
-                        });
-                    } else if (response.status === 422) {
-                        // ⚠️ Validation errors
-                        const errors = data.errors;
-                        for (const [field, messages] of Object.entries(errors)) {
-                            const errorEl = document.getElementById(`error-${field}`);
-                            const inputEl = document.getElementById(field);
-                            if (errorEl) errorEl.textContent = messages[0];
-                            if (inputEl) inputEl.classList.add('is-invalid');
+                        if (response.ok) {
+                            // ✅ Success Message
+                            form.reset();
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Message Sent!',
+                                text: data.message ||
+                                    "Your message has been sent successfully. We'll get back to you soon!",
+                                confirmButtonColor: '#667eea'
+                            });
+                        } else if (response.status === 422) {
+                            // ⚠️ Validation errors
+                            const errors = data.errors;
+                            for (const [field, messages] of Object.entries(errors)) {
+                                const errorEl = document.getElementById(`error-${field}`);
+                                const inputEl = document.getElementById(field);
+                                if (errorEl) errorEl.textContent = messages[0];
+                                if (inputEl) inputEl.classList.add('is-invalid');
+                            }
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Validation Error',
+                                text: 'Please correct the errors in the form.',
+                                confirmButtonColor: '#667eea'
+                            });
+                        } else {
+                            // ❌ Unexpected Error
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Something went wrong',
+                                text: 'Please try again later.',
+                                confirmButtonColor: '#667eea'
+                            });
                         }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
                         Swal.fire({
                             icon: 'error',
-                            title: 'Validation Error',
-                            text: 'Please correct the errors in the form.',
+                            title: 'Network Error',
+                            text: 'Unable to send your message. Please check your connection.',
                             confirmButtonColor: '#667eea'
                         });
-                    } else {
-                        // ❌ Unexpected Error
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Something went wrong',
-                            text: 'Please try again later.',
-                            confirmButtonColor: '#667eea'
-                        });
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Network Error',
-                        text: 'Unable to send your message. Please check your connection.',
-                        confirmButtonColor: '#667eea'
+                    })
+                    .finally(() => {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Send Message';
                     });
-                })
-                .finally(() => {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Send Message';
-                });
             });
         });
     </script>

@@ -81,14 +81,19 @@ class Voucher extends Model
     public function featured_image()
     {
         return $this->hasMany(VoucherImage::class, 'voucherId', 'id')
-            ->where('isPrimary',1)
-            ->select(['id','voucherId','imagePath','isPrimary']);
+            ->where('isPrimary', 1)
+            ->select(['id', 'voucherId', 'imagePath', 'isPrimary']);
     }
 
     public function additional_images()
     {
         return $this->hasMany(VoucherImage::class, 'voucherId', 'id')
-            ->where('isPrimary',0)
-            ->select(['id','voucherId','imagePath','isPrimary']);
+            ->where('isPrimary', 0)
+            ->select(['id', 'voucherId', 'imagePath', 'isPrimary']);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(VoucherUserReview::class, 'voucherId', 'id');
     }
 }

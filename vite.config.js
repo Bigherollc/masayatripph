@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import laravel from "laravel-vite-plugin";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import vue from '@vitejs/plugin-vue'
+import react from '@vitejs/plugin-react'
 import path from 'path'
 
 export default defineConfig({
@@ -15,7 +16,7 @@ export default defineConfig({
             input: [
                 "resources/js/app.js",
                 "resources/js/navigation.js",
-                // 'resources/js/React/**/*.jsx',
+                "resources/js/React/TransportWizard/index.jsx",
                 "resources/sass/app.scss",
                 "resources/css/app.css",
                 "resources/css/navigation.css",
@@ -24,6 +25,7 @@ export default defineConfig({
             buildDirectory: "build-root",
         }),
         vue(),
+        react(),
         viteStaticCopy({
             targets: [
                 {

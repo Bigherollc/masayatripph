@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
+
 class AuthenticatedSessionController extends Controller
 {
     /**
@@ -21,7 +24,7 @@ class AuthenticatedSessionController extends Controller
         // This prevents redirect conflicts when partner is already logged in
         Auth::guard('web')->logout();
         Auth::guard('partner')->logout();
-        
+
         $hotel = Route::current()->parameter('hotel');
 
         return view('auth.login', ['hotel' => $hotel]);
@@ -34,11 +37,26 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request)
     {
-        $request->authenticate();
+        $request->ensureIsNotRateLimited();
+
+        if (! Auth::guard('admin')->attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+            RateLimiter::hit($request->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => trans('auth.failed'),
+            ]);
+        }
+
+        if (! Auth::guard('admin')->user()->status) {
+            Auth::guard('admin')->logout();
+            return redirect()->route('adminLogin')->with(['error' => 'Access Denied. Please contact your system administrator.']);
+        }
+
+        RateLimiter::clear($request->throttleKey());
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/dashboard');
+        return redirect('/dashboard');
     }
 
     /**

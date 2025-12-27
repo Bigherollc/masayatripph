@@ -36,7 +36,8 @@ class Restaurant extends Model
         'name',
         'street_address',
         'isFeatured',
-        'termsAndConditions'
+        'termsAndConditions',
+        'slug'
     ];
 
     /**

@@ -58,8 +58,10 @@
                 </div>
                 <label for="policy">Policy</label>
                 <div wire:ignore>
-                    <textarea wire:model="policy" name="policy" id="policy" cols="30" rows="10"
-                        class="form-control required-field" required>{{ old('policy') }}</textarea>
+                    <div id="editor-policy" style="height: 400px;">
+                        {!! $policy ?? '' !!}
+                    </div>
+                    <input type="hidden" name="policy" id="policy" wire:model="policy">
                 </div>
                 @error('policy')
                     <small style="color:red">{{ $message }}</small>
@@ -79,8 +81,11 @@
             <div class="card-body">
                 <label for="termsAndCondtions" class="required">Terms and Conditions</label>
                 <div wire:ignore>
-                    <textarea wire:model="termsAndConditions" name="termsAndConditions" id="termsAndConditions" cols="30"
-                        rows="10" class="form-control required-field" required>{{ old('termsAndConditions') }}</textarea>
+                    <div id="editor-termsAndConditions" style="height: 400px;">
+                        {!! $termsAndConditions ?? '' !!}
+                    </div>
+                    <input type="hidden" name="termsAndConditions" id="termsAndConditions"
+                        wire:model="termsAndConditions">
                 </div>
                 @error('termsAndConditions')
                     <small style="color:red">{{ $message }}</small>

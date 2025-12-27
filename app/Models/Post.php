@@ -58,4 +58,11 @@ class Post extends Model
     {
         return $this->hasMany(PostRating::class);
     }
+
+    public function coverImage()
+    {
+        return $this->hasOne(PostMedia::class)
+            ->where('isPrimary', 0)
+            ->select(['id', 'post_id', 'media_type', 'file_path']);
+    }
 }

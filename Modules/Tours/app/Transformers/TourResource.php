@@ -21,7 +21,7 @@ class TourResource extends JsonResource
         return [
             'id' => Crypt::encryptString($this->id),
             'name' => $voucher->voucherName,
-            'price' => (new MasayaServices)->convert($voucher->price)->format()   ,
+            'price' => (new MasayaServices)->convert($voucher->price)->format(),
             'masaya_points' => $voucher->masayaPoints,
             'valid_until' => \Carbon\Carbon::parse($voucher->validUntil)->format('F d, Y'),
             'city' => $voucher->city,
@@ -29,7 +29,7 @@ class TourResource extends JsonResource
             'pax' => $voucher->noOfPax,
             'images' =>  $this->when(
                 $this->relationLoaded('voucher') &&
-                $this->voucher->relationLoaded('voucherImage'),
+                    $this->voucher->relationLoaded('voucherImage'),
                 function () {
                     return  ImageResource::collection($this->voucher->voucherImage()->get());
                 }
@@ -51,7 +51,7 @@ class TourResource extends JsonResource
         $price = $rate ? $rate->selling_price : $voucher->price;
         $points = $rate ? $rate->points : $voucher->masayaPoints;
         $currency = $rate ? $rate->currency : 'PHP';
-        
+
         $currency = session('currency', 'PHP');
         $currency_rate = 1;
 
@@ -65,9 +65,10 @@ class TourResource extends JsonResource
         // $convertedPrice = number_format($price * $currency_rate, 2);
 
         $masayaServices = new MasayaServices;
-        $convertedPrice = $masayaServices->convertValue($price,$currency);
+        $convertedPrice = $masayaServices->convertValue($price, $currency);
         return [
-            'id' => Crypt::encryptString($this->id),
+            // 'id' => Crypt::encryptString($this->id),
+            'id' => $this->slug,
             'name' => $voucher->voucherName,
             // 'price' => (new MasayaServices)->convert($price)->format(),
             'price' => $convertedPrice,
@@ -82,12 +83,11 @@ class TourResource extends JsonResource
             'availability' => $rate ? $rate->availability : $voucher->quantity,
             'images' => $this->when(
                 $this->relationLoaded('voucher') &&
-                $this->voucher->relationLoaded('voucherImage'),
+                    $this->voucher->relationLoaded('voucherImage'),
                 function () {
                     return ImageResource::collection($this->voucher->voucherImage()->get());
                 }
             )
         ];
     }
-
 }

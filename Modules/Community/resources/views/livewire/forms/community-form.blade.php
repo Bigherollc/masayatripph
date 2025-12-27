@@ -96,13 +96,8 @@
         </div>
 
         <div class="form-group">
-            <label>Description</label>
-            <div wire:ignore>
-                <textarea id="post_description" wire:model.defer="description" class="form-control"></textarea>
-            </div>
-            @error('description')
-                <span class="text-danger">{{ $message }}</span>
-            @enderror
+            <x-form.tinymce wire:model.defer="description" id="post_description" :value="$description"
+                label="Description" />
         </div>
 
         <div class="form-group">
@@ -326,26 +321,4 @@
 
 {{-- Custom JS remains the same --}}
 @section('customPageJS')
-    <script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js"
-        referrerpolicy="origin"></script>
-
-    <script>
-        tinymce.init({
-            selector: '#post_description',
-            height: 300,
-            plugins: 'link lists image code table',
-            toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
-            paste_data_images: true,
-
-            setup: function(editor) {
-                editor.on('change keyup', function() {
-                    @this.set('description', editor.getContent());
-                });
-            },
-
-            init_instance_callback: function(editor) {
-                editor.setContent(@this.get('description') || '');
-            }
-        });
-    </script>
 @endsection

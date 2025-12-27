@@ -250,6 +250,7 @@
                         contact our Data Protection Officer at:
                     </p>
                     <p>Masaya Asia Limited (for Masaya Trip) </p>
+                    <p><b>Phone: </b>+85263856774</p>
                     <p><b>Email: </b><a href="mailto:suppport@masayaasia.com" class="theme">suppport@masayaasia.com</a></p>
                     <p><b>Address: </b>Unit 1603,the L.Plaza,367-375 Queen's Road Central,Sheung wan,HK</p>
                 </div>

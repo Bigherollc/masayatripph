@@ -53,5 +53,4 @@ class AdminToursController extends Controller
             'travelPackage' => $travelPackage,
         ]);
     }
-
 }

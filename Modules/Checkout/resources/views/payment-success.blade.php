@@ -350,42 +350,68 @@
                 <div class="row">
 
                     @php
-                        $hotelId =
-                            \Illuminate\Support\Facades\Crypt::encryptString($transaction->hotelId) .
-                            '?destination=null%20%20%20%20%20%20%20%20%20%20%20%20&startDate=2025-03-24%20%20%20%20%20%20%20%20%20%20%20%20&endDate=2025-03-25%20%20%20%20%20%20%20%20%20%20%20%20&adults=2&children=0&rooms=1';
+                        $hotelId = null;
+                        if ($transaction->hotelId) {
+                            $hotelId =
+                                \Illuminate\Support\Facades\Crypt::encryptString($transaction->hotelId) .
+                                '?destination=null%20%20%20%20%20%20%20%20%20%20%20%20&startDate=2025-03-24%20%20%20%20%20%20%20%20%20%20%20%20&endDate=2025-03-25%20%20%20%20%20%20%20%20%20%20%20%20&adults=2&children=0&rooms=1';
+                        }
                     @endphp
                     <div class="col">
                         <p style="font-weight: 500" class="fs-5">Thanks {{ auth()->user()->firstName }}!</p>
-                        <p class="mt-4 fs-4"><i class="fa fa-check-circle text-success mr-2"></i>Your booking in <a
-                                target="_blank" href="/hotels/{{ $hotelId }}" style="font-weight: 500"
-                                class=" text-success">confirmed</span>.</p>
+
+                        @if ($transaction->hotelId)
+                            <p class="mt-4 fs-4"><i class="fa fa-check-circle text-success mr-2"></i>Your booking in <a
+                                    target="_blank" href="/hotels/{{ $hotelId }}" style="font-weight: 500"
+                                    class=" text-success">confirmed</span>.</p>
+                        @else
+                            <p class="mt-4 fs-4"><i class="fa fa-check-circle text-success mr-2"></i>Your booking is <span
+                                    class="text-success" style="font-weight: 500">confirmed</span>.</p>
+                        @endif
+
                         <div class="voucher-info-box">
                             <div class="voucher-info-icon">
                                 <i class="fa fa-info-circle"></i>
                             </div>
                             <div class="voucher-info-text">
                                 <strong>How to use:</strong> We are processing the final details and will send you the
-                                Official Hotel
+                                Official
                                 Confirmation Number via email within the next 24 hours.
 
                             </div>
                         </div>
 
                         <ul class="mt-4">
-                            <li><i class="fa fa-check text-success mr-2"></i> <a target="_blank"
-                                    href="/hotels/{{ $hotelId }}"
-                                    style="font-weight: 500">{{ $transaction->hotelName }}</a>
-                                is expecting
-                                you on <span
-                                    style="font-weight: 500">{{ \Carbon\Carbon::parse($transaction->desiredDate ?? $transaction->checkIn)->format('d F') }}</span>
-                            </li>
-                            <li><i class="fa fa-check text-success mr-2"></i>Your <a href="#"
-                                    style="font-weight: 500">payment</a>
-                                will
-                                be handed by <a target="_blank"
-                                    href="/hotels/{{ $hotelId }}">{{ $transaction->hotelName }}</a>. The <a
-                                    href="#" style="font-weight: 500">payment's</a> section below has more details.
-                            </li>
+                            @if ($transaction->hotelId)
+                                <li><i class="fa fa-check text-success mr-2"></i> <a target="_blank"
+                                        href="/hotels/{{ $hotelId }}"
+                                        style="font-weight: 500">{{ $transaction->hotelName }}</a>
+                                    is expecting
+                                    you on <span
+                                        style="font-weight: 500">{{ \Carbon\Carbon::parse($transaction->desiredDate ?? $transaction->checkIn)->format('d F') }}</span>
+                                </li>
+                                <li><i class="fa fa-check text-success mr-2"></i>Your <a href="#"
+                                        style="font-weight: 500">payment</a>
+                                    will
+                                    be handed by <a target="_blank"
+                                        href="/hotels/{{ $hotelId }}">{{ $transaction->hotelName }}</a>. The <a
+                                        href="#" style="font-weight: 500">payment's</a> section below has more
+                                    details.
+                                </li>
+                            @elseif($transaction->transactionType === 'Transportation')
+                                <li><i class="fa fa-check text-success mr-2"></i>
+                                    Your trip for <span
+                                        style="font-weight: 500">{{ $transaction->transportationName }}</span>
+                                    is scheduled on <span
+                                        style="font-weight: 500">{{ \Carbon\Carbon::parse($transaction->transportationDate)->format('d F Y h:i A') }}</span>.
+                                </li>
+                            @elseif($transaction->transactionType === 'Travel Package')
+                                <li><i class="fa fa-check text-success mr-2"></i>
+                                    Your tour for <span style="font-weight: 500">{{ $transaction->tourName }}</span>
+                                    is scheduled on <span
+                                        style="font-weight: 500">{{ \Carbon\Carbon::parse($transaction->desiredDate)->format('d F Y') }}</span>.
+                                </li>
+                            @endif
                             {{--                    <li>Make changes to your booking or ask the property a question in just few clicks</li> --}}
                         </ul>
                     </div>
@@ -406,6 +432,16 @@
                                     </path>
                                 </svg>
                                 <span class="mr-3"> {{ $transaction->tourCity }}, {{ $transaction->tourCountry }}</span>
+                            </p>
+                        </div>
+                    </div>
+                @elseif ($transaction->transactionType === 'Transportation')
+                    <div class="row mt-4">
+                        <div class="col">
+                            <p class="font-semibold mr-3">{{ $transaction->transportationName }}</p>
+                            <p class="d-flex">
+                                <span class="mr-3"> {{ $transaction->transportationCity }},
+                                    {{ $transaction->transportationCountry }}</span>
                             </p>
                         </div>
                     </div>
@@ -437,6 +473,19 @@
                             class="col-md-12">
                         </div>
 
+                    </div>
+                @elseif ($transaction->transactionType === 'Transportation')
+                    <div class="row mt-6">
+                        <div style="
+                            height: 400px;
+                            background-color: #0a6aa1;
+                            background-image: url('{{ getImageResource($transaction->transportationImage) }}');
+                            background-size: cover;
+                            background-position: center;
+                            background-repeat: no-repeat;
+                        "
+                            class="col-md-12">
+                        </div>
                     </div>
                 @else
                     <div class="row mt-6">
@@ -480,6 +529,26 @@
                                 <tr>
                                     <td><span style="font-weight: 500">Total pax</span></td>
                                     <td class="text-right">{{ $transaction->pax }}</td>
+                                </tr>
+                                <tr>
+                                    <td><span style="font-weight: 500">Prepayment</span></td>
+                                    <td class="text-right">
+                                        <small> <i>You will be charge a repayment of the total price at any
+                                                time.</i></small>
+                                    </td>
+                                </tr>
+                            </table>
+                        @elseif ($transaction->transactionType === 'Transportation')
+                            <table class="table-striped table">
+                                <tr>
+                                    <td><span style="font-weight: 500">Trip Date</span></td>
+                                    <td class="text-right">
+                                        {{ \Carbon\Carbon::parse($transaction->transportationDate)->format('l d F Y h:i A') }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><span style="font-weight: 500">Total pax</span></td>
+                                    <td class="text-right">{{ $transaction->transportationPax }}</td>
                                 </tr>
                                 <tr>
                                     <td><span style="font-weight: 500">Prepayment</span></td>
@@ -557,10 +626,10 @@
                                 <p class="text-muted mt-2">You can cancel this booking until
                                     {{ $cancelUntilDate->format('F d, Y') }}.</p>
                             @endif
-                        @else
+                            {{-- @else
                             <button class="btn btn-secondary" disabled>Cancel Booking Unavailable</button>
                             <p class="text-danger mt-2">* This booking is non-refundable or the cancellation period has
-                                passed.</p>
+                                passed.</p> --}}
                         @endif
                     </div>
                 </div>
@@ -654,7 +723,7 @@
                     lat: lat,
                     lng: lng
                 },
-                draggable: true
+                draggable: false
             });
 
             google.maps.event.addListener(marker, 'dragend', function(event) {

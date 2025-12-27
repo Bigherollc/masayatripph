@@ -6,13 +6,13 @@
                 class="container w-100 position-absolute top-50 start-50 translate-middle p-2"
             >
                 <!-- Location Field -->
-                <div class="col-lg-2 p-1 shadow rounded mb-3">
+                <!-- <div class="col-lg-2 p-1 shadow rounded mb-3">
                     <LocationField
                         @citySelected="updateLocation"
                         :initialLocation="location.name"
                         :translations="props.translations"
                     />
-                </div>
+                </div> -->
                 <div class="search-container p-3 shadow rounded">
                     <div class="row px-0 px-md-2 g-2 g-md-5 customSearch">
 

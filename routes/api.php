@@ -97,6 +97,7 @@ use Illuminate\Support\Facades\Route;
 | Auth Routes
 |--------------------------------------------------------------------------
 */
+
 Route::post('/register', [RegisterController::class, 'register']);
 Route::post('/login', [LoginController::class, 'login']);
 Route::get('/me', [AuthController::class, 'me']);
@@ -117,6 +118,38 @@ Route::prefix('voucher')->group(function () {
 });
 
 Route::post('/mock/invoice/store', [PaymentController::class, 'mockStoreInvoice']);
+
+/*
+|--------------------------------------------------------------------------
+| Transportation Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('transportation')->group(function () {
+    Route::post('/customer-information', [\App\Http\Controllers\Api\TransportationApiController::class, 'storeCustomerInformation']);
+    Route::post('/process-booking', [\App\Http\Controllers\Api\TransportationApiController::class, 'processBooking']);
+    Route::get('/transaction/{id}', [\App\Http\Controllers\Api\TransportationApiController::class, 'transactionDetails']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Transport Wizard Routes (New Transport Booking System)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('transport-wizard')->group(function () {
+    Route::get('/map-config', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getMapConfig']);
+    Route::get('/payment-gateways', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getPaymentGateways']);
+    Route::get('/vehicles', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getVehicles']);
+    Route::get('/vehicles/{id}', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getVehicle']);
+    Route::post('/check-service-area', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'checkServiceArea']);
+    Route::post('/calculate-estimate', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'calculateEstimate']);
+    Route::post('/available-vehicles', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getAvailableVehicles']);
+    Route::post('/booking', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'createBooking']);
+    Route::get('/booking/{id}', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'getBooking']);
+    Route::post('/booking/{id}/payment', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'processPayment']);
+    Route::post('/booking/{id}/confirm-payment', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'confirmPayment']);
+    Route::post('/create-intent', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'createPaymentIntent']);
+    Route::get('/payment-success/{id}', [\App\Http\Controllers\Api\TransportWizardApiController::class, 'handlePaymentSuccess']);
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -584,7 +617,6 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         Route::prefix('/image')->group(function () {
             Route::put('/update', [RoomTypeController::class, 'updateRoomTypeImages']);
         });
-
     });
 
     /*
@@ -1181,7 +1213,7 @@ Route::prefix('translate')->group(function () {
     Route::post('/batch', [\App\Http\Controllers\Api\TranslationController::class, 'translateBatch']);
     Route::post('/detect', [\App\Http\Controllers\Api\TranslationController::class, 'detectLanguage']);
     Route::get('/languages', [\App\Http\Controllers\Api\TranslationController::class, 'getSupportedLanguages']);
-    Route::get('/test', function() {
+    Route::get('/test', function () {
         try {
             $service = app(\App\Services\GoogleTranslateService::class);
             $result = $service->translate('Hello World', 'ko', 'en');

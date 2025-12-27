@@ -23,6 +23,7 @@ use Livewire\WithPagination;
 use function Laravel\Prompts\select;
 use Livewire\Attributes\Validate;
 use Intervention\Image\Laravel\Facades\Image;
+use Illuminate\Support\Str;
 
 class HotelAdminForm extends Component
 {
@@ -57,9 +58,10 @@ class HotelAdminForm extends Component
     public $isRefundable;
     public $refund;
     public $policy;
+    public $slug;
 
 
-// Contact People Fields
+    // Contact People Fields
     public $contactPeople_firstName;
     public $contactPeople_lastName;
     public $contactPeople_contactNumber;
@@ -67,7 +69,7 @@ class HotelAdminForm extends Component
     public $contactPeople_email;
     public $contactPeople_userType;
 
-// Image Fields
+    // Image Fields
     public $featured_image = [];
     public $removed_images = [];
     public $featured_image_url = [];
@@ -102,10 +104,11 @@ class HotelAdminForm extends Component
         $this->countries = Country::orderBy('name')->get();
         $this->userTypes = UserType::all();
         $this->categories = FacilityCategory::with('facilities')->get();
-//        $this->facilities = Facility::with('category')->get();
+        //        $this->facilities = Facility::with('category')->get();
 
         if ($hotel) {
             $this->id = $hotel->id;
+            $this->slug = $hotel->slug;
             $this->hotelName = $hotel->hotelName;
             $this->propertyTypeId = $hotel->propertyTypeId ?? '';
             $this->contactNumber = $hotel->contactNumber ?? '';
@@ -129,11 +132,11 @@ class HotelAdminForm extends Component
             $this->contract_url = $hotel->contract ?? '';
 
             // Contact People Fields
-            if(count( $hotel->termsAndConditions)){
+            if (count($hotel->termsAndConditions)) {
                 $terms =  $hotel->termsAndConditions[0];
                 $this->termsAndConditions = $terms->termsAndConditions ?? '';
             }
-            if(count( $hotel->cancellation)){
+            if (count($hotel->cancellation)) {
                 $cancellation =  $hotel->cancellation[0];
                 $this->daysToCancel = $cancellation->daysToCancel ?? '';
                 $this->isWithCancellationFee = $cancellation->isWithCancellationFee ?? '';
@@ -142,9 +145,9 @@ class HotelAdminForm extends Component
                 $this->refund = $cancellation->refund ?? '';
                 $this->policy = $cancellation->policy ?? '';
             }
-            if(count($hotel->contactPerson)){
+            if (count($hotel->contactPerson)) {
                 $contactPerson = $hotel->contactPerson[0];
-                $this->contactPeople_firstName = $contactPerson->firstName?? '';
+                $this->contactPeople_firstName = $contactPerson->firstName ?? '';
                 $this->contactPeople_lastName = $contactPerson->lastName ?? '';
                 $this->contactPeople_contactNumber = $contactPerson->contactNumber ?? '';
                 $this->contactPeople_designation = $contactPerson->designation ?? '';
@@ -156,8 +159,6 @@ class HotelAdminForm extends Component
 
             $this->higherActiveTab = 5;
         }
-
-
     }
 
     public function render()
@@ -186,7 +187,7 @@ class HotelAdminForm extends Component
 
         if ($currentPos !== false && isset($tabs[$currentPos + 1])) {
             $this->activeTab = $tabs[$currentPos + 1];
-            if(!$this->id){
+            if (!$this->id) {
                 $this->higherActiveTab = $currentPos + 1;
             }
         }
@@ -196,119 +197,130 @@ class HotelAdminForm extends Component
     {
 
         switch ($tab) {
-            case 'general':
-            {
-                // $rules = [
-                //     'propertyTypeId' => ['required', 'integer', 'exists:hotelPropertyTypes,id'],
-                //     'hotelName' => ['required', 'string', 'max:255'],
-                //     'contactNumber' => ['required', 'string', 'max:20'],
-                //     'email' => ['required', 'email', 'max:255'],
-                //     'minimumRate' => ['required', 'numeric', 'min:0'],
-                //     'description' => ['required', 'string'],
-                //     'featured_image' => ['array',  'max:1', 'required_if:id,null'],
-                //     'featured_image.*' => ['image', 'max:2048'],
-                //     'additional_images.*' => ['image', 'max:2048'],
-                //     'additional_images' => ['array',  'required_if:id,null'],
-                // ];
+            case 'general': {
+                    // $rules = [
+                    //     'propertyTypeId' => ['required', 'integer', 'exists:hotelPropertyTypes,id'],
+                    //     'hotelName' => ['required', 'string', 'max:255'],
+                    //     'contactNumber' => ['required', 'string', 'max:20'],
+                    //     'email' => ['required', 'email', 'max:255'],
+                    //     'minimumRate' => ['required', 'numeric', 'min:0'],
+                    //     'description' => ['required', 'string'],
+                    //     'featured_image' => ['array',  'max:1', 'required_if:id,null'],
+                    //     'featured_image.*' => ['image', 'max:2048'],
+                    //     'additional_images.*' => ['image', 'max:2048'],
+                    //     'additional_images' => ['array',  'required_if:id,null'],
+                    // ];
 
-                // $messages = [
-                //     'featured_image.required_if' => 'The featured image is required.',
-                //     'additional_images.required_if' => 'The featured image is required.',
-                // ];
+                    // $messages = [
+                    //     'featured_image.required_if' => 'The featured image is required.',
+                    //     'additional_images.required_if' => 'The featured image is required.',
+                    // ];
 
-                // $this->validate($rules, $messages);
+                    // $this->validate($rules, $messages);
 
-                $this->validate([
-                        'propertyTypeId'        => ['required', 'integer', 'exists:hotelPropertyTypes,id'],
-                        'hotelName'             => ['required', 'string', 'max:255'],
-                        'contactNumber'         => ['required', 'string', 'max:20'],
-                        'email'                 => ['required', 'email', 'max:255'],
-                        'minimumRate'           => ['required', 'numeric', 'min:0'],
-                        'description'           => ['required', 'string'],
+                    $this->validate(
+                        [
+                            'propertyTypeId'        => ['required', 'integer', 'exists:hotelPropertyTypes,id'],
+                            'hotelName'             => ['required', 'string', 'max:255'],
+                            'contactNumber'         => ['required', 'string', 'max:20'],
+                            'email'                 => ['required', 'email', 'max:255'],
+                            'minimumRate'           => ['required', 'numeric', 'min:0'],
+                            'description'           => ['required', 'string'],
+                            'slug'                  => ['nullable', 'string', 'max:255', 'unique:hotels,slug,' . $this->id, 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
 
-                        'featured_image'        => ['array', 'max:1', 'required_without:id'],
-                        'featured_image.*'      => ['image', 'max:2048'],
+                            'featured_image'        => ['array', 'max:1', 'required_without:id'],
+                            'featured_image.*'      => ['image', 'max:2048'],
 
-                        'additional_images'     => ['array', 'required_without:id'],
-                        'additional_images.*'   => ['image', 'max:2048'],
-                    ],
-                    [
-                        'featured_image.required_without' => 'A featured image is required.',
-                        'featured_image.*.image'          => 'The featured image must be an image file.',
-                        'featured_image.*.max'            => 'The featured image must not exceed 2MB.',
+                            'additional_images'     => ['array', 'required_without:id'],
+                            'additional_images.*'   => ['image', 'max:2048'],
+                        ],
+                        [
+                            'featured_image.required_without' => 'A featured image is required.',
+                            'featured_image.*.image'          => 'The featured image must be an image file.',
+                            'featured_image.*.max'            => 'The featured image must not exceed 2MB.',
 
-                        'additional_images.required_without' => 'At least one additional image is required.',
-                        'additional_images.*.image'          => 'Each additional image must be an image file.',
-                        'additional_images.*.max'            => 'Each additional image must not exceed 2MB.',
-                    ]
-                );
+                            'additional_images.required_without' => 'At least one additional image is required.',
+                            'additional_images.*.image'          => 'Each additional image must be an image file.',
+                            'additional_images.*.max'            => 'Each additional image must not exceed 2MB.',
+                            'slug.regex'                         => 'The slug format is invalid. Only lowercase alphanumeric characters and dashes are allowed, and it cannot start or end with a dash.',
+                        ]
+                    );
 
 
-                break;
-            }
-            case 'demographic':
-            {
-                $this->validate([
-                    'address' => ['required', 'string', 'max:255'],
-                    'city' => ['required', 'string', 'max:255'],
-                    'province' => ['nullable', 'string', 'max:255'],
-                    'postal' => ['nullable', 'string', 'max:20'],
-                    'country' => ['required'],
-                ]);
+                    break;
+                }
+            case 'demographic': {
+                    $this->validate([
+                        'address' => ['required', 'string', 'max:255'],
+                        'city' => ['required', 'string', 'max:255'],
+                        'province' => ['nullable', 'string', 'max:255'],
+                        'postal' => ['nullable', 'string', 'max:20'],
+                        'country' => ['required'],
+                    ]);
 
-                break;
-            }
-            case 'affiliation':
-            {
-                $this->validate([
-                    'starRating' => ['required'],
-                    'contractExpiration' => ['required'],
-                    'contract' => ['required_if:id,null'],
-                    'contract.*' => ['required', 'file', 'max:2048'],
-                ]);
-                break;
-            }
-            case 'contact':
-            {
-                $this->validate([
-                    'contactPeople_firstName' => ['required'],
-                    'contactPeople_lastName' => ['required'],
-                    'contactPeople_contactNumber' => ['required'],
-                    'contactPeople_email' => ['required'],
-                    'contactPeople_userType' => ['nullable'],
-                ]);
-                break;
-            }
-            case 'policies':
-            {
-                $this->validate([
-                    'daysToCancel' => ['required', 'min:0'],
-                    'isWithCancellationFee' => ['required'],
-                    'cancellationFee' => ['required_if:isWithCancellationFee,true', 'min:0'],
-                    'isRefundable' => ['required', 'boolean'],
-                    'refund' => ['required_if:isRefundable,true', 'min:0',],
-                ]);
-                break;
-            }
-            case 'facilities':
-            {
-                $this->validate([
-                    'checkIn' => ['required'],
-                    'checkOut' => ['required'],
-                    'hotelFacility' => ['nullable'],
-                ]);
+                    break;
+                }
+            case 'affiliation': {
+                    $this->validate([
+                        'starRating' => ['required'],
+                        'contractExpiration' => ['required'],
+                        'contract' => ['required_if:id,null'],
+                        'contract.*' => ['required', 'file', 'max:2048'],
+                    ]);
+                    break;
+                }
+            case 'contact': {
+                    $this->validate([
+                        'contactPeople_firstName' => ['required'],
+                        'contactPeople_lastName' => ['required'],
+                        'contactPeople_contactNumber' => ['required'],
+                        'contactPeople_email' => ['required'],
+                        'contactPeople_userType' => ['nullable'],
+                    ]);
+                    break;
+                }
+            case 'policies': {
+                    $this->validate([
+                        'daysToCancel' => ['required', 'min:0'],
+                        'isWithCancellationFee' => ['required'],
+                        'cancellationFee' => ['required_if:isWithCancellationFee,true', 'min:0'],
+                        'isRefundable' => ['required', 'boolean'],
+                        'refund' => ['required_if:isRefundable,true', 'min:0',],
+                    ]);
+                    break;
+                }
+            case 'facilities': {
+                    $this->validate([
+                        'checkIn' => ['required'],
+                        'checkOut' => ['required'],
+                        'hotelFacility' => ['nullable'],
+                    ]);
 
-                $this->submit();
-                break;
-            }
+                    $this->submit();
+                    break;
+                }
         }
     }
 
     public function submit()
     {
+        if (empty($this->slug)) {
+            $this->slug = Str::slug($this->hotelName ?? '');
+        }
+
+        $originalSlug = $this->slug;
+        $count = 1;
+        while (Hotel::where('slug', $this->slug)->where('id', '!=', $this->id)->exists()) {
+            $this->slug = $originalSlug . '-' . $count++;
+        }
+
+        $this->validate([
+            'slug' => ['required', 'string', 'max:255', 'unique:hotels,slug,' . $this->id, 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+        ]);
 
         $data = [
             'propertyTypeId' => !empty($this->propertyTypeId) ? $this->propertyTypeId : $this->propertyTypes->first()->id,
+            'slug' => $this->slug ?: Str::slug($this->hotelName ?? ''),
             'hotelName' => $this->hotelName ?? '',
             'contactNumber' => $this->contactNumber ?? '',
             'email' => $this->email ?? '',
@@ -334,10 +346,10 @@ class HotelAdminForm extends Component
             'hotelFacility' => $this->hotelFacility ?? [],
         ];
 
-        if($this->id){
+        if ($this->id) {
             $this->updateData($data);
             session()->flash('success', 'Hotel successfully updated.!');
-        }else{
+        } else {
             $this->storeData($data);
             session()->flash('success', 'Hotel successfully created!');
         }
@@ -348,6 +360,7 @@ class HotelAdminForm extends Component
     {
         $data = [
             'propertyTypeId' => !empty($this->propertyTypeId) ? $this->propertyTypeId : $this->propertyTypes->first()->id,
+            'slug' => $this->slug ?: Str::slug($this->hotelName ?? ''),
             'hotelName' => $this->hotelName ?? '',
             'contactNumber' => $this->contactNumber ?? '',
             'email' => $this->email ?? '',
@@ -390,7 +403,7 @@ class HotelAdminForm extends Component
             DB::transaction(function () use ($data) {
 
                 // Save contract into storage
-                if(is_array($this->contract) && count($this->contract) > 0){
+                if (is_array($this->contract) && count($this->contract) > 0) {
                     $fileName = $this->contract[0]->getClientOriginalName();
                     $filePath = 'hotel_contracts/' . $fileName;
                     $data['contract'] =  StorageService::storeToMultipleDisk($filePath, $this->contract[0]->get());
@@ -501,23 +514,22 @@ class HotelAdminForm extends Component
                         'status' => 1,
                     ]);
                 }
-
             });
         } catch (\Throwable $e) {
 
-        // Log everything including stack trace
-        \Log::error('Hotel StoreData Error', [
-            'message' => $e->getMessage(),
-            'line' => $e->getLine(),
-            'file' => $e->getFile(),
-            'trace' => $e->getTraceAsString(),
-        ]);
+            // Log everything including stack trace
+            \Log::error('Hotel StoreData Error', [
+                'message' => $e->getMessage(),
+                'line' => $e->getLine(),
+                'file' => $e->getFile(),
+                'trace' => $e->getTraceAsString(),
+            ]);
 
-        // Optionally show message to user
-        session()->flash('error', 'Something went wrong while saving the hotel. Check logs.');
+            // Optionally show message to user
+            session()->flash('error', 'Something went wrong while saving the hotel. Check logs.');
 
-        throw $e; // rethrow if you want Livewire to show errors
-    }
+            throw $e; // rethrow if you want Livewire to show errors
+        }
     }
     public function updateData($data)
     {
@@ -526,7 +538,7 @@ class HotelAdminForm extends Component
             $hotel->update($data);
 
             // Save contract into storage
-            if(is_array($this->contract) && count($this->contract) > 0){
+            if (is_array($this->contract) && count($this->contract) > 0) {
                 StorageService::storeToMultipleDisk($data['contract'], $this->contract[0]->get());
             }
 
@@ -639,7 +651,6 @@ class HotelAdminForm extends Component
                     'status' => 1,
                 ]);
             }
-
         });
     }
 
@@ -693,7 +704,6 @@ class HotelAdminForm extends Component
     {
         $this->removed_images[] = $id;
         $this->featured_image_url = $this->featured_image_url->reject(fn($item) => $item->id == $id)->values();
-
     }
     public function removeExistingAdditionalImages($id)
     {
@@ -717,40 +727,50 @@ class HotelAdminForm extends Component
     {
         if ($checked) {
             foreach ($value as $id) {
-                if(!in_array($id, $this->hotelFacility)) {
+                if (!in_array($id, $this->hotelFacility)) {
                     $this->hotelFacility[] = $id;
                 }
             }
         } else {
             $this->hotelFacility = array_values(array_diff($this->hotelFacility, $value));
         }
-
     }
 
-    public function changeAddress($event) {
+    public function changeAddress($event)
+    {
         $this->address = $event;
     }
-    public function changeCity($event) {
+    public function changeCity($event)
+    {
         $this->city = $event;
     }
 
-    public function changeProvice($event) {
+    public function changeProvice($event)
+    {
         $this->province = $event;
     }
 
-    public function changePostal($event) {
+    public function changePostal($event)
+    {
         $this->postal = $event;
     }
 
-    public function changeCountry($event) {
+    public function changeCountry($event)
+    {
         $this->country = $event;
     }
-    public function changeLat($event) {
+    public function changeLat($event)
+    {
         $this->latitude = $event;
     }
 
-    public function changeLong($event) {
+    public function changeLong($event)
+    {
         $this->longitude = $event;
     }
 
+    public function updatedSlug($value)
+    {
+        $this->slug = Str::slug($value);
+    }
 }

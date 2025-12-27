@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
 use Mews\Purifier\Facades\Purifier;
 use Validator;
+use GuzzleHttp\Exception\ClientException;
 
 class HomePageController extends Controller
 {
@@ -120,9 +121,10 @@ class HomePageController extends Controller
 
     public function blogDetail($id)
     {
-        $blog = Post::with(['user', 'media'])
+        $blog = Post::with(['user', 'media', 'category'])
             ->where('status', '1')
             ->select(
+                'id',
                 'user_id',
                 'category_id',
                 'title',

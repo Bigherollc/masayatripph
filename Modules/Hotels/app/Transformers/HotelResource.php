@@ -15,7 +15,8 @@ class HotelResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => Crypt::encryptString($this->id),
+            // 'id' => Crypt::encryptString($this->id),
+            'id' => $this->slug,
             'name' => $this->hotelName,
             'address' => $this->address,
             'city' => $this->city,

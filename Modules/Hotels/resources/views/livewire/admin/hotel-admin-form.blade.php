@@ -25,66 +25,119 @@
     </div>
 </div>
 @section('customPageJS')
-    <script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js"
-        referrerpolicy="origin"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+
     <script>
-        function initTinyMCE() {
-            if (typeof tinymce !== 'undefined') {
-                const ids = ['description', 'policy', 'termsAndConditions'];
+        const toolbarOptions = [
+            ['bold', 'italic', 'underline', 'strike'], // toggled buttons
+            ['blockquote', 'code-block'],
+            ['link', 'image', 'video', 'formula'],
 
-                ids.forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el && !tinymce.get(id)) {
-                        tinymce.init({
-                            selector: '#' + id,
-                            height: 300,
-                            plugins: 'link lists image code table',
-                            toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
-                            menubar: false,
-                            setup: function(editor) {
-                                editor.on('init', function() {
-                                    if (el) editor.setContent(el.value);
-                                });
-                                editor.on('change blur', function() {
-                                    editor.save();
-                                    if (el) {
-                                        el.value = editor.getContent();
-                                        el.dispatchEvent(new Event('input'));
-                                    }
-                                });
-                            }
-                        });
-                    }
-                });
-            }
-        }
+            [{
+                'header': 1
+            }, {
+                'header': 2
+            }], // custom button values
+            [{
+                'list': 'ordered'
+            }, {
+                'list': 'bullet'
+            }, {
+                'list': 'check'
+            }],
+            [{
+                'script': 'sub'
+            }, {
+                'script': 'super'
+            }], // superscript/subscript
+            [{
+                'indent': '-1'
+            }, {
+                'indent': '+1'
+            }], // outdent/indent
+            [{
+                'direction': 'rtl'
+            }], // text direction
 
-        // Refresh editors when tabs are clicked to fix rendering issues in hidden tabs
-        document.addEventListener('click', function(e) {
-            if (e.target.matches('.nav-link')) {
-                setTimeout(() => {
-                    initTinyMCE();
-                    // Force resize for editors in the newly visible tab
-                    tinymce.editors.forEach(editor => {
-                        if (editor.getContainer().offsetParent !== null) {
-                            editor.theme.resizeTo(null, 300); // Force resize
+            [{
+                'size': ['small', false, 'large', 'huge']
+            }], // custom dropdown
+            [{
+                'header': [1, 2, 3, 4, 5, 6, false]
+            }],
+
+            [{
+                'color': []
+            }, {
+                'background': []
+            }], // dropdown with defaults from theme
+            [{
+                'font': []
+            }],
+            [{
+                'align': []
+            }],
+
+            ['clean'] // remove formatting button
+        ];
+
+        function initQuill() {
+            const ids = ['description', 'policy', 'termsAndConditions'];
+            ids.forEach(id => {
+                const containerId = 'editor-' + id;
+                const container = document.getElementById(containerId);
+                const hiddenInput = document.getElementById(id);
+
+                if (container && !container.classList.contains('ql-container')) {
+                    // Quill initialization
+                    const quill = new Quill('#' + containerId, {
+                        modules: {
+                            toolbar: toolbarOptions
+                        },
+                        theme: 'snow'
+                    });
+
+                    // Sync changes to hidden input
+                    quill.on('text-change', function() {
+                        if (hiddenInput) {
+                            hiddenInput.value = quill.root.innerHTML;
+                            hiddenInput.dispatchEvent(new Event('input', {
+                                bubbles: true
+                            }));
                         }
                     });
-                }, 200);
-            }
-        });
+
+                    // If hidden input has value but editor is empty (edge case), sync back
+                    // This creates a potential loop if not careful, but usually safe if checks match
+                    if (hiddenInput && hiddenInput.value && quill.getText().trim().length === 0 && !container
+                        .innerHTML.includes(hiddenInput.value)) {
+                        // Careful with this. The blade view should have populated the innerHTML.
+                        // But if we navigated away and back, maybe not?
+                        // quill.clipboard.dangerouslyPasteHTML(hiddenInput.value);
+                    }
+                }
+            });
+        }
 
         document.addEventListener('DOMContentLoaded', function() {
-            initTinyMCE();
+            initQuill();
         });
 
         document.addEventListener('livewire:navigated', function() {
-            initTinyMCE();
+            initQuill();
         });
 
         // Hook into Livewire updates
         Livewire.hook('message.processed', (message, component) => {
-            initTinyMCE();
+            initQuill();
+        });
+
+        // Refresh/Re-init on tab click if needed, though Quill is usually robust.
+        document.addEventListener('click', function(e) {
+            if (e.target.matches('.nav-link')) {
+                setTimeout(initQuill, 200);
+            }
         });
     </script>
 @endsection

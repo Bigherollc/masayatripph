@@ -105,15 +105,35 @@ Route::get('/listDining', function () {
 Route::get('/diningCheckout', function () {
     return view('customer.dining.checkout');
 });
-Route::get('/transportationDetail', function () {
-    return view('customer.transportation.index');
+Route::group(['prefix' => 'transportations'], function () {
+    Route::get('/', [App\Http\Controllers\CustomerPages\TransportationController::class, 'index'])->name('customer.transportation.list');
+
+    // New Transport Wizard Route
+    Route::get('/wizard', function () {
+        return view('customer.transportation.wizard');
+    })->name('customer.transportation.wizard');
+    Route::post('/book/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'book'])->name('customer.transportation.book');
+    Route::get('/checkout/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'checkout'])->name('customer.transportation.checkout');
+    Route::get('/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'show'])->name('customer.transportation.show');
+    Route::post('/checkout/process', [App\Http\Controllers\CustomerPages\TransportationController::class, 'processCheckout'])->name('customer.transportation.processCheckout');
+
+    // Payment Routes
+    Route::get('/payment/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'payment'])->name('customer.transportation.payment');
+    Route::post('/payment/confirm/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'confirmBankPayment'])->name('customer.transportation.confirmBankPayment');
+    Route::get('/payment/success/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'paymentSuccess'])->name('customer.transportation.paymentSuccess');
+    Route::get('/payment/failed/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'paymentFailed'])->name('customer.transportation.paymentFailed');
 });
+// Add confirm booking route outside the group to match tours pattern
+Route::post('/transportation/confirm-booking/{id}', [App\Http\Controllers\CustomerPages\TransportationController::class, 'confirmBooking'])->middleware('auth')->name('transportation.confirmBooking');
+// Main list route alias for consistency if needed, or redirect
 Route::get('/listTransportation', function () {
-    return view('customer.transportation.listTransportation');
+    return redirect()->route('customer.transportation.list');
 });
-Route::get('/transportationCheckout', function () {
-    return view('customer.transportation.checkout');
+// Detail alias
+Route::get('/transportationDetail', function () {
+    return redirect()->route('customer.transportation.list'); // Redirect to list if no ID provided
 });
+
 
 Route::get('/eSim', function () {
     return view('customer.esim.index');
@@ -405,6 +425,7 @@ Route::group(['middleware' => 'auth'], function () {
 | Auth Routes
 */
 Route::get('/adminLogin', [AuthenticatedSessionController::class, 'create'])->name('adminLogin');
+Route::post('/adminLogin', [AuthenticatedSessionController::class, 'store']);
 Route::post('/adminLogin/sendOtp', [LoginController::class, 'login']);
 Route::get('/adminLogin/otp/{id}', [LoginController::class, 'otp']);
 Route::post('/adminLogin/otpLogin/{id}', [LoginController::class, 'otpLogin']);
@@ -559,7 +580,6 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::post('/update/{id}', [VoucherClaimStatusController::class, 'update']);
         Route::get('/export', [TransactionDiningDetailsController::class, 'exportData'])->name('export');
         Route::post('/update-transaction/{id}', [TransactionDiningDetailsController::class, 'update']);
-
     });
 
     /*
@@ -633,11 +653,11 @@ Route::group(['middleware' => 'auth:admin'], function () {
             Route::post('/store', [TransactionController::class, 'store']);
             Route::get('/view/{id}', [TransactionController::class, 'show']);
             Route::post('/update/{id}', [TransactionController::class, 'update']);
+            Route::post('/saveDetails/{id}', [TransactionController::class, 'saveDetails']);
             Route::get('/delete/{id}', [TransactionController::class, 'delete']);
             Route::get('/cancel/{id}', [TransactionController::class, 'cancel']);
         });
         Route::get('/hotel/transaction-export', [TransactionController::class, 'exportData']);
-
     });
 
     /*
@@ -825,6 +845,25 @@ Route::group(['middleware' => 'auth:admin'], function () {
         Route::post('/store', [TransportationController::class, 'store']);
         Route::post('/update/{id}', [TransportationController::class, 'update']);
         Route::get('/activateDeactivateVoucher/{id}', [TransportationController::class, 'activateDeactivateVoucher']);
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Transport Vehicle Routes (New Wizard System)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('transportVehicle')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'index']);
+        Route::get('/create', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'create']);
+        Route::post('/store', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'store']);
+        Route::get('/edit/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'show']);
+        Route::post('/update/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'update']);
+        Route::get('/toggle/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'toggleStatus']);
+        Route::post('/delete/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'destroy']);
+        Route::post('/updateGoogleMapsKey', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'updateGoogleMapsKey']);
+        Route::get('/bookings', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'allBookings']);
+        Route::get('/vehicle-bookings/{id}', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'bookings']);
+        Route::post('/booking/{id}/status', [\App\Http\Controllers\Pages\TransportVehicleController::class, 'updateBookingStatus']);
     });
 
     /*
@@ -1020,10 +1059,10 @@ Route::group(['middleware' => 'auth:admin'], function () {
     });
 });
 
-Route::get('test-mail',function (){
+Route::get('test-mail', function () {
     return new \App\Mail\HotelBookingConfirmationMail();
 });
-Route::get('test-pdf',function (){
+Route::get('test-pdf', function () {
     $pdf = \Barryvdh\Snappy\Facades\SnappyPdf::loadView('pdf.receipt.booking',);
     $pdf->setPaper('A4', 'portrait');
     return $pdf->inline();
@@ -1103,3 +1142,29 @@ Route::get('build-assets/{key}', function ($key) {
 });
 
 require __DIR__ . '/auth.php';
+
+Route::get('/test-success-transportation', function () {
+    $transaction = new \App\Models\Transaction();
+    $transaction->id = 999;
+    $transaction->transactionNumber = 'TEST-TRANS-001';
+    $transaction->amountPaid = 1500;
+    $transaction->currency = 'PHP';
+    $transaction->paymentMethod = 'Credit Card';
+    // Use the exact string 'Transportation' if that matches the logic
+    $transaction->transactionType = 'Transportation';
+    $transaction->transportationName = 'Test Van Transfer';
+    $transaction->transportationCity = 'Manila';
+    $transaction->transportationCountry = 'Philippines';
+    $transaction->transportationDate = now();
+    $transaction->transportationPax = 2;
+    $transaction->hotelId = null;
+
+    $transaction->hotelName = null;
+    $transaction->checkIn = null;
+    $transaction->desiredDate = null;
+
+    // We also need to mock or handle cancellationPolicy if view uses it
+    $cancellationPolicy = null;
+
+    return view('checkout::payment-success', compact('transaction', 'cancellationPolicy'));
+});

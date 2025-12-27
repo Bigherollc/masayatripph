@@ -128,7 +128,7 @@ class RestaurantController extends Controller
         $isPreferred = $request->get('preferred', null);
 
         // Base query for active restaurants
-        $query = Restaurant::select(['id', 'name', 'street_address', 'city', 'country_id'])->isActive();
+        $query = Restaurant::select(['id', 'slug', 'name', 'street_address', 'city', 'country_id'])->isActive();
 
         if (!empty($isPreferred)) $query->whereHas('vouchers');;
 
@@ -183,6 +183,18 @@ class RestaurantController extends Controller
     public function store(Request $request)
     {
         $data = $request->all();
+        // Generate slug if not present
+        if (empty($data['slug'])) {
+            $data['slug'] = \Illuminate\Support\Str::slug($data['name']);
+        }
+
+        // Ensure uniqueness
+        $originalSlug = $data['slug'];
+        $count = 1;
+        while (Restaurant::where('slug', $data['slug'])->exists()) {
+            $data['slug'] = $originalSlug . '-' . $count++;
+        }
+
         // dd($data);
         $restaurant = Restaurant::create($data);
 
@@ -270,9 +282,14 @@ class RestaurantController extends Controller
      */
     public function show($id)
     {
+
+        $restaurant = Restaurant::where('slug', $id)->first();
+        if ($restaurant) $id = $restaurant->id;
+
+
         $restaurant = Restaurant::with(['vouchers' => function ($query) {
             $query->where('status', 1);
-                // ->where('discount_value', '>', 0);
+            // ->where('discount_value', '>', 0);
         }])->with([
             'menu.categories',
             'images',
@@ -308,21 +325,21 @@ class RestaurantController extends Controller
         });
         $currency =  session('currency', 'PHP');
 
-        
+
         if ($currency != 'PHP') {
             $masayaServices = new MasayaServices;
-            
+
             foreach ($restaurant->vouchers as $voucher) {
-                $rate = $masayaServices->convertValue($voucher->selling_price,$currency);
+                $rate = $masayaServices->convertValue($voucher->selling_price, $currency);
                 $voucher->selling_price = $rate;
             }
 
             foreach ($restaurant->menu as $menu) {
-                $rate = $masayaServices->convertValue($voucher->selling_price,$currency);
+                $rate = $masayaServices->convertValue($voucher->selling_price, $currency);
                 $menu['price'] = $rate;
             }
         }
-        
+
         return view('dining::client.restaurant', compact('restaurant'));
     }
 
@@ -364,6 +381,18 @@ class RestaurantController extends Controller
     {
         $data = $request->all();
         $restaurant = Restaurant::findOrFail($id);
+
+        // Generate slug if not present
+        if (empty($data['slug'])) {
+            $data['slug'] = \Illuminate\Support\Str::slug($data['name']);
+        }
+
+        // Ensure uniqueness excluding current restaurant
+        $originalSlug = $data['slug'];
+        $count = 1;
+        while (Restaurant::where('slug', $data['slug'])->where('id', '!=', $id)->exists()) {
+            $data['slug'] = $originalSlug . '-' . $count++;
+        }
         $restaurant->update($data);
 
         // If partner user, sync the restaurant with the manager
@@ -619,5 +648,4 @@ class RestaurantController extends Controller
             ], 500);
         }
     }
-
 }

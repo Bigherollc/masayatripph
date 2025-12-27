@@ -1,16 +1,15 @@
 @extends('customer.components.layout')
-
-@section('title', 'Masaya Trip - Dining')
+@inject('masaya', 'App\Services\MasayaServices')
+@section('title', 'Masaya Trip - Transportation')
 @section('customPageCSS')
     <style>
         .headerBg {
             position: relative;
-            background-image: url('https://wallpaper.forfun.com/fetch/f3/f33575d66100db4c3830ca1f53b1efa5.jpeg');
+            background-color: white;
             background-repeat: no-repeat;
             background-position: center;
             background-size: cover;
             min-height: 20rem;
-
         }
 
         .headerBg::before {
@@ -20,92 +19,32 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
             z-index: 1;
         }
 
-        .customSelect {
-            box-shadow: none !important;
-            padding-top: 10px;
-            padding-bottom: 10px;
-            font-size: 15px !important;
-            font-weight: 200 !important;
-            color: #777;
+        .search-container {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 10 !important;
+            border: rgba(255, 255, 255, 0.7) 1px solid;
         }
 
-        .customSelect {
-            box-shadow: none !important;
-            padding-top: 10px;
-            padding-bottom: 10px;
-            font-size: 15px !important;
-            font-weight: 200 !important;
-            color: #777;
-        }
-
-
-        .rating-main {
-            position: relative;
-            cursor: pointer;
-            display: inline-block;
-        }
-
-        .tooltip-content {
-            visibility: hidden;
-            width: 200px;
-            background-color: white;
-            color: black;
-            text-align: center;
-            border-radius: 5px;
-            font-size: 12px;
-            padding: 16px;
-            position: absolute;
-            z-index: 1;
-            text-align: start;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            opacity: 0;
-            transition: opacity 0.3s;
-            box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
-
-        }
-
-        .rating-main:hover .tooltip-content {
-            visibility: visible;
-            opacity: 1;
-        }
-
-        .custom-truncated {
-            overflow: hidden;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            text-overflow: ellipsis;
-            white-space: normal;
-        }
-
-        .custom-font-h5 {
+        .custom-label {
             font-weight: 500;
-            font-size: 16px;
         }
 
-        .custom-font-h6 {
-            font-weight: 400;
-            font-size: 14px;
+        .customSelect {
+            box-shadow: none !important;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            font-size: 15px !important;
+            font-weight: 200 !important;
+            color: #777;
         }
 
-        .accordion-button:not(.collapsed) {
-            background-color: transparent;
-        }
-
-        .accordion-button:hover,
-        .accordion-button:focus {
-            background-color: transparent;
-            box-shadow: none;
-        }
-
-        .accordion-button {
-            border: none;
+        .filter-container {
+            display: block;
+            padding-right: 2px;
         }
 
         .customInput {
@@ -120,15 +59,6 @@
             outline: none;
         }
 
-        .transportation-icon {
-            height: 1.5rem;
-        }
-
-        .filter-container {
-            display: block;
-            padding-right: 2px;
-        }
-
         .custom-sm-card {
             font-size: 14px;
             background: #d7ffe2;
@@ -136,225 +66,242 @@
             padding: 1px 6px;
             border-radius: 6px;
         }
+
+        .card-bg-img {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+        }
+
+        /* Specific to Transportation List */
+        .color-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.1);
+            transition: background 0.3s;
+        }
+
+        .trend-item:hover .color-overlay {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .box-shadow {
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .box-shadow:hover {
+            transform: translateY(-5px);
+        }
     </style>
 @endsection
 @section('content')
-    @include('customer.components.comingSoon')
 
-    {{-- Remove d-none --}}
-    <section class="d-none trending pt-2">
-        <div class="container">
-            {{-- Search --}}
-            <div class="border shadow-sm rounded bg-white px-4 py-5">
-                <div class="row align-items-end g-2">
-                    <div class="col-md-9 h-100 px-1">
-                        <label for="location">Location</label>
-                        <input id="location" class="form-control customSelect customInput rounded" list="datalistOptions" id="" placeholder="eg: Manila">
-                        <datalist id="datalistOptions">
-                            <option value="San Francisco">
-                            <option value="New York">
-                            <option value="Seattle">
-                            <option value="Los Angeles">
-                            <option value="Chicago">
-                        </datalist>
-                    </div>
-                    {{-- <div class="col-md-5 h-100 px-1">
-                        <div class="d-flex align-items-center mb-1 gap-2">
-                            <label for="date" class="mb-0 lh-1">Choose Your Rental Period </label>
-                            <div class="tooltip-main">
-                                <svg class="theme" xmlns="http://www.w3.org/2000/svg" fill="none"
-                                    viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
-                                    width="18">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" />
-                                </svg>
-                                <div class="tooltip-content">
-                                    <p>
-                                        Rentals of less than 24 hours will still be counted as one whole
-                                        day
-                                    </p>
-                                </div>
-                            </div>
-
+    <form action="{{ route('customer.transportation.list') }}" id="searchLocation" method="GET">
+        <div class="container-fluid headerBg">
+            <div class="container w-100 position-absolute top-50 start-50 translate-middle p-2 ">
+                <div class="search-container p-4 shadow rounded">
+                    <div class="row align-items-end g-2">
+                        <div class="col-md-5 h-100">
+                            <label for="location" class="custom-label text-dark">{{ $masaya->translate('Location') }}</label>
+                            <input id="location" class="form-control customSelect border rounded customInput"
+                                name="location" placeholder="{{ $masaya->translate('Where are you going?') }}"
+                                style="height: 56.1px " value="{{ Request::get('location') ?? '' }}">
                         </div>
-                        <input type="text" class="customInput " id="date" required
-                            placeholder="Pickup Date & Time  - Drop-off Date & Time">
-                    </div> --}}
-
-                    <div class="col-md-3 h-100 px-1">
-                        <div class="d-flex align-items-end h-100">
-                            <button type="button" class="py-1 btn bg-theme text-white w-100 d-flex justify-content-center align-items-center rounded" style="height: 56.1px " onclick="search()">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 1rem">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-                                </svg>
-
-                                <div class="">Search</div>
-                            </button>
+                        <div class="col-md-4 h-100">
+                            {{-- Placeholder for future date filter if needed, or keep unified design --}}
+                            <label for="date" class="text-dark custom-label">{{ $masaya->translate('Date') }}</label>
+                            <input type="text" class="customInput form-control" name="date" id="date"
+                                placeholder="{{ $masaya->translate('Select date') }}"
+                                value="{{ Request::get('date') ?? '' }}">
+                        </div>
+                        <div class="col-md-3 h-100">
+                            <div class="d-flex align-items-end h-100">
+                                <button type="submit"
+                                    class="py-1 btn bg-theme text-white w-100 d-flex justify-content-center align-items-center rounded"
+                                    style="height: 56.1px ">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="2" stroke="currentColor" style="width: 1rem">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                    </svg>
+                                    <div class="">{{ $masaya->translate('Search') }}</div>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="row mt-3">
-                <div class="col-md-8 col-lg-10 mb-md-0 p-3">
+        </div>
+
+        <div class="container pt-5">
+            <div class="row">
+                <div class="col-md-8 col-xl-10 mb-md-0 px-1 mb-1">
                     <div class="list-results-sort">
-                        <p class="m-0">Showing 1-2 of 20 results</p>
+                        <p class="m-0">
+                            {{ $masaya->translate('Showing ' . $transportations->firstItem() . '-' . $transportations->lastItem() . ' of ' . $transportations->total() . ' results') }}
+                        </p>
                     </div>
                 </div>
-                <div class="col-md-4 col-lg-2 p-3">
+                <div class="col-md-4 col-xl-2 px-1 mb-1">
                     <div class="click-menu w-100 d-flex align-items-center justify-content-between">
                         <div class="sortby d-flex align-items-center justify-content-between ml-2 w-100 ms-md-auto">
-                            <select class="niceSelect customInput">
-                                <option value="1">Sort By</option>
-                                <option value="2">Average rating</option>
-                                <option value="3">Price: low to high</option>
-                                <option value="4">Price: high to low</option>
+                            <select class="niceSelect form-select" name="sort" id="sort">
+                                <option value="" hidden disabled selected>{{ $masaya->translate('Sort By') }}</option>
+                                <option value="price_low" @if (Request::get('sort') == 'price_low') selected @endif>
+                                    {{ $masaya->translate('Price: low to high') }}</option>
+                                <option value="price_high" @if (Request::get('sort') == 'price_high') selected @endif>
+                                    {{ $masaya->translate('Price: high to low') }}</option>
                             </select>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="row g-3">
-
-                {{-- Filter --}}
-                <div class="col-sm-12 col-lg-3 d-flex flex-column gap-2 p-2">
+            <div class="row pt-4">
+                {{-- Filters --}}
+                <div class="col-sm-12 col-lg-3 d-flex flex-column gap-4 px-0 pe-0 pe-lg-2 pt-2">
                     <div class="w-100 bg-white border p-3 rounded">
-                        <button data-toggle="filter" class="d-flex align-items-center justify-content-between w-100 bg-white">
-                            <div class="custom-font-h1 text-start">Car Type</div>
-                            <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.5rem;">
+                        <button type="button" data-toggle="filter"
+                            class="d-flex align-items-center justify-content-between w-100 bg-white border-0 p-0">
+                            <div class="custom-font-h1 text-start" style="font-size: 20px;">
+                                {{ $masaya->translate('Car Type') }}</div>
+                            <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor" style="width: 1.5rem;">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                             </svg>
                         </button>
                         <div class="filter-container mt-2">
                             <div class="d-flex flex-column gap-2">
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="" onclick="" value="">
-                                    <small>Luxury cars</small>
-                                    <span class="ms-auto" style="font-size:14px">10</span>
+                                    <input type="checkbox" name="car_type[]" value="sedan" class="filter-checkbox"
+                                        {{ is_array(Request::get('car_type')) && in_array('sedan', Request::get('car_type')) ? 'checked' : '' }}>
+                                    <small>Economy Sedan</small>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="" onclick="" value="">
-                                    <small>SUVs</small>
-                                    <span class="ms-auto" style="font-size:14px">4</span>
+                                    <input type="checkbox" name="car_type[]" value="suv" class="filter-checkbox"
+                                        {{ is_array(Request::get('car_type')) && in_array('suv', Request::get('car_type')) ? 'checked' : '' }}>
+                                    <small>SUV / Van</small>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="checkbox" name="car_type[]" value="luxury" class="filter-checkbox"
+                                        {{ is_array(Request::get('car_type')) && in_array('luxury', Request::get('car_type')) ? 'checked' : '' }}>
+                                    <small>Luxury</small>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="w-100 bg-white border p-3 rounded">
-                        <button data-toggle="filter" class="d-flex align-items-center justify-content-between w-100 bg-white">
-                            <div class="custom-font-h1 text-start">Seats</div>
-                            <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.5rem;">
+                        <button type="button" data-toggle="filter"
+                            class="d-flex align-items-center justify-content-between w-100 bg-white border-0 p-0">
+                            <div class="custom-font-h1 text-start" style="font-size: 20px;">
+                                {{ $masaya->translate('Rating') }}</div>
+                            <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke-width="1.5" stroke="currentColor" style="width: 1.5rem;">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                             </svg>
                         </button>
                         <div class="filter-container mt-2">
-                            <div class="d-flex flex-column gap-2">
-                                <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="" onclick="" value="">
-                                    <small>1-5 seats</small>
-                                    <span class="ms-auto" style="font-size:14px">10</span>
+                            @for ($i = 5; $i >= 1; $i--)
+                                <div class="d-flex gap-2 mb-1 align-items-center">
+                                    <input type="checkbox" name="rating[]" value="{{ $i }}"
+                                        class="mr-1 filter-checkbox">
+                                    <div class="d-flex">
+                                        @for ($j = 1; $j <= 5; $j++)
+                                            <i class="fa{{ $j <= $i ? 's' : 'r' }} fa-star {{ $j <= $i ? 'text-warning' : 'text-muted' }}"
+                                                style="font-size: 14px;"></i>
+                                        @endfor
+                                    </div>
                                 </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" name="" onclick="" value="">
-                                    <small>6-7 seats</small>
-                                    <span class="ms-auto" style="font-size:14px">4</span>
-                                </div>
-                            </div>
+                            @endfor
                         </div>
                     </div>
                 </div>
 
-
-                {{-- Transportation List --}}
+                {{-- List Transportation --}}
                 <div class="col-sm-12 col-lg-9 p-2">
                     <div class="row">
-                        <div class="col-md-6 col-lg-4 p-1">
-                            <div class="trend-item rounded border box-shadow">
-                                <a href="">
-                                    <img src="https://media.istockphoto.com/id/1150425295/photo/3d-illustration-of-generic-hatchback-car-perspective-view.jpg?s=612x612&w=0&k=20&c=vws8oDFjcfGpqNAybWPxsA9XROdcBh2MXW2PGEDgk-8="
-                                        style="max-height: 200px;" alt="image" class="w-100 img-fluid">
-
-                                    <div class="trend-content p-3 position-relative">
-
-                                        <small class="theme ">Compact</small>
-                                        <div class="mb-2">
-                                            <div class="text-truncate w-100 fs-5 text-dark" style="font-weight:550;" href="tour-single.html">
-                                                Toyota Corolla
-                                            </div>
-                                        </div>
-                                        <div class="d-flex flex-wrap gap-2 mb-2">
-                                            <div class="custom-sm-card">
-                                                Free Cancellation
-                                            </div>
-                                            <div class="custom-sm-card">
-                                                instant Confirmation
-                                            </div>
-                                            <div class="custom-sm-card">
-                                                Electric
-                                            </div>
-                                            <div class="custom-sm-card">
-                                                Valid for 30 days
-                                            </div>
-
-                                        </div>
-                                        <div class="mb-2">
-                                            <div class="tooltip-main d-flex align-items-center gap-1 text-dark">
-                                                <img src="{{ asset('/images/car/ac fan.svg') }}" class="transportation-icon" alt="">
-                                                <small>A/C</small>
-                                                <div class="tooltip-content">
-                                                    Equipped with air conditioning for a comfortable
-                                                    ride.
-                                                </div>
-                                            </div>
-                                            <div class="tooltip-main d-flex align-items-center gap-1 text-dark">
-                                                <img src="{{ asset('/images/car/gear lever.svg') }}" class="transportation-icon" alt="">
-                                                <small>Auto</small>
-                                                <div class="tooltip-content">
-                                                    Features automatic transmission for easier driving.
-                                                </div>
-                                            </div>
-                                            <div class="tooltip-main d-flex align-items-center gap-1 text-dark">
-                                                <img src="{{ asset('/images/car/seats.svg') }}" class="transportation-icon" alt="">
-                                                <small>4 seats</small>
-                                                <div class="tooltip-content">
-                                                    Can accommodate up to 4 passengers.
-                                                </div>
-                                            </div>
-                                            <div class="tooltip-main d-flex align-items-center gap-1 text-dark">
-                                                <img src="{{ asset('/images/car/car frame.svg') }}" class="transportation-icon" alt="">
-                                                <small>2 Suitcase</small>
-                                                <div class="tooltip-content">
-                                                    Fits up to 2 medium-sized suitcases in the trunk.
+                        @forelse ($transportations as $transportation)
+                            @php
+                                $image =
+                                    $transportation->voucher->voucherImage->where('isPrimary', 1)->first() ??
+                                    $transportation->voucher->voucherImage->first();
+                                $imagePath = $image
+                                    ? getImageResource($image->imagePath)
+                                    : asset('images/no-image-available.png');
+                            @endphp
+                            <div class="col-md-6 col-xl-4 p-2">
+                                <div class="trend-item rounded border box-shadow h-100">
+                                    <a href="{{ route('customer.transportation.show', $transportation->id) }}"
+                                        class="text-decoration-none text-dark">
+                                        <div class="trend-image position-relative">
+                                            <div class="card-bg-img"
+                                                style="background-image: url('{{ $imagePath }}')"></div>
+                                            <div class="color-overlay"></div>
+                                            <div class="position-absolute top-0 end-0 m-2">
+                                                <div class="rounded bg-theme text-white custom-sm-card">
+                                                    {{ $transportation->transportationCategory->name ?? 'Transport' }}
                                                 </div>
                                             </div>
                                         </div>
 
+                                        <div class="trend-content p-3 position-relative">
+                                            <div class="d-flex mb-1">
+                                                <div class="text-truncate w-100 fs-5 fw-bold theme">
+                                                    {{ $transportation->startingPoint }} <i
+                                                        class="fa fa-arrow-right mx-1 text-muted"
+                                                        style="font-size: 14px;"></i> {{ $transportation->endPoint }}
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                                <small class="theme text-truncate">
+                                                    <span class="material-icons-outlined text-sm align-bottom"></span>
+                                                    {{ $transportation->voucher->voucherName }}
+                                                </small>
+                                            </div>
+                                            <div class="mb-2">
+                                                <div class="custom-sm-card d-inline-block">
+                                                    No of seats: {{ $transportation->voucher->quantity }}
+                                                </div>
+                                            </div>
 
-                                        <div class="d-flex flex-column gap-1">
-                                            <small style="font-size:12px">From</small>
-                                            <div class="tooltip-main">
-                                                <div class="fs-6 lh-1 fw-bold theme">₱ 2,968.00 / 1000pts</div>
-
-                                                <div class="tooltip-content border">
-                                                    Use <b>1000</b> Masaya points to book this transportation!
-                                                    <a href="/masayaPoints" class="fw-bold theme">Buy masaya points here</a>.
+                                            <div class="d-flex flex-column gap-1 mt-3">
+                                                <small style="font-size:12px">From</small>
+                                                <div class="tooltip-main">
+                                                    <div class="fs-6 lh-1 fw-bold text-dark">
+                                                        {{ $masaya->convert($transportation->voucher->price)->format() }}
+                                                        <span class="text-muted fw-normal" style="font-size: 12px;"> /
+                                                            pax</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-
-                                    </div>
-                                </a>
+                                    </a>
+                                </div>
                             </div>
+                        @empty
+                            <div class="col-12 text-center py-5">
+                                <h4 class="text-muted text-center w-100">No transportation options found.</h4>
+                            </div>
+                        @endforelse
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-12 d-flex justify-content-center">
+                            {{ $transportations->withQueryString()->links('pagination::bootstrap-5') }}
                         </div>
-
                     </div>
                 </div>
-
             </div>
         </div>
-    </section>
 
-
+    </form>
 
 
 @endsection
@@ -364,46 +311,33 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
         flatpickr("#date", {
-            mode: "range",
+            mode: "single",
             minDate: "today",
-            enableTime: true,
-            dateFormat: "D M d, Y H:i",
-            time_24hr: true,
-            showMonths: window.innerWidth < 768 ? 1 : 2,
-            onChange: function(selectedDates, dateStr, instance) {
-
-                console.log("Selected range:", selectedDates);
-            }
+            dateFormat: "Y-m-d",
+            altInput: true,
+            altFormat: "D M d, Y",
         });
-
-        function updateShowMonths() {
-            let showMonthsValue = window.innerWidth < 768 ? 1 : 2;
-            datepicker.set("showMonths", showMonthsValue);
-        }
-        window.addEventListener("resize", updateShowMonths);
     </script>
 
-    {{-- Filter --}}
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
+    {{-- AJAX Functionality --}}
+    <script src="{{ asset('js/transportation-list-ajax.js') }}"></script>
 
-            document.querySelectorAll('[data-toggle="filter"]').forEach(button => {
-                button.addEventListener('click', function() {
-                    const filterContainer = this
-                        .nextElementSibling;
-                    const filterIcon = this.querySelector(
-                        '.filter-icon');
+    // document.addEventListener('DOMContentLoaded', function() {
+    // document.querySelectorAll('[data-toggle="filter"]').forEach(button => {
+    // button.addEventListener('click', function() {
+    // const filterContainer = this.nextElementSibling;
+    // const filterIcon = this.querySelector('.filter-icon');
 
-                    if (filterContainer.style.display === 'none') {
-                        filterContainer.style.display = 'block';
-                        filterIcon.style.transform = 'rotate(180deg)';
-                    } else {
-                        filterContainer.style.display = 'block';
-                        filterContainer.style.display = 'none';
-                        filterIcon.style.transform = 'rotate(0deg)';
-                    }
-                });
-            });
-        });
+    // if (filterContainer.style.display === 'none' || filterContainer.style
+    // .display === '') {
+    // filterContainer.style.display = 'block';
+    // filterIcon.style.transform = 'rotate(180deg)';
+    // } else {
+    // filterContainer.style.display = 'none';
+    // filterIcon.style.transform = 'rotate(0deg)';
+    // }
+    // });
+    // });
+    // });
     </script>
 @endsection

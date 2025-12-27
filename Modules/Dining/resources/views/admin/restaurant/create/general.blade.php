@@ -1,4 +1,3 @@
-
 <!-- Include Bootstrap Fileinput CSS -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-fileinput/5.0.8/css/fileinput.min.css" rel="stylesheet">
 
@@ -44,7 +43,8 @@
                         <div class="row mb-3">
                             <div class="col-12">
                                 <label for="name" class="form-label required">Restaurant Name</label>
-                                <input type="text" name="name" class="form-control required-field" id="name" value="{{ old('name') }}" required>
+                                <input type="text" name="name" class="form-control required-field" id="name"
+                                    value="{{ old('name') }}" required>
                                 @error('name')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
@@ -52,8 +52,21 @@
                         </div>
                         <div class="row mb-3">
                             <div class="col-12">
+                                <label for="slug" class="form-label">Slug (Optional - Auto-generated if
+                                    empty)</label>
+                                <input type="text" name="slug" class="form-control" id="slug"
+                                    value="{{ old('slug') }}">
+                                @error('slug')
+                                    <small style="color:red">{{ $message }}</small>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
                                 <label for="description" class="form-label required">About</label>
-                                <textarea name="description" class="form-control required-field" id="description" rows="3" required>{{ old('description') }}</textarea>
+                                <div id="editor-container-description" style="height: 300px;">{!! old('description') !!}
+                                </div>
+                                <textarea name="description" class="form-control required-field d-none" id="description" rows="3" required>{{ old('description') }}</textarea>
                                 @error('contact.*.description')
                                     <small style="color:red">{{ $message }}</small>
                                 @enderror
@@ -61,10 +74,11 @@
                         </div>
                         <div class="row mb-3">
                             <div class="mb-3 col-12">
-                                <x-form.file-picker label="Featured Image" required name="featured_image"/>
+                                <x-form.file-picker label="Featured Image" required name="featured_image" />
                             </div>
                             <div class="mb-3 col-12">
-                                <x-form.file-picker label="Additional Images" required name="additional_images" multiple/>
+                                <x-form.file-picker label="Additional Images" required name="additional_images"
+                                    multiple />
                             </div>
                         </div>
                     </div>
@@ -102,7 +116,8 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background-color: rgba(0, 128, 0, 0.5); /* Green with transparency */
+        background-color: rgba(0, 128, 0, 0.5);
+        /* Green with transparency */
         opacity: 0;
         transition: opacity 0.3s;
     }
@@ -145,7 +160,10 @@
                     '</div>',
             },
             previewSettings: {
-                image: { width: "auto", height: "160px" },
+                image: {
+                    width: "auto",
+                    height: "160px"
+                },
             },
         });
 

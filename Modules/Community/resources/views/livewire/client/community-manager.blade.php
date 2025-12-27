@@ -1,4 +1,5 @@
 <div>
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     @if (session()->has('success'))
         <div class="styled-success-alert">
             <i class="fa fa-check-circle"></i>
@@ -37,11 +38,14 @@
                                     : asset('customer/images/post_default_image.png');
                             @endphp
                             <div class="featured-card">
-                                <img src="{{ $image }}" alt="{{ $featured->title }}" class="featured-card-image">
-                                <div class="featured-card-content">
-                                    <h5>{{ $featured->title }}</h5>
-                                    <span>By {{ $featured->user->name ?? 'Unknown' }}</span>
-                                </div>
+                                <a href="{{ route('blog-detail', ['id' => $featured->id]) }}">
+                                    <img src="{{ $image }}" alt="{{ $featured->title }}"
+                                        class="featured-card-image">
+                                    <div class="featured-card-content">
+                                        <h5>{{ $featured->title }}</h5>
+                                        <span>By {{ $featured->user->name ?? 'Unknown' }}</span>
+                                    </div>
+                                </a>
                             </div>
                         @empty
                             <p class="text-center w-100">No featured blogs available yet.</p>
@@ -298,7 +302,7 @@
                             <!-- Form fields remain the same -->
                             <div class="mb-3">
                                 <label class="form-label">Blog Title</label>
-                                <input type="text" class="form-control" wire:model="title">
+                                <input type="text" class="form-control" id="blogTitle" placeholder="Blog Title">
                                 @error('title')
                                     <span class="text-danger">{{ $message }}</span>
                                 @enderror
@@ -319,7 +323,8 @@
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">City</label>
-                                    <input type="text" class="form-control" wire:model="city">
+
+                                    <input type="text" class="form-control" id="blogCity" placeholder="City">
                                     @error('city')
                                         <span class="text-danger">{{ $message }}</span>
                                     @enderror
@@ -345,8 +350,10 @@
                                     Share Reward Points
                                     <small class="text-muted">(Points users earn when sharing this post)</small>
                                 </label>
-                                <input type="number" class="form-control" wire:model="share_points"
-                                    placeholder="Enter points to reward for sharing">
+                                <input type="number" class="form-control" id="sharePoints"
+                                    placeholder="Enter points to reward for sharing" min="0" step="1"
+                                    value="0">
+
                                 <div class="form-text">
                                     Set how many points you want to reward users who share this post.
                                     Points will be deducted from your balance when users share.
@@ -354,26 +361,74 @@
                             </div>
 
                             <div class="mb-3">
+                                <label class="form-label">Featured Image</label>
+                                <input type="file" class="form-control" wire:model="featured_image">
+                                <div wire:loading wire:target="featured_image" class="mt-2">Uploading...</div>
+                                @error('featured_image')
+                                    <span class="text-danger">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="mb-3">
                                 <label class="form-label">Cover Image</label>
-                                <input type="file" class="form-control" wire:model="image">
-                                <div wire:loading wire:target="image" class="mt-2">Uploading...</div>
-                                @error('image')
+                                <input type="file" class="form-control" wire:model="cover_image">
+                                <div wire:loading wire:target="cover_image" class="mt-2">Uploading...</div>
+                                @error('cover_image')
                                     <span class="text-danger">{{ $message }}</span>
                                 @enderror
                             </div>
 
-                            <div class="mb-3" wire:ignore>
-                                <label class="form-label">Blog Content</label>
-                                <textarea id="post_description" class="form-control" wire:model="description"></textarea>
-                                @error('description')
-                                    <span class="text-danger">{{ $message }}</span>
-                                @enderror
+                            <div class="mb-3">
+                                <div class="mb-3" wire:ignore>
+                                    <label class="form-label">Blog Content</label>
+                                    <div x-data="{
+                                        content: @entangle('description'),
+                                        quill: null,
+                                        init() {
+                                            this.$nextTick(() => {
+                                                this.quill = new Quill(this.$refs.quillEditor, {
+                                                    theme: 'snow',
+                                                    modules: {
+                                                        toolbar: toolbarOptions
+                                                    }
+                                                });
+                                                this.quill.on('text-change', () => {
+                                                    this.content = this.quill.root.innerHTML;
+                                                });
+                                    
+                                                // Initial set
+                                                if (this.content) {
+                                                    this.quill.root.innerHTML = this.content;
+                                                }
+                                    
+                                                this.$watch('content', (value) => {
+                                                    if (this.quill && value !== this.quill.root.innerHTML) {
+                                                        this.quill.root.innerHTML = value ?? '';
+                                                    }
+                                                });
+                                            });
+                                        }
+                                    }">
+                                        <div x-ref="quillEditor" style="height: 300px;"></div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <button type="submit" class="btn btn-primary">
+                            {{-- <button type="submit" class="btn btn-primary">
                                 <span wire:loading.remove wire:target="createBlog">Publish Blog Post</span>
                                 <span wire:loading wire:target="createBlog">Publishing...</span>
+                            </button> --}}
+
+                            <button type="button" class="btn btn-primary d-flex align-items-center gap-2"
+                                id="publishBtn" onclick="submitBlog()">
+
+                                <span id="publishText">Publish Blog Post</span>
+
+                                <span id="publishSpinner" class="spinner-border spinner-border-sm d-none"
+                                    role="status" aria-hidden="true"></span>
                             </button>
+
+
                         </form>
                     </div>
                 </div>
@@ -479,8 +534,87 @@
 </div>
 
 @section('customPageJS')
-    <script src="https://cdn.tiny.cloud/1/hvvv2mtmnqxowef9qd9wtof7y2pakpckzv6jrthi7m74t45x/tinymce/6/tinymce.min.js"
-        referrerpolicy="origin"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script>
+        const toolbarOptions = [
+            ['bold', 'italic', 'underline', 'strike'], // toggled buttons
+            ['blockquote', 'code-block'],
+            ['link', 'image', 'video', 'formula'],
+
+            [{
+                'header': 1
+            }, {
+                'header': 2
+            }], // custom button values
+            [{
+                'list': 'ordered'
+            }, {
+                'list': 'bullet'
+            }, {
+                'list': 'check'
+            }],
+            [{
+                'script': 'sub'
+            }, {
+                'script': 'super'
+            }], // superscript/subscript
+            [{
+                'indent': '-1'
+            }, {
+                'indent': '+1'
+            }], // outdent/indent
+            [{
+                'direction': 'rtl'
+            }], // text direction
+
+            [{
+                'size': ['small', false, 'large', 'huge']
+            }], // custom dropdown
+            [{
+                'header': [1, 2, 3, 4, 5, 6, false]
+            }],
+
+            [{
+                'color': []
+            }, {
+                'background': []
+            }], // dropdown with defaults from theme
+            [{
+                'font': []
+            }],
+            [{
+                'align': []
+            }],
+
+            ['clean'] // remove formatting button
+        ];
+
+        function submitBlog() {
+            const btn = document.getElementById('publishBtn');
+            const spinner = document.getElementById('publishSpinner');
+            const text = document.getElementById('publishText');
+
+            // UI → loading state
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            text.innerText = 'Publishing...';
+
+            // Get values
+            const title = document.getElementById('blogTitle')?.value ?? '';
+            const city = document.getElementById('blogCity')?.value ?? '';
+            const sharePoints = document.getElementById('sharePoints')?.value ?? 0;
+
+            // Push to Livewire
+            @this.set('title', title);
+            @this.set('city', city);
+            @this.set('share_points', sharePoints);
+
+            // Call Livewire method
+            setTimeout(() => {
+                @this.call('createBlog');
+            }, 50);
+        }
+    </script>
     <style>
         /* Styled Success Message */
         .styled-success-alert {
@@ -571,204 +705,122 @@
             });
         }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            let tinyMceEditor = null;
 
-            // Function to initialize TinyMCE
-            function initTinyMCE() {
-                // Clean up existing editor
-                if (tinyMceEditor) {
-                    tinymce.remove(tinyMceEditor);
-                    tinyMceEditor = null;
-                }
 
-                // Find the textarea in the modal
-                const textarea = document.querySelector('#post_description');
-                if (!textarea) return;
+        // =======================
+        // Featured Carousel Code
+        // =======================
+        const carousel = document.querySelector('.featured-carousel');
+        const cards = document.querySelectorAll('.featured-card');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const dotsContainer = document.getElementById('carouselDots');
 
-                // Generate unique ID to avoid conflicts
-                const uniqueId = 'post_description_' + Date.now();
-                textarea.id = uniqueId;
+        if (!carousel || !cards.length) return;
 
-                // Initialize TinyMCE
-                tinyMceEditor = tinymce.init({
-                    selector: '#' + uniqueId,
-                    height: 300,
-                    plugins: 'link lists image code table',
-                    toolbar: 'undo redo | formatselect | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code',
-                    paste_data_images: true,
-                    setup: function(editor) {
-                        // Set initial content from Livewire
-                        const livewireComponent = @this;
-                        editor.on('init', function() {
-                            if (livewireComponent.get('description')) {
-                                editor.setContent(livewireComponent.get('description'));
-                            }
-                        });
+        let currentIndex = 0;
+        const cardsPerView = getCardsPerView();
+        let autoScrollInterval;
 
-                        // Update Livewire on content change
-                        editor.on('change blur keyup', function() {
-                            const content = editor.getContent();
-                            livewireComponent.set('description', content);
-                        });
-                    }
-                });
+        function createDots() {
+            dotsContainer.innerHTML = '';
+            const totalDots = Math.ceil(cards.length / cardsPerView);
+
+            for (let i = 0; i < totalDots; i++) {
+                const dot = document.createElement('div');
+                dot.classList.add('carousel-dot');
+                if (i === 0) dot.classList.add('active');
+                dot.addEventListener('click', () => goToSlide(i));
+                dotsContainer.appendChild(dot);
             }
+        }
 
-            // Function to destroy TinyMCE
-            function destroyTinyMCE() {
-                if (tinyMceEditor) {
-                    tinymce.remove(tinyMceEditor);
-                    tinyMceEditor = null;
-                }
-            }
+        function getCardsPerView() {
+            if (window.innerWidth <= 768) return 1;
+            if (window.innerWidth <= 991) return 2;
+            return 3;
+        }
 
-            // Watch for modal open/close using MutationObserver
-            const observer = new MutationObserver(function(mutations) {
-                mutations.forEach(function(mutation) {
-                    mutation.addedNodes.forEach(function(node) {
-                        if (node.nodeType === 1 && node.querySelector && node.querySelector(
-                                '#post_description')) {
-                            // Modal opened - wait a bit for DOM to be ready
-                            setTimeout(initTinyMCE, 100);
-                        }
-                    });
+        function updateCarousel() {
+            const cardWidth = cards[0].offsetWidth + 20;
+            carousel.style.transform = `translateX(-${currentIndex * cardWidth}px)`;
 
-                    mutation.removedNodes.forEach(function(node) {
-                        if (node.nodeType === 1 && node.querySelector && node.querySelector(
-                                '#post_description')) {
-                            // Modal closed - cleanup
-                            destroyTinyMCE();
-                        }
-                    });
-                });
+            const dots = document.querySelectorAll('.carousel-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentIndex);
             });
+        }
 
-            // Start observing
-            observer.observe(document.body, {
-                childList: true,
-                subtree: true
-            });
-
-            // Initialize if modal is already open
-            if (document.querySelector('#post_description')) {
-                setTimeout(initTinyMCE, 300);
-            }
-
-            // =======================
-            // Featured Carousel Code
-            // =======================
-            const carousel = document.querySelector('.featured-carousel');
-            const cards = document.querySelectorAll('.featured-card');
-            const prevBtn = document.getElementById('prevBtn');
-            const nextBtn = document.getElementById('nextBtn');
-            const dotsContainer = document.getElementById('carouselDots');
-
-            if (!carousel || !cards.length) return;
-
-            let currentIndex = 0;
-            const cardsPerView = getCardsPerView();
-            let autoScrollInterval;
-
-            function createDots() {
-                dotsContainer.innerHTML = '';
-                const totalDots = Math.ceil(cards.length / cardsPerView);
-
-                for (let i = 0; i < totalDots; i++) {
-                    const dot = document.createElement('div');
-                    dot.classList.add('carousel-dot');
-                    if (i === 0) dot.classList.add('active');
-                    dot.addEventListener('click', () => goToSlide(i));
-                    dotsContainer.appendChild(dot);
-                }
-            }
-
-            function getCardsPerView() {
-                if (window.innerWidth <= 768) return 1;
-                if (window.innerWidth <= 991) return 2;
-                return 3;
-            }
-
-            function updateCarousel() {
-                const cardWidth = cards[0].offsetWidth + 20;
-                carousel.style.transform = `translateX(-${currentIndex * cardWidth}px)`;
-
-                const dots = document.querySelectorAll('.carousel-dot');
-                dots.forEach((dot, index) => {
-                    dot.classList.toggle('active', index === currentIndex);
-                });
-            }
-
-            function goToSlide(index) {
-                const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
-                currentIndex = Math.max(0, Math.min(index, maxIndex));
-                updateCarousel();
-            }
-
-            function nextSlide() {
-                const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
-                if (currentIndex < maxIndex) {
-                    currentIndex++;
-                } else {
-                    currentIndex = 0;
-                }
-                updateCarousel();
-            }
-
-            function prevSlide() {
-                const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
-                if (currentIndex > 0) {
-                    currentIndex--;
-                } else {
-                    currentIndex = maxIndex;
-                }
-                updateCarousel();
-            }
-
-            function startAutoScroll() {
-                autoScrollInterval = setInterval(() => {
-                    nextSlide();
-                }, 5000);
-            }
-
-            function stopAutoScroll() {
-                clearInterval(autoScrollInterval);
-            }
-
-            function handleResize() {
-                const newCardsPerView = getCardsPerView();
-                if (newCardsPerView !== cardsPerView) {
-                    currentIndex = 0;
-                    createDots();
-                    updateCarousel();
-                }
-            }
-
-            prevBtn.addEventListener('click', prevSlide);
-            nextBtn.addEventListener('click', nextSlide);
-            window.addEventListener('resize', handleResize);
-
-            carousel.addEventListener('mouseenter', stopAutoScroll);
-            carousel.addEventListener('mouseleave', startAutoScroll);
-            prevBtn.addEventListener('mouseenter', stopAutoScroll);
-            nextBtn.addEventListener('mouseleave', startAutoScroll);
-
-            createDots();
+        function goToSlide(index) {
+            const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
+            currentIndex = Math.max(0, Math.min(index, maxIndex));
             updateCarousel();
-            startAutoScroll();
+        }
 
-            // Custom AJAX Search
-            const searchInput = document.getElementById('customSearchInput');
-            let searchTimeout;
-
-            if (searchInput) {
-                searchInput.addEventListener('keyup', function(e) {
-                    clearTimeout(searchTimeout);
-                    searchTimeout = setTimeout(() => {
-                        @this.set('searchTerm', e.target.value);
-                    }, 500);
-                });
+        function nextSlide() {
+            const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
+            if (currentIndex < maxIndex) {
+                currentIndex++;
+            } else {
+                currentIndex = 0;
             }
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            const maxIndex = Math.ceil(cards.length / cardsPerView) - 1;
+            if (currentIndex > 0) {
+                currentIndex--;
+            } else {
+                currentIndex = maxIndex;
+            }
+            updateCarousel();
+        }
+
+        function startAutoScroll() {
+            autoScrollInterval = setInterval(() => {
+                nextSlide();
+            }, 5000);
+        }
+
+        function stopAutoScroll() {
+            clearInterval(autoScrollInterval);
+        }
+
+        function handleResize() {
+            const newCardsPerView = getCardsPerView();
+            if (newCardsPerView !== cardsPerView) {
+                currentIndex = 0;
+                createDots();
+                updateCarousel();
+            }
+        }
+
+        prevBtn.addEventListener('click', prevSlide);
+        nextBtn.addEventListener('click', nextSlide);
+        window.addEventListener('resize', handleResize);
+
+        carousel.addEventListener('mouseenter', stopAutoScroll);
+        carousel.addEventListener('mouseleave', startAutoScroll);
+        prevBtn.addEventListener('mouseenter', stopAutoScroll);
+        nextBtn.addEventListener('mouseleave', startAutoScroll);
+
+        createDots();
+        updateCarousel();
+        startAutoScroll();
+
+        // Custom AJAX Search
+        const searchInput = document.getElementById('customSearchInput');
+        let searchTimeout;
+
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function(e) {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    @this.set('searchTerm', e.target.value);
+                }, 500);
+            });
+        }
         });
     </script>
 @endsection

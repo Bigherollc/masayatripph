@@ -28,6 +28,7 @@ class TravelPackage extends Model
         'isFeatured',
         'tour_type',
         'tour_category',
+        'slug',
     ];
 
     public function voucher()
@@ -61,5 +62,4 @@ class TravelPackage extends Model
     {
         return $this->hasMany(TravelRate::class, 'travel_package_id', 'id');
     }
-
 }

@@ -2,18 +2,19 @@
     @vite(['resources/assets/sass/app.scss'], 'build-hotel')
 @endsection
 
-<div >
+<div>
     <div class="card">
         <div class="card-header">
             <h5>Filter Hotel</h5>
             <small>Select filter button to view results.</small>
         </div>
-        <div class="card-body" wire:key="{{now()}}">
+        <div class="card-body" wire:key="{{ now() }}">
             <div class="row">
                 <div class="col-md-2 col-12">
                     <div class="form-group">
                         <label>Search</label>
-                        <input placeholder="Search" wire:model.live.debounce.300ms="search" class="form-control" label="Search" >
+                        <input placeholder="Search" wire:model.live.debounce.300ms="search" class="form-control"
+                            label="Search">
                     </div>
                 </div>
                 <div class="col-md-2">
@@ -23,14 +24,15 @@
                     <x-form.selectinput name="featured" :options="$featured_statuses" label="Featured" />
                 </div>
                 <div class="col-md-2">
-                    <x-form.selectinput name="perPage" :options="$perPages"  label="Per Page"/>
+                    <x-form.selectinput name="perPage" :options="$perPages" label="Per Page" />
                 </div>
                 <div class="col-md-4 d-flex justify-content-center align-items-center">
                     <div class="w-100 mr-2">
-                        <x-form.selectinput name="propertyType" :options="$propertyTypes" label="Property Type"  />
+                        <x-form.selectinput name="propertyType" :options="$propertyTypes" label="Property Type" />
                     </div>
                     <div class="d-flex justify-content-center align-items-center">
-                        <button wire:click="resetFilter" style="width: 7rem;" class="btn btn-primary">Clear Filter</button>
+                        <button wire:click="resetFilter" style="width: 7rem;" class="btn btn-primary">Clear
+                            Filter</button>
                     </div>
                 </div>
             </div>
@@ -56,17 +58,14 @@
     </div>
     <div class="card">
         <div class="card-header">
-            <h5>{{$status ? 'Active' : 'Inactive'}} Hotels</h5>
+            {{-- <h5>{{$status ? 'Active' : 'Inactive'}} Hotels</h5> --}}
             <small>Below are the list of hotels.</small>
         </div>
         <div class="card-body">
             <div id="app-hotels">
-                <hotel-table 
-                    :user="{{ json_encode(Auth::user()) }}" 
-                    :hotels="{{ json_encode($data) }}"
+                <hotel-table :user="{{ json_encode(Auth::user()) }}" :hotels="{{ json_encode($data) }}"
                     :columns="{{ json_encode($columns) }}"
-                    :user-permissions="{{ json_encode(Auth::user()->userType->userPermission->first()) }}"
-                />
+                    :user-permissions="{{ json_encode(Auth::user()->userType->userPermission->first()) }}" />
             </div>
             {{-- <div>
                 {{ $data->links() }}
@@ -78,7 +77,7 @@
 @section('customPageJS')
     @vite(['resources/assets/js/app.js'], 'build-hotel')
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             const button = document.getElementsByClassName('close');
             if (button) {
                 setTimeout(() => {

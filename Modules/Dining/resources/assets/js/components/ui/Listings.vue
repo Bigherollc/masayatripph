@@ -2,7 +2,7 @@
   <div class="col-md-3 p-2">
     <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-lift transition-all">
       <!-- Restaurant Image -->
-      <a :href="`/dining/restaurant/${restaurant?.id}`" class="text-decoration-none">
+      <a :href="`/dining/restaurant/${restaurant?.slug}`" class="text-decoration-none">
         <div class="position-relative" style="height: 200px;">
           <div
             class="w-100 h-100 bg-cover"
@@ -29,7 +29,7 @@
         </small>
 
         <!-- Restaurant Name -->
-        <a :href="`/dining/restaurant/${restaurant?.id}`" class="text-decoration-none text-dark">
+        <a :href="`/dining/restaurant/${restaurant?.slug}`" class="text-decoration-none text-dark">
           <h5 class="card-title fw-bold text-truncate mb-2" style="font-family: 'Inter', sans-serif;">
             {{ restaurant?.name }}
           </h5>

@@ -116,7 +116,7 @@
                                </div>
                            </div>
 
-                           <div style="border-radius: 10px; overflow: hidden; background-color: #176aae; color: white" class="card bg-blue mb-4">
+                           <!-- <div style="border-radius: 10px; overflow: hidden; background-color: #176aae; color: white" class="card bg-blue mb-4">
                                <div class="card-body">
                                    <div class="row">
                                        <div class="col-8 d-flex">
@@ -137,7 +137,7 @@
                                        </div>
                                    </div>
                                </div>
-                           </div>
+                           </div> -->
                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4" v-if="details?.transaction.booking_type === 'hotel'">
                                <div class="card-body">
                                    <h6 class="mb-3">{{ translations.room_information }}</h6>
@@ -271,7 +271,10 @@
                                <div class="card-body">
                                    <div class="d-flex justify-content-between">
                                        <h6>Payment Information</h6>
-                                       <a href="#" class="text-info block"><i class="fa fa-file-alt"></i> Send e-receipt by email</a>
+                                       <a href="#" class="text-info block" @click.prevent="sendReceipt">
+                                            <i class="fa" :class="{'fa-spin fa-spinner': sendingReceipt, 'fa-file-alt': !sendingReceipt}"></i> 
+                                            {{ sendingReceipt ? 'Sending...' : 'Send e-receipt by email' }}
+                                       </a>
                                    </div>
                                    <hr>
                                    <div>
@@ -289,7 +292,7 @@
                                </div>
                            </div>
 
-                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4">
+                            <div style="border-radius: 10px; overflow: hidden;" class="card mb-4" v-if="details?.transaction?.booking_type === 'hotel' || details?.status === 'Cancelled'">
                                 <div v-if="details?.status != 'Cancelled' && (details?.transaction?.booking_type !== 'hotel' || details?.transaction?.cancellation_info?.is_cancellable)" class="card-body">
                                    <h6 class="mb-3">{{ translations.cancel_your_booking }}</h6>
                                    <!--                                <div v-if="details.payment_method == 'Masaya Points'">-->
@@ -361,6 +364,7 @@ const props = defineProps({
 const loading = ref(false);
 const details = ref(null);
 const cancelling = ref(false);
+const sendingReceipt = ref(false);
 const reason = ref(null);
 const mapContainer = ref(null);
 
@@ -467,6 +471,23 @@ const cancelBooking = async () => {
         console.error('Error during cancelation:', error.message);
     } finally {
         cancelling.value = false;
+    }
+};
+
+const sendReceipt = async () => {
+    if (sendingReceipt.value) return;
+    
+    sendingReceipt.value = true;
+
+    try {
+        const response = await axios.post(`/api/bookings/send-receipt/${props.id}`);
+        toast.add({severity: 'success', summary: 'Success', detail: 'Booking confirmation sent to your email!', life: 3000});
+    } catch (error) {
+        console.error('Error sending receipt:', error);
+        const errorMsg = error.response?.data?.error || 'Failed to send receipt.';
+        toast.add({severity: 'error', summary: 'Error', detail: errorMsg, life: 3000});
+    } finally {
+        sendingReceipt.value = false;
     }
 };
 

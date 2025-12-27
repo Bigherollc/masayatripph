@@ -47,7 +47,8 @@
                         <div class="page-title-box">
                             <div class="float-right">
                                 <ol class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Transportation Management</a></li>
+                                    <li class="breadcrumb-item"><a href="javascript:void(0);">Transportation Management</a>
+                                    </li>
                                     <li class="breadcrumb-item active">Transportations </li>
                                 </ol>
                             </div>
@@ -76,7 +77,8 @@
                                         </div>
                                     @else
                                         <div class="alert alert-danger" role="alert">
-                                            <i data-feather="info" class="align-self-center menu-icon "></i> <span class="font-weight-bold">Can't submit, please check the following error(s)
+                                            <i data-feather="info" class="align-self-center menu-icon "></i> <span
+                                                class="font-weight-bold">Can't submit, please check the following error(s)
                                                 first:</span><br>
                                             <ul>
                                                 @foreach (session('response')['errors'] as $error)
@@ -89,9 +91,10 @@
                                 {{-- ENDS HERE --}}
 
                                 @if (Auth::user()->hasPermissionTo('transportation voucher create'))
-                                <div class="float-right">
-                                    <a href="/transportation/create" class="btn btn-primary px-4 mt-0 mb-3"><i class="mdi mdi-plus-circle-outline mr-2"></i>Add Transportation</a>
-                                </div>
+                                    <div class="float-right">
+                                        <a href="/transportation/create" class="btn btn-primary px-4 mt-0 mb-3"><i
+                                                class="mdi mdi-plus-circle-outline mr-2"></i>Add Transportation</a>
+                                    </div>
                                 @endif
 
                                 <div class="table-responsive dash-social">
@@ -108,7 +111,7 @@
                                                 <th>Price per voucher</th>
                                                 <th>Created At</th>
                                                 @if (Auth::user()->hasPermissionTo('transportation voucher update'))
-                                                <th width="10%">Actions</th>
+                                                    <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
 
@@ -118,46 +121,63 @@
                                             @foreach ($transportations as $transportation)
                                                 <tr>
                                                     <td>{{ $transportation['id'] }}</td>
-                                                    <td>{{ $transportation['voucher']['voucherName'] }}</td>
-                                                    <td>{{ $transportation['merchant']['merchantName'] }}</td>
-                                                    <td>{{ $transportation['transportation_category']['transportationCategory'] }}</td>
+                                                    <td>{{ $transportation['voucher']['voucherName'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transportation['merchant']['merchantName'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transportation['transportation_category']['transportationCategory'] ?? 'N/A' }}
+                                                    </td>
                                                     <td>{{ number_format($transportation['voucher']['quantity']) }}</td>
                                                     <td>{{ number_format($transportation['voucher']['noOfPax']) }}</td>
-                                                    <td>{{ date('M d', strtotime($transportation['voucher']['validFrom'])) }} to {{ date('M d, Y', strtotime($transportation['voucher']['validUntil'])) }}</td>
+                                                    <td>{{ date('M d', strtotime($transportation['voucher']['validFrom'])) }}
+                                                        to
+                                                        {{ date('M d, Y', strtotime($transportation['voucher']['validUntil'])) }}
+                                                    </td>
                                                     <td>₱ {{ number_format($transportation['voucher']['price']) }}</td>
                                                     <td>{{ date('F j, Y', strtotime($transportation['created_at'])) }}</td>
-                                                    
-                                                    @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationUpdate == 1)
+
+                                                    {{-- @if (Auth::user()->userType && Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationUpdate == 1) --}}
                                                     <td>
                                                         <div class="btn-group" role="group">
-                                                            <a href="/transportation/edit/{{ $transportation['id'] }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
+                                                            <a href="/transportation/edit/{{ $transportation['id'] }}"
+                                                                type="button" class="mr-2"><i
+                                                                    class="fas fa-edit text-primary font-16"
+                                                                    title="Edit"></i></a>
                                                         </div>
                                                         @if ($transportation['voucher']['status'] == 1)
-                                                        <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#deactivateModal{{$transportation['id']}}" type="button" class="mr-2"><i class="fas fa-lock text-warning font-16"
-                                                                    title="Deactivate"></i></a>
-                                                        </div>
+                                                            <div class="btn-group" role="group">
+                                                                <a href="#" data-toggle="modal"
+                                                                    data-target="#deactivateModal{{ $transportation['id'] }}"
+                                                                    type="button" class="mr-2"><i
+                                                                        class="fas fa-lock text-warning font-16"
+                                                                        title="Deactivate"></i></a>
+                                                            </div>
                                                         @else
-                                                        <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#activateModal{{$transportation['id']}}" type="button" class="mr-2"><i
-                                                                    class="fas fa-lock-open text-success font-16" title="Activate"></i></a>
-                                                        </div>
+                                                            <div class="btn-group" role="group">
+                                                                <a href="#" data-toggle="modal"
+                                                                    data-target="#activateModal{{ $transportation['id'] }}"
+                                                                    type="button" class="mr-2"><i
+                                                                        class="fas fa-lock-open text-success font-16"
+                                                                        title="Activate"></i></a>
+                                                            </div>
                                                         @endif
                                                     </td>
-                                                    @endif
+                                                    {{-- @endif --}}
                                                 </tr>
                                                 @include('modals.activate', [
                                                     'id' => $transportation['id'],
                                                     'name' => $transportation['voucher']['voucherName'],
                                                     'type' => 'Transportation Voucher',
-                                                    'action' => '/transportation/activateDeactivateVoucher/' . Crypt::encryptString($transportation['voucher']['id']),
+                                                    'action' =>
+                                                        '/transportation/activateDeactivateVoucher/' .
+                                                        Crypt::encryptString($transportation['voucher']['id']),
                                                 ])
-    
+
                                                 @include('modals.deactivate', [
-                                                     'id' => $transportation['id'],
+                                                    'id' => $transportation['id'],
                                                     'name' => $transportation['voucher']['voucherName'],
                                                     'type' => 'Transportation Voucher',
-                                                    'action' => '/transportation/activateDeactivateVoucher/' . Crypt::encryptString($transportation['voucher']['id']),
+                                                    'action' =>
+                                                        '/transportation/activateDeactivateVoucher/' .
+                                                        Crypt::encryptString($transportation['voucher']['id']),
                                                 ])
                                             @endforeach
                                         </tbody>
@@ -190,7 +210,7 @@
                                                 <th>Price per voucher</th>
                                                 <th>Created At</th>
                                                 @if (Auth::user()->hasPermissionTo('transportation voucher create'))
-                                                <th width="10%">Actions</th>
+                                                    <th width="10%">Actions</th>
                                                 @endif
                                             </tr>
 
@@ -200,46 +220,65 @@
                                             @foreach ($obsoleteTransportations as $transportation)
                                                 <tr>
                                                     <td>{{ $transportation['id'] }}</td>
-                                                    <td>{{ $transportation['voucher']['voucherName'] }}</td>
-                                                    <td>{{ $transportation['merchant']['merchantName'] }}</td>
-                                                    <td>{{ $transportation['transportation_category']['transportationCategory'] }}</td>
+                                                    <td>{{ $transportation['voucher']['voucherName'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transportation['merchant']['merchantName'] ?? 'N/A' }}</td>
+                                                    <td>{{ $transportation['transportation_category']['transportationCategory'] ?? 'N/A' }}
+                                                    </td>
                                                     <td>{{ number_format($transportation['voucher']['quantity']) }}</td>
                                                     <td>{{ number_format($transportation['voucher']['noOfPax']) }}</td>
-                                                    <td>{{ date('M d', strtotime($transportation['voucher']['validFrom'])) }} to {{ date('M d, Y', strtotime($transportation['voucher']['validUntil'])) }}</td>
+                                                    <td>{{ date('M d', strtotime($transportation['voucher']['validFrom'])) }}
+                                                        to
+                                                        {{ date('M d, Y', strtotime($transportation['voucher']['validUntil'])) }}
+                                                    </td>
                                                     <td>₱ {{ number_format($transportation['voucher']['price']) }}</td>
                                                     <td>{{ date('F j, Y', strtotime($transportation['created_at'])) }}</td>
-                                                    
-                                                    @if (Auth::user()->userType->userPermission->isNotEmpty() && Auth::user()->userType->userPermission[0]->transportationUpdate == 1)
-                                                    <td>
-                                                        <div class="btn-group" role="group">
-                                                            <a href="/transportation/edit/{{ $transportation['id'] }}" type="button" class="mr-2"><i class="fas fa-edit text-primary font-16" title="Edit"></i></a>
-                                                        </div>
-                                                        @if ($transportation['voucher']['status'] == 1)
-                                                        <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#deactivateModal{{$transportation['id']}}" type="button" class="mr-2"><i class="fas fa-lock text-warning font-16"
-                                                                    title="Deactivate"></i></a>
-                                                        </div>
-                                                        @else
-                                                        <div class="btn-group" role="group">
-                                                            <a href="#" data-toggle="modal" data-target="#activateModal{{$transportation['id']}}" type="button" class="mr-2"><i
-                                                                    class="fas fa-lock-open text-success font-16" title="Activate"></i></a>
-                                                        </div>
-                                                        @endif
-                                                    </td>
+
+                                                    @if (Auth::user()->userType &&
+                                                            Auth::user()->userType->userPermission->isNotEmpty() &&
+                                                            Auth::user()->userType->userPermission[0]->transportationUpdate == 1)
+                                                        <td>
+                                                            <div class="btn-group" role="group">
+                                                                <a href="/transportation/edit/{{ $transportation['id'] }}"
+                                                                    type="button" class="mr-2"><i
+                                                                        class="fas fa-edit text-primary font-16"
+                                                                        title="Edit"></i></a>
+                                                            </div>
+                                                            @if ($transportation['voucher']['status'] == 1)
+                                                                <div class="btn-group" role="group">
+                                                                    <a href="#" data-toggle="modal"
+                                                                        data-target="#deactivateModal{{ $transportation['id'] }}"
+                                                                        type="button" class="mr-2"><i
+                                                                            class="fas fa-lock text-warning font-16"
+                                                                            title="Deactivate"></i></a>
+                                                                </div>
+                                                            @else
+                                                                <div class="btn-group" role="group">
+                                                                    <a href="#" data-toggle="modal"
+                                                                        data-target="#activateModal{{ $transportation['id'] }}"
+                                                                        type="button" class="mr-2"><i
+                                                                            class="fas fa-lock-open text-success font-16"
+                                                                            title="Activate"></i></a>
+                                                                </div>
+                                                            @endif
+                                                        </td>
                                                     @endif
                                                 </tr>
                                                 @include('modals.activate', [
                                                     'id' => $transportation['id'],
                                                     'name' => $transportation['voucher']['voucherName'],
                                                     'type' => 'Transportation Voucher',
-                                                    'action' => '/transportation/activateDeactivateVoucher/' . Crypt::encryptString($transportation['voucher']['id']),
+                                                    'action' =>
+                                                        '/transportation/activateDeactivateVoucher/' .
+                                                        Crypt::encryptString($transportation['voucher']['id']),
                                                 ])
-    
+
                                                 @include('modals.deactivate', [
-                                                     'id' => $transportation['id'],
+                                                    'id' => $transportation['id'],
                                                     'name' => $transportation['voucher']['voucherName'],
                                                     'type' => 'Transportation Voucher',
-                                                    'action' => '/transportation/activateDeactivateVoucher/' . Crypt::encryptString($transportation['voucher']['id']),
+                                                    'action' =>
+                                                        '/transportation/activateDeactivateVoucher/' .
+                                                        Crypt::encryptString($transportation['voucher']['id']),
                                                 ])
                                             @endforeach
                                         </tbody>

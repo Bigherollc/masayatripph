@@ -1,96 +1,190 @@
 <div class="card p-2">
     <div class="card-body-main">
-        <div class="row py-3">
-            <div class="col-md-6">
-                <div class="form-group mb-6">
-                    <label for="startingPoint" class="form-label required">Starting Point</label>
-                    <input type="text" name="startingPoint" id="startingPoint" class="form-control required-field" value="{{ old('startingPoint') }}" required>
-                    {{-- <small style="color:red">error</small> --}}
+        <h5 class="mb-3">Trip Schedules & Routes</h5>
+        <div id="tripsContainer">
+            <div class="trip-block border rounded p-3 mb-3 bg-light" id="tripRow0">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold text-primary">Trip Option #1</h6>
+                    <button type="button" class="btn btn-sm btn-success add-trip"><i class="fa fa-plus"></i> Add
+                        Trip</button>
                 </div>
-            </div>
-            <div class="col-md-6">
-                <div class="form-group mb-6">
-                    <label for="startingPoint">End Point</label>
-                    <input type="text" name="endPoint" id="endPoint" class="form-control required-field" value="{{ old('endPoint') }}" required>
-                    {{-- <small style="color:red">error</small> --}}
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label required">Starting Point</label>
+                            <input type="text" name="trips[0][startingPoint]" class="form-control required-field"
+                                required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label required">End Point</label>
+                            <input type="text" name="trips[0][endPoint]" class="form-control required-field"
+                                required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label required">City</label>
+                            <input type="text" name="trips[0][city]" class="form-control required-field" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label required">Country</label>
+                            <input type="text" list="ccountries" name="trips[0][country]"
+                                class="form-control required-field" required>
+                            {{-- Datalist defined outside or shared --}}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label required">Start Time</label>
+                            <input type="time" name="trips[0][startTime]" class="form-control required-field"
+                                required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label class="form-label required">End Time</label>
+                            <input type="time" name="trips[0][endTime]" class="form-control required-field" required>
+                        </div>
+                    </div>
                 </div>
+
             </div>
-            <div class="col-md-6">
-                <div class="form-group mb-6">
-                    <label for="city" class="form-label required">City</label>
-                    <input type="text" name="city" id="city" class="form-control required-field required-field" value="{{ old('city') }}" required>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="form-group mb-6">
-                    <label for="country" class="form-label required">Country</label>
-                    <input type="text" list="ccountries" name="country" id="country" class="form-control required-field required-field" value="{{ old('country') }}" required>
-                    <datalist id="ccountries">
-                        @foreach ($countries['countries'] as $country)
-                            <option value="{{ $country['name'] }}">{{ $country['name'] }}</option>
-                        @endforeach
-                    </datalist>
-                </div>
-            </div>
-            {{-- <div class="col-md-12 mb-3">
-                <label for="latitude" class="form-label required required">Pin Tour Location</label>
-                <div id="map" style="height: 500px; width: 100%;"></div>
-                <input type="hidden" name="latitude" id="latitude" value="{{ !empty(old('latitude')) ? old('latitude') : '14.5995' }}" class="required-field">
-                <input type="hidden" name="longitude" id="longitude" value="{{ !empty(old('longitude')) ? old('longitude') : '120.9842' }}" class="required-field">
-                @error('latitude') <small style="color:red">{{ $message }}</small> @enderror
-            </div> --}}
-            
         </div>
     </div>
 </div>
 
+<datalist id="ccountries">
+    @foreach ($countries as $country)
+        <option value="{{ $country['name'] }}">{{ $country['name'] }}</option>
+    @endforeach
+</datalist>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        let tripIndex = 0;
+
+        // Event Delegation
+        document.querySelector('#tripsContainer').addEventListener('click', function(e) {
+            // Add Trip
+            if (e.target.closest('.add-trip')) {
+                tripIndex++;
+                const newTripHTML = `
+                <div class="trip-block border rounded p-3 mb-3 bg-light" id="tripRow${tripIndex}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-primary">Trip Option #${tripIndex + 1}</h6>
+                         <button type="button" class="btn btn-sm btn-danger remove-trip"><i class="fa fa-trash"></i> Remove Trip</button>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">Starting Point</label>
+                                <input type="text" name="trips[${tripIndex}][startingPoint]" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">End Point</label>
+                                <input type="text" name="trips[${tripIndex}][endPoint]" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">City</label>
+                                <input type="text" name="trips[${tripIndex}][city]" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">Country</label>
+                                <input type="text" list="ccountries" name="trips[${tripIndex}][country]" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">Start Time</label>
+                                <input type="time" name="trips[${tripIndex}][startTime]" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="form-label required">End Time</label>
+                                <input type="time" name="trips[${tripIndex}][endTime]" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+                document.querySelector('#tripsContainer').insertAdjacentHTML('beforeend', newTripHTML);
+            }
+
+            // Remove Trip
+            if (e.target.closest('.remove-trip')) {
+                if (confirm('Are you sure you want to remove this trip option?')) {
+                    e.target.closest('.trip-block').remove();
+                }
+            }
+        });
+    });
+</script>
+
 
 <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}"></script>
-    <script>
-        let map;
-        let marker;
-        var latitude = parseFloat("<?php echo!empty(old('latitude')) ? old('latitude') : '14.5995' ?>")
-        var longitude = parseFloat("<?php echo!empty(old('longitude')) ? old('longitude') : '120.9842' ?>")
-        function initMap() {
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: { lat: latitude, lng: longitude },
-                zoom: 15
+<script>
+    let map;
+    let marker;
+    var latitude = parseFloat("<?php echo !empty(old('latitude')) ? old('latitude') : '14.5995'; ?>")
+    var longitude = parseFloat("<?php echo !empty(old('longitude')) ? old('longitude') : '120.9842'; ?>")
+
+    function initMap() {
+        map = new google.maps.Map(document.getElementById('map'), {
+            center: {
+                lat: latitude,
+                lng: longitude
+            },
+            zoom: 15
+        });
+        marker = new google.maps.Marker({
+            map: map,
+            position: map.getCenter(),
+            draggable: true
+        });
+
+        document.getElementById('city').addEventListener('change', function(e) {
+            e.preventDefault();
+            geocodeCity();
+        });
+
+        google.maps.event.addListener(marker, 'dragend', function(event) {
+            document.getElementById('latitude').value = event.latLng.lat();
+            document.getElementById('longitude').value = event.latLng.lng();
+        });
+    }
+
+    function geocodeCity() {
+        // const hotel = document.getElementById('hotelName').value;
+        const city = document.getElementById('city').value;
+        var address = hotel + ' ' + city;
+        console.log(address)
+        fetch(`/hotel/geocode-city?city=${address}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.lat && data.lng) {
+                    const latLng = {
+                        lat: parseFloat(data.lat),
+                        lng: parseFloat(data.lng)
+                    };
+                    map.setCenter(latLng);
+                    marker.setPosition(latLng);
+
+                    document.getElementById('latitude').value = parseFloat(data.lat);
+                    document.getElementById('longitude').value = parseFloat(data.lng);
+                }
             });
-            marker = new google.maps.Marker({
-                map: map,
-                position: map.getCenter(),
-                draggable: true
-            });
+    }
 
-            document.getElementById('city').addEventListener('change', function(e) {
-                e.preventDefault();
-                geocodeCity();
-            });
-
-            google.maps.event.addListener(marker, 'dragend', function(event) {
-                document.getElementById('latitude').value = event.latLng.lat();
-                document.getElementById('longitude').value = event.latLng.lng();
-            });
-        }
-
-        function geocodeCity() {
-            // const hotel = document.getElementById('hotelName').value;
-            const city = document.getElementById('city').value;
-            var address = hotel+' '+city;
-            console.log(address)
-            fetch(`/hotel/geocode-city?city=${address}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.lat && data.lng) {
-                        const latLng = { lat: parseFloat(data.lat), lng: parseFloat(data.lng) };
-                        map.setCenter(latLng);
-                        marker.setPosition(latLng);
-
-                        document.getElementById('latitude').value = parseFloat(data.lat);
-                        document.getElementById('longitude').value = parseFloat(data.lng);
-                    } 
-                });
-        }
-
-        window.onload = initMap;
-    </script>
+    window.onload = initMap;
+</script>
