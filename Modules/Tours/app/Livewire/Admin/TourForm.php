@@ -334,6 +334,10 @@ class TourForm extends Component
                     'slug' => ['nullable', 'string', 'max:255', 'unique:travelPackages,slug,' . ($this->package ? $this->package->id : ''), 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
                 ];
 
+                $messages = [
+                    'slug.unique' => 'This slug is already in use. Please choose another one.',
+                    'slug.regex' => 'Slug can only contain lowercase letters, numbers, and hyphens (e.g. my-tour-package).',
+                ];
 
                 if (is_null($this->id)) {
                     $rules['featured_image'] = ['required', 'array', 'max:1'];
@@ -350,7 +354,7 @@ class TourForm extends Component
                     $rules['additional_images.*'] = ['max:5120'];
                 }
 
-                $this->validate($rules);
+                $this->validate($rules, $messages);
 
 
                 break;

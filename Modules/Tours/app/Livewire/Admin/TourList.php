@@ -37,6 +37,7 @@ class TourList extends Component
         ['field' => 'id', 'title' => 'ID'],
         ['field' => 'category', 'title' => 'Category'],
         ['field' => 'travelName', 'title' => 'Travel Name'],
+        ['field' => 'slug', 'title' => 'Slug'],
         ['field' => 'merchantName', 'title' => 'Merchant'],
         ['field' => 'quantity', 'title' => 'Quantity'],
         ['field' => 'noOfPax', 'title' => 'No. of Pax'],
@@ -112,6 +113,7 @@ class TourList extends Component
                 'travelPackages.isFeatured',
                 'travelPackages.id',
                 'vouchers.voucherName as travelName',
+                'travelPackages.slug',
                 DB::raw('CONCAT(
                         UPPER(LEFT(travelPackages.tourCategory, 1)), LOWER(SUBSTRING(travelPackages.tourCategory, 2)), " ",
                         UPPER(LEFT(travelPackages.tourSubCategory, 1)), LOWER(SUBSTRING(travelPackages.tourSubCategory, 2)), " - ",
