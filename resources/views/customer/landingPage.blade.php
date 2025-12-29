@@ -799,7 +799,7 @@
                 class=" d-flex justify-content-center">
                 {{-- <img src="{{ asset('images/landingAssets/epicBanner.jpg') }}" alt="epic rewards banner"
                     class="reward-banner" loading="lazy" decoding="async"> --}}
-                <img src="{{ asset('images/landingAssets/epicBanner.webp') }}" alt="epic rewards banner"
+                <img src="{{ asset('images/landingAssets/epic_banner.png') }}" alt="epic rewards banner"
                     class="reward-banner" loading="lazy" width="1200" height="400">
             </a>
         </div>
@@ -807,8 +807,8 @@
 
     <style>
         /* ==========================
-                                       ALERT MESSAGES
-                                    =========================== */
+                                                   ALERT MESSAGES
+                                                =========================== */
         .alert-message {
             padding: 15px 25px;
             margin-bottom: 25px;
@@ -846,8 +846,8 @@
         }
 
         /* ==========================
-                                       CONTACT FORM WRAPPER
-                                    =========================== */
+                                                   CONTACT FORM WRAPPER
+                                                =========================== */
         .contact-form-wrapper {
             background: #fff;
             padding: 60px;
@@ -878,8 +878,8 @@
         }
 
         /* ==========================
-                                       FORM FIELDS
-                                    =========================== */
+                                                   FORM FIELDS
+                                                =========================== */
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -938,8 +938,8 @@
         }
 
         /* ==========================
-                                       SUBMIT BUTTON
-                                    =========================== */
+                                                   SUBMIT BUTTON
+                                                =========================== */
         .submit-btn {
             width: 100%;
             padding: 18px;
@@ -986,8 +986,8 @@
         }
 
         /* ==========================
-                                       RESPONSIVE STYLES
-                                    =========================== */
+                                                   RESPONSIVE STYLES
+                                                =========================== */
         @media (max-width: 768px) {
             .contact-form-wrapper {
                 padding: 40px 30px;
