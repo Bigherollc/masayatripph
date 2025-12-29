@@ -157,8 +157,9 @@ class TourForm extends Component
 
             $this->higherActiveTab = 3;
         }
-
-        $this->package = TravelPackage::where('voucherId', $this->voucher->id)->first();
+        if ($this->voucher) {
+            $this->package = TravelPackage::where('voucherId', $this->voucher->id)->first();
+        }
 
         if ($this->package) {
             $this->merchant =  $this->package->merchantId;

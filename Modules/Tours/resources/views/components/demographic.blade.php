@@ -1,67 +1,59 @@
 <div class="card">
     <div class="card-body">
         <div class="mb-3">
-            <label for="address" class="form-label required">Address<span class="text-danger"></span></label>
+            <label for="address" class="form-label required">Address</label>
             <input wire:input="changeAddress($event.target.value)" name="address" id="address" type="text"
-                   placeholder="Enter address" class="form-control mb-3"
-                   value="{{ $address }}">
+                placeholder="Enter address" class="form-control mb-3" value="{{ $address }}">
             @error('address')
-            <small style="color:red">{{ $message }}</small>
+                <small style="color:red">{{ $message }}</small>
             @enderror
         </div>
 
-
-        <div class="mb-3" hidden>
+        <div class="mb-3" id="city-container" hidden>
             <label for="city" class="form-label required">City <span class="text-danger">*</span></label>
-            <input wire:input="changeCity($event.target.value)" type="text" id="city" name="city"
-                   class="form-control required-field" id="city" wire:model="city" value="{{ $city }}" required>
-            @error('city')
-            <small style="color:red">{{ $message }}</small>
-            @enderror
-        </div>
-
-        <div class="mb-3" hidden>
-            <label for="country" class="form-label required">Country <span class="text-danger">*</span></label>
-            <input wire:input="changeCountry($event.target.value)" type="text" id="country" name="country"
-                   class="form-control required-field" id="country" wire:model="country" value="{{ $country }}" required>
-            @error('country')
-            <small style="color:red">{{ $message }}</small>
-            @enderror
-            {{-- <select wire:input="changeCountry($event.target.value)" name="country" id="country" class="form-control required-field"
+            <input type="text" id="city" name="city" class="form-control required-field" wire:model="city"
                 required>
-                <option style="display: none" value="">Select country</option>
-                @foreach ($countries as $country)
-                    <option value="{{ $country['name'] }}"
-                        @if ($country['name'] == old('country')) {{ 'selected' }} @endif>{{ $country['name'] }}
-                    </option>
-                @endforeach
-
-            </select> --}}
+            @error('city')
+                <small style="color:red">{{ $message }}</small>
+            @enderror
         </div>
+
+        <div class="mb-3" id="country-container" hidden>
+            <label for="country" class="form-label required">Country <span class="text-danger">*</span></label>
+            <input type="text" id="country" name="country" class="form-control required-field" wire:model="country"
+                required>
+            @error('country')
+                <small style="color:red">{{ $message }}</small>
+            @enderror
+        </div>
+
         <div class="mb-3">
             <label for="latitude" class="form-label required">Pin Tour Location</label>
-            <input wire:input="changeLat($event.target.value)" type="hidden" name="latitude" id="latitude"
-                   value="{{ !empty(old('latitude')) ? old('latitude') : '14.5995' }}" wire:model="latitude" class="required-field">
-            <input wire:input="changeLong($event.target.value)" type="hidden" name="longitude" wire:model="longitude" id="longitude"
-                   value="{{ !empty(old('longitude')) ? old('longitude') : '120.9842' }}" class="required-field">
-            <div wire:ignore id="demographicMap" style="height: 500px; width: 100%;"></div>
+            <input type="hidden" name="latitude" id="latitude" wire:model="latitude">
+            <input type="hidden" name="longitude" id="longitude" wire:model="longitude">
+
+            <div wire:ignore id="demographicMap" style="height: 500px; width: 100%; border-radius: 8px;"></div>
 
             @error('latitude')
-            <small style="color:red">{{ $message }}</small>
+                <small style="color:red">{{ $message }}</small>
             @enderror
         </div>
     </div>
+
     <div class="card-footer">
         <div class="mb-0 float-left">
-            <button    wire:loading.attr="disabled" wire:click="back" class="btn btn-primary m-1"><i class="fa fa-arrow-left mr-2"></i><span>
-                            Back</span></button>
+            <button wire:loading.attr="disabled" wire:click="back" class="btn btn-primary m-1">
+                <i class="fa fa-arrow-left mr-2"></i><span>Back</span>
+            </button>
         </div>
         <div class="mb-0 float-right">
-            <button    wire:loading.attr="disabled" wire:click="next" class="btn btn-success m-1"><span>Next</span><i
-                    class="fa fa-arrow-right ml-2"></i></button>
+            <button wire:loading.attr="disabled" wire:click="next" class="btn btn-success m-1">
+                <span>Next</span><i class="fa fa-arrow-right ml-2"></i>
+            </button>
         </div>
     </div>
 </div>
+
 <script>
     (g => {
         var h, a, k, p = "The Google Maps JavaScript API",
@@ -76,7 +68,7 @@
             e = new URLSearchParams,
             u = () => h || (h = new Promise(async (f, n) => {
                 await (a = m.createElement("script"));
-                e.set("libraries", "places"); // Add "places" library for autocomplete
+                e.set("libraries", "places");
                 for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
                 e.set("callback", "initMap");
                 a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
@@ -85,40 +77,9 @@
                 a.nonce = m.querySelector("script[nonce]")?.nonce || "";
                 m.head.append(a);
             }));
-        d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() =>
-            d[l](f, ...n))
+        d[l] ? console.warn(p + " only loads once.") : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n))
     })({
-        key: "AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI",
-        v: "weekly",
-    });
-</script>
-<script>
-    (g => {
-        var h, a, k, p = "The Google Maps JavaScript API",
-            c = "google",
-            l = "importLibrary",
-            q = "__ib__",
-            m = document,
-            b = window;
-        b = b[c] || (b[c] = {});
-        var d = b.maps || (b.maps = {}),
-            r = new Set,
-            e = new URLSearchParams,
-            u = () => h || (h = new Promise(async (f, n) => {
-                await (a = m.createElement("script"));
-                e.set("libraries", "places"); // Add "places" library for autocomplete
-                for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
-                e.set("callback", "initMap");
-                a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
-                d[q] = f;
-                a.onerror = () => h = n(Error(p + " could not load."));
-                a.nonce = m.querySelector("script[nonce]")?.nonce || "";
-                m.head.append(a);
-            }));
-        d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() =>
-            d[l](f, ...n))
-    })({
-        key: "AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI",
+        key: "AIzaSyD5jFSnFBZBdMJQCQPcyHwGfB5o5AHhxvI", // Replace with your actual key
         v: "weekly",
     });
 </script>
@@ -127,37 +88,61 @@
     let map;
     let marker;
 
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function() {
         initMap();
+        // Re-initialize map after Livewire updates (e.g., validation or step changes)
         Livewire.hook('message.processed', (message, component) => {
             initMap();
         });
     });
 
     async function initMap() {
-        const { Map } = await google.maps.importLibrary("maps");
+        const {
+            Map
+        } = await google.maps.importLibrary("maps");
 
         let lat = parseFloat(document.getElementById("latitude").value) || 14.5995;
         let lng = parseFloat(document.getElementById("longitude").value) || 120.9842;
 
         map = new Map(document.getElementById("demographicMap"), {
-            center: { lat, lng },
-            zoom: 12,
+            center: {
+                lat,
+                lng
+            },
+            zoom: 15,
+            mapTypeControl: false
         });
 
         marker = new google.maps.Marker({
             map: map,
-            position: map.getCenter(),
-            draggable: true
+            position: {
+                lat,
+                lng
+            },
+            draggable: true,
+            animation: google.maps.Animation.DROP
         });
 
-        // 🔁 Update hidden lat/lng fields when marker is dragged
-        google.maps.event.addListener(marker, 'dragend', function (event) {
-            document.getElementById('latitude').value = event.latLng.lat();
-            document.getElementById('longitude').value = event.latLng.lng();
+        // 🔁 UPDATE: Dragging the pin now also triggers reverse geocoding
+        google.maps.event.addListener(marker, 'dragend', function(event) {
+            let newLat = event.latLng.lat();
+            let newLng = event.latLng.lng();
+
+            document.getElementById('latitude').value = newLat;
+            document.getElementById('longitude').value = newLng;
+
+            // Sync with Livewire
+            document.getElementById('latitude').dispatchEvent(new Event('input', {
+                bubbles: true
+            }));
+            document.getElementById('longitude').dispatchEvent(new Event('input', {
+                bubbles: true
+            }));
+
+            reverseGeocode(newLat, newLng);
         });
 
-        // ✅ NEW: Reverse geocode lat/lng if not default
+        // Initial Geocode if coordinates exist
         if (lat !== 14.5995 || lng !== 120.9842) {
             reverseGeocode(lat, lng);
         }
@@ -169,42 +154,77 @@
         let inputAddress = document.getElementById('address');
         let autocomplete = new google.maps.places.Autocomplete(inputAddress);
 
-        autocomplete.addListener('place_changed', function () {
+        autocomplete.addListener('place_changed', function() {
             let place = autocomplete.getPlace();
-            if (!place.geometry) {
-                return;
-            }
+            if (!place.geometry) return;
 
             let lat = place.geometry.location.lat();
             let lng = place.geometry.location.lng();
 
+            // Update inputs
             inputAddress.value = place.formatted_address;
-            inputAddress.dispatchEvent(new Event('input', { bubbles: true }));
+            document.getElementById("latitude").value = lat;
+            document.getElementById("longitude").value = lng;
 
-            let latInput = document.getElementById("latitude");
-            let lngInput = document.getElementById("longitude");
+            // Trigger Livewire sync
+            inputAddress.dispatchEvent(new Event('input', {
+                bubbles: true
+            }));
+            document.getElementById("latitude").dispatchEvent(new Event('input', {
+                bubbles: true
+            }));
+            document.getElementById("longitude").dispatchEvent(new Event('input', {
+                bubbles: true
+            }));
 
-            latInput.value = lat;
-            lngInput.value = lng;
-
-            latInput.dispatchEvent(new Event('input', { bubbles: true }));
-            lngInput.dispatchEvent(new Event('input', { bubbles: true }));
-
-            place.address_components.forEach((component) => {
-                if (component.types.includes("locality")) {
-                    document.getElementById("city").value = component.long_name;
-                    document.getElementById("city").dispatchEvent(new Event('input', { bubbles: true }));
-                }
-                if (component.types.includes("country")) {
-                    document.getElementById("country").value = component.long_name;
-                    document.getElementById("country").dispatchEvent(new Event('input', { bubbles: true }));
-                }
-            });
-
-            google.maps.event.trigger(inputAddress, 'blur');
-            setTimeout(() => autocomplete.close(), 100);
-
+            parseAddressComponents(place);
             updateMap(lat, lng);
+        });
+    }
+
+    function reverseGeocode(lat, lng) {
+        const geocoder = new google.maps.Geocoder();
+        geocoder.geocode({
+            location: {
+                lat,
+                lng
+            }
+        }, function(results, status) {
+            if (status === 'OK' && results[0]) {
+                const place = results[0];
+                document.getElementById('address').value = place.formatted_address;
+                document.getElementById('address').dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
+
+                parseAddressComponents(place);
+            }
+        });
+    }
+
+    // Helper to extract city/country and show hidden fields
+    function parseAddressComponents(place) {
+        const cityInput = document.getElementById("city");
+        const countryInput = document.getElementById("country");
+
+        place.address_components.forEach((component) => {
+            // Check for City (Locality or Administrative Area L2)
+            if (component.types.includes("locality") || component.types.includes(
+                "administrative_area_level_2")) {
+                cityInput.value = component.long_name;
+                cityInput.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
+                document.getElementById('city-container').hidden = false;
+            }
+            // Check for Country
+            if (component.types.includes("country")) {
+                countryInput.value = component.long_name;
+                countryInput.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
+                document.getElementById('country-container').hidden = false;
+            }
         });
     }
 
@@ -213,39 +233,4 @@
         map.setCenter(location);
         marker.setPosition(location);
     }
-
-    // ✅ NEW: Reverse Geocode Function - Converts Lat/Lng to Address, City, Country
-    function reverseGeocode(lat, lng) {
-        const geocoder = new google.maps.Geocoder();
-        const latlng = { lat: parseFloat(lat), lng: parseFloat(lng) };
-
-        geocoder.geocode({ location: latlng }, function (results, status) {
-            if (status === 'OK' && results[0]) {
-                const place = results[0];
-
-                const addressInput = document.getElementById('address');
-                const cityInput = document.getElementById('city');
-                const countryInput = document.getElementById('country');
-
-                addressInput.value = place.formatted_address;
-                addressInput.dispatchEvent(new Event('input', { bubbles: true }));
-
-                // Show hidden fields if needed
-                cityInput.closest('.mb-3').hidden = false;
-                countryInput.closest('.mb-3').hidden = false;
-
-                place.address_components.forEach(component => {
-                    if (component.types.includes("locality")) {
-                        cityInput.value = component.long_name;
-                        cityInput.dispatchEvent(new Event('input', { bubbles: true }));
-                    }
-                    if (component.types.includes("country")) {
-                        countryInput.value = component.long_name;
-                        countryInput.dispatchEvent(new Event('input', { bubbles: true }));
-                    }
-                });
-            }
-        });
-    }
 </script>
-
