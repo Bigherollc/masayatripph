@@ -5,7 +5,7 @@ import { useToast } from "primevue/usetoast";
 import StripeCheckout from "./StripeCheckout.vue";
 
 import axios from "axios";
-import { init, createElement } from "@airwallex/components-sdk";
+import { loadAirwallexSDK } from "../../../../../resources/js/utils/airwallexUnifiedLoader";
 
 const confirm = useConfirm();
 const toast = useToast();
@@ -225,14 +225,16 @@ const payWithMasaya = () => {
 };
 
 const loadDropInElement = async (data) => {
-
   try {
-    await init({
-      env: data.mode ?? "demo",
-      enabledElements: ["payments"],
-    });
-
-    const dropInInstance = await createElement("dropIn", {
+    console.log('[PaymentCheckout] Loading Airwallex drop-in with mode:', data.mode);
+    const airwallex = await loadAirwallexSDK(data.mode ?? "demo");
+    
+    if (!airwallex) {
+      throw new Error('Airwallex SDK failed to load');
+    }
+    
+    console.log('[PaymentCheckout] SDK loaded, creating drop-in element');
+    const dropInInstance = await airwallex.createElement("dropIn", {
       intent_id: data.intent_id,
       client_secret: data.client_secret,
       currency: data.currency,
@@ -243,12 +245,14 @@ const loadDropInElement = async (data) => {
 
     await nextTick();
 
+    console.log('[PaymentCheckout] Mounting drop-in');
     dropInInstance.mount("drop-in");
     dropInInstance.on("ready", onReady);
     dropInInstance.on("success", onSuccess);
     dropInInstance.on("error", onError);
+    console.log('[PaymentCheckout] Drop-in mounted successfully');
   } catch (error) {
-    console.error("Error loading drop-in:", error);
+    console.error("[PaymentCheckout] Error loading drop-in:", error.message);
   }
 };
 

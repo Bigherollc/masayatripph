@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizard } from '../App';
 import transportApi from '../services/api';
-import { loadAirwallex } from '../services/airwallexLoader';
+import { loadAirwallexSDK } from '../../../utils/airwallexUnifiedLoader';
 
 // Cache Airwallex module reference
 let airwallexModuleCache = null;
@@ -165,7 +165,7 @@ function PaymentStep() {
 
             // 2️⃣ Load Airwallex (ensures SDK is initialized)
             console.log('Loading Airwallex SDK with mode:', intentResult.mode);
-            const airwallex = await loadAirwallex(intentResult.mode);
+            const airwallex = await loadAirwallexSDK(intentResult.mode);
             
             if (!airwallex) {
                 throw new Error('Airwallex SDK failed to load');
