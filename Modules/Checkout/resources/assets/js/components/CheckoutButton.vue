@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted } from 'vue';
-import { loadAirwallexSDK } from "../../../../../resources/js/utils/airwallexUnifiedLoader";
+import { loadAirwallexSDK } from "../utils/airwallexUnifiedLoader";
 
 onMounted(async () => {
   try {

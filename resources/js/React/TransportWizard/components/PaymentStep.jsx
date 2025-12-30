@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useWizard } from '../App';
 import transportApi from '../services/api';
-import { loadAirwallexSDK } from '../../../utils/airwallexUnifiedLoader';
+import { loadAirwallexSDK } from '../utils/airwallexUnifiedLoader';
 
 // Cache Airwallex module reference
 let airwallexModuleCache = null;

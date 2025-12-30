@@ -218,7 +218,7 @@
 import {ref, reactive, defineProps, onMounted, nextTick,onBeforeMount, watch} from 'vue';
 import {useToast} from 'primevue/usetoast';
 import axios from 'axios';
-import { loadAirwallexSDK } from '../../../../../resources/js/utils/airwallexUnifiedLoader';
+import { loadAirwallexSDK } from '../utils/airwallexUnifiedLoader';
 import { StripeElements, StripeElement } from "vue-stripe-js"
 
 

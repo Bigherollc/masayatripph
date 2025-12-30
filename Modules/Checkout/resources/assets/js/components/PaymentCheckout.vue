@@ -5,7 +5,7 @@ import { useToast } from "primevue/usetoast";
 import StripeCheckout from "./StripeCheckout.vue";
 
 import axios from "axios";
-import { loadAirwallexSDK } from "../../../../../resources/js/utils/airwallexUnifiedLoader";
+import { loadAirwallexSDK } from "../utils/airwallexUnifiedLoader";
 
 const confirm = useConfirm();
 const toast = useToast();
