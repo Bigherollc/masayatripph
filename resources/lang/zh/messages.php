@@ -1102,4 +1102,9 @@ return [
     'price_high_to_low' => '價格：從高到低',
     'property_type' => '物業類型',
     'load_more' => '加載更多',
+    
+    // Destination Detail Page - Chinese
+    'see_more' => '查看更多',
+    'best_places_to_stay_in' => '住宿的最佳地點',
+    'book_best_hotel_rooms' => '預訂最佳酒店客房，享受無比的舐適與佳華。您的理想住宿就在等待！',
 ];

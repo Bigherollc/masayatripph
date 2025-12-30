@@ -996,8 +996,12 @@ return [
     'of' => 'of',
     'results' => 'results',
     'average_rating' => 'Average rating',
-    'load_more' => 'Load More',
     'adults' => 'Adults',
     'per_stay' => 'Per Stay',
+    
+    // Destination Detail Page
+    'see_more' => 'See More',
+    'best_places_to_stay_in' => 'Best Places to Stay in',
+    'book_best_hotel_rooms' => 'Book the best hotel rooms for unparalleled comfort and luxury. Your perfect stay awaits!',
 ];
 
