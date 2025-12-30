@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\EmailTemplates\Listeners;
 
 use App\Models\User;
@@ -23,16 +24,25 @@ class SendResetPasswordEmail
     public function handle($event): void
     {
         $user = User::where("email", $event->email)->first();
+        $broker = Password::broker();
+
+        if (! $user) {
+            $user = \Modules\Admin\Models\Employee::where("email", $event->email)->first();
+            if ($user) {
+                $broker = Password::broker('admins');
+            }
+        }
+
         if (! $user) {
             \Log::info('Password reset failed: User not found', ['email' => $event->email]);
             return; // Exit the function if the user is not found
         }
 
-        $token = Password::broker()->createToken($user);
+        $token = $broker->createToken($user);
 
         $data = [
-            "first_name"          => $user->firstName,
-            "client_name"         => $user->firstName,
+            "first_name"          => $user->firstName ?? $user->first_name,
+            "client_name"         => $user->firstName ?? $user->first_name,
             "reset_password_link" => route('password.reset', ['token' => $token]),
             "request_date_time"   => Carbon::now()->format('m/d/Y h:i A'),
         ];
