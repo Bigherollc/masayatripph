@@ -9,6 +9,7 @@ use App\Models\Hotel;
 use App\Models\Transaction;
 use App\Models\TransactionStatus;
 use App\Models\TransactionType;
+use App\Models\CancellationPolicy;
 use App\Services\MasayaServices;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Http\Request;
@@ -513,6 +514,27 @@ class TransactionController extends Controller
             $transaction->paymentMethod = $request->input('paymentMethod') ?? $transaction->paymentMethod;
             $transaction->amountPaid = $request->input('amountPaid');
 
+            if ($type == 'room' && !Auth::user()->isSuperAdmin()) {
+                if ($transaction->transactionDeal->isNotEmpty() && $transaction->transactionDeal[0]->transactionHotelDetail->isNotEmpty()) {
+                    $currentDetails = $transaction->transactionDeal[0]->transactionHotelDetail[0];
+                    $policy = CancellationPolicy::where('hotelId', $currentDetails->hotelId)->first();
+                    if ($policy) {
+                        $checkInDate = Carbon::parse($currentDetails->checkIn);
+                        $deadline = $checkInDate->subDays($policy->daysToCancel);
+
+                        $newCheckIn = $request->input('checkIn');
+                        $newCheckOut = $request->input('checkOut');
+
+                        $datesChanged = ($newCheckIn != $currentDetails->checkIn || $newCheckOut != $currentDetails->checkOut);
+
+                        if ($datesChanged && Carbon::now()->gt($deadline)) {
+                            DB::rollBack();
+                            return redirect()->back()->with(['response' => ['message' => 'DB Error', 'errors' => ['Cannot modify booking dates. The cancellation/modification period has passed.']]]);
+                        }
+                    }
+                }
+            }
+
             // Handle details update (Dates, Rooms, Quantity)
             if ($type == 'room') {
                 $currentDetails = $transaction->transactionDeal->first()->transactionHotelDetail;
@@ -602,21 +624,20 @@ class TransactionController extends Controller
             // Save Guest Info
             $firstName = $request->input('firstName');
             $lastName = $request->input('lastName');
+            $guestName = $firstName . ' ' . $lastName;
             $email = $request->input('email');
             $mobileNo = $request->input('mobileNo');
 
             if ($transaction->guestInformation->isNotEmpty()) {
                 $guest = $transaction->guestInformation->first();
-                $guest->firstName = $firstName;
-                $guest->lastName = $lastName;
+                $guest->fullName = $guestName;
                 $guest->email = $email;
                 $guest->mobileNo = $mobileNo;
                 $guest->save();
             } else {
                 GuestInformation::create([
                     'transactionId' => $id,
-                    'firstName' => $firstName,
-                    'lastName' => $lastName,
+                    'fullName' => $guestName,
                     'email' => $email,
                     'mobileNo' => $mobileNo,
                 ]);
@@ -644,7 +665,7 @@ class TransactionController extends Controller
             return redirect()->back()->with(['response' => ['message' => 'Transaction Updated Successfully!']]);
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with(['response' => ['message' => 'Error', 'errors' => [$e->getMessage()]]]);
+            return redirect()->back()->with(['response' => ['message' => 'DB Error', 'errors' => [$e->getMessage()]]]);
         }
     }
 

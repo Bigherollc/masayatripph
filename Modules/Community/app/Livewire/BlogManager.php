@@ -291,7 +291,7 @@ class BlogManager extends Component
         }
 
         // Need full model here for business logic related to points
-        $post = Post::select('id', 'user_id', 'share_points')->find($postId);
+        $post = Post::select('id', 'user_id', 'share_points', 'title')->find($postId);
         if (!$post) {
             return;
         }
@@ -324,14 +324,14 @@ class BlogManager extends Component
             $masaya_points = MasayaPoints::where('user_id', $authorId)->first();
 
             if ($masaya_points && $masaya_points->available_points >= $rewardAmount) {
-                $description = "Allocated {$rewardAmount} points for blog post sharing reward (Post #{$postId})";
-
-                DB::transaction(function () use ($authorId, $userId, $rewardAmount, $description) {
+                $description = "Allocated {$rewardAmount} points for blog sharing  (Blog {$post->title})";
+                $description2 = "Blog Sharing Reward for Blog {$post->title}";
+                DB::transaction(function () use ($authorId, $userId, $rewardAmount, $description, $description2) {
                     $pointsService = new MasayaPointsService();
                     // Try deduct first
                     if ($pointsService->deduct($authorId, $rewardAmount, $description)) {
                         // Only add if deduct succeeded
-                        $pointsService->add($userId, $rewardAmount, 'Blog Sharing Reward');
+                        $pointsService->add($userId, $rewardAmount, $description2);
                     }
                 });
             }
