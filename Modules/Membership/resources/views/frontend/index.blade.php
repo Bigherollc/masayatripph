@@ -181,7 +181,8 @@
         }
 
         .hero {
-            height: 45vh;
+            height: auto;
+            min-height: 45vh;
             margin-bottom: unset;
         }
     </style>
@@ -203,7 +204,7 @@
                                 @foreach ($banners as $index => $banner)
                                     <div class="carousel-item {{ $index === 0 ? 'active' : '' }}" data-bs-interval="5000">
                                         <div class="hero-carousel lazy-bg" data-bg="{{ getImageResource($banner['path']) }}"
-                                            style="{{ $index === 0 ? 'background-image: url(\''. getImageResource($banner['path']) .'\');' : '' }}"
+                                            style="{{ $index === 0 ? 'background-image: url(\'' . getImageResource($banner['path']) . '\');' : '' }}"
                                             loading="lazy">
                                         </div>
                                     </div>
@@ -238,9 +239,8 @@
                 </div>
             </div>
             @if (count(auth()->user()->membership_plan))
-                <div class="md:tw-relative container tw-shadow">
-                    <div
-                        class="tw-bg-[#F8F9FA] md:tw-absolute tw-flex tw-py-10 tw-pl-4 md:tw-pl-20 md:tw-pr-12 -tw-top-20 -tw-left-20">
+                <div class="container tw-shadow tw-mt-4">
+                    <div class="tw-bg-[#F8F9FA] tw-flex tw-py-10 tw-pl-4 md:tw-pl-20 md:tw-pr-12">
 
                         <img src="{{ asset('assets/images/plans/' . strtolower(trim(auth()->user()->membership_plan[0]->name)) . '.png') }}"
                             style="height: 60px">
@@ -263,7 +263,8 @@
             <div class="hero-video">
                 @if (!empty($banners) && count($banners))
                     @if ($banners[0]['banner'] == 'video')
-                        <video autoplay muted loop id="vid" poster="{{ asset('images/template/sample-banner.webp') }}">
+                        <video autoplay muted loop id="vid"
+                            poster="{{ asset('images/template/sample-banner.webp') }}">
                             <source src="{{ getImageResource($banners[0]['path']) }}" type="video/mp4">
                         </video>
                     @else
@@ -271,8 +272,9 @@
                             <div class="carousel-inner">
                                 @foreach ($banners as $index => $banner)
                                     <div class="carousel-item {{ $index === 0 ? 'active' : '' }}" data-bs-interval="5000">
-                                        <div class="hero-carousel lazy-bg" data-bg="{{ getImageResource($banner['path']) }}"
-                                            style="{{ $index === 0 ? 'background-image: url(\''. getImageResource($banner['path']) .'\');' : '' }}"
+                                        <div class="hero-carousel lazy-bg"
+                                            data-bg="{{ getImageResource($banner['path']) }}"
+                                            style="{{ $index === 0 ? 'background-image: url(\'' . getImageResource($banner['path']) . '\');' : '' }}"
                                             loading="lazy">
                                         </div>
                                     </div>
@@ -304,8 +306,7 @@
         </div>
     @endif
 
-    <div
-        class="container {{ \Illuminate\Support\Facades\Auth::check() ? 'tw-pt-32' : 'tw-pt-12' }} tw-flex tw-flex-col tw-space-y-4">
+    <div class="container tw-pt-12 tw-flex tw-flex-col tw-space-y-4">
         <div class="fs-2 ">
             {{ __('messages.experience_exceptional_travel') }}
         </div>
@@ -478,81 +479,101 @@
             </div>
         </div>
 
-    <div class="container tw-pt-36">
-        <div class="col-md-12 tw-p-12 tw-bg-pink-50">
-           <div>
-               <p class="tw-text-2xl mb-2">Experience Exceptional Travel with Masaya Trip</p>
-               <p>Join today to unlock a world of travel benefits, personalized itineraries, and unforgettable experiences. Whether you're a frequent traveler or planning your dream getaway, our membership offers exclusive discounts, priority access, and special perks tailored to your travel preferences. Join Masaya Trip today and start creating lifelong memories
-               </p>
-           </div>
-            <div class="tw-mt-8">
-                <p class="tw-text-2xl mb-2">Membership Benefits</p>
-                <p>Joining the Masaya Membership Program unlocks a world of exclusive benefits designed to enhance your travel experience:</p>
-                <ol>
-                    <li>1. Tailored Itineraries Just for You
-                        Enjoy access to customized itineraries that reflect your personal travel style. Whether you seek cultural immersion, adventure, or relaxation, our expert team will craft a journey that resonates with your desires.
-                    </li>
-                    <li>2. Exclusive Discounts and Offers
-                        As a member, you will receive special discounts on tours, accommodations, and activities, allowing you to explore at a more affordable price.
+        <div class="container tw-pt-36">
+            <div class="col-md-12 tw-p-12 tw-bg-pink-50">
+                <div>
+                    <p class="tw-text-2xl mb-2">Experience Exceptional Travel with Masaya Trip</p>
+                    <p>Join today to unlock a world of travel benefits, personalized itineraries, and unforgettable
+                        experiences. Whether you're a frequent traveler or planning your dream getaway, our membership
+                        offers exclusive discounts, priority access, and special perks tailored to your travel preferences.
+                        Join Masaya Trip today and start creating lifelong memories
+                    </p>
+                </div>
+                <div class="tw-mt-8">
+                    <p class="tw-text-2xl mb-2">Membership Benefits</p>
+                    <p>Joining the Masaya Membership Program unlocks a world of exclusive benefits designed to enhance your
+                        travel experience:</p>
+                    <ol>
+                        <li>1. Tailored Itineraries Just for You
+                            Enjoy access to customized itineraries that reflect your personal travel style. Whether you seek
+                            cultural immersion, adventure, or relaxation, our expert team will craft a journey that
+                            resonates with your desires.
+                        </li>
+                        <li>2. Exclusive Discounts and Offers
+                            As a member, you will receive special discounts on tours, accommodations, and activities,
+                            allowing you to explore at a more affordable price.
 
-                    </li>
-                     <li>3. Members-Only Earning Program
-                        <ul>
-                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Buy-In for Points: Earn points with every booking you make through Masaya Trip. The more you travel, the more points you accumulate!
-                            </li>
-                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Redeem Exclusive Deals: Use your points to unlock special deals and discounts available only to members. Enjoy unique experiences at no extra cost!
-                            </li>
-                        </ul>
-                    </li>
-                    <li>4. Level Up Your Membership Tier
-                        <ul>
-                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>As you earn points, you can level up to higher membership tiers that offer even more benefits and privileges.
-                            </li>
-                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Each tier comes with its own set of exclusive rewards, including additional discounts, priority access to new tours, and personalized concierge services.
-                            </li>
-                        </ul>
-                    </li>
-                </ol>
-            </div>
-            <div>
-                <p>SOMETHING WE CAN CONSIDER ON THE LATER PART
-                </p>
-            </div>
-        </div>
-    </div>
-    <div class="container tw-mt-36 tw-mb-96">
-        <div class="row">
-            <div class="col-md-6 w-relative">
-                <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
-                     alt="epic rewards banner" class="reward-banner">
-                <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
-                    <p class="tw-text-xl tw-text-black mb-2">How It Work</p>
-                    <ol class="list-disc">
-                        <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Sign Up: Join the Masaya Membership Program by filling out a simple registration form.</li>
-                        <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Personalize Your Experience: Share your travel preferences and interests with our team.
                         </li>
-                        <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Earn Points: Start earning points with every booking and enjoy exclusive deals as you accumulate rewards.
+                        <li>3. Members-Only Earning Program
+                            <ul>
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Buy-In for Points: Earn
+                                    points with every booking you make through Masaya Trip. The more you travel, the more
+                                    points you accumulate!
+                                </li>
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Redeem Exclusive Deals: Use
+                                    your points to unlock special deals and discounts available only to members. Enjoy
+                                    unique experiences at no extra cost!
+                                </li>
+                            </ul>
                         </li>
-                        <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Level Up: Reach new membership tiers for enhanced benefits as you earn more points.
-                        </li>
-                        <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Explore: Embark on your unique adventure with confidence, knowing you have support every step of the way.
+                        <li>4. Level Up Your Membership Tier
+                            <ul>
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>As you earn points, you can
+                                    level up to higher membership tiers that offer even more benefits and privileges.
+                                </li>
+                                <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Each tier comes with its
+                                    own set of exclusive rewards, including additional discounts, priority access to new
+                                    tours, and personalized concierge services.
+                                </li>
+                            </ul>
                         </li>
                     </ol>
                 </div>
-            </div>
-            <div class="col-md-6 w-relative">
-                <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
-                     alt="epic rewards banner" class="reward-banner">
-                <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
-                    <p class="tw-text-xl tw-text-black mb-2">Join Us Today!</p>
-                    <p>
-                        Embark on an unforgettable journey with Masaya Trip. Join our membership program today and unlock exclusive benefits that will transform your travel experience. Discover the beauty of incredible destinations through personalized adventures that create lasting memories!
+                <div>
+                    <p>SOMETHING WE CAN CONSIDER ON THE LATER PART
                     </p>
                 </div>
             </div>
         </div>
-    </div>
-
+        <div class="container tw-mt-36 tw-mb-96">
+            <div class="row">
+                <div class="col-md-6 w-relative">
+                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
+                        alt="epic rewards banner" class="reward-banner">
+                    <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
+                        <p class="tw-text-xl tw-text-black mb-2">How It Work</p>
+                        <ol class="list-disc">
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Sign Up: Join the Masaya
+                                Membership Program by filling out a simple registration form.</li>
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Personalize Your Experience:
+                                Share your travel preferences and interests with our team.
+                            </li>
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Earn Points: Start earning
+                                points with every booking and enjoy exclusive deals as you accumulate rewards.
+                            </li>
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Level Up: Reach new membership
+                                tiers for enhanced benefits as you earn more points.
+                            </li>
+                            <li><i style="font-size: 8px" class="fa fa-circle tw-mr-4"></i>Explore: Embark on your unique
+                                adventure with confidence, knowing you have support every step of the way.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="col-md-6 w-relative">
+                    <img style="object-fit: cover" src="{{ asset('images/landingAssets/epicBanner.jpg') }}"
+                        alt="epic rewards banner" class="reward-banner">
+                    <div class="tw-absolute tw-bg-pink-50 tw-p-8 tw-max-w-lg tw-top-48">
+                        <p class="tw-text-xl tw-text-black mb-2">Join Us Today!</p>
+                        <p>
+                            Embark on an unforgettable journey with Masaya Trip. Join our membership program today and
+                            unlock exclusive benefits that will transform your travel experience. Discover the beauty of
+                            incredible destinations through personalized adventures that create lasting memories!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
     @endif
     {{-- <div class="tw-pt-36"></div> --}}
 
