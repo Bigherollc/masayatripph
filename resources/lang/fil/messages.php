@@ -1070,4 +1070,41 @@ return [
     'see_more' => 'Tingnan ang Higit Pa',
     'best_places_to_stay_in' => 'Pinakamahusay na Lugar para Manatili',
     'book_best_hotel_rooms' => 'Mag-book ng pinakamahusay na mga hotel room para sa hindi kapani-paniwalang kaginhawahan at karangyaan. Naghihintay ang inyong perpektong panatili!',
+    
+    // Hotel Search/Listing Page - Filipino
+    'filter_by' => 'I-filter Ayon sa',
+    'your_budget_per_night' => 'Ang Inyong Budget (bawat gabi)',
+    'star_rating' => 'Star Rating',
+    'to' => 'hanggang',
+    'no_hotels_found' => 'Walang nakitang mga hotel na tumutugon sa inyong pamantayan.',
+    'featured_hotels' => 'Featured Hotels',
+    'you_might_like' => 'Narito ang ilang featured hotels na maaari ninyong ikukulin:',
+    
+    // Tour Detail Page - Filipino
+    'itinerary' => 'Itinerary',
+    'inclusions' => 'Kasama',
+    'exclusions' => 'Hindi Kasama',
+    'accommodation' => 'Tuluyan',
+    'transportation' => 'Transportasyon',
+    'terms_conditions' => 'Mga Tuntunin at Kondisyon',
+    'buy_voucher' => 'Bumili ng Voucher',
+    'desired_date' => 'Gustong Petsa',
+    'select_desired_date' => 'Pumili ng Gustong Petsa',
+    'how_many_pax' => 'Ilang Pax?',
+    'maximum_pax_reached' => 'Umabot na kayo sa maximum na pax, mangyaring magdagdag ng mas maraming voucher.',
+    'no_of_vouchers' => 'Bilang ng Mga Voucher',
+    'maximum_voucher_reached' => 'Umabot na kayo sa maximum na bilang ng voucher.',
+    'price_detail' => 'Detalye ng Presyo',
+    'unit_price' => 'Presyong Isa',
+    'total' => 'Kabuuan',
+    'next' => 'Susunod',
+    'voucher_expired' => 'Ang Voucher ay nag-expire na!',
+    
+    // Hotel Details Page - Filipino
+    'get_to_know_us' => 'Kilalanin Kami',
+    'popular_amenities' => 'Mga Popular na Amenities',
+    'see_all_property_amenities' => 'Tingnan ang lahat ng property amenities',
+    'service_amenities' => 'Serbisyo & Amenities',
+    'masaya_hotel_gallery' => 'Masaya Hotel Gallery',
+    'view_in_maps' => 'Tingnan sa Maps',
 ];

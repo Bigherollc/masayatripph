@@ -467,7 +467,7 @@
             <div class="row mt-6">
                 <div class="col-lg-8">
                     <div class="about-content">
-                        <div class="custom-font-h2 theme">{{ $masaya->translate('Get To Know Us') }}</div>
+                        <div class="custom-font-h2 theme">{{ __('messages.get_to_know_us') }}</div>
                         <div class="border-b custom-font-h1">{{ $hotel['hotelName'] }}</div>
                         <div class="rating" id="hotelDetails">
                             <span class="fa fa-star  @if ($hotel['starRating'] >= 1) {{ 'checked' }} @endif"></span>
@@ -479,7 +479,7 @@
                         <p class="border-b my-2 pb-2 custom-font-h6">
                             {!! $hotel['description'] !!}
                         </p>
-                        <div class="custom-font-h2 theme mt-4 mb-2">{{ $masaya->translate('Popular Amenities') }}</div>
+                        <div class="custom-font-h2 theme mt-4 mb-2">{{ __('messages.popular_amenities') }}</div>
                         <div class="d-flex gap-4 flex-wrap">
                             {{-- List Amenities --}}
                             @foreach ($hotel->hotelFacility as $hotelFacility)
@@ -495,7 +495,7 @@
                         </div>
                         <button type="button" data-bs-toggle="modal" data-bs-target="#amenetiesModal"
                             class=" bg-transparent mt-2 theme d-flex align-items-center mb-5 mb-lg-0">
-                            <div class=" custom-font-h6">{{ $masaya->translate('See all property amenities') }}</div>
+                            <div class=" custom-font-h6">{{ __('messages.see_all_property_amenities') }}</div>
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke-width="1.5" stroke="currentColor" height=16>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
@@ -517,7 +517,7 @@
                                 <a id="map-link"
                                     href="https://www.google.com/maps?q={{ $hotel['latitude'] }},{{ $hotel['longitude'] }}"
                                     target="_blank" class="text-primary">
-                                    View in Maps
+                                    {{ __('messages.view_in_maps') }}
                                 </a>
                             </div>
                         </div>
@@ -534,7 +534,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <div class="modal-title fs-5" id="galleryModalLabel">{{ $masaya->translate('Masaya Hotel Gallery') }}
+                    <div class="modal-title fs-5" id="galleryModalLabel">{{ __('messages.masaya_hotel_gallery') }}
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -566,7 +566,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="modal-title custom-font-h2" style="color: black" id="amenetiesModalLabel">
-                        {{ $masaya->translate('Service & Amenities') }}</div>
+                        {{ __('messages.service_amenities') }}</div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body row">

@@ -1107,4 +1107,41 @@ return [
     'see_more' => '查看更多',
     'best_places_to_stay_in' => '住宿的最佳地點',
     'book_best_hotel_rooms' => '預訂最佳酒店客房，享受無比的舐適與佳華。您的理想住宿就在等待！',
+    
+    // Hotel Search/Listing Page - Chinese
+    'filter_by' => '篩選條件',
+    'your_budget_per_night' => '您的預算（每晚）',
+    'star_rating' => '星級評分',
+    'to' => '至',
+    'no_hotels_found' => '找不到符合您條件的酒店。',
+    'featured_hotels' => '特色酒店',
+    'you_might_like' => '以下是您可能感興趣的特色酒店：',
+    
+    // Tour Detail Page - Chinese
+    'itinerary' => '行程',
+    'inclusions' => '包括',
+    'exclusions' => '不包括',
+    'accommodation' => '住宿',
+    'transportation' => '交通',
+    'terms_conditions' => '條款和條件',
+    'buy_voucher' => '購買代金券',
+    'desired_date' => '期望日期',
+    'select_desired_date' => '選擇期望日期',
+    'how_many_pax' => '多少人？',
+    'maximum_pax_reached' => '您已達到最大人數，請添加更多代金券。',
+    'no_of_vouchers' => '代金券數量',
+    'maximum_voucher_reached' => '您已達到最大代金券數量。',
+    'price_detail' => '價格詳情',
+    'unit_price' => '單價',
+    'total' => '總計',
+    'next' => '下一步',
+    'voucher_expired' => '代金券已過期！',
+    
+    // Hotel Details Page - Chinese
+    'get_to_know_us' => '了解我们',
+    'popular_amenities' => '煤敷便利',
+    'see_all_property_amenities' => '查看所有貧產便利',
+    'service_amenities' => '服務與便利',
+    'masaya_hotel_gallery' => 'Masaya 酒店画廊',
+    'view_in_maps' => '在地圖上查看',
 ];

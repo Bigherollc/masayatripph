@@ -14,10 +14,11 @@
                 'tours' => $masaya->translateVue('Tours'),
                 'description' => $masaya->translateVue('Description'),
                 'itinerary' => $masaya->translateVue('Itinerary'),
-                'inclusion' => $masaya->translateVue('Inclusion'),
-                'exclusion' => $masaya->translateVue('Exclusion'),
+                'inclusions' => $masaya->translateVue('Inclusions'),
+                'exclusions' => $masaya->translateVue('Exclusions'),
                 'accommodation' => $masaya->translateVue('Accommodation'),
                 'transportation' => $masaya->translateVue('Transportation'),
+                'terms_conditions' => $masaya->translateVue('Terms and Conditions'),
                 'buy_voucher' => $masaya->translateVue('Buy Voucher'),
                 'dates' => $masaya->translateVue('Desired Date'),
                 'select_date' => $masaya->translateVue('Select Desired Date'),
@@ -28,7 +29,8 @@
                 'price_details' => $masaya->translateVue('Price Detail'),
                 'unit_price' => $masaya->translateVue('Unit Price'),
                 'total' => $masaya->translateVue('Total'),
-                'next' => $masaya->translateVue('Next')
+                'next' => $masaya->translateVue('Next'),
+                'voucher_expired' => $masaya->translateVue('Voucher already Expired!')
             ];
         @endphp
         <tour-details :id="'{{ $id }}'" :authenticated="{{ auth()->check() ? 1 : 0 }}" :translations="{{ json_encode($translations) }}" :currency="'{{ session('currency') ?? 'PHP' }}'" />

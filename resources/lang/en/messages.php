@@ -1003,5 +1003,42 @@ return [
     'see_more' => 'See More',
     'best_places_to_stay_in' => 'Best Places to Stay in',
     'book_best_hotel_rooms' => 'Book the best hotel rooms for unparalleled comfort and luxury. Your perfect stay awaits!',
+    
+    // Hotel Search/Listing Page
+    'filter_by' => 'Filter By',
+    'your_budget_per_night' => 'Your Budget (per night)',
+    'star_rating' => 'Star Rating',
+    'to' => 'to',
+    'no_hotels_found' => 'No hotels found matching your criteria.',
+    'featured_hotels' => 'Featured Hotels',
+    'you_might_like' => 'Here are some featured hotels you might like:',
+    
+    // Tour Detail Page
+    'itinerary' => 'Itinerary',
+    'inclusions' => 'Inclusions',
+    'exclusions' => 'Exclusions',
+    'accommodation' => 'Accommodation',
+    'transportation' => 'Transportation',
+    'terms_conditions' => 'Terms and Conditions',
+    'buy_voucher' => 'Buy Voucher',
+    'desired_date' => 'Desired Date',
+    'select_desired_date' => 'Select Desired Date',
+    'how_many_pax' => 'How Many Pax?',
+    'maximum_pax_reached' => 'You have reached the maximum pax, please add more voucher.',
+    'no_of_vouchers' => 'No. Of Vouchers',
+    'maximum_voucher_reached' => 'You have reached the maximum number of voucher.',
+    'price_detail' => 'Price Detail',
+    'unit_price' => 'Unit Price',
+    'total' => 'Total',
+    'next' => 'Next',
+    'voucher_expired' => 'Voucher already Expired!',
+    
+    // Hotel Details Page - English
+    'get_to_know_us' => 'Get to Know Us',
+    'popular_amenities' => 'Popular Amenities',
+    'see_all_property_amenities' => 'See all property amenities',
+    'service_amenities' => 'Service & Amenities',
+    'masaya_hotel_gallery' => 'Masaya Hotel Gallery',
+    'view_in_maps' => 'View in Maps',
 ];
 
