@@ -134,8 +134,14 @@ function PaymentStep() {
     const loadAirwallexDropIn = async (booking) => {
         if (!booking) return;
 
-        if (loadingAirwallexRef.current || dropInInstanceRef.current) {
-            console.log('Airwallex drop-in already loading or mounted');
+        // Prevent multiple simultaneous loads
+        if (loadingAirwallexRef.current) {
+            console.log('Airwallex already loading...');
+            return;
+        }
+        
+        if (dropInInstanceRef.current) {
+            console.log('Airwallex drop-in already mounted');
             return;
         }
 
