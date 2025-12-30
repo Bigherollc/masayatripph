@@ -10,7 +10,8 @@
                 <x-form.textinput required name="package_name" label="Package Name" placeholder="Enter Package Name" />
             </div>
             <div class="col-md-6">
-                <x-form.textinput required name="slug" label="Slug" placeholder="Enter Slug" />
+                <x-form.textinput required name="slug" label="Slug (Optional - Auto-generated if empty)"
+                    placeholder="Enter Slug" />
             </div>
             <div class="col-md-6">
                 <x-form.numberinput required name="quantity" label="Quantity" placeholder="Enter Quantity" />

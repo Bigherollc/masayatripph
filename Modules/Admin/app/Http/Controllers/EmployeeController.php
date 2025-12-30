@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\Admin\Repositories\EmployeeRepository;
 use Auth;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use GuzzleHttp\Exception\ClientException;
 
 class EmployeeController extends Controller
 {
@@ -40,7 +43,7 @@ class EmployeeController extends Controller
      */
     public function create()
     {
-         $data = [
+        $data = [
             'pageType' => 'withHeader',
         ];
 
@@ -121,9 +124,25 @@ class EmployeeController extends Controller
                 'pageType' => 'withHeader',
                 'user' => $user,
             ]);
-
         } catch (ClientException $e) {
             throw new \Exception($e->getMessage());
+        }
+    }
+
+    public function resetPassword($id)
+    {
+        try {
+            $employee = $this->employeeRepository->findOrFail($id);
+        } catch (ModelNotFoundException $e) {
+            return redirect()->back()->with('error', 'Employee not found');
+        }
+
+        $status = Password::broker('admins')->sendResetLink(['email' => $employee->email]);
+
+        if ($status == Password::RESET_LINK_SENT) {
+            return redirect()->back()->with('success', 'To reset your password, please check your email.');
+        } else {
+            return redirect()->back()->with('error', __($status));
         }
     }
 }

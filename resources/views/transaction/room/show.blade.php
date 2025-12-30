@@ -251,17 +251,23 @@
 
                                     <h6 class="pt-4 text-primary">Guest Information</h6>
                                     <div class="mb-3">
+                                        @php
+                                            $fullName = isset($transaction['guest_information'][0]['fullName'])
+                                                ? $transaction['guest_information'][0]['fullName']
+                                                : '';
+                                            $name = explode(' ', $fullName);
+                                        @endphp
                                         <label for="firstName" class="form-label guest-label">First Name</label>
                                         <input disabled type="text" name="firstName"
                                             class="form-control guest-information" id="firstName"
-                                            value="{{ $transaction['guest_information'] != null && isset($transaction['guest_information'][0]['firstName']) ? $transaction['guest_information'][0]['firstName'] : '' }}">
+                                            value="{{ $name[0] }}">
                                     </div>
 
                                     <div class="mb-3">
                                         <label for="lastName" class="form-label guest-label">Last Name</label>
                                         <input disabled type="text" name="lastName"
                                             class="form-control guest-information" id="lastName"
-                                            value="{{ isset($transaction['guest_information'][0]['lastName']) ? $transaction['guest_information'][0]['lastName'] : '' }}">
+                                            value="{{ isset($name[1]) ? $name[1] : '' }}">
                                     </div>
 
                                     @if (Auth::user()->isSuperAdmin())
@@ -269,14 +275,14 @@
                                             <label for="mobileNo" class="form-label guest-label">Mobile No</label>
                                             <input disabled type="text" name="mobileNo"
                                                 class="form-control guest-information" id="mobileNo"
-                                                value="{{ $transaction['guest_information'] == null ? '' : $transaction['guest_information'][0]['mobileNo'] }}">
+                                                value="{{ isset($transaction['guest_information'][0]['mobileNo']) ? $transaction['guest_information'][0]['mobileNo'] : '' }}">
                                         </div>
 
                                         <div class="mb-3">
                                             <label for="email" class="form-label guest-label">Email</label>
                                             <input disabled type="email" name="email"
                                                 class="form-control guest-information" id="email"
-                                                value="{{ $transaction['guest_information'] == null ? '' : $transaction['guest_information'][0]['email'] }}">
+                                                value="{{ isset($transaction['guest_information'][0]['email']) ? $transaction['guest_information'][0]['email'] : '' }}">
                                         </div>
                                     @endif
 
@@ -300,7 +306,7 @@
                                             Date</label>
                                         <input disabled type="date" name="orderDate"
                                             class="form-control transaction-details" id="orderDate"
-                                            value="{{ $transaction['orderDate'] }}">
+                                            value="{{ $transaction['orderDate'] ?? date('Y-m-d', strtotime($transaction['created_at'])) }}">
                                     </div>
 
                                     <div class="mb-3 cancellation-div">

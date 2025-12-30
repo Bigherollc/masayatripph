@@ -27,7 +27,13 @@ class FormEmployee extends Component
         return [
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:employees,email,' . $this->id,
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('employees', 'email')
+                    ->ignore($this->id)
+                    ->whereNull('deleted_at'),
+            ],
             'mobile_number' => 'nullable|string|max:255',
             'selectedRole' => 'required|string|max:255',
             'password' => [
