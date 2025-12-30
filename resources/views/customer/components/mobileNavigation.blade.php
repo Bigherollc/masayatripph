@@ -101,7 +101,7 @@
         </li>
         <li>
             <i class="fa-solid fa-car"></i>
-            <a href="{{ route('customer.transportation.list') }}">Transport</a>
+            <a href="{{ route('customer.transportation.list') }}">{{ __('messages.transportation') }}</a>
         </li>
         <li class="flex-column gap-0">
             <div class="d-flex masaya_menu" id="masaya_menu"

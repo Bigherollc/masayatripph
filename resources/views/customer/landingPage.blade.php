@@ -574,7 +574,7 @@
                                 <b class="theme">{{ __('messages.tours') }}</b> {{ __('messages.just_for_you') }}
                             </div>
                             <p>
-                                Book the best Tour Packages for your next adventure
+                                {{ __('messages.tours_subtitle') }}
                             </p>
                         </div>
                     </div>
@@ -673,7 +673,7 @@
                                 <b class="theme">{{ __('messages.dining') }}</b> {{ __('messages.just_for_you') }}
                             </div>
                             <p>
-                                Book the best Dining Packages for you
+                                {{ __('messages.dining_subtitle') }}
                             </p>
                         </div>
                     </div>

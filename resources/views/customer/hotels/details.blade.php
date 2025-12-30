@@ -383,7 +383,7 @@
                                     </div>
                                     <div class="col-lg-12">
                                         <div class="form-group mb-0">
-                                            <a href="#" class="nir-btn w-100">Book Now</a>
+                                            <a href="#" class="nir-btn w-100">{{ __('messages.book_now') }}</a>
                                         </div>
                                     </div>
                                     <div class="col-lg-12">

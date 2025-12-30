@@ -14,7 +14,7 @@ const COUNTRY_CODES = [
 ];
 
 function CustomerInfo() {
-    const { wizardData, updateWizardData, nextStep } = useWizard();
+    const { wizardData, updateWizardData, nextStep, t } = useWizard();
     const [errors, setErrors] = useState({});
 
     const validateForm = () => {
@@ -67,7 +67,7 @@ function CustomerInfo() {
                         <form onSubmit={handleSubmit} className="tw-space-y-5">
                             <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-3">
-                                    Service Type
+                                    {t('service_type', 'Service Type')}
                                 </label>
                                 <div className="tw-grid tw-grid-cols-2 tw-gap-3">
                                     {/* Pickup & Drop Option */}
@@ -118,7 +118,7 @@ function CustomerInfo() {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                             </svg>
                                         </div>
-                                        <h3 className="tw-font-semibold tw-text-gray-800 tw-mb-1">Car Hire</h3>
+                                        <h3 className="tw-font-semibold tw-text-gray-800 tw-mb-1">{t('car_hire', 'Car Hire')}</h3>
                                         <p className="tw-text-xs tw-text-gray-500 tw-leading-relaxed">Hire with driver by the hour</p>
                                     </button>
                                 </div>
@@ -126,7 +126,7 @@ function CustomerInfo() {
 
                             <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
-                                    Full Name
+                                    {t('full_name', 'Full Name')}
                                 </label>
                                 <div className="tw-relative">
                                     <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-text-gray-400">
@@ -151,7 +151,7 @@ function CustomerInfo() {
 
                             <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
-                                    Email Address
+                                    {t('email', 'Email Address')}
                                 </label>
                                 <div className="tw-relative">
                                     <span className="tw-absolute tw-inset-y-0 tw-left-0 tw-flex tw-items-center tw-text-gray-400">
@@ -176,7 +176,7 @@ function CustomerInfo() {
 
                             <div>
                                 <label className="tw-block tw-text-sm tw-font-medium tw-text-gray-700 tw-mb-2">
-                                    Phone Number
+                                    {t('phone_number', 'Phone Number')}
                                 </label>
                                 <div className="tw-flex tw-gap-2">
                                     <select
